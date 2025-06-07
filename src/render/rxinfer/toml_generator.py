@@ -12,11 +12,11 @@ from typing import Dict, Any, Optional, List, Union, Tuple
 
 logger = logging.getLogger(__name__)
 
-def generate_rxinfer_toml_config(
+def render_gnn_to_rxinfer_toml(
     gnn_spec: Dict[str, Any],
     output_path: Path,
     options: Optional[Dict[str, Any]] = None
-) -> bool:
+) -> Tuple[bool, str, List[str]]:
     """
     Generate a TOML configuration file for RxInfer.jl from a GNN specification.
     
@@ -26,14 +26,14 @@ def generate_rxinfer_toml_config(
         options: Optional additional options for TOML generation
         
     Returns:
-        Boolean indicating success
+        Tuple[bool, str, List[str]]: A tuple containing success status, a message, and a list of artifact URIs.
     """
     try:
         options = options or {}
         logger.info(f"Generating RxInfer TOML configuration at {output_path}")
         
         # Extract relevant information from the GNN spec
-        model_name = gnn_spec.get("name", "GNN_Model")
+        model_name = gnn_spec.get("ModelName", "GNN_Model")
         
         # Create the TOML structure
         toml_config = _create_toml_config_structure(gnn_spec, options)
@@ -47,12 +47,14 @@ def generate_rxinfer_toml_config(
             # Use manual writing for sections to match gold standard format
             _write_toml_with_exact_formatting(f, toml_config)
         
-        logger.info(f"Successfully wrote TOML configuration to {output_path}")
-        return True
+        msg = f"Successfully wrote TOML configuration to {output_path}"
+        logger.info(msg)
+        return True, msg, [output_path.as_uri()]
     
     except Exception as e:
-        logger.error(f"Error generating TOML configuration: {e}", exc_info=True)
-        return False
+        msg = f"Error generating TOML configuration: {e}"
+        logger.error(msg, exc_info=True)
+        return False, msg, []
 
 def _write_toml_with_exact_formatting(f, config):
     """
@@ -140,7 +142,7 @@ def _write_toml_with_exact_formatting(f, config):
     
     f.write("# Goal constraints variance\n")
     # Use scientific notation with exact format to match gold standard
-    f.write(f"goal_constraint_variance = 1e-5\n\n")
+    f.write(f"goal_constraint_variance = {config['priors']['goal_constraint_variance']:.1e}\n\n")
     
     f.write("# Parameters for GammaShapeRate prior on constraint parameters\n")
     f.write(f"gamma_shape = {config['priors']['gamma_shape']}  # 3/2\n")
@@ -175,40 +177,34 @@ def _write_toml_with_exact_formatting(f, config):
     f.write("#\n# Environment definitions\n#\n")
     
     # Door environment
-    f.write("[environments.door]\n")
-    f.write("description = \"Two parallel walls with a gap between them\"\n\n")
-    
-    f.write("[[environments.door.obstacles]]\n")
-    f.write("center = [-40.0, 0.0]\n")
-    f.write("size = [70.0, 5.0]\n\n")
-    
-    f.write("[[environments.door.obstacles]]\n")
-    f.write("center = [40.0, 0.0]\n")
-    f.write("size = [70.0, 5.0]\n\n")
-    
+    if 'door' in config['environments'] and config['environments']['door']['obstacles']:
+        env = config['environments']['door']
+        f.write("[environments.door]\n")
+        f.write(f"description = \"{env['description']}\"\n\n")
+        for obstacle in env['obstacles']:
+            f.write("[[environments.door.obstacles]]\n")
+            f.write(f"center = {obstacle['center']}\n")
+            f.write(f"size = {obstacle['size']}\n\n")
+
     # Wall environment
-    f.write("[environments.wall]\n")
-    f.write("description = \"A single wall obstacle in the center\"\n\n")
-    
-    f.write("[[environments.wall.obstacles]]\n")
-    f.write("center = [0.0, 0.0]\n")
-    f.write("size = [10.0, 5.0]\n\n")
-    
+    if 'wall' in config['environments'] and config['environments']['wall']['obstacles']:
+        env = config['environments']['wall']
+        f.write("[environments.wall]\n")
+        f.write(f"description = \"{env['description']}\"\n\n")
+        for obstacle in env['obstacles']:
+            f.write("[[environments.wall.obstacles]]\n")
+            f.write(f"center = {obstacle['center']}\n")
+            f.write(f"size = {obstacle['size']}\n\n")
+
     # Combined environment
-    f.write("[environments.combined]\n")
-    f.write("description = \"A combination of walls and obstacles\"\n\n")
-    
-    f.write("[[environments.combined.obstacles]]\n")
-    f.write("center = [-50.0, 0.0]\n")
-    f.write("size = [70.0, 2.0]\n\n")
-    
-    f.write("[[environments.combined.obstacles]]\n")
-    f.write("center = [50.0, 0.0]\n")
-    f.write("size = [70.0, 2.0]\n\n")
-    
-    f.write("[[environments.combined.obstacles]]\n")
-    f.write("center = [5.0, -1.0]\n")
-    f.write("size = [3.0, 10.0]\n\n")
+    if 'combined' in config['environments'] and config['environments']['combined']['obstacles']:
+        env = config['environments']['combined']
+        f.write("[environments.combined]\n")
+        f.write(f"description = \"{env['description']}\"\n\n")
+        for obstacle in env['obstacles']:
+            f.write("[[environments.combined.obstacles]]\n")
+            f.write(f"center = {obstacle['center']}\n")
+            f.write(f"size = {obstacle['size']}\n\n")
     
     # Agents section
     f.write("#\n# Agent configurations\n#\n")
@@ -252,49 +248,44 @@ def _create_toml_config_structure(
     Returns:
         Dictionary representing the TOML configuration
     """
-    model_name = gnn_spec.get("name", "GNN_Model")
+    params = gnn_spec.get("initialparameterization", {})
     
     # Start with a standard structure based on the config.toml example
     toml_config = {
         "model": {
-            "dt": gnn_spec.get("dt", 1.0),
-            "gamma": gnn_spec.get("gamma", 1.0),
-            "nr_steps": gnn_spec.get("time_steps", 40),
-            "nr_iterations": gnn_spec.get("nr_iterations", 350),
-            "nr_agents": _get_agent_count(gnn_spec),
-            "softmin_temperature": gnn_spec.get("softmin_temperature", 10.0),
-            "intermediate_steps": gnn_spec.get("intermediate_steps", 10),
-            "save_intermediates": gnn_spec.get("save_intermediates", False),
+            "dt": params.get("dt", 1.0),
+            "gamma": params.get("gamma", 1.0),
+            "nr_steps": params.get("nr_steps", 40),
+            "nr_iterations": params.get("nr_iterations", 350),
+            "nr_agents": params.get("nr_agents", 4),
+            "softmin_temperature": params.get("softmin_temperature", 10.0),
+            "intermediate_steps": params.get("intermediate_steps", 10),
+            "save_intermediates": str(params.get("save_intermediates", False)).lower().strip().startswith("true"),
             "matrices": _extract_matrices(gnn_spec)
         },
         
         "priors": {
-            "initial_state_variance": gnn_spec.get("initial_state_variance", 100.0),
-            "control_variance": gnn_spec.get("control_variance", 0.1),
-            "goal_constraint_variance": gnn_spec.get("goal_constraint_variance", 1e-5),
-            "gamma_shape": gnn_spec.get("gamma_shape", 1.5),
-            "gamma_scale_factor": gnn_spec.get("gamma_scale_factor", 0.5)
+            "initial_state_variance": params.get("initial_state_variance", 100.0),
+            "control_variance": params.get("control_variance", 0.1),
+            "goal_constraint_variance": params.get("goal_constraint_variance", 1e-5),
+            "gamma_shape": params.get("gamma_shape", 1.5),
+            "gamma_scale_factor": params.get("gamma_scale_factor", 0.5)
         },
         
         "visualization": {
-            "x_limits": gnn_spec.get("x_limits", [-20, 20]),
-            "y_limits": gnn_spec.get("y_limits", [-20, 20]),
-            "fps": gnn_spec.get("fps", 15),
-            "heatmap_resolution": gnn_spec.get("heatmap_resolution", 100),
-            "plot_width": gnn_spec.get("plot_width", 800),
-            "plot_height": gnn_spec.get("plot_height", 400),
-            "agent_alpha": gnn_spec.get("agent_alpha", 1.0),
-            "target_alpha": gnn_spec.get("target_alpha", 0.2),
-            "color_palette": gnn_spec.get("color_palette", "tab10")
+            "x_limits": params.get("x_limits", [-20, 20]),
+            "y_limits": params.get("y_limits", [-20, 20]),
+            "fps": params.get("fps", 15),
+            "heatmap_resolution": params.get("heatmap_resolution", 100),
+            "plot_width": params.get("plot_width", 800),
+            "plot_height": params.get("plot_height", 400),
+            "agent_alpha": params.get("agent_alpha", 1.0),
+            "target_alpha": params.get("target_alpha", 0.2),
+            "color_palette": params.get("color_palette", "tab10")
         },
         
-        # Use standard environments from gold standard
         "environments": _extract_environments(gnn_spec),
-        
-        # Use agents from GNN spec or default agents
         "agents": _extract_agents(gnn_spec),
-        
-        # Add standard experiment configuration
         "experiments": _extract_experiments(gnn_spec)
     }
     
@@ -302,111 +293,128 @@ def _create_toml_config_structure(
 
 def _get_agent_count(gnn_spec: Dict[str, Any]) -> int:
     """Extract the number of agents from the GNN specification."""
+    params = gnn_spec.get("initialparameterization", {})
     if "agents" in gnn_spec and isinstance(gnn_spec["agents"], list):
         return len(gnn_spec["agents"])
-    return gnn_spec.get("nr_agents", 4)  # Default to 4 agents
+    return params.get("nr_agents", 4)  # Default to 4 agents
 
 def _extract_matrices(gnn_spec: Dict[str, Any]) -> Dict[str, Any]:
     """Extract state space matrices from the GNN specification."""
     matrices = {}
+    params = gnn_spec.get("initialparameterization", {})
     
     # Use provided matrices if available, otherwise use defaults
-    if "matrices" in gnn_spec:
-        gnn_matrices = gnn_spec["matrices"]
-        if "A" in gnn_matrices:
-            matrices["A"] = gnn_matrices["A"]
-        else:
-            # Default state transition matrix [1 dt 0 0; 0 1 0 0; 0 0 1 dt; 0 0 0 1]
-            matrices["A"] = [
-                [1.0, 1.0, 0.0, 0.0],
-                [0.0, 1.0, 0.0, 0.0],
-                [0.0, 0.0, 1.0, 1.0],
-                [0.0, 0.0, 0.0, 1.0]
-            ]
-        
-        if "B" in gnn_matrices:
-            matrices["B"] = gnn_matrices["B"]
-        else:
-            # Default control input matrix [0 0; dt 0; 0 0; 0 dt]
-            matrices["B"] = [
-                [0.0, 0.0],
-                [1.0, 0.0],
-                [0.0, 0.0],
-                [0.0, 1.0]
-            ]
-        
-        if "C" in gnn_matrices:
-            matrices["C"] = gnn_matrices["C"]
-        else:
-            # Default observation matrix [1 0 0 0; 0 0 1 0]
-            matrices["C"] = [
-                [1.0, 0.0, 0.0, 0.0],
-                [0.0, 0.0, 1.0, 0.0]
-            ]
+    if "A" in params:
+        matrices["A"] = params["A"]
     else:
-        # Default matrices if none provided
+        # Default state transition matrix [1 dt 0 0; 0 1 0 0; 0 0 1 dt; 0 0 0 1]
         matrices["A"] = [
             [1.0, 1.0, 0.0, 0.0],
             [0.0, 1.0, 0.0, 0.0],
             [0.0, 0.0, 1.0, 1.0],
             [0.0, 0.0, 0.0, 1.0]
         ]
+    
+    if "B" in params:
+        matrices["B"] = params["B"]
+    else:
+        # Default control input matrix [0 0; dt 0; 0 0; 0 dt]
         matrices["B"] = [
             [0.0, 0.0],
             [1.0, 0.0],
             [0.0, 0.0],
             [0.0, 1.0]
         ]
+    
+    if "C" in params:
+        matrices["C"] = params["C"]
+    else:
+        # Default observation matrix [1 0 0 0; 0 0 1 0]
         matrices["C"] = [
             [1.0, 0.0, 0.0, 0.0],
             [0.0, 0.0, 1.0, 0.0]
         ]
-    
+
     return matrices
 
 def _extract_environments(gnn_spec: Dict[str, Any]) -> Dict[str, Any]:
     """Extract environment definitions from the GNN specification."""
-    # Always use the standard environments from the gold standard
-    return {
+    params = gnn_spec.get("initialparameterization", {})
+    
+    environments = {
         "door": {
             "description": "Two parallel walls with a gap between them",
-            "obstacles": [
-                {"center": [-40.0, 0.0], "size": [70.0, 5.0]},
-                {"center": [40.0, 0.0], "size": [70.0, 5.0]}
-            ]
+            "obstacles": []
         },
         "wall": {
             "description": "A single wall obstacle in the center",
-            "obstacles": [
-                {"center": [0.0, 0.0], "size": [10.0, 5.0]}
-            ]
+            "obstacles": []
         },
         "combined": {
             "description": "A combination of walls and obstacles",
-            "obstacles": [
-                {"center": [-50.0, 0.0], "size": [70.0, 2.0]},
-                {"center": [50.0, 0.0], "size": [70.0, 2.0]},
-                {"center": [5.0, -1.0], "size": [3.0, 10.0]}
-            ]
+            "obstacles": []
         }
     }
 
+    if "door_obstacle_center_1" in params and "door_obstacle_size_1" in params:
+        environments["door"]["obstacles"].append({
+            "center": params["door_obstacle_center_1"],
+            "size": params["door_obstacle_size_1"]
+        })
+    if "door_obstacle_center_2" in params and "door_obstacle_size_2" in params:
+        environments["door"]["obstacles"].append({
+            "center": params["door_obstacle_center_2"],
+            "size": params["door_obstacle_size_2"]
+        })
+
+    if "wall_obstacle_center" in params and "wall_obstacle_size" in params:
+        environments["wall"]["obstacles"].append({
+            "center": params["wall_obstacle_center"],
+            "size": params["wall_obstacle_size"]
+        })
+
+    if "combined_obstacle_center_1" in params and "combined_obstacle_size_1" in params:
+        environments["combined"]["obstacles"].append({
+            "center": params["combined_obstacle_center_1"],
+            "size": params["combined_obstacle_size_1"]
+        })
+    if "combined_obstacle_center_2" in params and "combined_obstacle_size_2" in params:
+        environments["combined"]["obstacles"].append({
+            "center": params["combined_obstacle_center_2"],
+            "size": params["combined_obstacle_size_2"]
+        })
+    if "combined_obstacle_center_3" in params and "combined_obstacle_size_3" in params:
+        environments["combined"]["obstacles"].append({
+            "center": params["combined_obstacle_center_3"],
+            "size": params["combined_obstacle_size_3"]
+        })
+        
+    return environments
+
 def _extract_agents(gnn_spec: Dict[str, Any]) -> List[Dict[str, Any]]:
     """Extract agent configurations from the GNN specification."""
-    # Use agents from GNN spec if available, otherwise use defaults
-    if "agents" in gnn_spec and isinstance(gnn_spec["agents"], list):
-        agents = []
-        for i, agent_info in enumerate(gnn_spec["agents"]):
-            agent_config = {
-                "id": agent_info.get("id", i + 1),
-                "radius": agent_info.get("radius", 1.0),
-                "initial_position": agent_info.get("initial_position", [0.0, 0.0]),
-                "target_position": agent_info.get("target_position", [0.0, 0.0])
-            }
-            agents.append(agent_config)
-        return agents
-    
-    # Default agents if none provided
+    params = gnn_spec.get("initialparameterization", {})
+    nr_agents = params.get("nr_agents", 0)
+    agents = []
+
+    if nr_agents > 0:
+        for i in range(1, nr_agents + 1):
+            agent_id = params.get(f"agent{i}_id")
+            radius = params.get(f"agent{i}_radius")
+            initial_pos = params.get(f"agent{i}_initial_position")
+            target_pos = params.get(f"agent{i}_target_position")
+
+            if all(v is not None for v in [agent_id, radius, initial_pos, target_pos]):
+                agents.append({
+                    "id": agent_id,
+                    "radius": radius,
+                    "initial_position": initial_pos,
+                    "target_position": target_pos
+                })
+        if len(agents) == nr_agents:
+            return agents
+            
+    # Fallback to default agents if extraction fails
     return [
         {
             "id": 1,
@@ -436,14 +444,16 @@ def _extract_agents(gnn_spec: Dict[str, Any]) -> List[Dict[str, Any]]:
 
 def _extract_experiments(gnn_spec: Dict[str, Any]) -> Dict[str, Any]:
     """Extract experiment configurations from the GNN specification."""
+    params = gnn_spec.get("initialparameterization", {})
+    
     # Use experiment settings from GNN spec if available, otherwise use defaults
     experiments = {
-        "seeds": gnn_spec.get("seeds", [42, 123]),
-        "results_dir": gnn_spec.get("results_dir", "results"),
-        "animation_template": gnn_spec.get("animation_template", "{environment}_{seed}.gif"),
-        "control_vis_filename": gnn_spec.get("control_vis_filename", "control_signals.gif"),
-        "obstacle_distance_filename": gnn_spec.get("obstacle_distance_filename", "obstacle_distance.png"),
-        "path_uncertainty_filename": gnn_spec.get("path_uncertainty_filename", "path_uncertainty.png"),
-        "convergence_filename": gnn_spec.get("convergence_filename", "convergence.png")
+        "seeds": params.get("experiment_seeds", [42, 123]),
+        "results_dir": params.get("results_dir", "results"),
+        "animation_template": params.get("animation_template", "{environment}_{seed}.gif"),
+        "control_vis_filename": params.get("control_vis_filename", "control_signals.gif"),
+        "obstacle_distance_filename": params.get("obstacle_distance_filename", "obstacle_distance.png"),
+        "path_uncertainty_filename": params.get("path_uncertainty_filename", "path_uncertainty.png"),
+        "convergence_filename": params.get("convergence_filename", "convergence.png")
     }
     return experiments 
