@@ -86,8 +86,7 @@ class ScalaSerializer(BaseGNNSerializer):
         lines.append("// MODEL_DATA: " + json.dumps(model_data, separators=(',', ':')))
         lines.append("")
         
-        return "
-".join(lines)
+        return '\n'.join(lines)
     
     def _serialize_time_spec(self, time_spec):
         """Serialize time specification object."""
