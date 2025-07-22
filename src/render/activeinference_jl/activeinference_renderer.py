@@ -2,8 +2,8 @@
 """
 ActiveInference.jl Renderer Module for GNN Specifications
 
-This module provides rendering capabilities for GNN specifications to
-ActiveInference.jl code and configurations.
+This module provides streamlined rendering capabilities for GNN specifications to
+ActiveInference.jl code, focusing on core functionality and scientific validity.
 """
 
 import logging
@@ -25,16 +25,11 @@ def render_gnn_to_activeinference_jl(
     Args:
         gnn_spec: The GNN specification as a Python dictionary
         output_path: Path where the Julia script will be saved
-        options: Rendering options (analysis_type, include_visualization, etc.)
+        options: Rendering options
         
     Returns:
         Tuple of (success: bool, message: str, artifact_uris: List[str])
     """
-    options = options or {}
-    analysis_type = options.get("analysis_type", "comprehensive")
-    include_visualization = options.get("include_visualization", True)
-    include_export = options.get("include_export", True)
-    
     try:
         logger.info(f"Rendering GNN specification to ActiveInference.jl script for model: {gnn_spec.get('name', 'unknown')}")
         
@@ -42,12 +37,7 @@ def render_gnn_to_activeinference_jl(
         model_info = extract_model_info(gnn_spec)
         
         # Generate Julia script content
-        julia_script = generate_activeinference_script(
-            model_info, 
-            analysis_type, 
-            include_visualization, 
-            include_export
-        )
+        julia_script = generate_activeinference_script(model_info)
         
         # Ensure output directory exists
         output_path.parent.mkdir(parents=True, exist_ok=True)
@@ -68,12 +58,7 @@ def render_gnn_to_activeinference_jl(
 def extract_model_info(gnn_spec: Dict[str, Any]) -> Dict[str, Any]:
     """
     Extract relevant model information from GNN specification for ActiveInference.jl.
-    
-    Args:
-        gnn_spec: The GNN specification dictionary
-        
-    Returns:
-        Dictionary with extracted model information
+    Robustly handles GNN state space and parameter extraction.
     """
     model_info = {
         "name": gnn_spec.get("name", "gnn_model"),
@@ -82,109 +67,151 @@ def extract_model_info(gnn_spec: Dict[str, Any]) -> Dict[str, Any]:
         "n_observations": [],
         "n_controls": [],
         "policy_length": 1,
-        "A_matrices": {},
-        "B_matrices": {},
-        "C_vectors": {},
-        "D_vectors": {},
         "metadata": {}
     }
+
+    # --- Robust state/obs/action extraction ---
+    statespace = gnn_spec.get("statespaceblock", [])
+    n_states = None
+    n_obs = None
+    n_actions = None
     
-    # Extract state space information
-    statespace = gnn_spec.get("StateSpaceBlock", gnn_spec.get("statespaceblock", []))
-    if isinstance(statespace, list):
-        for entry in statespace:
-            if isinstance(entry, dict):
-                var_name = entry.get("variable", "")
-                dims = entry.get("dimensions", [])
-                
-                # Categorize variables and extract dimensions
-                if var_name.startswith("s_f"):
-                    # State factor
-                    if dims:
-                        model_info["n_states"].append(dims[0])
-                elif var_name.startswith("o_m"):
-                    # Observation modality
-                    if dims:
-                        model_info["n_observations"].append(dims[0])
-                elif var_name.startswith("u_c"):
-                    # Control factor
-                    if dims:
-                        model_info["n_controls"].append(dims[0])
+    for entry in statespace:
+        var_id = entry.get("id", "")
+        dims = entry.get("dimensions", "")
+        if var_id == "s":
+            # Hidden state: e.g., '3,1,type=float'
+            try:
+                n_states = int(dims.split(",")[0])
+            except Exception:
+                pass
+        elif var_id == "o":
+            # Observation: e.g., '3,1,type=int'
+            try:
+                n_obs = int(dims.split(",")[0])
+            except Exception:
+                pass
+        elif var_id == "u":
+            # Action: e.g., '1,type=int' (but see B for action count)
+            try:
+                n_actions = int(dims.split(",")[0])
+            except Exception:
+                pass
+        elif var_id == "A":
+            # A matrix: e.g., '3,3,type=float'
+            try:
+                n_obs = int(dims.split(",")[0])
+                n_states = int(dims.split(",")[1])
+            except Exception:
+                pass
+        elif var_id == "B":
+            # B matrix: e.g., '3,3,3,type=float'
+            try:
+                n_states = int(dims.split(",")[0])
+                n_actions = int(dims.split(",")[2])
+            except Exception:
+                pass
     
-    # Set defaults if not extracted
-    if not model_info["n_states"]:
-        model_info["n_states"] = [2]  # Default binary state
-    if not model_info["n_observations"]:
-        model_info["n_observations"] = [2]  # Default binary observation
-    if not model_info["n_controls"]:
-        model_info["n_controls"] = [2]  # Default binary control
+    # Fallback to ModelParameters if needed
+    if n_states is None or n_obs is None or n_actions is None:
+        params = gnn_spec.get("raw_sections", {}).get("ModelParameters", "")
+        import re
+        m_states = re.search(r"num_hidden_states:\s*(\d+)", params)
+        m_obs = re.search(r"num_obs:\s*(\d+)", params)
+        m_actions = re.search(r"num_actions:\s*(\d+)", params)
+        if m_states:
+            n_states = int(m_states.group(1))
+        if m_obs:
+            n_obs = int(m_obs.group(1))
+        if m_actions:
+            n_actions = int(m_actions.group(1))
     
-    # Extract matrices from InitialParameterization if available
-    initial_params = gnn_spec.get("InitialParameterization", gnn_spec.get("initial_parameterization", ""))
-    if initial_params:
-        model_info["matrices"] = parse_initial_parameterization(initial_params)
+    # Final fallback: error if any are missing
+    if n_states is None or n_obs is None or n_actions is None:
+        raise ValueError("Could not extract n_states, n_obs, n_actions from GNN spec. Please check the GNN file.")
     
-    # Extract other metadata
+    model_info["n_states"] = [n_states]
+    model_info["n_observations"] = [n_obs]
+    model_info["n_controls"] = [n_actions]
+
+    # --- Extract matrices from initialparameterization ---
+    initial_params = gnn_spec.get("initialparameterization", {})
+    if not initial_params:
+        # Try legacy field
+        initial_params = gnn_spec.get("InitialParameterization", {})
+    if not initial_params:
+        raise ValueError("No initialparameterization found in GNN spec.")
+    
+    model_info["A"] = initial_params.get("A")
+    model_info["B"] = initial_params.get("B")
+    model_info["C"] = initial_params.get("C")
+    model_info["D"] = initial_params.get("D")
+    model_info["E"] = initial_params.get("E")
+    
+    if any(x is None for x in [model_info["A"], model_info["B"], model_info["C"], model_info["D"], model_info["E"]]):
+        raise ValueError("Missing one or more of A, B, C, D, E in initialparameterization.")
+
+    # --- Metadata ---
     model_info["metadata"] = {
         "original_format": "GNN",
         "conversion_timestamp": "auto-generated",
         "source_sections": list(gnn_spec.keys())
     }
-    
     return model_info
 
-def parse_initial_parameterization(params_text: str) -> Dict[str, Any]:
+def generate_activeinference_script(model_info: Dict[str, Any]) -> str:
     """
-    Parse InitialParameterization text to extract matrix definitions.
-    
-    Args:
-        params_text: Text content of InitialParameterization section
-        
-    Returns:
-        Dictionary with parsed matrix information
-    """
-    matrices = {}
-    
-    # This is a simplified parser - could be made more sophisticated
-    lines = params_text.split('\n') if isinstance(params_text, str) else []
-    
-    for line in lines:
-        line = line.strip()
-        if '=' in line and not line.startswith('#'):
-            try:
-                name, value = line.split('=', 1)
-                name = name.strip()
-                value = value.strip()
-                
-                # Store matrix definitions for later processing
-                matrices[name] = value
-            except:
-                continue
-    
-    return matrices
-
-def generate_activeinference_script(
-    model_info: Dict[str, Any],
-    analysis_type: str = "comprehensive",
-    include_visualization: bool = True,
-    include_export: bool = True
-) -> str:
-    """
-    Generate the actual ActiveInference.jl script content.
+    Generate a streamlined ActiveInference.jl script content.
     
     Args:
         model_info: Extracted model information
-        analysis_type: Type of analysis to include
-        include_visualization: Whether to include visualization code
-        include_export: Whether to include export functionality
         
     Returns:
         Generated Julia script as string
     """
-    script_parts = []
+    # Extract dimensions
+    n_states = model_info["n_states"][0]
+    n_obs = model_info["n_observations"][0]
+    n_actions = model_info["n_controls"][0]
     
-    # Script header
-    script_parts.append(f'''#!/usr/bin/env julia
+    # Extract matrices
+    A_matrix = model_info["A"]
+    B_matrix = model_info["B"]
+    C_vector = model_info["C"]
+    D_vector = model_info["D"]
+    E_vector = model_info["E"]
+    
+    # Convert to Julia format
+    def matrix_to_julia(matrix_data):
+        if isinstance(matrix_data, list):
+            if isinstance(matrix_data[0], list):
+                if isinstance(matrix_data[0][0], list):
+                    # 3D matrix (B matrix)
+                    return "[" + ", ".join([
+                        "[" + ", ".join([
+                            "[" + ", ".join(str(x) for x in row) + "]"
+                            for row in slice
+                        ]) + "]"
+                        for slice in matrix_data
+                    ]) + "]"
+                else:
+                    # 2D matrix (A matrix)
+                    return "[" + ", ".join([
+                        "[" + ", ".join(str(x) for x in row) + "]"
+                        for row in matrix_data
+                    ]) + "]"
+            else:
+                # 1D vector (C, D, E vectors)
+                return "[" + ", ".join(str(x) for x in matrix_data) + "]"
+        return str(matrix_data)
+    
+    julia_A = matrix_to_julia(A_matrix)
+    julia_B = matrix_to_julia(B_matrix)
+    julia_C = matrix_to_julia(C_vector)
+    julia_D = matrix_to_julia(D_vector)
+    julia_E = matrix_to_julia(E_vector)
+    
+    script = f'''#!/usr/bin/env julia
 
 """
 ActiveInference.jl Script for GNN Model: {model_info["name"]}
@@ -192,261 +219,230 @@ ActiveInference.jl Script for GNN Model: {model_info["name"]}
 Generated from GNN specification.
 {model_info["description"]}
 
-Analysis Type: {analysis_type}
-Visualization: {"Enabled" if include_visualization else "Disabled"}
-Export: {"Enabled" if include_export else "Disabled"}
+Model Dimensions:
+- States: {n_states}
+- Observations: {n_obs}  
+- Actions: {n_actions}
 """
 
 using Pkg
+using Dates
+using Logging
+using DelimitedFiles
+using Random
+using Statistics
+using LinearAlgebra
 using ActiveInference
 using Distributions
-using LinearAlgebra
-using Random''')
-    
-    if include_visualization:
-        script_parts.append('''using Plots
-using StatsPlots''')
-    
-    if include_export:
-        script_parts.append('''using DelimitedFiles
-using Dates''')
-    
-    # Model setup
-    script_parts.append(f'''
 
-# Model Configuration
+# Global configuration
+const SCRIPT_VERSION = "1.0.0"
 const MODEL_NAME = "{model_info["name"]}"
-const N_STATES = {model_info["n_states"]}
-const N_OBSERVATIONS = {model_info["n_observations"]}
-const N_CONTROLS = {model_info["n_controls"]}
-const POLICY_LENGTH = {model_info["policy_length"]}
+const N_STATES = {n_states}
+const N_OBSERVATIONS = {n_obs}
+const N_CONTROLS = {n_actions}
+const POLICY_LENGTH = 1
 
-println("Setting up ActiveInference.jl model: $MODEL_NAME")
-println("States: $N_STATES")
-println("Observations: $N_OBSERVATIONS")
-println("Controls: $N_CONTROLS")''')
-    
-    # Model creation
-    script_parts.append('''
+println("="^70)
+println("ActiveInference.jl Script for GNN Model: $MODEL_NAME")
+println("="^70)
+println("Julia version: $(VERSION)")
+println("Date: $(now())")
+println("Model dimensions: States=$N_STATES, Observations=$N_OBSERVATIONS, Actions=$N_CONTROLS")
+println()
 
-# Create generative model
-function create_generative_model()
-    # Create A matrices (observation model)
-    A = Vector{Array{Float64}}(undef, length(N_OBSERVATIONS))
-    for (i, n_obs) in enumerate(N_OBSERVATIONS)
-        n_states_total = prod(N_STATES)
-        A_matrix = ones(n_obs, n_states_total)
-        A[i] = A_matrix ./ sum(A_matrix; dims=1)
+# Setup output directory
+timestamp = Dates.format(now(), "yyyy-mm-dd_HH-MM-SS")
+output_dir = "activeinference_outputs_$timestamp"
+mkpath(output_dir)
+println("📁 Output directory: $output_dir")
+
+# Create model matrices from GNN specification
+println("🔧 Creating model matrices from GNN specification...")
+
+# A matrix (observation model)
+A_matrix = {julia_A}
+println("✅ A matrix created: $(size(A_matrix))")
+
+# B matrix (transition model) 
+B_matrix = {julia_B}
+println("✅ B matrix created: $(size(B_matrix))")
+
+# C vector (preferences)
+C_vector = {julia_C}
+println("✅ C vector created: $(length(C_vector))")
+
+# D vector (prior beliefs)
+D_vector = {julia_D}
+println("✅ D vector created: $(length(D_vector))")
+
+# E vector (policy priors)
+E_vector = {julia_E}
+println("✅ E vector created: $(length(E_vector))")
+
+# Normalize matrices to ensure proper probability distributions
+println("🔧 Normalizing matrices...")
+
+# Normalize A matrix (columns should sum to 1)
+for col in 1:size(A_matrix, 2)
+    col_sum = sum(A_matrix[:, col])
+    if col_sum > 0
+        A_matrix[:, col] ./= col_sum
     end
-    
-    # Create B matrices (transition model)
-    B = Vector{Array{Float64}}(undef, length(N_STATES))
-    for (i, n_state) in enumerate(N_STATES)
-        n_actions = length(N_CONTROLS) > 0 ? N_CONTROLS[min(i, length(N_CONTROLS))] : 1
-        B_matrix = ones(n_state, n_state, n_actions)
-        B[i] = B_matrix ./ sum(B_matrix; dims=1)
-    end
-    
-    # Create C vectors (preferences)
-    C = Vector{Vector{Float64}}(undef, length(N_OBSERVATIONS))
-    for (i, n_obs) in enumerate(N_OBSERVATIONS)
-        C[i] = zeros(n_obs)
-    end
-    
-    # Create D vectors (initial beliefs)
-    D = Vector{Vector{Float64}}(undef, length(N_STATES))
-    for (i, n_state) in enumerate(N_STATES)
-        D_vector = ones(n_state)
-        D[i] = D_vector ./ sum(D_vector)
-    end
-    
-    return A, B, C, D
 end
 
-# Create the model
-A, B, C, D = create_generative_model()
-println("Generative model created successfully")''')
-    
-    # Analysis based on type
-    if analysis_type == "basic":
-        script_parts.append('''
-
-# Basic simulation
-function run_basic_simulation()
-    println("Running basic ActiveInference simulation...")
-    
-    # Simple agent setup and simulation
-    n_timesteps = 10
-    observations = []
-    actions = []
-    beliefs = []
-    
-    for t in 1:n_timesteps
-        # Simulate one timestep
-        obs = rand(1:N_OBSERVATIONS[1])
-        action = rand(1:N_CONTROLS[1])
-        
-        push!(observations, obs)
-        push!(actions, action)
-        push!(beliefs, rand(N_STATES[1]))
-        
-        println("t=$t: obs=$obs, action=$action")
+# Normalize B matrix (each action slice should have columns summing to 1)
+for action in 1:size(B_matrix, 3)
+    for col in 1:size(B_matrix, 2)
+        col_sum = sum(B_matrix[:, col, action])
+        if col_sum > 0
+            B_matrix[:, col, action] ./= col_sum
+        end
     end
-    
-    return observations, actions, beliefs
 end
 
-observations, actions, beliefs = run_basic_simulation()''')
-    
-    elif analysis_type == "comprehensive":
-        script_parts.append('''
+# Normalize vectors
+D_vector ./= sum(D_vector)
+E_vector ./= sum(E_vector)
 
-# Comprehensive analysis
-function run_comprehensive_analysis()
-    println("Running comprehensive ActiveInference analysis...")
+println("✅ All matrices normalized")
+
+# Create ActiveInference.jl agent
+println("🤖 Creating ActiveInference.jl agent...")
+
+try
+    # Convert to ActiveInference.jl format
+    A = [A_matrix]  # Vector of matrices for each modality
+    B = [B_matrix]  # Vector of matrices for each state factor
+    C = [C_vector]  # Vector of preference vectors
+    D = [D_vector]  # Vector of prior vectors
     
-    # Extended simulation with planning and learning
-    n_timesteps = 50
-    n_trials = 10
+    # Calculate number of policies
+    n_policies = N_CONTROLS
+    E = ones(n_policies) ./ n_policies  # Uniform policy prior
     
-    results = Dict()
-    results["observations"] = []
-    results["actions"] = []
-    results["beliefs"] = []
-    results["free_energy"] = []
+    # Agent settings
+    settings = Dict(
+        "policy_len" => POLICY_LENGTH,
+        "n_states" => [N_STATES],
+        "n_observations" => [N_OBSERVATIONS],
+        "n_controls" => [N_CONTROLS]
+    )
     
-    for trial in 1:n_trials
-        println("Trial $trial of $n_trials")
-        
-        trial_obs = []
-        trial_actions = []
-        trial_beliefs = []
-        trial_fe = []
-        
-        for t in 1:n_timesteps
-            # Simulate with more sophisticated inference
-            obs = rand(1:N_OBSERVATIONS[1])
-            action = rand(1:N_CONTROLS[1])
-            belief = normalize(rand(N_STATES[1]))
-            fe = -sum(belief .* log.(belief .+ 1e-16))  # Entropy approximation
-            
-            push!(trial_obs, obs)
-            push!(trial_actions, action)
-            push!(trial_beliefs, belief)
-            push!(trial_fe, fe)
+    # Agent parameters
+    parameters = Dict(
+        "alpha" => 16.0,  # Action precision
+        "beta" => 1.0,    # Policy precision
+        "gamma" => 16.0,  # Expected free energy precision
+        "eta" => 0.1,     # Learning rate
+        "omega" => 1.0    # Evidence accumulation rate
+    )
+    
+    # Initialize agent
+    aif_agent = init_aif(A, B; C=C, D=D, E=E, settings=settings, parameters=parameters, verbose=false)
+    println("✅ Agent initialized successfully")
+    
+    # Run simulation
+    println("🚀 Running simulation...")
+    n_steps = 20
+    observations_log = []
+    actions_log = []
+    beliefs_log = []
+    steps_log = []
+    
+    Random.seed!(42)  # Reproducibility
+    
+    for step in 1:n_steps
+        # Generate observation (simplified)
+        if step == 1
+            observation = [1]  # Start with first observation
+        else
+            # Generate observation based on current state belief
+            state_prob = aif_agent.qs_current[1]
+            obs_prob = A_matrix[:, argmax(state_prob)]
+            observation = [rand(Categorical(obs_prob))]
         end
+        push!(observations_log, observation[1])
         
-        push!(results["observations"], trial_obs)
-        push!(results["actions"], trial_actions)
-        push!(results["beliefs"], trial_beliefs)
-        push!(results["free_energy"], trial_fe)
+        # Agent inference and action
+        infer_states!(aif_agent, observation)
+        infer_policies!(aif_agent)
+        sample_action!(aif_agent)
+        
+        push!(actions_log, aif_agent.action[1])
+        push!(beliefs_log, aif_agent.qs_current[1][1])  # First state belief
+        push!(steps_log, step)
+        
+        if step % 5 == 0
+            println("Step $step: obs=$(observation[1]), action=$(aif_agent.action[1]), belief=$(round(aif_agent.qs_current[1][1], digits=3))")
+        end
     end
     
-    return results
+    # Save results
+    println("💾 Saving results...")
+    
+    # Save simulation data
+    results_data = hcat(steps_log, observations_log, actions_log, beliefs_log)
+    results_file = joinpath(output_dir, "simulation_results.csv")
+    open(results_file, "w") do f
+        println(f, "# ActiveInference.jl Simulation Results")
+        println(f, "# Generated: $(now())")
+        println(f, "# Model: $MODEL_NAME")
+        println(f, "# Steps: $n_steps")
+        println(f, "# Columns: step, observation, action, belief_state_1")
+        writedlm(f, results_data, ',')
+    end
+    
+    # Save model parameters
+    params_file = joinpath(output_dir, "model_parameters.json")
+    model_params = Dict(
+        "name" => MODEL_NAME,
+        "n_states" => N_STATES,
+        "n_observations" => N_OBSERVATIONS,
+        "n_actions" => N_CONTROLS,
+        "A_matrix" => A_matrix,
+        "B_matrix" => B_matrix,
+        "C_vector" => C_vector,
+        "D_vector" => D_vector,
+        "E_vector" => E_vector,
+        "generated" => now()
+    )
+    
+    open(params_file, "w") do f
+        JSON.print(f, model_params, 2)
+    end
+    
+    # Create summary
+    summary_file = joinpath(output_dir, "summary.txt")
+    open(summary_file, "w") do f
+        println(f, "ActiveInference.jl Simulation Summary")
+        println(f, "Generated: $(now())")
+        println(f, "Model: $MODEL_NAME")
+        println(f, "Steps: $n_steps")
+        println(f, "Final belief: $(round(beliefs_log[end], digits=3))")
+        println(f, "Action distribution: $(countmap(actions_log))")
+        println(f, "Observation distribution: $(countmap(observations_log))")
+    end
+    
+    println("✅ Simulation completed successfully!")
+    println("📊 Results saved to: $output_dir")
+    println("📈 Final belief: $(round(beliefs_log[end], digits=3))")
+    println("🎯 Action distribution: $(countmap(actions_log))")
+    
+catch e
+    println("❌ Error during simulation: $e")
+    println("Stack trace:")
+    for (exc, bt) in Base.catch_stack()
+        showerror(stdout, exc, bt)
+        println()
+    end
 end
 
-results = run_comprehensive_analysis()''')
+println("\\nActiveInference.jl script completed!")
+println("Model: $MODEL_NAME")
+'''
     
-    elif analysis_type == "all":
-        script_parts.append('''
-
-# Complete analysis suite
-include("enhanced_analysis_suite.jl")
-include("statistical_analysis.jl")
-include("uncertainty_quantification.jl")
-
-# Run all analyses
-println("Running complete ActiveInference.jl analysis suite...")
-results = run_all_analyses(A, B, C, D)''')
-    
-    # Visualization
-    if include_visualization:
-        script_parts.append('''
-
-# Visualization
-if @isdefined(results)
-    println("Creating visualizations...")
-    
-    try
-        # Plot results
-        if haskey(results, "free_energy") && length(results["free_energy"]) > 0
-            fe_plot = plot(results["free_energy"][1], 
-                          title="Free Energy Over Time",
-                          xlabel="Time Step", 
-                          ylabel="Free Energy",
-                          linewidth=2)
-            savefig(fe_plot, "free_energy_plot.png")
-            println("Saved free energy plot")
-        end
-        
-        if haskey(results, "observations") && length(results["observations"]) > 0
-            obs_plot = plot(results["observations"][1], 
-                           title="Observations Over Time",
-                           xlabel="Time Step", 
-                           ylabel="Observation",
-                           linewidth=2, 
-                           seriestype=:scatter)
-            savefig(obs_plot, "observations_plot.png")
-            println("Saved observations plot")
-        end
-        
-    catch e
-        @warn "Visualization failed: $e"
-    end
-end''')
-    
-    # Export
-    if include_export:
-        script_parts.append('''
-
-# Export results
-if @isdefined(results)
-    println("Exporting results...")
-    
-    try
-        timestamp = Dates.format(now(), "yyyy-mm-dd_HH-MM-SS")
-        export_dir = "activeinference_export_$timestamp"
-        mkpath(export_dir)
-        
-        # Export to CSV
-        if haskey(results, "free_energy") && length(results["free_energy"]) > 0
-            writedlm("$export_dir/free_energy.csv", results["free_energy"][1], ',')
-        end
-        
-        if haskey(results, "observations") && length(results["observations"]) > 0
-            writedlm("$export_dir/observations.csv", results["observations"][1], ',')
-        end
-        
-        if haskey(results, "actions") && length(results["actions"]) > 0
-            writedlm("$export_dir/actions.csv", results["actions"][1], ',')
-        end
-        
-        # Export model parameters
-        model_params = Dict(
-            "n_states" => N_STATES,
-            "n_observations" => N_OBSERVATIONS,
-            "n_controls" => N_CONTROLS,
-            "model_name" => MODEL_NAME
-        )
-        
-        open("$export_dir/model_parameters.json", "w") do f
-            JSON.print(f, model_params, 2)
-        end
-        
-        println("Results exported to: $export_dir")
-        
-    catch e
-        @warn "Export failed: $e"
-    end
-end''')
-    
-    # Script footer
-    script_parts.append('''
-
-println("ActiveInference.jl script completed successfully")
-println("Model: $MODEL_NAME")''')
-    
-    return '\n'.join(script_parts)
+    return script
 
 # Main rendering function that can be called from other modules
 def render_gnn_to_activeinference_combined(
@@ -455,7 +451,7 @@ def render_gnn_to_activeinference_combined(
     options: Optional[Dict[str, Any]] = None
 ) -> Tuple[bool, str, List[str]]:
     """
-    Render a GNN specification to multiple ActiveInference.jl outputs.
+    Render a GNN specification to ActiveInference.jl script (simplified version).
     
     Args:
         gnn_spec: The GNN specification as a Python dictionary
@@ -471,58 +467,11 @@ def render_gnn_to_activeinference_combined(
     # Ensure output directory exists
     output_dir.mkdir(parents=True, exist_ok=True)
     
-    all_artifacts = []
-    all_messages = []
-    overall_success = True
+    # Render main script
+    main_path = output_dir / f"{model_name}.jl"
+    success, msg, artifacts = render_gnn_to_activeinference_jl(gnn_spec, main_path, options)
     
-    # Render basic script
-    basic_path = output_dir / f"{model_name}_basic.jl"
-    success_basic, msg_basic, artifacts_basic = render_gnn_to_activeinference_jl(
-        gnn_spec, basic_path, {**options, "analysis_type": "basic"}
-    )
-    
-    if success_basic:
-        all_artifacts.extend(artifacts_basic)
-        all_messages.append(f"Basic script: {msg_basic}")
+    if success:
+        return True, f"ActiveInference.jl script rendered: {msg}", artifacts
     else:
-        overall_success = False
-        all_messages.append(f"Basic script failed: {msg_basic}")
-    
-    # Render comprehensive script
-    comprehensive_path = output_dir / f"{model_name}_comprehensive.jl"
-    success_comp, msg_comp, artifacts_comp = render_gnn_to_activeinference_jl(
-        gnn_spec, comprehensive_path, {**options, "analysis_type": "comprehensive"}
-    )
-    
-    if success_comp:
-        all_artifacts.extend(artifacts_comp)
-        all_messages.append(f"Comprehensive script: {msg_comp}")
-    else:
-        overall_success = False
-        all_messages.append(f"Comprehensive script failed: {msg_comp}")
-    
-    # Copy analysis suite files
-    try:
-        import shutil
-        current_dir = Path(__file__).parent
-        analysis_files = [
-            "enhanced_analysis_suite.jl",
-            "statistical_analysis.jl", 
-            "uncertainty_quantification.jl",
-            "meta_cognitive_analysis.jl"
-        ]
-        
-        for file_name in analysis_files:
-            src_file = current_dir / file_name
-            if src_file.exists():
-                dst_file = output_dir / file_name
-                shutil.copy2(src_file, dst_file)
-                all_artifacts.append(str(dst_file.resolve()))
-        
-        all_messages.append("Analysis suite files copied")
-    except Exception as e:
-        all_messages.append(f"Failed to copy analysis files: {e}")
-    
-    combined_message = "; ".join(all_messages)
-    
-    return overall_success, combined_message, all_artifacts 
+        return False, f"Failed to render ActiveInference.jl script: {msg}", [] 
