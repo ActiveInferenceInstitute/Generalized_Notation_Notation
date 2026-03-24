@@ -1,5 +1,5 @@
 # ActiveInference.jl Simulation Results
-# Generated: 2026-03-18T09:26:43.722
+# Generated: 2026-03-24T14:04:43.471
 # Model: Active Inference POMDP Agent
 # Steps: 15
 # Columns: step, observation, action, belief_state_1
