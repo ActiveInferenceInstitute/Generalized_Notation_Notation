@@ -1,12 +1,8 @@
-# Jax Specification
+# Specification: Jax
 
-## Overview
-Technical specification for the Jax module.
+## Design Requirements
+This module (`jax`) maps structural logic to the overall execution graph.
+It ensures that `Jax` tasks resolve without runtime dependency loops.
 
-## Architecture
-- Thin orchestrator pattern compliance
-- Standard input/output handling
-
-## Requirements
-- Python 3.12+
-- Standard GNN dependencies
+## Components
+Expected available types: No specific classes exported.

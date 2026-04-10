@@ -1,27 +1,8 @@
-# Security Module Specification
+# Specification: Security
 
-## Overview
-Security processing and validation for GNN models.
+## Design Requirements
+This module (`security`) maps structural logic to the overall execution graph.
+It ensures that `Security` tasks resolve without runtime dependency loops.
 
 ## Components
-
-### Core
-- `processor.py` - Security processor
-
-## Features
-- Security validation
-- Access control
-- Audit logging
-
-## Key Exports
-```python
-from security import process_security
-```
-
-
----
-## Documentation
-- **[README](README.md)**: Module Overview
-- **[AGENTS](AGENTS.md)**: Agentic Workflows
-- **[SPEC](SPEC.md)**: Architectural Specification
-- **[SKILL](SKILL.md)**: Capability API
+Expected available types: No specific classes exported.
