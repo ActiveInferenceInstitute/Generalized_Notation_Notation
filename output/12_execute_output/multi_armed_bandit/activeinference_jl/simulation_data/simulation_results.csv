@@ -1,5 +1,5 @@
 # ActiveInference.jl Simulation Results
-# Generated: 2026-04-10T10:28:39.788
+# Generated: 2026-04-12T17:27:25.961
 # Model: Multi Armed Bandit Agent
 # Steps: 15
 # Columns: step, observation, action, belief_state_1
