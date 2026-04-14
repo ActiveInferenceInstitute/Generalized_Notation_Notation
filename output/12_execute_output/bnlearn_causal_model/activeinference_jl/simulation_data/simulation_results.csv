@@ -1,5 +1,5 @@
 # ActiveInference.jl Simulation Results
-# Generated: 2026-04-12T17:28:18.418
+# Generated: 2026-04-14T11:04:11.756
 # Model: Bnlearn Causal Model
 # Steps: 15
 # Columns: step, observation, action, belief_state_1
