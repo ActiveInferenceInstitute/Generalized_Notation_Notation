@@ -3,7 +3,7 @@
   "framework": "jax",
   "model_name": "GNNModel",
   "num_timesteps": 15,
-  "timestamp": "2026-04-14T10:59:16.827039",
+  "timestamp": "2026-04-14T11:54:07.440850",
   "simulation_trace": {
     "observations": [
       1,
