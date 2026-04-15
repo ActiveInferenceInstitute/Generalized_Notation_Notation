@@ -1,5 +1,5 @@
 # ActiveInference.jl Simulation Results
-# Generated: 2026-04-14T11:04:39.412
+# Generated: 2026-04-15T12:32:39.779
 # Model: Two State Bistable POMDP
 # Steps: 15
 # Columns: step, observation, action, belief_state_1

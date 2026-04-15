@@ -1,5 +1,5 @@
 # ActiveInference.jl Simulation Results
-# Generated: 2026-04-14T11:05:08.327
+# Generated: 2026-04-15T12:33:07.607
 # Model: Simple MDP Agent
 # Steps: 15
 # Columns: step, observation, action, belief_state_1
