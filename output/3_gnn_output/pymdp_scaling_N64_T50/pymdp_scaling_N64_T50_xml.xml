@@ -2,8 +2,8 @@
 <gnn_model name="PyMDP Scaling N64 T50" version="1.0">
   <metadata>
     <annotation>PyMDP runtime scaling sweep with noisy observation and stochastic transitions.</annotation>
-    <created_at>2026-05-22T06:16:30.418715</created_at>
-    <modified_at>2026-05-22T06:16:30.418716</modified_at>
+    <created_at>2026-05-25T10:00:06.563867</created_at>
+    <modified_at>2026-05-25T10:00:06.563869</modified_at>
   </metadata>
   <variables>
     <variable data_type="float" dimensions="64,64" name="A" type="likelihood_matrix"/>

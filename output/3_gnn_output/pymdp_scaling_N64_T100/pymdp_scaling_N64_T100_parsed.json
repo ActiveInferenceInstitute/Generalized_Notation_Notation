@@ -7,7 +7,7 @@
       "node_type": "Variable",
       "source_location": null,
       "metadata": {},
-      "id": "1df40b47-1ad7-4ae1-b8a4-6ea3864f27e8",
+      "id": "b5d7e9e7-5700-484c-9c14-546add2f51cf",
       "name": "s",
       "var_type": "hidden_state",
       "dimensions": [
@@ -22,7 +22,7 @@
       "node_type": "Variable",
       "source_location": null,
       "metadata": {},
-      "id": "2d2f576f-c631-4afc-b3da-15229fa9d6b2",
+      "id": "a4b5ce64-55db-4eb4-9ed1-f7d47c6f2c1d",
       "name": "o",
       "var_type": "observation",
       "dimensions": [
@@ -37,7 +37,7 @@
       "node_type": "Variable",
       "source_location": null,
       "metadata": {},
-      "id": "8943992f-44d9-47f4-b5a3-bdd34a0310f0",
+      "id": "b5526fdf-7fc6-44d4-b36e-f9493094cd05",
       "name": "A",
       "var_type": "likelihood_matrix",
       "dimensions": [
@@ -52,7 +52,7 @@
       "node_type": "Variable",
       "source_location": null,
       "metadata": {},
-      "id": "826af269-0fb2-4b10-be3e-421b4d2616af",
+      "id": "b5c81b23-a86f-4963-82e2-3996439d81e3",
       "name": "B",
       "var_type": "transition_matrix",
       "dimensions": [
@@ -68,7 +68,7 @@
       "node_type": "Variable",
       "source_location": null,
       "metadata": {},
-      "id": "e43e9641-83c0-4a08-8892-6ad8d3a2e4d7",
+      "id": "e39f5bda-0602-4d08-926b-548339f76feb",
       "name": "C",
       "var_type": "preference_vector",
       "dimensions": [
@@ -82,7 +82,7 @@
       "node_type": "Variable",
       "source_location": null,
       "metadata": {},
-      "id": "f90769e5-a396-4917-9031-558d83f21263",
+      "id": "b663454f-1644-46cb-a9d6-e77c4aa6877f",
       "name": "D",
       "var_type": "prior_vector",
       "dimensions": [
@@ -96,7 +96,7 @@
       "node_type": "Variable",
       "source_location": null,
       "metadata": {},
-      "id": "d637889c-f2ca-4b9b-8d20-d95413a7f843",
+      "id": "1234603a-b07b-4937-bc9c-3cdad06a2e61",
       "name": "\u03c0",
       "var_type": "policy",
       "dimensions": [
@@ -110,7 +110,7 @@
       "node_type": "Variable",
       "source_location": null,
       "metadata": {},
-      "id": "5554b264-16d5-48d0-8069-ef560e38611f",
+      "id": "3aa4f4fd-1d20-45a6-ac2a-e54444c5eaa5",
       "name": "u",
       "var_type": "action",
       "dimensions": [
@@ -124,7 +124,7 @@
       "node_type": "Variable",
       "source_location": null,
       "metadata": {},
-      "id": "bd740d24-4b69-4961-9238-8101cefe7827",
+      "id": "8afb64eb-c24a-4296-8d4e-ee67a14d34cf",
       "name": "G",
       "var_type": "policy",
       "dimensions": [
@@ -138,7 +138,7 @@
       "node_type": "Variable",
       "source_location": null,
       "metadata": {},
-      "id": "375c0d7f-5923-405d-aa1e-53f5303328b2",
+      "id": "8cf898a0-ec0e-43a0-81ae-9e9d8d659b09",
       "name": "F",
       "var_type": "hidden_state",
       "dimensions": [
@@ -152,7 +152,7 @@
       "node_type": "Variable",
       "source_location": null,
       "metadata": {},
-      "id": "6d6c470b-7b7f-443f-9548-a63b0ab1dc50",
+      "id": "187ea005-a95b-46d3-a633-848745d558d1",
       "name": "t",
       "var_type": "hidden_state",
       "dimensions": [
@@ -168,7 +168,7 @@
       "node_type": "Connection",
       "source_location": null,
       "metadata": {},
-      "id": "fcef0e5a-f0a4-4aee-bdef-d1ec16158384",
+      "id": "66044aaf-d4b6-4a2a-a4b0-5d0f03ecd49d",
       "source_variables": [
         "D"
       ],
@@ -183,7 +183,7 @@
       "node_type": "Connection",
       "source_location": null,
       "metadata": {},
-      "id": "72b98212-28b6-47be-80ba-b0183b0a995d",
+      "id": "012cf0f9-9191-4bdf-b8f0-42913f284df8",
       "source_variables": [
         "s"
       ],
@@ -198,7 +198,7 @@
       "node_type": "Connection",
       "source_location": null,
       "metadata": {},
-      "id": "1bb8cad6-d743-4d6d-a166-9d3bb614088a",
+      "id": "986a239a-eefc-4fd4-84d4-27bfd04dfb53",
       "source_variables": [
         "A"
       ],
@@ -213,7 +213,7 @@
       "node_type": "Connection",
       "source_location": null,
       "metadata": {},
-      "id": "1fe034da-d15f-4b49-9948-2351336b516e",
+      "id": "695096fd-cd39-4244-bc86-150f1d1d095d",
       "source_variables": [
         "s"
       ],
@@ -228,7 +228,7 @@
       "node_type": "Connection",
       "source_location": null,
       "metadata": {},
-      "id": "51782e8e-eb3e-4b7a-9fc2-c8a6e308a787",
+      "id": "5c947c54-aab4-4413-8113-80fbe3727b56",
       "source_variables": [
         "C"
       ],
@@ -243,7 +243,7 @@
       "node_type": "Connection",
       "source_location": null,
       "metadata": {},
-      "id": "96e74a94-ce84-436d-aea3-3e491ab0dace",
+      "id": "f6dcfe45-0ce6-492b-a52b-d95cc0272c0a",
       "source_variables": [
         "G"
       ],
@@ -258,7 +258,7 @@
       "node_type": "Connection",
       "source_location": null,
       "metadata": {},
-      "id": "b9008533-bc4f-4139-a1a7-6d5fca499ca5",
+      "id": "652ffba3-3178-432e-8ae8-903c7dd7b46a",
       "source_variables": [
         "\u03c0"
       ],
@@ -273,7 +273,7 @@
       "node_type": "Connection",
       "source_location": null,
       "metadata": {},
-      "id": "a8f988af-9196-4d8e-8058-9437dd52563e",
+      "id": "ce5790aa-dad6-482d-8e0e-a4be241a433c",
       "source_variables": [
         "B"
       ],
@@ -288,7 +288,7 @@
       "node_type": "Connection",
       "source_location": null,
       "metadata": {},
-      "id": "d8a59b9a-dd87-435e-aabd-63f39b64b8ba",
+      "id": "cd8b9d8d-7125-49b9-bfbb-88a6a87a1a36",
       "source_variables": [
         "s"
       ],
@@ -303,7 +303,7 @@
       "node_type": "Connection",
       "source_location": null,
       "metadata": {},
-      "id": "b153cdfa-6047-47e9-b7a0-52561416e29d",
+      "id": "4565e435-4412-414a-aa5b-c02d843938b6",
       "source_variables": [
         "o"
       ],
@@ -320,7 +320,7 @@
       "node_type": "Parameter",
       "source_location": null,
       "metadata": {},
-      "id": "38f90236-d043-4bba-bb18-f6784be4e66f",
+      "id": "78742859-ac2f-4dcd-a279-27e44fac7af0",
       "name": "A",
       "value": [
         [
@@ -4555,7 +4555,7 @@
       "node_type": "Parameter",
       "source_location": null,
       "metadata": {},
-      "id": "e808331a-1901-4e0e-b444-d29500c59fd5",
+      "id": "47a01d77-9546-48eb-a5ba-49787f276e2b",
       "name": "B",
       "value": [
         [
@@ -275030,7 +275030,7 @@
       "node_type": "Parameter",
       "source_location": null,
       "metadata": {},
-      "id": "1e5987bf-e28a-4f26-89aa-262d5c4a5827",
+      "id": "94cf26a5-256d-4878-9749-51fb7df1f905",
       "name": "C",
       "value": [
         [
@@ -275107,7 +275107,7 @@
       "node_type": "Parameter",
       "source_location": null,
       "metadata": {},
-      "id": "5733be29-be1f-45bd-bbe4-181f711e59d4",
+      "id": "b73f4a08-5938-44bd-b643-d5d2aca19b16",
       "name": "D",
       "value": [
         [
@@ -275184,7 +275184,7 @@
       "node_type": "Parameter",
       "source_location": null,
       "metadata": {},
-      "id": "9db0b50d-56cb-4ae1-8da2-5564c79294db",
+      "id": "eb352e86-30ab-4279-adbf-e34f7a634c52",
       "name": "num_hidden_states",
       "value": 64,
       "type_hint": null,
@@ -275194,7 +275194,7 @@
       "node_type": "Parameter",
       "source_location": null,
       "metadata": {},
-      "id": "8f528d10-c381-4a60-be7c-c0d36b5ec442",
+      "id": "c8f4cb1b-3969-481b-aa9a-343250d7a3b3",
       "name": "num_obs",
       "value": 64,
       "type_hint": null,
@@ -275204,7 +275204,7 @@
       "node_type": "Parameter",
       "source_location": null,
       "metadata": {},
-      "id": "bb200eed-c7f3-4b0c-b227-d663c0fd8e03",
+      "id": "da164d87-2390-4e60-9e20-ac07c0a64d39",
       "name": "num_actions",
       "value": 64,
       "type_hint": null,
@@ -275214,7 +275214,7 @@
       "node_type": "Parameter",
       "source_location": null,
       "metadata": {},
-      "id": "d3d82bbc-5577-4c23-a4cc-d88dc8d79a68",
+      "id": "a0de05fe-2327-44b8-bd18-05b5ef1d1421",
       "name": "num_timesteps",
       "value": 100,
       "type_hint": null,
@@ -275226,7 +275226,7 @@
     "node_type": "TimeSpecification",
     "source_location": null,
     "metadata": {},
-    "id": "be076341-a188-4d22-a074-482db5a0c48e",
+    "id": "9a36005c-e7cf-4ce4-8910-bb5858b20902",
     "time_type": "Dynamic",
     "discretization": null,
     "horizon": 100,
@@ -275237,7 +275237,7 @@
       "node_type": "OntologyMapping",
       "source_location": null,
       "metadata": {},
-      "id": "cfdf9bc8-1703-466a-a4b1-9cefebaf1f53",
+      "id": "72c34e75-06ec-4d1b-b8da-c6622aa82543",
       "variable_name": "A",
       "ontology_term": "LikelihoodMatrix",
       "description": null
@@ -275246,7 +275246,7 @@
       "node_type": "OntologyMapping",
       "source_location": null,
       "metadata": {},
-      "id": "e03682a9-f9d0-46a4-88a8-1616893d3810",
+      "id": "d3156862-43f4-4ce6-8a33-437df48b400b",
       "variable_name": "B",
       "ontology_term": "TransitionMatrix",
       "description": null
@@ -275255,7 +275255,7 @@
       "node_type": "OntologyMapping",
       "source_location": null,
       "metadata": {},
-      "id": "992d86c7-3afc-47c0-89cf-5bdbf8c9405c",
+      "id": "e26a824a-e08a-417c-9e52-ae8bea82f948",
       "variable_name": "C",
       "ontology_term": "LogPreferenceVector",
       "description": null
@@ -275264,7 +275264,7 @@
       "node_type": "OntologyMapping",
       "source_location": null,
       "metadata": {},
-      "id": "84312f44-2269-45db-8cda-825cbe1c2cea",
+      "id": "763795a6-17e1-4577-804b-55eb6966779a",
       "variable_name": "D",
       "ontology_term": "PriorOverHiddenStates",
       "description": null
@@ -275273,7 +275273,7 @@
       "node_type": "OntologyMapping",
       "source_location": null,
       "metadata": {},
-      "id": "67f06cb4-7c3a-4a07-ba64-c74a718087f6",
+      "id": "3c90336c-a8d7-4b7b-be6c-dca5e653110d",
       "variable_name": "G",
       "ontology_term": "ExpectedFreeEnergy",
       "description": null
@@ -275282,7 +275282,7 @@
       "node_type": "OntologyMapping",
       "source_location": null,
       "metadata": {},
-      "id": "017ed507-6052-4ff3-9614-cea8ecc921e6",
+      "id": "4d670aea-fce6-423f-af1c-cd289911dbf2",
       "variable_name": "F",
       "ontology_term": "VariationalFreeEnergy",
       "description": null
@@ -275291,7 +275291,7 @@
       "node_type": "OntologyMapping",
       "source_location": null,
       "metadata": {},
-      "id": "0036f3bd-5028-4e9e-8f99-41e252f30603",
+      "id": "f256d345-e930-45ab-add5-5a684c7c5418",
       "variable_name": "s",
       "ontology_term": "HiddenState",
       "description": null
@@ -275300,7 +275300,7 @@
       "node_type": "OntologyMapping",
       "source_location": null,
       "metadata": {},
-      "id": "fa9775d9-f822-4abb-afa3-6ddb89d592dd",
+      "id": "31fc28c0-e5cb-4cc6-af7e-a0635470fadf",
       "variable_name": "o",
       "ontology_term": "Observation",
       "description": null
@@ -275309,7 +275309,7 @@
       "node_type": "OntologyMapping",
       "source_location": null,
       "metadata": {},
-      "id": "f382d59b-76b7-45b8-8023-ff159a468133",
+      "id": "b651202a-6bea-430b-9794-b8683b2b609a",
       "variable_name": "\u03c0",
       "ontology_term": "PolicyVector",
       "description": null
@@ -275318,7 +275318,7 @@
       "node_type": "OntologyMapping",
       "source_location": null,
       "metadata": {},
-      "id": "86193d84-225e-4f43-9211-c8846af30084",
+      "id": "5d7475f4-c708-4b06-9fc6-1d07124a23ba",
       "variable_name": "u",
       "ontology_term": "Action",
       "description": null
@@ -275327,15 +275327,15 @@
       "node_type": "OntologyMapping",
       "source_location": null,
       "metadata": {},
-      "id": "5569ce6e-12d5-4a3b-b5fd-e02319a6187a",
+      "id": "8b387f31-cfc4-472f-b2a4-c3e77c288913",
       "variable_name": "t",
       "ontology_term": "Time",
       "description": null
     }
   ],
   "source_format": null,
-  "created_at": "2026-05-22T06:16:01.516361",
-  "modified_at": "2026-05-22T06:16:01.516363",
+  "created_at": "2026-05-25T09:59:35.581282",
+  "modified_at": "2026-05-25T09:59:35.581284",
   "checksum": null,
   "extensions": {
     "gnn_section": "ActInfPOMDP",

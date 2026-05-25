@@ -7,7 +7,7 @@
       "node_type": "Variable",
       "source_location": null,
       "metadata": {},
-      "id": "29f6d4ec-b1e0-4f45-90e2-21ae87c10c23",
+      "id": "fbf4b109-bf3e-4aee-b1f9-9b7107953c29",
       "name": "s",
       "var_type": "hidden_state",
       "dimensions": [
@@ -22,7 +22,7 @@
       "node_type": "Variable",
       "source_location": null,
       "metadata": {},
-      "id": "98c6e804-7b28-491c-9789-3a61923a75b5",
+      "id": "df838101-1178-4ead-b164-c0ff46b99ad0",
       "name": "o",
       "var_type": "observation",
       "dimensions": [
@@ -37,7 +37,7 @@
       "node_type": "Variable",
       "source_location": null,
       "metadata": {},
-      "id": "5fe21a2e-3e41-4fc7-839a-aa67fd238d47",
+      "id": "ecce4c6b-6f57-4653-b0c7-6a7e916fad8b",
       "name": "A",
       "var_type": "likelihood_matrix",
       "dimensions": [
@@ -52,7 +52,7 @@
       "node_type": "Variable",
       "source_location": null,
       "metadata": {},
-      "id": "ae9c0865-ca46-4dba-b20d-adca1332e092",
+      "id": "e9f6f563-eaa3-4557-8e66-6115488e9f22",
       "name": "B",
       "var_type": "transition_matrix",
       "dimensions": [
@@ -68,7 +68,7 @@
       "node_type": "Variable",
       "source_location": null,
       "metadata": {},
-      "id": "006ba2e6-8644-4330-b171-073ea0d23e9f",
+      "id": "1bb0672d-26cd-4b1b-8702-b26588b416b2",
       "name": "C",
       "var_type": "preference_vector",
       "dimensions": [
@@ -82,7 +82,7 @@
       "node_type": "Variable",
       "source_location": null,
       "metadata": {},
-      "id": "e46e2489-7cc3-4fa1-895a-477dc7c06d6e",
+      "id": "5e629a24-326f-41c4-8c09-19b05463aee2",
       "name": "D",
       "var_type": "prior_vector",
       "dimensions": [
@@ -96,7 +96,7 @@
       "node_type": "Variable",
       "source_location": null,
       "metadata": {},
-      "id": "61f9e77e-b247-49e8-85d9-082d31351e44",
+      "id": "8144e637-e248-43db-8130-29ae25e80b38",
       "name": "\u03c0",
       "var_type": "policy",
       "dimensions": [
@@ -110,7 +110,7 @@
       "node_type": "Variable",
       "source_location": null,
       "metadata": {},
-      "id": "d287fe17-105b-43a5-830b-b2888d44c0d8",
+      "id": "461de0dc-3716-4357-9ac1-4f53910d041f",
       "name": "u",
       "var_type": "action",
       "dimensions": [
@@ -124,7 +124,7 @@
       "node_type": "Variable",
       "source_location": null,
       "metadata": {},
-      "id": "0dbc93e4-9b63-4455-bea1-70e8713558a1",
+      "id": "81d7d3c8-4e5e-4b67-b6a2-a0d95ff12404",
       "name": "G",
       "var_type": "policy",
       "dimensions": [
@@ -138,7 +138,7 @@
       "node_type": "Variable",
       "source_location": null,
       "metadata": {},
-      "id": "25eb839f-5aa5-4bdd-b630-2f92b713ab1b",
+      "id": "fd031d94-66c2-4e4e-8501-f714b0d1d3c7",
       "name": "F",
       "var_type": "hidden_state",
       "dimensions": [
@@ -152,7 +152,7 @@
       "node_type": "Variable",
       "source_location": null,
       "metadata": {},
-      "id": "9e50afcf-a819-4366-a717-3eafeb0d71bf",
+      "id": "4829851c-3596-4fae-99ae-7acb332fa646",
       "name": "t",
       "var_type": "hidden_state",
       "dimensions": [
@@ -168,7 +168,7 @@
       "node_type": "Connection",
       "source_location": null,
       "metadata": {},
-      "id": "00c539b9-4441-485c-881c-878452b9ced8",
+      "id": "2561b300-7ad0-43c4-8753-c1b669d267d0",
       "source_variables": [
         "D"
       ],
@@ -183,7 +183,7 @@
       "node_type": "Connection",
       "source_location": null,
       "metadata": {},
-      "id": "696346d0-2fdc-4c89-9399-cf331cef7baa",
+      "id": "fe9494e2-da49-4981-bb68-d56c532f9953",
       "source_variables": [
         "s"
       ],
@@ -198,7 +198,7 @@
       "node_type": "Connection",
       "source_location": null,
       "metadata": {},
-      "id": "2439eae4-5e63-481c-b18d-283216d851aa",
+      "id": "749beffc-2f8b-49a8-bf1d-8b2c6a42e8d9",
       "source_variables": [
         "A"
       ],
@@ -213,7 +213,7 @@
       "node_type": "Connection",
       "source_location": null,
       "metadata": {},
-      "id": "1392dcc4-7039-4a64-9464-2a1e2aa84a25",
+      "id": "c3f1a740-6ac7-4d49-b071-507725914c85",
       "source_variables": [
         "s"
       ],
@@ -228,7 +228,7 @@
       "node_type": "Connection",
       "source_location": null,
       "metadata": {},
-      "id": "1a482249-a725-46eb-bb6b-1d9a68065572",
+      "id": "6387d3f8-cf80-4f16-b7a9-ca913160426c",
       "source_variables": [
         "C"
       ],
@@ -243,7 +243,7 @@
       "node_type": "Connection",
       "source_location": null,
       "metadata": {},
-      "id": "c740dc49-7830-4c2f-88e6-6ec18d365ae3",
+      "id": "c574e6e2-8141-4a51-ba03-a9cd7cfaa010",
       "source_variables": [
         "G"
       ],
@@ -258,7 +258,7 @@
       "node_type": "Connection",
       "source_location": null,
       "metadata": {},
-      "id": "f4912cf1-3db0-4259-a686-0ad946585699",
+      "id": "39a650de-cc7a-4b4e-94ec-931f8683040c",
       "source_variables": [
         "\u03c0"
       ],
@@ -273,7 +273,7 @@
       "node_type": "Connection",
       "source_location": null,
       "metadata": {},
-      "id": "08015edc-af58-4196-a7f3-a061180ab528",
+      "id": "bf3f25ed-ffd2-413b-a926-fc58b37b53d7",
       "source_variables": [
         "B"
       ],
@@ -288,7 +288,7 @@
       "node_type": "Connection",
       "source_location": null,
       "metadata": {},
-      "id": "cc595148-e74d-49fe-8e3b-f3c2e32dbaef",
+      "id": "76a41977-4b0e-4ba1-aa5f-7c4c0a8ef193",
       "source_variables": [
         "s"
       ],
@@ -303,7 +303,7 @@
       "node_type": "Connection",
       "source_location": null,
       "metadata": {},
-      "id": "93fed566-ad79-403d-a502-bdd740fefc4a",
+      "id": "a949667a-0c92-478c-b310-268336991332",
       "source_variables": [
         "o"
       ],
@@ -320,7 +320,7 @@
       "node_type": "Parameter",
       "source_location": null,
       "metadata": {},
-      "id": "47c1a80b-8879-48a4-b03a-c12e8a1e83d7",
+      "id": "d039d282-42cc-4db3-9372-571565b5e40c",
       "name": "A",
       "value": [
         [
@@ -4555,7 +4555,7 @@
       "node_type": "Parameter",
       "source_location": null,
       "metadata": {},
-      "id": "374af49c-d1c4-4715-bab3-e024419694b2",
+      "id": "252ec4d2-719e-4f7d-b746-42ceaebed586",
       "name": "B",
       "value": [
         [
@@ -275030,7 +275030,7 @@
       "node_type": "Parameter",
       "source_location": null,
       "metadata": {},
-      "id": "49466d7b-ff5f-4a5f-801f-571d0fc666fc",
+      "id": "b55c1038-62c0-4ac9-bf9e-b7fc250261c4",
       "name": "C",
       "value": [
         [
@@ -275107,7 +275107,7 @@
       "node_type": "Parameter",
       "source_location": null,
       "metadata": {},
-      "id": "8ea4cf2e-ffd4-4cda-a737-84c8d0863e1d",
+      "id": "c5b90407-02df-47a2-a043-b5551941c63a",
       "name": "D",
       "value": [
         [
@@ -275184,7 +275184,7 @@
       "node_type": "Parameter",
       "source_location": null,
       "metadata": {},
-      "id": "35e5fa7f-2471-4a53-b658-8831222877cf",
+      "id": "60f500b4-3e92-42e5-b24c-4e6e179dbe08",
       "name": "num_hidden_states",
       "value": 64,
       "type_hint": null,
@@ -275194,7 +275194,7 @@
       "node_type": "Parameter",
       "source_location": null,
       "metadata": {},
-      "id": "a7dc8f3e-ea1b-40d0-966e-76c8084cc795",
+      "id": "1af87d74-f321-4e25-b7f5-631cb03b303b",
       "name": "num_obs",
       "value": 64,
       "type_hint": null,
@@ -275204,7 +275204,7 @@
       "node_type": "Parameter",
       "source_location": null,
       "metadata": {},
-      "id": "047d9dc5-d867-4918-b308-4d5de5a5f844",
+      "id": "3dc79af1-fb04-4e48-bee1-a5ab43fce76b",
       "name": "num_actions",
       "value": 64,
       "type_hint": null,
@@ -275214,7 +275214,7 @@
       "node_type": "Parameter",
       "source_location": null,
       "metadata": {},
-      "id": "c0d21b41-e8fc-41f7-9e5c-836c75c75fab",
+      "id": "88855cc9-ec1e-4251-b22c-a03746c5902f",
       "name": "num_timesteps",
       "value": 50,
       "type_hint": null,
@@ -275226,7 +275226,7 @@
     "node_type": "TimeSpecification",
     "source_location": null,
     "metadata": {},
-    "id": "a41480c1-dd50-4dc9-8d62-471b57b6607b",
+    "id": "fe508514-1fef-4ecd-83ba-0cc8a84baabf",
     "time_type": "Dynamic",
     "discretization": null,
     "horizon": 50,
@@ -275237,7 +275237,7 @@
       "node_type": "OntologyMapping",
       "source_location": null,
       "metadata": {},
-      "id": "498ad5e0-4204-4f2b-9cbe-bca392166749",
+      "id": "e352a60b-62fc-4ddd-a67a-646ca61d196c",
       "variable_name": "A",
       "ontology_term": "LikelihoodMatrix",
       "description": null
@@ -275246,7 +275246,7 @@
       "node_type": "OntologyMapping",
       "source_location": null,
       "metadata": {},
-      "id": "f0e708bc-b3d3-4e75-9821-90a159533e7f",
+      "id": "e4781ef0-a885-4d37-b631-ea336f406ad9",
       "variable_name": "B",
       "ontology_term": "TransitionMatrix",
       "description": null
@@ -275255,7 +275255,7 @@
       "node_type": "OntologyMapping",
       "source_location": null,
       "metadata": {},
-      "id": "36e0db7d-367b-4d1a-8ad3-93ede7c07c36",
+      "id": "e4fb9e2f-20a5-451f-85d0-565b2d7d290b",
       "variable_name": "C",
       "ontology_term": "LogPreferenceVector",
       "description": null
@@ -275264,7 +275264,7 @@
       "node_type": "OntologyMapping",
       "source_location": null,
       "metadata": {},
-      "id": "b0ada8ad-94c3-4c32-bc0b-5ef39b53696a",
+      "id": "10d31de4-cf89-41e5-b068-83816e73d769",
       "variable_name": "D",
       "ontology_term": "PriorOverHiddenStates",
       "description": null
@@ -275273,7 +275273,7 @@
       "node_type": "OntologyMapping",
       "source_location": null,
       "metadata": {},
-      "id": "ecc91eec-7f14-4c52-b080-8d9539af3376",
+      "id": "08a94976-b4a3-43b8-a58f-0c4c2f57dba7",
       "variable_name": "G",
       "ontology_term": "ExpectedFreeEnergy",
       "description": null
@@ -275282,7 +275282,7 @@
       "node_type": "OntologyMapping",
       "source_location": null,
       "metadata": {},
-      "id": "6dfa2cc2-9570-4298-b08c-b0cc2a953680",
+      "id": "78d6d22e-1950-4515-b6e1-a7257b522a4b",
       "variable_name": "F",
       "ontology_term": "VariationalFreeEnergy",
       "description": null
@@ -275291,7 +275291,7 @@
       "node_type": "OntologyMapping",
       "source_location": null,
       "metadata": {},
-      "id": "63cf39e2-ab99-4978-ad9e-d86396c4a7ed",
+      "id": "1bde56b9-c2f6-41d4-8112-1b87f6b2ad42",
       "variable_name": "s",
       "ontology_term": "HiddenState",
       "description": null
@@ -275300,7 +275300,7 @@
       "node_type": "OntologyMapping",
       "source_location": null,
       "metadata": {},
-      "id": "0356be96-4838-4160-8d58-8f037a29a4d9",
+      "id": "705eafbe-3a64-4ac1-a8c2-b218faadf069",
       "variable_name": "o",
       "ontology_term": "Observation",
       "description": null
@@ -275309,7 +275309,7 @@
       "node_type": "OntologyMapping",
       "source_location": null,
       "metadata": {},
-      "id": "ca97989b-2d8a-4d38-9900-1f846e0e1694",
+      "id": "2102a7ef-3b7a-4a4f-b19f-20b8a2a85c0a",
       "variable_name": "\u03c0",
       "ontology_term": "PolicyVector",
       "description": null
@@ -275318,7 +275318,7 @@
       "node_type": "OntologyMapping",
       "source_location": null,
       "metadata": {},
-      "id": "32ab5b8c-52f3-4a57-96fa-fe5801e1aab7",
+      "id": "027db763-f875-46ba-97f9-0d3d514aef14",
       "variable_name": "u",
       "ontology_term": "Action",
       "description": null
@@ -275327,15 +275327,15 @@
       "node_type": "OntologyMapping",
       "source_location": null,
       "metadata": {},
-      "id": "e7ce836d-b84e-48e7-897e-04ba90303d07",
+      "id": "99618899-f1b6-401e-a108-8e40502ee714",
       "variable_name": "t",
       "ontology_term": "Time",
       "description": null
     }
   ],
   "source_format": null,
-  "created_at": "2026-05-22T06:16:30.418715",
-  "modified_at": "2026-05-22T06:16:30.418716",
+  "created_at": "2026-05-25T10:00:06.563867",
+  "modified_at": "2026-05-25T10:00:06.563869",
   "checksum": null,
   "extensions": {
     "gnn_section": "ActInfPOMDP",

@@ -70,10 +70,10 @@ connections:
   target_variables:
   - u
   weight: null
-created_at: '2026-05-22T06:16:30.418715'
+created_at: '2026-05-25T10:00:06.563867'
 equations: []
 model_name: PyMDP Scaling N64 T50
-modified_at: '2026-05-22T06:16:30.418716'
+modified_at: '2026-05-25T10:00:06.563869'
 ontology_mappings:
 - description: null
   ontology_term: LikelihoodMatrix
