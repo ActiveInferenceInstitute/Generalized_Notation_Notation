@@ -10,7 +10,7 @@ real pymdp 1.0.0 (JAX-first) under the hood.
 
 Model:        Stigmergic Swarm Active Inference
 Description:  
-Generated:    2026-09-05 20:32:47
+Generated:    2026-09-08 06:57:08
 
 State Space:
   - Hidden States: 729

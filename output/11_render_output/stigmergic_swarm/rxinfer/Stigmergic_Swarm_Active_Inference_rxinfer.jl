@@ -1,7 +1,7 @@
 #!/usr/bin/env julia
 # RxInfer.jl stigmergic multi-agent simulation — native per-agent compilation
 # Generated from GNN Model: Stigmergic Swarm Active Inference
-# Generated: 2026-09-05 20:33:00
+# Generated: 2026-09-08 06:57:23
 #
 # This script runs one genuine RxInfer.jl pomdp_model inference per agent
 # (native per-agent state spaces; NO joint state-space expansion). After all
