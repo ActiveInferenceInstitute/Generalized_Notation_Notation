@@ -34,7 +34,7 @@ The [downstream importer registry](../docs/downstream/README.md) records the
 verified v5.2.0 pins. Consumers use `gnn.importers` to normalize pin files and
 validate model specifications. The
 [GNN–FEP contract](../docs/workflows/gnn-fep.md) describes the separate
-source-hash pair. See the [5.2.0 changes](../CHANGELOG.md#520---2026-11-28)
+source-hash pair. See the [5.2.1 changes](../CHANGELOG.md#521---2026-11-28)
 and the [package metadata](../pyproject.toml).
 
 ## Start here
