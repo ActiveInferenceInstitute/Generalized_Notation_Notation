@@ -555,7 +555,10 @@ def test_native_rxinfer_step12_collects_the_executed_joint_filter(tmp_path):
     (receipt_path,) = executed.glob(
         "**/rxinfer/simulation_data/*simulation_results.json"
     )
-    assert detail["collected_outputs"]["simulation_data"] == [str(receipt_path)]
+    structured = json.loads(
+        Path(detail["structured_result_file"]).read_text(encoding="utf-8")
+    )
+    assert structured["collected_outputs"]["simulation_data"] == [str(receipt_path)]
     result = json.loads(receipt_path.read_text(encoding="utf-8"))
     assert result["framework"] == "rxinfer"
     assert result["inference_mode"] == "gaussian_filtering"
