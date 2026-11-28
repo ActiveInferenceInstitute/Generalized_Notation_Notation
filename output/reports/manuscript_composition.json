@@ -1,15 +1,15 @@
 {
   "algorithm": "web-renderer-source-context-v2",
-  "binding_sha256": "cd0445ae0f12f92bbaedc07af532f75f7b71391e88dc1c4b62aece4ac62e2781",
+  "binding_sha256": "5d46b6d26ed361597ad292588cebe53901a4e3b9eca28fd6565ee90d4083d1fb",
   "combined_path": "output/web/_combined_manuscript.md",
-  "combined_sha256": "fbb955eae6d9ddd829db530280d5821164d4d84202fb932e4999d08d9f2be8fe",
+  "combined_sha256": "8535a78af19811ee95aefb86516f21ab089567d591b36478f3ce35243a450047",
   "combined_size_bytes": 119270,
   "input_root_kind": "hydrated",
   "ordered_inputs": [
     {
       "ordinal": 1,
       "path": "output/manuscript/00_abstract.md",
-      "sha256": "93631ff4f752943d0ca39946442f22c5fd0e7829006f8c15b615a9face576ceb",
+      "sha256": "be7f0e596ace49b9b54c87fa19f64ef482cf57ddc1fb9a4c8b8fa223372a2be9",
       "size_bytes": 4164
     },
     {
@@ -21,25 +21,25 @@
     {
       "ordinal": 3,
       "path": "output/manuscript/02_system_context.md",
-      "sha256": "33ad5d53ec57bf91d8c4f39a06a1fa3920391ad3789a6c7780b5b5b6dcaf5220",
+      "sha256": "47416fa9f468994e56639966659acef056842c7e3c2204a81544730591a5b669",
       "size_bytes": 30481
     },
     {
       "ordinal": 4,
       "path": "output/manuscript/03_methods.md",
-      "sha256": "89c0c776d567db435b9f4067627464b190e416cbb39faf07c43006cec0e4b7c3",
+      "sha256": "e03b0ff593e14d728ea892ad123901f729e14db7fab390ba888159d936e7121a",
       "size_bytes": 21316
     },
     {
       "ordinal": 5,
       "path": "output/manuscript/04_artifacts_and_evidence.md",
-      "sha256": "ca2f7577dc600fde93d8f14194253ac3b2ba3faffcb01285570c8de858e4d225",
+      "sha256": "8ba9eed48f214f38f21c7b76224dbfeb81b5eaa2a2a362216f747859a85127b9",
       "size_bytes": 17721
     },
     {
       "ordinal": 6,
       "path": "output/manuscript/05_reproducibility.md",
-      "sha256": "4da592a044208c8693aad68a0093e0dfb7b3d8775472639890c6284a169cd879",
+      "sha256": "07f8f0be2172f13a2083f64509cf00bbadb0ea5ceb8ba7f20c9edfda396dfd73",
       "size_bytes": 8485
     },
     {
@@ -51,7 +51,7 @@
     {
       "ordinal": 8,
       "path": "output/manuscript/S01_source_surface.md",
-      "sha256": "497f531ced6f84459e81f5df3c8545cc4e990762792f14775da74e21d74fc4e3",
+      "sha256": "3d772d0d94f8dc04cc9960b9f20d716457297695f616f97ca17474b71a898325",
       "size_bytes": 6304
     },
     {
@@ -67,7 +67,7 @@
       "size_bytes": 322
     }
   ],
-  "ordered_inputs_sha256": "a6f8a8b32a4c0babf69ea62166c376bbc0b7d8578b020c396c09216cc4bb2a4c",
+  "ordered_inputs_sha256": "6e36c85bfa632a26a4933bea2ed6506b6d9e357ad6691658971f4ab639be8f54",
   "project": "GeneralizedNotationNotation",
   "schema_version": "template-manuscript-composition-v1"
 }
