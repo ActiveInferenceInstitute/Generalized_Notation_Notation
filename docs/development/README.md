@@ -24,8 +24,9 @@ uv run --frozen --no-sync python -m pytest tests/docs/ -q
 
 For a release candidate, `just release-preflight` provisions the frozen dev
 profile and checks deterministic release prerequisites. `just quality` runs the
-broader local roster. Required hosted native, platform, security, and companion
-qualification run separately.
+broader local roster. Follow the [release procedure](../releases/README.md#repeatable-release-qualification)
+for exact-source native, platform, security, and companion evidence and
+supplemental hosted observations.
 
 ## Project Architecture
 

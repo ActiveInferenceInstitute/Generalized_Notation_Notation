@@ -68,7 +68,7 @@ schedule, and manual runs in addition to any release behavior called out in a ro
 | [ci.yml](ci.yml) | Main/tag pushes, main pull requests, weekly Saturday 06:17 UTC, manual dispatch | Python 3.12/3.13/3.14 unit selections, with JUnit and coverage via `./run.sh coverage`. Main branch pushes retain the deterministic quality/pipeline/security subset. Quality delegates lint, types, MCP tests, collection and v3 acceptance to `run.sh`; deterministic docs audits belong to `docs-audit.yml`. Separate pipeline/extras lanes and Bandit evidence are preserved. PRs cancel superseded heads; other runs remain commit-keyed. |
 | [installed-platforms.yml](installed-platforms.yml) | Pushes to `main` and version tags, pull requests to `main`, and manual dispatch | Linux/Python 3.12, 3.13, and 3.14, macOS/Python 3.14, and Windows/Python 3.14 verify ordinary wheel and sdist installs outside the checkout. POSIX lanes resolve `all` and test Gradio and Pillow. Separate frozen runtime lanes exercise JAX/THRML, CLI/templates, API scratch concurrency, worker cancellation and RSS, and native platform boundaries. Receipts retain the source, wheel, lock, and platform identities. Selected skips fail acceptance. |
 | [local-gates.yml](local-gates.yml) | `push` / `pull_request` → `main`; `workflow_dispatch` | Repository gates for manuscript tokens, hydrated prose, figure freshness, MCP/skills, import boundaries, numbered orchestrators, flags, dependency consumers, validation surfaces and documentation paths. The doc-pattern audit belongs to `docs-audit.yml`. |
-| [fep-lean-paired-revision.yml](fep-lean-paired-revision.yml) | tags; `workflow_dispatch` (release-time only) | Strict current-source bridge and Q7 checks on Python 3.12/3.14 against the exact pinned FEP companion, retaining both revisions and runtime/source bookends. GNN owns its implementation source; the bridge binds only the declared notation contract, so ordinary PR/main development is not gated on the pair. Historical fixed-baseline receipts cannot admit GNN 5.0; native proof and release acceptance remain separate. [Policy](../../docs/development/fep_lean_paired_revision.md#current-source-qualification-for-gnn-50x). |
+| [fep-lean-paired-revision.yml](fep-lean-paired-revision.yml) | tags; `workflow_dispatch` (release-time only) | Strict current-source bridge and Q7 checks on Python 3.12/3.14 against the exact pinned FEP companion, retaining both revisions and runtime/source bookends. The bridge binds the declared notation contract. Current native proof requires separate Lean evidence. [Policy and direct execution](../../docs/development/fep_lean_paired_revision.md#current-source-qualification). |
 | [geo-infer-interchange.yml](geo-infer-interchange.yml) | `push` / `pull_request` → `main`; `workflow_dispatch` | Python 3.12 (GNN and GEO on the same interpreter; GEO numpy<2 ceiling) categorical, Gaussian and factored interchange with the pinned GEO companion, deterministic replay and artifact digests. H3 state labels alone do not establish geographic or inference claims. |
 | [mcp-audit.yml](mcp-audit.yml) | `push` / `pull_request` → `main`; `workflow_dispatch` | MCP tool count ≥ 140 via `tests.mcp.test_mcp_audit.count_mcp_tools`. |
 | [full-extras.yml](full-extras.yml) | Weekly cron Sunday 06:00 UTC (`0 6 * * 0`); `workflow_dispatch` | `uv sync --frozen --all-extras`, optional-import checks (audio, GUI, research/scaling), full pytest suite under all extras (Python 3.12). |
@@ -90,8 +90,8 @@ schedule, and manual runs in addition to any release behavior called out in a ro
 The Python test environments keep the same marker selection, coverage
 reports and `pytest-junit-<version>` artifacts. The quality lane emits the
 existing `mcp-capabilities` artifact; the pipeline lane emits its JUnit and
-source-bound count receipt. Every event runs `test (3.13)`, `test (3.14)` and
-`pytest (3.12)`. No hosted test
+source-bound count receipt. Full-matrix events run `test (3.13)`, `test (3.14)`
+and `pytest (3.12)`. No hosted test
 context is required by a ruleset: the only required context is
 `gitvault/gnn-repo-gates`.
 
@@ -108,9 +108,10 @@ Each runner installs locked dependencies once; CI commands then
 use `uv run --frozen --no-sync`. This changes scheduling and repeated setup,
 while preserving test, security and custody coverage.
 
-For release qualification at an exact main SHA, use a full CI run at that
-SHA. The automatic post-merge subset deliberately skips jobs that the release
-collector requires. See the [release procedure](../../docs/releases/README.md#repeatable-release-qualification).
+For a complete hosted observation at an exact main SHA, use the manual
+workflows at that SHA. The automatic post-merge subset covers fewer jobs.
+Follow the [release procedure](../../docs/releases/README.md#repeatable-release-qualification)
+for the evidence required to accept and publish the release.
 
 Assess speed from exact-run job/step timestamps and retained JUnit receipts.
 Runner availability and test-duration variance affect elapsed time; report
@@ -145,8 +146,8 @@ profile, rather than prospective Python 3.15.
 
 The docs audit runs the existing exit-code documentation contract immediately
 after its frozen installation. `just release-preflight` runs the same test before
-type checks and broader audits, catching wording drift before a release candidate
-is dispatched. The full ordinary and native test selections remain unchanged.
+type checks and broader audits, catching wording drift early in release
+qualification. The full ordinary and native test selections remain unchanged.
 
 Deterministic checks have one hosted owner: docs/anchors and terminology in
 `docs-audit.yml`; import boundaries, thin orchestrators, flag/dependency/validation
@@ -190,10 +191,20 @@ remain unchanged. Draft PRs already execute the full checks, so marking them
 ready does not retrigger those same expensive workflows.
 
 The [release procedure](../../docs/releases/README.md#repeatable-release-qualification)
-uses the [status collector](../release_gate.py) to check exact main
-`workflow_dispatch` runs and tag `push` runs. Dispatch fills only missing
-main runs. Native, archive, companion, and manuscript acceptance have their
-own evidence.
+defines the exact-source evidence required for publication. Use the
+[status collector](../release_gate.py) to retain supplemental observations for
+exact main `workflow_dispatch` runs and tag `push` runs. Dispatch fills only
+missing main runs. Record availability and the actual outcome of each observed
+run. The collector reports hosted execution separately from direct evidence.
+
+Record each native or installed result with its actual OS, architecture,
+Python version, profile, locked dependencies, source tree, and distribution
+digests. Installed Linux base-wheel and sdist checks cover those installations.
+Native macOS and Windows, Linux Docker, frozen runtime profiles, and each
+comprehensive coverage row need their own evidence before they can be reported
+as verified. The ordinary `just gates` coverage report covers its own selection.
+The comprehensive coverage gate additionally requires all five declared lanes
+and the strict floor in every reported interpreter environment.
 
 The all-extras suite also retains `e4-finite-filtering.json` and
 `e4-gaussian-filtering.json` in its existing JUnit artifact. Both independent
