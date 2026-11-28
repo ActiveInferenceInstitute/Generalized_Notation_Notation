@@ -19,6 +19,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/) and [Semantic Ver
   selection still justifies the skip. This preserves valid downstream reports.
 - Native cpomdp results and analysis record the effective preference precision
   used to score candidate policies.
+- RxInfer runs the explicit two-agent joint Gaussian filter with declared
+  observations and controls. Results retain full cross-agent covariance and
+  identify the source declaration and generated Julia script by SHA-256.
 - The release collector records inactive GitHub workflows and skips dispatching
   them while keeping the release gate incomplete.
 

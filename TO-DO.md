@@ -225,10 +225,10 @@ The lists below own outstanding work; this table owns target-version sequencing.
   on verified model/provider admission and M2/M3 result/configuration contracts.
 
 - [ ] **E1 — extend coupled multi-agent continuous semantics (P2).**
-  Native JAX now filters two explicitly coupled Gaussian agents from fixed
-  observations and controls, with full cross-covariance and independent
-  prefix-conditioning, permutation and zero-coupling controls. Native RxInfer
-  qualification is still required for this joint filter.
+  Native JAX and RxInfer filter two explicitly coupled Gaussian agents from
+  fixed observations and controls, with full cross-covariance and independent
+  prefix-conditioning, permutation and zero-coupling checks. Additional joint
+  models need explicit contracts for their data and inference semantics.
   Scope: reconcile existing continuous/factored/hybrid/nonstationary and
   independent Gaussian contracts, then specify additional coupling, control
   and observation semantics. Accept: explicit per-agent state/control identity,
