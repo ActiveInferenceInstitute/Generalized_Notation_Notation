@@ -21,10 +21,12 @@ the validation target.
 
 ## Pinned GNN revision
 
-`.github/gnn-pin.json` declares `v5.1.0` at
-`75c834bd8519dc7b5adc4d24f16bf393cfd1ecdf`. The optional `upstream`
-dependency in `cogant/pyproject.toml` and the resolved GNN package in
-`cogant/uv.lock` name that revision. The historical compatibility receipt
+Origin `main` at [`3746482e`](https://github.com/ActiveInferenceInstitute/COGANT/blob/3746482e68a506485044222a39fc8cb5a5f6c36a/.github/gnn-pin.json)
+declares `v5.2.0` at `4a7cccce6d4d7cb483f00323ec5cdd79300f3464` in `.github/gnn-pin.json`
+(observed 2026-11-28).
+
+The optional `upstream` dependency in `cogant/pyproject.toml` and the resolved
+GNN package in `cogant/uv.lock` name the same v5.2.0 commit. The historical compatibility receipt
 `cogant/docs/evaluation/gnn_v5_0_3_compatibility.json` records its 20 passing
 upstream steps against `v5.0.3` at `8f293d9ba810e6eda5c09842d9c7ed9ffa5f92c1`.
 

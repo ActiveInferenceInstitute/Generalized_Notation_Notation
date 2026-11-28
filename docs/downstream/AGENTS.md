@@ -52,8 +52,8 @@ default branch.
 - The gate wired to this tree checks *internal consistency only*:
   `scripts/check_importer_registry.py` (errors only, offline, in `run.sh gates`
   and the `quality` job) proves that `importers.json` and the README tables list
-  the same repositories, that every row is well formed, that each pin matches
-  the upstream release this registry declares, and that the spec-count contract
+  the same repositories, that every row is well formed, that each release pin matches its local tag,
+  and that the spec-count contract
   per row kind holds. It makes no claim about any repository's current state.
 - Currency stays report-only. `--online` re-reads every public repository's pin
   and conformance job at origin and prints drift; it is for release preparation

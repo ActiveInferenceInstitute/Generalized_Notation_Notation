@@ -18,6 +18,12 @@ specifications carry the small models the argument depends on.
 
 ## Pinned GNN revision
 
+Origin `main` at [`e3506797`](https://github.com/ActiveInferenceInstitute/on_policy_distillation/blob/e3506797fe9f1656b68e541954c0e5209dee6d25/gnn/upstream.json)
+declares `v5.2.0` at `4a7cccce6d4d7cb483f00323ec5cdd79300f3464` in `gnn/upstream.json`
+(observed 2026-11-28).
+
+Earlier v5.1.0 observation follows.
+
 `gnn/upstream.json` records tag `v5.1.0`, commit
 `75c834bd8519dc7b5adc4d24f16bf393cfd1ecdf`, package version `5.1.0`,
 `date_recorded` 2026-11-12, and the pinned parser entry point
