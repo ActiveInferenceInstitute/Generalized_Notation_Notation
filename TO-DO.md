@@ -73,17 +73,19 @@ labels, 15 resolve and 49 remain `candidate_only` alignments. `import gnn` and
 
 ## Published coordinated checkpoint
 
+See the [current published source release](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/releases/latest)
+for the latest accepted tag and assets.
 [GNN 5.1.0](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/releases/tag/v5.1.0)
-is the current published release: tag `v5.1.0` at commit
-`75c834bd8519dc7b5adc4d24f16bf393cfd1ecdf` (2026-11-12), the first tagged tree
+preserves tag `v5.1.0` at commit `75c834bd8519dc7b5adc4d24f16bf393cfd1ecdf`
+(2026-11-12), the first tagged tree
 that carries the one importer reader (`src/gnn/importers.py`), so a member can
 advance its pin past a release and call that reader. The record names the exact
 commit and uploads no artifacts; the
 [5.0.1 release](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/releases/tag/v5.0.1)
-remains the latest release with uploaded source-bound assets.
-[docs/downstream/importers.json](docs/downstream/importers.json) records
-`v5.1.0` for every member with a pin file. A member's pin move belongs to its
-own change; refresh its row once that change merges.
+retains its uploaded source-bound assets.
+[docs/downstream/importers.json](docs/downstream/importers.json) records each
+member's current reviewed pin. A member's pin move belongs to its own change.
+Refresh its row once that change merges.
 
 [GNN 5.0.1](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/releases/tag/v5.0.1),
 [FEP_Formal 2.1.0](https://github.com/ActiveInferenceInstitute/fep_formal/releases/tag/v2.1.0)
