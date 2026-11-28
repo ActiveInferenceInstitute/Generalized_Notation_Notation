@@ -139,8 +139,8 @@ contract allows at most 128 observations. The output uses the
 checks that its embedded inputs still match `source_spec_sha256`. To change
 observations or controls, edit the GNN source and render again.
 The independently declared agent contract remains available for separate
-models. RxInfer and other targets explicitly refuse the joint filtering
-contract. Read the complete
+models. [RxInfer](rxinfer.md#two-coupled-gaussian-agents) supports the same joint
+filtering contract. Other targets return an unsupported outcome. Read the
 [coupled Gaussian source](../../../input/gnn_files/continuous/joint_gaussian_agents.md).
 
 ## Telemetry & Logging Output

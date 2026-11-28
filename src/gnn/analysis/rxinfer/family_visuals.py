@@ -105,9 +105,12 @@ def _draw_gaussian(axes: Any, data: dict[str, Any], count: int) -> None:
         axes[1].legend(fontsize=7)
         axes[1].xaxis.set_major_locator(MaxNLocator(integer=True))
     else:
-        axes[1].text(
-            0.5, 0.5, "Controls not reported", ha="center", transform=axes[1].transAxes
+        control_note = (
+            "See simulation results for transition controls"
+            if "control_inputs" in data
+            else "Controls not reported"
         )
+        axes[1].text(0.5, 0.5, control_note, ha="center", transform=axes[1].transAxes)
     vfe = data.get("vfe_per_iteration", data.get("variational_free_energy", []))
     if len(vfe):
         axes[2].plot(np.arange(len(vfe)), vfe)

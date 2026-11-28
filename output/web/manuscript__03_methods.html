@@ -1102,7 +1102,7 @@ the reliability gate profiles for the continuous family; the tan row
 maintained set, so it is never profiled; a red Render-Subdir cell would
 mean a registry entry with no subdirectory. The table is read directly
 from <code>src/gnn/render/framework_registry.py</code> and the
-model-family manifest at commit 8f580b252, and its footer summarizes the
+model-family manifest at commit ee3c188b9, and its footer summarizes the
 row counts. Take-away: registration, render presence, and profiling
 status are three different claims, and the table keeps them
 apart.</figcaption>
@@ -1141,21 +1141,21 @@ its translator draws categorical POMDP string diagrams and has no
 linear-Gaussian diagram semantics, so a continuous model is reported
 unsupported rather than drawn as a discrete stand-in.</p>
 <p><strong>Composed kinds</strong> require admission of the whole
-declared composition, not just one recognized substrate. Supported
-categorical multi-agent paths map per-agent declarations to their target
-structures. Independent continuous agents use native JAX or RxInfer.jl
-paths only when independence and a complete linear-Gaussian parameter
-block for every agent are declared; other continuous-agent compositions
-are reported <code>unsupported</code>. Generic hierarchical paths
-without a semantic execution contract may compose per-level matrices
-into a joint POMDP or use the RxInfer.jl two-level strategies; the
-maintained <code>block_reset_v1</code> and
-<code>timed_soft_controller_v1</code> fixtures instead route to
+declared composition. Supported categorical multi-agent paths map
+per-agent declarations to their target structures. Native JAX and
+RxInfer.jl have separate paths for declared independent Gaussian agents
+and for <code>gnn_joint_gaussian_filter_v1</code>. The joint path uses
+fixed observations and controls and returns the full filtering posterior
+covariance, including cross-agent blocks. Other continuous-agent
+compositions are reported <code>unsupported</code>. Generic hierarchical
+paths without a semantic execution contract may compose per-level
+matrices into a joint POMDP or use the RxInfer.jl two-level strategies.
+The maintained <code>block_reset_v1</code> and
+<code>timed_soft_controller_v1</code> fixtures route to
 structure-preserving JAX execution and are explicitly unsupported
-elsewhere; parameter-learning paths use strategies for the declared
-Dirichlet matrix. These paths retain backend-specific capability
-boundaries, and a recognized component does not authorize silently
-dropping another declared component.</p>
+elsewhere. Parameter-learning paths use strategies for the declared
+Dirichlet matrix. Each path retains its backend-specific capability
+boundaries.</p>
 <p><strong>Structural wrappers</strong> have no renderable form at all:
 they declare boundary structure only, with neither a categorical nor a
 continuous parameterization, so every framework reports them
@@ -1293,7 +1293,7 @@ class="header-section-number">4.7</span> Reproducibility and
 Auto-Injection</h2>
 <p>Every count reported in this manuscript is emitted by the producer
 <code>scripts/z_generate_manuscript_variables.py</code> from the
-repository state at commit 8f580b252, not typed by hand. The producer
+repository state at commit ee3c188b9, not typed by hand. The producer
 reads that commit’s source surfaces directly — the step modules, the
 source tree, the model-family manifest, and the framework registry —
 together with the project’s maintained ledgers, notably the Model

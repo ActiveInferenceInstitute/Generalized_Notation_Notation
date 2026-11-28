@@ -552,7 +552,7 @@ tan row (Stan, ngc-learn) is declared by that family but sits outside
 the maintained set, so it is never profiled; a red Render-Subdir cell
 would mean a registry entry with no subdirectory. The table is read
 directly from src/gnn/render/framework\_registry.py and the model-family
-manifest at commit 8f580b252, and its footer summarizes the row counts.
+manifest at commit ee3c188b9, and its footer summarizes the row counts.
 Take-away: registration, render presence, and profiling status are three
 different claims, and the table keeps them
 apart.}]{../figures/gnn_backend_capability_matrix.png}
@@ -586,7 +586,7 @@ family but sits outside the maintained set, so it is never profiled; a
 red Render-Subdir cell would mean a registry entry with no subdirectory.
 The table is read directly from
 \breaktt{src/gnn/render/framework\_registry.py} and the model-family
-manifest at commit 8f580b252, and its footer summarizes the row counts.
+manifest at commit ee3c188b9, and its footer summarizes the row counts.
 Take-away: registration, render presence, and profiling status are three
 different claims, and
 
@@ -645,23 +645,24 @@ diagram semantics, so a continuous model is reported unsupported rather
 than drawn as a discrete stand-in.
 
 \textbf{Composed kinds} require admission of the whole declared
-composition, not just one recognized substrate. Supported categorical
-multi-agent paths map per-agent declarations to their target structures.
-Independent continuous agents use native JAX or RxInfer.jl paths only
-when independence and a complete linear-Gaussian parameter block for
-every agent are declared; other continuous-agent compositions are
-reported \texttt{unsupported}. Generic hierarchical paths without a
-semantic execution contract may compose per-level matrices into a joint
-POMDP or use the RxInfer.jl two-level strategies; the maintained
+composition. Supported categorical multi-agent paths map per-agent
+declarations to their target structures. Native JAX and RxInfer.jl have
+separate paths for declared independent Gaussian agents and for
+\breaktt{gnn\_joint\_gaussian\_filter\_v1}. The joint path uses fixed
+observations and controls and returns the full filtering posterior
+covariance, including cross-agent blocks. Other continuous-agent
+compositions are reported \texttt{unsupported}. Generic hierarchical
+paths without a semantic execution contract may compose per-level
 \end{frame}
 
 \begin{frame}[fragile,allowframebreaks]{Rendering by Model Kind}
-\texttt{block\_reset\_v1} and \breaktt{timed\_soft\_controller\_v1}
-fixtures instead route to structure-preserving JAX execution and are
-explicitly unsupported elsewhere; parameter-learning paths use
-strategies for the declared Dirichlet matrix. These paths retain
-backend-specific capability boundaries, and a recognized component does
-not authorize silently dropping another declared component.
+matrices into a joint POMDP or use the RxInfer.jl two-level strategies.
+The maintained \texttt{block\_reset\_v1} and
+\breaktt{timed\_soft\_controller\_v1} fixtures route to
+structure-preserving JAX execution and are explicitly unsupported
+elsewhere. Parameter-learning paths use strategies for the declared
+Dirichlet matrix. Each path retains its backend-specific capability
+boundaries.
 
 \textbf{Structural wrappers} have no renderable form at all: they
 declare boundary structure only, with neither a categorical nor a
@@ -884,7 +885,7 @@ Auto-Injection}\label{reproducibility-and-auto-injection}
 Auto-Injection}
 Every count reported in this manuscript is emitted by the producer
 \breaktt{scripts/z\_generate\_manuscript\_variables.py} from the
-repository state at commit 8f580b252, not typed by hand. The producer
+repository state at commit ee3c188b9, not typed by hand. The producer
 reads that commit's source surfaces directly --- the step modules, the
 source tree, the model-family manifest, and the framework registry ---
 together with the project's maintained ledgers, notably the Model

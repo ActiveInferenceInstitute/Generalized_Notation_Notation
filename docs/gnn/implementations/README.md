@@ -25,6 +25,7 @@ these capabilities. Its maintained default set excludes experimental
 | Single linear-Gaussian block | JAX, RxInfer.jl, PyTorch, NumPyro, Stan and ngc-learn admit the state space. Consult the backend guide for filtering, sampling, and controller semantics. |
 | Independent per-factor linear-Gaussian blocks | JAX admits the [factored exemplar](../../../input/gnn_files/continuous/factored_continuous_lgssm.md). |
 | Explicit independent linear-Gaussian agents | JAX and RxInfer admit the [independent-agent exemplar](../../../input/gnn_files/continuous/independent_gaussian_agents.md). A shared flat Gaussian block plus an agent count leaves the agent semantics unspecified and is refused. |
+| Explicit coupled linear-Gaussian agents | JAX and RxInfer admit the [two-agent joint filter](../../../input/gnn_files/continuous/joint_gaussian_agents.md) with declared joint axes and fixed observations and controls. Results preserve cross-agent posterior covariance. |
 | Mixed categorical and linear-Gaussian parameters | The [hybrid exemplar](../../../input/gnn_files/continuous/hybrid_discrete_continuous.md) is classified as a composition and receives `unsupported-composition` from all current backends. |
 | Nonstationary categorical transition | The Step 11/12 PyMDP route admits time-indexed and regime-switched transitions. The standalone PyMDP renderer does not implement the switching runner. |
 | `block_reset_v1`, `timed_soft_controller_v1`, `episodic_contingent_v1` | The named block-reset hierarchy, timed soft controller, and contingent T-maze contracts require JAX. |
@@ -41,7 +42,7 @@ receipt.
 - **[PyMDP](pymdp.md)**: Native categorical Active Inference through the maintained `pymdp` Agent API; admitted composition and inference settings come from the renderer contract.
 - **[NumPyro](numpyro.md)**: Discrete and continuous probabilistic programs with preserved numeric parameters; the continuous generator emits an online filter and a separate NUTS trajectory.
 - **[PyTorch](pytorch.md)**: Discrete and continuous tensor programs with round-trippable scientific parameters and covariance-aware continuous output.
-- **[JAX](jax.md)**: Native categorical and linear-Gaussian programs, with explicitly represented factor and independent-agent routes.
+- **[JAX](jax.md)**: Native categorical and linear-Gaussian programs, with explicit factor, independent-agent, and coupled Gaussian routes.
 - **[RxInfer.jl](rxinfer.md)**: Native Julia reactive inference over categorical and Gaussian model families; posterior traces retain factor/agent identity and their declared filtering or smoothing interpretation.
 - **[ActiveInference.jl](activeinference_jl.md)**: Dedicated discrete-state Active Inference simulation in Julia (`ActiveInference.jl`).
 - **[DisCoPy](discopy.md)**: Categorical string diagrams enabling advanced symmetry representations and compositional verification semantics for Multi-Agent Topologies (`discopy`).

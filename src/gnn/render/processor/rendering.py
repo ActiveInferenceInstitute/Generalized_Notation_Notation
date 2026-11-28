@@ -39,7 +39,7 @@ def _render_continuous_target(
             generate_multi_agent_continuous_script,
         )
 
-        code = generate_multi_agent_continuous_script(spec, target)
+        code = generate_multi_agent_continuous_script(spec, target, options=options)
         joint = (spec.get("model_parameters") or {}).get(
             "agent_coupling"
         ) == JOINT_GAUSSIAN_CONTRACT
