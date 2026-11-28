@@ -1,5 +1,6 @@
 """Embedded model data restores authored semantics through registered formats."""
 
+import ast
 import json
 from pathlib import Path
 
@@ -128,3 +129,37 @@ def test_embedded_readers_keep_legacy_equation_text_and_type_defaults(
         default_hint,
     ]
     assert [equation.content for equation in result.model.equations] == ["s = 0.75 s"]
+
+
+@pytest.mark.parametrize("name", ["Model v2.1", "2.1 Model", "Simple-Model"])
+def test_python_export_quotes_authored_strings(name: str) -> None:
+    annotation = 'A model with a literal """ and an escaped \n sequence.'
+    description = 'State with "quoted" notation.'
+    variable_name = 'sensor["temperature"]'
+    system = GNNParsingSystem()
+    model = GNNInternalRepresentation(
+        name,
+        annotation=annotation,
+        variables=[Variable(name=variable_name, description=description)],
+        parameters=[Parameter(name='offset["site"]', value={"text": "a\nb"})],
+    )
+
+    content = system.serialize(model, GNNFormat.PYTHON)
+    source = ast.parse(content)
+    module_docstring = ast.get_docstring(source, clean=False)
+    assert module_docstring is not None and annotation in module_docstring
+    model_class = next(node for node in source.body if isinstance(node, ast.ClassDef))
+    assert model_class.name.isidentifier()
+    assert ast.get_docstring(model_class) == f"GNN Model: {name}"
+    if name == "Simple-Model":
+        assert model_class.name == "SimpleModelModel"
+    strings = {
+        node.value
+        for node in ast.walk(model_class)
+        if isinstance(node, ast.Constant) and isinstance(node.value, str)
+    }
+    assert {variable_name, description, 'offset["site"]', "a\nb"} <= strings
+    parsed = system.parse_string(content, GNNFormat.PYTHON)
+    assert parsed.success, parsed.errors
+    assert parsed.model.model_name == name
+    assert parsed.model.annotation == annotation
