@@ -151,7 +151,9 @@ class RxInferRenderer:
                 generate_multi_agent_continuous_script,
             )
 
-            return generate_multi_agent_continuous_script(gnn_spec, "rxinfer")
+            return generate_multi_agent_continuous_script(
+                gnn_spec, "rxinfer", options=self.options
+            )
         if ModelKind.CONTINUOUS in kinds and len(kinds) > 1:
             raise ValueError(unsupported_composition_reason(kinds))
         if ModelKind.NONSTATIONARY in kinds:
@@ -210,7 +212,10 @@ def render_gnn_to_rxinfer(
     Returns:
         Tuple of (success, message, warnings: List[str])
     """
-    from gnn.render.execution_contracts import unsupported_contract
+    from gnn.render.execution_contracts import (
+        is_unsupported_message,
+        unsupported_contract,
+    )
 
     refusal = unsupported_contract(gnn_spec, "rxinfer")
     if refusal:
@@ -236,6 +241,8 @@ def render_gnn_to_rxinfer(
                 spec_obj, model_name
             )
         except Exception as gen_error:
+            if is_unsupported_message(gen_error):
+                return False, str(gen_error), []
             logger.error(f"Code generation failed: {gen_error}")
             return False, f"Error generating RxInfer.jl code: {gen_error}", []
 

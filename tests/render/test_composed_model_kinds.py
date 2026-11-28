@@ -482,7 +482,7 @@ class TestDispatchHonesty:
         assert files and "unsupported-composition" not in message
 
     def test_process_render_receipts_the_composition(self, tmp_path: Path) -> None:
-        """Step 11: six native programs and three unsupported compositions."""
+        """Step 11: seven native programs and three unsupported compositions."""
         result = process_render(
             target_dir=GNN_FILES / "continuous",
             output_dir=tmp_path / "11_render_output",
@@ -497,10 +497,9 @@ class TestDispatchHonesty:
         )
         assert summary["total_files"] == 10
         assert summary["successful_files"] == 10
-        assert summary["successful_framework_renderings"] == 6
+        assert summary["successful_framework_renderings"] == 7
         expected_receipts = {
             "multi_agent_lgssm": "unsupported-composition",
-            "joint_gaussian_agents": "unsupported-composition",
             # The factored exemplar is receipted by the pomdp_processor
             # validation gate before rxinfer's own composed refusal.
             "factored_continuous_lgssm": "unsupported-factored-continuous",
@@ -513,7 +512,7 @@ class TestDispatchHonesty:
             assert entries[0]["framework"] == "rxinfer"
             assert prefix in entries[0]["message"], stem
         rendered_jl = list((tmp_path / "11_render_output").rglob("*.jl"))
-        assert len(rendered_jl) == 6
+        assert len(rendered_jl) == 7
         assert not any(
             stem in path.name for stem in expected_receipts for path in rendered_jl
         )

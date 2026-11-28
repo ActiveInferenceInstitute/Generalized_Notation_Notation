@@ -6,6 +6,12 @@ on:
     paths:
       - "src/gnn/execute/rxinfer/**"
       - "src/gnn/render/rxinfer/**"
+      - "src/gnn/render/joint_gaussian.py"
+      - "src/gnn/render/multi_agent_continuous.py"
+      - "src/gnn/render/framework_registry.py"
+      - "src/gnn/extract/joint_gaussian_spec.py"
+      - "input/gnn_files/continuous/joint_gaussian_agents.md"
+      - "tests/render/test_joint_gaussian_agents.py"
       - "docs/rxinfer/multiagent_trajectory_planning/**"
       - ".github/workflows/rxinfer.yml"
   push:
@@ -14,6 +20,12 @@ on:
     paths:
       - "src/gnn/execute/rxinfer/**"
       - "src/gnn/render/rxinfer/**"
+      - "src/gnn/render/joint_gaussian.py"
+      - "src/gnn/render/multi_agent_continuous.py"
+      - "src/gnn/render/framework_registry.py"
+      - "src/gnn/extract/joint_gaussian_spec.py"
+      - "input/gnn_files/continuous/joint_gaussian_agents.md"
+      - "tests/render/test_joint_gaussian_agents.py"
       - "docs/rxinfer/multiagent_trajectory_planning/**"
       - ".github/workflows/rxinfer.yml"
   workflow_dispatch:
@@ -30,9 +42,10 @@ permissions:
 jobs:
   native-models:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 40
     env:
       GKSwstype: "100"
+      JAX_PLATFORMS: cpu
       JULIA_PKG_PRECOMPILE_AUTO: "0"
       JULIA_NUM_PRECOMPILE_TASKS: "2"
     defaults:
@@ -62,6 +75,27 @@ jobs:
           set -euo pipefail
           julia --startup-file=no --project=src/gnn/execute/rxinfer \
             src/gnn/execute/rxinfer/test_models.jl 2>&1 | tee rxinfer-native.log
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.14"
+          check-latest: true
+      - name: Install uv
+        uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          version: "0.13.6"
+          enable-cache: true
+      - name: Qualify the generated joint filter through Steps 11 and 12
+        run: |
+          set -euo pipefail
+          uv sync --frozen
+          # Warm the locked runtime before the ordinary 30-second readiness probe.
+          julia --startup-file=no --history-file=no --project=src/gnn/execute/rxinfer \
+            -e 'using RxInfer, JSON, Distributions, StatsBase, Plots, GnnRxInferModels' 2>&1 | tee -a rxinfer-native.log
+          uv run --frozen --no-sync python -m pytest tests/render/test_joint_gaussian_agents.py \
+            -m toolchain -k native_rxinfer_step --no-cov \
+            --basetemp="$RUNNER_TEMP/rxinfer-qualification" \
+            --junitxml="$RUNNER_TEMP/rxinfer-qualification.xml" 2>&1 | tee -a rxinfer-native.log
       - name: Standalone trajectory model compatibility
         run: |
           set -euo pipefail
@@ -74,6 +108,11 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: rxinfer-native
-          path: rxinfer-native.log
+          path: |
+            rxinfer-native.log
+            ${{ runner.temp }}/rxinfer-qualification.xml
+            ${{ runner.temp }}/rxinfer-qualification/**/render_processing_summary.json
+            ${{ runner.temp }}/rxinfer-qualification/**/execution_summary.json
+            ${{ runner.temp }}/rxinfer-qualification/**/12_execute_output/**/simulation_results.json
           if-no-files-found: warn
           retention-days: 14

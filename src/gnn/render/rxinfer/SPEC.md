@@ -22,9 +22,14 @@ Generates Julia code using the RxInfer.jl genuine `@model` + `infer()` variation
 Each rendered `.jl` script emits one required artifact plus optional guarded outputs.
 
 ### Required
-- `simulation_results.json` — always written, schema `rxinfer_simulation_v1`
+- `simulation_results.json` — categorical schema `rxinfer_simulation_v1`
   (observations, hidden states, actions, beliefs by factor, expected free energy,
   policy posterior, matrix provenance, runtime metadata, validation, metrics).
+
+The explicit coupled Gaussian route writes `gnn_joint_gaussian_filter_v1`
+results after source-digest and posterior validation. It records complete
+joint covariances, cross-agent blocks, per-agent views, and the exact
+generated-script digest. Other continuous routes retain their own schemas.
 
 ### Optional (best-effort, never cause execution failure)
 - `simulation.log` — human-readable chronological trace.
@@ -42,6 +47,7 @@ normally. Step 12 `main()` returns non-zero only if `validation.all_valid` is fa
 rxinfer/
 ├── rxinfer_renderer.py     # Core renderer — ModelKind dispatch, genuine @model + infer()
 ├── model_strategies.py     # Per-kind generators: flat (batch/online), hierarchical, factored, continuous LGSSM, Dirichlet learning
+├── _strategies_joint_gaussian.py # Native joint Gaussian observation updates and result emission
 ├── _strategies_multiagent.py  # Native stigmergic multi-agent generator (per-agent pomdp_model + shared env_signal trace)
 ├── model_contracts.py      # Matrix parsers, topology config, fail-closed validation
 └── ...

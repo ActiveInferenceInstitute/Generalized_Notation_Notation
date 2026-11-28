@@ -322,26 +322,21 @@ witness contract before admitting those semantics.
 
 ## E1: coupled continuous agents
 
-The existing independent-agent contract is not a coupling declaration. A first
-coupled contract should define a joint linear-Gaussian system explicitly, with
-ordered agent IDs and separate state, observation and control dimensions. Record
-all block offsets and every cross-agent dynamics, observation and covariance
-block; symmetry and positive definiteness apply to the assembled covariances.
-Missing cross blocks must have a declared meaning rather than an inferred zero.
+The `gnn_joint_gaussian_filter_v1` contract declares one linear-Gaussian
+system with ordered agent IDs and separate state, observation, and control
+axes. It requires explicit cross-agent dynamics, observation, and covariance
+blocks. JAX and RxInfer consume the same declaration for centralized joint
+filtering with fixed controls and observations. They record full posterior
+covariances, cross-agent blocks, and per-agent views by the declared offsets.
 
-Start with centralized joint filtering and explicitly declared exogenous controls.
-Do not call it decentralized inference or introduce policy optimization under the
-same contract. Define observations and action timing before generator dispatch.
-JAX and RxInfer must consume the same declared joint system, retain full posterior
-cross covariances, and expose per-agent views by the recorded offsets.
-
-Acceptance requires two agents with unequal dimensions, directional coupling,
-nonzero cross covariance and independently specified observations. Compare against
-E4's joint Gaussian reference. Setting coupling to zero must recover the existing
-independent model. Permuting agent identities must permute all corresponding
-blocks and results consistently. Missing controls, ambiguous joint priors and
-unsupported factored/hybrid/nonstationary compositions must refuse explicitly.
-Native RxInfer acceptance requires a provisioned Julia project environment.
+The native witness uses unequal agent dimensions, directional coupling,
+correlated noise, and a fixed observation sequence. It compares each
+posterior with independent dense Gaussian conditioning. The controls check
+action timing, zero coupling, axis permutation, and refusal of changed inputs
+under the original digest. RxInfer uses its locked Julia environment. The
+independent-agent contract remains separate. Coupled policy optimization,
+decentralized inference, and factored, hybrid, and nonstationary compositions
+remain outside this contract.
 
 ## E2 and S3: THRML extensions
 

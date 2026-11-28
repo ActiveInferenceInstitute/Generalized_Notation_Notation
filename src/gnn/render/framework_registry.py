@@ -390,7 +390,11 @@ RENDER_CAPABILITY_DECLARATIONS: Mapping[str, Mapping[str, Tuple[str, ...]]] = (
                 "state_space": ("discrete",),
             },
             "rxinfer": {
-                "continuous_composition": ("flat", "independent_agents"),
+                "continuous_composition": (
+                    "flat",
+                    "independent_agents",
+                    "joint_gaussian",
+                ),
                 "dynamics": ("stationary",),
                 "planning": ("one_step_only",),
                 "mixed_family_composition": (),

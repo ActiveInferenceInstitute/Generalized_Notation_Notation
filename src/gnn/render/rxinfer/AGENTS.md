@@ -5,8 +5,8 @@
 Render validated GNN POMDP specs to executable RxInfer.jl scripts using genuine
 ``@model`` + ``infer()`` variational message-passing inference.
 
-The canonical renderer (`rxinfer_renderer.py`) emits Julia scripts that define a
-real generative POMDP model with ``@model function pomdp_model(...)`` using
+The canonical categorical batch renderer (`rxinfer_renderer.py`) emits Julia
+scripts that define a generative POMDP model with ``@model function pomdp_model(...)`` using
 ``Categorical`` and ``DiscreteTransition`` nodes, then run ``infer()`` with
 ``free_energy=true`` to obtain posteriors over hidden states and real
 variational free energy traces.
@@ -27,6 +27,10 @@ diagnostic. ``variational_free_energy`` is reported as the per-iteration vector
 
 Validation includes ``inference_converged``, ``vfe_present``, and
 ``belief_entropy_ok`` (rejects degenerate beliefs for non-identity A matrices).
+
+The `gnn_joint_gaussian_filter_v1` route conditions fixed observations one step
+at a time with `continuous_pomdp_model`. Its results retain full posterior
+covariance and source identity. It does not request the categorical VFE trace.
 
 Exemplar discovery is **recursive**: all GNN spec files under `input/gnn_files/**`
 (nested folders such as `discrete/`, `continuous/`, `basics`) are discovered and rendered.
