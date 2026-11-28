@@ -50,6 +50,15 @@ versions, native runtimes and installed profiles in the release evidence.
 Report any untested platform and any failing check that affects the qualified
 scope. An incomplete or failed check in that scope blocks publication.
 
+### Observe hosted workflows
+
+Use the [workflow collector](../../.github/release_gate.py) when hosted runs
+are available. It reads a single source revision, ref and event without
+dispatching by default. For a full main observation, specify `--revision`,
+`--ref main` and `--event workflow_dispatch`. Add `--dispatch-missing` to
+submit only active workflows that lack a visible run. For a tag observation,
+use the version tag as the ref and `push` as the event.
+
 ### Publish and verify the release
 
 1. Merge the qualified PR normally. Verify the accepted main commit has exactly

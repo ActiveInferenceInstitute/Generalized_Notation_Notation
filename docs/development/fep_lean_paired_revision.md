@@ -135,33 +135,14 @@ Read `FEP_REVISION` from the GNN checkout's committed pin and confirm both
 checkout revisions before installing. Use the pinned FEP uv and keep a
 separate environment and receipt directory for each Python row.
 
-```bash
-set -euo pipefail
-test "$(git -C "$GNN_ROOT" rev-parse HEAD)" = "$GNN_REVISION"
-test "$(git -C "$FEP_ROOT" rev-parse HEAD)" = "$FEP_REVISION"
-mkdir -p "$PAIR_OUTPUT/environments"
-for python_version in 3.12 3.14; do
-  receipts="$PAIR_OUTPUT/receipts/python-$python_version"
-  mkdir -p "$receipts"
-  cp "$GNN_ROOT/.github/fep-lean-pair.json" "$receipts/pair.json"
-  export UV_PYTHON="$python_version"
-  export UV_PROJECT_ENVIRONMENT="$PAIR_OUTPUT/environments/python-$python_version"
-  uv --version > "$receipts/uv-version.txt"
-  uv sync --project "$FEP_ROOT" --frozen --python "$python_version"
-  uv run --project "$FEP_ROOT" --frozen --no-sync --python "$python_version" \
-    python "$GNN_ROOT/.github/test_fep_paired_runtime.py" -v \
-    > "$receipts/runtime-controls.log" 2>&1
-  stages=(installed status finite continuous final)
-  if [[ "$python_version" == 3.14 ]]; then stages+=(q7-source); fi
-  for stage in "${stages[@]}"; do
-    uv run --project "$FEP_ROOT" --frozen --no-sync --python "$python_version" \
-      python "$GNN_ROOT/.github/fep_paired_runtime.py" "$stage" \
-      --expected-python "$python_version" --environment "$UV_PROJECT_ENVIRONMENT" \
-      --gnn-root "$GNN_ROOT" --gnn-revision "$GNN_REVISION" \
-      --fep-root "$FEP_ROOT" --fep-revision "$FEP_REVISION" --receipts "$receipts"
-  done
-done
-```
+Use the paired runtime's installed, status, finite, continuous and final
+stages in each frozen interpreter. Run q7-source after final in the Python
+3.14 environment. Each stage receives the expected Python row, installed
+environment path, both checkout roots and commits, and its row's receipt
+directory. Keep the original pair pin with the receipts. The
+[paired runtime entry point](../../.github/fep_paired_runtime.py) describes
+its arguments and the [workflow](../../.github/workflows/fep-lean-paired-revision.yml)
+shows the same executable sequence.
 
 The checks must pass at release time. Source drift requires a joint re-pin.
 Retain hosted observations separately when available, including any observed
