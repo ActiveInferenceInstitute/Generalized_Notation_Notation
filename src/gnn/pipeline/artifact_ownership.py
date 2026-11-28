@@ -61,8 +61,20 @@ def changed_artifacts(
 
 def verify_owned_artifacts(output_root: Path, summary: dict[str, Any]) -> None:
     """Verify every byte-bound current-run output before accepting completion."""
-    for step in summary.get("steps", []):
-        for record in step.get("artifacts", []):
+    steps = summary.get("steps", [])
+    if not isinstance(steps, list) or any(not isinstance(step, dict) for step in steps):
+        raise ValueError("Current-run steps must be a list of objects")
+    for step in steps:
+        artifacts = step.get("artifacts", [])
+        if not isinstance(artifacts, list):
+            raise ValueError("Current-run artifacts must be a list")
+        for record in artifacts:
+            if not isinstance(record, dict) or not all(
+                isinstance(record.get(key), str) for key in ("path", "sha256")
+            ):
+                raise ValueError(
+                    "Invalid current-run artifact record: expected path and sha256 strings"
+                )
             relative = Path(record["path"])
             path = output_root / relative
             if (

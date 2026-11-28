@@ -47,6 +47,7 @@ Advanced visualization in GNN currently enables:
 
 ### Interactive Dashboards
 - `viz_type="interactive"` exports a Plotly figure in the requested HTML, JSON, or PNG formats. HTML and JSON are the default formats. PNG requires the Plotly image converter.
+- The interactive connection preview preserves declared endpoint pairs and operators. It labels the preview when more than 20 pairs exist and displays the first 20 in declaration order. The model statistics table counts connection declarations.
 - `viz_type="dashboard"` generates a structural HTML dashboard with variable counts, adjacency, and a 3D network view. Both modes require `interactive=True`.
 - `viz_type="all"` records the two HTML outputs separately in `advanced_viz_summary.json`. The structural page uses `<model>_interactive_dashboard.html` and the Plotly figure uses `<model>_interactive_plotly_dashboard.html`. A dedicated `interactive` run keeps the filename `<model>_interactive_dashboard.html`.
 - If Plotly is unavailable, `interactive` skips and `dashboard` writes a static `<model>_dashboard_fallback.html` report with `fallback_used: true` in the summary.

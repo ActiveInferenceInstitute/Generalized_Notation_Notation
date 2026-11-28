@@ -135,9 +135,12 @@ The JAX runner records full posterior means, covariances, cross-agent
 covariance blocks, per-agent views, and the ordered axis identities. Joint
 state, observation, and control dimensions can each be at most 16. The
 contract allows at most 128 observations. The output uses the
-`gnn_joint_gaussian_filter_v1` schema. The independently declared agent
-contract remains available for separate models. RxInfer and other targets
-explicitly refuse the joint filtering contract. Read the complete
+`gnn_joint_gaussian_filter_v1` schema. Before filtering, the generated script
+checks that its embedded inputs still match `source_spec_sha256`. To change
+observations or controls, edit the GNN source and render again.
+The independently declared agent contract remains available for separate
+models. RxInfer and other targets explicitly refuse the joint filtering
+contract. Read the complete
 [coupled Gaussian source](../../../input/gnn_files/continuous/joint_gaussian_agents.md).
 
 ## Telemetry & Logging Output

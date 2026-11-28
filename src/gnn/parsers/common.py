@@ -190,6 +190,7 @@ FORMAT_EXTENSION_MAP: Dict[str, GNNFormat] = {
     ".md": GNNFormat.MARKDOWN,
     ".markdown": GNNFormat.MARKDOWN,
     ".gnn": GNNFormat.MARKDOWN,
+    ".dsl": GNNFormat.MARKDOWN,
     ".scala": GNNFormat.SCALA,
     ".lean": GNNFormat.LEAN,
     ".v": GNNFormat.COQ,

@@ -29,17 +29,18 @@ content hash. Two pin files carry the bridge:
 - `specs/gnn-bridge-w1-bridge-operations/syntax-pin.json` records SHA-256
   hashes for GNN's `docs/gnn/gnn_syntax.md` and
   `src/gnn/pipeline/step_registry.py`.
-- `specs/gnn-bridge-w2-source-custody/source-pin.json` records GNN commit
-  `c44896439ad8e2e2b50ef99f519182550098807e` with
+- `specs/gnn-bridge-w2-source-custody/source-pin.json` on FEP_Formal's default
+  branch records GNN source commit `1e3235b06aab576369a522b1dd330692e0457390` with
   SHA-256 hashes for the six declared contract files (`pyproject.toml`,
   `uv.lock`, `src/gnn/main.py`, `docs/gnn/gnn_syntax.md`,
   `src/gnn/pipeline/step_registry.py`,
   `docs/other/fep_lean/bridge-contract.md`), and the `fep_lean` companion
-  source commit `40e985910fe413f6355a75b706ec48ffeb29ea9f` with its own file
+  source commit `440bcaa0eeb4f7948b774ef9c118f83adbb61719` with its own file
   hashes.
 
-The [reciprocal GNN pin](../../.github/fep-lean-pair.json) names FEP's merged
-qualification revision, including its native proof receipt.
+The [reciprocal GNN pin](../../.github/fep-lean-pair.json) identifies the FEP
+qualification to verify for that GNN checkout. FEP_Formal merged its v5.2.0
+candidate qualification at `9cef72a7bb8ce8f692cb47332446d1bdd73456f1`.
 
 ## Conformance and validation evidence
 
@@ -66,11 +67,12 @@ qualification revision, including its native proof receipt.
 - Dispatch-only: `.github/workflows/source-pair-qualification.yml` job
   `qualify-source-pair` takes explicit `fep_revision` and `gnn_revision` inputs
   (40-character lowercase hex) and validates them when the workflow runs.
-- [FEP PR #276](https://github.com/ActiveInferenceInstitute/fep_formal/pull/276)
+- [FEP PR #278](https://github.com/ActiveInferenceInstitute/fep_formal/pull/278)
   records local source-binding, finite and continuous emit checks, the Q7
   render, portability checks on four Python runtimes, and fresh Lean
   compilation of 12 Q7 theorem signatures. The independent receipt check
-  passed on the frozen source pair.
+  passed on the frozen source pair. [FEP PR #276](https://github.com/ActiveInferenceInstitute/fep_formal/pull/276)
+  retains evidence for the earlier pair.
 - The two copies of the bridge contract are not byte-identical: the GNN mirror
   hashes `66ca4b50…` and the canonical `fep_formal` copy `8bfa57cb…`, differing
   only in the two table rows that name the canonical and the mirror copy. The

@@ -9,12 +9,39 @@ Extracted from processor.py for maintainability.
 
 import logging
 import time
+from collections.abc import Iterable, Iterator
+from itertools import islice
 from pathlib import Path
 from typing import Any, Dict, List
+
+from gnn.visualization.connection_format import conn_endpoints
 
 from ._shared import AdvancedVisualizationAttempt, _MatrixVisualizer
 
 logger = logging.getLogger(__name__)
+
+_CONNECTION_PREVIEW_LIMIT = 20
+_CONNECTION_OPERATORS = {
+    "bidirectional": "↔",
+    "conditional": " | ",
+    "undirected": "—",
+}
+
+
+def _connection_labels(connections: Iterable[object]) -> Iterator[str]:
+    for connection in connections:
+        if not isinstance(connection, dict):
+            continue
+        endpoints: tuple[object, object] = conn_endpoints(connection)
+        sources, targets = endpoints
+        if not isinstance(sources, list) or not isinstance(targets, list):
+            continue
+        connection_type = str(connection.get("connection_type", "")).strip().lower()
+        operator = _CONNECTION_OPERATORS.get(connection_type, "→")
+        for source in sources:
+            for target in targets:
+                if source and target:
+                    yield f"{source}{operator}{target}"
 
 
 def _generate_interactive_plotly_dashboard(
@@ -51,6 +78,13 @@ def _generate_interactive_plotly_dashboard(
         variables = model_data.get("variables", [])
         parameters = model_data.get("parameters", [])
         connections = model_data.get("connections", [])
+        preview_labels = list(
+            islice(_connection_labels(connections), _CONNECTION_PREVIEW_LIMIT + 1)
+        )
+        preview_title = "Connection Preview"
+        if len(preview_labels) > _CONNECTION_PREVIEW_LIMIT:
+            preview_labels.pop()
+            preview_title += f" (first {_CONNECTION_PREVIEW_LIMIT} pairs)"
 
         mv = _MatrixVisualizer()
         if mv is None:
@@ -65,7 +99,7 @@ def _generate_interactive_plotly_dashboard(
             subplot_titles=(
                 "Variable Types",
                 "Matrix Overview",
-                "Network Graph",
+                preview_title,
                 "Model Statistics",
             ),
             specs=[
@@ -101,40 +135,20 @@ def _generate_interactive_plotly_dashboard(
                 col=2,
             )
 
-        if connections:
-            x_coords: list[Any] = []
-            y_coords: list[Any] = []
-            labels: list[Any] = []
-
-            for i, conn in enumerate(connections[:20]):
-                if isinstance(conn, dict):
-                    source = str(
-                        conn.get("source_variables", [conn.get("source", "")])[0]
-                        if conn.get("source_variables")
-                        else conn.get("source", "")
-                    )
-                    target = str(
-                        conn.get("target_variables", [conn.get("target", "")])[0]
-                        if conn.get("target_variables")
-                        else conn.get("target", "")
-                    )
-                    x_coords.append(i % 5)
-                    y_coords.append(i // 5)
-                    labels.append(f"{source}\u2192{target}")
-
-            if x_coords:
-                fig.add_trace(
-                    go.Scatter(
-                        x=x_coords,
-                        y=y_coords,
-                        mode="markers+text",
-                        text=labels,
-                        textposition="middle center",
-                        name="Connections",
-                    ),
-                    row=2,
-                    col=1,
-                )
+        if preview_labels:
+            positions = range(len(preview_labels))
+            fig.add_trace(
+                go.Scatter(
+                    x=[i % 5 for i in positions],
+                    y=[i // 5 for i in positions],
+                    mode="markers+text",
+                    text=preview_labels,
+                    textposition="middle center",
+                    name="Connections",
+                ),
+                row=2,
+                col=1,
+            )
 
         stats_data: dict[str, Any] = {
             "Metric": ["Variables", "Parameters", "Connections", "Matrices"],
