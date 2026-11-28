@@ -343,11 +343,11 @@ def test_rxinfer_joint_refuses_conflicting_inference_modes(tmp_path, mode):
 
 
 @pytest.mark.toolchain
+@pytest.mark.needs_julia
 @pytest.mark.timeout(900)
 def test_native_rxinfer_step11_joint_filter_and_result_custody(tmp_path):
     julia = shutil.which("julia")
-    if julia is None:
-        pytest.skip("Julia is required for native RxInfer qualification")
+    assert julia is not None, "Julia disappeared after the toolchain probe"
     project = SOURCE.parents[3] / "src/gnn/execute/rxinfer"
     corpus = tmp_path / "input"
     corpus.mkdir()
@@ -513,10 +513,9 @@ end
 
 
 @pytest.mark.toolchain
+@pytest.mark.needs_julia
 @pytest.mark.timeout(900)
 def test_native_rxinfer_step12_collects_the_executed_joint_filter(tmp_path):
-    if shutil.which("julia") is None:
-        pytest.skip("Julia is required for native RxInfer qualification")
     corpus = tmp_path / "input"
     corpus.mkdir()
     authored_bytes = SOURCE.read_bytes()
