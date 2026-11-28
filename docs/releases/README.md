@@ -76,10 +76,13 @@ use the version tag as the ref and `push` as the event.
 4. Run the [release bundle checker](../../scripts/check_release_bundle.py) to
    record and verify the checksum list. Create the annotated version tag at the
    exact accepted main commit. Read the tag back and verify the peeled commit.
-5. Upload the bundle to a GitHub draft release. Download the uploaded files to a
-   new directory and check the received bytes against the local bundle. Publish
-   the draft and verify the public tag, release metadata and downloaded assets
-   again. Advance dependent consumer pins only after those checks pass.
+5. Create a GitHub draft release for the verified tag. Attach the bundle or
+   publish it in a separate public Git commit containing the verified files.
+   For Git delivery, link every file at its full bundle commit in the draft
+   release notes. The version tag identifies the accepted software commit.
+   Download the files to a new directory and compare them with the local bundle.
+   Publish the draft, then verify the public tag, release record and downloaded
+   bytes again. Advance consumer pins after these checks pass.
 
 GitHub Releases is the distribution channel. PyPI and exact-version archival
 have separate destinations and publication receipts. [Exact-version archival](exact_version_archival.md)
