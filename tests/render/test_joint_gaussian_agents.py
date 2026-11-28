@@ -220,6 +220,33 @@ def test_zero_coupling_matches_two_independent_filters(tmp_path):
         )
 
 
+def test_joint_filter_refuses_changed_observation_under_original_source_digest(
+    tmp_path,
+):
+    _, spec = _spec()
+    _native(spec, tmp_path)
+    output = tmp_path / "simulation_results.json"
+    retained = output.read_bytes()
+    (program,) = tmp_path.glob("*.py")
+    code = program.read_text(encoding="utf-8")
+    authored = repr(spec["initialparameterization"]["observation_sequence"])
+    changed = deepcopy(spec["initialparameterization"]["observation_sequence"])
+    changed[0][0] += 0.5
+    assert code.count(authored) == 1
+    program.write_text(code.replace(authored, repr(changed)), encoding="utf-8")
+
+    outcome = subprocess.run(
+        [sys.executable, str(program)],
+        env={**os.environ, "GNN_OUTPUT_DIR": str(tmp_path), "JAX_PLATFORMS": "cpu"},
+        capture_output=True,
+        text=True,
+        timeout=60,
+    )
+    assert outcome.returncode != 0, outcome.stdout
+    assert "joint Gaussian source digest mismatch" in outcome.stderr
+    assert output.read_bytes() == retained
+
+
 @pytest.mark.parametrize(
     "mutation",
     ["control_sequence", "bad_covariance", "goal_mean", "too_many_steps", "boolean"],
