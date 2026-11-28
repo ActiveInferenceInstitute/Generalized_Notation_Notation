@@ -80,8 +80,10 @@ Native qualification uses the committed Julia 1.13.2 and RxInfer 6.1.0
 environment. It compares Step 11 generated results at every observation prefix
 with independent dense Gaussian conditioning and checks control timing, future
 observation isolation, reordered axes, zero coupling, and result retention
-when the source digest fails. The Step 12 test also checks discovery, result
-collection and agreement with the JAX implementation for the same declaration.
+when the source digest fails. The Step 12 test also checks discovery, agreement
+with the JAX implementation, and collection of the joint result with the
+matching script digest from a rendered directory containing an auxiliary
+file in the categorical result format.
 
 ## Architecture
 

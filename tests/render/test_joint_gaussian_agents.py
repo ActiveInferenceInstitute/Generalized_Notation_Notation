@@ -532,6 +532,10 @@ def test_native_rxinfer_step12_collects_the_executed_joint_filter(tmp_path):
         "reason": "",
     }
     assert not list(rendered.rglob("*simulation_results.json"))
+    stale = program.parent / "rxinfer_outputs" / "older_run_data.json"
+    stale.parent.mkdir()
+    stale_bytes = b'{"schema_version":"rxinfer_simulation_v1","observations":[0]}\n'
+    stale.write_bytes(stale_bytes)
     assert process_execute(
         corpus,
         executed,
@@ -559,6 +563,8 @@ def test_native_rxinfer_step12_collects_the_executed_joint_filter(tmp_path):
         Path(detail["structured_result_file"]).read_text(encoding="utf-8")
     )
     assert structured["collected_outputs"]["simulation_data"] == [str(receipt_path)]
+    assert stale.read_bytes() == stale_bytes
+    assert not list(executed.rglob(stale.name))
     result = json.loads(receipt_path.read_text(encoding="utf-8"))
     assert result["framework"] == "rxinfer"
     assert result["inference_mode"] == "gaussian_filtering"

@@ -14,7 +14,12 @@ from pathlib import Path
 from shutil import copy2, rmtree
 from typing import TYPE_CHECKING, Any, Dict, List
 
+from gnn.extract.continuous_spec import JOINT_GAUSSIAN_CONTRACT
+
+from .metadata import _sha256_file
+
 _module_logger = logging.getLogger(__name__)
+_MAX_JOINT_RXINFER_RESULT_BYTES = 16 * 1024 * 1024
 
 if TYPE_CHECKING:
     from gnn.execute import FrameworkName
@@ -103,6 +108,33 @@ def _clear_collected_output_dirs(output_dir: Path, logger: logging.Logger) -> No
                 )
 
 
+def _is_current_joint_rxinfer_result(result: Path, script: Path) -> bool:
+    """Recognize the joint filter's single receipt for these exact script bytes."""
+    if not result.is_file() or result.is_symlink():
+        return False
+    try:
+        if result.stat().st_size > _MAX_JOINT_RXINFER_RESULT_BYTES:
+            return False
+        with result.open("rb") as stream:
+            result_bytes = stream.read(_MAX_JOINT_RXINFER_RESULT_BYTES + 1)
+        if len(result_bytes) > _MAX_JOINT_RXINFER_RESULT_BYTES:
+            return False
+        payload = json.loads(result_bytes)
+        if (
+            not isinstance(payload, dict)
+            or payload.get("success") is not True
+            or payload.get("framework") != "rxinfer"
+            or payload.get("schema_version") != JOINT_GAUSSIAN_CONTRACT
+        ):
+            return False
+        runtime = payload.get("runtime_metadata")
+        return isinstance(runtime, dict) and runtime.get(
+            "generated_script_sha256"
+        ) == _sha256_file(script)
+    except (OSError, ValueError, RecursionError):
+        return False
+
+
 def collect_execution_outputs(
     script_path: Path,
     output_dir: Path,
@@ -174,7 +206,9 @@ def collect_execution_outputs(
         elif framework == "rxinfer":
             found_files.extend(script_dir.glob("simulation_results.json"))
             rxinfer_dir = script_dir / "rxinfer_outputs"
-            if rxinfer_dir.exists():
+            if rxinfer_dir.exists() and not _is_current_joint_rxinfer_result(
+                script_dir / "simulation_results.json", script_path
+            ):
                 found_files.extend(rxinfer_dir.rglob("*.png"))
                 found_files.extend(rxinfer_dir.rglob("*.json"))
                 found_files.extend(rxinfer_dir.rglob("*.csv"))
