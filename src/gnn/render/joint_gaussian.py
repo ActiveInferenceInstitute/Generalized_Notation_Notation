@@ -1,4 +1,4 @@
-"""Standalone native JAX renderer for two-agent joint Gaussian filtering."""
+"""Standalone native renderers for two-agent joint Gaussian filtering."""
 
 from __future__ import annotations
 
@@ -15,7 +15,9 @@ from gnn.extract.joint_gaussian_spec import (
 from gnn.render.continuous_script import KALMAN_STEP
 
 
-def generate_joint_gaussian_script(spec: dict[str, Any]) -> str:
+def generate_joint_gaussian_script(
+    spec: dict[str, Any], *, backend: str = "jax"
+) -> str:
     """Preserve every bound joint parameter and exogenous input in the program."""
     model = extract_joint_gaussian_spec(spec)
     system = model.system
@@ -33,15 +35,15 @@ def generate_joint_gaussian_script(spec: dict[str, Any]) -> str:
         "controls": model.controls.tolist(),
         "observations": model.observations.tolist(),
     }
-    identity = hashlib.sha256(
-        json.dumps(declaration, ensure_ascii=False, sort_keys=True).encode()
-    ).hexdigest()
+    source_bytes = json.dumps(declaration, ensure_ascii=False, sort_keys=True).encode(
+        "utf-8"
+    )
     record = {
         "schema_version": JOINT_GAUSSIAN_CONTRACT,
         "inference_contract": JOINT_GAUSSIAN_CONTRACT,
         "model_name": system.model_name,
         "model_kind": "multi_agent_continuous",
-        "framework": "jax",
+        "framework": backend,
         "inference_mode": "gaussian_filtering",
         "initial_time": "first_observation_uses_prior",
         "agent_coupling": JOINT_GAUSSIAN_CONTRACT,
@@ -50,12 +52,22 @@ def generate_joint_gaussian_script(spec: dict[str, Any]) -> str:
         "num_observations": system.m,
         "control_dimension": model.control_matrix.shape[1],
         "dt": system.dt,
-        "source_spec_sha256": identity,
+        "source_spec_sha256": hashlib.sha256(source_bytes).hexdigest(),
         "admission": {
             "max_joint_axes": MAX_AXES,
             "max_timesteps": MAX_TIMESTEPS,
         },
     }
+    if backend == "rxinfer":
+        from gnn.render.rxinfer._strategies_joint_gaussian import (
+            generate_rxinfer_joint_gaussian_script,
+        )
+
+        return generate_rxinfer_joint_gaussian_script(source_bytes, record)
+    if backend != "jax":
+        raise ValueError(
+            f"unsupported-composition: {backend} has no joint Gaussian renderer"
+        )
     return (
         _HEADER
         + f"\nSOURCE = {declaration!r}\nRECORD = {record!r}\n"

@@ -9,6 +9,7 @@ import pytest
 from matplotlib.ticker import MaxNLocator
 from PIL import Image
 
+from gnn.analysis.rxinfer import create_rxinfer_visualizations
 from gnn.analysis.rxinfer.family_visuals import continuous_png
 
 
@@ -72,3 +73,37 @@ def test_saved_gaussian_controls_and_unreported_convergence(
     assert data == original
     with Image.open(path) as image:
         assert image.format == "PNG" and image.width > 100
+
+
+def test_joint_belief_figures_point_to_retained_transition_controls(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    joint = {
+        "schema_version": "gnn_joint_gaussian_filter_v1",
+        "model_kind": "multi_agent_continuous",
+        "num_timesteps": 2,
+        "agents": ["north", "south"],
+        "beliefs_by_agent": {"north": [[1.0], [1.2]], "south": [[2.0], [2.1]]},
+        "posterior_cov_by_agent": {
+            "north": [[[0.5]], [[0.4]]],
+            "south": [[[0.7]], [[0.6]]],
+        },
+        "control_inputs_by_agent": {"north": [[0.4]], "south": [[-0.2]]},
+        "state_control_increments_by_agent": {"north": [[0.5]], "south": [[0.2]]},
+    }
+    labels = []
+    savefig = matplotlib.figure.Figure.savefig
+
+    def capture(figure, *args, **kwargs):
+        control_panel = figure.axes[1]
+        assert not control_panel.lines
+        labels.extend(text.get_text() for text in control_panel.texts)
+        return savefig(figure, *args, **kwargs)
+
+    monkeypatch.setattr(matplotlib.figure.Figure, "savefig", capture)
+    paths = create_rxinfer_visualizations(joint, tmp_path, "joint")
+    assert len(paths) == 2
+    assert labels == ["See simulation results for transition controls"] * 2
+    for path in paths:
+        with Image.open(path) as image:
+            assert image.format == "PNG" and image.width > 100

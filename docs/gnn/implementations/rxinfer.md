@@ -17,11 +17,11 @@ RxInfer serves as the primary Bayesian message-passing reference implementation
 and is the only framework in the pipeline that performs inference through a
 declarative probabilistic programming model (via the `@model` macro).
 
-The canonical renderer (`src/gnn/render/rxinfer/rxinfer_renderer.py`) emits a genuine Julia
-script per exemplar model that runs `infer()` with `free_energy = true` — no hand-rolled
-step simulator. It does not emit one flat model shape for every spec: it calls
-`detect_model_kind()` (`src/gnn/render/pomdp_contract.py`) and dispatches by the detected
-`ModelKind` to a per-kind strategy in `src/gnn/render/rxinfer/model_strategies.py`. Detection
+The canonical renderer (`src/gnn/render/rxinfer/rxinfer_renderer.py`) emits a Julia
+script that runs `infer()` for each admitted exemplar. Strategies with VFE traces
+request `free_energy = true`. The renderer calls `detect_model_kind()`
+(`src/gnn/render/pomdp_contract.py`) and dispatches by `ModelKind` and composition.
+The per-kind strategies live in `src/gnn/render/rxinfer/model_strategies.py`. Detection
 is *structural* — the `GNNSection` value, per-level and per-agent matrix key patterns,
 explicit `nr_agents`/`num_factors`, `F`/`H`/`Q`/`R` keys, and `dirichlet_[A-E]` keys —
 never free-text scanning of the source.
@@ -50,12 +50,40 @@ serialization.
 
 The strategy templates do not admit every specification with the same model kind.
 Current semantic hierarchical/planning contracts, nonstationary transitions,
-unsupported coupled/hybrid continuous compositions and incomplete native agent
+hybrid continuous compositions and incomplete native agent
 blocks return explicit unsupported outcomes. The hierarchical native template is
 exercised with nonsemantic synthetic fixtures; it does not establish execution of
 the authored temporal-hierarchy exemplars. See the maintained
 [scientific contracts](../../development/backend_scientific_contracts.md) and current render receipts.
 
+### Two coupled Gaussian agents
+
+RxInfer accepts the explicit `gnn_joint_gaussian_filter_v1` declaration from
+the [coupled Gaussian exemplar](../../../input/gnn_files/continuous/joint_gaussian_agents.md).
+Step 11 uses the same typed joint matrices, ordered axes, controls, and
+observations as [JAX](jax.md#two-coupled-gaussian-agents). The generated Julia
+program propagates the full joint Gaussian between observations. It conditions
+on each current observation through the RxInfer Gaussian factor graph, then
+carries forward the full posterior covariance. The first observation uses
+the prior. Control at time `t` affects the state at `t + 1`.
+
+The program checks the digest of its embedded source declaration before
+inference. On success it writes `simulation_results.json` with the full
+posterior, cross-agent covariance, per-agent views, runtime versions, and
+source and script digests. The coupled route performs centralized filtering
+with fixed observations and controls. Its inference mode is
+`gaussian_filtering`. RxInfer's categorical `batch` and `online` overrides
+are refused for this contract. The separate independent-agent route retains
+its existing result contract.
+
+Native qualification uses the committed Julia 1.13.2 and RxInfer 6.1.0
+environment. It compares Step 11 generated results at every observation prefix
+with independent dense Gaussian conditioning and checks control timing, future
+observation isolation, reordered axes, zero coupling, and result retention
+when the source digest fails. The Step 12 test also checks discovery, agreement
+with the JAX implementation, and collection of the joint result with the
+matching script digest from a rendered directory containing an auxiliary
+file in the categorical result format.
 
 ## Architecture
 

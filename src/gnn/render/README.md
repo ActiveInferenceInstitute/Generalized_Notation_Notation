@@ -284,8 +284,10 @@ gated.
 
 Composed continuous models require a backend route that preserves the
 declared composition. JAX admits independent per-factor blocks.
-JAX and RxInfer admit explicitly independent Gaussian agents with
-per-agent blocks. A shared flat Gaussian block with `nr_agents > 1`
+JAX and RxInfer admit explicitly independent Gaussian agents with per-agent
+blocks and the [two-agent joint filter](../../../input/gnn_files/continuous/joint_gaussian_agents.md)
+with fixed observations and controls and full posterior cross-covariance.
+A shared flat Gaussian block with `nr_agents > 1`
 and mixed categorical/Gaussian parameters both receive
 `unsupported-composition`. These receipts are reported under
 `unsupported_framework_renderings`.
