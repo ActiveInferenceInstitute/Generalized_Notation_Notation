@@ -17,6 +17,12 @@ validation.
 
 ## Pinned GNN revision
 
+Origin `main` at [`5aa31c0d`](https://github.com/ActiveInferenceInstitute/ActiveBlockference/blob/5aa31c0d5af0033947ed1b949773b41e62834f5b/specs/gnn-pin.json)
+declares `v5.2.0` at `4a7cccce6d4d7cb483f00323ec5cdd79300f3464` in `specs/gnn-pin.json`
+(observed 2026-11-28).
+
+Earlier v5.1.0 observation follows.
+
 `specs/gnn-pin.json` records tag `v5.1.0`, commit
 `75c834bd8519dc7b5adc4d24f16bf393cfd1ecdf`, `language_version` "GNN v1.1",
 `recorded` 2026-11-12, and SHA-256 digests of five pinned parser files.

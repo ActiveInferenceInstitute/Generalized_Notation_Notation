@@ -24,10 +24,13 @@ artifacts and run in separate Python environments.
 
 ## Pinned GNN revision
 
-`.github/gnn-pair.json` records `ActiveInferenceInstitute/Generalized_Notation_Notation`
-at revision `75c834bd8519dc7b5adc4d24f16bf393cfd1ecdf` and, re-read on
-2026-11-12, tag `v5.1.0`. `GEO-INFER-TEST/src/geo_infer_test/gnn_pin_freshness.py`
-checks pin freshness.
+Origin `main` at [`c16908e9`](https://github.com/ActiveInferenceInstitute/GEO_INFER/blob/c16908e9faa60f9befcdfe93f5aed84fe98f0ad8/.github/gnn-pair.json)
+declares `v5.2.0` at `4a7cccce6d4d7cb483f00323ec5cdd79300f3464` in `.github/gnn-pair.json`
+(observed 2026-11-28).
+
+`GEO-INFER-TEST/src/geo_infer_test/gnn_pin_freshness.py` checks pin freshness.
+The v5.2.0 rollout exercised the paired interchange natively on both
+consumer interpreters and matched 87 artifact hashes per lane.
 
 ## Conformance and validation evidence
 

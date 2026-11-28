@@ -23,6 +23,12 @@ boundary alongside pymdp POMDP simulations.
 
 ## Pinned GNN revision
 
+Origin `main` at [`b0b81396`](https://github.com/ActiveInferenceInstitute/policy_entanglement/blob/b0b81396a9ed4fb6912041e0523d470a77dba3fd/gnn/upstream.json)
+declares `v5.2.0` at `4a7cccce6d4d7cb483f00323ec5cdd79300f3464` in `gnn/upstream.json`
+(observed 2026-11-28).
+
+Earlier v5.1.0 observation follows.
+
 `gnn/upstream.json` pins tag `v5.1.0`, commit
 `75c834bd8519dc7b5adc4d24f16bf393cfd1ecdf`, and names the parser module
 `gnn.parsers.markdown_parser` and class `MarkdownGNNParser`.

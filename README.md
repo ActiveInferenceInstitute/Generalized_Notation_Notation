@@ -250,13 +250,12 @@ Commands below run from the repository root and reuse the frozen environment.
 
 ### Direct Installation
 
-Use the tag in the release record. This example selects the historical
-`v5.1.0` source release.
+Use the tag in the [release record](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/releases/tag/v5.2.0). This example selects `v5.2.0`.
 
 ```bash
 git clone https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation.git
 cd Generalized_Notation_Notation
-git checkout v5.1.0
+git checkout v5.2.0
 uv sync --frozen --python 3.14
 uv run --frozen --no-sync gnn --help
 ```
@@ -414,17 +413,14 @@ their documented producer and re-pin procedures.
 
 ## Release artifacts and citation
 
-[GNN 5.1.0](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/releases/tag/v5.1.0)
-is the first release whose tree contains `src/gnn/importers.py`, the one reader
-the downstream estate calls instead of carrying its own copy. The GitHub release
-record owns the tag, its exact commit and the source archives. The
-[downstream registry](docs/downstream/README.md) records each member's pin and
-its conformance evidence. For separately
-uploaded distribution assets, the
-[GNN 5.0.1 release](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/releases/tag/v5.0.1)
-carries the ordinary wheel and sdist, the manuscript PDF, a source archive, the
-source binding and verification records, and `SHA256SUMS`. Those assets identify
-5.0.1. [The version map](docs/VERSION_MAP.md) records the history of earlier
+[GNN 5.2.0](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/releases/tag/v5.2.0)
+records the accepted tag and commit and links to the verified wheel, source
+distribution, source manifest, importer bootstrap, manuscript PDF,
+qualification record and checksums in the
+[immutable distribution bundle](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/tree/3af3c273f36c568a687d4bd5cd146ae1cbe71ea8).
+The [downstream registry](docs/downstream/README.md) records each member's pin
+and conformance evidence.
+[The version map](docs/VERSION_MAP.md) records the history of earlier
 releases. The
 [E4 contract](docs/development/remaining_roadmap_contracts.md#e4-foundation-source-bound-numerical-witness-v1)
 states the exact finite/Gaussian scope and its limits; the

@@ -17,6 +17,12 @@ numerical examples. The book itself is not open source.
 
 ## Pinned GNN revision
 
+Origin `main` at [`d1fe8b36`](https://github.com/ActiveInferenceInstitute/fundamentals/blob/d1fe8b36f79a5d837512b7a97ec853317cf05ac1/specs/gnn-pin.json)
+declares `v5.2.0` at `4a7cccce6d4d7cb483f00323ec5cdd79300f3464` in `specs/gnn-pin.json`
+(observed 2026-11-28).
+
+Earlier v5.1.0 observation follows.
+
 `specs/gnn-pin.json` records tag `v5.1.0`, commit
 `75c834bd8519dc7b5adc4d24f16bf393cfd1ecdf`, `language_version` "GNN v1.1",
 `recorded` 2026-11-24, and SHA-256 digests of five pinned parser files. The

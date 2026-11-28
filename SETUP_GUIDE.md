@@ -4,7 +4,7 @@
 
 ### Prerequisites
 
-- **Python `>=3.12,<3.15`** installed (default 3.14.8; see the root README for named compatibility exceptions)
+- **Python `>=3.12,<3.15`** installed (use Python 3.14 for the default profile)
 - **uv `>=0.13.6,<0.14`** installed. CI pins 0.13.6. See the
   [uv installation guide](https://docs.astral.sh/uv/getting-started/installation/).
 
@@ -15,7 +15,7 @@
 git clone https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation.git
 cd Generalized_Notation_Notation
 # Select the published release for a versioned install.
-git checkout v5.1.0
+git checkout v5.2.0
 
 uv sync --frozen --python 3.14
 uv run --frozen --no-sync gnn health
