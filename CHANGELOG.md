@@ -7,6 +7,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/) and [Semantic Ver
 
 ## [Unreleased]
 
+## [5.2.0] - 2026-11-28
+
 ### Export, visualization, and run evidence
 
 - Standalone exports retain authored sections and typed connections. GraphML,
@@ -22,8 +24,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/) and [Semantic Ver
 - RxInfer runs the explicit two-agent joint Gaussian filter with declared
   observations and controls. Results retain full cross-agent covariance and
   identify the source declaration and generated Julia script by SHA-256.
-- The release collector records inactive GitHub workflows and skips dispatching
-  them while keeping the release gate incomplete.
+- Release qualification uses source-bound repository, native, manuscript and
+  installation evidence. The release bundle includes a source manifest, the
+  standalone importer bootstrap and checksums for every asset.
 
 ### Extraction below rendering, and a classifying path-citation gate
 
@@ -3590,7 +3593,8 @@ Completes the remaining RED_TEAM_REVIEW.md items from the 2026-08-14 wave.
 - pytest test suite with comprehensive coverage
 - MCP tool registration framework
 
-[Unreleased]: https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/compare/v4.1.0...HEAD
+[Unreleased]: https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/compare/v5.2.0...HEAD
+[5.2.0]: https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/compare/v5.1.0...v5.2.0
 [4.1.0]: https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/compare/v4.0.1...v4.1.0
 [4.0.1]: https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/compare/v4.0.0...v4.0.1
 [4.0.0]: https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/compare/v3.6.0...v4.0.0
