@@ -2,7 +2,7 @@
 
 `generalized-notation-notation` is the installed distribution. Its version, Python
 floor and console script are declared in [pyproject.toml](../../pyproject.toml)
-(currently `5.1.0`, Python `>=3.12,<3.15`, and `gnn = gnn.cli:main`). This guide
+(Python `>=3.12,<3.15`, and `gnn = gnn.cli:main`). This guide
 describes existing contracts and explicitly identifies surfaces that cannot yet be
 consumed through a common interface. Runtime behavior is unchanged by these
 declarations.
@@ -21,7 +21,7 @@ file and keeps `*.gnn.md` specifications. The installed distribution ships the
 reader for both, so a consumer checks its own checkout with GNN's own code:
 
 ```bash
-python -m gnn.importers check --repo . --expected-commit 75c834bd8519dc7b5adc4d24f16bf393cfd1ecdf
+python -m gnn.importers check --repo . --expected-commit 4a7cccce6d4d7cb483f00323ec5cdd79300f3464
 ```
 
 It normalizes the pin shapes in use (`commit`/`revision`, `tag`/`release`, the
@@ -46,7 +46,8 @@ report-only.
 
 The standalone [bootstrap](../../interop/gnn_bootstrap.py),
 [v5.0.3 source manifest](../../interop/v5.0.3-source-manifest.json) and
-[v5.1.0 source manifest](../../interop/v5.1.0-source-manifest.json) are
+[v5.1.0 source manifest](../../interop/v5.1.0-source-manifest.json) and
+[v5.2.0 source manifest](../../interop/v5.2.0-source-manifest.json) are
 consumer source-guard resources, not a replacement for the canonical installed
 `gnn.importers` module. The manifests retain their originally qualified bytes;
 the current bootstrap strictly parses GitHub origins. Use a qualified immutable
@@ -57,6 +58,7 @@ source commit, never a moving branch or invented release asset.
 | `interop/gnn_bootstrap.py` | `e04e9114c860a622f26ee8d323ac44b77c6484f5a29bdc7654fb298a9b58c3b2` |
 | `interop/v5.0.3-source-manifest.json` | `17a35bb2114e76a38119128d290d12377cb641652d70788000482366dca0a14a` |
 | `interop/v5.1.0-source-manifest.json` | `43b33c0b2b40386afa3f306fec4cc13bc1fd7c3b570fbf11d5008bad5c8e6b51` |
+| `interop/v5.2.0-source-manifest.json` | `74fe9edcefe7ef4c6fcdd56934bbcf5230bfef7eeab747836a0a016e64a8659b` |
 
 Bare `org/repo` identities are valid pin metadata, not installed VCS URLs.
 Installed origin records must name an exact GitHub HTTP(S), Git SSH or SCP
@@ -65,14 +67,16 @@ fragment or extra path. HTTP metadata matching is not transport authentication.
 Historical delivery `66d491f86895443cf588011cc6f40c37b8bae8fd` retains the
 separate `f638d4c01fe7de31e43d793e59bf382d0c3d1a82f365c59238334a2b40adfb37`
 bootstrap and its observed direct-source/genuine-GitHub-URL proof scope; these
-immutable bytes and the two source manifests are not rewritten or rebaselined.
+immutable bytes and the historical source manifests retain their original bytes.
 
 The v5.0.3 manifest binds all 1,225 package files at
 `8f293d9ba810e6eda5c09842d9c7ed9ffa5f92c1`; the v5.1.0 manifest binds all
 1,232 package files at `75c834bd8519dc7b5adc4d24f16bf393cfd1ecdf`.
+The [released v5.2.0 manifest](https://raw.githubusercontent.com/ActiveInferenceInstitute/Generalized_Notation_Notation/3af3c273f36c568a687d4bd5cd146ae1cbe71ea8/v5.2.0-source-manifest.json) binds 1,254
+package files at `4a7cccce6d4d7cb483f00323ec5cdd79300f3464`.
 Select the manifest matching the consumer's original pin; in particular, the
-v5.1.0 manifest does not admit a v5.0.3 consumer. Do not regenerate either
-manifest from the installation being checked or change a pin to fit a resource.
+v5.1.0 manifest does not admit a v5.0.3 consumer. Use the qualified manifest and the consumer's declared pin to check the
+installation.
 A manifest is produced only by the bootstrap's `source-manifest` command
 from an independently qualified exact-revision package: `--package-root`,
 its `--commit` and each guarded `--verdict-module`.
