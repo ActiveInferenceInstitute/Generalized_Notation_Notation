@@ -39,6 +39,11 @@ class BaseGNNSerializer(ABC):
             "discretization": getattr(time_spec, "discretization", None),
             "horizon": getattr(time_spec, "horizon", None),
             "step_size": getattr(time_spec, "step_size", None),
+            **(
+                {"metadata": time_spec.metadata}
+                if getattr(time_spec, "metadata", None)
+                else {}
+            ),
         }
 
     def _serialize_ontology_mappings(self, mappings: Any) -> List[Any]:
@@ -68,6 +73,8 @@ class BaseGNNSerializer(ABC):
             "model_name": model.model_name,
             "version": model.version,
             "annotation": model.annotation,
+            **({"checksum": model.checksum} if model.checksum is not None else {}),
+            **({"extensions": model.extensions} if model.extensions else {}),
             "variables": [
                 {
                     "name": var.name,
@@ -79,6 +86,7 @@ class BaseGNNSerializer(ABC):
                     else "categorical",
                     "dimensions": var.dimensions,
                     "description": var.description,
+                    **({"constraints": var.constraints} if var.constraints else {}),
                 }
                 for var in model.variables
             ],
@@ -101,6 +109,8 @@ class BaseGNNSerializer(ABC):
                     "value": param.value,
                     "type_hint": param.type_hint,
                     "description": param.description,
+                    **({"section": param.section} if param.section is not None else {}),
+                    **({"metadata": param.metadata} if param.metadata else {}),
                 }
                 for param in model.parameters
             ],
