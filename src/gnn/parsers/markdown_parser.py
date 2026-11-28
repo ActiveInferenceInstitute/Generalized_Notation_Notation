@@ -19,10 +19,12 @@ from pathlib import Path
 from typing import Dict, List, Optional
 
 from .common import (
+    FORMAT_EXTENSION_MAP,
     BaseGNNParser,
     Connection,
     DataType,
     Equation,
+    GNNFormat,
     GNNInternalRepresentation,
     OntologyMapping,
     ParseError,
@@ -83,7 +85,11 @@ class MarkdownGNNParser(ParameterParsingMixin, BaseGNNParser):
 
     def get_supported_extensions(self) -> List[str]:
         """Get supported file extensions."""
-        return [".md", ".markdown"]
+        return [
+            extension
+            for extension, gnn_format in FORMAT_EXTENSION_MAP.items()
+            if gnn_format is GNNFormat.MARKDOWN
+        ]
 
     def parse_file(self, file_path: str) -> ParseResult:
         """Parse a GNN Markdown file."""
