@@ -9,6 +9,7 @@ real sha256 checksums (via durable_streams), and a NEGATIVE control that proves
 artifact tampering is detected.
 """
 
+import hashlib
 import json
 import sys
 from pathlib import Path
@@ -24,7 +25,11 @@ from gnn.pipeline.durable_streams import (
     read_trace,
     replay_trace,
 )
-from gnn.pipeline.run_manifest import emit_run_manifests, verify_run_manifests
+from gnn.pipeline.run_manifest import (
+    emit_run_manifests,
+    replay_run_manifest,
+    verify_run_manifests,
+)
 
 
 def _build_fake_run(root: Path) -> Path:
@@ -135,6 +140,55 @@ def test_cli_replay_checks_retained_trace_without_rewriting_run(
     assert (manifest_dir / "index.json").read_bytes() == before[
         manifest_dir / "index.json"
     ]
+
+
+@pytest.mark.parametrize(
+    ("malformed", "finding"),
+    [
+        ("session", "Run session must be a JSON object"),
+        ("artifact", "Invalid current-run artifact record"),
+    ],
+)
+def test_malformed_retained_run_evidence_returns_verification_findings(
+    tmp_path: Path, malformed: str, finding: str
+) -> None:
+    run_dir = _build_fake_run(tmp_path)
+    summary_dir = run_dir / "00_pipeline_summary"
+    summary_path = summary_dir / "pipeline_execution_summary.json"
+    session_path = summary_dir / "run_session.json"
+    session_path.write_text('{"session_id": "native-run", "final_status": "SUCCESS"}')
+    summary = json.loads(summary_path.read_text())
+    summary.update(
+        run_id="native-run",
+        artifact_inventory_contract="current-run-v1",
+        run_session_sha256=hashlib.sha256(session_path.read_bytes()).hexdigest(),
+    )
+    artifact = "3_gnn_output/format_statistics.json"
+    summary["steps"][1]["artifacts"] = [
+        {
+            "path": artifact,
+            "sha256": hashlib.sha256((run_dir / artifact).read_bytes()).hexdigest(),
+        }
+    ]
+    summary_path.write_text(json.dumps(summary))
+    emission = emit_run_manifests(run_dir)
+    manifest_dir = Path(emission["manifest_dir"])
+    assert verify_run_manifests(manifest_dir, run_dir) == []
+
+    if malformed == "session":
+        session_path.write_text("[]")
+        summary["run_session_sha256"] = hashlib.sha256(
+            session_path.read_bytes()
+        ).hexdigest()
+    else:
+        del summary["steps"][1]["artifacts"][0]["path"]
+    summary_path.write_text(json.dumps(summary))
+
+    assert any(
+        finding in problem for problem in verify_run_manifests(manifest_dir, run_dir)
+    )
+    with pytest.raises(ValueError, match=finding):
+        replay_run_manifest(run_dir)
 
 
 def test_negative_tampered_artifact_is_detected(tmp_path: Path) -> None:

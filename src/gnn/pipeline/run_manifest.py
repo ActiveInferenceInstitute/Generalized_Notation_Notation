@@ -183,16 +183,13 @@ def _current_artifact_inventory(
     if not path.is_file():
         return None
     summary = json.loads(path.read_text(encoding="utf-8"))
+    steps = _step_records(summary)
     if summary.get("artifact_inventory_contract") != "current-run-v1":
         return None
     from gnn.pipeline.artifact_ownership import verify_owned_artifacts
 
     verify_owned_artifacts(run_dir, summary)
-    return {
-        record["path"]
-        for step in _step_records(summary)
-        for record in step.get("artifacts", [])
-    }
+    return {record["path"] for step in steps for record in step.get("artifacts", [])}
 
 
 def _step_records(summary: Dict[str, Any]) -> List[Dict[str, Any]]:
@@ -318,9 +315,12 @@ def _run_provenance(
         session_path = summary_path.parent / "run_session.json"
         if not session_path.resolve().is_relative_to(run_dir.resolve()):
             raise ValueError("Run session escapes its output root")
-        if hashlib.sha256(session_path.read_bytes()).hexdigest() != session_hash:
+        session_bytes = session_path.read_bytes()
+        if hashlib.sha256(session_bytes).hexdigest() != session_hash:
             raise ValueError("Run session checksum differs from the terminal summary")
-        session = json.loads(session_path.read_text(encoding="utf-8"))
+        session = json.loads(session_bytes.decode("utf-8"))
+        if not isinstance(session, dict):
+            raise ValueError("Run session must be a JSON object")
         if session.get("session_id") != summary.get("run_id") or session.get(
             "final_status"
         ) != summary.get("overall_status"):
