@@ -1,0 +1,324 @@
+{
+  "schema": "gnn-release-qualification/v1",
+  "version": "5.2.0",
+  "qualified_revision": "153ff6fc4a3d5607fb4345f616a2241344e96926",
+  "release_revision": "4a7cccce6d4d7cb483f00323ec5cdd79300f3464",
+  "source_tree": "4c543642e21bbba2e8bdcfa74b19b294a143c9e7",
+  "checks": {
+    "repository_gates": {
+      "status": "passed",
+      "tests": 9698,
+      "subtests": 10,
+      "coverage_percent": 78.51,
+      "log_sha256": "a96db53851e0a53574b84f10edee27929825dc12d894f57e979574d56132f140"
+    },
+    "release_preflight": {
+      "status": "passed",
+      "tests": 46,
+      "release_controls": 14,
+      "log_sha256": "e32444f7fddf29874511f1e6aa5e0ba1cdf10d14513aafcf9646bdd637bba85c"
+    },
+    "manuscript": {
+      "status": "passed",
+      "rendered_tree": "934f4f099b390d66015742e1464c9d6d53c6975a",
+      "normalized_artifacts": 3,
+      "render_inputs": 13,
+      "rerender_log_sha256": "af7c093d2fc218be5542fbb705234c713771f4bfdc863fe051468eda4cd2d7f5"
+    },
+    "fep_pair": {
+      "status": "passed",
+      "revision": "9cef72a7bb8ce8f692cb47332446d1bdd73456f1",
+      "paired_runtime": {
+        "3.12": {
+          "negative_controls_passed": 58,
+          "python": "3.12.15",
+          "runtime_controls_sha256": "6e2c8cfd67c640dba07db8c80acaab8c6327a0be622adaad8b6978c0d9548f09",
+          "stages": {
+            "continuous": "954c92fa69013746fec90d66f01358680c28f91ab3bf5c29a5bcca5e2c698396",
+            "final": "eeb7bec7091edbef1ada1b6e94ac347262bee1c79b9918529fa8f4382c58f9df",
+            "finite": "0440a7fe559878f4e497bc55b75debc52566e06012c1879f4a47057260a537f0",
+            "installed": "aa0b160ed850cbe08666e854d16a1a9d3118d6cda71a511aadf79e46f471cfca",
+            "status": "64183e702715366ffcd247a996b5c6db2dabee26b204f065bd8b530c70ea787c"
+          },
+          "uv": "uv 0.13.7 (x86_64-unknown-linux-gnu)"
+        },
+        "3.14": {
+          "negative_controls_passed": 58,
+          "python": "3.14.10",
+          "runtime_controls_sha256": "653456db4da2456d21b0830c9285cbfbf79a0820ba509f852e1a52e8ff888fa1",
+          "stages": {
+            "continuous": "598f70d82d3494c1e8115763323099ebef81feaa9e0ddca7943e3afda83bc25e",
+            "final": "3e3637af80cea0c7b390e668aec6597cd58671e3989fc5afc97b026c6273acb2",
+            "finite": "19c0a000857c51d4e4d6a79809da68f00f4e250151404a8fa7041dd1a1c080ca",
+            "installed": "22afbbd8ba56928ad3b1e2dfd70815c117237240deafd9bcce06ff93196b6991",
+            "q7-source": "492f1ee5fa28ff35a248956e4f4d2c17719cd87df95535f214201de4a2da3402",
+            "status": "517e575ef601494a5313a17363eefc476da44fed7e250ad85ac1b1182e26f2a0"
+          },
+          "uv": "uv 0.13.7 (x86_64-unknown-linux-gnu)"
+        }
+      },
+      "retained_native": {
+        "generated_runner_execution_verified": false,
+        "independent_recheck_sha256": "8a06b68c106fed4b468a8b80234206a3f25dcc4633127d942502cba34510c632",
+        "mathlib_revision": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+        "proof_producer": "78a47c62aa5a65fb1eb9488d8de0012101cbeec7",
+        "receipt_sha256": "40e0ed2406ac37ce654784fd213deaf9f61073bc7e37e27522103eaa27c0107b",
+        "scope": "static binary64 coefficient approximation and real-arithmetic prediction bounds",
+        "status": "passed",
+        "theorems": 12,
+        "toolchain": "Lean 4.36.0",
+        "tree": "45c0999bf3ec5406ffc1b09484682a3d545cbd96"
+      },
+      "receipt_sha256": "b6a255571d73e469621a2819311f80aaec06067426a65d3bf6e8dd8760164315"
+    },
+    "native_backends": {
+      "status": "passed",
+      "producer_revision": "bd7879d7ef775ff9af75e4ddfbb89c890c83a8f9",
+      "tested_source_objects": {
+        "src/gnn": "8bea69fa8e1649673d3945956e97d2b1860b1f1d",
+        "tests": "50f911801b3d440c202744a9585d51f12f9348f6",
+        "input": "095cea6bb1584fdddb582226538004d7abc0c3d6",
+        "uv.lock": "619a0328359ed889a83e191e43b51206ab9a4392",
+        "pyproject.toml": "a270312a779439ea25df414f6385f9df55c98a0f",
+        "pytest.ini": "8ae392c2ab55a9de7268b22688d2d1f8d8260974",
+        ".github/workflows/rxinfer.yml": "8b44d3cf9f6de339f00439af628ec6196dbaa677"
+      },
+      "tests": {
+        "julia": {
+          "tests": "2",
+          "failures": "0",
+          "errors": "0",
+          "skipped": "0",
+          "time": "49.447"
+        },
+        "cpomdp312": {
+          "tests": "3",
+          "failures": "0",
+          "errors": "0",
+          "skipped": "0",
+          "time": "19.354"
+        },
+        "cpomdp314": {
+          "tests": "3",
+          "failures": "0",
+          "errors": "0",
+          "skipped": "0",
+          "time": "14.795"
+        }
+      },
+      "rxinfer": {
+        "julia_version": "1.13.2",
+        "rxinfer_version": "6.1.0",
+        "generated_script_sha256": "26f68b8076383978fc6fe4b7b69841cef4ae7d939739202613453aea3e795946",
+        "canonical_source_sha256": "4b1fce5aae4439d7e12fb6d6e2390cd4274aaa7145d99a3d156d9e39397cd20d",
+        "discovered_scripts": 1,
+        "successful_executions": 1,
+        "step12_return_code": 0,
+        "max_oracle_mean_absolute_error": 3.608224830031759e-16,
+        "max_oracle_covariance_absolute_error": 2.498001805406602e-16,
+        "max_jax_mean_absolute_difference": 1.1102230246251565e-16,
+        "max_jax_covariance_absolute_difference": 2.220446049250313e-16
+      },
+      "cpomdp_runtime_comparison": {
+        "passive": {
+          "same_program": true,
+          "same_policy_indices": true,
+          "max_mean_absolute_difference": 0.0,
+          "max_covariance_absolute_difference": 0.0,
+          "max_efe_absolute_difference": 0.0
+        },
+        "parity": {
+          "same_program": true,
+          "same_policy_indices": true,
+          "max_mean_absolute_difference": 0.0,
+          "max_covariance_absolute_difference": 0.0,
+          "max_efe_absolute_difference": 0.0
+        },
+        "efe": {
+          "same_program": true,
+          "same_policy_indices": true,
+          "max_mean_absolute_difference": 0.0,
+          "max_covariance_absolute_difference": 0.0,
+          "max_efe_absolute_difference": 0.0
+        }
+      },
+      "cpomdp_python312_scope": "Cache-only base lock projection plus hash-verified released cpomdp and warrantlib wheels, scoped to scientific pytest. Not a full project install.",
+      "receipt_sha256": "5a8ad2be95cc3e915697e6dc8fcea49bf6c29af1aeda0157356409c33eb5bacb"
+    },
+    "downstream_contracts": {
+      "status": "passed",
+      "public_importers": 41,
+      "upgrade_previews": 36,
+      "specifications": 53,
+      "conformance_sha256": "35f1c2e500837a69784d4f8b965875e5838ebca9208c330166d98324eee0789b",
+      "upgrade_preview_sha256": "0a2f35ec77804e740703457bbac95b74a0548a5edc9f131960f0ddb793715731",
+      "geo_interchange_receipt_sha256": "33232063419c2c4a65f6c640cec5fe9bc23ab1621d94b39fd1913dbc26d7dabd"
+    }
+  },
+  "distribution": {
+    "metadata": {
+      "Name": [
+        "generalized-notation-notation"
+      ],
+      "Version": [
+        "5.2.0"
+      ],
+      "Requires-Python": [
+        "<3.15,>=3.12"
+      ],
+      "Requires-Dist": [
+        "aiohttp>=3.14.4",
+        "bleach>=6.4.0; extra == 'all'",
+        "bleach>=6.4.0; extra == 'research'",
+        "bnlearn>=0.14.0; extra == 'all'",
+        "bnlearn>=0.14.0; extra == 'bnlearn'",
+        "cmdstanpy>=1.2; extra == 'all'",
+        "cmdstanpy>=1.2; extra == 'dev'",
+        "cmdstanpy>=1.2; extra == 'stan'",
+        "cpomdp==0.5.1; extra == 'all'",
+        "cpomdp==0.5.1; extra == 'cpomdp'",
+        "cython>=3.0.0; extra == 'all'",
+        "cython>=3.0.0; extra == 'research'",
+        "dask>=2023.0.0; extra == 'all'",
+        "dask>=2023.0.0; extra == 'scaling'",
+        "defusedxml>=0.7.1",
+        "discopy>=1.1.0",
+        "distributed>=2023.0.0; extra == 'all'",
+        "distributed>=2023.0.0; extra == 'scaling'",
+        "equinox>=0.11.0",
+        "fastapi>=0.100.0; extra == 'all'",
+        "fastapi>=0.100.0; extra == 'api'",
+        "flax>=0.12.9",
+        "gradio>=6.32.0; extra == 'all'",
+        "gradio>=6.32.0; extra == 'gui'",
+        "graphviz>=0.20.0; extra == 'all'",
+        "graphviz>=0.20.0; extra == 'graphs'",
+        "h3<5,>=4.5.0; extra == 'all'",
+        "h3<5,>=4.5.0; extra == 'geo-infer'",
+        "h5py>=3.8.0",
+        "httpx>=0.27.0",
+        "inferactively-pymdp>=1.0.5",
+        "jax[cpu]<0.13,>=0.7.0",
+        "jaxlib<0.13,>=0.7.0",
+        "jsonschema>=4.18.0",
+        "jupyter-server>=2.20.0; extra == 'all'",
+        "jupyter-server>=2.20.0; extra == 'research'",
+        "jupyterlab>=4.6.4; extra == 'all'",
+        "jupyterlab>=4.6.4; extra == 'research'",
+        "librosa>=0.10.0; extra == 'all'",
+        "librosa>=0.10.0; extra == 'audio'",
+        "lsprotocol>=2023.0.0; extra == 'all'",
+        "lsprotocol>=2023.0.0; extra == 'lsp'",
+        "matplotlib>=3.9.0",
+        "msgpack>=1.2.1",
+        "multimethod>=1.11",
+        "networkx>=3.6.1",
+        "ngclearn>=3.2.2; extra == 'all'",
+        "ngclearn>=3.2.2; extra == 'ngclearn'",
+        "ngcsimlib>=3.1.1; extra == 'all'",
+        "ngcsimlib>=3.1.1; extra == 'ngclearn'",
+        "numba>=0.57.0; extra == 'all'",
+        "numba>=0.57.0; extra == 'research'",
+        "numpy>=2.0",
+        "numpyro>=0.22",
+        "ollama>=0.1.0",
+        "openai>=2.0",
+        "optax>=0.1.0",
+        "packaging>=24.0",
+        "pandas>=2.0",
+        "pedalboard>=0.7.0; extra == 'all'",
+        "pedalboard>=0.7.0; extra == 'audio'",
+        "pillow>=13.0.0",
+        "plotly>=6.7.0",
+        "psutil>=5.8.0",
+        "pydantic>=2.0",
+        "pygls>=1.3.1; extra == 'all'",
+        "pygls>=1.3.1; extra == 'lsp'",
+        "pygments>=2.20.0",
+        "python-dotenv>=1.0.0",
+        "pyyaml>=6.0",
+        "ray>=2.0.0; extra == 'all'",
+        "ray>=2.0.0; extra == 'scaling'",
+        "rich>=13.0.0",
+        "scikit-learn>=1.0.0; extra == 'all'",
+        "scikit-learn>=1.0.0; extra == 'ml-ai'",
+        "scipy>=1.17.1; extra == 'all'",
+        "scipy>=1.17.1; extra == 'ml-ai'",
+        "seaborn>=0.12.0",
+        "setuptools>=83.0.0; extra == 'all'",
+        "setuptools>=83.0.0; extra == 'research'",
+        "soundfile>=0.12.0; extra == 'all'",
+        "soundfile>=0.12.0; extra == 'audio'",
+        "starlette>=1.0.1; extra == 'all'",
+        "starlette>=1.0.1; extra == 'api'",
+        "sympy>=1.12.0; extra == 'all'",
+        "sympy>=1.12.0; extra == 'research'",
+        "thrml==0.1.4; extra == 'all'",
+        "thrml==0.1.4; extra == 'thrml'",
+        "torch>=2.13.0; extra == 'all'",
+        "torch>=2.13.0; extra == 'torch'",
+        "torch>=2.13.0; extra == 'torchlens'",
+        "torchlens<4,>=3.0.2; extra == 'all'",
+        "torchlens<4,>=3.0.2; extra == 'torchlens'",
+        "transformers>=5.10.0; extra == 'all'",
+        "transformers>=5.10.0; extra == 'ml-ai'",
+        "uvicorn[standard]>=0.23.0; extra == 'all'",
+        "uvicorn[standard]>=0.23.0; extra == 'api'",
+        "watchdog>=4.0; extra == 'all'",
+        "watchdog>=4.0; extra == 'gui'",
+        "websockets>=16.0; extra == 'all'",
+        "websockets>=16.0; extra == 'gui'"
+      ],
+      "Provides-Extra": [
+        "all",
+        "api",
+        "audio",
+        "bnlearn",
+        "cpomdp",
+        "dev",
+        "geo-infer",
+        "graphs",
+        "gui",
+        "lsp",
+        "ml-ai",
+        "ngclearn",
+        "research",
+        "scaling",
+        "stan",
+        "thrml",
+        "torch",
+        "torchlens"
+      ]
+    },
+    "wheel_members_verified": 1259,
+    "pep561_marker": "gnn/py.typed",
+    "artifacts_sha256": {
+      "wheel": "9996d7bccb25523af48adbc371be925a1688efe28be66f3f9890dfd9063b2bd0",
+      "rebuilt_wheel": "9996d7bccb25523af48adbc371be925a1688efe28be66f3f9890dfd9063b2bd0",
+      "sdist": "0bb79b43ecc34f1a08c33fa858fb2dc737858e08ce8ae132e88522cafb2bce5b"
+    }
+  },
+  "installed": {
+    "wheel": {
+      "python": "3.14.10 (main, Nov 11 2026, 00:18:44) [Clang 23.1.3 ]",
+      "platform": "Linux-6.18.57-x86_64-with-glibc2.41",
+      "architecture": "x86_64",
+      "profile": "base-wheel",
+      "gnn_version": "5.2.0",
+      "complete_acceptance": true
+    },
+    "sdist": {
+      "python": "3.14.10 (main, Nov 11 2026, 00:18:44) [Clang 23.1.3 ]",
+      "platform": "Linux-6.18.57-x86_64-with-glibc2.41",
+      "architecture": "x86_64",
+      "profile": "base-wheel",
+      "gnn_version": "5.2.0",
+      "complete_acceptance": true
+    }
+  },
+  "scope": {
+    "installed_acceptance": "Linux x86_64 CPython 3.14.10, base wheel and source distribution",
+    "targeted_native_acceptance": "Julia 1.13.2 and RxInfer 6.1.0, cpomdp 0.5.1 on CPython 3.12.15 and 3.14.10",
+    "other_installed_platforms": "unmeasured in this release qualification"
+  }
+}
