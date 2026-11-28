@@ -92,6 +92,65 @@ def test_interactive_json_is_a_native_artifact_even_if_png_unavailable(
         assert summary["successful"] == 1
 
 
+def test_interactive_connection_preview_preserves_saved_pairs_and_operators(tmp_path):
+    from plotly.io import read_json
+
+    model, parsed, inventory = saved_model(tmp_path, [])
+    model["variables"].extend(
+        {"name": f"node{index}", "var_type": "hidden_state"} for index in range(20)
+    )
+    model["connections"] = [
+        {
+            "source_variables": ["sensor", "belief"],
+            "target_variables": ["prior", "node0"],
+        },
+        {
+            "source_variables": ["prior"],
+            "target_variables": ["sensor"],
+            "connection_type": "undirected",
+        },
+        {
+            "source_variables": ["prior"],
+            "target_variables": ["belief"],
+            "connection_type": "bidirectional",
+        },
+        {
+            "source_variables": ["belief"],
+            "target_variables": ["node1"],
+            "connection_type": "conditional",
+        },
+        {"source": "node1", "target": "sensor"},
+        {
+            "source_variables": ["prior"],
+            "target_variables": [f"node{i}" for i in range(20)],
+        },
+    ]
+    parsed.write_text(json.dumps(model), encoding="utf-8")
+    result, output, summary = run_saved_model(
+        tmp_path, parsed, inventory, "interactive"
+    )
+    assert result is True
+    path = output / "authored_network_interactive_dashboard.json"
+    assert str(path) in summary["output_files"]
+    figure = read_json(str(path))
+    preview = next(trace for trace in figure.data if trace.name == "Connections")
+    assert list(preview.text) == [
+        "sensor→prior",
+        "sensor→node0",
+        "belief→prior",
+        "belief→node0",
+        "prior—sensor",
+        "prior↔belief",
+        "belief | node1",
+        "node1→sensor",
+        *(f"prior→node{i}" for i in range(12)),
+    ]
+    assert any(
+        annotation.text == "Connection Preview (first 20 pairs)"
+        for annotation in figure.layout.annotations
+    )
+
+
 def test_saved_single_node_self_loop_retains_real_graph_counts(tmp_path, figures):
     _, parsed, inventory = saved_model(
         tmp_path,
