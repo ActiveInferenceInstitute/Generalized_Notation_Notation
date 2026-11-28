@@ -153,9 +153,9 @@ candidate lane require acceptance on the final integrated release source.
 GUI, public network/provider, audio, GPU and external Julia/Stan/hardware
 execution remain explicitly provisioned lanes.
 
-The driver’s `omit_api` setting records a bounded pre-integration local witness. The
-required hosted workflow never uses it; that receipt cannot satisfy complete
-installed-platform acceptance.
+The driver’s `omit_api` setting records a bounded pre-integration local witness.
+Complete installed-platform acceptance includes the API checks in both direct
+and hosted runs.
 
 ## Wave 1A local wheel and optional runtime profiles (2026-11-15)
 

@@ -21,79 +21,68 @@ The accepted Git tag and directly verified public assets define each release.
 ## Repeatable release qualification
 
 The package version is owned by `pyproject.toml` and mirrored by
-`gnn.__version__`, the frozen lock and citation metadata. Prepare a release
-candidate on an isolated branch; finish content first, then perform the
-[manuscript and companion ritual](../development/fep_lean_paired_revision.md#closeout-ordering-canonical).
-Tag preparation also re-verifies the [downstream registry](../downstream/README.md)
-against each repository's origin with the read-only method recorded there.
-GNN 5.0.x uses strict current-source pairing with its reviewed FEP_Formal pin.
-A candidate version or workflow migration does not establish synchronized-pair
-qualification or publication; the actual source, native, manuscript and hosted
-gates must pass. The historical 4.2.1/4.3.0
-[fixed-baseline policy](../development/fep_lean_paired_revision.md#fixed-baseline-for-gnn-421)
-and its exact [4.3.0 policy bytes](fep_4_3_0_baseline.json) remain archival
-evidence, without an active release exception. Keep original producer commits
-reachable. Never renew receipts by editing hashes.
+`gnn.__version__`, the frozen lock and citation metadata. Work from an isolated
+candidate checkout. Finish the release notes and source changes before the
+[manuscript and companion closeout](../development/fep_lean_paired_revision.md#closeout-ordering-canonical).
+Review the current [downstream registry](../downstream/README.md) against its
+origins and exercise consumer upgrades against the candidate in isolated copies.
 
-After provisioning the exact uv version from README, run `just release-preflight`
-before publishing a candidate. It installs the frozen dev profile once, then
-checks the canonical exit-code documentation contract before source types,
-documentation and module inventories, actual flags, thin scripts, release
-scheduling controls and every direct entrypoint. It catches deterministic mistakes
-before starting expensive hosted lanes; full/native/manuscript/companion qualification remains
-required. Existing `just quality` retains its broader local gate roster.
+### Qualify the candidate
 
-After the accepted PR is merged normally, verify main has exactly the qualified
-Git tree and preserve its producer ancestry. Create the annotated candidate tag
-at that exact main commit. Use the [release workflow collector](../../.github/release_gate.py)
-for the two hosted qualification phases:
+Run `just release-preflight` with the pinned uv version and run `./run.sh gates`
+on the final clean candidate. Keep the successful command output and full source
+revision. Generate the PDF, HTML and slides with the pinned Template, validate
+them and independently rerender the accepted inputs. Record the actual results
+for the native backends changed in the release and for paired consumer contracts.
+Where a native receipt was produced from a separate source checkpoint, verify the
+declared owner files and artifact hashes against the candidate. Preserve the
+original producer commit and receipt bytes.
 
-```bash
-python .github/release_gate.py --revision FULL_MAIN_SHA --ref main \
-  --event workflow_dispatch --dispatch-missing \
-  --output /absolute/task/work/main-dispatch.json
-python .github/release_gate.py --revision FULL_MAIN_SHA --ref main \
-  --event workflow_dispatch --output /absolute/task/work/main-observation.json
-python .github/release_gate.py --revision FULL_MAIN_SHA --ref vVERSION \
-  --event push --output /absolute/task/work/tag-observation.json
-```
+Verify the reciprocal FEP commit, the strict bridge and the native Q7 evidence
+under [the paired source contract](../development/fep_lean_paired_revision.md).
+The archived 4.2.1 and 4.3.0 [fixed-baseline policy](../development/fep_lean_paired_revision.md#fixed-baseline-for-gnn-421)
+documents those releases. Each new pair needs its own current evidence.
 
-Main's automatic branch push runs a reduced CI profile. All sixteen workflows
-support manual dispatch for full main qualification. The first command dispatches
-active workflows with no visible manual run at the exact main SHA. It rechecks
-each missing workflow before dispatch and preserves existing runs, including
-pending and failed runs. A workflow without a run that GitHub marks inactive
-appears as `workflow_inactive` and continues to block qualification. Use a
-single dispatch owner and retain the dispatch receipt while
-GitHub registers the runs. For subsequent observations, use a new output path
-and omit `--dispatch-missing`. Omitting `--event` is available for read-only
-diagnosis across event types.
+Hosted workflows provide additional coverage and can run the same checks. The
+release decision uses retained, source-bound evidence from an available
+runner or maintainer workstation. List the tested operating systems, Python
+versions, native runtimes and installed profiles in the release evidence.
+Report any untested platform and any failing check that affects the qualified
+scope. An incomplete or failed check in that scope blocks publication.
 
-All sixteen workflows also trigger automatically on version tag pushes.
-Main and tag qualification can run concurrently because each workflow keys
-release concurrency by event, ref, and commit. Publication requires successful
-latest runs and every job for both ref/event pairs, plus independent acceptance
-of source-bound artifacts. Exit 1 reports incomplete workflow qualification.
-Retain failed attempts and classify failures before any retry. The tag's
-documentation audit also checks external links. Dead links block qualification,
-while transient or blocked responses remain inconclusive.
+### Observe hosted workflows
 
-A companion's actual main qualification may similarly overlap GNN's final
-candidate checks after the companion merges and GNN pins its exact merge.
-Both must finish and pass independent acceptance before merging GNN.
+Use the [workflow collector](../../.github/release_gate.py) when hosted runs
+are available. It reads a single source revision, ref and event without
+dispatching by default. For a full main observation, specify `--revision`,
+`--ref main` and `--event workflow_dispatch`. Add `--dispatch-missing` to
+submit only active workflows that lack a visible run. For a tag observation,
+use the version tag as the ref and `push` as the event.
 
-Build ordinary wheel and sdist from a clean accepted checkout using the pinned
-uv tool. Verify metadata/version, all source/archive members and wheel RECORD;
-install outside the checkout and exercise the public CLI, imports and resources.
-Publish a GitHub draft containing the wheel, sdist, manuscript, source binding,
-verification receipt and SHA256SUMS; verify tag CI and the uploaded bytes before
-publishing. Download every public asset afterwards and record parity. GitHub
-release publication is the existing distribution channel. PyPI and exact-version
-archival require their own destination/owner credentials and verified receipts;
-no publication to those services is implied by a GitHub release.
+### Publish and verify the release
 
-This scheduling change removes manual roster coordination and redundant ready
-transitions. It does not claim faster inference or a measured CI speedup.
+1. Merge the qualified PR normally. Verify the accepted main commit has exactly
+   the reviewed Git tree and preserves the producer ancestry. Check out that
+   commit in a clean worktree.
+2. Build the ordinary wheel and sdist with the pinned uv and build requirements.
+   Rebuild a wheel from the sdist and verify its bytes, distribution metadata
+   and wheel RECORD with [the distribution checker](../../scripts/check_distribution_artifacts.py).
+   Install both distributions in clean environments outside the checkout and
+   retain the [installed acceptance receipts](../../scripts/run_installed_platform_acceptance.py).
+3. Assemble a release bundle with the wheel, sdist, rendered manuscript, release qualification record, exact companion revision and
+   reviewed importer resources. Generate the complete source manifest from the
+   qualified package and bind it to the accepted Git commit. Include the
+   [standalone bootstrap](../../interop/gnn_bootstrap.py) from that same tree.
+4. Run the [release bundle checker](../../scripts/check_release_bundle.py) to
+   record and verify the checksum list. Create the annotated version tag at the
+   exact accepted main commit. Read the tag back and verify the peeled commit.
+5. Upload the bundle to a GitHub draft release. Download the uploaded files to a
+   new directory and check the received bytes against the local bundle. Publish
+   the draft and verify the public tag, release metadata and downloaded assets
+   again. Advance dependent consumer pins only after those checks pass.
+
+GitHub Releases is the distribution channel. PyPI and exact-version archival
+have separate destinations and publication receipts. [Exact-version archival](exact_version_archival.md)
 
 ## Software 4.2.0 release record
 
