@@ -1,20 +1,23 @@
 # Cross-repo custody: the FEP_Formal and GEO_INFER pairing contracts (GNN-04)
 
 This is the canonical statement of GNN's cross-repo custody obligations. The
-GNN side hosts paired-revision CI for the FEP_Formal bridge pair, mirroring
-the mechanism GEO_INFER already runs for this repository: its
+GNN checks exact source revisions for the FEP_Formal bridge pair and provides a
+GitHub Actions workflow that runs those checks. GEO_INFER uses a reciprocal
+mechanism for this repository through its
 `.github/workflows/gnn-interchange.yml` workflow with pin file
 `.github/gnn-pair.json`. The GEO_INFER direction (GEO_INFER pinning GNN) is
 covered in the mirror-image section below.
 
-## Current-source qualification for GNN 5.0.x
+<a id="current-source-qualification-for-gnn-50x"></a>
 
-The active paired workflow checks the current GNN candidate against the exact
-FEP_Formal revision in `.github/fep-lean-pair.json`. It checks out one GNN tree
-and passes that tree and its exact revision to the runtime custody runner.
-There is no accepted-scientific-baseline checkout or release-root exception in
-the active workflow. The workflow runs at release time (version tags and manual
-dispatch), not on ordinary pull requests or main pushes.
+## Current-source qualification
+
+Current-source qualification checks one exact GNN candidate tree against the
+FEP_Formal revision in `.github/fep-lean-pair.json`. The runtime custody runner
+receives both checkouts and their exact revisions. The GitHub Actions workflow
+can collect this evidence on version tags and manual dispatch. The same runner
+executes directly from the checkouts and can qualify the pair independently of
+GitHub Actions availability.
 
 GNN owns its implementation source. The bridge's GNN owner roster binds only
 the declared notation contract: `pyproject.toml`, `uv.lock`, `src/gnn/main.py`,
@@ -23,11 +26,10 @@ the declared notation contract: `pyproject.toml`, `uv.lock`, `src/gnn/main.py`,
 files are not owners, so editing them does not re-drift the pair; emitted
 documents are re-verified at run time by `emit --check`.
 
-GNN 5.0.x preparation does not itself establish a synchronized pair. Current
-pair qualification requires a reviewed companion pin, successful strict bridge
+Current pair qualification requires a reviewed companion pin, successful strict bridge
 and current-Q7 source checks, fresh separately validated native evidence and
 the repository/release gates described below. Until those checks finish, any
-current-pair or publication claim remains unqualified. The workflow's source
+current-pair or publication claim remains unqualified. The runner's source
 checks retain `native_claim_ready: false`; numerical witnesses and frontend
 displays do not establish native proof or generated-runner execution.
 
@@ -69,15 +71,17 @@ In the mirror direction, GEO_INFER pins GNN from its own checkout via its
 
 ## What runs
 
-`.github/workflows/fep-lean-paired-revision.yml`:
+The direct and hosted executions follow the same
+[paired workflow](../../.github/workflows/fep-lean-paired-revision.yml) steps.
 
 1. Reads and validates the pin (known repository slug, 40-hex revision).
 2. Checks out FEP_Formal at exactly the pinned SHA.
-3. Records both checkout revisions plus the pin file as receipts, retained as
-   workflow artifacts (`if: always()`, mirroring GEO's receipt semantics).
+3. Records both checkout revisions and the pin file. Retain successful and
+   failed attempts at separate paths, including the exact commands and outputs.
 4. Installs each Python 3.12/3.14 row once with `uv sync --frozen`, explicit
    `UV_PYTHON` and `UV_PROJECT_ENVIRONMENT`. Every subsequent invocation uses
-   the workflow's frozen, no-sync uv command and explicit matrix Python.
+   a frozen, no-sync uv command and explicit row Python. Use the exact uv version
+   from the pinned FEP_Formal checkout's `pyproject.toml`.
    Unqualified `uv run` can select the companion's local `.python-version`
    and replace the installed environment; the matrix label alone is not
    execution evidence.
@@ -90,7 +94,7 @@ In the mirror direction, GEO_INFER pins GNN from its own checkout via its
    `status` and `emit --check` never write: they compare source bytes and
    emitted-document digests only.
 
-The workflow-local [runtime runner](../../.github/fep_paired_runtime.py)
+The [runtime runner](../../.github/fep_paired_runtime.py)
 calls the installed canonical `fep_formal.cli.main` in the inspected Python
 process, with deprecated-layout compatibility for older pinned checkouts.
 It records the requested and actual major/minor, full interpreter version,
@@ -108,7 +112,7 @@ subprocesses, virtual environments and temporary Git repositories, retaining
 their fixture paths. They reject wrong interpreters/environments, replacement
 or modified environments, source revision/byte drift, changes during execution,
 nonzero CLI exits, missing/wrong receipts and changed output bytes. The fixture
-CLI checks the custody mechanism; the subsequent hosted stages execute the
+CLI checks the custody mechanism. The subsequent paired stages execute the
 actual pinned bridge. Run the controls with Python 3.12 or 3.14 and place
 `TMPDIR` on the storage volume being qualified.
 
@@ -124,11 +128,27 @@ The Q7 parser accepts CPython 3.14; the 3.12 bridge compatibility row remains.
 This additional gate performs no Lean compilation or generated-runner execution
 and keeps `native_claim_ready: false`.
 
-Strictness mirrors GEO: the job is blocking when it runs. A red run is the
-drift signal — the pair must be re-pinned together, not the check suppressed.
-Because the job runs at release time rather than on every pull request, that
-drift signal is expected at release qualification; ordinary GNN implementation
-edits do not trigger it.
+To run the executable stages directly, set `GNN_ROOT` and `FEP_ROOT` to the
+absolute clean checkout paths, `GNN_REVISION` and `FEP_REVISION` to their full
+SHAs, and `PAIR_OUTPUT` to an unused absolute directory outside both checkouts.
+Read `FEP_REVISION` from the GNN checkout's committed pin and confirm both
+checkout revisions before installing. Use the pinned FEP uv and keep a
+separate environment and receipt directory for each Python row.
+
+Use the paired runtime's installed, status, finite, continuous and final
+stages in each frozen interpreter. Run q7-source after final in the Python
+3.14 environment. Each stage receives the expected Python row, installed
+environment path, both checkout roots and commits, and its row's receipt
+directory. Keep the original pair pin with the receipts. The
+[paired runtime entry point](../../.github/fep_paired_runtime.py) describes
+its arguments and the [workflow](../../.github/workflows/fep-lean-paired-revision.yml)
+shows the same executable sequence.
+
+The checks must pass at release time. Source drift requires a joint re-pin.
+Retain hosted observations separately when available, including any observed
+failures and their resolution. Follow the
+[release procedure](../releases/README.md#repeatable-release-qualification) for
+the acceptance and publication of the final evidence.
 
 ## Who bumps the pin
 
@@ -148,19 +168,20 @@ Pin updates coordinate source pins in FEP_Formal:
 A green run therefore certifies agreement between two specific, named
 revisions — never a floating main.
 
-## What the workflow proves and does NOT prove
+<a id="what-the-workflow-proves-and-does-not-prove"></a>
 
-A passing current-source workflow is a **drift-detection** result. It establishes that the pinned
+## Scope of the paired source checks
+
+A passing current-source run is a **drift-detection** result. It establishes that the pinned
 FEP_Formal checkout and this GNN checkout still agree on the bridge's source
 binding (the declared contract owner roster and its content digests),
 finite/continuous freshness, the syntax surface, the contract mirror, and the
 formal projection with no drift.
 
-It does **not** prove any Lean theorem, and no notation mapping claim may
-promote it into one: the bridge compares symbols and constructs across the two
-repositories; correspondence of notation is a documentation-level statement.
-Evidence planes stay distinct — a green paired run says "the two checkouts are
-in the state FEP_Formal reviewed", nothing about the truth of formal claims.
+The bridge compares symbols and constructs across the two repositories.
+Correspondence of notation is a documentation-level statement. Formal claims
+require the separately validated native Lean receipt and inherit the precise
+theorem and toolchain scope of that receipt.
 
 ## Closeout ordering (canonical)
 
@@ -175,8 +196,9 @@ not exempt a current release from this sequence:
    docstring. Regenerate the token map, rebuild figures, run the template's
    `stage_03_render`, prepare the evidence, and run `stage_04_validate`.
    Record custody after validation and commit the regenerated publication
-   and evidence. The PR-time `local-gates.yml` checks committed custody,
-   the token map, and the hydrated prose.
+   and evidence. Run the local repository gates for committed custody,
+   the token map, and hydrated prose. `local-gates.yml` collects the same
+   categories of evidence on PRs where Actions is available.
    Run the ritual only at the final content state and **never amend a commit
    after recording**: the recorded manifest's `counts_describe_commit` cites
    the commit it was produced at, and amending afterwards orphans that
@@ -184,8 +206,8 @@ not exempt a current release from this sequence:
    hydration computes different counts, re-drifting the chain.
    If the new GNN revision is not remotely reachable, publish the committed
    source/artifact branch and open a draft PR before the companion re-pin.
-   Its workflow must fetch an exact commit; an unpublished local SHA cannot
-   establish hosted pairing. Keep main publication pending and make no further
+   The companion maintainers must be able to fetch and inspect that exact
+   committed GNN state. Keep main publication pending and make no further
    owner-file edits after this source/artifact freeze.
 3. **FEP_Formal bridge and current-Q7 re-pin**: bridge pin → emit
    `--refresh-digests` → emit `--check` (finite + continuous) → canonical Q7
@@ -199,8 +221,10 @@ not exempt a current release from this sequence:
 4. **GNN pin bump as the FINAL commit**: bump `.github/fep-lean-pair.json` to
    the new reviewed FEP_Formal revision in the final commit, then push that final
    revision. The earlier draft-branch publication only supplies the fetchable
-   source revision; merge to GNN main requires the final paired and repository
-   gates. After the bump merges, re-verify the `fep_formal` row in the
+   source revision. Before merging to GNN main, run the final paired source and
+   repository gates and independently validate the retained native receipt
+   against the reviewed companion source and unchanged owner digests. After the
+   bump merges, re-verify the `fep_formal` row in the
    [downstream registry](../downstream/README.md) against the new pair (commit
    and hash set): the row records the pair this procedure just moved.
 
