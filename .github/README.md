@@ -435,7 +435,9 @@ requirements, schedules and permission scopes live in the workflow files.
 
 From a development checkout on `main`, install the locked development tools,
 then run the documentation checks appropriate to this page. `just release-preflight`
-provides the shared fast preflight before hosted release qualification:
+provides the shared fast preflight before exact-source release qualification.
+Follow the [release procedure](../docs/releases/README.md#repeatable-release-qualification)
+for the required evidence and the optional hosted collector.
 
 ```bash
 uv sync --frozen --extra dev --python 3.14
