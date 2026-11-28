@@ -413,6 +413,8 @@ their documented producer and re-pin procedures.
 
 ## Release artifacts and citation
 
+The [release index](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/releases) lists each accepted version and its verified distribution files.
+
 [GNN 5.2.0](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/releases/tag/v5.2.0)
 records the accepted tag and commit and links to the verified wheel, source
 distribution, source manifest, importer bootstrap, manuscript PDF,
