@@ -7,6 +7,7 @@ import pytest
 from defusedxml.ElementTree import parse
 
 from gnn.export import export_model, parse_gnn_content
+from gnn.parsers import GNNFormat, GNNParsingSystem
 from gnn.parsers.markdown_parser import MarkdownGNNParser
 
 SAMPLE = (
@@ -90,6 +91,7 @@ def test_structured_and_standalone_artifacts_preserve_topology(
 def test_source_backed_dsl_reimports_the_authored_model(tmp_path: Path) -> None:
     source = SAMPLE.read_text(encoding="utf-8").replace("\n", "\r\n")
     parser = MarkdownGNNParser()
+    formats = GNNParsingSystem()
     original = parser.parse_string(source)
     assert original.success
     for label, model_data in (
@@ -99,12 +101,20 @@ def test_source_backed_dsl_reimports_the_authored_model(tmp_path: Path) -> None:
         destination = tmp_path / label
         receipt = export_model(model_data, destination, formats=["dsl"])
         assert receipt["success"], receipt
-        encoded = (destination / "model.dsl").read_bytes()
+        exported = destination / "model.dsl"
+        encoded = exported.read_bytes()
         if label == "standalone":
             assert encoded == source.encode("utf-8")
-        reimported = parser.parse_string(encoded.decode("utf-8"))
+        assert parser.parse_string(encoded.decode("utf-8")).model.raw_sections == (
+            original.model.raw_sections
+        )
+        reimported = formats.parse_file(exported)
         assert reimported.success
-        assert reimported.model.raw_sections == original.model.raw_sections
+        assert reimported.model.source_format == GNNFormat.MARKDOWN
+        assert reimported.model.raw_sections == {
+            heading: body.replace("\r\n", "\n")
+            for heading, body in original.model.raw_sections.items()
+        }
         assert [
             (variable.name, variable.dimensions, variable.data_type)
             for variable in reimported.model.variables
