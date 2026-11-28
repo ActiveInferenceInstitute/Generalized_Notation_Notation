@@ -3,7 +3,7 @@
 **Describe an Active Inference generative model in Markdown, validate it, render
 framework-specific code, and inspect the evidence from its execution.**
 
-[![Version: 5.1.0](https://img.shields.io/badge/version-5.1.0-00a6b8.svg)](pyproject.toml)
+[![GitHub release](https://img.shields.io/github/v/release/ActiveInferenceInstitute/Generalized_Notation_Notation)](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/releases/latest)
 [![CI](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/actions/workflows/ci.yml)
 [![Python 3.12–3.14](https://img.shields.io/badge/python-3.12%E2%80%933.14-blue.svg)](pyproject.toml)
 [![License: CC BY-NC-SA 4.0](https://img.shields.io/badge/License-CC%20BY--NC--SA%204.0-lightgrey.svg)](LICENSE.md)
@@ -14,10 +14,10 @@ framework-specific code, and inspect the evidence from its execution.**
 [Documentation](#documentation) · [Examples](#examples) ·
 [Contributing](#contributing) · [Zenodo archives](#zenodo-archives)
 
-**Current source release:** [GNN 5.1.0](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/releases/tag/v5.1.0).
-Install from the tagged source using the frozen lock. The release has no uploaded
-wheel or sdist. See [release artifacts and citation](#release-artifacts-and-citation)
-for downloadable distributions and exact archive identities.
+See the [current source release](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/releases/latest)
+for its tag and available assets. Install from the tagged source using the
+frozen lock. The [release artifacts and citation](#release-artifacts-and-citation)
+section describes distribution and archival records.
 
 ## Overview
 
@@ -249,6 +249,9 @@ Install [uv](https://docs.astral.sh/uv/getting-started/installation/) **0.13.6**
 Commands below run from the repository root and reuse the frozen environment.
 
 ### Direct Installation
+
+Use the tag in the release record. This example selects the historical
+`v5.1.0` source release.
 
 ```bash
 git clone https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation.git
