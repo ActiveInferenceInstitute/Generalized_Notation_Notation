@@ -30,7 +30,7 @@ contracts accordingly. Live per-backend counts come from the current run's
 | Continuous-state (linear-Gaussian) models — passive filtering | `continuous/damped_oscillator_bias.md`, `continuous/ngclearn_lgssm.md`, `continuous/predictive_coding_agent.md`, `continuous/stochastic_dynamics.md` |
 | Continuous-state closed-loop control on beliefs | `continuous/continuous_navigation.md` |
 | Explicit independent continuous agents (native JAX/RxInfer) | `continuous/independent_gaussian_agents.md` |
-| Joint filtering for two coupled Gaussian agents (native JAX) | `continuous/joint_gaussian_agents.md` |
+| Joint filtering for two coupled Gaussian agents (native JAX/RxInfer) | `continuous/joint_gaussian_agents.md` |
 | Composed kind set (continuous × multi-agent) | `continuous/multi_agent_lgssm.md` |
 | Factored continuous (independent per-factor LGSSM) | `continuous/factored_continuous_lgssm.md` |
 | Hybrid kind (discrete POMDP + continuous block) | `continuous/hybrid_discrete_continuous.md` |

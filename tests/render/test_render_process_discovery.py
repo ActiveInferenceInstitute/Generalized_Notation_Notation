@@ -3,7 +3,7 @@
 Verifies recursive discovery in ``gnn.render.processor``:
 
 1. ``process_render(..., recursive=True)`` walks every nested model folder.
-   All 39 model sources receive current receipts: 29 render and ten unsupported
+   All 39 model sources receive current receipts: 30 render and nine unsupported
    model contracts receive explicit receipts. Private malformed fixtures retain
    strict scientific rejection coverage. Documentation is excluded.
 2. Passing ``recursive=False`` via kwargs reverts to a top-level-only glob, so
@@ -31,7 +31,6 @@ EXPECTED_UNSUPPORTED_SOURCES = {
     "hierarchical/temporal_hierarchy.md": "unsupported-execution-contract",
     "discrete/tmaze_epistemic.md": "unsupported-execution-contract",
     "continuous/multi_agent_lgssm.md": "unsupported-composition",
-    "continuous/joint_gaussian_agents.md": "unsupported-composition",
     "continuous/hybrid_discrete_continuous.md": "unsupported-composition",
     "continuous/factored_continuous_lgssm.md": "unsupported-factored-continuous",
     "discrete/time_varying_dynamics.md": "unsupported-nonstationary",
