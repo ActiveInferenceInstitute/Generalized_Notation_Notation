@@ -17,6 +17,12 @@ declares the claim boundary `illustrative-ecological-control`.
 
 ## Pinned GNN revision
 
+Origin `main` at [`31177576`](https://github.com/ActiveInferenceInstitute/Biofirm/blob/31177576728e6e258019b2650c33fcd54e71e70f/.github/gnn-pin.json)
+declares `v5.2.0` at `4a7cccce6d4d7cb483f00323ec5cdd79300f3464` in `.github/gnn-pin.json`
+(observed 2026-11-28).
+
+Earlier v5.1.0 observation follows.
+
 `.github/gnn-pin.json` (schema `gnn-importer-pin/v1`) records tag `v5.1.0`,
 revision `75c834bd8519dc7b5adc4d24f16bf393cfd1ecdf`, version 5.1.0,
 `recorded` 2026-11-12, the spec directory and file, and the claim boundary.

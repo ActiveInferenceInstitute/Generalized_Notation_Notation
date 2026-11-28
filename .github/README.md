@@ -3,7 +3,7 @@
 **Describe an Active Inference generative model once. Validate its structure,
 render framework-specific code, execute admitted models and inspect the evidence.**
 
-[![Version: 5.1.0](https://img.shields.io/badge/version-5.1.0-00a6b8.svg)](../CHANGELOG.md#510---2026-11-12)
+[![GitHub release](https://img.shields.io/github/v/release/ActiveInferenceInstitute/Generalized_Notation_Notation)](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/releases/latest)
 [![CI](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/actions/workflows/ci.yml)
 [![CI Python: 3.12–3.14](https://img.shields.io/badge/CI%20Python-3.12%E2%80%933.14-3776ab.svg)](workflows/ci.yml)
 [![License: CC BY-NC-SA 4.0](https://img.shields.io/badge/license-CC%20BY--NC--SA%204.0-lightgrey.svg)](../LICENSE.md)
@@ -28,18 +28,14 @@ scientific workflow** spanning parsing, validation, visualization, simulation,
 analysis and publication. Start with the CLI below, or explore the
 [Python and service interfaces](#interfaces).
 
-**Software:** 5.1.0. [Published release records](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/releases) own accepted tags and assets.
+**Software:** 5.2.0. [Published release records](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/releases) own accepted tags and assets.
 
-This minor version publishes the downstream importer registry. `gnn.importers`
-is the one reader a member calls to normalize its GNN pin, check the pin and
-its `.github/GNN.md` pointer, and validate the specifications under it, so a
-member deletes its local copy in the change that advances its pin. The
-[GNN–FEP contract](../docs/workflows/gnn-fep.md) states the prerequisite an
-earlier tag could not meet and the reader's upstream exception.
-Version metadata does not establish publication or a passing member gate.
-[Release notes](../CHANGELOG.md#510---2026-11-12) describe the changes;
-[package metadata](../pyproject.toml) owns version and dependency requirements.
-**Page updated:** 2026-11-12.
+The [downstream importer registry](../docs/downstream/README.md) records the
+verified v5.2.0 pins. Consumers use `gnn.importers` to normalize pin files and
+validate model specifications. The
+[GNN–FEP contract](../docs/workflows/gnn-fep.md) describes the separate
+source-hash pair. See the [5.2.0 changes](../CHANGELOG.md#520---2026-11-28)
+and the [package metadata](../pyproject.toml).
 
 ## Start here
 
@@ -65,7 +61,7 @@ supported uv-only Gradio/Pillow override. Native GUI callbacks use Python 3.12�
 ```bash
 git clone https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation.git
 cd Generalized_Notation_Notation
-git checkout v4.3.0
+git checkout v5.2.0
 uv sync --frozen --python 3.14
 ```
 
@@ -317,17 +313,11 @@ workflow. The [module documentation index](../docs/gnn/modules/README.md) and
 
 ## Release artifacts and citation
 
-The published **4.2.0** record uses its [version release](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/releases/tag/v4.2.0)
-for ordinary wheel/sdist, manuscript, source-bound verification records and
-[checksums](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/releases/download/v4.2.0/SHA256SUMS).
-Actual tag/source/check identities and directly downloaded asset hashes establish
-acceptance.
-
-Read the [4.2.0 manuscript PDF](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/releases/download/v4.2.0/GNN-4.2.0-manuscript.pdf)
-and [release overview](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/releases/download/v4.2.0/GNN-4.2.0-release-overview.png).
-Main may contain later documentation changes; release artifacts retain their
-original source and tag identities. Historical releases and receipts remain
-linked from [CHANGELOG.md](../CHANGELOG.md).
+The [v5.2.0 release](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/releases/tag/v5.2.0) links
+to the [immutable distribution bundle](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/tree/3af3c273f36c568a687d4bd5cd146ae1cbe71ea8).
+It includes the wheel, source distribution, manuscript, source manifest,
+importer bootstrap, qualification record and checksums. The
+[changelog](../CHANGELOG.md) describes each release's changes.
 
 For academic use, follow [CITATION.cff](../CITATION.cff). The initial publication
 is **Smékal, J., & Friedman, D. A. (2023), _Generalized Notation Notation for

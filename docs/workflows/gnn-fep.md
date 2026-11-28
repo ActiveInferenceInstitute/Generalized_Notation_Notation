@@ -11,6 +11,10 @@ of [importers.json](../downstream/importers.json). `scripts/check_importer_regis
 keeps the two forms one artifact in the same way it already keeps the downstream
 tables one artifact, and `./run.sh gates` runs that check in its `docs` arm.
 
+Current release declarations and the separate content-hash pair are recorded
+in the [downstream registry](../downstream/README.md). The checks below retain
+their original observation dates and source revisions.
+
 ## Prerequisite: the reader ships in v5.1.0
 
 `gnn.importers` was added in `e6a9d3917` ("Make the downstream importer registry

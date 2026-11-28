@@ -21,6 +21,12 @@ prior `E[N²]`.
 
 ## Pinned GNN revision
 
+Origin `main` at [`6480a330`](https://github.com/ActiveInferenceInstitute/active_inference_battleship/blob/6480a330356341b45f6c7446350641a00e7314cd/models/gnn.pin.json)
+declares `v5.2.0` at `4a7cccce6d4d7cb483f00323ec5cdd79300f3464` in `models/gnn.pin.json`
+(observed 2026-11-28).
+
+Earlier v5.1.0 observation follows.
+
 `models/gnn.pin.json` records the repository, tag `v5.1.0` and commit
 `75c834bd8519dc7b5adc4d24f16bf393cfd1ecdf`. `model:import` resolves that commit
 in the `GNN_ROOT` checkout, materializes the commit's `src/gnn` tree into an
