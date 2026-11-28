@@ -180,7 +180,6 @@ class TestExemplarKindTaxonomy:
                 "hierarchical/temporal_hierarchy.md": "unsupported-execution-contract",
                 "discrete/tmaze_epistemic.md": "unsupported-execution-contract",
                 "continuous/multi_agent_lgssm.md": "unsupported-composition",
-                "continuous/joint_gaussian_agents.md": "unsupported-composition",
                 "continuous/hybrid_discrete_continuous.md": ("unsupported-composition"),
                 "continuous/factored_continuous_lgssm.md": ("unsupported-composition"),
                 "discrete/time_varying_dynamics.md": ("unsupported-nonstationary"),
@@ -200,8 +199,8 @@ class TestExemplarKindTaxonomy:
                 assert script.exists() and script.stat().st_size > 0
                 outcomes["rendered"].add(rel)
         assert not failures, "render failures:\n" + "\n".join(failures)
-        assert len(outcomes["rendered"]) == 29
-        assert len(outcomes["unsupported"]) == 10
+        assert len(outcomes["rendered"]) == 30
+        assert len(outcomes["unsupported"]) == 9
         assert set.union(*outcomes.values()) == {
             str(path.relative_to(GNN_FILES)) for path in _exemplar_files()
         }

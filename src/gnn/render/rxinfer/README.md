@@ -19,7 +19,10 @@ The renderer consumes `canonical_pomdp_v1` data:
 - `E`: policy prior when present
 - matrix provenance and runtime metadata
 
-Generated scripts import RxInfer.jl and write `simulation_results.json` with schema `rxinfer_simulation_v1`. The canonical renderer (`rxinfer_renderer.py`) dispatches by detected `ModelKind` to per-kind strategies (`model_strategies.py`), each emitting a genuine Julia script that runs `infer()` with `free_energy = true`:
+Generated scripts import RxInfer.jl and write `simulation_results.json`. The
+per-kind strategies in `model_strategies.py` run `infer()` and report VFE for
+the `rxinfer_simulation_v1` result family. Fixed-input joint Gaussian filtering
+reports its own covariance-focused result schema without a VFE trace.
 
 | ModelKind | Strategy | Generated model |
 |---|---|---|
@@ -36,11 +39,16 @@ parsing helpers live on in `model_contracts.py`, pinned by contract tests.
 
 The strategy templates do not admit every specification with the same model kind.
 Current semantic hierarchical/planning contracts, nonstationary transitions,
-unsupported coupled/hybrid continuous compositions and incomplete native agent
+hybrid continuous compositions and incomplete native agent
 blocks return explicit unsupported outcomes. The hierarchical native template is
 exercised with nonsemantic synthetic fixtures; it does not establish execution of
 the authored temporal-hierarchy exemplars. See the maintained
 [scientific contracts](../../../../docs/development/backend_scientific_contracts.md) and current render receipts.
+
+The `gnn_joint_gaussian_filter_v1` route conditions an explicitly coupled
+two-agent Gaussian on fixed observations using native RxInfer updates. See the
+[joint filtering guide](../../../../docs/gnn/implementations/rxinfer.md#two-coupled-gaussian-agents)
+for the input and evidence contract.
 
 ## Generated-script outputs
 

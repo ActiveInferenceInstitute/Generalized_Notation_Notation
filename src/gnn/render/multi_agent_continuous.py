@@ -41,7 +41,9 @@ def agent_result_record(
     }
 
 
-def generate_multi_agent_continuous_script(spec: dict[str, Any], backend: str) -> str:
+def generate_multi_agent_continuous_script(
+    spec: dict[str, Any], backend: str, *, options: dict[str, Any] | None = None
+) -> str:
     """Route joint Gaussian filtering or isolated independent native agents."""
     parameters = spec.get("model_parameters") or {}
     if parameters.get("agent_coupling") == JOINT_GAUSSIAN_CONTRACT:
@@ -54,7 +56,18 @@ def generate_multi_agent_continuous_script(spec: dict[str, Any], backend: str) -
             raise ValueError(
                 f"unsupported-composition: {backend} has no qualified joint Gaussian filtering route"
             )
-        return generate_joint_gaussian_script(spec)
+        if (
+            parameters.get("inference_mode", "gaussian_filtering")
+            != "gaussian_filtering"
+        ):
+            raise ValueError(
+                "unsupported-composition: joint Gaussian inference_mode must be gaussian_filtering"
+            )
+        if backend == "rxinfer" and options and "inference_mode" in options:
+            raise ValueError(
+                "unsupported-composition: joint Gaussian filtering does not accept an RxInfer inference_mode override"
+            )
+        return generate_joint_gaussian_script(spec, backend=backend)
     agents = extract_multi_agent_continuous_specs(spec)
     names = list(agents)
     record = agent_result_record(spec, backend, names)
