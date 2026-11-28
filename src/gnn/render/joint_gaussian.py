@@ -88,6 +88,12 @@ _BODY = """
 
 
 def run_simulation():
+    source_digest = hashlib.sha256(
+        json.dumps(SOURCE, ensure_ascii=False, sort_keys=True).encode("utf-8")
+    ).hexdigest()
+    if source_digest != RECORD["source_spec_sha256"]:
+        raise ValueError("joint Gaussian source digest mismatch; regenerate the script from GNN source")
+
     n, m, p = RECORD["num_states"], RECORD["num_observations"], RECORD["control_dimension"]
     steps = RECORD["num_timesteps"]
     F, H, Q, R, mu, covariance = (
