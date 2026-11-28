@@ -79,7 +79,8 @@ use the version tag as the ref and `push` as the event.
 5. Create a GitHub draft release for the verified tag. Attach the bundle or
    publish it in a separate public Git commit containing the verified files.
    For Git delivery, link every file at its full bundle commit in the draft
-   release notes. The version tag identifies the accepted software commit.
+   release notes. A separate annotated `release-assets/<version-tag>` tag can
+   retain that commit. The version tag identifies the accepted software commit.
    Download the files to a new directory and compare them with the local bundle.
    Publish the draft, then verify the public tag, release record and downloaded
    bytes again. Advance consumer pins after these checks pass.
