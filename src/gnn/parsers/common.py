@@ -249,7 +249,8 @@ def is_binary_pickle_payload(file_path: Union[str, Path]) -> bool:
     """Return True when a path clearly contains binary pickle bytes."""
     path = Path(file_path)
     try:
-        sample = path.read_bytes()[:16]
+        with path.open("rb", buffering=0) as stream:
+            sample = stream.read(16)
     except OSError:
         return False
     return sample.startswith(b"\x80") or b"\x00" in sample

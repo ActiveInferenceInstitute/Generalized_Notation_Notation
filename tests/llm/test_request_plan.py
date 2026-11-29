@@ -1,4 +1,4 @@
-"""S1 ``gnn_llm_request_plan_v1``: admission, checkpoints and resume revalidation.
+"""S1 request-plan admission, checkpoints and resume revalidation.
 
 Provider replies here are injected outcome records; they exercise admission
 and scheduling only and are not native provider evidence.
@@ -17,13 +17,16 @@ from gnn.llm.context_admission import checked_model_context
 from gnn.llm.request_plan import (
     COMPLETION_POLICY,
     SCHEMA,
+    SOURCE_BOUND_SCHEMA,
     RequestPlanRefused,
     admit_request_plan,
+    digest_json,
     next_requests,
     plan_from_record,
     reconstruct_source,
     revalidate_resume,
     segment_checkpoint,
+    source_count_request_sha256,
     synthesis_checkpoint,
 )
 
@@ -250,11 +253,14 @@ def test_unreviewed_capacity_and_impossible_budgets_refuse():
 
 
 def native_count(tokens: int, **overrides) -> dict:
+    identity = admit().record()
     value = {
         "origin": "native_tokenizer",
         "tokens": tokens,
         "model_digest": MODEL_DIGEST,
         "template_sha256": capacity()["template_sha256"],
+        "source_sha256": hashlib.sha256(SOURCE).hexdigest(),
+        "request_sha256": source_count_request_sha256(identity),
     }
     value.update(overrides)
     return value
@@ -276,11 +282,99 @@ def test_joint_source_requires_native_count_that_fits():
     with pytest.raises(RequestPlanRefused, match="refusing without truncation"):
         admit(mode="joint_source", source_token_count=native_count(3136))
     plan = admit(mode="joint_source", source_token_count=native_count(3135))
+    assert plan.record()["schema"] == SOURCE_BOUND_SCHEMA
     assert plan.record()["full_source"] == {
         "required": True,
         "admitted": True,
         "required_tokens": 4096,
     }
+
+
+def test_native_count_binds_exact_source_and_request() -> None:
+    count = native_count(100)
+    for changed_source in (SOURCE + b"\r\n", SOURCE.removeprefix(b"\xef\xbb\xbf")):
+        with pytest.raises(RequestPlanRefused, match="exact source bytes"):
+            admit(changed_source, mode="joint_source", source_token_count=count)
+    with pytest.raises(RequestPlanRefused, match="exact source-count request"):
+        admit(
+            mode="joint_source",
+            prompt_definition={"label": "summary", "system": "Changed prompt."},
+            source_token_count=count,
+        )
+    with pytest.raises(RequestPlanRefused, match="exact source-count request"):
+        admit(mode="joint_source", endpoint_sha256="c" * 64, source_token_count=count)
+    with pytest.raises(RequestPlanRefused, match="different tokenizer"):
+        admit(
+            mode="joint_source",
+            capacity=capacity(template="another template"),
+            source_token_count=count,
+        )
+
+
+def reseal_plan(record: dict) -> dict:
+    core_sha256 = digest_json(
+        {
+            key: value
+            for key, value in record.items()
+            if key not in {"segments", "plan_sha256"}
+        }
+    )
+    for segment in record["segments"]:
+        segment["request_sha256"] = digest_json(
+            {
+                "plan_core_sha256": core_sha256,
+                **{
+                    key: value
+                    for key, value in segment.items()
+                    if key != "request_sha256"
+                },
+            }
+        )
+    record["plan_sha256"] = digest_json(
+        {key: value for key, value in record.items() if key != "plan_sha256"}
+    )
+    return record
+
+
+def legacy_joint_plan_record(record: dict) -> dict:
+    record["schema"] = SCHEMA
+    count = record["context"]["source_token_count"]
+    del count["source_sha256"], count["request_sha256"]
+    return reseal_plan(record)
+
+
+def test_retained_v1_joint_plan_replays_without_rebinding() -> None:
+    new = admit(mode="joint_source", source_token_count=native_count(100))
+    retained_record = legacy_joint_plan_record(new.record())
+    # Recorded with the unchanged v1 admission implementation at the v5.2.1 tag.
+    assert retained_record["plan_sha256"] == (
+        "d3623feaf40355488aa4c2aa99092dfe4b6bc3d528d24c8829125357f88d6a40"
+    )
+    retained = plan_from_record(retained_record)
+    assert retained.record() == retained_record
+    state, indexed = revalidate_resume(
+        retained_record, retained, SOURCE, checkpoints(retained)
+    )
+    assert state.synthesis == "ready" and len(indexed) == len(retained.segments)
+    with pytest.raises(RequestPlanRefused, match="request plan changed"):
+        revalidate_resume(retained_record, new, SOURCE)
+
+
+@pytest.mark.parametrize("field", ["source_sha256", "request_sha256"])
+def test_retained_v2_rejects_resealed_count_identity_changes(field: str) -> None:
+    plan = admit(mode="joint_source", source_token_count=native_count(100))
+    record = plan.record()
+    record["context"]["source_token_count"][field] = "f" * 64
+    with pytest.raises(RequestPlanRefused, match="native tokenizer count must bind"):
+        plan_from_record(reseal_plan(record))
+
+
+def test_retained_v2_rejects_resealed_over_capacity_source_count() -> None:
+    plan = admit(mode="joint_source", source_token_count=native_count(100))
+    record = plan.record()
+    record["context"]["source_token_count"]["tokens"] = 3136
+    with pytest.raises(RequestPlanRefused, match="refusing without truncation"):
+        plan_from_record(reseal_plan(record))
 
 
 def test_incomplete_and_misidentified_replies_cannot_checkpoint():

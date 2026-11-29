@@ -2,10 +2,12 @@
 """Canonical-spec mixins for the POMDP render processor."""
 
 import itertools
+import logging
 from typing import TYPE_CHECKING, Any, Dict, List, Optional
 
 import numpy as np
 
+from gnn.extract.pomdp_axes import b_shape_orders, stochastic_b_orders
 from gnn.render.pomdp_contract import build_canonical_pomdp_spec, canonicalise_b_matrix
 from gnn.render.pomdp_math import (
     _factor_action_counts,
@@ -19,6 +21,8 @@ from ._support import _POMDPProcessorSupportMixin
 
 if TYPE_CHECKING:
     from gnn.extract.pomdp_extractor import POMDPStateSpace
+
+logger = logging.getLogger(__name__)
 
 
 class _CanonicalSpecMixin(_POMDPProcessorSupportMixin):
@@ -240,6 +244,7 @@ class _CanonicalSpecMixin(_POMDPProcessorSupportMixin):
                     factor_size,
                     factor_actions,
                     agent_matrix=key.startswith("B_agent"),
+                    matrix_name=key,
                     model_parameters={
                         **(getattr(pomdp_space, "model_parameters", None) or {}),
                         **(
@@ -406,6 +411,7 @@ class _CanonicalSpecMixin(_POMDPProcessorSupportMixin):
         num_actions: int,
         *,
         agent_matrix: bool = False,
+        matrix_name: str = "B",
         model_parameters: Optional[Dict[str, Any]] = None,
     ) -> tuple[np.ndarray, Dict[str, Any]]:
         """Bind retained source axes to the same strict joint canonicalization."""
@@ -433,6 +439,21 @@ class _CanonicalSpecMixin(_POMDPProcessorSupportMixin):
             num_actions=num_actions,
             model_parameters=parameters,
         )
+        if not declared_order and raw.ndim == 3:
+            possible = stochastic_b_orders(
+                raw,
+                raw.shape,
+                b_shape_orders(raw.shape, states=factor_size, actions=num_actions),
+            )
+            if len(possible) > 1:
+                logger.warning(
+                    "%s has multiple stochastic axis orders %s. Using %s. "
+                    "Declare b_tensor_order%s to bind the stored layout.",
+                    matrix_name,
+                    ", ".join(possible),
+                    provenance["source_order"],
+                    matrix_name[1:],
+                )
         return np.asarray(canonical), {
             **provenance,
             "orientation_resolution": orientation_resolution,

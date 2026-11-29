@@ -8,3 +8,13 @@ structural specification, and backend-admission examples.
 lists each spec, its task folder, and applicable backend constraints. Read
 it before adding, renaming or moving a spec. Backend admission follows each
 model's declared contract.
+
+Declare factored preference and prior vectors with one dimension, for example
+`D_f0[4,type=float]`. Readers also accept earlier column declarations such as
+`D_f0[4,1,type=float]` with the same vector values. For each three-axis
+transition literal, `b_tensor_order` declares the common stored order and a
+suffix-specific key such as `b_tensor_order_f0` takes precedence for that
+factor. For example, the
+[factorized posterior model](structured/factorized_posterior.md) stores
+`B_f0[action, previous_state, next_state]`. Factored rendering warns when an
+undeclared tensor has more than one stochastic reading.

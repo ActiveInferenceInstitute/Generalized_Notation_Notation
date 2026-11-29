@@ -22,7 +22,7 @@ apply to every Python source edit.
 | `context_admission.py` | Exact reviewed provider contracts and retained context bounds; no attention attestation |
 | `cross_part_synthesis.py`, `corpus_synthesis.py` | Source-preserving joint/derived request plans and exact reducer checkpoints |
 | `source_parts.py` | Exact UTF-8 partitions, byte receipts and explicitly fragment-scoped reports |
-| `request_plan.py` | Immutable `gnn_llm_request_plan_v1` admission, segment/synthesis checkpoints and resume revalidation |
+| `request_plan.py` | Immutable request-plan admission, exact source-count binding, segment/synthesis checkpoints and resume revalidation |
 | `plan_scheduler.py` | Opt-in corpus `request_plan` scheduler: exact byte windows, deterministic per-window checkpoints, terminal-stop admission and resume; offline-verified only |
 | `request_worker.py` | One pinned request per supervised, killable process |
 | `providers/ollama_provider.py` | Bounded HTTP transport, version/model preflight, intact messages and streaming |

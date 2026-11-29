@@ -14,9 +14,28 @@ Format follows [Keep a Changelog](https://keepachangelog.com/) and [Semantic Ver
 - Both HTTP app factories describe their actual validate and parse payloads and
   error envelopes in OpenAPI.
 - Checkout and packaged round-trip fixtures agree. Format sniffing reads a
-  bounded prefix, and opt-in structured admission rejects ambiguous JSON and
-  YAML. Round-trip reports distinguish outcome and decoded-model fidelity with a
-  versioned semantic digest. The Step 3 byte format retains its existing identity.
+  bounded prefix, including for pickle magic, and opt-in structured admission
+  rejects ambiguous JSON and YAML. YAML retains authored equation order.
+  Round-trip reports distinguish conversion from decoded-model fidelity with a
+  versioned semantic digest, including per-format results in MCP. Structured
+  Step 3 artifacts record the semantic digest alongside their existing byte
+  identity. Earlier artifacts retain their run-admission behavior.
+- The factorized posterior example declares its existing action, previous-state,
+  next-state axis order and uses rank-one preference and prior vectors. Legacy
+  rank-three transitions with ambiguous undeclared axes retain their previous
+  decoding and emit a diagnostic.
+- Pipeline readiness resolves registered model extensions through model
+  discovery, removing the direct reciprocal parsers and utilities dependency.
+- A new version of the LLM joint-source request plan binds native tokenizer
+  counts to the exact source, provider, endpoint, model, template, and request.
+  Legacy receipts remain replayable.
+- cpomdp candidate search accepts explicit start actions and successor sets.
+  It counts legal paths before expansion, scores them in authored action order,
+  and records the constraints and policy identities.
+- The Gaussian smoothing witness independently conditions a full trajectory on
+  source-authored observations and compares means and covariances with a
+  supplied result. The receipt records numerical comparison separately from
+  native execution and formal evidence.
 - MCP export honors the requested formats and reports only artifacts owned by
   the selected source and current invocation. Execution repeat durations use a
   monotonic clock. The cross-framework view shows trajectories separately and

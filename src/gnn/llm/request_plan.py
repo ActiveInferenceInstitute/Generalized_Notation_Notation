@@ -1,6 +1,6 @@
 """Immutable S1 request plans, segment checkpoints and resume revalidation.
 
-``gnn_llm_request_plan_v1`` is admitted before any provider call. It binds the
+Request plans are admitted before any provider call. Each binds the
 exact source bytes, their contiguous segment byte offsets, the provider,
 endpoint, model, tokenizer/chat-template and prompt-definition identities, the
 context reservations, the synthesis task contract and the invocation deadline.
@@ -13,8 +13,9 @@ resume. Context capacity comes only from the reviewed provider contract in
 :mod:`gnn.llm.context_admission`; byte bounds never certify token fit, so each
 reply must still carry native token counts inside the admitted budget.
 A segment answer is evidence about its segment only. ``part_evidence``
-synthesis never claims full-source reading; ``joint_source`` is admitted only
-when a native tokenizer count shows the entire source fits one request.
+synthesis never claims full-source reading. A new ``joint_source`` plan uses
+``gnn_llm_request_plan_v2`` and an exact source-count request receipt.
+Existing v1 plans retain their original replay representation.
 """
 
 from __future__ import annotations
@@ -29,6 +30,7 @@ from typing import Any
 from .context_admission import POLICY as CONTEXT_POLICY
 
 SCHEMA = "gnn_llm_request_plan_v1"
+SOURCE_BOUND_SCHEMA = "gnn_llm_request_plan_v2"
 SEGMENT_CHECKPOINT_SCHEMA = "gnn_llm_segment_checkpoint_v1"
 SYNTHESIS_CHECKPOINT_SCHEMA = "gnn_llm_synthesis_checkpoint_v1"
 COMPLETION_POLICY = "terminal_stop_v1"
@@ -187,15 +189,36 @@ def _checked_capacity(capacity: Mapping[str, Any]) -> dict[str, Any]:
     }
 
 
+def source_count_request_sha256(plan_identity: Mapping[str, Any]) -> str:
+    """Identify a tokenizer count of the exact source bytes for one plan.
+
+    The separate prompt/framing and output reservations still apply. A count
+    receipt binds the declared tokenizer operation; it does not authenticate
+    a provider or count the final synthesis request.
+    """
+    return digest_json(
+        {
+            "operation": "gnn_llm_count_source_bytes_v1",
+            "source": plan_identity["source"],
+            "provider": plan_identity["provider"],
+            "endpoint_sha256": plan_identity["endpoint_sha256"],
+            "model": plan_identity["model"],
+            "tokenizer_identity": plan_identity["tokenizer_identity"],
+            "prompt_definition_sha256": plan_identity["prompt_definition_sha256"],
+        }
+    )
+
+
 def _checked_source_count(
-    count: Mapping[str, Any] | None, model_digest: str, template_sha256: str
-) -> dict[str, Any] | None:
-    if count is None:
-        return None
+    count: Mapping[str, Any], plan_identity: Mapping[str, Any]
+) -> dict[str, Any]:
     if not isinstance(count, Mapping) or count.get("origin") != "native_tokenizer":
         raise RequestPlanRefused(
             "full-source token count must come from the native tokenizer"
         )
+    tokenizer = plan_identity["tokenizer_identity"]
+    model_digest = tokenizer["model_digest"]
+    template_sha256 = tokenizer["template_sha256"]
     if (
         count.get("model_digest") != model_digest
         or count.get("template_sha256") != template_sha256
@@ -203,12 +226,46 @@ def _checked_source_count(
         raise RequestPlanRefused(
             "full-source token count was measured under a different tokenizer identity"
         )
+    source_sha256 = plan_identity["source"]["sha256"]
+    if count.get("source_sha256") != source_sha256:
+        raise RequestPlanRefused(
+            "native tokenizer count must bind the exact source bytes"
+        )
+    request_sha256 = source_count_request_sha256(plan_identity)
+    if count.get("request_sha256") != request_sha256:
+        raise RequestPlanRefused(
+            "native tokenizer count must bind the exact source-count request"
+        )
     return {
         "origin": "native_tokenizer",
         "tokens": _count(count.get("tokens"), "source tokens", minimum=0),
         "model_digest": model_digest,
         "template_sha256": template_sha256,
+        "source_sha256": source_sha256,
+        "request_sha256": request_sha256,
     }
+
+
+def _full_source_admission(
+    task: Mapping[str, Any],
+    counted: Mapping[str, Any] | None,
+    context: Mapping[str, Any],
+) -> dict[str, Any]:
+    full_source = {"required": task["requires_full_source"]}
+    if not full_source["required"]:
+        return full_source
+    if counted is None:
+        raise RequestPlanRefused(
+            "joint_source requires a native tokenizer count of the full source"
+        )
+    overhead = sum(context["reservations"].values()) + TERMINAL_TOKENS
+    needed = counted["tokens"] + overhead
+    if needed > context["capacity_tokens"]:
+        raise RequestPlanRefused(
+            f"full-source task needs {needed} tokens but admitted context is "
+            f"{context['capacity_tokens']}; refusing without truncation"
+        )
+    return {**full_source, "admitted": True, "required_tokens": needed}
 
 
 def admit_request_plan(
@@ -272,25 +329,7 @@ def admit_request_plan(
     segment_budget = context["capacity_tokens"] - overhead
     if segment_budget < 1:
         raise RequestPlanRefused("reservations leave no admitted source budget")
-    counted = _checked_source_count(
-        source_token_count, digest, context["template_sha256"]
-    )
-    task = {"mode": mode, **TASK_CONTRACTS[mode]}
-    full_source: dict[str, Any] = {"required": task["requires_full_source"]}
-    if task["requires_full_source"]:
-        if counted is None:
-            raise RequestPlanRefused(
-                "joint_source requires a native tokenizer count of the full source"
-            )
-        needed = counted["tokens"] + overhead
-        if needed > context["capacity_tokens"]:
-            raise RequestPlanRefused(
-                f"full-source task needs {needed} tokens but admitted context is "
-                f"{context['capacity_tokens']}; refusing without truncation"
-            )
-        full_source.update(admitted=True, required_tokens=needed)
-    core = {
-        "schema": SCHEMA,
+    identity = {
         "source": {
             "encoding": ENCODING,
             "sha256": digest_bytes(source),
@@ -305,15 +344,26 @@ def admit_request_plan(
             "template_sha256": context["template_sha256"],
         },
         "prompt_definition_sha256": prompt_sha256,
-        "context": {
-            **context,
-            "reservations": reserved,
-            "terminal_tokens": TERMINAL_TOKENS,
-            "segment_token_budget": segment_budget,
-            "source_token_count": counted,
-        },
+    }
+    counted = (
+        _checked_source_count(source_token_count, identity)
+        if source_token_count is not None
+        else None
+    )
+    task = {"mode": mode, **TASK_CONTRACTS[mode]}
+    context = {
+        **context,
+        "reservations": reserved,
+        "terminal_tokens": TERMINAL_TOKENS,
+        "segment_token_budget": segment_budget,
+        "source_token_count": counted,
+    }
+    core = {
+        "schema": SOURCE_BOUND_SCHEMA if counted is not None else SCHEMA,
+        **identity,
+        "context": context,
         "task_contract": task,
-        "full_source": full_source,
+        "full_source": _full_source_admission(task, counted, context),
         "segment_max_bytes": segment_max_bytes,
         "deadline": {
             "deadline_seconds": deadline,
@@ -384,11 +434,32 @@ def reconstruct_source(plan: RequestPlan, source: bytes) -> bytes:
 
 def plan_from_record(record: Mapping[str, Any]) -> RequestPlan:
     """Rehydrate a retained plan, refusing any internally inconsistent record."""
-    if not isinstance(record, Mapping) or record.get("schema") != SCHEMA:
+    if not isinstance(record, Mapping) or record.get("schema") not in (
+        SCHEMA,
+        SOURCE_BOUND_SCHEMA,
+    ):
         raise RequestPlanRefused("retained request plan has an unsupported schema")
     try:
         body = {key: value for key, value in record.items() if key != "plan_sha256"}
         core = {key: value for key, value in body.items() if key != "segments"}
+        if core["schema"] == SOURCE_BOUND_SCHEMA:
+            context = core["context"]
+            count = context["source_token_count"]
+            if _checked_source_count(count, core) != count:
+                raise RequestPlanRefused(
+                    "retained tokenizer count record is not canonical"
+                )
+            if core["tokenizer_identity"] != {
+                "model_digest": core["model_digest"],
+                "template_sha256": context["template_sha256"],
+            }:
+                raise RequestPlanRefused("retained tokenizer identity differs")
+            mode = core["task_contract"]["mode"]
+            task = {"mode": mode, **TASK_CONTRACTS[mode]}
+            if core["task_contract"] != task or core["full_source"] != (
+                _full_source_admission(task, count, context)
+            ):
+                raise RequestPlanRefused("retained full-source admission differs")
         core_sha256 = digest_json(core)
         rows = body["segments"]
         if not isinstance(rows, list) or not rows:
@@ -438,6 +509,7 @@ def plan_from_record(record: Mapping[str, Any]) -> RequestPlan:
 
 def _plan_differences(retained: dict[str, Any], current: dict[str, Any]) -> list[str]:
     fields = {
+        "schema": ("schema",),
         "source": ("source",),
         "provider": ("provider",),
         "endpoint": ("endpoint_sha256",),

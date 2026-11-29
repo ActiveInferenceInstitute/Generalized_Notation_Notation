@@ -55,6 +55,76 @@ def _candidate_contract():
     }
 
 
+def _transition_contract():
+    return {
+        "contract": "gnn-cpomdp-candidate-transitions-v1",
+        "version": "thruster-transitions-v1",
+        "horizon": 3,
+        "start_actions": ["reverse", "forward-alias", "forward"],
+        "transitions": {
+            "forward-alias": ["reverse", "forward-alias"],
+            "reverse": [],
+            "forward": ["reverse", "forward"],
+        },
+    }
+
+
+@pytest.mark.parametrize(
+    ("changes", "reason"),
+    [
+        ({"horizon": True}, "horizon"),
+        ({"horizon": 65}, "horizon"),
+        ({"start_actions": []}, "not be empty"),
+        ({"start_actions": ["unknown"]}, "declared action IDs"),
+        ({"start_actions": ["reverse", "reverse"]}, "distinct"),
+        ({"start_actions": ["reverse"]}, "no legal policy"),
+        ({"transitions": {"forward": []}}, "one row per declared action"),
+        (
+            {
+                "horizon": 14,
+                "transitions": {
+                    "forward": ["forward", "forward-alias", "reverse"],
+                    "reverse": ["forward", "forward-alias", "reverse"],
+                    "forward-alias": ["forward", "forward-alias", "reverse"],
+                },
+            },
+            "max_policies",
+        ),
+    ],
+)
+def test_transition_search_refuses_before_replacing_artifacts(
+    tmp_path, changes, reason
+):
+    spec = _spec()
+    spec["initialparameterization"]["cpomdp_search"] = _transition_contract() | changes
+    script = tmp_path / "model.py"
+    script.write_bytes(b"retained artifact")
+
+    success, detail, paths = render_gnn_to_cpomdp(spec, script)
+
+    assert not success and reason in detail and paths == []
+    assert script.read_bytes() == b"retained artifact"
+
+
+@pytest.mark.parametrize(
+    ("options", "reason"),
+    [
+        ({"max_policies": 3}, "max_policies"),
+        ({"max_step_evaluations": 11}, "max_step_evaluations"),
+        ({"max_estimated_bytes": 1}, "max_estimated_bytes"),
+    ],
+)
+def test_transition_search_uses_admitted_candidate_count(tmp_path, options, reason):
+    spec = _spec()
+    spec["initialparameterization"]["cpomdp_search"] = _transition_contract()
+    script = tmp_path / "model.py"
+
+    success, detail, paths = render_gnn_to_cpomdp(spec, script, options)
+
+    assert not success and reason in detail and paths == []
+    assert not script.exists()
+
+
 @pytest.mark.parametrize(
     ("mutation", "reason"),
     [
@@ -124,11 +194,14 @@ def test_candidate_admission_uses_count_times_horizon_times_cycles():
         admit_search(3, 2, 1, 20000, 9, True, action_count=3, candidate_count=3)
 
 
-def test_cli_preserves_candidate_declaration_from_markdown(tmp_path):
+@pytest.mark.parametrize("declaration", [_candidate_contract(), _transition_contract()])
+def test_cli_preserves_candidate_declaration_from_markdown(tmp_path, declaration):
+    import ast
+
     from gnn.cli import main
 
     spec = _spec()
-    spec["initialparameterization"]["cpomdp_search"] = _candidate_contract()
+    spec["initialparameterization"]["cpomdp_search"] = declaration
     parameters = "\n".join(
         f"{key} = {value!r}" for key, value in spec["initialparameterization"].items()
     )
@@ -146,7 +219,24 @@ def test_cli_preserves_candidate_declaration_from_markdown(tmp_path):
         )
         == 0
     )
-    assert f"CANDIDATE_SEARCH = {_candidate_contract()!r}" in artifact.read_text()
+    native = ast.parse(artifact.read_text())
+    assignment = next(
+        statement
+        for statement in native.body
+        if isinstance(statement, ast.Assign)
+        and any(
+            isinstance(target, ast.Name) and target.id == "CANDIDATE_SEARCH"
+            for target in statement.targets
+        )
+    )
+    compiled = ast.literal_eval(assignment.value)
+    assert compiled["contract"] == declaration["contract"]
+    if "policies" in declaration:
+        assert compiled == declaration
+    else:
+        assert len(compiled["policies"]) == 4
+        for action, targets in declaration["transitions"].items():
+            assert set(compiled["transitions"][action]) == set(targets)
 
 
 @pytest.mark.parametrize(
@@ -324,6 +414,77 @@ def test_native_candidate_scores_match_numpy_and_preserve_authored_ties(tmp_path
     analysis = analyze_payload(result, tmp_path / "analysis")
     assert analysis["search_mode"] == "declared_candidates"
     assert analysis["candidate_search_contract"] == declaration
+
+
+@pytest.mark.needs_cpomdp
+def test_native_transition_candidates_match_independent_ordered_exhaustive_reference(
+    tmp_path,
+):
+    from gnn.analysis.cpomdp import analyze_payload
+
+    spec = _spec()
+    initial = spec["initialparameterization"]
+    declaration = _transition_contract()
+    initial["cpomdp_search"] = declaration
+    script = tmp_path / "model.py"
+    success, message, _ = render_gnn_to_cpomdp(spec, script)
+    assert success, message
+    output = tmp_path / "native"
+    envelope = run_subprocess_envelope(
+        [sys.executable, str(script)],
+        timeout=60,
+        env=dict(os.environ, CPOMDP_OUTPUT_DIR=str(output)),
+    )
+    assert envelope["success"], envelope
+    result = json.loads((output / "simulation_results.json").read_text())
+
+    control = initial["cpomdp_control"]
+    actions = control["action_ids"]
+    vectors = dict(zip(actions, control["actions"], strict=True))
+    edges = declaration["transitions"]
+    legal = [
+        list(policy)
+        for policy in itertools.product(actions, repeat=declaration["horizon"])
+        if policy[0] in declaration["start_actions"]
+        and all(right in edges[left] for left, right in zip(policy, policy[1:]))
+    ]
+    assert len(legal) == 4
+    reported = result["candidate_search_contract"]
+    assert reported["contract"] == declaration["contract"]
+    assert reported["start_actions"] == actions
+    assert reported["policies"] == legal
+    assert result["n_policies"] == 4 and result["cost_per_cycle"] == 12
+    assert result["admission"]["total_step_evaluations"] == 48
+    assert result["search_certificate"] is None
+    assert result["cpomdp_version"] == "0.5.1" and result["validation"]["all_valid"]
+
+    policies = [[vectors[action] for action in policy] for policy in legal]
+    means, covariances, scores = _reference(initial, result, policies)
+    np.testing.assert_allclose(result["beliefs"], means, rtol=1e-9, atol=1e-10)
+    np.testing.assert_allclose(
+        result["posterior_cov"], covariances, rtol=1e-9, atol=1e-10
+    )
+    np.testing.assert_allclose(
+        result["efe_history"], scores[:, :, 0], rtol=1e-9, atol=1e-10
+    )
+    for index, component in enumerate(("pragmatic", "epistemic"), start=1):
+        np.testing.assert_allclose(
+            result["policy_score_components"][component],
+            scores[:, :, index],
+            rtol=1e-9,
+            atol=1e-10,
+        )
+    selected = np.argmin(scores[:, :, 0], axis=1).tolist()
+    assert any(legal[i][0] == "forward" for i in selected)
+    assert result["selected_policy_index"] == selected
+    assert result["policy_action_ids"] == [legal[i] for i in selected]
+    np.testing.assert_array_equal(
+        result["control_inputs"], [policies[i][0] for i in selected]
+    )
+    assert (
+        analyze_payload(result, tmp_path / "analysis")["candidate_search_contract"]
+        == reported
+    )
 
 
 @pytest.mark.needs_cpomdp
