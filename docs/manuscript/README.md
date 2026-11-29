@@ -6,6 +6,15 @@ This directory contains the canonical manuscript sources for:
 
 A standardized text-based language and processing pipeline for Active Inference generative models, transforming specifications into validation, visualization, simulation, and analysis outputs.
 
+## Read the manuscript
+
+- [Combined manuscript PDF](../../output/pdf/GeneralizedNotationNotation_combined.pdf)
+- [HTML manuscript index](../../output/web/index.html). Open it locally with the rest of the web directory to retain section navigation and figures.
+- [Section slide decks](../../output/slides/), with a PDF for each section.
+
+The [v5.2.1 release](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/releases/tag/v5.2.1)
+also provides the PDF fixed to that published version.
+
 ## File Inventory
 
 - `config.yaml`

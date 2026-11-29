@@ -62,6 +62,13 @@ wrapper that returns just the path. The execute-module MCP tool
 processor injects a compact per-backend status summary derived from the same
 artifacts.
 
+The HTML displays one framework and factor trajectory at a time. Each view
+preserves the reported state order, shows the result's quantity and conditioning
+metadata when available, and uses a value scale appropriate to that trajectory.
+Posterior covariance can be inspected per timestep when the result includes
+complete matrices with matching dimensions. The report describes the observed
+runs. Numerical agreement requires a separate source-bound witness.
+
 Backends whose dependencies are missing are skipped with an `unavailable`
 receipt — the Python lanes probe dependency importability before rendering,
 the Julia lanes probe for a `julia` binary — never reported as execution

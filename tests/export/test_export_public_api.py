@@ -204,4 +204,22 @@ class TestExportProcessor:
         target.mkdir()
         out = tmp_path / "out"
         result = generate_exports(target_dir=target, output_dir=out)
-        assert isinstance(result, bool)
+        assert result is False
+        assert not out.exists()
+
+    def test_export_single_gnn_file_rejects_heading_free_input(
+        self, tmp_path: Path
+    ) -> None:
+        from gnn.export import export_single_gnn_file
+
+        source = tmp_path / "source.md"
+        source.write_text("No model sections", encoding="utf-8")
+        output = tmp_path / "out"
+        output.mkdir()
+        result = export_single_gnn_file(source, output)
+        assert result == {
+            "success": False,
+            "error": "No model sections to export",
+            "file_path": str(source),
+        }
+        assert list(output.iterdir()) == []

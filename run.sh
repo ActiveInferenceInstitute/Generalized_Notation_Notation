@@ -4,8 +4,8 @@
 # Modes:
 #   (no arg)   alias for `gates`
 #   gates      the canonical gate: ruff format --check, ruff check, mypy,
-#              pytest under the coverage floor, docs/terminology/
-#              doc-contract audits, the capability-contract audit, the MCP
+#              docs/terminology/doc-contract and capability-contract audits,
+#              pytest under the coverage floor, the MCP
 #              functional surface plus a full-tree collection check, and the
 #              v3 orchestration acceptance gate. Mirrors the ci.yml `quality`
 #              job plus the unit-suite selection and coverage floor from `test`.
@@ -17,6 +17,7 @@
 #   docs       documentation, terminology and capability-contract audits
 #   contracts  MCP functional surface plus a full-tree collection check
 #   acceptance v3 orchestration acceptance gate
+#   preflight  deterministic release checks before full qualification
 #   help       this text
 #
 # The coverage floor lives once, in pyproject.toml [tool.coverage.report]
@@ -121,15 +122,28 @@ gate_acceptance() {
     uv run --frozen --no-sync python scripts/run_v3_orchestration_acceptance.py --strict
 }
 
+gate_preflight() {
+    sync_env
+    uv run --frozen --no-sync python -m pytest \
+        tests/utils/test_argument_and_dependency_contracts.py::test_exit_code_contract_docs_use_canonical_wording -q --no-cov
+    gate_type
+    gate_docs
+    uv run --frozen --no-sync python scripts/check_flag_parity.py
+    uv run --frozen --no-sync python scripts/check_thin_orchestrators.py
+    uv run --frozen --no-sync python -m unittest discover -s .github -p test_release_gate.py -v
+    uv run --frozen --no-sync python -m pytest \
+        tests/pipeline/test_direct_entrypoint_imports.py tests/docs/test_doc_accuracy_contracts.py -q --no-cov
+}
+
 gate_all() {
     echo "== gate: ruff format --check + ruff check =="
     gate_lint
     echo "== gate: mypy =="
     gate_type
-    echo "== gate: pytest + coverage floor =="
-    gate_coverage
     echo "== gate: docs / terminology / capability contracts =="
     gate_docs
+    echo "== gate: pytest + coverage floor =="
+    gate_coverage
     echo "== gate: MCP functional surface + collection =="
     gate_contracts
     echo "== gate: v3 orchestration acceptance =="
@@ -149,6 +163,7 @@ case "$mode" in
   docs)       gate_docs ;;
   contracts)  gate_contracts "$@" ;;
   acceptance) gate_acceptance ;;
+  preflight)  gate_preflight ;;
   help|-h|--help) sed -n '2,/^set -euo/p' "$0" | sed '$d' | sed 's/^# \{0,1\}//' ;;
-  *) echo "Usage: $0 {gates|sync|lint|type|test|coverage|docs|contracts|acceptance|help}" >&2; exit 2 ;;
+  *) echo "Usage: $0 {gates|sync|lint|type|test|coverage|docs|contracts|acceptance|preflight|help}" >&2; exit 2 ;;
 esac

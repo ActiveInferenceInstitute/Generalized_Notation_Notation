@@ -19,7 +19,11 @@ from gnn.api.app import create_app as create_runs_app
 from gnn.api.mcp import register_tools
 from gnn.api.server import create_app
 from gnn.mcp.mcp import MCP
-from gnn.pipeline import execute_pipeline_step, execute_pipeline_steps
+from gnn.pipeline import (
+    PipelineOrchestrator,
+    execute_pipeline_step,
+    execute_pipeline_steps,
+)
 from gnn.utils.arguments.pipeline_arguments import PipelineArguments
 from gnn.utils.runtime_safety import workspace_paths as path_utils
 
@@ -212,6 +216,40 @@ def test_python_flags_and_unknown_options_are_not_silently_ignored(
     assert result["success"] is False
     assert result["errors"]
     assert not (tmp_path / "output").exists()
+
+
+@pytest.mark.parametrize("verbose", ["false", 0, None])
+def test_orchestrator_uses_strict_boolean_admission(
+    tmp_path: Path, verbose: object
+) -> None:
+    output = tmp_path / "output"
+    orchestrator = PipelineOrchestrator(
+        target_dir=str(tmp_path), output_dir=str(output), steps=["3"]
+    )
+    result = orchestrator.execute_pipeline({"verbose": verbose})
+    assert result["success"] is False
+    assert result["steps_executed"] == []
+    assert "verbose must be a boolean" in result["errors"][0]
+    assert not output.exists()
+
+
+@pytest.mark.parametrize("selector", ["steps", "only_steps"])
+def test_orchestrator_selection_overrides_instance_steps(
+    tmp_path: Path, selector: str
+) -> None:
+    orchestrator = PipelineOrchestrator(
+        target_dir=str(_source(tmp_path)),
+        output_dir=str(tmp_path / "output"),
+        steps=["5"],
+        verbose=True,
+    )
+    result = orchestrator.execute_pipeline(
+        {selector: [3], "verbose": False, "consolidated_steps": True}
+    )
+    assert result["success"], result["errors"]
+    summary = json.loads(Path(result["summary_file"]).read_text())
+    assert [step["script_name"] for step in summary["steps"]] == ["3_gnn.py"]
+    assert summary["arguments"]["verbose"] is False
 
 
 @pytest.mark.parametrize("selection", [[], [True], [3.0], ["3"], [3, 99], [3, 3]])

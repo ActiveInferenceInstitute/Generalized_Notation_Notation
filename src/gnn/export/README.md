@@ -123,7 +123,8 @@ flowchart LR
 
 #### `generate_exports(target_dir: Path, output_dir: Path, verbose: bool = False) -> bool`
 
-Main function for generating multi-format exports from GNN models.
+Exports the Markdown model files directly inside the input directory. It returns
+`False` without creating an export directory when it finds no Markdown files.
 
 **Features:**
 
@@ -138,7 +139,8 @@ Main function for generating multi-format exports from GNN models.
 
 #### `export_single_gnn_file(gnn_file: Path, exports_dir: Path) -> Dict[str, Any]`
 
-Exports a single GNN file to multiple formats.
+Exports a single GNN Markdown file to the five default formats. A parser error
+or input without model sections returns a failed result without writing exports.
 
 **Supported Formats:**
 
@@ -147,9 +149,6 @@ Exports a single GNN file to multiple formats.
 - GraphML (Graph Markup Language)
 - GEXF (Graph Exchange XML Format)
 - Pickle (Python serialization)
-- Plaintext summary
-- Plaintext DSL (Domain Specific Language)
-
 **Returns:**
 
 - Dictionary containing export results and metadata

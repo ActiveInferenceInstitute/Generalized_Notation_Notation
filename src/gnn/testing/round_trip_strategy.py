@@ -165,6 +165,16 @@ class RoundTripTestStrategy:
                             if hasattr(result.target_format, "value")
                             else str(result.target_format),
                             "success": result.success,
+                            "verdict": getattr(result, "verdict", "unverified"),
+                            "semantic_differences": getattr(
+                                result, "semantic_differences", []
+                            ),
+                            "semantic_sha256_original": getattr(
+                                result, "semantic_sha256_original", ""
+                            ),
+                            "semantic_sha256_converted": getattr(
+                                result, "semantic_sha256_converted", ""
+                            ),
                             "errors": result.errors,
                             "warnings": result.warnings,
                             "test_time": result.test_time,

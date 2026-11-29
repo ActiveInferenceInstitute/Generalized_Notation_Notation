@@ -242,6 +242,26 @@ GEO_INFER-side PR updates its pin to the new reviewed GNN revision. When that
 bump lands, re-verify the GEO_INFER row in the
 [downstream registry](../downstream/README.md) the same way.
 
+## Native Lean export control
+
+Use the Lean executable named by the pinned FEP_Formal toolchain and a
+checkout that contains the commit in [the pair pin](../../.github/fep-lean-pair.json).
+Run the focused test with both paths set:
+
+```bash
+GNN_TEST_NATIVE_LEAN="$LEAN_EXECUTABLE" GNN_TEST_FEP_ROOT="$FEP_ROOT" \
+  uv run --frozen --no-sync python -m pytest -q --no-cov -m toolchain \
+  tests/gnn/test_lean_serializer.py
+```
+
+The test reads the exact pinned typed-AST source from Git and compiles it with
+Lean. It checks the emitted finite model's name and dimensions from the Lean
+body. A changed body dimension fails the native check even when the embedded
+JSON still reparses to the original model. A changed JSON model name affects
+the snapshot reader while the native checks still pass. This fixture qualifies
+those two syntax properties. Inference and theorem evidence have their own
+qualification procedures.
+
 ## Related
 
 - [GEO_INFER paired interchange (GNN-side docs)](geo_infer_2026_09.md)

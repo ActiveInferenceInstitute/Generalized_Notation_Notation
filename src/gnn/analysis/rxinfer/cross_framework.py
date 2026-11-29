@@ -4,8 +4,7 @@
 Renders one GNN file to six backends — RxInfer.jl, PyMDP,
 ActiveInference.jl, JAX, PyTorch, and NumPyro — from a single parsed spec,
 executes each, and produces a self-contained HTML page with a metrics
-table and an animated belief-trajectory comparison overlaying
-every framework that produced results.
+table and separately selectable native result trajectories.
 
 Failure is never silent: each framework yields a :class:`FrameworkRun` whose
 ``status`` and ``detail`` record exactly why it did not succeed, and those
@@ -21,11 +20,12 @@ from __future__ import annotations
 import html
 import json
 import logging
+import math
 import os
 import sys
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Literal, Optional
+from typing import Any, Literal, Optional, TypedDict
 
 from gnn.utils.julia_runtime import FrameworkRuntime, default_julia_runtime
 from gnn.utils.runtime_safety.framework_availability import (
@@ -548,20 +548,35 @@ def _execute_framework(
     return _EXECUTORS[framework](spec, fw_dir, timeout, runtime)
 
 
-def _belief_rows(results: dict[str, Any]) -> list[list[float]]:
-    """Extract belief trajectories as ``[timestep][state]`` float rows."""
-    beliefs = results.get("beliefs")
-    if beliefs is None:
-        by_factor = results.get("beliefs_by_factor")
-        if isinstance(by_factor, dict) and by_factor:
-            beliefs = next(iter(by_factor.values()))
-    if not isinstance(beliefs, list):
+def _numeric_rows(values: object) -> list[list[float]]:
+    """Return a whole finite rectangular trace or refuse it without dropping rows."""
+    if not isinstance(values, list) or not values or not isinstance(values[0], list):
         return []
-    rows: list[list[float]] = []
-    for row in beliefs:
-        if isinstance(row, list) and row:
+    width = len(values[0])
+    if width == 0:
+        return []
+    rows = []
+    try:
+        for row in values:
+            if not isinstance(row, list) or len(row) != width:
+                return []
+            if any(
+                type(value) not in (int, float) or not math.isfinite(value)
+                for value in row
+            ):
+                return []
             rows.append([float(value) for value in row])
+    except OverflowError:
+        return []
     return rows
+
+
+def _reported_trajectories(results: dict[str, Any]) -> dict[str | None, Any]:
+    """A reported factor map owns the trajectories instead of a flat alias."""
+    by_factor = results.get("beliefs_by_factor")
+    if isinstance(by_factor, dict) and by_factor:
+        return dict(by_factor)
+    return {None: results["beliefs"]} if "beliefs" in results else {}
 
 
 def _metric_cell(run: FrameworkRun, extractor: Any) -> str:
@@ -571,25 +586,151 @@ def _metric_cell(run: FrameworkRun, extractor: Any) -> str:
     return html.escape(str(extractor(run.results)))
 
 
-def _chart_payload(runs: list[FrameworkRun]) -> dict[str, Any]:
-    """Build the embedded JSON payload driving the belief-trajectory chart."""
-    series = []
+class TrajectorySeries(TypedDict):
+    framework: str
+    run_status: RunStatus
+    color: str
+    factor: str | None
+    quantity: Literal["normalized_beliefs", "posterior_mean", "reported_values"]
+    inference_mode: str | None
+    conditioning_horizon: list[int] | None
+    state_ids: list[str] | None
+    script_sha256: str | None
+    posterior_cov: list[list[list[float]]] | None
+    covariance_status: Literal["reported", "invalid", "unreported", "not_applicable"]
+    beliefs: list[list[float]]
+    bounds: tuple[float, float]
+
+
+class TrajectoryIssue(TypedDict):
+    framework: str
+    factor: str | None
+    reason: Literal["trajectory_missing", "invalid_trajectory"]
+
+
+class TrajectoryPayload(TypedDict):
+    series: list[TrajectorySeries]
+    issues: list[TrajectoryIssue]
+    num_states: int
+    num_steps: int
+
+
+def _trajectory_series(
+    run: FrameworkRun,
+    factor: str | None,
+    rows: list[list[float]],
+    results: dict[str, Any],
+) -> TrajectorySeries:
+    """Keep reported metadata and classify only quantities supported by the payload."""
+    width = len(rows[0])
+    runtime = results.get("runtime_metadata")
+    runtime = runtime if isinstance(runtime, dict) else {}
+    mode = results.get("inference_mode", runtime.get("inference_mode"))
+    horizons = results.get("conditioning_horizon")
+    labels_by_factor = results.get("state_ids_by_factor")
+    ids = results.get("state_ids")
+    if factor is not None:
+        ids = (
+            labels_by_factor.get(factor) if isinstance(labels_by_factor, dict) else None
+        )
+
+    series: TrajectorySeries = {
+        "framework": run.framework,
+        "run_status": run.status,
+        "color": FRAMEWORK_COLORS.get(run.framework, "#666666"),
+        "factor": factor,
+        "quantity": "reported_values",
+        "inference_mode": mode if isinstance(mode, str) and mode else None,
+        "conditioning_horizon": (
+            horizons
+            if isinstance(horizons, list)
+            and len(horizons) == len(rows)
+            and all(type(value) is int and value >= 0 for value in horizons)
+            else None
+        ),
+        "state_ids": (
+            ids
+            if isinstance(ids, list)
+            and len(ids) == width
+            and all(isinstance(value, str) and value for value in ids)
+            and len(set(ids)) == width
+            else None
+        ),
+        "script_sha256": None,
+        "posterior_cov": None,
+        "covariance_status": "not_applicable",
+        "beliefs": rows,
+        "bounds": (min(min(row) for row in rows), max(max(row) for row in rows)),
+    }
+    digest = runtime.get("generated_script_sha256") or runtime.get("script_sha256")
+    if (
+        isinstance(digest, str)
+        and len(digest) == 64
+        and all(char in "0123456789abcdef" for char in digest)
+    ):
+        series["script_sha256"] = digest
+
+    if factor is None and (
+        "posterior_cov" in results
+        or runtime.get("parameterization") == "linear_gaussian_state_space"
+        or mode == "gaussian_filtering"
+    ):
+        series["quantity"] = "posterior_mean"
+        cov = results.get("posterior_cov")
+        series["covariance_status"] = "unreported" if cov is None else "invalid"
+        if isinstance(cov, list) and len(cov) == len(rows):
+            matrices = [_numeric_rows(matrix) for matrix in cov]
+            if all(
+                len(matrix) == width and len(matrix[0]) == width for matrix in matrices
+            ):
+                series["posterior_cov"] = matrices
+                series["covariance_status"] = "reported"
+    elif all(
+        all(0 <= value <= 1 for value in row)
+        and math.isclose(sum(row), 1.0, rel_tol=0, abs_tol=1e-8)
+        for row in rows
+    ):
+        series["quantity"] = "normalized_beliefs"
+        series["bounds"] = (0.0, 1.0)
+    return series
+
+
+def _chart_payload(runs: list[FrameworkRun]) -> TrajectoryPayload:
+    """Keep each backend and factor separate, including malformed-trace diagnoses."""
+    series: list[TrajectorySeries] = []
+    issues: list[TrajectoryIssue] = []
     for run in runs:
         if run.results is None:
             continue
-        rows = _belief_rows(run.results)
-        if not rows:
-            continue
-        series.append(
-            {
-                "framework": run.framework,
-                "color": FRAMEWORK_COLORS.get(run.framework, "#666666"),
-                "beliefs": rows,
-            }
-        )
+        trajectories = _reported_trajectories(run.results)
+        if not trajectories:
+            issues.append(
+                {
+                    "framework": run.framework,
+                    "factor": None,
+                    "reason": "trajectory_missing",
+                }
+            )
+        for factor, values in trajectories.items():
+            rows = _numeric_rows(values)
+            if rows:
+                series.append(_trajectory_series(run, factor, rows, run.results))
+            else:
+                issues.append(
+                    {
+                        "framework": run.framework,
+                        "factor": factor,
+                        "reason": "invalid_trajectory",
+                    }
+                )
     num_states = max((len(s["beliefs"][0]) for s in series), default=0)
     num_steps = max((len(s["beliefs"]) for s in series), default=0)
-    return {"series": series, "num_states": num_states, "num_steps": num_steps}
+    return {
+        "series": series,
+        "issues": issues,
+        "num_states": num_states,
+        "num_steps": num_steps,
+    }
 
 
 _CHART_SCRIPT = """
@@ -598,35 +739,47 @@ const canvas = document.getElementById("cf-canvas");
 const slider = document.getElementById("cf-slider");
 const playBtn = document.getElementById("cf-play");
 const readout = document.getElementById("cf-step-readout");
+const picker = document.getElementById("cf-series");
+const scope = document.getElementById("cf-scope");
+const covariance = document.getElementById("cf-covariance");
+const covarianceData = document.getElementById("cf-covariance-data");
 
-if (canvas && payload.num_steps > 0) {
+if (canvas) {
   const ctx = canvas.getContext("2d");
-  const numStates = payload.num_states;
-  const numSteps = payload.num_steps;
   const panelH = 130;
-  const padL = 46, padR = 14, padT = 22, padB = 26;
-  canvas.width = 900;
-  canvas.height = numStates * panelH;
-  slider.max = String(numSteps - 1);
+  const padL = 86, padR = 14, padT = 22, padB = 26;
+  const quantityLabels = {
+    normalized_beliefs: "Normalized beliefs",
+    posterior_mean: "Posterior mean",
+    reported_values: "Reported values"
+  };
 
+  let entry;
   let step = 0;
   let timer = null;
 
   function xAt(t) {
     const span = canvas.width - padL - padR;
+    const numSteps = entry.beliefs.length;
     return padL + (numSteps === 1 ? span / 2 : (t / (numSteps - 1)) * span);
   }
 
   function yAt(panel, value) {
     const top = panel * panelH + padT;
     const h = panelH - padT - padB;
-    return top + (1 - value) * h;
+    const [low, high] = entry.bounds;
+    const scale = Math.max(1, Math.abs(low), Math.abs(high));
+    const span = high / scale - low / scale;
+    const ratio = span === 0 ? 0.5 : (high / scale - value / scale) / span;
+    return top + ratio * h;
   }
 
   function draw() {
+    const rows = entry.beliefs;
+    const [low, high] = entry.bounds;
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.font = "12px system-ui, sans-serif";
-    for (let s = 0; s < numStates; s++) {
+    for (let s = 0; s < rows[0].length; s++) {
       const top = s * panelH + padT;
       const h = panelH - padT - padB;
       ctx.strokeStyle = "#e2e2e2";
@@ -637,33 +790,21 @@ if (canvas && payload.num_steps > 0) {
       ctx.lineTo(canvas.width - padR, top + h);
       ctx.stroke();
       ctx.fillStyle = "#666";
-      ctx.fillText("state " + s, padL + 4, top - 6);
-      ctx.fillText("1.0", 12, top + 10);
-      ctx.fillText("0.0", 12, top + h);
-
-      payload.series.forEach(function (entry) {
-        const rows = entry.beliefs;
-        ctx.strokeStyle = entry.color;
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        let started = false;
-        for (let t = 0; t < rows.length; t++) {
-          const row = rows[t];
-          if (s >= row.length) { continue; }
-          const x = xAt(t), y = yAt(s, row[s]);
-          if (!started) { ctx.moveTo(x, y); started = true; } else { ctx.lineTo(x, y); }
-        }
-        ctx.stroke();
-
-        const idx = Math.min(step, rows.length - 1);
-        const row = rows[idx];
-        if (row && s < row.length) {
-          ctx.fillStyle = entry.color;
-          ctx.beginPath();
-          ctx.arc(xAt(idx), yAt(s, row[s]), 4, 0, Math.PI * 2);
-          ctx.fill();
-        }
-      });
+      ctx.fillText(entry.state_ids ? entry.state_ids[s] : "state position " + s, padL + 4, top - 6);
+      ctx.fillText(high.toPrecision(3), 12, top + 10);
+      ctx.fillText(low.toPrecision(3), 12, top + h);
+      ctx.strokeStyle = entry.color;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(xAt(0), yAt(s, rows[0][s]));
+      for (let t = 1; t < rows.length; t++) {
+        ctx.lineTo(xAt(t), yAt(s, rows[t][s]));
+      }
+      ctx.stroke();
+      ctx.fillStyle = entry.color;
+      ctx.beginPath();
+      ctx.arc(xAt(step), yAt(s, rows[step][s]), 4, 0, Math.PI * 2);
+      ctx.fill();
 
       ctx.strokeStyle = "#999";
       ctx.setLineDash([4, 3]);
@@ -673,8 +814,13 @@ if (canvas && payload.num_steps > 0) {
       ctx.stroke();
       ctx.setLineDash([]);
     }
-    readout.textContent = "t = " + step + " / " + (numSteps - 1);
+    const horizon = entry.conditioning_horizon;
+    readout.textContent = "t = " + step + " / " + (rows.length - 1)
+      + (horizon ? " · conditioning horizon " + horizon[step] : "");
     slider.value = String(step);
+    if (entry.posterior_cov) {
+      covarianceData.textContent = JSON.stringify(entry.posterior_cov[step], null, 2);
+    }
   }
 
   function stop() {
@@ -686,7 +832,7 @@ if (canvas && payload.num_steps > 0) {
     if (timer !== null) { stop(); return; }
     playBtn.textContent = "Pause";
     timer = setInterval(function () {
-      step = (step + 1) % numSteps;
+      step = (step + 1) % entry.beliefs.length;
       draw();
     }, 400);
   });
@@ -697,7 +843,26 @@ if (canvas && payload.num_steps > 0) {
     draw();
   });
 
-  draw();
+  function select() {
+    stop();
+    entry = payload.series[Number(picker.value)];
+    canvas.width = 900;
+    canvas.height = entry.beliefs[0].length * panelH;
+    slider.max = String(entry.beliefs.length - 1);
+    step = 0;
+    covariance.hidden = !entry.posterior_cov;
+    scope.textContent = [
+      quantityLabels[entry.quantity],
+      "execution " + entry.run_status,
+      "inference mode " + (entry.inference_mode || "unreported"),
+      entry.quantity === "posterior_mean" ? "covariance " + entry.covariance_status : "",
+      entry.script_sha256 ? "script SHA-256 " + entry.script_sha256 : ""
+    ].filter(Boolean).join(" · ");
+    draw();
+  }
+
+  picker.addEventListener("change", select);
+  select();
 }
 """
 
@@ -721,9 +886,8 @@ td.reason { text-align: left; font-size: 0.8em; color: #555; }
 .controls { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
 .controls button { padding: 5px 14px; cursor: pointer; }
 .controls input[type=range] { flex: 1; }
-.legend span { display: inline-block; margin-right: 14px; font-size: 0.85em; }
-.swatch { display: inline-block; width: 12px; height: 12px; margin-right: 5px;
-  vertical-align: middle; border-radius: 2px; }
+#cf-scope, .trajectory-issues { margin: 10px 0; font-size: 0.85em; }
+.trajectory-issues { padding-left: 20px; }
 canvas { width: 100%; height: auto; }
 .empty { color: #888; padding: 30px; text-align: center; }
 .footer { text-align: center; color: #888; margin-top: 26px; font-size: 0.8em; }
@@ -734,7 +898,16 @@ _METRICS: tuple[tuple[str, Any], ...] = (
     ("States", lambda r: (r.get("model_parameters") or {}).get("num_states", "N/A")),
     ("Timesteps", lambda r: r.get("num_timesteps", "N/A")),
     ("VFE trace length", lambda r: len(r.get("variational_free_energy") or [])),
-    ("Belief timesteps", lambda r: len(_belief_rows(r))),
+    (
+        "Belief timesteps",
+        lambda r: max(
+            (
+                len(_numeric_rows(values))
+                for values in _reported_trajectories(r).values()
+            ),
+            default=0,
+        ),
+    ),
     (
         "Belief accuracy",
         lambda r: (r.get("validation") or {}).get("belief_accuracy", "N/A"),
@@ -810,26 +983,44 @@ def render_comparison_html(
     )
     if payload["series"]:
         parts.append(
-            '<div class="legend">'
+            "<p>Each trajectory uses the reported state order and its own value scale.</p>"
+            '<label for="cf-series">Framework and factor</label> '
+            '<select id="cf-series">'
             + "".join(
-                f'<span><span class="swatch" style="background:{entry["color"]}"></span>'
-                f"{html.escape(str(entry['framework']))}</span>"
-                for entry in payload["series"]
+                f'<option value="{index}">'
+                f"{html.escape(' / '.join(filter(None, (series['framework'], series['factor']))))}"
+                "</option>"
+                for index, series in enumerate(payload["series"])
             )
-            + "</div>"
+            + "</select>"
         )
         parts.append(
+            '<p id="cf-scope"></p>'
             '<div class="controls">'
             '<button id="cf-play" type="button">Play</button>'
-            '<input id="cf-slider" type="range" min="0" max="0" value="0">'
+            '<input id="cf-slider" aria-label="Timestep" type="range" min="0" max="0" value="0">'
             '<span id="cf-step-readout">t = 0</span>'
             "</div>"
         )
         parts.append('<canvas id="cf-canvas"></canvas>')
+        parts.append(
+            '<details id="cf-covariance" hidden><summary>Posterior covariance at this timestep'
+            '</summary><pre id="cf-covariance-data"></pre></details>'
+        )
     else:
         parts.append(
             '<div class="empty">No framework produced belief trajectories.</div>'
         )
+    if payload["issues"]:
+        parts.append('<ul class="trajectory-issues">')
+        for issue in payload["issues"]:
+            label = " / ".join(filter(None, (issue["framework"], issue["factor"])))
+            reason = {
+                "trajectory_missing": "No trajectory reported",
+                "invalid_trajectory": "Trajectory contains invalid values or inconsistent dimensions",
+            }[issue["reason"]]
+            parts.append(f"<li>{html.escape(label)} · {reason}</li>")
+        parts.append("</ul>")
     parts.append("</div>")
 
     parts.append(

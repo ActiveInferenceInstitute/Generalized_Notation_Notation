@@ -14,7 +14,10 @@ from typing import (
     Any,
     Dict,
     List,
+    Literal,
 )
+
+RoundTripVerdict = Literal["unverified", "unavailable", "verified", "lossy", "failed"]
 
 
 # Define types locally to avoid circular imports
@@ -35,11 +38,16 @@ class RoundTripResult:
     errors: List[str] = field(default_factory=list)
     warnings: List[str] = field(default_factory=list)
     differences: List[str] = field(default_factory=list)
+    verdict: RoundTripVerdict = "unverified"
+    semantic_sha256_original: str = ""
+    semantic_sha256_converted: str = ""
+    semantic_differences: List[str] = field(default_factory=list)
 
     def add_error(self, error: str) -> Any:
         """Record a failing error message and mark the result unsuccessful."""
         self.errors.append(error)
         self.success = False
+        self.verdict = "failed"
 
     def add_warning(self, warning: str) -> Any:
         """Record a non-fatal warning message for the round trip."""

@@ -13,6 +13,7 @@ from pathlib import Path
 
 import pytest
 
+from gnn import __version__
 from gnn.cli import main
 from gnn.cli.templates import (
     _template_record_from_raw,
@@ -223,10 +224,13 @@ def test_pull_cli_unknown_template_fails() -> None:
 
 
 @pytest.mark.slow
-def test_template_cli_works_from_installed_wheel_outside_repo(tmp_path: Path) -> None:
+def test_template_cli_works_from_installed_wheel_outside_repo(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     uv = shutil.which("uv")
     if uv is None:
         raise AssertionError("uv executable is required for wheel smoke")
+    monkeypatch.delenv("PYTHONPATH", raising=False)
 
     repo_root = Path(__file__).resolve().parents[2]
     dist_dir = tmp_path / "dist"
@@ -253,6 +257,16 @@ def test_template_cli_works_from_installed_wheel_outside_repo(tmp_path: Path) ->
 
     outside_repo = tmp_path / "outside"
     outside_repo.mkdir()
+    version_result = subprocess.run(
+        [str(gnn), "--version"],
+        cwd=outside_repo,
+        check=True,
+        text=True,
+        capture_output=True,
+    )
+    assert version_result.stdout.strip() == __version__
+    assert not version_result.stderr
+
     list_result = subprocess.run(
         [str(gnn), "templates", "list"],
         cwd=outside_repo,

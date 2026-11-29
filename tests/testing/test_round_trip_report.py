@@ -76,7 +76,7 @@ class TestChecksumVerdictLines:
 
         text = RoundTripReportMixin().generate_report(report)
 
-        assert "- **Semantic Checksum:** ✅" in text
+        assert "- **Structural Checksum:** ✅" in text
 
     def test_differing_checksums_render_fail_mark(self) -> None:
         report = _report(
@@ -90,5 +90,5 @@ class TestChecksumVerdictLines:
 
         text = RoundTripReportMixin().generate_report(report)
 
-        assert "- **Semantic Checksum:** ❌" in text
+        assert "- **Structural Checksum:** ❌" in text
         assert "⚠️ **Some tests failed.**" not in text

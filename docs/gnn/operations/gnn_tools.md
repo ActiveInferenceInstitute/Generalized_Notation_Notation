@@ -131,14 +131,42 @@ uv run python src/gnn/12_execute.py --frameworks "pymdp,jax" --verbose
 
 ### GNN Export Formats
 
-The export step (Step 7) serializes GNN models to several structured
-formats (JSON, XML, GraphML, GEXF, pickle, plaintext summary, plaintext
-DSL — see `src/gnn/export/formatters.py` and `list_export_formats` for the
-live list). There is currently no LaTeX export target in `src/gnn/export/`.
+Step 7 reads the parsed models from Step 3. It writes JSON, XML, GraphML,
+GEXF and pickle by default. Use `--formats` to select formats from the
+[export registry](../../../src/gnn/export/registry.py), which also lists the
+plaintext and explicit GEO-INFER formats.
 
 ```bash
-# Export GNN models to all supported formats
-uv run python src/gnn/7_export.py --target-dir input/gnn_files --output-dir output --verbose
+work_dir=$(mktemp -d)
+mkdir "$work_dir/models"
+cp input/gnn_files/pomdp_gridworld/pomdp_gridworld_3x3.md "$work_dir/models/"
+uv run --frozen --no-sync python src/gnn/3_gnn.py \
+  --target-dir "$work_dir/models" --output-dir "$work_dir/out" --serialize-preset minimal
+uv run --frozen --no-sync python src/gnn/7_export.py \
+  --target-dir "$work_dir/models" --output-dir "$work_dir/out"
+```
+
+The five model files are under `7_export_output/pomdp_gridworld_3x3/` in
+that output directory. To write only the GEO-INFER artifact, pass the format
+and the model's timestep in seconds explicitly:
+
+```bash
+uv run --frozen --no-sync python src/gnn/7_export.py \
+  --target-dir "$work_dir/models" --output-dir "$work_dir/out" \
+  --formats geo_infer --geo-step-seconds 1
+```
+
+This writes `pomdp_gridworld_3x3_geo_infer.geo-infer.json` under the same model
+directory. For CatColab, use the [generic JSON handoff](../implementations/catcolab.md#export-gnn--catcolab).
+
+Step 9 uses `--export-formats` to select visualization outputs. For example,
+the following writes `pomdp_gridworld_3x3_interactive_dashboard.json` under
+`9_advanced_viz_output/`:
+
+```bash
+uv run --frozen --no-sync python src/gnn/9_advanced_viz.py \
+  --target-dir "$work_dir/models" --output-dir "$work_dir/out" \
+  --viz-type interactive --export-formats json
 ```
 
 ## Validation Tools
@@ -614,7 +642,8 @@ Use the relevant command's help to see its exact exposure and defaults.
 | `gnn reproduce` | `--history-dir` selects the directory holding the run history index. |
 | `gnn pull` | `--overwrite` permits replacement of the selected destination model. |
 | Step 3 | `--serialize-preset full` serializes all formats; `minimal` emits Markdown, JSON and Python. `--enable-round-trip` enables serializer/parser checks; `--enable-cross-format` enables consistency checks. |
-| Step 7 | `--export-formats` selects the export formats exposed by this step parser. |
+| Step 7 | `--formats` selects model interchange formats. |
+| Step 9 | `--export-formats` selects visualization outputs. |
 | Step 2 | `--include-performance` includes performance test categories. |
 | Step 12 | `--timesteps` sets simulation length; `--simulation-params` supplies a JSON parameter object. |
 | Step 15 | `--sonification` and `--no-sonification` enable or disable model sonification. |

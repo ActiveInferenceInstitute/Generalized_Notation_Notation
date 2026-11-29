@@ -20,6 +20,37 @@ def preserve_parser_logging():
         logger.setLevel(prior_level)
 
 
+def test_default_round_trip_uses_the_checkout_exemplar(tmp_path: Path) -> None:
+    from gnn.testing.round_trip_tester import GNNRoundTripTester
+
+    root = Path(__file__).resolve().parents[2]
+    tester = GNNRoundTripTester(temp_dir=tmp_path)
+    assert (
+        tester.reference_file == root / "input/gnn_files/discrete/actinf_pomdp_agent.md"
+    )
+    assert tester.reference_file.is_file()
+
+
+def test_round_trip_bundle_fallback_preserves_the_verified_exemplar(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from gnn.testing import round_trip_config
+    from gnn.testing.round_trip_tester import GNNRoundTripTester
+
+    root = Path(__file__).resolve().parents[2]
+    monkeypatch.setitem(
+        round_trip_config.REFERENCE_CONFIG,
+        "reference_file",
+        str(tmp_path / "unavailable.md"),
+    )
+    tester = GNNRoundTripTester(temp_dir=tmp_path)
+    assert tester.reference_file == root / "src/gnn/gnn_examples/actinf_pomdp_agent.md"
+    assert (
+        tester.reference_file.read_bytes()
+        == (root / "input/gnn_files/discrete/actinf_pomdp_agent.md").read_bytes()
+    )
+
+
 def test_saved_round_trip_artifacts_reparse_to_the_source_model(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
