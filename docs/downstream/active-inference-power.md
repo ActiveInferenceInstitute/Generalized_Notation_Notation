@@ -18,6 +18,12 @@ run.
 
 ## Pinned GNN revision
 
+Origin `main` at [`2fb114e5`](https://github.com/ActiveInferenceInstitute/active_inference_power/blob/2fb114e59c7f8efacef75357e0bfb409b035c7b8/models/gnn-pin.json)
+declares `v5.2.1` at `c0becd6aa1bf55e5b865c2fb96ae121232f2c6ca` in `models/gnn-pin.json`
+(observed 2026-11-29).
+
+Earlier v5.2.0 observation:
+
 Origin `main` at [`e7e7ab76`](https://github.com/ActiveInferenceInstitute/active_inference_power/blob/e7e7ab76b6421c71af9e1e13df533f7829b1f62c/models/gnn-pin.json)
 declares `v5.2.0` at `4a7cccce6d4d7cb483f00323ec5cdd79300f3464` in `models/gnn-pin.json`
 (observed 2026-11-28).

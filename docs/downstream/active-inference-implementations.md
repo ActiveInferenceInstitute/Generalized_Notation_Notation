@@ -17,6 +17,12 @@ notebook derives.
 
 ## Pinned GNN revision
 
+Origin `main` at [`0b58941b`](https://github.com/ActiveInferenceInstitute/ActiveInferenceImplementations/blob/0b58941be82b674f9805ec2d1c650dac2f205193/specs/gnn-pin.json)
+declares `v5.2.1` at `c0becd6aa1bf55e5b865c2fb96ae121232f2c6ca` in `specs/gnn-pin.json`
+(observed 2026-11-29).
+
+Earlier v5.2.0 observation:
+
 Origin `main` at [`0ab4fd07`](https://github.com/ActiveInferenceInstitute/ActiveInferenceImplementations/blob/0ab4fd0715ac03b0de5a9e25b8733e0cc9300897/specs/gnn-pin.json)
 declares `v5.2.0` at `4a7cccce6d4d7cb483f00323ec5cdd79300f3464` in `specs/gnn-pin.json`
 (observed 2026-11-28).

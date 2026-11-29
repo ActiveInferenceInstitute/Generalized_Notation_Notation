@@ -17,6 +17,12 @@ that mirrors the discrete generative model from the GNN documentation.
 
 ## Pinned GNN revision
 
+Origin `main` at [`4ee4551f`](https://github.com/ActiveInferenceInstitute/ActInf_RxInfer/blob/4ee4551fbd7eef515169c7fe7c1f01292270d172/specs/gnn-pin.json)
+declares `v5.2.1` at `c0becd6aa1bf55e5b865c2fb96ae121232f2c6ca` in `specs/gnn-pin.json`
+(observed 2026-11-29).
+
+Earlier v5.2.0 observation:
+
 Origin `main` at [`83c51cdc`](https://github.com/ActiveInferenceInstitute/ActInf_RxInfer/blob/83c51cdcd191cea1b908b5c074c58912d33fb8ab/specs/gnn-pin.json)
 declares `v5.2.0` at `4a7cccce6d4d7cb483f00323ec5cdd79300f3464` in `specs/gnn-pin.json`
 (observed 2026-11-28).
