@@ -15,12 +15,12 @@
         "GNN_STEP_RENDER": "11",
         "GNN_STEP_TYPE_CHECKER": "5",
         "GNN_STEP_VALIDATION": "6",
-        "GNN_VERSION": "5.2.1"
+        "GNN_VERSION": "5.3.0"
       },
       "filename": "gnn_graphical_abstract.png",
       "generated_by": "scripts/manuscript_fig_graphical_abstract.py",
       "label": "fig:graphical_abstract",
-      "png_sha256": "f348aaa0acb32923ddaeb9f225b269bc107e7c2daacce9d12a87424da3ffe786",
+      "png_sha256": "a3fc031d9022d2161995754c09c7d3047653232190fdce53fe33b105a9c8278f",
       "source_sha256": {}
     },
     {
@@ -72,12 +72,12 @@
         "GNN_SRC_PACKAGE_COUNT": "45",
         "GNN_STEP_COUNT": "25",
         "GNN_TEST_FILE_COUNT": "714",
-        "GNN_VERSION": "5.2.1"
+        "GNN_VERSION": "5.3.0"
       },
       "filename": "gnn_repo_metrics.png",
       "generated_by": "scripts/manuscript_fig_repo_metrics.py",
       "label": "fig:repo_metrics",
-      "png_sha256": "4a095e5b672669076f031e42d9297494fc7a12686e6369d551a227b233d1494d",
+      "png_sha256": "2d5e08ea8f52c34d7d96703eeb606313f336e341711d3676ff80ef1efd9949dd",
       "source_sha256": {}
     },
     {

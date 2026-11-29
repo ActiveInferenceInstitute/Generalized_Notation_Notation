@@ -7,6 +7,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/) and [Semantic Ver
 
 ## [Unreleased]
 
+## [5.3.0] - 2026-11-29
+
 - The pipeline SDK honors requested step selections and validates Boolean options
   before work. The installed CLI preserves inherited subcommand options, reports
   explicit JSON invocation errors, exposes its version, and admits a bounded
@@ -3643,7 +3645,8 @@ Completes the remaining RED_TEAM_REVIEW.md items from the 2026-08-14 wave.
 - pytest test suite with comprehensive coverage
 - MCP tool registration framework
 
-[Unreleased]: https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/compare/v5.2.1...HEAD
+[Unreleased]: https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/compare/v5.3.0...HEAD
+[5.3.0]: https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/compare/v5.2.1...v5.3.0
 [5.2.1]: https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/compare/v5.2.0...v5.2.1
 [5.2.0]: https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/compare/v5.1.0...v5.2.0
 [4.1.0]: https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/compare/v4.0.1...v4.1.0
