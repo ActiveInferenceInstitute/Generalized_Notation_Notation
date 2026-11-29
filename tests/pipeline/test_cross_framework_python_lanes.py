@@ -237,6 +237,6 @@ class TestComparisonPage:
         assert text.count("<th>") == len(FRAMEWORKS) + 1  # metric header column
         for framework in FRAMEWORKS:
             assert f"<th>{framework}</th>" in text
-        # Every successful run contributes a colour-coded legend entry.
+        # Every successful run contributes a separate trajectory choice.
         for framework in FRAMEWORKS:
-            assert f">{framework}</span>" in text
+            assert f">{framework}</option>" in text
