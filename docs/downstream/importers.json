@@ -3,13 +3,13 @@
   "observed": "2026-11-29",
   "upstream": {
     "repository": "ActiveInferenceInstitute/Generalized_Notation_Notation",
-    "tag": "v5.2.1",
-    "commit": "c0becd6aa1bf55e5b865c2fb96ae121232f2c6ca",
-    "release_url": "https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/releases/tag/v5.2.1",
+    "tag": "v5.3.0",
+    "commit": "8db7dab691a9707854f7aa9622b3e2c269383332",
+    "release_url": "https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/releases/tag/v5.3.0",
     "source_manifest": {
-      "path": "interop/v5.2.1-source-manifest.json",
-      "url": "https://raw.githubusercontent.com/ActiveInferenceInstitute/Generalized_Notation_Notation/b0e32a9d20bf1bb973c70a1cdc30beb88fd758d7/v5.2.1-source-manifest.json",
-      "sha256": "bbe4899b6c89b89bdb1f2be13c1200cca896c3dec3daaeff908709996f52ff9a"
+      "path": "interop/v5.3.0-source-manifest.json",
+      "url": "https://raw.githubusercontent.com/ActiveInferenceInstitute/Generalized_Notation_Notation/854c4d8831c69bcf7be03c62bc3454c9f7be3147/v5.3.0-source-manifest.json",
+      "sha256": "d988e5828d013dcb29b38abacca62e3a15228d4fcb259fda92d82db4b0e34f37"
     }
   },
   "importers": [
@@ -20,8 +20,8 @@
       "pin": {
         "kind": "file",
         "path": ".github/gnn-pin.json",
-        "tag": "v5.2.1",
-        "commit": "c0becd6aa1bf55e5b865c2fb96ae121232f2c6ca",
+        "tag": "v5.3.0",
+        "commit": "8db7dab691a9707854f7aa9622b3e2c269383332",
         "schema": "gnn-importer-pin/v1"
       },
       "specs": {
@@ -45,8 +45,8 @@
       "pin": {
         "kind": "file",
         "path": "specs/gnn-pin.json",
-        "tag": "v5.2.1",
-        "commit": "c0becd6aa1bf55e5b865c2fb96ae121232f2c6ca",
+        "tag": "v5.3.0",
+        "commit": "8db7dab691a9707854f7aa9622b3e2c269383332",
         "schema": "gnn-importer-pin/v1"
       },
       "specs": {
@@ -95,8 +95,8 @@
       "pin": {
         "kind": "file",
         "path": ".github/gnn-pin.json",
-        "tag": "v5.2.1",
-        "commit": "c0becd6aa1bf55e5b865c2fb96ae121232f2c6ca",
+        "tag": "v5.3.0",
+        "commit": "8db7dab691a9707854f7aa9622b3e2c269383332",
         "schema": "gnn-importer-pin/v1"
       },
       "specs": {
@@ -121,8 +121,8 @@
       "pin": {
         "kind": "file",
         "path": ".github/gnn-pin.json",
-        "tag": "v5.2.1",
-        "commit": "c0becd6aa1bf55e5b865c2fb96ae121232f2c6ca",
+        "tag": "v5.3.0",
+        "commit": "8db7dab691a9707854f7aa9622b3e2c269383332",
         "schema": "gnn-importer-pin/v1"
       },
       "specs": {
@@ -146,8 +146,8 @@
       "pin": {
         "kind": "file",
         "path": "gnn/upstream.json",
-        "tag": "v5.2.1",
-        "commit": "c0becd6aa1bf55e5b865c2fb96ae121232f2c6ca",
+        "tag": "v5.3.0",
+        "commit": "8db7dab691a9707854f7aa9622b3e2c269383332",
         "schema": "gnn-importer-pin/v1"
       },
       "specs": {
@@ -196,8 +196,8 @@
       "pin": {
         "kind": "file",
         "path": "gnn/upstream.json",
-        "tag": "v5.2.1",
-        "commit": "c0becd6aa1bf55e5b865c2fb96ae121232f2c6ca",
+        "tag": "v5.3.0",
+        "commit": "8db7dab691a9707854f7aa9622b3e2c269383332",
         "schema": "gnn-importer-pin/v1"
       },
       "specs": {
@@ -221,8 +221,8 @@
       "pin": {
         "kind": "file",
         "path": ".github/gnn-pin.json",
-        "tag": "v5.2.1",
-        "commit": "c0becd6aa1bf55e5b865c2fb96ae121232f2c6ca",
+        "tag": "v5.3.0",
+        "commit": "8db7dab691a9707854f7aa9622b3e2c269383332",
         "schema": "gnn-importer-pin/v1"
       },
       "specs": {
@@ -246,8 +246,8 @@
       "pin": {
         "kind": "file",
         "path": "models/gnn-pin.json",
-        "tag": "v5.2.1",
-        "commit": "c0becd6aa1bf55e5b865c2fb96ae121232f2c6ca",
+        "tag": "v5.3.0",
+        "commit": "8db7dab691a9707854f7aa9622b3e2c269383332",
         "schema": "gnn-importer-pin/v1"
       },
       "specs": {
@@ -296,8 +296,8 @@
       "pin": {
         "kind": "file",
         "path": "specs/gnn-pin.json",
-        "tag": "v5.2.1",
-        "commit": "c0becd6aa1bf55e5b865c2fb96ae121232f2c6ca",
+        "tag": "v5.3.0",
+        "commit": "8db7dab691a9707854f7aa9622b3e2c269383332",
         "schema": "gnn-importer-pin/v1"
       },
       "specs": {
@@ -321,8 +321,8 @@
       "pin": {
         "kind": "file",
         "path": ".github/gnn-pin.json",
-        "tag": "v5.2.1",
-        "commit": "c0becd6aa1bf55e5b865c2fb96ae121232f2c6ca",
+        "tag": "v5.3.0",
+        "commit": "8db7dab691a9707854f7aa9622b3e2c269383332",
         "schema": "gnn-importer-pin/v1"
       },
       "specs": {
@@ -346,8 +346,8 @@
       "pin": {
         "kind": "file",
         "path": "specs/gnn-pin.json",
-        "tag": "v5.2.1",
-        "commit": "c0becd6aa1bf55e5b865c2fb96ae121232f2c6ca",
+        "tag": "v5.3.0",
+        "commit": "8db7dab691a9707854f7aa9622b3e2c269383332",
         "schema": "gnn-importer-pin/v1"
       },
       "specs": {
@@ -371,8 +371,8 @@
       "pin": {
         "kind": "file",
         "path": ".github/gnn-pin.json",
-        "tag": "v5.2.1",
-        "commit": "c0becd6aa1bf55e5b865c2fb96ae121232f2c6ca",
+        "tag": "v5.3.0",
+        "commit": "8db7dab691a9707854f7aa9622b3e2c269383332",
         "schema": "gnn-importer-pin/v1"
       },
       "specs": {
@@ -398,8 +398,8 @@
       "pin": {
         "kind": "file",
         "path": ".github/gnn-pin.json",
-        "tag": "v5.2.1",
-        "commit": "c0becd6aa1bf55e5b865c2fb96ae121232f2c6ca",
+        "tag": "v5.3.0",
+        "commit": "8db7dab691a9707854f7aa9622b3e2c269383332",
         "schema": "gnn-importer-pin/v1"
       },
       "specs": {
@@ -423,8 +423,8 @@
       "pin": {
         "kind": "file",
         "path": "gnn/upstream.json",
-        "tag": "v5.2.1",
-        "commit": "c0becd6aa1bf55e5b865c2fb96ae121232f2c6ca",
+        "tag": "v5.3.0",
+        "commit": "8db7dab691a9707854f7aa9622b3e2c269383332",
         "schema": "gnn-importer-pin/v1"
       },
       "specs": {
@@ -448,8 +448,8 @@
       "pin": {
         "kind": "file",
         "path": ".github/gnn-pin.json",
-        "tag": "v5.2.1",
-        "commit": "c0becd6aa1bf55e5b865c2fb96ae121232f2c6ca",
+        "tag": "v5.3.0",
+        "commit": "8db7dab691a9707854f7aa9622b3e2c269383332",
         "schema": "gnn-importer-pin/v1"
       },
       "specs": {
@@ -475,8 +475,8 @@
       "pin": {
         "kind": "file",
         "path": ".github/gnn-pin.json",
-        "tag": "v5.2.1",
-        "commit": "c0becd6aa1bf55e5b865c2fb96ae121232f2c6ca",
+        "tag": "v5.3.0",
+        "commit": "8db7dab691a9707854f7aa9622b3e2c269383332",
         "schema": "gnn-importer-pin/v1"
       },
       "specs": {
@@ -500,8 +500,8 @@
       "pin": {
         "kind": "file",
         "path": ".github/gnn-pin.json",
-        "tag": "v5.2.1",
-        "commit": "c0becd6aa1bf55e5b865c2fb96ae121232f2c6ca",
+        "tag": "v5.3.0",
+        "commit": "8db7dab691a9707854f7aa9622b3e2c269383332",
         "schema": "gnn-importer-pin/v1"
       },
       "specs": {
@@ -577,8 +577,8 @@
       "pin": {
         "kind": "file",
         "path": ".github/gnn-pin.json",
-        "tag": "v5.2.1",
-        "commit": "c0becd6aa1bf55e5b865c2fb96ae121232f2c6ca",
+        "tag": "v5.3.0",
+        "commit": "8db7dab691a9707854f7aa9622b3e2c269383332",
         "schema": "gnn-importer-pin/v1"
       },
       "specs": {
@@ -628,8 +628,8 @@
       "pin": {
         "kind": "file",
         "path": "specs/gnn-pin.json",
-        "tag": "v5.2.1",
-        "commit": "c0becd6aa1bf55e5b865c2fb96ae121232f2c6ca",
+        "tag": "v5.3.0",
+        "commit": "8db7dab691a9707854f7aa9622b3e2c269383332",
         "schema": "gnn-importer-pin/v1"
       },
       "specs": {
@@ -653,8 +653,8 @@
       "pin": {
         "kind": "file",
         "path": ".github/gnn-pin.json",
-        "tag": "v5.2.1",
-        "commit": "c0becd6aa1bf55e5b865c2fb96ae121232f2c6ca",
+        "tag": "v5.3.0",
+        "commit": "8db7dab691a9707854f7aa9622b3e2c269383332",
         "schema": "gnn-importer-pin/v1"
       },
       "specs": {
@@ -728,8 +728,8 @@
       "pin": {
         "kind": "file",
         "path": ".github/gnn-pair.json",
-        "tag": "v5.2.1",
-        "commit": "c0becd6aa1bf55e5b865c2fb96ae121232f2c6ca",
+        "tag": "v5.3.0",
+        "commit": "8db7dab691a9707854f7aa9622b3e2c269383332",
         "schema": "gnn-importer-pin/v1"
       },
       "specs": {
@@ -754,8 +754,8 @@
       "pin": {
         "kind": "file",
         "path": ".github/gnn-pin.json",
-        "tag": "v5.2.1",
-        "commit": "c0becd6aa1bf55e5b865c2fb96ae121232f2c6ca",
+        "tag": "v5.3.0",
+        "commit": "8db7dab691a9707854f7aa9622b3e2c269383332",
         "schema": "gnn-importer-pin/v1"
       },
       "specs": {
@@ -829,8 +829,8 @@
       "pin": {
         "kind": "file",
         "path": ".github/gnn-pin.json",
-        "tag": "v5.2.1",
-        "commit": "c0becd6aa1bf55e5b865c2fb96ae121232f2c6ca",
+        "tag": "v5.3.0",
+        "commit": "8db7dab691a9707854f7aa9622b3e2c269383332",
         "schema": "gnn-importer-pin/v1"
       },
       "specs": {
@@ -854,8 +854,8 @@
       "pin": {
         "kind": "file",
         "path": ".github/gnn-pin.json",
-        "tag": "v5.2.1",
-        "commit": "c0becd6aa1bf55e5b865c2fb96ae121232f2c6ca",
+        "tag": "v5.3.0",
+        "commit": "8db7dab691a9707854f7aa9622b3e2c269383332",
         "schema": "gnn-importer-pin/v1"
       },
       "specs": {
@@ -879,8 +879,8 @@
       "pin": {
         "kind": "file",
         "path": "gnn/upstream.json",
-        "tag": "v5.2.1",
-        "commit": "c0becd6aa1bf55e5b865c2fb96ae121232f2c6ca",
+        "tag": "v5.3.0",
+        "commit": "8db7dab691a9707854f7aa9622b3e2c269383332",
         "schema": "gnn-importer-pin/v1"
       },
       "specs": {
@@ -904,8 +904,8 @@
       "pin": {
         "kind": "file",
         "path": ".github/gnn-pin.json",
-        "tag": "v5.2.1",
-        "commit": "c0becd6aa1bf55e5b865c2fb96ae121232f2c6ca",
+        "tag": "v5.3.0",
+        "commit": "8db7dab691a9707854f7aa9622b3e2c269383332",
         "schema": "gnn-importer-pin/v1"
       },
       "specs": {
@@ -929,8 +929,8 @@
       "pin": {
         "kind": "file",
         "path": "gnn/upstream.json",
-        "tag": "v5.2.1",
-        "commit": "c0becd6aa1bf55e5b865c2fb96ae121232f2c6ca",
+        "tag": "v5.3.0",
+        "commit": "8db7dab691a9707854f7aa9622b3e2c269383332",
         "schema": "gnn-importer-pin/v1"
       },
       "specs": {
@@ -954,8 +954,8 @@
       "pin": {
         "kind": "file",
         "path": ".github/gnn-pin.json",
-        "tag": "v5.2.1",
-        "commit": "c0becd6aa1bf55e5b865c2fb96ae121232f2c6ca",
+        "tag": "v5.3.0",
+        "commit": "8db7dab691a9707854f7aa9622b3e2c269383332",
         "schema": "gnn-importer-pin/v1"
       },
       "specs": {
@@ -979,8 +979,8 @@
       "pin": {
         "kind": "file",
         "path": ".github/gnn-pin.json",
-        "tag": "v5.2.1",
-        "commit": "c0becd6aa1bf55e5b865c2fb96ae121232f2c6ca",
+        "tag": "v5.3.0",
+        "commit": "8db7dab691a9707854f7aa9622b3e2c269383332",
         "schema": "gnn-importer-pin/v1"
       },
       "specs": {
@@ -1031,8 +1031,8 @@
       "pin": {
         "kind": "file",
         "path": ".github/gnn-pin.json",
-        "tag": "v5.2.1",
-        "commit": "c0becd6aa1bf55e5b865c2fb96ae121232f2c6ca",
+        "tag": "v5.3.0",
+        "commit": "8db7dab691a9707854f7aa9622b3e2c269383332",
         "schema": "gnn-importer-pin/v1"
       },
       "specs": {
@@ -1056,8 +1056,8 @@
       "pin": {
         "kind": "file",
         "path": ".github/gnn-pin.json",
-        "tag": "v5.2.1",
-        "commit": "c0becd6aa1bf55e5b865c2fb96ae121232f2c6ca",
+        "tag": "v5.3.0",
+        "commit": "8db7dab691a9707854f7aa9622b3e2c269383332",
         "schema": "gnn-importer-pin/v1"
       },
       "specs": {

@@ -18,6 +18,12 @@ run.
 
 ## Pinned GNN revision
 
+Origin `main` at [`2aa8ded2`](https://github.com/ActiveInferenceInstitute/active_inference_power/blob/2aa8ded292ca7810631f0f5971387df2a866da7d/models/gnn-pin.json)
+declares `v5.3.0` at `8db7dab691a9707854f7aa9622b3e2c269383332` in `models/gnn-pin.json`
+(observed 2026-11-29).
+
+Earlier v5.2.1 observation.
+
 Origin `main` at [`2fb114e5`](https://github.com/ActiveInferenceInstitute/active_inference_power/blob/2fb114e59c7f8efacef75357e0bfb409b035c7b8/models/gnn-pin.json)
 declares `v5.2.1` at `c0becd6aa1bf55e5b865c2fb96ae121232f2c6ca` in `models/gnn-pin.json`
 (observed 2026-11-29).
@@ -45,5 +51,5 @@ Earlier v5.1.0 observation follows.
 
 ## Verification limits
 
-Not verified: that the current `main` run is green. The pin file, specifications
-and workflow definition were read at `main` on 2026-11-02.
+The local v5.3.0 gate validated both current specifications with the
+released reader and passed native model and documentation checks. [active_inference_power #34](https://github.com/ActiveInferenceInstitute/active_inference_power/pull/34)

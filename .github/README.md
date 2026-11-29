@@ -28,13 +28,13 @@ scientific workflow** spanning parsing, validation, visualization, simulation,
 analysis and publication. Start with the CLI below, or explore the
 [Python and service interfaces](#interfaces).
 
-**Software:** 5.2.1. [Published release records](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/releases) own accepted tags and assets.
+**Software:** 5.3.0. [Published release records](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/releases) own accepted tags and assets.
 
 The [downstream importer registry](../docs/downstream/README.md) records the
 verified public pins. Consumers use `gnn.importers` to normalize pin files and
 validate model specifications. The
 [GNNâ€“FEP contract](../docs/workflows/gnn-fep.md) describes the separate
-source-hash pair. See the [5.2.1 changes](../CHANGELOG.md#521---2026-11-28)
+source-hash pair. See the [5.3.0 changes](../CHANGELOG.md#530---2026-11-29)
 and the [package metadata](../pyproject.toml).
 
 ## Start here
@@ -61,7 +61,7 @@ supported uv-only Gradio/Pillow override. Native GUI callbacks use Python 3.12â€
 ```bash
 git clone https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation.git
 cd Generalized_Notation_Notation
-git checkout v5.2.1
+git checkout v5.3.0
 uv sync --frozen --python 3.14
 ```
 
@@ -313,8 +313,8 @@ workflow. The [module documentation index](../docs/gnn/modules/README.md) and
 
 ## Release artifacts and citation
 
-The [v5.2.1 release](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/releases/tag/v5.2.1) links
-to the [immutable distribution bundle](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/tree/b0e32a9d20bf1bb973c70a1cdc30beb88fd758d7).
+The [v5.3.0 release](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/releases/tag/v5.3.0) links
+to the [immutable distribution bundle](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/tree/854c4d8831c69bcf7be03c62bc3454c9f7be3147).
 It includes the wheel, source distribution, manuscript, source manifest,
 importer bootstrap, qualification record and checksums. The
 [changelog](../CHANGELOG.md) describes each release's changes.

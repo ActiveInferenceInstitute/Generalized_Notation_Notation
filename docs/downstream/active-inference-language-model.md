@@ -20,6 +20,12 @@ run. GNN is the notation for the model ladder.
 
 ## Pinned GNN revision
 
+Origin `main` at [`dc8fbee4`](https://github.com/ActiveInferenceInstitute/active_inference_language_model/blob/dc8fbee4b4058f69159048476906975554fd3bc5/gnn/upstream.json)
+declares `v5.3.0` at `8db7dab691a9707854f7aa9622b3e2c269383332` in `gnn/upstream.json`
+(observed 2026-11-29).
+
+Earlier v5.2.1 observation.
+
 Origin `main` at [`5044ef97`](https://github.com/ActiveInferenceInstitute/active_inference_language_model/blob/5044ef9730d00da03d23babdc09a3e8f8ff256da/gnn/upstream.json)
 declares `v5.2.1` at `c0becd6aa1bf55e5b865c2fb96ae121232f2c6ca` in `gnn/upstream.json`
 (observed 2026-11-29).
@@ -47,7 +53,8 @@ Earlier v5.1.0 observation follows.
 
 ## Verification limits
 
-Not verified: that the current `main` run of `gnn-interop` is green, and that the
-pin is the latest available GNN release. The pin file and workflow definition
-were read at `main` on 2026-11-02, and the job key and display name re-read on
-2026-11-06.
+[AILM #43](https://github.com/ActiveInferenceInstitute/active_inference_language_model/pull/43)
+records the local v5.3.0 adoption gate, with 276 passing native tests and 25
+specifications accepted by the released reader. The v1.0.0 scientific edition
+retains its original custody. The corrective GUM rerun and a new edition have
+their own publication gate. [AILM #41](https://github.com/ActiveInferenceInstitute/active_inference_language_model/issues/41)

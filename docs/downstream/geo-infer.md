@@ -24,6 +24,12 @@ artifacts and run in separate Python environments.
 
 ## Pinned GNN revision
 
+Origin `main` at [`30407dff`](https://github.com/ActiveInferenceInstitute/GEO_INFER/blob/30407dff9bf50a92d516950a640d22343d3c9f39/.github/gnn-pair.json)
+declares `v5.3.0` at `8db7dab691a9707854f7aa9622b3e2c269383332` in `.github/gnn-pair.json`
+(observed 2026-11-29).
+
+Earlier v5.2.1 observation.
+
 Origin `main` at [`0215beb4`](https://github.com/ActiveInferenceInstitute/GEO_INFER/blob/0215beb45491b83e40854f1b32f4991e02bca362/.github/gnn-pair.json)
 declares `v5.2.1` at `c0becd6aa1bf55e5b865c2fb96ae121232f2c6ca` in `.github/gnn-pair.json`
 (observed 2026-11-29).
@@ -54,7 +60,8 @@ consumer interpreters and matched 87 artifact hashes per lane.
 
 ## Verification limits
 
-Not verified: that the workflow passes on current `main`, and that the consumer
-boundary still matches the producer contract version. File paths and the pin
-file were read at `main` on 2026-11-02; the tag field and job names were
-re-read on 2026-11-06.
+[GEO_INFER #151](https://github.com/ActiveInferenceInstitute/GEO_INFER/pull/151)
+records the local v5.3.0 adoption gate on the locked Python 3.11 and 3.12 consumer
+profiles. Both lanes agreed across 13 interchange parity fields and verified
+174 artifact paths and hashes in total. The existing v0.4.0 publication
+retains its original qualification.
