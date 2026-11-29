@@ -336,6 +336,13 @@ def test_cancellation_kills_worker_even_when_sigterm_is_ignored(tmp_path: Path) 
 def test_multiformat_process_workers_keep_all_parent_owned_outputs(
     tmp_path: Path,
 ) -> None:
+    from gnn.parsers import GNNParsingSystem
+    from gnn.parsers.model_semantics import (
+        SEMANTIC_MODEL_SCHEMA,
+        parsed_payload_semantic_digest,
+        semantic_digest,
+    )
+
     source = tmp_path / "models"
     source.mkdir()
     exemplar = Path(__file__).parents[2] / "input/gnn_files/discrete/simple_mdp.md"
@@ -369,6 +376,18 @@ def test_multiformat_process_workers_keep_all_parent_owned_outputs(
     assert process_gnn_multi_format(
         source, serial_output, logging.getLogger(__name__), serialize_preset="minimal"
     )
+    serial_receipt = json.loads(
+        (serial_output / "3_gnn_output/gnn_processing_results.json").read_text()
+    )
+    serial_records = {
+        row["file_name"]: row for row in serial_receipt["processed_files"]
+    }
+    source_parse = GNNParsingSystem().parse_file(exemplar)
+    assert source_parse.success, source_parse.errors
+    expected_semantics = {
+        "schema": SEMANTIC_MODEL_SCHEMA,
+        "sha256": semantic_digest(source_parse.model),
+    }
     for result in receipt["processed_files"]:
         worker_model = json.loads(Path(result["parsed_model_file"]).read_text())
         serial_dir = serial_output / "3_gnn_output" / Path(result["file_path"]).stem
@@ -376,6 +395,17 @@ def test_multiformat_process_workers_keep_all_parent_owned_outputs(
             (serial_dir / Path(result["parsed_model_file"]).name).read_text()
         )
         assert _without_timestamps(worker_model) == _without_timestamps(serial_model)
+        assert result["parsed_model_semantics"] == expected_semantics
+        assert (
+            serial_records[result["file_name"]]["parsed_model_semantics"]
+            == expected_semantics
+        )
+        assert (
+            parsed_payload_semantic_digest(worker_model) == expected_semantics["sha256"]
+        )
+        assert (
+            parsed_payload_semantic_digest(serial_model) == expected_semantics["sha256"]
+        )
         for info in result["generated_formats"].values():
             parallel_path = Path(info["output_file"])
             serial_path = serial_dir / parallel_path.name

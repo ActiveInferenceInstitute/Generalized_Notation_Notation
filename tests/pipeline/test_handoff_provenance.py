@@ -17,6 +17,7 @@ import json
 import logging
 import os
 import time
+from copy import deepcopy
 from pathlib import Path
 from typing import Any, Callable
 
@@ -27,7 +28,7 @@ from gnn.pipeline.artifact_ownership import (
     admit_execution_summary,
     changed_artifacts,
 )
-from gnn.pipeline.parse_receipt import PARSED_MODEL_SCHEMA
+from gnn.pipeline.parse_receipt import PARSED_MODEL_SCHEMA, read_parsed_model
 from gnn.pipeline.run_context import build_run_context
 
 pytestmark = pytest.mark.pipeline
@@ -195,6 +196,7 @@ def test_standalone_unversioned_parse_receipt_keeps_flat_readers(
     manifest.pop("parsed_model_schema")
     for record in manifest["processed_files"]:
         record.pop("parsed_model_sha256", None)
+        record.pop("parsed_model_semantics", None)
         artifact = Path(record["parsed_model_file"])
         payload = json.loads(artifact.read_bytes())
         payload.pop("_gnn_provenance", None)
@@ -205,6 +207,107 @@ def test_standalone_unversioned_parse_receipt_keeps_flat_readers(
         outcome, admitted = CONSUMERS[step](source, output)
         assert outcome, (step, admitted)
         assert all(identity is None for identity, _ in admitted)
+
+
+def test_step3_persisted_semantics_covers_axes_equations_and_extensions(
+    tmp_path: Path,
+) -> None:
+    from gnn.parsers import GNNParsingSystem
+    from gnn.parsers.model_semantics import (
+        parsed_payload_semantic_digest,
+        semantic_digest,
+    )
+    from gnn.processing.multi_format_processor import process_gnn_multi_format
+
+    source = tmp_path / "input"
+    source.mkdir()
+    model = source / "matrix.json"
+    model.write_text(
+        json.dumps(
+            {
+                "model_name": "Authored matrix",
+                "variables": [{"name": "A", "dimensions": [2, 3]}],
+                "parameters": [
+                    {
+                        "name": "A",
+                        "value": [[0.1, 0.2, 0.3], [0.9, 0.8, 0.7]],
+                        "metadata": {"axes": ["observation", "state"]},
+                    }
+                ],
+                "equations": [{"content": "A[o,s] = P(o | s)"}],
+                "extensions": {"finite_model": {"floor": 0.0, "weighted": False}},
+                "raw_sections": {"Time": "StepSize: 1 s"},
+            }
+        ),
+        encoding="utf-8",
+    )
+    output = tmp_path / "output"
+    assert process_gnn_multi_format(source, output, LOGGER, serialize_preset="minimal")
+    record_path = output / "3_gnn_output/gnn_processing_results.json"
+    manifest = json.loads(record_path.read_bytes())
+    (record,) = manifest["processed_files"]
+    evidence = record["parsed_model_semantics"]
+    assert evidence["schema"] == "gnn-model-semantics/v1"
+    prior_record = {
+        key: value for key, value in record.items() if key != "parsed_model_semantics"
+    }
+    artifact = Path(record["parsed_model_file"])
+    raw = artifact.read_bytes()
+    source_sha256 = hashlib.sha256(model.read_bytes()).hexdigest()
+    assert hashlib.sha256(raw).hexdigest() == record["parsed_model_sha256"]
+    read = {
+        "schema": manifest["parsed_model_schema"],
+        "run_id": None,
+        "source_sha256": source_sha256,
+    }
+    payload, identity = read_parsed_model(artifact, prior_record, **read)
+    assert identity and identity["source_sha256"] == source_sha256
+    independently_parsed = GNNParsingSystem().parse_file(model)
+    assert independently_parsed.success, independently_parsed.errors
+    assert (
+        parsed_payload_semantic_digest(payload)
+        == semantic_digest(independently_parsed.model)
+        == evidence["sha256"]
+    )
+
+    for path, value in (
+        (("parameters", 0, "metadata", "axes"), ["state", "observation"]),
+        (("equations", 0, "content"), "A[o,s] = 1"),
+        (("extensions", "finite_model", "weighted"), 0),
+        (("raw_sections", "Time"), "StepSize: 1 min"),
+    ):
+        modified = deepcopy(payload)
+        container = modified
+        for key in path[:-1]:
+            container = container[key]
+        container[path[-1]] = value
+        assert parsed_payload_semantic_digest(modified) != evidence["sha256"]
+        artifact.write_text(json.dumps(modified), encoding="utf-8")
+        with pytest.raises(ValueError, match="artifact checksum"):
+            read_parsed_model(artifact, record, **read)
+
+
+def test_step3_omits_projection_for_unsupported_parsed_values(tmp_path: Path) -> None:
+    from gnn.processing.multi_format_processor import process_gnn_multi_format
+
+    source = tmp_path / "input"
+    source.mkdir()
+    (source / "legacy.json").write_text(
+        '{"model_name":"Legacy parameter","parameters":[{"name":"a","value":NaN}]}',
+        encoding="utf-8",
+    )
+    output = tmp_path / "output"
+    assert process_gnn_multi_format(source, output, LOGGER, serialize_preset="minimal")
+    manifest = json.loads(
+        (output / "3_gnn_output/gnn_processing_results.json").read_bytes()
+    )
+    (record,) = manifest["processed_files"]
+    assert record["parse_success"]
+    assert "parsed_model_semantics" not in record
+    assert (
+        hashlib.sha256(Path(record["parsed_model_file"]).read_bytes()).hexdigest()
+        == record["parsed_model_sha256"]
+    )
 
 
 def test_render_refuses_source_edited_after_parse(tmp_path: Path) -> None:

@@ -141,6 +141,36 @@ def test_validation_tool_omitted_options_keep_markdown_defaults(
     assert result["is_valid"], result["errors"]
     assert result["format_tested"] == "markdown"
     assert result["validation_level"] == "standard"
+    assert result["round_trip_results"] == []
+
+
+def test_validation_tool_reports_per_format_fidelity(test_mcp_tools: Any) -> None:
+    from gnn.mcp.gnn_root import register_tools
+
+    register_tools(test_mcp_tools)
+    result = test_mcp_tools.execute_tool(
+        "validate_gnn_content",
+        content=_VALIDATION_MARKDOWN,
+        validation_level="round_trip",
+        enable_round_trip=True,
+    )
+    assert result["success"], result
+    rows = result["round_trip_results"]
+    assert {row["target_format"] for row in rows} == {"json", "xml", "yaml"}
+    assert {row["source_format"] for row in rows} == {"markdown"}
+    assert result["round_trip_success_rate"] == (
+        100 * sum(row["success"] for row in rows) / len(rows)
+    )
+    for row in rows:
+        assert row["verdict"] in {
+            "verified",
+            "lossy",
+            "unavailable",
+            "failed",
+            "unverified",
+        }
+        assert isinstance(row["semantic_differences"], list)
+        assert "converted_content" not in row
 
 
 class TestMCPToolExecution:

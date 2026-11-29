@@ -1,4 +1,4 @@
-"""S1 scheduler for admitted ``gnn_llm_request_plan_v1`` plans.
+"""S1 scheduler for admitted, immutable request plans.
 
 :mod:`gnn.llm.request_plan` admits immutable plans and revalidates retained
 checkpoints but performs no I/O. This module drives one admitted plan through
@@ -42,6 +42,7 @@ from gnn.pipeline._io import atomic_write_text
 from .request_plan import (
     COMPLETION_POLICY,
     ENCODING,
+    SOURCE_BOUND_SCHEMA,
     TASK_CONTRACTS,
     RequestPlan,
     RequestPlanRefused,
@@ -335,6 +336,10 @@ async def run_request_plan(
     """
     _checked_prompt(plan, prompt)
     reconstruct_source(plan, source)
+    if plan.mode == "joint_source" and plan.record()["schema"] != SOURCE_BOUND_SCHEMA:
+        raise RequestPlanRefused(
+            "v1 joint-source plans are replay-only and cannot dispatch requests"
+        )
     files = PlanFiles(Path(directory))
     synthesis: dict[str, Any] | None = None
     if resume and files.plan.exists():

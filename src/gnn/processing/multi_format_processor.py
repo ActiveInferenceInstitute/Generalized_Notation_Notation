@@ -17,6 +17,10 @@ from pathlib import Path
 from typing import Any, Dict, List, Sequence, Tuple, cast
 
 from gnn.parsers.common import get_extension_for_format, get_supported_gnn_extensions
+from gnn.parsers.model_semantics import (
+    SEMANTIC_MODEL_SCHEMA,
+    parsed_payload_semantic_digest,
+)
 from gnn.processing.discovery import model_artifact_stems
 from gnn.utils import log_step_error, log_step_start, log_step_success
 
@@ -138,6 +142,18 @@ def _publish_parse_result(
     parsed_file.write_bytes(raw)
     record["parsed_model_file"] = str(parsed_file)
     record["parsed_model_sha256"] = hashlib.sha256(raw).hexdigest()
+    try:
+        digest = parsed_payload_semantic_digest(payload)
+    except (AttributeError, KeyError, TypeError, ValueError, RecursionError) as exc:
+        # Byte-level evidence is available for models outside the projection.
+        logging.getLogger(__name__).debug(
+            "Semantic digest unavailable for %s: %s", parsed_file, exc
+        )
+    else:
+        record["parsed_model_semantics"] = {
+            "schema": SEMANTIC_MODEL_SCHEMA,
+            "sha256": digest,
+        }
     serialized = record.pop("_serialized")
     generated = 0
     for format_enum in formats:

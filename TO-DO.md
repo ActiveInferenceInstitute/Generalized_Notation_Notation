@@ -232,7 +232,9 @@ The lists below own outstanding work; this table owns target-version sequencing.
   The opt-in corpus `request_plan` scheduler (`gnn_llm_request_plan_v1`) now
   writes per-window checkpoints, enforces the tighter request timeout, and
   refuses terminal replies received after cancellation or the plan deadline.
-  The corpus scheduler has offline qualification.
+  The corpus scheduler has offline qualification. A versioned joint-source
+  plan binds the count to exact source bytes, provider, model, endpoint,
+  template and count request. Legacy records remain replayable.
   Remaining: live external-provider multi-window acceptance; native tokenizer
   counts for corpus `joint_source` plans; broader large-source/provider and
   answer-quality acceptance; native `part_evidence` qualification. Every joint source and prompt must fit
@@ -278,7 +280,9 @@ The lists below own outstanding work; this table owns target-version sequencing.
   and EFE fixtures and the readiness refusal for an incompatible runtime.
   Source-declared explicit candidate sequences also passed independent Kalman
   and EFE comparisons on the same released runtime, including policy identity
-  and stable authored ties.
+  and stable authored ties. An opt-in successor-constrained search counts
+  before expansion and passed a four-policy native comparison against an
+  independent NumPy reference. Its scope is finite, fixed-horizon search.
   The earlier 0.5.0 adoption was reviewed against the FEP_Formal merge
   `9d77cd47fd170e1e4071c0944d3c5ee3cb7a4886` (#296). The later qualified
   companion revision is recorded in [`.github/fep-lean-pair.json`](.github/fep-lean-pair.json).
@@ -313,14 +317,15 @@ The lists below own outstanding work; this table owns target-version sequencing.
   equivalence requires an actual proof. **E4-BN1** now has stationary finite A/B/D CPT compilation and independent
   native fixed-action filtering witnesses. Composition, causal discovery and
   policy optimization remain outside that narrow contract; runtime success
-  alone cannot establish those translations. A bounded next witness is an
-  authored asymmetric linear Gaussian model with a fixed four-observation
-  sequence. Compare native RxInfer batch smoothing against independent
-  full-trajectory Gaussian conditioning, including covariance and an
-  explicit precision policy. Require controls for filter substitution,
-  future-evidence omission and axis permutation. Admit fixed observations
-  explicitly and keep formal status independent. Coordinate changed FEP/GEO
-  owners through the paired-revision procedure and retain earlier receipts.
+  alone cannot establish those translations. The v5 numerical witness
+  independently reads fixed observations for a passive asymmetric linear
+  Gaussian model. One- and four-observation controls compare full-trajectory
+  conditioning with a separate Kalman and Rauch–Tung–Striebel implementation,
+  with covariance, filter substitution, future-evidence omission and axis
+  permutation checks. The remaining native step is to produce a source-bound
+  RxInfer batch-smoothing result against that witness. Formal status is
+  separate. Coordinate changed FEP/GEO owners through the paired-revision
+  procedure and retain earlier receipts.
 
 ## Maintainability residuals
 
@@ -363,9 +368,10 @@ in [CHANGELOG.md](CHANGELOG.md).
   Characterize each format's declared losses, starting with Markdown, JSON
   and Python. Exercise axis, covariance, extension and missing-parser
   controls on saved artifacts and through installed validator/API callers.
-  Reuse the decoded-model field policy. The nine-model AILM compatibility
-  run exposed existing raw-section changes during conversion and YAML
-  equation reordering in L5 and L5w.
+  Reuse the decoded-model field policy. The nine-model compatibility
+  check using the released AILM v1.0.0 wheel verified authored YAML equation
+  order in L5 and L5w. Its raw-section differences remain open.
+  MCP exposes the three bounded conversion verdicts when explicitly requested.
 - [ ] **Qualify installed runtime profiles independently (P1).** Start with
   clean Linux CPython 3.12 and 3.13 wheel and sdist installs from the public
   hashes. Define separate rows for API/LSP, typing, UI and changed scientific
@@ -414,10 +420,12 @@ described in the [run ownership guide](docs/development/run_ownership_migration.
 
 - [ ] **Qualify semantic digests on persisted artifacts and consumers (P1).**
   Start from the [versioned decoded-model projection](src/gnn/parsers/model_semantics.py).
-  Exercise [Step 3](src/gnn/processing/multi_format_processor.py) persistence
-  and the Python embedded model across worker counts, earlier artifact reads
-  and independently installed PyMDP and COGANT consumers. Verify sensitivity
-  to authored identity, units, tensor axes, equations and supported extensions.
+  [Step 3](src/gnn/processing/multi_format_processor.py) preserves byte and run
+  admission checks and verifies a semantic digest when structured metadata
+  supplies one. Focused controls exercise worker parity, earlier reads and
+  digest mismatch. Qualify the Python embedded model and independently
+  installed PyMDP and COGANT consumers. Verify sensitivity to authored
+  identity, units, tensor axes, equations and supported extensions.
   Publish the field policy and migration rules before changing any default
   digest or wire format. Preserve byte-level artifact hashes and run
   provenance as their own records.
@@ -441,7 +449,7 @@ described in the [run ownership guide](docs/development/run_ownership_migration.
   `gnn.report`; parsers, types and importers below both transports,
   `gnn.report` and `gnn.execute`; `gnn.pipeline`, `gnn.setup` and
   `gnn.security` below `gnn.execute`; `gnn.execute`, `gnn.setup` and
-  `gnn.llm` below `gnn.api`; and `gnn.extract` below `gnn.render`. Eleven
+  `gnn.llm` below `gnn.api`; and `gnn.extract` below `gnn.render`. Ten
   reciprocal package pairs remain, counting
   function-scope imports; `KNOWN_RECIPROCAL_PAIRS` in the direction tests
   freezes the set:
@@ -451,7 +459,7 @@ described in the [run ownership guide](docs/development/run_ownership_migration.
   - `analysis`/`execute`, `analysis`/`pipeline`, `pipeline`/`processing`,
     `main`/`pipeline`: result adapters, the model-family ledger and run
     identity cross in both directions.
-  - `parsers`/`types`, `parsers`/`schema_validator`, `parsers`/`utils`,
+  - `parsers`/`types`, `parsers`/`schema_validator`,
     `schema_validator`/`testing`: notation-side pairs, each closed today by a
     function-scope import. `GNNValidator` builds the round-trip tester from
     `gnn.testing` when a caller enables it, and the MCP validation tools pass

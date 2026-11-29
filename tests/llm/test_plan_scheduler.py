@@ -27,7 +27,10 @@ from gnn.llm.request_plan import (
     COMPLETION_POLICY,
     RequestPlanRefused,
     admit_request_plan,
+    plan_from_record,
+    source_count_request_sha256,
 )
+from tests.llm.test_request_plan import legacy_joint_plan_record
 
 pytestmark = pytest.mark.unit
 
@@ -180,16 +183,22 @@ def test_checkpoints_and_receipts_are_byte_deterministic(tmp_path: Path) -> None
     assert all(value.endswith(b"\n") for value in first.values())
 
 
-def test_joint_source_synthesis_carries_exact_source_range(tmp_path: Path) -> None:
-    plan = admit(
+def joint_source_plan():
+    return admit(
         mode="joint_source",
         source_token_count={
             "origin": "native_tokenizer",
             "tokens": 60,
             "model_digest": MODEL_DIGEST,
             "template_sha256": capacity()["template_sha256"],
+            "source_sha256": hashlib.sha256(SOURCE).hexdigest(),
+            "request_sha256": source_count_request_sha256(admit().record()),
         },
     )
+
+
+def test_joint_source_synthesis_carries_exact_source_range(tmp_path: Path) -> None:
+    plan = joint_source_plan()
     executor = Executor()
     receipt = run(plan, tmp_path / "plan", executor)
     assert receipt["complete"] and receipt["full_source_claim"] is True
@@ -197,6 +206,17 @@ def test_joint_source_synthesis_carries_exact_source_range(tmp_path: Path) -> No
     user = ledger["messages"][1]["content"].encode("utf-8")
     bounds = ledger["content_range"]
     assert user[bounds["start_byte"] : bounds["end_byte"]] == SOURCE
+
+
+def test_v1_joint_plan_refuses_new_dispatch_without_touching_files(
+    tmp_path: Path,
+) -> None:
+    plan = plan_from_record(legacy_joint_plan_record(joint_source_plan().record()))
+    executor = Executor()
+    output = tmp_path / "plan"
+    with pytest.raises(RequestPlanRefused, match="replay-only"):
+        run(plan, output, executor)
+    assert not executor.calls and not output.exists()
 
 
 # --- checkpoint resume -------------------------------------------------------
