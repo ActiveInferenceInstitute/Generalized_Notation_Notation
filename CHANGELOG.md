@@ -7,6 +7,28 @@ Format follows [Keep a Changelog](https://keepachangelog.com/) and [Semantic Ver
 
 ## [Unreleased]
 
+- The pipeline SDK honors requested step selections and validates Boolean options
+  before work. The installed CLI preserves inherited subcommand options, reports
+  explicit JSON invocation errors, exposes its version, and admits a bounded
+  render and execution backend selection.
+- Both HTTP app factories describe their actual validate and parse payloads and
+  error envelopes in OpenAPI.
+- Checkout and packaged round-trip fixtures agree. Format sniffing reads a
+  bounded prefix, and opt-in structured admission rejects ambiguous JSON and
+  YAML. Round-trip reports distinguish outcome and decoded-model fidelity with a
+  versioned semantic digest. The Step 3 byte format retains its existing identity.
+- MCP export honors the requested formats and reports only artifacts owned by
+  the selected source and current invocation. Execution repeat durations use a
+  monotonic clock. The cross-framework view shows trajectories separately and
+  retains reported quantities, axes, conditioning and covariance.
+- The direct release command runs shared checks against a clean exact Git tree
+  and verifies retained evidence against the declared qualification scope. Strict
+  documentation checks run before the coverage suite. Offline registry checks
+  validate the retained source manifest's identity and digest.
+- The pinned Lean export control independently checks model name and dimensions
+  in a finite emitted body. The native and embedded-snapshot controls distinguish
+  the two evidence paths.
+
 ## [5.2.1] - 2026-11-28
 
 - Generated Python exports retain the declared model version, equations,

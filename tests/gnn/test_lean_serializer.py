@@ -8,7 +8,12 @@ order (``fep_formal/src/fep_formal/formal/gnn_document.lean``) and a round-trip
 from __future__ import annotations
 
 import json
+import os
 import re
+import subprocess
+from pathlib import Path
+
+import pytest
 
 from gnn.parsers.common import (
     Connection,
@@ -162,3 +167,84 @@ def test_lean_parser_round_trips_model_data() -> None:
     assert [variable.name for variable in result.model.variables] == ["A", "s"]
     assert result.model.connections[0].source_variables == ["A"]
     assert result.model.parameters[0].name == "A"
+
+
+@pytest.mark.needs_lean_export
+def test_native_lean_export_checks_body_independently_of_snapshot(
+    tmp_path: Path,
+) -> None:
+    """Prove selected finite syntax properties against the pinned FEP AST."""
+    lean_executable = os.environ.get("GNN_TEST_NATIVE_LEAN")
+    fep_checkout = os.environ.get("GNN_TEST_FEP_ROOT")
+    assert lean_executable and fep_checkout, "Both native Lean inputs are required"
+    lean = str(Path(lean_executable).resolve(strict=True))
+    fep = Path(fep_checkout).resolve(strict=True)
+    repository = Path(__file__).resolve().parents[2]
+    pin = json.loads((repository / ".github/fep-lean-pair.json").read_text())[
+        "revision"
+    ]
+
+    def companion_blob(path: str) -> bytes:
+        return subprocess.check_output(
+            ["git", "-C", str(fep), "show", f"{pin}:{path}"], timeout=15
+        )
+
+    toolchain = companion_blob("lean/lean-toolchain").decode().strip()
+    version = subprocess.check_output([lean, "--version"], text=True, timeout=15)
+    assert f"version {toolchain.rsplit(':v', 1)[1]}," in version
+
+    project_module = tmp_path / "FepSketches/gnn_document.lean"
+    project_module.parent.mkdir()
+    project_module.write_bytes(
+        companion_blob("src/fep_formal/formal/gnn_document.lean")
+    )
+    environment = {**os.environ, "LEAN_PATH": str(tmp_path)}
+    subprocess.run(
+        [lean, "-o", str(project_module.with_suffix(".olean")), str(project_module)],
+        cwd=tmp_path,
+        env=environment,
+        check=True,
+        timeout=45,
+    )
+
+    fixture = LeanSerializer().serialize(_finite_fixture())
+    proof = """
+example : document.sections[2]? = some (.modelName "Test Model") := rfl
+example : (stateSpaceDecls document).map (fun decl => (decl.name, decl.dims)) =
+    [("A", [.lit 2, .lit 2]), ("s", [.lit 2, .lit 1])] := rfl
+"""
+    source = tmp_path / "Fixture.lean"
+
+    def check_native(text: str) -> subprocess.CompletedProcess[str]:
+        source.write_text(text + proof, encoding="utf-8")
+        return subprocess.run(
+            [lean, str(source)],
+            cwd=tmp_path,
+            env=environment,
+            text=True,
+            capture_output=True,
+            timeout=45,
+        )
+
+    original = check_native(fixture)
+    assert original.returncode == 0, original.stdout + original.stderr
+
+    body_mutation = fixture.replace("GnnDim.lit 1", "GnnDim.lit 3", 1)
+    parsed = LeanGNNParser().parse_string(body_mutation)
+    assert parsed.success, parsed.errors
+    assert [variable.dimensions for variable in parsed.model.variables] == [
+        [2, 2],
+        [2, 1],
+    ]
+    body_check = check_native(body_mutation)
+    assert body_check.returncode == 1
+    assert "type mismatch" in (body_check.stdout + body_check.stderr).lower()
+
+    snapshot_mutation = fixture.replace(
+        '"model_name":"Test Model"', '"model_name":"Snapshot Mutation"', 1
+    )
+    parsed = LeanGNNParser().parse_string(snapshot_mutation)
+    assert parsed.success, parsed.errors
+    assert parsed.model.model_name == "Snapshot Mutation"
+    snapshot_check = check_native(snapshot_mutation)
+    assert snapshot_check.returncode == 0, snapshot_check.stdout + snapshot_check.stderr

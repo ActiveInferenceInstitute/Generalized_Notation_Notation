@@ -39,6 +39,12 @@ class RoundTripReportMixin:
         lines.append(f"- **Successful:** {report.successful_tests}")
         lines.append(f"- **Failed:** {report.failed_tests}")
         lines.append(f"- **Success Rate:** {report.get_success_rate():.1f}%")
+        verified = sum(
+            result.verdict == "verified" for result in report.round_trip_results
+        )
+        lines.append(
+            f"- **Semantic projections verified:** {verified}/{report.total_tests}"
+        )
         lines.append("")
 
         # Format summary
@@ -62,11 +68,15 @@ class RoundTripReportMixin:
         for result in report.round_trip_results:
             status = "✅ PASS" if result.success else "❌ FAIL"
             lines.append(f"### {result.target_format.value} {status}")
+            lines.append(f"- **Semantic verdict:** {result.verdict}")
+            if result.semantic_differences:
+                fields = ", ".join(result.semantic_differences)
+                lines.append(f"- **Changed semantic fields:** {fields}")
 
             if result.checksum_original and result.checksum_converted:
                 checksum_match = result.checksum_original == result.checksum_converted
                 checksum_status = "✅" if checksum_match else "❌"
-                lines.append(f"- **Semantic Checksum:** {checksum_status}")
+                lines.append(f"- **Structural Checksum:** {checksum_status}")
 
             if result.differences:
                 lines.append("- **Differences:**")
@@ -97,7 +107,7 @@ class RoundTripReportMixin:
 
         if report.get_success_rate() == 100.0:
             lines.append(
-                "🎉 **All tests passed!** The GNN system has 100% confidence in round-trip format conversion."
+                "🎉 **All tests passed!** See the semantic verdict for each artifact."
             )
         else:
             lines.append(

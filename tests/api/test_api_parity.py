@@ -223,6 +223,36 @@ def test_parity_surface_is_the_real_cross_factory_intersection() -> None:
     assert shared == {**PARITY_ROUTES, **META_ROUTES}
 
 
+@pytest.mark.parametrize("factory", [create_run_app, create_job_app])
+def test_validate_and_parse_openapi_describe_actual_envelopes(
+    factory: Callable[..., Any],
+) -> None:
+    schema = factory().openapi()
+    components = schema["components"]["schemas"]
+    for name, data_models in (
+        ("validate", {"ValidateResponse"}),
+        ("parse", {"ParseResponse", "ParseSummary"}),
+    ):
+        responses = schema["paths"][f"/api/v1/{name}"]["post"]["responses"]
+        for code, response in responses.items():
+            reference = response["content"]["application/json"]["schema"]["$ref"]
+            envelope = components[reference.rsplit("/", 1)[1]]
+            assert set(envelope["required"]) == {"status", "data", "error", "meta"}
+            fields = envelope["properties"]
+            if code == "200":
+                assert fields["status"]["const"] == "success"
+                assert fields["error"]["type"] == "null"
+                data = fields["data"]
+                assert {
+                    member["$ref"].rsplit("/", 1)[1]
+                    for member in data.get("anyOf", [data])
+                } == data_models
+            else:
+                assert fields["status"]["const"] == "error"
+                assert fields["error"]["$ref"] == "#/components/schemas/APIError"
+        assert set(responses) == {"200", "400", "404", "422"}
+
+
 # ── POST /api/v1/validate ────────────────────────────────────────────────────
 
 

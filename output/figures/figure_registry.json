@@ -64,20 +64,20 @@
       "alt_text": "Horizontal bar chart on a logarithmic axis of repository-scale counts: pipeline steps, model families, registered backends, render-target adapters, MCP tools, source packages, test files, example models and documentation files. Each bar is annotated with its exact value; all values come from output/data/manuscript_variables.json.",
       "consumed_tokens": {
         "GNN_BACKEND_COUNT": "12",
-        "GNN_DOC_FILE_COUNT": "694",
+        "GNN_DOC_FILE_COUNT": "701",
         "GNN_EXAMPLE_COUNT": "39",
         "GNN_EXECUTABLE_BACKEND_COUNT": "12",
         "GNN_FAMILY_COUNT": "9",
         "GNN_MCP_TOOL_COUNT": "165",
         "GNN_SRC_PACKAGE_COUNT": "45",
         "GNN_STEP_COUNT": "25",
-        "GNN_TEST_FILE_COUNT": "710",
+        "GNN_TEST_FILE_COUNT": "713",
         "GNN_VERSION": "5.2.1"
       },
       "filename": "gnn_repo_metrics.png",
       "generated_by": "scripts/manuscript_fig_repo_metrics.py",
       "label": "fig:repo_metrics",
-      "png_sha256": "637aca952dd6bddfa4963d76388116d306287dc1f9d24fd9633893f1bccdf499",
+      "png_sha256": "6b55f58ab2bec4ec8cf55b4a0f339692788f4f4b5fe2863ed02e56a91ace6c7d",
       "source_sha256": {}
     },
     {

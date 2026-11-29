@@ -1,0 +1,17 @@
+# ActiveInferenceCategoryTheory
+
+The [learner perception model](https://github.com/ActiveInferenceInstitute/ActiveInferenceCategoryTheory/blob/e86f53cfcb5c2d618dd74c78e6800b2a2b72a274/gnn/learner_perception_model.md)
+and the [model-mapping template](https://github.com/ActiveInferenceInstitute/ActiveInferenceCategoryTheory/blob/e86f53cfcb5c2d618dd74c78e6800b2a2b72a274/gnn/map_the_model.template.md)
+support active inference and category theory course materials. The learner
+model is the input to the owned parser gate. The template is an authoring aid.
+
+The [pin on `main`](https://github.com/ActiveInferenceInstitute/ActiveInferenceCategoryTheory/blob/e86f53cfcb5c2d618dd74c78e6800b2a2b72a274/.github/gnn-pin.json)
+read on 2026-11-29 records `v5.2.1` at `c0becd6aa1bf55e5b865c2fb96ae121232f2c6ca`.
+The [docs workflow](https://github.com/ActiveInferenceInstitute/ActiveInferenceCategoryTheory/blob/e86f53cfcb5c2d618dd74c78e6800b2a2b72a274/.github/workflows/docs.yml)
+defines a combined `gate` job with a pinned GNN conformance step.
+
+The installed reader verified the pin and workflow pointer. Separately, the
+local `./run.sh all` gate checked docs and metadata, ran 30 gate tests and
+parsed and type-checked the learner model against pinned GNN source. Its
+model evidence is syntax and type checking.
+[Qualification in PR #21](https://github.com/ActiveInferenceInstitute/ActiveInferenceCategoryTheory/pull/21)

@@ -42,8 +42,8 @@ Quick reference generated from an MCP audit snapshot. For the tools available in
 | execute | `process_execute` | Run trusted Step 11 rendered scripts listed in render_processing_summary.json. |
 | execute | `run_cross_framework_comparison` | Render one GNN model to every registered backend, execute each, and write a cross-framework comparison HTML page with per-framework status receipts. |
 | export | `export_single_gnn_file` | Export a single GNN file to one or more target formats. |
-| export | `list_export_formats` | List all supported GNN export formats and their descriptions. |
-| export | `process_export` | Export GNN models to all supported output formats (JSON, YAML, Python, Julia, etc.). |
+| export | `list_export_formats` | List the registered GNN export format names. |
+| export | `process_export` | Export parsed GNN models to JSON, XML, GraphML, GEXF, and pickle. |
 | export | `validate_export_format` | Check whether a given export format is supported. |
 | extract | `extract_pomdp` | Extract the POMDP state space from a GNN specification file as a versioned JSON payload. |
 | gnn | `get_gnn_documentation` | Retrieve the content of a GNN documentation file, schema definition, or grammar specification. |

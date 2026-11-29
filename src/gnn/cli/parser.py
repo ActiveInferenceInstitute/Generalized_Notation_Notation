@@ -13,9 +13,10 @@ import argparse
 import sys
 from functools import partial
 from pathlib import Path
-from typing import Any
+from typing import Any, Never
 
-from gnn.frameworks import RENDER_FRAMEWORKS
+from gnn import __version__
+from gnn.frameworks import ALL_FRAMEWORKS, RENDER_FRAMEWORKS
 
 
 class _ArgumentParser(argparse.ArgumentParser):
@@ -30,6 +31,17 @@ class _ArgumentParser(argparse.ArgumentParser):
                 "formatter_class", partial(argparse.HelpFormatter, color=False)
             )
         super().__init__(*args, **kwargs)
+
+
+class ArgumentUsageError(ValueError):
+    """Argument syntax failure for a CLI caller that requested JSON."""
+
+
+class _MachineArgumentParser(_ArgumentParser):
+    """Pass parse failures to the JSON dispatcher, including in subparsers."""
+
+    def error(self, message: str) -> Never:
+        raise ArgumentUsageError(message)
 
 
 def _pipeline_step(value: str) -> int:
@@ -49,6 +61,24 @@ def _pipeline_step(value: str) -> int:
     return step
 
 
+def _pipeline_frameworks(value: str) -> str:
+    """Parse a preset or an explicit list of registered pipeline frameworks."""
+    from gnn.utils.runtime_safety.validation_schemas import FRAMEWORK_PRESETS
+
+    selection = value.strip().lower()
+    if selection in FRAMEWORK_PRESETS:
+        return selection
+    names = [name.strip() for name in selection.split(",")]
+    unknown = [name for name in names if name not in ALL_FRAMEWORKS]
+    if unknown:
+        raise argparse.ArgumentTypeError(
+            f"unknown or empty framework name(s): {', '.join(map(repr, unknown))}"
+        )
+    if len(names) != len(set(names)):
+        raise argparse.ArgumentTypeError("framework names must be unique")
+    return ",".join(names)
+
+
 def _tcp_port(value: str) -> int:
     """Parse a valid TCP port for argparse."""
     try:
@@ -60,19 +90,21 @@ def _tcp_port(value: str) -> int:
     return port
 
 
-def build_parser() -> argparse.ArgumentParser:
+def build_parser(*, machine_errors: bool = False) -> argparse.ArgumentParser:
     """Construct the ``gnn`` argument parser with all registered subcommands.
 
     Pure construction — no parsing side effects — so programmatic callers
     can introspect flags and choices without dispatching.
     """
-    parser = _ArgumentParser(
+    parser_type = _MachineArgumentParser if machine_errors else _ArgumentParser
+    parser = parser_type(
         prog="gnn",
         description="GNN Processing Pipeline — Command-line interface",
     )
     parser.add_argument(
         "--verbose", "-v", action="store_true", help="Enable verbose output"
     )
+    parser.add_argument("--version", action="version", version=__version__)
     subparsers = parser.add_subparsers(dest="command", help="Available commands")
 
     witness_p = subparsers.add_parser(
@@ -126,6 +158,14 @@ def build_parser() -> argparse.ArgumentParser:
         choices=["human", "json"],
         default="human",
         help="Output format for pipeline logs",
+    )
+    run_p.add_argument(
+        "--frameworks",
+        type=_pipeline_frameworks,
+        help=(
+            "Render and execute with all, lite, or a comma-separated subset of "
+            + ", ".join(ALL_FRAMEWORKS)
+        ),
     )
     run_p.add_argument("--strict", action="store_true", help="Treat warnings as errors")
     run_p.add_argument(
@@ -312,12 +352,18 @@ def build_parser() -> argparse.ArgumentParser:
     )
     templates_list_p = templates_sub.add_parser("list", help="List available templates")
     templates_list_p.add_argument(
-        "--json", action="store_true", help="Output standard JSON envelope"
+        "--json",
+        action="store_true",
+        default=argparse.SUPPRESS,
+        help="Output standard JSON envelope",
     )
     templates_show_p = templates_sub.add_parser("show", help="Show one template")
     templates_show_p.add_argument("name", help="Template name")
     templates_show_p.add_argument(
-        "--json", action="store_true", help="Output standard JSON envelope"
+        "--json",
+        action="store_true",
+        default=argparse.SUPPRESS,
+        help="Output standard JSON envelope",
     )
     templates_p.add_argument(
         "--json", action="store_true", help="Output standard JSON envelope"
@@ -329,28 +375,33 @@ def build_parser() -> argparse.ArgumentParser:
         dest="models_command", help="Model registry commands"
     )
 
-    def _add_models_arguments(target: argparse.ArgumentParser) -> None:
+    def _add_models_arguments(
+        target: argparse.ArgumentParser, *, nested: bool = False
+    ) -> None:
         """Attach the shared model-registry query flags to a parser."""
         target.add_argument(
             "--target-dir",
             "-t",
             type=Path,
-            default=Path("input/gnn_files"),
+            default=argparse.SUPPRESS if nested else Path("input/gnn_files"),
             help="Target directory containing GNN models",
         )
         target.add_argument(
             "--query-ontology",
             "-q",
             type=str,
-            default=None,
+            default=argparse.SUPPRESS if nested else None,
             help="Filter registered models by ontology concept substring",
         )
         target.add_argument(
-            "--json", action="store_true", help="Output standard JSON envelope"
+            "--json",
+            action="store_true",
+            default=argparse.SUPPRESS if nested else False,
+            help="Output standard JSON envelope",
         )
 
     models_list_p = models_sub.add_parser("list", help="List registered models")
-    _add_models_arguments(models_list_p)
+    _add_models_arguments(models_list_p, nested=True)
     _add_models_arguments(models_p)
 
     # ── gnn pull ────────────────────────────────────────────────────────────
@@ -424,12 +475,18 @@ def build_parser() -> argparse.ArgumentParser:
     mcp_sub = mcp_p.add_subparsers(dest="mcp_command", help="MCP commands")
     mcp_list_p = mcp_sub.add_parser("list", help="List registered MCP tools")
     mcp_list_p.add_argument(
-        "--json", action="store_true", help="Output standard JSON envelope"
+        "--json",
+        action="store_true",
+        default=argparse.SUPPRESS,
+        help="Output standard JSON envelope",
     )
     mcp_info_p = mcp_sub.add_parser("info", help="Inspect one MCP tool")
     mcp_info_p.add_argument("name", help="Registered MCP tool name")
     mcp_info_p.add_argument(
-        "--json", action="store_true", help="Output standard JSON envelope"
+        "--json",
+        action="store_true",
+        default=argparse.SUPPRESS,
+        help="Output standard JSON envelope",
     )
     mcp_p.add_argument(
         "--json", action="store_true", help="Output standard JSON envelope"

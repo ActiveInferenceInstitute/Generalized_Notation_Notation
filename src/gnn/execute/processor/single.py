@@ -7,8 +7,8 @@ import logging
 import os
 import platform
 import subprocess  # nosec B404
-from datetime import datetime
 from pathlib import Path
+from time import perf_counter
 from typing import Any, Dict, List, Optional, cast
 from uuid import uuid4
 
@@ -312,7 +312,7 @@ def execute_single_script(
                 if framework == "thrml":
                     env["GNN_THRML_EXECUTION_ID"] = uuid4().hex
                 exec_result["attempts_started"] = rep + 1
-                rep_start = datetime.now()
+                rep_start = perf_counter()
                 # Canonical subprocess envelope (MAJ-10): one structured
                 # outcome for timeout / OSError / non-zero exit, with the
                 # partial stdout/stderr subprocess captured before a timeout
@@ -325,7 +325,7 @@ def execute_single_script(
                     env=env,
                     sandbox=sandbox_admission,
                 )
-                elapsed_rep = (datetime.now() - rep_start).total_seconds()
+                elapsed_rep = perf_counter() - rep_start
                 # Surface the envelope's measurement keys into the per-script
                 # result (previously dropped on this path): peak child RSS is
                 # a max over reps; sample counts accumulate; cancel is sticky.

@@ -28,6 +28,7 @@ from .common import (
     Variable,
     VariableType,
 )
+from .structured_admission import unique_string_keys, validate_document
 
 logger = logging.getLogger(__name__)
 
@@ -35,15 +36,18 @@ logger = logging.getLogger(__name__)
 class JSONGNNParser(BaseGNNParser):
     """Parser for JSON data interchange format."""
 
-    def __init__(self) -> None:
+    def __init__(self, *, strict: bool = False) -> None:
         """Initialize the JSON parser."""
         super().__init__()
+        self.strict = strict
 
     def parse_file(self, file_path: str) -> ParseResult:
         """Parse a JSON file containing GNN specifications."""
         try:
             with open(file_path, encoding="utf-8") as f:
-                data = json.load(f)
+                data = json.load(
+                    f, object_pairs_hook=unique_string_keys if self.strict else None
+                )
 
             return self._parse_json_data(data)
 
@@ -78,7 +82,9 @@ class JSONGNNParser(BaseGNNParser):
                 )
                 return result
 
-            data = json.loads(content)
+            data = json.loads(
+                content, object_pairs_hook=unique_string_keys if self.strict else None
+            )
             return self._parse_json_data(data)
 
         except json.JSONDecodeError as e:
@@ -100,6 +106,8 @@ class JSONGNNParser(BaseGNNParser):
     def _parse_json_data(self, data: Dict[str, Any]) -> ParseResult:
         """Parse JSON data into GNN internal representation."""
         try:
+            if self.strict:
+                validate_document(data)
             model = self._convert_json_to_model(data)
             return ParseResult(model=model, success=True)
 
@@ -141,7 +149,7 @@ class JSONGNNParser(BaseGNNParser):
             model.equations = self._parse_equations(data["equations"])
 
         # Parse time specification
-        if "time_specification" in data:
+        if data.get("time_specification") is not None:
             model.time_specification = self._parse_time_specification(
                 data["time_specification"]
             )

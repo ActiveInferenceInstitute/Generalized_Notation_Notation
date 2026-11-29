@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The online registry re-read must also confirm the GNN pointer exists.
+"""Check reviewed release records and online importer pointer observations.
 
 ``docs/downstream/README.md`` requires every repository that publishes a
 conformance job to carry ``.github/GNN.md`` recording what that job parses.
@@ -16,10 +16,15 @@ tests pin that behaviour with a stubbed ``gh``, so no network is touched:
 
 from __future__ import annotations
 
+import hashlib
 import importlib.util
+import json
+import subprocess
 import sys
 from pathlib import Path
 from typing import Any, Dict, List, Optional
+
+import pytest
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 _SCRIPT = REPO_ROOT / "scripts" / "check_importer_registry.py"
@@ -40,6 +45,97 @@ PIN = {
 }
 PIN_BODY = '{"commit": "%s", "tag": "v5.0.3"}' % COMMIT
 WORKFLOW_BODY = "jobs:\n  gnn-conformance:\n    name: gnn conformance (pinned)\n"
+
+
+@pytest.mark.parametrize(
+    ("field", "corruption", "expected"),
+    [
+        (None, None, None),
+        ("upstream.repository", "Other/Project", "upstream-repository"),
+        (
+            "upstream.release_url",
+            "https://example.invalid/release",
+            "upstream-release-url",
+        ),
+        ("manifest.path", "../v5.0.3-source-manifest.json", "upstream-manifest-path"),
+        (
+            "manifest.path",
+            "interop/../interop/v5.0.3-source-manifest.json",
+            "upstream-manifest-path",
+        ),
+        (
+            "manifest.url",
+            "https://example.invalid/manifest.json",
+            "upstream-manifest-url",
+        ),
+        ("manifest.url", "moving", "upstream-manifest-url"),
+        ("manifest.url", "unreviewed-bundle", "upstream-release-docs"),
+        ("manifest.sha256", "invalid", "upstream-manifest-digest"),
+        ("manifest.sha256", "0" * 64, "upstream-manifest-digest"),
+        ("content.schema", "other/v1", "upstream-manifest-schema"),
+        ("content.repository", "Other/Project", "upstream-manifest-repository"),
+        ("content.commit", "0" * 40, "upstream-manifest-commit"),
+        ("untracked", None, "upstream-manifest-path"),
+        ("missing", None, "upstream-manifest-path"),
+    ],
+)
+def test_offline_release_binds_reviewed_manifest(
+    tmp_path, monkeypatch, field, corruption, expected
+):
+    repository = check_importer_registry.UPSTREAM_REPOSITORY
+    release_url = f"https://github.com/{repository}/releases/tag/v5.0.3"
+    filename = "v5.0.3-source-manifest.json"
+    url_prefix = f"https://raw.githubusercontent.com/{repository}"
+    manifest_url = f"{url_prefix}/{'1' * 40}/{filename}"
+    path = tmp_path / "interop" / filename
+    path.parent.mkdir()
+    content = {
+        "schema": "gnn-importer-source/v1",
+        "repository": repository,
+        "commit": COMMIT,
+    }
+    if field and field.startswith("content."):
+        content[field.split(".", 1)[1]] = corruption
+    raw = json.dumps(content).encode()
+    digest = hashlib.sha256(raw).hexdigest()
+    path.write_bytes(raw)
+    subprocess.run(["git", "init", "-q"], cwd=tmp_path, check=True)
+    if field != "untracked":
+        subprocess.run(["git", "add", str(path)], cwd=tmp_path, check=True)
+    if field == "missing":
+        path.unlink()
+
+    prose = tmp_path / "README.md"
+    prose.write_text(
+        f"[Release]({release_url}) [Published manifest]({manifest_url}) "
+        f"[Local manifest](../../interop/{filename}) `{digest}`\n"
+    )
+    manifest = {"path": f"interop/{filename}", "url": manifest_url, "sha256": digest}
+    upstream = {
+        "repository": repository,
+        "tag": "v5.0.3",
+        "commit": COMMIT,
+        "release_url": release_url,
+        "source_manifest": manifest,
+    }
+    if field == "manifest.url" and corruption == "moving":
+        corruption = f"{url_prefix}/main/{filename}"
+    if field == "manifest.url" and corruption == "unreviewed-bundle":
+        corruption = f"{url_prefix}/{'2' * 40}/{filename}"
+    if field and field.startswith("manifest."):
+        manifest[field.split(".", 1)[1]] = corruption
+    if field and field.startswith("upstream."):
+        upstream[field.split(".", 1)[1]] = corruption
+
+    monkeypatch.setattr(check_importer_registry, "ROOT", tmp_path)
+    monkeypatch.setattr(check_importer_registry, "PROSE", prose)
+    findings = check_importer_registry.Findings()
+    check_importer_registry.check_upstream_release({"upstream": upstream}, findings)
+    codes = {item["code"] for item in findings.items}
+    if expected is None:
+        assert not codes
+    else:
+        assert expected in codes, findings.items
 
 
 def _row(
@@ -339,8 +435,6 @@ def test_spawn_and_timeout_failures_are_structured(monkeypatch):
 
 
 def test_cli_distinguishes_unavailable_from_failed(monkeypatch, capsys):
-    import json
-
     monkeypatch.setattr(
         check_importer_registry, "load_registry", lambda: _registry(_row("Alpha"))
     )
@@ -348,6 +442,7 @@ def test_cli_distinguishes_unavailable_from_failed(monkeypatch, capsys):
         "check_schema",
         "check_docs_parity",
         "check_pin_parity",
+        "check_upstream_release",
         "check_workflow_groups",
     ]:
         monkeypatch.setattr(check_importer_registry, name, lambda *args: None)

@@ -227,16 +227,132 @@ def test_html_renders_when_every_framework_failed(tmp_path: Path) -> None:
 
 
 def test_chart_payload_reads_beliefs_by_factor() -> None:
-    """Factored RxInfer payloads expose their first factor's beliefs."""
+    """Factored results keep every trajectory and its own reported state order."""
     run = FrameworkRun(
         framework="rxinfer",
         status="success",
         detail="ok",
-        results={"beliefs_by_factor": {"factor_0": [[0.2, 0.8], [0.4, 0.6]]}},
+        results={
+            "beliefs": [[0.25, 0.25, 0.25, 0.25]],
+            "beliefs_by_factor": {
+                "location": [[0.2, 0.8], [0.4, 0.6]],
+                "context": [[0.1, 0.9], [0.3, 0.7]],
+            },
+            "state_ids_by_factor": {
+                "location": ["right", "left"],
+                "context": ["safe", "risky"],
+            },
+        },
     )
     payload = _chart_payload([run])
-    assert payload["series"][0]["beliefs"] == [[0.2, 0.8], [0.4, 0.6]]
+    location, context = payload["series"]
+    assert location["factor"] == "location"
+    assert location["state_ids"] == ["right", "left"]
+    assert location["beliefs"] == [[0.2, 0.8], [0.4, 0.6]]
+    assert context["factor"] == "context"
+    assert context["state_ids"] == ["safe", "risky"]
+    assert context["beliefs"] == [[0.1, 0.9], [0.3, 0.7]]
     assert payload["num_steps"] == 2
+
+
+def test_chart_keeps_conditioning_quantities_and_ordered_axes_separate(
+    tmp_path: Path,
+) -> None:
+    covariances = [[[1.0, 0.2], [0.2, 2.0]], [[0.5, 0.1], [0.1, 1.0]]]
+    runs = [
+        FrameworkRun(
+            "rxinfer",
+            "success",
+            "ok",
+            {
+                **_results([[-0.4, 1.5], [-0.5, 2.0]]),
+                "runtime_metadata": {
+                    "inference_mode": "batch",
+                    "script_sha256": "a" * 64,
+                },
+                "conditioning_horizon": [2, 2],
+                "state_ids": ["x", "y"],
+                "posterior_cov": covariances,
+            },
+        ),
+        FrameworkRun(
+            "jax",
+            "validation_failed",
+            "diagnostic result",
+            {
+                **_results([[0.1, 0.9], [0.5, 0.5]]),
+                "inference_mode": "online",
+                "conditioning_horizon": [1, 2],
+                "state_ids": ["y", "x"],
+            },
+        ),
+    ]
+    html = Path(
+        render_comparison_html("different_estimands", runs, tmp_path / "cmp.html")
+    )
+    text = html.read_text(encoding="utf-8")
+    smooth, filtered = _payload_from_html(text)["series"]
+    assert smooth["quantity"] == "posterior_mean"
+    assert smooth["inference_mode"] == "batch"
+    assert smooth["conditioning_horizon"] == [2, 2]
+    assert smooth["state_ids"] == ["x", "y"]
+    assert smooth["bounds"] == [-0.5, 2.0]
+    assert smooth["script_sha256"] == "a" * 64
+    assert smooth["posterior_cov"] == covariances
+    assert smooth["covariance_status"] == "reported"
+    assert filtered["quantity"] == "normalized_beliefs"
+    assert filtered["inference_mode"] == "online"
+    assert filtered["conditioning_horizon"] == [1, 2]
+    assert filtered["state_ids"] == ["y", "x"]
+    assert filtered["bounds"] == [0.0, 1.0]
+    assert filtered["run_status"] == "validation_failed"
+    assert '<select id="cf-series"><option value="0">rxinfer</option>' in text
+    assert '<option value="1">jax</option>' in text
+    assert 'id="cf-covariance"' in text
+
+
+@pytest.mark.parametrize(
+    "invalid", [[[0.2], [0.1, 0.9]], [[float("nan"), 1.0]], [[True, 0]]]
+)
+def test_chart_refuses_malformed_traces_without_dropping_other_factors(
+    invalid: list[list[Any]],
+) -> None:
+    run = FrameworkRun(
+        "rxinfer",
+        "success",
+        "ok",
+        {"beliefs_by_factor": {"invalid": invalid, "retained": [[0.4, 0.6]]}},
+    )
+    payload = _chart_payload([run])
+    assert [entry["factor"] for entry in payload["series"]] == ["retained"]
+    assert payload["issues"] == [
+        {"framework": "rxinfer", "factor": "invalid", "reason": "invalid_trajectory"}
+    ]
+    json.dumps(payload, allow_nan=False)
+
+
+@pytest.mark.parametrize(
+    "covariance,covariance_status",
+    [(None, "unreported"), ([[[1, 0], [0]]], "invalid")],
+)
+def test_chart_reports_missing_or_malformed_covariance(
+    covariance: list[list[list[float]]] | None,
+    covariance_status: str,
+) -> None:
+    run = FrameworkRun(
+        "jax",
+        "success",
+        "ok",
+        {
+            "beliefs": [[0.0, 1.0]],
+            "inference_mode": "gaussian_filtering",
+            "posterior_cov": covariance,
+        },
+    )
+    (series,) = _chart_payload([run])["series"]
+    assert series["quantity"] == "posterior_mean"
+    assert series["posterior_cov"] is None
+    assert series["covariance_status"] == covariance_status
 
 
 # --- exit-code classification (CF-3) ------------------------------------------

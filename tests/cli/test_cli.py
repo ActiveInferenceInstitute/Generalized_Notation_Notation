@@ -1,6 +1,7 @@
 """Tests for the GNN CLI module."""
 
 import argparse
+import json
 import sys
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
@@ -60,6 +61,70 @@ def test_cli_invalid_command() -> Any:
             main(["nonexistent-command"])
     finally:
         sys.stderr = orig_stderr
+
+
+def test_cli_version(capsys: pytest.CaptureFixture[str]) -> None:
+    with pytest.raises(SystemExit) as exit_info:
+        main(["--version"])
+    captured = capsys.readouterr()
+    assert exit_info.value.code == 0
+    assert captured.out == f"{cli.__version__}\n"
+    assert not captured.err
+
+
+@pytest.mark.parametrize(
+    ("argv", "missing"),
+    [
+        (["validate", "--json"], "file"),
+        (["templates", "--json", "show"], "name"),
+        (["templates", "show", "--json"], "name"),
+        (["mcp", "info", "--json"], "name"),
+    ],
+)
+def test_cli_usage_errors_use_requested_json_envelope(
+    argv: list[str], missing: str, capsys: pytest.CaptureFixture[str]
+) -> None:
+    assert main(argv) == 1
+    captured = capsys.readouterr()
+    payload = json.loads(captured.out)
+    assert payload["status"] == "error"
+    assert payload["meta"]["command"] == argv[0]
+    assert payload["error"]["code"] == "invalid_arguments"
+    assert missing in payload["error"]["message"]
+    assert not captured.err
+
+
+def test_cli_literal_json_after_argument_delimiter_keeps_human_usage(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    with pytest.raises(SystemExit) as exit_info:
+        main(["validate", "--unknown", "--", "--json"])
+    captured = capsys.readouterr()
+    assert exit_info.value.code == 2
+    assert "usage:" in captured.err
+    assert not captured.out
+
+
+@pytest.mark.parametrize("command", ["templates", "mcp"])
+def test_nested_json_flags_work_before_and_after_subcommand(command: str) -> None:
+    parser = cli.build_parser()
+    assert parser.parse_args([command, "--json", "list"]).json is True
+    assert parser.parse_args([command, "list", "--json"]).json is True
+    assert parser.parse_args([command, "list"]).json is False
+
+
+def test_models_nested_flags_preserve_parent_options_and_child_precedence() -> None:
+    parser = cli.build_parser()
+    args = parser.parse_args(
+        ["models", "-t", "examples", "-q", "role", "--json", "list", "-q", "state"]
+    )
+    assert args.target_dir == Path("examples")
+    assert args.query_ontology == "state"
+    assert args.json is True
+    args = parser.parse_args(["models", "list"])
+    assert args.target_dir == Path("input/gnn_files")
+    assert args.query_ontology is None
+    assert args.json is False
 
 
 def test_cli_validate_parser(tmp_path: Any) -> Any:
@@ -213,6 +278,36 @@ def test_run_serializes_only_steps_for_pipeline_parser(
     monkeypatch.setattr(pipeline_module, "main", fake_pipeline_main)
     assert main(["run", "--only-steps", "3", "11"]) == 0
     assert captured_argv[captured_argv.index("--only-steps") + 1] == "3,11"
+
+
+@pytest.mark.parametrize(
+    ("frameworks", "expected"), [("PyMDP, jax", "pymdp,jax"), ("LITE", "lite")]
+)
+def test_run_serializes_frameworks_for_pipeline_parser(
+    frameworks: str, expected: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import gnn.main as pipeline_module
+
+    captured_argv: list[str] = []
+
+    def fake_pipeline_main(*, argv: list[str]) -> int:
+        captured_argv.extend(argv)
+        return 0
+
+    monkeypatch.setattr(pipeline_module, "main", fake_pipeline_main)
+    assert main(["run", "--frameworks", frameworks]) == 0
+    assert captured_argv[captured_argv.index("--frameworks") + 1] == expected
+
+
+@pytest.mark.parametrize("value", ["", "bogus", "jax,bogus", "jax,", "jax,jax"])
+def test_run_rejects_unbounded_or_invalid_framework_selection(
+    value: str, tmp_path: Path
+) -> None:
+    output = tmp_path / "output"
+    with pytest.raises(SystemExit) as exit_info:
+        main(["run", "--output-dir", str(output), "--frameworks", value])
+    assert exit_info.value.code == 2
+    assert not output.exists()
 
 
 def test_run_rejects_overlapping_only_and_skip_steps() -> None:

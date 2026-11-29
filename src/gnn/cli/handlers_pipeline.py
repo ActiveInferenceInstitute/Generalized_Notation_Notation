@@ -57,6 +57,9 @@ def _cmd_run(args: argparse.Namespace) -> int:
             pipeline_argv.append("--verbose")
         if args.log_format == "json":
             pipeline_argv.extend(["--log-format", "json"])
+        frameworks = getattr(args, "frameworks", None)
+        if frameworks is not None:
+            pipeline_argv.extend(["--frameworks", frameworks])
         for flag in ("strict", "parallel", "consolidated_steps"):
             if getattr(args, flag, False):
                 pipeline_argv.append("--" + flag.replace("_", "-"))

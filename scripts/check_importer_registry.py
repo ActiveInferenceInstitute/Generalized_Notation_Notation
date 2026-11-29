@@ -12,7 +12,7 @@ one artifact in two forms:
 - **Offline (default, deterministic, no network).** Schema and enum checks,
   one row per repository, docs <-> JSON parity in both directions, pin parity
   between each row's tag and commit as this repository's tags resolve them,
-  the registry's declared upstream release against its own tag, and the
+  the registry's upstream tag, release and tracked source manifest, and the
   spec-count contract per row kind (``spec`` rows carry at least one
   specification, ``pin-only`` rows carry none). Rows may hold different
   releases: the registry records the release each member actually declares,
@@ -41,6 +41,7 @@ interoperability guide for the separate installed/source admission boundaries.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import re
 import subprocess
@@ -53,6 +54,8 @@ REGISTRY = ROOT / "docs" / "downstream" / "importers.json"
 PROSE = ROOT / "docs" / "downstream" / "README.md"
 BOOTSTRAP = ROOT / "interop" / "gnn_bootstrap.py"
 BOOTSTRAP_SHA256 = "e04e9114c860a622f26ee8d323ac44b77c6484f5a29bdc7654fb298a9b58c3b2"
+UPSTREAM_REPOSITORY = "ActiveInferenceInstitute/Generalized_Notation_Notation"
+SOURCE_MANIFEST_SCHEMA = "gnn-importer-source/v1"
 
 # A fresh target process authenticates and executes the same checked bytes
 # before importing GNN. Source selection exposes only the requested GNN package,
@@ -176,6 +179,12 @@ def _require(condition: bool, findings: Findings, code: str, message: str) -> No
         findings.error(code, message)
 
 
+def _is_release_tag(tag: object) -> bool:
+    return isinstance(tag, str) and bool(
+        re.fullmatch(r"v[0-9]+\.[0-9]+\.[0-9]+(?:[-.][A-Za-z0-9]+)*", tag)
+    )
+
+
 def _tag_commit(tag: str) -> Optional[str]:
     """Return the commit a release tag names in this repository, or ``None``.
 
@@ -212,13 +221,17 @@ def check_schema(registry: Dict[str, Any], findings: Findings) -> None:
         "schema-id",
         f"registry schema is {registry.get('schema')!r}, expected {SCHEMA!r}",
     )
-    upstream = registry.get("upstream") or {}
+    upstream = registry.get("upstream")
+    upstream = upstream if isinstance(upstream, dict) else {}
     _require(
-        bool(upstream.get("tag")), findings, "upstream-tag", "upstream.tag is empty"
+        _is_release_tag(upstream.get("tag")),
+        findings,
+        "upstream-tag",
+        "upstream.tag must be a versioned release tag",
     )
     _require(
         isinstance(upstream.get("commit"), str)
-        and len(upstream.get("commit", "")) == 40,
+        and bool(re.fullmatch(r"[0-9a-f]{40}", upstream["commit"])),
         findings,
         "upstream-commit",
         "upstream.commit must be a 40-character commit hash",
@@ -351,9 +364,10 @@ def check_docs_parity(registry: Dict[str, Any], findings: Findings) -> None:
 
 
 def check_pin_parity(registry: Dict[str, Any], findings: Findings) -> None:
-    upstream = registry.get("upstream") or {}
+    upstream = registry.get("upstream")
+    upstream = upstream if isinstance(upstream, dict) else {}
     tag, commit = upstream.get("tag"), upstream.get("commit")
-    if tag:
+    if _is_release_tag(tag):
         _require(
             _tag_commit(tag) == commit,
             findings,
@@ -422,6 +436,135 @@ def check_pin_parity(registry: Dict[str, Any], findings: Findings) -> None:
                 "conformance-missing",
                 f"{repo}: no hosted conformance workflow/job or local arm recorded",
             )
+
+
+def check_upstream_release(registry: Dict[str, Any], findings: Findings) -> None:
+    """Check reviewed release links and the tracked manifest without network access."""
+    upstream = registry.get("upstream")
+    if not isinstance(upstream, dict) or not _is_release_tag(upstream.get("tag")):
+        return  # check_schema owns this diagnostic.
+    tag = upstream["tag"]
+    release_url = f"https://github.com/{UPSTREAM_REPOSITORY}/releases/tag/{tag}"
+    _require(
+        upstream.get("repository") == UPSTREAM_REPOSITORY,
+        findings,
+        "upstream-repository",
+        f"upstream.repository must name {UPSTREAM_REPOSITORY}",
+    )
+    _require(
+        upstream.get("release_url") == release_url,
+        findings,
+        "upstream-release-url",
+        f"upstream.release_url must be {release_url}",
+    )
+
+    manifest = upstream.get("source_manifest")
+    if not isinstance(manifest, dict):
+        findings.error(
+            "upstream-manifest", "upstream.source_manifest must be an object"
+        )
+        return
+
+    filename = f"{tag}-source-manifest.json"
+    relative_path = f"interop/{filename}"
+    path = ROOT / relative_path
+    manifest_url = manifest.get("url")
+    expected_url = (
+        rf"https://raw\.githubusercontent\.com/{re.escape(UPSTREAM_REPOSITORY)}/"
+        rf"[0-9a-f]{{40}}/{re.escape(filename)}"
+    )
+    url_is_immutable = isinstance(manifest_url, str) and bool(
+        re.fullmatch(expected_url, manifest_url)
+    )
+    _require(
+        url_is_immutable,
+        findings,
+        "upstream-manifest-url",
+        f"upstream.source_manifest.url must name {filename} at a full bundle commit",
+    )
+    digest = manifest.get("sha256")
+    digest_is_valid = isinstance(digest, str) and bool(
+        re.fullmatch(r"[0-9a-f]{64}", digest)
+    )
+    _require(
+        digest_is_valid,
+        findings,
+        "upstream-manifest-digest",
+        "upstream.source_manifest.sha256 must be a lowercase SHA-256 digest",
+    )
+    if (
+        manifest.get("path") != relative_path
+        or path.parent.is_symlink()
+        or path.is_symlink()
+    ):
+        findings.error(
+            "upstream-manifest-path",
+            f"upstream.source_manifest.path must name the regular tracked file {relative_path}",
+        )
+        return
+    try:
+        tracked = subprocess.run(
+            ["git", "ls-files", "--error-unmatch", "--", relative_path],
+            cwd=ROOT,
+            capture_output=True,
+            timeout=30,
+        )
+        if tracked.returncode or not path.is_file():
+            findings.error(
+                "upstream-manifest-path",
+                f"{relative_path} is not a regular tracked file",
+            )
+            return
+        raw = path.read_bytes()
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        findings.error(
+            "upstream-manifest-path", f"cannot read tracked {relative_path}: {exc}"
+        )
+        return
+
+    if digest_is_valid:
+        _require(
+            hashlib.sha256(raw).hexdigest() == digest,
+            findings,
+            "upstream-manifest-digest",
+            f"{relative_path} bytes differ from upstream.source_manifest.sha256",
+        )
+    try:
+        content = json.loads(raw)
+    except (ValueError, UnicodeError) as exc:
+        findings.error(
+            "upstream-manifest-content", f"{relative_path} is not valid JSON: {exc}"
+        )
+        return
+    if not isinstance(content, dict):
+        findings.error(
+            "upstream-manifest-content", f"{relative_path} must contain an object"
+        )
+        return
+    for field, expected in (
+        ("schema", SOURCE_MANIFEST_SCHEMA),
+        ("repository", UPSTREAM_REPOSITORY),
+        ("commit", upstream.get("commit")),
+    ):
+        _require(
+            content.get(field) == expected,
+            findings,
+            f"upstream-manifest-{field}",
+            f"{relative_path}: embedded {field} must be {expected!r}",
+        )
+
+    # Repositories can resolve the release tag in a clone without the separate
+    # bundle ref. Bind its reviewed publication URL to the prose record locally.
+    prose = PROSE.read_text(encoding="utf-8")
+    _require(
+        f"]({release_url})" in prose
+        and f"](../../{relative_path})" in prose
+        and (not url_is_immutable or f"]({manifest_url})" in prose)
+        and (not digest_is_valid or f"`{digest}`" in prose),
+        findings,
+        "upstream-release-docs",
+        "downstream README must record the release, manifest links and digest in upstream",
+    )
 
 
 def contract_members(path: Path) -> Set[str]:
@@ -984,6 +1127,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     check_schema(registry, findings)
     check_docs_parity(registry, findings)
     check_pin_parity(registry, findings)
+    check_upstream_release(registry, findings)
     check_workflow_groups(registry, findings)
     observations = check_online(registry, findings) if args.online else None
     if args.repo is not None:
@@ -1020,9 +1164,9 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         print(json.dumps(report, indent=2, sort_keys=True))
     else:
         rows = len(registry.get("importers") or [])
-        print(
-            f"importer registry: {rows} repositories, upstream {(registry.get('upstream') or {}).get('tag')}"
-        )
+        upstream = registry.get("upstream")
+        tag = upstream.get("tag") if isinstance(upstream, dict) else None
+        print(f"importer registry: {rows} repositories, upstream {tag}")
         pins = [row.get("pin") or {} for row in registry.get("importers") or []]
         canonical = sum(1 for pin in pins if pin.get("schema") == "gnn-importer-pin/v1")
         declared = sum(1 for pin in pins if pin.get("kind") in ("file", "dependency"))

@@ -1,0 +1,18 @@
+# act_inf_metaanalysis
+
+The [GNN sketches](https://github.com/ActiveInferenceInstitute/act_inf_metaanalysis/tree/406b423e14e1d487c32fb183394243ffe70c5f51/gnn)
+describe the models used to represent the project's FEP universality,
+predictive coding and language hypotheses. The repository's conformance arm
+names the three Markdown files explicitly.
+
+The [pin on `main`](https://github.com/ActiveInferenceInstitute/act_inf_metaanalysis/blob/406b423e14e1d487c32fb183394243ffe70c5f51/.github/gnn-pin.json)
+read on 2026-11-29 records `v5.2.1` at `c0becd6aa1bf55e5b865c2fb96ae121232f2c6ca`.
+The [combined CI workflow](https://github.com/ActiveInferenceInstitute/act_inf_metaanalysis/blob/406b423e14e1d487c32fb183394243ffe70c5f51/.github/workflows/ci.yml)
+defines the `gate` job with its pinned GNN conformance step.
+
+The installed reader verified the pin and pointer. The repository conformance
+checker parsed and type-checked all three sketches. A separate GNN Step 3 and
+Step 5 run produced 66 serialized format instances and type-checked each
+sketch. Those checks qualify the model representations, while the
+meta-analysis owns its empirical claims.
+[Qualification in PR #36](https://github.com/ActiveInferenceInstitute/act_inf_metaanalysis/pull/36)

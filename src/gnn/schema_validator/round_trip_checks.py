@@ -65,6 +65,16 @@ class RoundTripChecksMixin:
                             test_time=raw_round_trip.test_time,
                             checksum_original=raw_round_trip.checksum_original,
                             checksum_converted=raw_round_trip.checksum_converted,
+                            verdict=getattr(raw_round_trip, "verdict", "unverified"),
+                            semantic_sha256_original=getattr(
+                                raw_round_trip, "semantic_sha256_original", ""
+                            ),
+                            semantic_sha256_converted=getattr(
+                                raw_round_trip, "semantic_sha256_converted", ""
+                            ),
+                            semantic_differences=list(
+                                getattr(raw_round_trip, "semantic_differences", [])
+                            ),
                         )
                         result.add_round_trip_result(round_trip_result)
 
@@ -76,8 +86,12 @@ class RoundTripChecksMixin:
                 # Summary
                 success_rate = result.get_round_trip_success_rate()
                 if success_rate == 100.0:
+                    verified = sum(
+                        row.verdict == "verified" for row in result.round_trip_results
+                    )
+                    total = len(result.round_trip_results)
                     result.suggestions.append(
-                        "Perfect round-trip compatibility achieved"
+                        f"Round-trip conversion completed; {verified}/{total} semantic projections verified"
                     )
                 elif success_rate >= 80.0:
                     result.warnings.append(

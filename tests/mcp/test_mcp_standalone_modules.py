@@ -10,6 +10,9 @@ registration path directly so the documented MCP surfaces are pinned.
 
 from __future__ import annotations
 
+import hashlib
+import json
+import shutil
 import sys
 from pathlib import Path
 from typing import Any
@@ -59,6 +62,87 @@ def test_export_mcp_list_formats() -> None:
     assert result["success"] is True
     assert "json" in result["formats"]
     assert "xml" in result["formats"]
+
+
+def test_export_mcp_registry_error_is_not_a_capability_list(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from gnn.export import mcp
+
+    def unavailable() -> list[str]:
+        raise RuntimeError("registry unavailable")
+
+    monkeypatch.setattr(mcp, "get_supported_formats", unavailable)
+    assert mcp.list_export_formats_mcp() == {
+        "success": False,
+        "error": "registry unavailable",
+    }
+
+
+def test_export_mcp_single_file_reports_only_current_selected_artifacts(
+    tmp_path: Path,
+) -> None:
+    from gnn.export.mcp import export_single_file_mcp
+
+    source = tmp_path / "selected.md"
+    shutil.copyfile(SRC / "input/gnn_files/discrete/simple_mdp.md", source)
+    out = tmp_path / "out"
+    old_step3 = out / "3_gnn_output" / "gnn_processing_results.json"
+    old_step3.parent.mkdir(parents=True)
+    old_step3.write_text("invalid previous Step 3 receipt", encoding="utf-8")
+    foreign = out / "selected" / "selected_xml.xml"
+    foreign.parent.mkdir()
+    foreign.write_text("previous export", encoding="utf-8")
+    (out / "export_results.json").write_text("{}", encoding="utf-8")
+
+    result = export_single_file_mcp(str(source), str(out), ["json"])
+
+    emitted = out / "selected" / "selected_json.json"
+    assert result["success"] is True, result
+    assert result["formats_requested"] == ["json"]
+    assert list(result["exports"]) == ["json"]
+    assert result["output_files"] == [str(emitted)]
+    assert (
+        json.loads(emitted.read_text(encoding="utf-8"))["_gnn_provenance"][
+            "source_sha256"
+        ]
+        == hashlib.sha256(source.read_bytes()).hexdigest()
+    )
+    assert foreign.read_text(encoding="utf-8") == "previous export"
+    assert old_step3.read_text(encoding="utf-8") == "invalid previous Step 3 receipt"
+
+
+def test_export_mcp_single_file_reports_unknown_format_and_retains_valid_output(
+    tmp_path: Path,
+) -> None:
+    from gnn.export.mcp import export_single_file_mcp
+
+    source = SRC / "input/gnn_files/discrete/simple_mdp.md"
+    out = tmp_path / "out"
+    result = export_single_file_mcp(str(source), str(out), ["txt", "missing"])
+
+    assert result["success"] is False
+    assert result["error"] == "Unsupported format: missing"
+    assert result["exports"]["missing"]["success"] is False
+    assert result["output_files"] == [str(out / "simple_mdp/simple_mdp_txt.txt")]
+    assert Path(result["output_files"][0]).is_file()
+
+
+def test_export_mcp_invalid_source_does_not_return_stale_receipt(
+    tmp_path: Path,
+) -> None:
+    from gnn.export.mcp import export_single_file_mcp
+
+    source = tmp_path / "bad.md"
+    source.write_text("No model sections", encoding="utf-8")
+    out = tmp_path / "out"
+    out.mkdir()
+    (out / "export_results.json").write_text('{"files_exported": []}', encoding="utf-8")
+    result = export_single_file_mcp(str(source), str(out), ["json"])
+
+    assert result["success"] is False
+    assert "parsing failed" in result["error"]
+    assert not result.get("output_files")
 
 
 def test_export_mcp_validate_format() -> None:
