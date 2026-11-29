@@ -18,11 +18,14 @@ class PythonSerializer(BaseGNNSerializer):
         """Convert GNN model to Python format."""
         lines: list[str] = []
 
-        # Authored prose can contain delimiters, so emit a Python string literal.
+        # Escape authored prose without moving the timestamp off its own line.
         title = f"GNN Model: {model.model_name}"
         generated_at = datetime.now().isoformat()
-        docstring = f"{title}\n{model.annotation}\nGenerated: {generated_at}"
-        lines.append(repr(docstring))
+        header = "\n".join(
+            line.encode("unicode_escape").decode("ascii").replace('"', r"\"")
+            for line in f"{title}\n{model.annotation}".split("\n")
+        )
+        lines.extend(['"""', header, f"Generated: {generated_at}", '"""'])
         lines.append("")
         lines.append("import numpy as np")
         lines.append("from typing import Dict, List, Any")
