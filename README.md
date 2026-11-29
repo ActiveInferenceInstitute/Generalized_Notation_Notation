@@ -250,12 +250,12 @@ Commands below run from the repository root and reuse the frozen environment.
 
 ### Direct Installation
 
-Use the tag in the [release record](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/releases/tag/v5.2.0). This example selects `v5.2.0`.
+Use the version tag in the [release record](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/releases). This example selects `v5.2.1`.
 
 ```bash
 git clone https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation.git
 cd Generalized_Notation_Notation
-git checkout v5.2.0
+git checkout v5.2.1
 uv sync --frozen --python 3.14
 uv run --frozen --no-sync gnn --help
 ```
@@ -412,6 +412,8 @@ their documented producer and re-pin procedures.
 - [Code of conduct](CODE_OF_CONDUCT.md): participation standards.
 
 ## Release artifacts and citation
+
+The [release index](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/releases) lists each accepted version and its verified distribution files.
 
 [GNN 5.2.0](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/releases/tag/v5.2.0)
 records the accepted tag and commit and links to the verified wheel, source

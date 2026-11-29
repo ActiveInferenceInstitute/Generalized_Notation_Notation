@@ -7,6 +7,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/) and [Semantic Ver
 
 ## [Unreleased]
 
+## [5.2.1] - 2026-11-28
+
+- Generated Python exports retain the declared model version, equations,
+  connection weights, and parameter dimensions and source sections. Their
+  readers continue to accept earlier embedded payloads.
+- Generated Python uses valid class names and escaped source literals for
+  authored descriptions, quotes, punctuation, and line breaks.
+- The release guide records direct evidence and commit-pinned artifact tags.
+
 ## [5.2.0] - 2026-11-28
 
 ### Export, visualization, and run evidence
@@ -3593,7 +3602,8 @@ Completes the remaining RED_TEAM_REVIEW.md items from the 2026-08-14 wave.
 - pytest test suite with comprehensive coverage
 - MCP tool registration framework
 
-[Unreleased]: https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/compare/v5.2.0...HEAD
+[Unreleased]: https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/compare/v5.2.1...HEAD
+[5.2.1]: https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/compare/v5.2.0...v5.2.1
 [5.2.0]: https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/compare/v5.1.0...v5.2.0
 [4.1.0]: https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/compare/v4.0.1...v4.1.0
 [4.0.1]: https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/compare/v4.0.0...v4.0.1

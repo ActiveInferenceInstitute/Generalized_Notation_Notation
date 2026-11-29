@@ -835,6 +835,21 @@ class BaseGNNParser(ABC):
         """
         return extract_embedded_json_data(content, self.EMBEDDED_JSON_PATTERNS)
 
+    @staticmethod
+    def _read_embedded_equations(embedded_data: Dict[str, Any]) -> list[Equation]:
+        """Accept older equation text and structured equation records."""
+        return [
+            Equation(content=entry)
+            if isinstance(entry, str)
+            else Equation(
+                label=entry.get("label"),
+                content=entry["content"],
+                format=entry.get("format", "latex"),
+                description=entry.get("description"),
+            )
+            for entry in (embedded_data.get("equations") or [])
+        ]
+
     def _parse_from_embedded_data(
         self, embedded_data: Dict[str, Any], result: ParseResult
     ) -> ParseResult:
@@ -848,6 +863,9 @@ class BaseGNNParser(ABC):
             model = GNNInternalRepresentation(
                 model_name=embedded_data.get("model_name", "Unknown Model"),
                 annotation=embedded_data.get("annotation", ""),
+                version=embedded_data.get("version", "1.0"),
+                checksum=embedded_data.get("checksum"),
+                extensions=embedded_data.get("extensions", {}),
             )
 
             # Parse variables
@@ -857,6 +875,8 @@ class BaseGNNParser(ABC):
                     var_type=VariableType(var_data["var_type"]),
                     data_type=DataType(var_data["data_type"]),
                     dimensions=var_data.get("dimensions", []),
+                    description=var_data.get("description"),
+                    constraints=var_data.get("constraints", {}),
                 )
                 model.variables.append(var)
 
@@ -864,6 +884,8 @@ class BaseGNNParser(ABC):
             for conn_data in embedded_data.get("connections", []):
                 conn = Connection(
                     annotation=conn_data.get("annotation"),
+                    weight=conn_data.get("weight"),
+                    description=conn_data.get("description"),
                     source_variables=conn_data["source_variables"],
                     target_variables=conn_data["target_variables"],
                     connection_type=ConnectionType(conn_data["connection_type"]),
@@ -875,7 +897,12 @@ class BaseGNNParser(ABC):
                 param = Parameter(
                     name=param_data["name"],
                     value=param_data["value"],
-                    type_hint=param_data.get("param_type", "constant"),
+                    type_hint=param_data.get(
+                        "type_hint", param_data.get("param_type", "constant")
+                    ),
+                    description=param_data.get("description"),
+                    section=param_data.get("section"),
+                    metadata=param_data.get("metadata", {}),
                 )
                 model.parameters.append(param)
 
@@ -887,6 +914,7 @@ class BaseGNNParser(ABC):
                     discretization=time_data.get("discretization"),
                     horizon=time_data.get("horizon"),
                     step_size=time_data.get("step_size"),
+                    metadata=time_data.get("metadata", {}),
                 )
 
             # Set ontology mappings if present
@@ -899,6 +927,7 @@ class BaseGNNParser(ABC):
                     )
                     model.ontology_mappings.append(mapping)
 
+            model.equations.extend(self._read_embedded_equations(embedded_data))
             result.model = model
             result.success = True
             return result
@@ -922,6 +951,9 @@ class BaseGNNParser(ABC):
                 "model_name", self.EMBEDDED_LENIENT_MODEL_NAME
             )
             result.model.annotation = embedded_data.get("annotation", "")
+            result.model.version = embedded_data.get("version", result.model.version)
+            result.model.checksum = embedded_data.get("checksum", result.model.checksum)
+            result.model.extensions.update(embedded_data.get("extensions", {}))
 
             # Restore variables
             for var_data in embedded_data.get("variables", []):
@@ -930,6 +962,8 @@ class BaseGNNParser(ABC):
                     var_type=VariableType(var_data.get("var_type", "hidden_state")),
                     data_type=DataType(var_data.get("data_type", "categorical")),
                     dimensions=var_data.get("dimensions", []),
+                    description=var_data.get("description"),
+                    constraints=var_data.get("constraints", {}),
                 )
                 result.model.variables.append(var)
 
@@ -937,6 +971,8 @@ class BaseGNNParser(ABC):
             for conn_data in embedded_data.get("connections", []):
                 conn = Connection(
                     annotation=conn_data.get("annotation"),
+                    weight=conn_data.get("weight"),
+                    description=conn_data.get("description"),
                     source_variables=conn_data.get("source_variables", []),
                     target_variables=conn_data.get("target_variables", []),
                     connection_type=ConnectionType(
@@ -947,7 +983,14 @@ class BaseGNNParser(ABC):
 
             # Restore parameters
             for param_data in embedded_data.get("parameters", []):
-                param = Parameter(name=param_data["name"], value=param_data["value"])
+                param = Parameter(
+                    name=param_data["name"],
+                    value=param_data["value"],
+                    type_hint=param_data.get("type_hint", param_data.get("param_type")),
+                    description=param_data.get("description"),
+                    section=param_data.get("section"),
+                    metadata=param_data.get("metadata", {}),
+                )
                 result.model.parameters.append(param)
 
             # Restore time specification
@@ -958,6 +1001,7 @@ class BaseGNNParser(ABC):
                     discretization=time_data.get("discretization"),
                     horizon=time_data.get("horizon"),
                     step_size=time_data.get("step_size"),
+                    metadata=time_data.get("metadata", {}),
                 )
 
             # Restore ontology mappings
@@ -969,6 +1013,7 @@ class BaseGNNParser(ABC):
                 )
                 result.model.ontology_mappings.append(mapping)
 
+            result.model.equations.extend(self._read_embedded_equations(embedded_data))
             return result
 
         except Exception as e:

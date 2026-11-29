@@ -41,21 +41,22 @@ agreement, not a theorem or native scientific result.
 
 Resolve repository/version/tag/metadata/assets from accepted main and its release
 procedure. Check existing version/tag/release; report conflicts instead of overwriting.
-Require applicable source, native, installed-platform, security, manuscript,
-companion, PR/main and tag gates at their exact sources. Pending/missing required
-checks keep publication pending. After the final qualified PR merges normally,
-verify exact Git-tree equality and retained producer ancestry before making an
-annotated candidate tag at that main commit. Main and tag qualification may run
-concurrently. Use exact main `workflow_dispatch` and tag `push` observations
-from the [release procedure](../docs/releases/README.md#repeatable-release-qualification).
-Both phases require successful terminal checks and artifact acceptance. Keep
-each accepted tag at its original revision. Build ordinary wheel/sdist from a clean,
+Require source, native, installed-platform, security, manuscript and companion
+evidence for the qualified scope at the exact proposed source. Document the
+runner, commands and outcomes. Resolve failing required checks before publishing.
+After normal integration, verify the accepted main tree and producer ancestry
+before creating the annotated version tag at that commit. Hosted main and tag
+observations are additional evidence under the
+[release procedure](../docs/releases/README.md#repeatable-release-qualification).
+Keep each accepted tag at its original revision. Build ordinary wheel/sdist from a clean,
 task-owned accepted-source checkout, and retain source-bound docs/manuscript/visual/
 evidence assets. Generated developer caches cannot enter release archives.
 
 Verify archives, installed imports/resources outside checkout, metadata, hashes
 and receipt bindings. Reconcile every archive member with Git or its declared
 generated packaging metadata. Notes/images describe actual behavior, measured checks and
-remaining limits. After publishing, monitor tag CI and download every asset to
-verify name/size/hash. Record URL/source/tag/checks/assets. DOI/archive claims need
+remaining limits. Download every published asset to verify its name, byte size
+and digest. When assets are served from Git, an annotated artifact tag can keep
+their exact commit reachable without a release work branch. Record public URLs,
+source tag, checks and assets. DOI/archive claims need
 completed archival evidence; a reservation or credential is insufficient.

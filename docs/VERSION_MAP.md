@@ -24,6 +24,7 @@ original source identity and limits. The manuscript authored epoch remains
 
 | Version | Date | Theme | Primary record |
 | --- | --- | --- | --- |
+| 5.2.1 | See release record | Python export round-trip fidelity and valid source literals | [CHANGELOG §5.2.1](../CHANGELOG.md#521---2026-11-28) |
 | 5.2.0 | See release record | Typed parser and export fidelity, replayable pipeline evidence, joint Gaussian RxInfer execution and current-source FEP_Formal qualification | [CHANGELOG](../CHANGELOG.md), [GitHub release records](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/releases) |
 | 5.1.0 | 2026-11-12 | Publish the downstream importer registry and its one reader as release surface: `gnn.importers`, `python -m gnn.importers`, the registry checker and the GNN–FEP contract | [CHANGELOG §5.1.0](../CHANGELOG.md#510---2026-11-12); [release record](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/releases/tag/v5.1.0) |
 | 5.0.3 | 2026-10-31 | Remove an unused dead bibliography URL; carry the 5.0.2 source-custody decoupling, release-time paired check and self-contained dashboard into a qualified patch | [CHANGELOG §5.0.3](../CHANGELOG.md#503---2026-10-31); [release record](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/releases/tag/v5.0.3) created retroactively 2026-11-03 |
