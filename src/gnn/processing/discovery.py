@@ -41,6 +41,17 @@ def is_model_source_path(file_path: Path) -> bool:
     return not any(name.endswith(suffix) for suffix in NON_MODEL_MARKDOWN_SUFFIXES)
 
 
+def has_registered_model_source(root: Path) -> bool:
+    """Check whether any discovered path uses a registered model suffix."""
+    from gnn.parsers.common import get_supported_gnn_extensions
+
+    return any(
+        is_model_source_path(path)
+        for suffix in get_supported_gnn_extensions()
+        for path in root.rglob(f"*{suffix}")
+    )
+
+
 def model_artifact_stems(root: Path, sources: Iterable[Path]) -> dict[Path, str]:
     """Keep unique stems and distinguish colliding source paths on any platform."""
 

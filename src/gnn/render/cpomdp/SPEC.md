@@ -49,3 +49,16 @@ score validity flag per policy and timestep under `policy_score_valid`, and the
 selected candidate's action IDs under `policy_action_ids`. The candidate horizon
 and ordering contribute to the numeric model digest. Candidate receipts have a
 null `search_certificate`.
+
+The opt-in `gnn-cpomdp-candidate-transitions-v1` contract accepts the same
+`version` and a fixed `horizon` from 1 through 64. A `start_actions` subset
+specifies the allowed first actions. The `transitions` mapping names every
+declared action and its allowed successors. A row can be empty when the action
+has no successor. The finite-control action declaration determines candidate
+order and resolves ties.
+
+The renderer counts all legal paths before expanding them and refuses empty
+or over-budget sets. The receipt retains the constraints and every scored
+sequence under `candidate_search_contract`. The transition restrictions apply
+within each proposed horizon. Each cycle starts a new search from the declared
+start set.

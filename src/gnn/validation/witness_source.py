@@ -23,6 +23,7 @@ FINITE_AXES = {
     "B": ["next_state", "previous_state", "action"],
 }
 GAUSSIAN_AXES = {"F": ["next_state", "previous_state"], "H": ["observation", "state"]}
+GAUSSIAN_SMOOTHING_SOURCE = "gnn-fixed-observation-gaussian-smoothing-v1"
 
 
 def _json(text: str) -> Any:
@@ -126,10 +127,16 @@ def read_source(source: bytes) -> dict[str, Any]:
         "state_ids",
         "observation_ids",
     }
+    gaussian_smoothing = (
+        isinstance(declaration, dict)
+        and declaration.get("schema") == GAUSSIAN_SMOOTHING_SOURCE
+    )
+    if gaussian_smoothing:
+        keys.add("observations")
     if (
         not isinstance(declaration, dict)
         or set(declaration) != keys
-        or declaration["schema"] != SCHEMA
+        or declaration["schema"] not in (SCHEMA, GAUSSIAN_SMOOTHING_SOURCE)
     ):
         raise ValueError("unsupported witness schema or fields")
     if declaration["dtype"] != "float64":
@@ -140,6 +147,10 @@ def read_source(source: bytes) -> dict[str, Any]:
     if model not in ("finite", "gaussian"):
         raise ValueError("model: unsupported scientific contract")
     questions = ("filtering", "smoothing") if model == "finite" else ("filtering",)
+    if gaussian_smoothing:
+        if model != "gaussian":
+            raise ValueError("fixed-observation smoothing requires a Gaussian model")
+        questions = ("smoothing",)
     if declaration["question"] not in questions:
         raise ValueError("question: unsupported inference or EFE/sign contract")
     axes = FINITE_AXES if model == "finite" else GAUSSIAN_AXES
@@ -159,19 +170,23 @@ def read_source(source: bytes) -> dict[str, Any]:
         raise ValueError("reference dimension budget exceeded")
     parameters = _assignments(sections["InitialParameterization"])
     options = _assignments(sections["ModelParameters"], model_options=True)
-    allowed_options = {"num_timesteps", "random_seed"}
+    allowed_options = {"num_timesteps"}
+    if not gaussian_smoothing:
+        allowed_options.add("random_seed")
     if model == "finite":
         allowed_options.add("b_tensor_order")
     if set(options) != allowed_options:
         raise ValueError("reference model parameters: unsupported fields")
     t = options["num_timesteps"]
-    if (
-        type(t) is not int
-        or not 1 <= t <= 8
-        or type(options["random_seed"]) is not int
-        or options["random_seed"] < 0
-    ):
+    seed = options.get("random_seed", 0)
+    if type(t) is not int or not 1 <= t <= 8 or type(seed) is not int or seed < 0:
         raise ValueError("reference time/seed budget or integer identity")
+    if gaussian_smoothing and _array(
+        declaration["observations"], "observations"
+    ).shape != (t, m):
+        raise ValueError(
+            "observations: authored fixed sequence must match declared time and observation axes"
+        )
     if model == "finite":
         if sections["GNNSection"] != "ActInfPOMDP" or set(parameters) != {
             "A",
@@ -322,8 +337,18 @@ def _condition_joint_gaussian(
     contract: dict, observations: list[list[float]]
 ) -> tuple[np.ndarray, np.ndarray]:
     """Condition full joint state/observation Gaussians, without Kalman recursion."""
-    if contract["model"] != "gaussian" or contract["question"] != "filtering":
-        raise ValueError("question: this reference admits Gaussian filtering only")
+    if contract["model"] != "gaussian" or contract["question"] not in (
+        "filtering",
+        "smoothing",
+    ):
+        raise ValueError(
+            "question: this reference admits Gaussian filtering or smoothing"
+        )
+    smoothing = contract["question"] == "smoothing"
+    if smoothing and contract.get("schema") != GAUSSIAN_SMOOTHING_SOURCE:
+        raise ValueError(
+            "question: Gaussian smoothing needs the fixed-observation source contract"
+        )
     p = {
         key: np.asarray(value, dtype=np.float64)
         for key, value in contract["parameters"].items()
@@ -337,6 +362,10 @@ def _condition_joint_gaussian(
         raise ValueError(
             "conditioning_horizon: observation shape does not match source"
         )
+    if smoothing and not np.array_equal(
+        y, _array(contract["observations"], "observations")
+    ):
+        raise ValueError("Gaussian smoothing requires the exact authored observations")
     # Independent generative construction: x = L [x_0, epsilon_1, ...].
     loading = np.zeros((t * n, t * n))
     noise = np.zeros_like(loading)
@@ -363,7 +392,7 @@ def _condition_joint_gaussian(
         )
     posterior_means, posterior_covariances = [], []
     for time in range(t):
-        count = time + 1
+        count = t if smoothing else time + 1
         observation_map = np.kron(np.eye(count), h)
         observed_covariance = observation_map @ covariance[
             : count * n, : count * n

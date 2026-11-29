@@ -11,13 +11,41 @@ from gnn.parsers import GNNParsingSystem
 from gnn.parsers.common import (
     ConnectionType,
     DataType,
+    Equation,
     GNNInternalRepresentation,
     ParseError,
     TimeSpecification,
 )
+from gnn.parsers.model_semantics import compare_semantics
 from gnn.schema_validator import GNNParser
 
 pytestmark = [pytest.mark.unit, pytest.mark.fast]
+
+
+def test_yaml_saved_equations_preserve_declared_order(tmp_path: Path) -> None:
+    system = GNNParsingSystem()
+    original = GNNInternalRepresentation(
+        "Ordered updates",
+        equations=[
+            Equation(label="z", content="a = b"),
+            Equation(content="b = a"),
+            Equation(label="a", content="c = b"),
+        ],
+    )
+    path = tmp_path / "ordered.yaml"
+    system.serialize_to_file(original, path)
+
+    saved = yaml.safe_load(path.read_bytes())
+    assert [row["label"] for row in saved["equations"]] == ["z", None, "a"]
+    restored = GNNParsingSystem().parse_file(path)
+    assert restored.success, restored.errors
+    assert [equation.content for equation in restored.model.equations] == [
+        "a = b",
+        "b = a",
+        "c = b",
+    ]
+    _original, _restored, changed = compare_semantics(original, restored.model)
+    assert changed == []
 
 
 def authored_values() -> dict:

@@ -167,6 +167,26 @@ class TestGNNParsingSystemDetectFormat:
             self.ps._detect_format(self._path_with_ext(".pickle")) == GNNFormat.PICKLE
         )
 
+    def test_binary_pkl_sniff_reads_only_header(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        from io import BytesIO
+
+        sizes = []
+
+        class Header(BytesIO):
+            def read(self, size=-1):
+                sizes.append(size)
+                return super().read(size)
+
+        def open_binary(_path, mode, buffering=-1):
+            assert mode == "rb" and buffering == 0
+            return Header(b"\x80" + b"\x00" * 64)
+
+        monkeypatch.setattr(Path, "open", open_binary)
+        assert self.ps._detect_format(self._path_with_ext(".pkl")) == GNNFormat.PICKLE
+        assert sizes == [16]
+
     def test_unknown_extension_raises(self) -> Any:
         with pytest.raises(ValueError):
             self.ps._detect_format(self._path_with_ext(".unknownxyz"))

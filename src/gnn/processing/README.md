@@ -162,6 +162,13 @@ models, serialized files and aggregate receipts. Current-run model selection and
 source hashes remain authoritative. Multiworker pipeline runs use the supervised
 step subprocess so its process-group cleanup and output lease cover the pool.
 
+Step 3 records `parsed_model_semantics` per model when the parsed payload
+supports the [versioned semantic projection](../parsers/README.md#saved-schema-interchange).
+Its schema and SHA-256 identify decoded model fields across worker counts.
+The byte-level `parsed_model_sha256` and run/source provenance govern
+handoff admission. Older receipts and payloads outside the projection may
+omit the semantic record.
+
 The public facade resolves each export lazily. Lightweight parsing, validation
 and directory processing require only the standard library. Explicit heavy
 engine/serialization requests still load their actual owners and dependencies.

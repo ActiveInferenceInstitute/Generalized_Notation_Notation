@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 import math
+from collections.abc import Mapping
 from enum import Enum
 from typing import TYPE_CHECKING, Any
 
@@ -40,8 +41,11 @@ def _value(value: Any) -> Any:
     raise ValueError(f"Unsupported semantic model value: {type(value).__name__}")
 
 
-def _node(node: ASTNode, *fields: str) -> dict[str, Any]:
-    return {field: _value(getattr(node, field)) for field in (*fields, "metadata")}
+def _node(node: ASTNode | Mapping[str, Any], *fields: str) -> dict[str, Any]:
+    fields = (*fields, "metadata")
+    if isinstance(node, Mapping):
+        return {field: _value(node[field]) for field in fields}
+    return {field: _value(getattr(node, field)) for field in fields}
 
 
 def semantic_projection(model: GNNInternalRepresentation) -> dict[str, Any]:
@@ -51,11 +55,15 @@ def semantic_projection(model: GNNInternalRepresentation) -> dict[str, Any]:
     and ontology mappings do not affect identity. Connection endpoint order,
     tensor axes, equation order and authored text are retained.
     """
+    return _project(vars(model))
+
+
+def _project(model: Mapping[str, Any]) -> dict[str, Any]:
     return {
         "schema": SEMANTIC_MODEL_SCHEMA,
-        "model_name": model.model_name,
-        "version": model.version,
-        "annotation": model.annotation,
+        "model_name": model["model_name"],
+        "version": model["version"],
+        "annotation": model["annotation"],
         "variables": sorted(
             (
                 _node(
@@ -67,7 +75,7 @@ def semantic_projection(model: GNNInternalRepresentation) -> dict[str, Any]:
                     "description",
                     "constraints",
                 )
-                for node in model.variables
+                for node in model["variables"]
             ),
             key=_encode,
         ),
@@ -82,45 +90,53 @@ def semantic_projection(model: GNNInternalRepresentation) -> dict[str, Any]:
                     "annotation",
                     "description",
                 )
-                for node in model.connections
+                for node in model["connections"]
             ),
             key=_encode,
         ),
         "parameters": sorted(
             (
                 _node(node, "name", "value", "type_hint", "description", "section")
-                for node in model.parameters
+                for node in model["parameters"]
             ),
             key=_encode,
         ),
         "equations": [
             _node(node, "label", "content", "format", "description")
-            for node in model.equations
+            for node in model["equations"]
         ],
         "time_specification": _node(
-            model.time_specification,
+            model["time_specification"],
             "time_type",
             "discretization",
             "horizon",
             "step_size",
         )
-        if model.time_specification
+        if model["time_specification"] is not None
         else None,
         "ontology_mappings": sorted(
             (
                 _node(node, "variable_name", "ontology_term", "description")
-                for node in model.ontology_mappings
+                for node in model["ontology_mappings"]
             ),
             key=_encode,
         ),
-        "extensions": _value(model.extensions),
-        "raw_sections": _value(model.raw_sections),
+        "extensions": _value(model["extensions"]),
+        "raw_sections": _value(model["raw_sections"]),
     }
 
 
 def semantic_digest(model: GNNInternalRepresentation) -> str:
     """Return SHA-256 over the canonical semantic projection."""
     return hashlib.sha256(_encode(semantic_projection(model))).hexdigest()
+
+
+def parsed_payload_semantic_digest(payload: Mapping[str, Any]) -> str:
+    """Compute the v1 projection digest from a complete Step 3 model payload.
+
+    Use the existing Step 3 handoff reader for artifact and run admission.
+    """
+    return hashlib.sha256(_encode(_project(payload))).hexdigest()
 
 
 def compare_semantics(
