@@ -169,17 +169,13 @@ def test_lean_parser_round_trips_model_data() -> None:
     assert result.model.parameters[0].name == "A"
 
 
-@pytest.mark.toolchain
+@pytest.mark.needs_lean_export
 def test_native_lean_export_checks_body_independently_of_snapshot(
     tmp_path: Path,
 ) -> None:
     """Prove selected finite syntax properties against the pinned FEP AST."""
     lean_executable = os.environ.get("GNN_TEST_NATIVE_LEAN")
     fep_checkout = os.environ.get("GNN_TEST_FEP_ROOT")
-    if lean_executable is None and fep_checkout is None:
-        pytest.skip(
-            "Set GNN_TEST_NATIVE_LEAN and GNN_TEST_FEP_ROOT to qualify native export"
-        )
     assert lean_executable and fep_checkout, "Both native Lean inputs are required"
     lean = str(Path(lean_executable).resolve(strict=True))
     fep = Path(fep_checkout).resolve(strict=True)

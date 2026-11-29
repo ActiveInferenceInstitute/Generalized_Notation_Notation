@@ -86,6 +86,13 @@ def lean_ready() -> bool:
     return bool(completed["success"] and "verify-document" in completed["stdout"])
 
 
+def lean_export_requested() -> bool:
+    """Select native export checks when the caller sets either input path."""
+    return bool(
+        os.environ.get("GNN_TEST_NATIVE_LEAN") or os.environ.get("GNN_TEST_FEP_ROOT")
+    )
+
+
 @functools.lru_cache(maxsize=1)
 def cmdstan_ready() -> bool:
     """cmdstanpy is importable and a compiled CmdStan installation resolves."""
@@ -254,6 +261,10 @@ TOOLCHAIN_MARKERS: dict[str, tuple[Callable[[], bool], str]] = {
     "needs_lean": (
         lean_ready,
         "FEP_Formal toolchain or bridge verify-document op unavailable",
+    ),
+    "needs_lean_export": (
+        lean_export_requested,
+        "set GNN_TEST_NATIVE_LEAN and GNN_TEST_FEP_ROOT for native export qualification",
     ),
     "needs_cmdstan": (
         cmdstan_ready,
