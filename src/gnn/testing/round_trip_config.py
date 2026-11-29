@@ -89,7 +89,7 @@ OUTPUT_CONFIG: dict[str, Any] = {
 
 # Reference Model Configuration
 REFERENCE_CONFIG: dict[str, Any] = {
-    "reference_file": "input/gnn_files/actinf_pomdp_agent.md",  # Relative to project root
+    "reference_file": "input/gnn_files/discrete/actinf_pomdp_agent.md",
     "fallback_reference_files": [
         "src/gnn/gnn_examples/actinf_pomdp_agent.md",
         "examples/actinf_pomdp_agent.md",

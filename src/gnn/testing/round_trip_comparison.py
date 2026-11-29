@@ -13,6 +13,7 @@ import logging
 from typing import TYPE_CHECKING, Any, List, Optional
 
 from gnn.parsers.common import GNNFormat, GNNInternalRepresentation
+from gnn.parsers.model_semantics import compare_semantics
 
 from .round_trip_availability import CROSS_FORMAT_AVAILABLE
 from .round_trip_results import ComprehensiveTestReport, RoundTripResult
@@ -72,6 +73,22 @@ class RoundTripComparisonMixin:
         self._compare_ontology_mappings(
             original.ontology_mappings, converted.ontology_mappings, result
         )
+
+    def _record_semantic_verdict(
+        self,
+        original: GNNInternalRepresentation,
+        converted: GNNInternalRepresentation,
+        result: RoundTripResult,
+    ) -> None:
+        try:
+            source, target, differences = compare_semantics(original, converted)
+        except (TypeError, ValueError, RecursionError) as exc:
+            result.add_warning(f"Semantic comparison unavailable: {exc}")
+            return
+        result.semantic_sha256_original = source
+        result.semantic_sha256_converted = target
+        result.semantic_differences = differences
+        result.verdict = "lossy" if differences else "verified"
 
     def _compare_variables(
         self, orig_vars: List, conv_vars: List, result: RoundTripResult
@@ -221,6 +238,16 @@ class RoundTripComparisonMixin:
             result.add_difference(
                 f"Equation count mismatch: {len(orig_eqs)} vs {len(conv_eqs)}"
             )
+        else:
+            for index, (original, converted) in enumerate(
+                zip(orig_eqs, conv_eqs, strict=True)
+            ):
+                if (original.label, original.content, original.format) != (
+                    converted.label,
+                    converted.content,
+                    converted.format,
+                ):
+                    result.add_difference(f"Equation {index} content mismatch")
 
     def _compare_time_specification(
         self, orig_time: Any, conv_time: Any, result: RoundTripResult
@@ -234,6 +261,9 @@ class RoundTripComparisonMixin:
                     result.add_difference(
                         f"Time type mismatch: {orig_time.time_type} vs {conv_time.time_type}"
                     )
+            for field in ("discretization", "horizon", "step_size"):
+                if getattr(orig_time, field, None) != getattr(conv_time, field, None):
+                    result.add_difference(f"Time specification {field} mismatch")
 
     def _compare_ontology_mappings(
         self, orig_mappings: List, conv_mappings: List, result: RoundTripResult

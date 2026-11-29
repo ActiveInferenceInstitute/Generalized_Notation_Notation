@@ -10,20 +10,28 @@
 
 ## Status
 
-For the reference file and default configuration, the suite targets **100%** pass rate on the listed formats.
+The report records a conversion result and a separate semantic verdict for
+each target. `verified` means the `gnn-model-semantics/v1` projections match.
+`lossy` names the changed fields, `unavailable` means a target reader is absent,
+and `failed` records a conversion or reparse error. `unverified` identifies a
+conversion without an evaluated projection. The structural checksum is retained
+for comparing earlier reports.
 
 ## Configuration
 
 Edit `FORMAT_TEST_CONFIG` and `REFERENCE_CONFIG` in [`round_trip_config.py`](round_trip_config.py):
 
 - `test_formats` — which formats to exercise (must stay consistent with docs when you change it).
-- `reference_file` — default `input/gnn_files/actinf_pomdp_agent.md` (relative to repo root).
+- `reference_file` — default `input/gnn_files/discrete/actinf_pomdp_agent.md` in a source checkout. An installed wheel uses its bundled `gnn_examples/actinf_pomdp_agent.md` when the repository fixture is unavailable.
 
 `TEST_BEHAVIOR_CONFIG` controls checksums, timeouts, and cross-format validation.
 
 ## Embedded model data
 
 Serializers embed JSON model snapshots in comments (or equivalent) so the second parse can restore fields that would otherwise be lossy. Patterns live in the various `*_serializer.py` files under [`../parsers/`](../parsers/).
+
+Semantic verification covers the reparsed GNN model. Native source or formal
+toolchain claims require their own tests.
 
 ## Running
 

@@ -1,13 +1,13 @@
 {
   "schema": "doc-path-references-baseline/v1",
-  "measured_at_commit": "0c882e9dad1f930a4a6f42d8b1588b45e714b038",
-  "measured_at_date": "2026-11-25",
+  "measured_at_commit": "ffd3dacdabe6103c8dd093e7385b54d18fc576c3",
+  "measured_at_date": "2026-11-28",
   "population": {
-    "documents_scanned": 1193,
-    "unresolved_citations": 149
+    "documents_scanned": 1215,
+    "unresolved_citations": 148
   },
   "classes": {
-    "citation": 11,
+    "citation": 10,
     "negative": 3,
     "illustrative": 3,
     "external-sibling": 66,
@@ -15,19 +15,9 @@
   },
   "entries": [
     {
-      "doc": "docs/RUN_GUIDE.md",
-      "line": 129,
-      "cited": "scripts/pipeline/stage_03_render.py"
-    },
-    {
       "doc": "docs/workflows/gnn-fep.md",
-      "line": 158,
+      "line": 162,
       "cited": "scripts/docgen/doc_index.py"
-    },
-    {
-      "doc": "docs/workflows/gnn-fep.md",
-      "line": 100,
-      "cited": "scripts/manuscript_variables.py"
     },
     {
       "doc": "docs/workflows/gnn-fep.md",
@@ -36,37 +26,42 @@
     },
     {
       "doc": "docs/workflows/gnn-fep.md",
-      "line": 401,
+      "line": 108,
       "cited": "scripts/manuscript_variables.py"
     },
     {
       "doc": "docs/workflows/gnn-fep.md",
-      "line": 106,
+      "line": 405,
+      "cited": "scripts/manuscript_variables.py"
+    },
+    {
+      "doc": "docs/workflows/gnn-fep.md",
+      "line": 110,
       "cited": "scripts/parse_gnn.py"
     },
     {
       "doc": "docs/workflows/gnn-fep.md",
-      "line": 137,
+      "line": 141,
       "cited": "scripts/parse_gnn.py"
     },
     {
       "doc": "docs/workflows/gnn-fep.md",
-      "line": 398,
+      "line": 402,
       "cited": "scripts/parse_gnn.py"
     },
     {
       "doc": "docs/workflows/gnn-fep.md",
-      "line": 440,
+      "line": 444,
       "cited": "scripts/pipeline/stage_03_render.py"
     },
     {
       "doc": "docs/workflows/gnn-fep.md",
-      "line": 300,
+      "line": 304,
       "cited": "tests/analysis/test_stage_process.py"
     },
     {
       "doc": "docs/workflows/gnn-fep.md",
-      "line": 306,
+      "line": 310,
       "cited": "tests/analysis/test_stage_process.py"
     }
   ]

@@ -13,8 +13,8 @@ history. Historical failures retain their original source epochs.
 
 The scientific and archival roadmap retains **seven workstreams: two
 externally blocked minor items and five major extensions**. The 5.2.1 review
-adds [package follow-through](#package-improvements) on notation fidelity, entry
-points, release qualification and downstream adoption.
+initiated notation fidelity, entry-point, release qualification and downstream
+changes recorded in [CHANGELOG.md](CHANGELOG.md).
 The maintainability residuals are complete; their evidence is recorded in
 [CHANGELOG.md](CHANGELOG.md). The [package improvements](#package-improvements)
 below have their own acceptance criteria and follow the scientific prerequisites
@@ -38,11 +38,10 @@ Accept the native coverage and installed matrices independently. Released THRML
 verification and exact-version archival depend on external availability; design
 S1/E4 contracts before implementing their related major extensions.
 
-Start with the P1 fixture, SDK scope and preflight fixes. Freeze the semantic
-field inventory before widening round-trip verdicts or defining a canonical
-digest. Qualify affected installed entry points and independent importers before
-changing their contracts. Accept additive changes first and version changes to
-existing defaults or wire behavior after compatibility review.
+Use the versioned decoded-model field inventory for round-trip follow-through.
+Qualify affected installed entry points and independent importers before changing
+their contracts. Accept additive changes first and review compatibility before
+changing an existing default or wire behavior.
 
 The [remaining roadmap contracts](docs/development/remaining_roadmap_contracts.md)
 specify the next bounded units for all seven items. The 2026-10-16 bounded review added
@@ -353,95 +352,20 @@ toolchains, package extras and artifact dependencies.
 
 ### Minor package improvements
 
-- [ ] **Exercise the intended round-trip fixture (P1).** The default path in
-  [round-trip configuration](src/gnn/testing/round_trip_config.py) misses the
-  maintained [discrete example](input/gnn_files/discrete/actinf_pomdp_agent.md)
-  and falls back to the packaged copy. Compare their B-axis descriptions to the
-  existing tensor contract and align the copies. Verify the selected path and
-  bytes in a checkout and an installed wheel. An explicitly missing source
-  must produce a diagnostic. Rebind evidence if its actual input changes.
-- [ ] **Honor explicit SDK step selection and typed options (P1).** The default
-  `PipelineOrchestrator` selection can mask a mapping's `only_steps`, and
-  flag coercion can turn a nonempty string into true. Define precedence in the
-  [pipeline SDK](src/gnn/pipeline/README.md) and reuse typed admission from the
-  [execution boundary](src/gnn/pipeline/execution.py). Test default, singleton,
-  omitted, conflicting and invalid selections and booleans, including a
-  receipt showing that rejected configurations start no work.
-- [ ] **Fail early on existing inexpensive release checks (P1).** Run strict
-  terminology with the shared documentation gate before full coverage and
-  include the existing
-  [multiformat worker control](tests/processing/test_file_workers.py)
-  when an exporter or its worker path changes. The v5.2.1 candidates caught a
-  missing physical `Generated:` header and later a terminology error after
-  long test runs. Keep the full gate's selectors, coverage floor, JUnit and
-  artifact ownership. Show the focused check rejects each reproduced failure.
-- [ ] **Align Step 7 examples with the public export entry points (P2).** The
-  [tools guide](docs/gnn/operations/gnn_tools.md) attributes the Step 9
-  `--export-formats` option to Step 7, which uses `--formats`. Verify route,
-  syntax and output for default Step 7, explicit GEO export and the Step 9
-  option against installed help and a small fixture. Replace the unsupported
-  CatColab CLI example with the documented generic JSON handoff.
-- [ ] **Bound the format sniff read (P2).** The
-  [unified parser](src/gnn/parsers/unified_parser.py) slices a full-file read
-  during sniffing. Bound the prefix read without changing encoding, explicit
-  format precedence, ambiguous suffix handling or the digest of an admitted
-  source. Exercise multibyte boundaries, CRLF and a large suffixless input.
-- [ ] **Use a monotonic clock for execution repeat durations (P2).** The
-  [single-model runner](src/gnn/execute/processor/single.py) subtracts wall
-  times inside a monotonic overall deadline. Preserve receipt fields and
-  test that adjusting the wall clock leaves repeat elapsed time, cancellation
-  and remaining-budget accounting correct.
-- [ ] **Make current artifacts and adopter steps easy to find (P2).** Link the
-  PDF, HTML and slides from the [manuscript index](docs/manuscript/README.md).
-  In the [adoption guide](docs/gnn/integration/downstream_adoption.md), use an
-  exact v5.2.1 tag and commit, the strict JSON verification invocation and
-  pointer checks where the consumer declares them. Explain the software tag
-  and bundle commit, deliberate pin holds, and which render comparisons cover
-  normalized intermediates, hydrated inputs and publication custody. Reconcile
-  the path-audit baseline with the Template render path already moved into a
-  fenced command in the [run guide](docs/RUN_GUIDE.md). Verify links, commands,
-  the reduced baseline and unchanged manuscript input/count custody.
-- [ ] **Provide a wheel-first, checkout-free start (P2).** Update
-  [setup](docs/SETUP.md) and the interoperability guide, show the exact released
-  distribution and hash verification, and expose version discovery using
-  package metadata. Exercise the packaged template, validation and extraction
-  from a fresh installed environment outside the repository.
+The v5.2.1 follow-through fixes and command/documentation checks are recorded
+in [CHANGELOG.md](CHANGELOG.md).
 
 ### Medium package improvements
 
-- [ ] **Make round-trip verdicts reflect checked semantics (P1).** The
-  [comparator](src/gnn/testing/round_trip_comparison.py) accepted same-count
-  equation edits and a discrete timestep change with an unchanged semantic
-  checksum. The [runner](src/gnn/testing/round_trip_tester.py) can count a
-  missing reparser as success. Inventory the fields and the declared
-  capabilities of each format, starting with Markdown, JSON and Python.
-  Add structured outcomes for verified preservation, declared loss,
-  unavailable verification and failure. Preserve older result fields with
-  documented semantics during migration. Exercise changed equation, time,
-  axis, covariance, extension and missing-parser controls on saved artifacts,
-  reports and installed validator/API entry points. Share the field policy
-  with the canonical semantic projection below.
-- [ ] **Admit JSON and YAML structures explicitly (P1).** Both readers accept
-  duplicate model-name keys with last-value semantics and unrelated mappings
-  as empty models. Start with a shared strict path and a supported-form
-  inventory. Reject duplicate semantic fields and malformed or unrecognized
-  envelopes with stable field diagnostics. Test positive historical inputs,
-  plugin or extension fields under their owner policy, and output paths
-  remaining unchanged after a refused conversion.
-- [ ] **Preserve nested CLI options and machine-readable invocation errors (P1).**
-  Parent-position options disappear on `models`, `templates` and `mcp`
-  subcommands, and `gnn validate --json` with a missing file operand emits
-  no JSON. Keep inherited values until explicitly overridden. Define
-  invocation errors and distinguish their disposition from completed runs
-  with warnings. Verify parent, child and conflicting options and subprocess
-  stdout, stderr and exit codes against the installed
-  [interoperability contract](docs/development/interop_api.md).
-- [ ] **Describe the actual HTTP response contract in OpenAPI (P2).** Both app
-  factories return the canonical validation-error envelope while their 422
-  schemas declare the default FastAPI shape. Start with parser and validator
-  data schemas plus shared error responses. Preserve the actual wire shape
-  and verify schemas, HTTP responses and generated-client decoding in both
-  app factories without a CLI dependency.
+- [ ] **Qualify the round-trip format matrix in installed callers (P1).** The
+  [comparator](src/gnn/testing/round_trip_comparison.py) now checks equation
+  content and timestep and emits a structured model-fidelity result.
+  Characterize each format's declared losses, starting with Markdown, JSON
+  and Python. Exercise axis, covariance, extension and missing-parser
+  controls on saved artifacts and through installed validator/API callers.
+  Reuse the decoded-model field policy. The nine-model AILM compatibility
+  run exposed existing raw-section changes during conversion and YAML
+  equation reordering in L5 and L5w.
 - [ ] **Qualify installed runtime profiles independently (P1).** Start with
   clean Linux CPython 3.12 and 3.13 wheel and sdist installs from the public
   hashes. Define separate rows for API/LSP, typing, UI and changed scientific
@@ -452,51 +376,6 @@ toolchains, package extras and artifact dependencies.
   profile definitions. Keep previous receipts tied to their releases.
   Record unmeasured rows explicitly and use the same tests on a direct or
   hosted runner.
-- [ ] **Collect exact release qualification as a repeatable local command (P1).**
-  Compose the existing release, distribution, native and companion checks into
-  a source-bound receipt with per-stage results and required-scope admission.
-  Verify clean bookends, candidate/accepted tree identity and immutable pins.
-  Reject missing lanes, receipts from another tree, stale companion inputs,
-  and mutated manifests or artifacts. Support bounded scratch and resuming
-  completed preparation while revalidating source, lock, toolchain, inputs and
-  retained outputs. Keep provider publication and optional hosted observation
-  separate. Record measured wall time and scratch use before claiming savings.
-- [ ] **Harden offline importer registry validation (P1).** The
-  [current checker](scripts/check_importer_registry.py)
-  accepts an unrelated upstream URL and a corrupt digest and traversal-form
-  local manifest path in an in-memory control. Require immutable release and
-  manifest identities, a safe tracked path, the expected SHA-256 and embedded
-  repository/commit, and alignment with the [registry](docs/downstream/importers.json).
-  Test each corrupted field independently. Keep network checks optional for
-  offline validation. Publication and live-pin updates require exact origin
-  readback. Distinguish a pin/pointer match from native or FEP content-hash
-  evidence.
-- [ ] **Honor export selections and return owned results (P1).** The
-  [MCP adapter](src/gnn/export/mcp.py) echoes requested formats without passing
-  them to the worker, searches by stem for results and substitutes a
-  supported-format list on registry failure. Forward the selection, read
-  only current [Step 7](docs/export/SPEC.md) receipts and surface registry
-  errors explicitly. Verify a requested subset, a stale or unrelated
-  same-stem file, a failing registry and partial output. Review direct
-  file/directory callers separately for empty selections and parser errors,
-  preserving accepted caller behavior through an explicit compatibility
-  disposition.
-- [ ] **Expose bounded backend selection in the installed run command (P2).**
-  Reuse the framework selector and registry shared by numbered steps where
-  applicable. Verify selected render and execution paths from an installed
-  profile, unknown framework rejection, missing-extra diagnostics and
-  unchanged default selection. Document which scientific extra and native
-  receipts qualify each example.
-- [ ] **Preserve result meaning in cross-framework visual comparisons (P1).**
-  The [RxInfer comparison view](src/gnn/analysis/rxinfer/cross_framework.py)
-  overlays by position, selects one factor and uses a probability axis
-  even when signed Gaussian means occur. Apply the existing
-  [comparison contract](src/gnn/analysis/comparison_contract.py) where it
-  covers inference kind, axis identity, horizon and provenance. Preserve
-  covariance and separate unlike quantities. Verify signed means, multiple
-  factors, permuted states, differing horizons and incompatibility reason
-  codes. Review EFE labels and claims against documented conditioning and
-  priors. E4 remains the acceptance path for numerical equivalence.
 - [ ] **Measure a bounded native execution baseline (P2).** Start with the
   released cpomdp finite-candidate fixture. Run equivalent cold-process and
   warm runs with fixed source, runtime, dimensions, policy order, resource
@@ -528,39 +407,26 @@ toolchains, package extras and artifact dependencies.
   owners. Existing Docxology compatibility probes qualify the tested sources;
   any future pin move follows the consumer's exact dependency and archived
   experiment contracts, including Realizing before Thanks where both pins move.
-- [ ] **Complete the seven deferred consumer evidence pages (P2).** Add the
-  bounded pymcp, Active_Fedference, ActiveInferenceCategoryTheory,
-  act_inf_metaanalysis, courses, pymdp and Active_Inference_Ontology pages
-  already listed in the [downstream index](docs/downstream/README.md).
-  Cite immutable pins and owned receipts; label source-only, installed and
-  native claims separately. Accept one intentional documentation count
-  change with the full manuscript custody and independent rerender procedure.
-
 ### Major package improvements
 
 Reports, read-only replay and explicit resume now use the verified run evidence
 described in the [run ownership guide](docs/development/run_ownership_migration.md).
 
-- [ ] **Define a versioned canonical semantic projection (P1).**
-  [Step 3](src/gnn/processing/multi_format_processor.py) persists generated IDs
-  and timestamps from the internal representation.
-  Repeated parses of the same source can produce different payload bytes.
-  Reuse the round-trip field inventory for an additive semantic projection of
-  Markdown, persisted JSON and the Python embedded model. Preserve authored
-  identity, exact numeric values, units, order, tensor axes, equations and
-  approved extensions. Keep full artifact hashes and execution provenance
-  separately. Verify identical semantic digests across fresh processes and
-  worker counts, one-field digest changes, earlier artifact reads and
-  independent installed PyMDP and COGANT consumers. Publish migration and
-  fallback rules before changing any default field, checksum or wire format.
-- [ ] **Qualify native format interpretation independently of snapshots (P2).**
-  Start with one formal format and a pinned native compiler or interpreter.
-  Lean and Coq can take the embedded snapshot path on reparse. Compare that
-  path with an independent reading of the emitted native body using a
-  capability-specific fixture. Mutate each independently and require the
-  appropriate test to fail. Keep snapshot transport, native syntax and model
-  semantics as separate evidence. Coordinate the paired FEP/GEO procedure
-  where actual owners change; E4 still owns behavioral equivalence.
+- [ ] **Qualify semantic digests on persisted artifacts and consumers (P1).**
+  Start from the [versioned decoded-model projection](src/gnn/parsers/model_semantics.py).
+  Exercise [Step 3](src/gnn/processing/multi_format_processor.py) persistence
+  and the Python embedded model across worker counts, earlier artifact reads
+  and independently installed PyMDP and COGANT consumers. Verify sensitivity
+  to authored identity, units, tensor axes, equations and supported extensions.
+  Publish the field policy and migration rules before changing any default
+  digest or wire format. Preserve byte-level artifact hashes and run
+  provenance as their own records.
+- [ ] **Extend native format interpretation beyond the Lean control (P2).**
+  The [pinned Lean fixture](docs/development/fep_lean_paired_revision.md#native-lean-export-control)
+  independently tests the authored model name and dimensions, with separate
+  body and snapshot mutations. Extend the admitted Lean field inventory and
+  qualify other formats one toolchain and capability at a time. Coordinate the
+  paired FEP/GEO procedure where owners change. E4 owns behavioral equivalence.
 - [ ] **Resolve BoundaryAnnotation with the notation and consumer owners (P2).**
   Keep the design and archived candidate under
   [#432](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/issues/432).

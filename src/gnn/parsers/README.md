@@ -39,6 +39,17 @@ untouched. JSON and YAML readers retain the supplied `time_specification.step_si
 emitted by their canonical serializers, alongside the existing horizon and
 discretization fields; they do not infer a timestep value.
 
+Use `GNNParsingSystem(strict_structured=True)` to check canonical JSON and
+YAML documents before conversion. It rejects duplicate mapping keys, unknown
+top-level fields, invalid declarations and non-finite values. Strict YAML
+requires PyYAML. Callers select strict admission explicitly.
+
+`gnn.parsers.model_semantics.semantic_projection` and `semantic_digest` expose
+the additive `gnn-model-semantics/v1` projection. It retains typed model fields,
+authored metadata and raw sections, ordered axes, and equation order. Generated
+node IDs, parse locations and timestamps are outside the projection. Its
+SHA-256 identifies the projection separately from the saved artifact bytes.
+
 ASN.1 `-- MODEL_DATA:` and Z `% MODEL_DATA:` comments carry a JSON object on
 one native comment line. Reading that payload stops at the line boundary, so
 later native braces cannot replace the saved model identity. When the line

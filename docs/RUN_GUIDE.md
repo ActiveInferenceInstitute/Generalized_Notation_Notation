@@ -156,10 +156,13 @@ cd "$RENDER_TEMPLATE/projects/active/GeneralizedNotationNotation"
 uv run --frozen --no-sync python scripts/z_verify_fresh_render.py
 ```
 
-The final command checks delivery against the fresh Stage 04 inventory and
-compares reproducible intermediates against the historical manifest. It
-reports its comparison profile and returns a distinct stale-chain status when
-the observed template revision differs from the one recorded.
+The final command compares the normalized combined manuscript Markdown, TeX
+and TeX log with the historical manifest. It compares the hydrated sections,
+configuration, preamble and bibliography byte for byte. The fresh Stage 04
+inventory independently checks publication custody for the PDF, HTML and
+slides. The comparison profile reports which files were checked and returns a
+distinct stale-chain status when the observed template revision differs from
+the recorded revision.
 
 For an intentional source or template update, diagnose or note the existing
 custody status. Finish the source commit first, select the intended template

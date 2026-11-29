@@ -66,15 +66,15 @@ _PIPELINE_WRITERS: Dict[str, Any] = {
 
 
 def _pipeline_formats_generated(
-    geo_options: Any, requested_formats: Any = None
+    geo_options: Any, requested_formats: List[str]
 ) -> Dict[str, int]:
-    """Return the per-format counters, including ``geo_infer`` when opted in."""
+    """Retain the default counters and add explicitly selected registry formats."""
     counters: Dict[str, int] = dict.fromkeys(DEFAULT_PIPELINE_FORMATS, 0)
-    if isinstance(geo_options, dict) or (
-        isinstance(requested_formats, (list, tuple, set))
-        and "geo_infer" in requested_formats
-    ):
+    if isinstance(geo_options, dict):
         counters["geo_infer"] = 0
+    for name in requested_formats:
+        if get_format_spec(name) is not None:
+            counters.setdefault(name, 0)
     return counters
 
 
@@ -130,15 +130,14 @@ def generate_exports(target_dir: Path, output_dir: Path, verbose: bool = False) 
     try:
         log_step_start(logger, "Generating multi-format exports")
 
-        # Create exports directory
-        exports_dir = output_dir / "exports"
-        exports_dir.mkdir(parents=True, exist_ok=True)
-
         # Find GNN files
         gnn_files = list(target_dir.glob("*.md"))
         if not gnn_files:
             log_step_warning(logger, "No GNN files found for export")
-            return True
+            return False
+
+        exports_dir = output_dir / "exports"
+        exports_dir.mkdir(parents=True, exist_ok=True)
 
         # Generate exports for each file
         export_results: dict[Any, Any] = {}
@@ -187,6 +186,12 @@ def export_single_gnn_file(gnn_file: Path, exports_dir: Path) -> Dict[str, Any]:
 
         # Parse GNN content
         parsed_content = parse_gnn_content(content)
+        if "error" in parsed_content or not parsed_content.get("sections"):
+            return {
+                "success": False,
+                "error": parsed_content.get("error", "No model sections to export"),
+                "file_path": str(gnn_file),
+            }
 
         # Generate exports for the five pipeline formats, using the
         # canonical extension for each (pickle uses ``.pkl``).
@@ -564,6 +569,13 @@ def process_export(
     Returns:
         True if export succeeded, False otherwise
     """
+    return _process_export(target_dir, output_dir, verbose, **kwargs)[0]
+
+
+def _process_export(
+    target_dir: Any, output_dir: Any, verbose: bool = False, **kwargs: Any
+) -> tuple[bool, dict[str, Any] | None]:
+    """Return Step 7's outcome and the receipt produced by this invocation."""
     # Setup logging: honor an injected logger (passed by the pipeline
     # template as ``logger=...``); fall back to this module's logger.
     # The verbose flag only widens the level on the module-owned logger —
@@ -580,7 +592,7 @@ def process_export(
     # GEO-INFER opt-in: the strict writer's requirements (explicit options
     # per file, or a global ``geo_infer`` mapping) are enforced inside the
     # export loop so failures are recorded per format.
-    requested_formats = kwargs.get("formats") or list(_DEFAULT_FORMATS)
+    requested_formats = list(dict.fromkeys(kwargs.get("formats") or _DEFAULT_FORMATS))
     geo_options = kwargs.get("geo_infer")
 
     # Optional in-memory carrier (consolidated executor): step 3's parse
@@ -625,7 +637,7 @@ def process_export(
                 logger.error(f"GNN output directory exists: {gnn_output_dir.exists()}")
                 if gnn_output_dir.exists():
                     logger.error(f"Contents: {list(gnn_output_dir.iterdir())}")
-                return False
+                return False, None
 
             from gnn.pipeline.parse_receipt import load_parse_receipt
 
@@ -666,9 +678,6 @@ def process_export(
                 ),
             },
         }
-
-        # Get requested formats
-        requested_formats = kwargs.get("formats") or list(_DEFAULT_FORMATS)
 
         filename_counts: dict[str, int] = {}
         parsed_paths: set[Path] = set()
@@ -825,11 +834,17 @@ def process_export(
 
             # Generate exports for each format
             for format_name in requested_formats:
-                writer = _PIPELINE_WRITERS.get(format_name)
-                if writer is None and format_name == "geo_infer":
-                    writer = resolve_format_writer("geo_infer")
+                writer = _PIPELINE_WRITERS.get(format_name) or resolve_format_writer(
+                    format_name
+                )
                 if writer is None:
-                    logger.warning(f"Unsupported format: {format_name}")
+                    error = f"Unsupported format: {format_name}"
+                    logger.warning(error)
+                    file_export_result["exports"][format_name] = {
+                        "success": False,
+                        "error": error,
+                    }
+                    file_export_result["success"] = False
                     continue
                 try:
                     spec = get_format_spec(format_name)
@@ -958,11 +973,11 @@ def process_export(
             export_results["summary"]["successful_exports"] > 0
             and export_results["summary"]["failed_exports"] == 0
         )
-        return cast("bool", success)
+        return cast("bool", success), export_results
 
     except Exception as e:
         logger.error(f"Export processing failed: {e}")
-        return False
+        return False, None
 
 
 def _check_content(path: Path) -> Tuple[bool, str]:

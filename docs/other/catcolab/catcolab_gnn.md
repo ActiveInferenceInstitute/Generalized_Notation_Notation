@@ -152,21 +152,20 @@ In CatColab's double-categorical framework:
 
 ### Pathway 1: GNN → CatColab Export
 
-The GNN pipeline (Step 7: Export) can generate CatColab-compatible representations:
+Step 7 writes generic GNN JSON after Step 3 parses the source. Use that JSON
+as a reference when building the corresponding categorical model in CatColab.
 
 ```mermaid
 flowchart LR
     GNN[GNN File] --> PARSE[3_gnn.py\nParser]
     PARSE --> EXPORT[7_export.py\nExporter]
-    EXPORT --> JSON[CatColab JSON]
-    JSON --> CATCOLAB[catcolab.org]
+    EXPORT --> JSON[Generic GNN JSON]
+    JSON --> MAPPING[Manual categorical mapping]
+    MAPPING --> CATCOLAB[CatColab model]
 ```
 
-**Implementation via GNN Pipeline:**
-```bash
-# Export GNN model to CatColab-compatible format
-uv run python src/gnn/main.py --only-steps "3,7" --export-format catcolab --verbose
-```
+Follow the [generic JSON handoff](../../gnn/implementations/catcolab.md#export-gnn--catcolab)
+for a tested Step 7 command and the location of the resulting file.
 
 **Target CatColab Logic Selection:**
 | GNN Model Type | Recommended CatColab Logic |
@@ -178,14 +177,15 @@ uv run python src/gnn/main.py --only-steps "3,7" --export-format catcolab --verb
 
 ### Pathway 2: CatColab → GNN Import
 
-CatColab models can be imported into GNN for execution:
+To use a CatColab model as input to GNN, translate its objects and morphisms
+manually and validate the resulting specification before choosing a GNN backend.
 
 ```mermaid
 flowchart LR
     CATCOLAB[CatColab Model] --> JSON[JSON Export]
-    JSON --> IMPORT[GNN Importer]
-    IMPORT --> GNN[GNN Specification]
-    GNN --> PIPELINE[24-Step Pipeline]
+    JSON --> MAPPING[Manual specification drafting]
+    MAPPING --> GNN[GNN Specification]
+    GNN --> PIPELINE[GNN pipeline]
     PIPELINE --> EXEC[PyMDP/RxInfer Execution]
 ```
 

@@ -224,7 +224,8 @@ class UnifiedGNNParser:
             Detected GNNFormat
         """
         try:
-            sample = file_path.read_text(encoding="utf-8", errors="ignore")[:2000]
+            with file_path.open(encoding="utf-8", errors="ignore") as stream:
+                sample = stream.read(2000)
         except Exception as e:
             logger.debug(
                 f"Format detection from content failed, defaulting to MARKDOWN: {e}"

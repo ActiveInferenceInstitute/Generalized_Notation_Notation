@@ -57,7 +57,7 @@ ngc-learn route covers continuous predictive processing.
 
 ### Related integration (not a render backend)
 
-- **[CatColab](catcolab.md)**: Topos Institute framework mapping GNN's `Step 7` export output into Schema/Stock-and-Flow/Olog categorical structures. This is an export-layer (`src/gnn/export/`) integration, not a `src/gnn/render/` renderer backend — there is no CatColab entry in `src/gnn/render/framework_registry.py` and no `--frameworks catcolab` render/execute path.
+- **[CatColab](catcolab.md)**: The manual handoff maps GNN's generic Step 7 JSON to CatColab Schema, Stock-and-Flow or Olog structures.
 
 ## Navigation
 

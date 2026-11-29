@@ -1,12 +1,45 @@
 # GNN Project Setup Guide
 
-This guide assumes commands are run from the repository root. The supported package
-manager is `uv`; use `uv run` for Python commands so the project environment is used.
-Use the committed lock for reproducible work. Required and optional dependencies,
-interpreter markers and platform constraints are declared in `pyproject.toml` and
-`uv.lock`; installation is separate from native backend acceptance.
+For a first model, install the released wheel in an empty directory. Use a checkout
+and the committed lock for development or native backend qualification. The
+supported package manager is `uv`. Required and optional dependencies, interpreter
+markers and platform constraints are declared in `pyproject.toml` and `uv.lock`.
 
-## Fast path
+## Start with the released wheel
+
+Run these commands in an empty directory with `uv`, `curl` and `sha256sum`
+available. Download the wheel for the [v5.2.1 release](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/releases/tag/v5.2.1)
+from its immutable bundle and verify its SHA-256 before installing:
+
+```bash
+wheel=generalized_notation_notation-5.2.1-py3-none-any.whl
+bundle=https://raw.githubusercontent.com/ActiveInferenceInstitute/Generalized_Notation_Notation/b0e32a9d20bf1bb973c70a1cdc30beb88fd758d7
+curl --fail --location --output "$wheel" "$bundle/$wheel"
+printf '%s  %s\n' f53edec1f29a547f7487b4a05398a603fdad7a49ac35dde823ed049914a5695a "$wheel" \
+  | sha256sum --check
+```
+
+After the hash check passes, install and exercise a packaged template:
+
+```bash
+uv venv --python 3.14 .venv
+uv pip install --python .venv/bin/python "$wheel"
+.venv/bin/python -c 'from importlib.metadata import version; print(version("generalized-notation-notation"))'
+.venv/bin/gnn templates list
+.venv/bin/gnn pull pomdp-gridworld-3x3 --output-dir models
+.venv/bin/gnn validate models/pomdp_gridworld_3x3.md --strict
+.venv/bin/gnn extract models/pomdp_gridworld_3x3.md --strict --json
+```
+
+The metadata command prints `5.2.1`. The development checkout also exposes
+`gnn --version` from the same package metadata. See the
+[interoperability guide](development/interop.md#importer-conformance) for
+checking a consumer's own pin and specifications.
+
+## Checkout fast path
+
+Run the following commands from the repository root after cloning it as
+described under [Installation](#installation).
 
 ```bash
 UV_PYTHON=3.14 uv sync --frozen --extra dev
@@ -61,7 +94,7 @@ Optional system tools:
 git clone https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation.git
 cd Generalized_Notation_Notation
 # Select the published release for a versioned install.
-git checkout v5.1.0
+git checkout v5.2.1
 ```
 
 ### 2. Install the project environment
