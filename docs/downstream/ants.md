@@ -16,6 +16,12 @@ restates the foraging generative model in the shared notation.
 
 ## Pinned GNN revision
 
+Origin `main` at [`81b041d3`](https://github.com/ActiveInferenceInstitute/ants/blob/81b041d3485c2dcc4aa63e2c8072621d6110b1b8/gnn/upstream.json)
+declares `v5.3.0` at `8db7dab691a9707854f7aa9622b3e2c269383332` in `gnn/upstream.json`
+(observed 2026-11-29).
+
+Earlier v5.2.1 observation.
+
 Origin `main` at [`92fb6370`](https://github.com/ActiveInferenceInstitute/ants/blob/92fb6370e1a587d861b6f025d0556d746d05b57d/gnn/upstream.json)
 declares `v5.2.1` at `c0becd6aa1bf55e5b865c2fb96ae121232f2c6ca` in `gnn/upstream.json`
 (observed 2026-11-29).
@@ -44,5 +50,5 @@ Earlier v5.1.0 observation follows.
 
 ## Verification limits
 
-Not verified: that the current `main` run is green. The pin file, specification
-and workflow definition were read at `main` on 2026-11-02.
+The local v5.3.0 gate validated the committed model with the released
+reader and passed the native ant-colony contract and documentation checks. [ants #23](https://github.com/ActiveInferenceInstitute/ants/pull/23)

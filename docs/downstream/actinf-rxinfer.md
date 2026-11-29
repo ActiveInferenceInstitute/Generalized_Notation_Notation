@@ -17,6 +17,12 @@ that mirrors the discrete generative model from the GNN documentation.
 
 ## Pinned GNN revision
 
+Origin `main` at [`d420ae1f`](https://github.com/ActiveInferenceInstitute/ActInf_RxInfer/blob/d420ae1fa4c68687b765c1035b73cbcab27d9acf/specs/gnn-pin.json)
+declares `v5.3.0` at `8db7dab691a9707854f7aa9622b3e2c269383332` in `specs/gnn-pin.json`
+(observed 2026-11-29).
+
+Earlier v5.2.1 observation.
+
 Origin `main` at [`4ee4551f`](https://github.com/ActiveInferenceInstitute/ActInf_RxInfer/blob/4ee4551fbd7eef515169c7fe7c1f01292270d172/specs/gnn-pin.json)
 declares `v5.2.1` at `c0becd6aa1bf55e5b865c2fb96ae121232f2c6ca` in `specs/gnn-pin.json`
 (observed 2026-11-29).
@@ -44,6 +50,6 @@ Earlier v5.1.0 observation follows.
 
 ## Verification limits
 
-Not verified: that the current `main` run is green. The pin file, specification
-and workflow definition were read at `main` on 2026-11-02; the check name and
-the pin file path were re-read at `main` on 2026-11-05.
+The v5.3.0 source and installed-reader lanes each passed 47 tests. The
+native Julia 1.13.2 package suite passed 44 tests with RxInfer 6.1.3,
+including the conjugate posterior and runnable coin example. [ActInf_RxInfer #27](https://github.com/ActiveInferenceInstitute/ActInf_RxInfer/pull/27)

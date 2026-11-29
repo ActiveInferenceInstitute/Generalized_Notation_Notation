@@ -28,17 +28,21 @@ The bridge source pin records a separately qualified content-hash pair.
 - `specs/gnn-bridge-w1-bridge-operations/syntax-pin.json` records SHA-256
   hashes for GNN's `docs/gnn/gnn_syntax.md` and
   `src/gnn/pipeline/step_registry.py`.
-- [`specs/gnn-bridge-w2-source-custody/source-pin.json`](https://github.com/ActiveInferenceInstitute/fep_formal/blob/9590a959d3bad589d42e662a15137f9a353a1c1d/specs/gnn-bridge-w2-source-custody/source-pin.json)
-  binds GNN producer `727fd8eb963dc046401f1b6ad232c0faa49c78e6` and the six owner files
+- [`specs/gnn-bridge-w2-source-custody/source-pin.json`](https://github.com/ActiveInferenceInstitute/fep_formal/blob/ce0e6f27f75270ffca77a496de46b575d80915ce/specs/gnn-bridge-w2-source-custody/source-pin.json)
+  binds GNN producer `d5687ba31efd2607848c5e50c74ae08824cbc477` and the six owner files
   (`pyproject.toml`, `uv.lock`, `src/gnn/main.py`,
   `docs/gnn/gnn_syntax.md`, `src/gnn/pipeline/step_registry.py`, and
   `docs/other/fep_lean/bridge-contract.md`). The companion source
-  `fep_lean` is separately bound at `9cef72a7bb8ce8f692cb47332446d1bdd73456f1`.
+  `fep_lean` is separately bound at `1472a9f1489e1abe0863eaf3bd20e02c9ca87d38`.
 
 The [reciprocal GNN pin](../../.github/fep-lean-pair.json) names
-FEP_Formal `9590a959d3bad589d42e662a15137f9a353a1c1d`. The released GNN
-source `c0becd6aa1bf55e5b865c2fb96ae121232f2c6ca`
-matches all six hashes at the paired producer revision. [FEP PR #279](https://github.com/ActiveInferenceInstitute/fep_formal/pull/279) records the accepted local qualification.
+FEP_Formal `ce0e6f27f75270ffca77a496de46b575d80915ce`. The released GNN
+source `8db7dab691a9707854f7aa9622b3e2c269383332`
+matches all six hashes at the paired producer revision. [FEP PR #285](https://github.com/ActiveInferenceInstitute/fep_formal/pull/285) records the accepted local qualification.
+
+The [v5.2.1 source pair](https://github.com/ActiveInferenceInstitute/fep_formal/pull/279)
+bound GNN producer `727fd8eb963dc046401f1b6ad232c0faa49c78e6` and accepted companion
+`9590a959d3bad589d42e662a15137f9a353a1c1d`. Its proof remains tied to those revisions.
 
 The earlier v5.2.0 qualification at `9cef72a7bb8ce8f692cb47332446d1bdd73456f1`
 bound producer `1e3235b06aab576369a522b1dd330692e0457390` and
@@ -46,7 +50,7 @@ the earlier companion `440bcaa0eeb4f7948b774ef9c118f83adbb61719`.
 
 ## Conformance and validation evidence
 
-- [FEP PR #279](https://github.com/ActiveInferenceInstitute/fep_formal/pull/279) records the current paired
+- [FEP PR #285](https://github.com/ActiveInferenceInstitute/fep_formal/pull/285) records the current paired
   source and fresh Lean 4.36.0 compilation of 12 Q7 theorem
   signatures. The receipt covers the declared static numerical scope.
 - Automatic, on every push and pull request: the `.github/workflows/ci.yml`
