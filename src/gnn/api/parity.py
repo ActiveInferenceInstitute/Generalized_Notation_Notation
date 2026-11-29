@@ -68,7 +68,13 @@ from gnn.api.path_utils import (
     get_repo_root,
     resolve_repo_path,
 )
-from gnn.api.responses import APIEnvelope, success_envelope
+from gnn.api.responses import (
+    APIEnvelope,
+    APIErrorEnvelope,
+    APISuccessEnvelope,
+    response_meta,
+    success_envelope,
+)
 from gnn.frameworks import RENDER_FRAMEWORKS
 from gnn.operations.commands import (
     EXTRACT_DEFECT_EMPTY_SKELETON,
@@ -941,25 +947,39 @@ def register_parity_routes(app: FastAPI) -> None:
     routes under the canonical ``{status, data, error, meta}`` envelope.
     """
 
-    @app.post("/api/v1/validate", response_model=APIEnvelope, tags=["Validate"])
-    def validate_gnn_file(request: ValidateRequest) -> APIEnvelope:
+    file_errors: dict[int | str, dict[str, Any]] = {
+        400: {"model": APIErrorEnvelope, "description": "Input or operation rejected"},
+        404: {"model": APIErrorEnvelope, "description": "GNN file not found"},
+        422: {"model": APIErrorEnvelope, "description": "Request validation failed"},
+    }
+
+    @app.post("/api/v1/validate", responses=file_errors, tags=["Validate"])
+    def validate_gnn_file(
+        request: ValidateRequest,
+    ) -> APISuccessEnvelope[ValidateResponse]:
         """Validate one GNN file (CLI ``gnn validate`` parity)."""
         gnn_file = _require_input_file(request.file_path)
         response = _run_backend(
             lambda: _validate_gnn(gnn_file, strict=request.strict),
             command="validate",
         )
-        return success_envelope(response.model_dump(mode="json"), endpoint="validate")
+        return APISuccessEnvelope[ValidateResponse](
+            data=response, meta=response_meta(endpoint="validate")
+        )
 
-    @app.post("/api/v1/parse", response_model=APIEnvelope, tags=["Parse"])
-    def parse_gnn_file(request: ParseRequest) -> APIEnvelope:
+    @app.post("/api/v1/parse", responses=file_errors, tags=["Parse"])
+    def parse_gnn_file(
+        request: ParseRequest,
+    ) -> APISuccessEnvelope[ParseResponse | ParseSummary]:
         """Parse one GNN file as JSON, YAML, or summary (CLI ``gnn parse`` parity)."""
         gnn_file = _require_input_file(request.file_path)
         response = _run_backend(
             lambda: _parse_gnn(gnn_file, request.format),
             command="parse",
         )
-        return success_envelope(response.model_dump(mode="json"), endpoint="parse")
+        return APISuccessEnvelope[ParseResponse | ParseSummary](
+            data=response, meta=response_meta(endpoint="parse")
+        )
 
     @app.post("/api/v1/extract", response_model=APIEnvelope, tags=["Extract"])
     def extract_gnn_file(request: ExtractRequest) -> APIEnvelope:

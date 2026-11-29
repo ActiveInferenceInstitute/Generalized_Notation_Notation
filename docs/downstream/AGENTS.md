@@ -3,11 +3,10 @@
 ## Overview
 
 Registry of external repositories that apply GNN. [README.md](README.md) is the
-index; one Markdown file per repository carries the full evidence, except rows
-marked †, whose pages are deferred to the scheduled count-changing change (a
-page would move `GNN_DOC_FILE_COUNT` and owe the SC-22 ritual). Every claim must
-be verified against the repository it describes on that repository's origin
-default branch.
+index. One Markdown file per model or bridge entry records the evidence, and
+pin-only rows link directly to their owners' conformance definitions. Every
+claim must be verified against the repository's origin default branch. Adding
+evidence pages changes `GNN_DOC_FILE_COUNT`, which is covered by SC-22 custody.
 
 ## Contents
 
@@ -36,6 +35,13 @@ default branch.
 | `active-inference-power.md` | Statistical-power simulations |
 | `ants.md` | Ant-colony foraging simulation |
 | `on-policy-distillation.md` | On-policy distillation models |
+| `pymcp.md` | PyMDP MCP and REST gridworld fixture |
+| `active-fedference.md` | Federated active inference sentinel and runtime qualification |
+| `active-inference-category-theory.md` | Learner perception model and authoring template |
+| `act-inf-metaanalysis.md` | Three hypothesis sketches |
+| `courses.md` | GNN syntax lab and model exemplars |
+| `pymdp.md` | Fork-local model bridge |
+| `active-inference-ontology.md` | Ontology vocabulary bridge |
 
 ## Verification rules
 
@@ -52,9 +58,10 @@ default branch.
 - The gate wired to this tree checks *internal consistency only*:
   `scripts/check_importer_registry.py` (errors only, offline, in `run.sh gates`
   and the `quality` job) proves that `importers.json` and the README tables list
-  the same repositories, that every row is well formed, that each release pin matches its local tag,
-  and that the spec-count contract
-  per row kind holds. It makes no claim about any repository's current state.
+  the same repositories, that each row is well formed and each release pin
+  matches its local tag, and that the spec-count contract per row kind holds.
+  It also compares the upstream release links and tracked manifest against the
+  declared digests and source identity. It makes no claim about origin state.
 - Currency stays report-only. `--online` re-reads every public repository's pin
   and conformance job at origin and prints drift; it is for release preparation
   and never part of a blocking gate, because a mechanism-named row must not fail

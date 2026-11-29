@@ -52,6 +52,25 @@ class APIEnvelope(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
 
+class APISuccessEnvelope[Payload](APIEnvelope):
+    """Canonical success envelope with an endpoint-specific payload schema."""
+
+    status: Literal["success"] = "success"
+    data: Payload
+    error: None = None
+
+    model_config = ConfigDict(json_schema_serialization_defaults_required=True)
+
+
+class APIErrorEnvelope(APIEnvelope):
+    """Canonical error envelope with required machine-readable error details."""
+
+    status: Literal["error"]
+    data: dict[str, Any]
+    error: APIError
+    meta: dict[str, Any]
+
+
 def response_meta(**extra: Any) -> Dict[str, Any]:
     """Return standard response metadata with a timezone-aware timestamp."""
     return {
@@ -78,7 +97,7 @@ def error_envelope(
     **meta: Any,
 ) -> APIEnvelope:
     """Build a failed canonical response envelope."""
-    return APIEnvelope(
+    return APIErrorEnvelope(
         status="error",
         data={},
         error=APIError(code=code, message=message, details=details),
@@ -179,6 +198,8 @@ def install_exception_handlers(app: FastAPI) -> None:
 __all__ = [
     "APIEnvelope",
     "APIError",
+    "APIErrorEnvelope",
+    "APISuccessEnvelope",
     "error_envelope",
     "error_response",
     "install_exception_handlers",

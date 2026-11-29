@@ -82,16 +82,19 @@ Pkg.add(["Catlab", "AlgebraicDynamics", "AlgebraicPetri"])
 
 ## Export GNN → CatColab
 
-> **Note**: `src/gnn/export/` does not currently emit a dedicated CatColab format — Step 7 has no `--format` flag and no `catcolab` exporter. It produces generic JSON/XML/GraphML/GEXF/Pickle exports (see `src/gnn/export/formatters.py`). A CatColab-compatible JSON export is a planned feature; today, use the generic JSON export as the starting point for a manual or scripted conversion.
+Use the [Step 3 fixture preparation](../operations/gnn_tools.md#gnn-export-formats)
+to create the parsed model under `$work_dir/out`. Select the generic JSON
+writer in Step 7:
 
 ```bash
-# Generate the generic multi-format export via Step 7 (JSON, XML, GraphML, GEXF, Pickle)
-python src/gnn/7_export.py --target-dir input/gnn_files/ --verbose
-# Output: output/7_export_output/<model>/model.json (generic GNN JSON, not CatColab-specific)
-
-# Or run the full pipeline with export
-python src/gnn/main.py --only-steps "3,7" --verbose
+uv run --frozen --no-sync python src/gnn/7_export.py \
+  --target-dir "$work_dir/models" --output-dir "$work_dir/out" --formats json
 ```
+
+Read `pomdp_gridworld_3x3_json.json` under the model's `7_export_output/`
+subdirectory. Use its variables and connections to build the corresponding
+model in CatColab with the guide below. The JSON uses GNN's generic export
+schema. Construct and review the corresponding CatColab schema separately.
 
 **Logic selection guide:**
 
@@ -105,13 +108,9 @@ python src/gnn/main.py --only-steps "3,7" --verbose
 
 ## Import CatColab → GNN
 
-1. In CatColab, export your model: **File → Download → JSON**
-2. Run the GNN importer:
-
-```bash
-# Render GNN model to DisCoPy string diagram (for CatColab import)
-python src/gnn/11_render.py --target-dir input/gnn_files/ --frameworks discopy
-```
+Use the CatColab document as a reference when authoring a GNN model manually.
+Translate its objects and morphisms using the mapping above, then validate
+the resulting GNN file with the [GNN validator](../operations/gnn_tools.md#gnn-validator).
 
 ## Telemetry Output
 

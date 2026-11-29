@@ -1,6 +1,6 @@
 # Downstream adoption: using GNN in a sibling repository
 
-**Status**: Maintained guide · **Last reviewed**: 2026-11-01
+**Status**: Maintained guide · **Last reviewed**: 2026-11-29
 **Scope**: how a sibling repository makes GNN the specification of its Active
 Inference generative models, and what each adoption pattern proves.
 
@@ -95,17 +95,32 @@ pin, or the path already registered for the consumer in the
 {
   "schema": "gnn-importer-pin/v1",
   "repository": "ActiveInferenceInstitute/Generalized_Notation_Notation",
-  "tag": "v5.1.0",
-  "commit": "75c834bd8519dc7b5adc4d24f16bf393cfd1ecdf",
-  "recorded": "2026-11-16"
+  "tag": "v5.2.1",
+  "commit": "c0becd6aa1bf55e5b865c2fb96ae121232f2c6ca",
+  "recorded": "2026-11-29"
 }
 ```
 
-The commit identifies the reviewed source. If the pin omits `spec_files`,
-the reader discovers `*.gnn.md` files. Run
-`python -m gnn.importers check --repo .` with the pinned distribution
-installed. The [interoperability guide](../../development/interop.md)
-describes supported pin formats and independent source verification.
+The [v5.2.1 software tag](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/releases/tag/v5.2.1)
+resolves to the reviewed source commit used in importer pins. The separate
+immutable bundle commit `b0e32a9d20bf1bb973c70a1cdc30beb88fd758d7` serves the
+release downloads. The checked [source manifest](../../downstream/README.md)
+records the source commit and hashes the files admitted from that source.
+
+From the consumer root with the pinned distribution installed, run the
+reader with the expected identity and retain its JSON report. If the pin omits
+`spec_files`, the reader discovers `*.gnn.md` files.
+
+```bash
+python -m gnn.importers check --repo . --expected-tag v5.2.1 \
+  --expected-commit c0becd6aa1bf55e5b865c2fb96ae121232f2c6ca --json
+```
+
+For a consumer whose `.github/GNN.md` declares its conformance workflow and
+job, include `--require-pointer`. Pass its exact `--workflow` and `--job` when
+checking those values against an external expectation. The
+[interoperability guide](../../development/interop.md) describes independent
+source admission and supported pin formats.
 
 Rules that follow from the custody contract:
 
@@ -116,7 +131,8 @@ Rules that follow from the custody contract:
 - A red paired or freshness check is the drift signal. Repair it by re-pinning,
   never by suppressing the check.
 - Different consumers pin independently. Divergent pins between siblings are
-  expected; a *silent* divergence is not.
+  expected. Keep the earlier reviewed pin when the consumer has an explicit
+  hold, and record its owner and reason in the [registry](../../downstream/README.md).
 
 ## 4  The drift guard
 

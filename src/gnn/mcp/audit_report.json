@@ -688,7 +688,7 @@
       "category": "export",
       "fn": "list_export_formats_mcp",
       "documented": true,
-      "description": "List all supported GNN export formats and their descriptions."
+      "description": "List the registered GNN export format names."
     },
     {
       "name": "list_generated_website_pages",
@@ -904,7 +904,7 @@
       "category": "export",
       "fn": "process_export_mcp",
       "documented": true,
-      "description": "Export GNN models to all supported output formats (JSON, YAML, Python, Julia, etc.)."
+      "description": "Export parsed GNN models to JSON, XML, GraphML, GEXF, and pickle."
     },
     {
       "name": "process_gnn_directory",

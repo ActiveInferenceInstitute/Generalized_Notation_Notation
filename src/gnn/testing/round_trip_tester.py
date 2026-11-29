@@ -1018,7 +1018,8 @@ class GNNRoundTripTester(RoundTripComparisonMixin, RoundTripReportMixin):
                             print(
                                 f"         ⚠️  No parser available for {target_format.value}, skipping parse-back"
                             )
-                        # For formats without parsers, we'll mark as successful with warnings
+                        result.success = False
+                        result.verdict = "unavailable"
                         result.add_warning(
                             f"Cannot parse back {target_format.value} - no parser available"
                         )
@@ -1026,7 +1027,8 @@ class GNNRoundTripTester(RoundTripComparisonMixin, RoundTripReportMixin):
                     else:
                         raise e
             else:
-                # For non-markdown formats, we'll mark as successful but with warnings
+                result.success = False
+                result.verdict = "unavailable"
                 result.add_warning(
                     f"Cannot parse back {target_format.value} without full parsing system"
                 )
@@ -1063,13 +1065,15 @@ class GNNRoundTripTester(RoundTripComparisonMixin, RoundTripReportMixin):
                     print("      ➤ Comparing semantic equivalence...")
                 original_count = len(result.differences)
                 self._compare_models(reference_model, parsed_result.model, result)
+                self._record_semantic_verdict(
+                    reference_model, parsed_result.model, result
+                )
                 new_differences = len(result.differences) - original_count
 
                 if LOGGING_CONFIG["enable_detailed_output"]:
-                    if new_differences == 0:
-                        print("         ✓ Models are semantically equivalent")
-                    else:
+                    if new_differences:
                         print(f"         ❌ Found {new_differences} differences")
+                    print(f"         Semantic verification: {result.verdict}")
 
             # Step 5: Validate converted model if validator is available
             if self.validator and TEST_BEHAVIOR_CONFIG["validate_round_trip"]:

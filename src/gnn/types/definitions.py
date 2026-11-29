@@ -149,6 +149,10 @@ class RoundTripResult:
     test_time: float = 0.0
     checksum_original: Optional[str] = None
     checksum_converted: Optional[str] = None
+    verdict: str = "unverified"
+    semantic_sha256_original: str = ""
+    semantic_sha256_converted: str = ""
+    semantic_differences: List[str] = field(default_factory=list)
 
     def add_difference(self, diff: str) -> None:
         """Provide add difference behavior."""

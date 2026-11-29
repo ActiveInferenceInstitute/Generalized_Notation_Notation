@@ -81,8 +81,10 @@ class PipelineOrchestrator:
         return list(steps)
 
     def execute_pipeline(self, pipeline_data: dict | None = None) -> dict:
-        """Execute pipeline."""
+        """Execute the caller's options with this instance's settings as defaults."""
         data = pipeline_data or {}
+        default_steps = None if "steps" in data or "only_steps" in data else self.steps
+        default_verbose = None if "verbose" in data else self.verbose
         result = run_pipeline(
             pipeline_data=data,
             target_dir=data.get("target_dir")
@@ -90,8 +92,8 @@ class PipelineOrchestrator:
             or data.get("temp_dir")
             or self.target_dir,
             output_dir=data.get("output_dir") or self.output_dir,
-            steps=data.get("steps", self.steps),
-            verbose=bool(data.get("verbose", self.verbose)),
+            steps=default_steps,
+            verbose=default_verbose,
         )
         result.setdefault("status", "SUCCESS" if result.get("success") else "FAILED")
         result.setdefault("executed", len(result.get("steps_executed", [])))

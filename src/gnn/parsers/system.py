@@ -131,13 +131,17 @@ class GNNParsingSystem:
     for all supported GNN specification formats.
     """
 
-    def __init__(self, strict_validation: bool = True) -> None:
+    def __init__(
+        self, strict_validation: bool = True, *, strict_structured: bool = False
+    ) -> None:
         """
         Initialize the parsing system.
 
         Args:
             strict_validation: Attach internal model validation diagnostics
                 to successful file and string parses.
+            strict_structured: Admit only explicit canonical JSON and YAML
+                documents without ambiguous mappings or malformed declarations.
         """
         self.strict_validation = strict_validation
         self.parsers: Dict[GNNFormat, GNNParser] = {}
@@ -146,6 +150,9 @@ class GNNParsingSystem:
         self.validator = InternalModelValidator()
 
         self._initialize_parsers()
+        if strict_structured:
+            self.parsers[GNNFormat.JSON] = JSONGNNParser(strict=True)
+            self.parsers[GNNFormat.YAML] = YAMLGNNParser(strict=True)
         self._initialize_serializers()
 
     def _initialize_parsers(self) -> Any:

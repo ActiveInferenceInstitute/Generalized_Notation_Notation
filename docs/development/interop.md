@@ -2,10 +2,11 @@
 
 `generalized-notation-notation` is the installed distribution. Its version, Python
 floor and console script are declared in [pyproject.toml](../../pyproject.toml)
-(Python `>=3.12,<3.15`, and `gnn = gnn.cli:main`). This guide
-describes existing contracts and explicitly identifies surfaces that cannot yet be
-consumed through a common interface. Runtime behavior is unchanged by these
-declarations.
+(Python `>=3.12,<3.15`, and `gnn = gnn.cli:main`). To install the exact v5.2.1
+wheel and verify its download digest without cloning the repository, follow the
+[wheel setup](../SETUP.md#start-with-the-released-wheel). Use installed package
+metadata to read the release version. The current source also exposes it through
+`gnn --version`.
 
 | Axis | Canonical surface | Consumer guidance |
 | --- | --- | --- |
@@ -21,7 +22,8 @@ file and keeps `*.gnn.md` specifications. The installed distribution ships the
 reader for both, so a consumer checks its own checkout with GNN's own code:
 
 ```bash
-python -m gnn.importers check --repo . --expected-commit c0becd6aa1bf55e5b865c2fb96ae121232f2c6ca
+python -m gnn.importers check --repo . --expected-tag v5.2.1 \
+  --expected-commit c0becd6aa1bf55e5b865c2fb96ae121232f2c6ca --json
 ```
 
 It normalizes the pin shapes in use (`commit`/`revision`, `tag`/`release`, the
@@ -32,15 +34,19 @@ contract, not just a parse. Findings carry stable codes (`pin-missing`,
 `pin-schema-unversioned`) and `--json` emits the whole report. The canonical pin
 schema is `gnn-importer-pin/v1`; pins written before the schema are read and reported, never
 rewritten.
-Pins that omit a repository identity remain supported. A present, non-null
+Add `--require-pointer` where the consumer declares a `.github/GNN.md` pointer.
+Use `--workflow` and `--job` to verify its exact workflow path and job key
+against values you expect. A passing report checks declarations and model
+conformance. Native execution and independent source admission have their own
+checks. Pins that omit a repository identity remain supported. A present, non-null
 repository declaration that fails normalization is a `pin-unreadable` error,
 never an omitted value that can bypass the repository comparison.
 
 The estate-wide view is [the downstream registry](../downstream/README.md) and
 its machine-readable mirror
 [importers.json](../downstream/importers.json). `scripts/check_importer_registry.py`
-keeps those two forms one artifact offline; `--online` re-reads origin and is
-report-only.
+checks prose parity, local tag resolution, immutable release links and the
+tracked source manifest offline. `--online` re-reads origin and reports drift.
 
 ### Frozen pre-import resources
 

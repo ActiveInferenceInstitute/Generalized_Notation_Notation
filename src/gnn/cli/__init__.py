@@ -81,7 +81,7 @@ from gnn.cli.helpers import (
     _setup_logging,
     _utf8_output_streams,
 )
-from gnn.cli.parser import build_parser
+from gnn.cli.parser import ArgumentUsageError, build_parser
 
 FEATURES: dict[str, Any] = {
     "subcommands": True,
@@ -134,8 +134,19 @@ SUBCOMMANDS: Final[tuple[str, ...]] = tuple(sorted(COMMAND_HANDLERS))
 def main(argv: Optional[List[str]] = None) -> int:
     """CLI entrypoint."""
     with _utf8_output_streams():
-        parser = build_parser()
-        args = parser.parse_args(argv)
+        arguments = sys.argv[1:] if argv is None else argv
+        options = arguments[: arguments.index("--")] if "--" in arguments else arguments
+        parser = build_parser(machine_errors="--json" in options)
+        try:
+            args = parser.parse_args(arguments)
+        except ArgumentUsageError as exc:
+            candidate = next((arg for arg in options if not arg.startswith("-")), None)
+            _print_envelope(
+                "error",
+                error={"code": "invalid_arguments", "message": str(exc)},
+                command=candidate if candidate in COMMAND_HANDLERS else None,
+            )
+            return EXIT_ERROR
 
         # Setup logging
         _setup_logging(verbose=bool(getattr(args, "verbose", False)))

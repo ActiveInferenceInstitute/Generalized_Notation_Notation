@@ -34,16 +34,35 @@ from .common import (
     Variable,
     VariableType,
 )
+from .structured_admission import unique_string_keys, validate_document
 
 logger = logging.getLogger(__name__)
+
+
+def _load_strict_yaml(content: str) -> Any:
+    """Read safe YAML with the same strict mapping rules as JSON."""
+    if not HAS_YAML:
+        raise ValueError("Strict YAML admission requires PyYAML")
+
+    class UniqueMappingLoader(yaml.SafeLoader):
+        def construct_mapping(self, node: Any, deep: bool = False) -> dict[str, Any]:
+            self.flatten_mapping(node)
+            return unique_string_keys(self.construct_pairs(node, deep=deep))
+
+    loader = UniqueMappingLoader(content)
+    try:
+        return loader.get_single_data()
+    finally:
+        loader.dispose()
 
 
 class YAMLGNNParser(BaseGNNParser):
     """Parser for YAML configuration format."""
 
-    def __init__(self) -> None:
+    def __init__(self, *, strict: bool = False) -> None:
         """Initialize the YAML parser."""
         super().__init__()
+        self.strict = strict
         if not HAS_YAML:
             logger.warning("PyYAML not available, using recovery YAML parser")
 
@@ -68,6 +87,10 @@ class YAMLGNNParser(BaseGNNParser):
         content = content.strip()
 
         try:
+            if self.strict:
+                data = _load_strict_yaml(content)
+                validate_document(data, yaml=True)
+                return self._parse_yaml_data(data)
             # Try to parse with PyYAML if available
             if HAS_YAML:
                 data = yaml.safe_load(content)
