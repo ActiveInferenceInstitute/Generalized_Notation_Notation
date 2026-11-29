@@ -17,6 +17,12 @@ numerical examples. The book itself is not open source.
 
 ## Pinned GNN revision
 
+Origin `main` at [`7f1ed933`](https://github.com/ActiveInferenceInstitute/fundamentals/blob/7f1ed933e44897f8cf477678f59291ddf92209b2/specs/gnn-pin.json)
+declares `v5.3.0` at `8db7dab691a9707854f7aa9622b3e2c269383332` in `specs/gnn-pin.json`
+(observed 2026-11-29).
+
+Earlier v5.2.1 observation.
+
 Origin `main` at [`d8997500`](https://github.com/ActiveInferenceInstitute/fundamentals/blob/d899750095f8fb73c6a78224cb54a62c89583984/specs/gnn-pin.json)
 declares `v5.2.1` at `c0becd6aa1bf55e5b865c2fb96ae121232f2c6ca` in `specs/gnn-pin.json`
 (observed 2026-11-29).
@@ -47,6 +53,6 @@ before the repository's own validator.
 
 ## Verification limits
 
-Not verified: that the current `main` run is green. The pin file and workflow
-definition were read at `main` on 2026-11-02; the check name and the pin file
-path were re-read at `main` on 2026-11-05.
+The v5.3.0 gate checked the released parser, weather POMDP, 29 focused
+binding and model tests, docs, and the manuscript source variables,
+figures and citations. [fundamentals #49](https://github.com/ActiveInferenceInstitute/fundamentals/pull/49)

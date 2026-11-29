@@ -17,6 +17,12 @@ validation.
 
 ## Pinned GNN revision
 
+Origin `main` at [`806b7002`](https://github.com/ActiveInferenceInstitute/ActiveBlockference/blob/806b7002aae7f91f9ac399e5e01e03ea3ff1e902/specs/gnn-pin.json)
+declares `v5.3.0` at `8db7dab691a9707854f7aa9622b3e2c269383332` in `specs/gnn-pin.json`
+(observed 2026-11-29).
+
+Earlier v5.2.1 observation.
+
 Origin `main` at [`a4753c94`](https://github.com/ActiveInferenceInstitute/ActiveBlockference/blob/a4753c94a165b30ef25b2b6216049df1b7f16bfa/specs/gnn-pin.json)
 declares `v5.2.1` at `c0becd6aa1bf55e5b865c2fb96ae121232f2c6ca` in `specs/gnn-pin.json`
 (observed 2026-11-29).

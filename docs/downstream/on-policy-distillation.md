@@ -18,6 +18,12 @@ specifications carry the small models the argument depends on.
 
 ## Pinned GNN revision
 
+Origin `main` at [`23ced63b`](https://github.com/ActiveInferenceInstitute/on_policy_distillation/blob/23ced63bf8c43e360d8db1c325e6fc1840dcfb5f/gnn/upstream.json)
+declares `v5.3.0` at `8db7dab691a9707854f7aa9622b3e2c269383332` in `gnn/upstream.json`
+(observed 2026-11-29).
+
+Earlier v5.2.1 observation.
+
 Origin `main` at [`0c3cb457`](https://github.com/ActiveInferenceInstitute/on_policy_distillation/blob/0c3cb45749adba2d7824b00c62bc83e8ae5a1f05/gnn/upstream.json)
 declares `v5.2.1` at `c0becd6aa1bf55e5b865c2fb96ae121232f2c6ca` in `gnn/upstream.json`
 (observed 2026-11-29).
@@ -48,5 +54,5 @@ Earlier v5.1.0 observation follows.
 
 ## Verification limits
 
-Not verified: that the current `main` run is green. The pin file, specifications
-and workflow definition were read at `main` on 2026-11-02.
+The installed v5.3.0 reader validated all three specifications. The
+local gate passed 25 interoperability and 12 documentation tests. [on_policy_distillation #35](https://github.com/ActiveInferenceInstitute/on_policy_distillation/pull/35)

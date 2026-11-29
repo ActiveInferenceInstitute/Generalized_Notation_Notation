@@ -5,6 +5,13 @@ teaches the notation using a lab and maintained model examples. Its
 [model guide](https://github.com/ActiveInferenceInstitute/courses/blob/289a8cdd39853f5f650d19541bda71775f5b6f21/course_development/gnn/01_gnn_syntax/models/README.md)
 records the provenance of the exemplars.
 
+The [pin on `main`](https://github.com/ActiveInferenceInstitute/courses/blob/4249337a5d094d0b95b0859ffc4f5c5f56122d5d/.github/gnn-pin.json)
+read on 2026-11-29 records `v5.3.0` at `8db7dab691a9707854f7aa9622b3e2c269383332`.
+The [CI workflow](https://github.com/ActiveInferenceInstitute/courses/blob/4249337a5d094d0b95b0859ffc4f5c5f56122d5d/.github/workflows/ci.yml)
+declares a dedicated `gnn-conformance` job.
+
+Earlier v5.2.1 observation.
+
 The [pin on `main`](https://github.com/ActiveInferenceInstitute/courses/blob/289a8cdd39853f5f650d19541bda71775f5b6f21/.github/gnn-pin.json)
 read on 2026-11-29 records `v5.2.1` at `c0becd6aa1bf55e5b865c2fb96ae121232f2c6ca`.
 The [CI workflow](https://github.com/ActiveInferenceInstitute/courses/blob/289a8cdd39853f5f650d19541bda71775f5b6f21/.github/workflows/ci.yml)
