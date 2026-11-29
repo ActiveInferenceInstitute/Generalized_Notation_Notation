@@ -1,6 +1,6 @@
 # TO-DO — GNN next steps
 
-Updated for the GNN 5.2.1 follow-through.
+Updated for the GNN 5.3.0 release.
 Current software version is owned by [pyproject.toml](pyproject.toml).
 [GitHub release records](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/releases)
 own exact tags, accepted sources, checks and public artifacts. Version metadata
@@ -82,6 +82,19 @@ labels, 15 resolve and 49 remain `candidate_only` alignments. `import gnn` and
 
 See the [current published source release](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/releases/latest)
 for the latest accepted tag and assets.
+
+[GNN 5.3.0](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/releases/tag/v5.3.0) tags source
+`8db7dab691a9707854f7aa9622b3e2c269383332`. The
+[qualification record](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/blob/854c4d8831c69bcf7be03c62bc3454c9f7be3147/release-qualification.json)
+reports 9,812 passing repository tests, 78.64% core coverage, clean Linux
+wheel and sdist installation on CPython 3.12.15 and 3.14.10, and independent
+manuscript rerendering. The reciprocal FEP_Formal revision `ce0e6f27f75270ffca77a496de46b575d80915ce`
+passed both Python rows and the fresh static Lean proof. The 35-consumer
+preview checked 52 actual specifications. Current public pins and active
+consumer evidence are recorded in the [downstream registry](docs/downstream/README.md).
+
+### Earlier checkpoints
+
 [GNN 5.2.1](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/releases/tag/v5.2.1)
 tags source `c0becd6aa1bf55e5b865c2fb96ae121232f2c6ca`. The
 [public qualification receipt](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/blob/b0e32a9d20bf1bb973c70a1cdc30beb88fd758d7/release-qualification.json)

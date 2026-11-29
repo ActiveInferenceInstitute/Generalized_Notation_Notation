@@ -5,6 +5,13 @@ and a [model publication example](https://github.com/ActiveInferenceInstitute/py
 for exchanging PyMDP model descriptions with GNN. The active pin records
 the bridge's upstream parser revision and declares zero standalone specifications.
 
+The [pin on `master`](https://github.com/ActiveInferenceInstitute/pymdp/blob/d275320cd098274db900d7a53695ecd43023bcc9/.github/gnn-pin.json)
+read on 2026-11-29 records `v5.3.0` at `8db7dab691a9707854f7aa9622b3e2c269383332`.
+The [pointer](https://github.com/ActiveInferenceInstitute/pymdp/blob/d275320cd098274db900d7a53695ecd43023bcc9/.github/GNN.md)
+names the maintained local `./gate.sh gnn` arm.
+
+Earlier v5.2.1 observation.
+
 The [pin on `master`](https://github.com/ActiveInferenceInstitute/pymdp/blob/f207f555c6879404656eb2d4ff020e889e01a17c/.github/gnn-pin.json)
 read on 2026-11-29 records `v5.2.1` at `c0becd6aa1bf55e5b865c2fb96ae121232f2c6ca`.
 The [pointer](https://github.com/ActiveInferenceInstitute/pymdp/blob/f207f555c6879404656eb2d4ff020e889e01a17c/.github/GNN.md)

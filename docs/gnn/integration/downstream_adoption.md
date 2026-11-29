@@ -95,15 +95,15 @@ pin, or the path already registered for the consumer in the
 {
   "schema": "gnn-importer-pin/v1",
   "repository": "ActiveInferenceInstitute/Generalized_Notation_Notation",
-  "tag": "v5.2.1",
-  "commit": "c0becd6aa1bf55e5b865c2fb96ae121232f2c6ca",
+  "tag": "v5.3.0",
+  "commit": "8db7dab691a9707854f7aa9622b3e2c269383332",
   "recorded": "2026-11-29"
 }
 ```
 
-The [v5.2.1 software tag](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/releases/tag/v5.2.1)
+The [v5.3.0 software tag](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/releases/tag/v5.3.0)
 resolves to the reviewed source commit used in importer pins. The separate
-immutable bundle commit `b0e32a9d20bf1bb973c70a1cdc30beb88fd758d7` serves the
+immutable bundle commit `854c4d8831c69bcf7be03c62bc3454c9f7be3147` serves the
 release downloads. The checked [source manifest](../../downstream/README.md)
 records the source commit and hashes the files admitted from that source.
 
@@ -112,8 +112,8 @@ reader with the expected identity and retain its JSON report. If the pin omits
 `spec_files`, the reader discovers `*.gnn.md` files.
 
 ```bash
-python -m gnn.importers check --repo . --expected-tag v5.2.1 \
-  --expected-commit c0becd6aa1bf55e5b865c2fb96ae121232f2c6ca --json
+python -m gnn.importers check --repo . --expected-tag v5.3.0 \
+  --expected-commit 8db7dab691a9707854f7aa9622b3e2c269383332 --json
 ```
 
 For a consumer whose `.github/GNN.md` declares its conformance workflow and
