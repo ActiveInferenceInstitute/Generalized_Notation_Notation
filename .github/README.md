@@ -28,13 +28,13 @@ scientific workflow** spanning parsing, validation, visualization, simulation,
 analysis and publication. Start with the CLI below, or explore the
 [Python and service interfaces](#interfaces).
 
-**Software:** 5.2.0. [Published release records](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/releases) own accepted tags and assets.
+**Software:** 5.2.1. [Published release records](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/releases) own accepted tags and assets.
 
 The [downstream importer registry](../docs/downstream/README.md) records the
 verified v5.2.0 pins. Consumers use `gnn.importers` to normalize pin files and
 validate model specifications. The
 [GNNâ€“FEP contract](../docs/workflows/gnn-fep.md) describes the separate
-source-hash pair. See the [5.2.0 changes](../CHANGELOG.md#520---2026-11-28)
+source-hash pair. See the [5.2.1 changes](../CHANGELOG.md#521---2026-11-28)
 and the [package metadata](../pyproject.toml).
 
 ## Start here
@@ -61,7 +61,7 @@ supported uv-only Gradio/Pillow override. Native GUI callbacks use Python 3.12â€
 ```bash
 git clone https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation.git
 cd Generalized_Notation_Notation
-git checkout v5.2.0
+git checkout v5.2.1
 uv sync --frozen --python 3.14
 ```
 
