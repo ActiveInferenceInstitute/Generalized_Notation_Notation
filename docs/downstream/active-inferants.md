@@ -16,6 +16,12 @@ benchmarking.
 
 ## Pinned GNN revision
 
+Origin `main` at [`40121fae`](https://github.com/ActiveInferenceInstitute/Active_InferAnts/blob/40121fae81af2fbe176db4bc3c9cf7a46634a29a/gnn/upstream.json)
+declares `v5.2.1` at `c0becd6aa1bf55e5b865c2fb96ae121232f2c6ca` in `gnn/upstream.json`
+(observed 2026-11-29).
+
+Earlier v5.2.0 observation:
+
 Origin `main` at [`3203cb39`](https://github.com/ActiveInferenceInstitute/Active_InferAnts/blob/3203cb3997a8ed4c9bda17c774e0815250b2d354/gnn/upstream.json)
 declares `v5.2.0` at `4a7cccce6d4d7cb483f00323ec5cdd79300f3464` in `gnn/upstream.json`
 (observed 2026-11-28).

@@ -31,7 +31,7 @@ analysis and publication. Start with the CLI below, or explore the
 **Software:** 5.2.1. [Published release records](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/releases) own accepted tags and assets.
 
 The [downstream importer registry](../docs/downstream/README.md) records the
-verified v5.2.0 pins. Consumers use `gnn.importers` to normalize pin files and
+verified public pins. Consumers use `gnn.importers` to normalize pin files and
 validate model specifications. The
 [GNN–FEP contract](../docs/workflows/gnn-fep.md) describes the separate
 source-hash pair. See the [5.2.1 changes](../CHANGELOG.md#521---2026-11-28)
@@ -313,8 +313,8 @@ workflow. The [module documentation index](../docs/gnn/modules/README.md) and
 
 ## Release artifacts and citation
 
-The [v5.2.0 release](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/releases/tag/v5.2.0) links
-to the [immutable distribution bundle](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/tree/3af3c273f36c568a687d4bd5cd146ae1cbe71ea8).
+The [v5.2.1 release](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/releases/tag/v5.2.1) links
+to the [immutable distribution bundle](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/tree/b0e32a9d20bf1bb973c70a1cdc30beb88fd758d7).
 It includes the wheel, source distribution, manuscript, source manifest,
 importer bootstrap, qualification record and checksums. The
 [changelog](../CHANGELOG.md) describes each release's changes.

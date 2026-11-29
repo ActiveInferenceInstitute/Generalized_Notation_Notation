@@ -1,7 +1,7 @@
 # fep_formal
 
 **Repository**: [`ActiveInferenceInstitute/fep_formal`](https://github.com/ActiveInferenceInstitute/fep_formal)
-· **Default branch**: `main` · **Source pair verified**: 2026-11-27.
+· **Default branch**: `main` · **Source pair verified**: 2026-11-29.
 
 ## What it models
 
@@ -23,27 +23,32 @@ documents rather than a corpus of generative models.
 
 ## Pinned GNN revision
 
-The bridge source pin binds an exact GNN commit and its contract files by
-content hash. Two pin files carry the bridge:
+The bridge source pin records a separately qualified content-hash pair.
 
 - `specs/gnn-bridge-w1-bridge-operations/syntax-pin.json` records SHA-256
   hashes for GNN's `docs/gnn/gnn_syntax.md` and
   `src/gnn/pipeline/step_registry.py`.
-- `specs/gnn-bridge-w2-source-custody/source-pin.json` on FEP_Formal's default
-  branch records GNN source commit `1e3235b06aab576369a522b1dd330692e0457390` with
-  SHA-256 hashes for the six declared contract files (`pyproject.toml`,
-  `uv.lock`, `src/gnn/main.py`, `docs/gnn/gnn_syntax.md`,
-  `src/gnn/pipeline/step_registry.py`,
-  `docs/other/fep_lean/bridge-contract.md`), and the `fep_lean` companion
-  source commit `440bcaa0eeb4f7948b774ef9c118f83adbb61719` with its own file
-  hashes.
+- [`specs/gnn-bridge-w2-source-custody/source-pin.json`](https://github.com/ActiveInferenceInstitute/fep_formal/blob/9590a959d3bad589d42e662a15137f9a353a1c1d/specs/gnn-bridge-w2-source-custody/source-pin.json)
+  binds GNN producer `727fd8eb963dc046401f1b6ad232c0faa49c78e6` and the six owner files
+  (`pyproject.toml`, `uv.lock`, `src/gnn/main.py`,
+  `docs/gnn/gnn_syntax.md`, `src/gnn/pipeline/step_registry.py`, and
+  `docs/other/fep_lean/bridge-contract.md`). The companion source
+  `fep_lean` is separately bound at `9cef72a7bb8ce8f692cb47332446d1bdd73456f1`.
 
-The [reciprocal GNN pin](../../.github/fep-lean-pair.json) identifies the FEP
-qualification to verify for that GNN checkout. FEP_Formal merged its v5.2.0
-candidate qualification at `9cef72a7bb8ce8f692cb47332446d1bdd73456f1`.
+The [reciprocal GNN pin](../../.github/fep-lean-pair.json) names
+FEP_Formal `9590a959d3bad589d42e662a15137f9a353a1c1d`. The released GNN
+source `c0becd6aa1bf55e5b865c2fb96ae121232f2c6ca`
+matches all six hashes at the paired producer revision. [FEP PR #279](https://github.com/ActiveInferenceInstitute/fep_formal/pull/279) records the accepted local qualification.
+
+The earlier v5.2.0 qualification at `9cef72a7bb8ce8f692cb47332446d1bdd73456f1`
+bound producer `1e3235b06aab576369a522b1dd330692e0457390` and
+the earlier companion `440bcaa0eeb4f7948b774ef9c118f83adbb61719`.
 
 ## Conformance and validation evidence
 
+- [FEP PR #279](https://github.com/ActiveInferenceInstitute/fep_formal/pull/279) records the current paired
+  source and fresh Lean 4.36.0 compilation of 12 Q7 theorem
+  signatures. The receipt covers the declared static numerical scope.
 - Automatic, on every push and pull request: the `.github/workflows/ci.yml`
   `python` job runs the step "Check the frozen-custody bridge gates", which
   validates committed bridge artifacts
@@ -67,7 +72,7 @@ candidate qualification at `9cef72a7bb8ce8f692cb47332446d1bdd73456f1`.
 - Dispatch-only: `.github/workflows/source-pair-qualification.yml` job
   `qualify-source-pair` takes explicit `fep_revision` and `gnn_revision` inputs
   (40-character lowercase hex) and validates them when the workflow runs.
-- [FEP PR #278](https://github.com/ActiveInferenceInstitute/fep_formal/pull/278)
+- Earlier [FEP PR #278](https://github.com/ActiveInferenceInstitute/fep_formal/pull/278)
   records local source-binding, finite and continuous emit checks, the Q7
   render, portability checks on four Python runtimes, and fresh Lean
   compilation of 12 Q7 theorem signatures. The independent receipt check

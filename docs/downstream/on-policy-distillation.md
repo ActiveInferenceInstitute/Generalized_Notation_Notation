@@ -18,6 +18,12 @@ specifications carry the small models the argument depends on.
 
 ## Pinned GNN revision
 
+Origin `main` at [`0c3cb457`](https://github.com/ActiveInferenceInstitute/on_policy_distillation/blob/0c3cb45749adba2d7824b00c62bc83e8ae5a1f05/gnn/upstream.json)
+declares `v5.2.1` at `c0becd6aa1bf55e5b865c2fb96ae121232f2c6ca` in `gnn/upstream.json`
+(observed 2026-11-29).
+
+Earlier v5.2.0 observation:
+
 Origin `main` at [`e3506797`](https://github.com/ActiveInferenceInstitute/on_policy_distillation/blob/e3506797fe9f1656b68e541954c0e5209dee6d25/gnn/upstream.json)
 declares `v5.2.0` at `4a7cccce6d4d7cb483f00323ec5cdd79300f3464` in `gnn/upstream.json`
 (observed 2026-11-28).
