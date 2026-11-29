@@ -68,7 +68,7 @@ class PythonSerializer(BaseGNNSerializer):
             lines.append("        }")
             lines.append("")
 
-        # Keep the legacy alias for readers of older Python model payloads.
+        # Include the alias understood by existing Python payload readers.
         model_data = self._create_embedded_model_data(model)
         for parameter in model_data["parameters"]:
             parameter["param_type"] = parameter["type_hint"] or "constant"
