@@ -15,6 +15,7 @@ from typing import Any
 import numpy as np
 
 from .witness_source import (
+    GAUSSIAN_SMOOTHING_SOURCE,
     _array,
     _json,
     condition_joint_gaussian,
@@ -25,9 +26,11 @@ from .witness_source import (
 SCHEMA = "gnn-semantic-witness-v2"
 COMPOSITION_SCHEMA = "gnn-semantic-witness-v3"
 SMOOTHING_SCHEMA = "gnn-semantic-witness-v4"
-SCHEMAS = (SCHEMA, COMPOSITION_SCHEMA, SMOOTHING_SCHEMA)
+GAUSSIAN_SMOOTHING_SCHEMA = "gnn-semantic-witness-v5"
+SCHEMAS = (SCHEMA, COMPOSITION_SCHEMA, SMOOTHING_SCHEMA, GAUSSIAN_SMOOTHING_SCHEMA)
 SMOOTHING_CONTRACT = "gnn_finite_fixed_action_smoother_v1"
 SMOOTHING_FRAMEWORKS = ("bnlearn", "pgmpy")
+GAUSSIAN_SMOOTHING_CONTRACT = "gnn_lgssm_fixed_observation_smoother_v1"
 FILTERING_CONTRACTS = ("bnlearn_fixed_action_filter_v1", "gnn_lgssm_filter_v1")
 ATOL = 1e-12
 RTOL = 1e-10
@@ -312,6 +315,11 @@ def build_semantic_witness(
     source_artifact, result_artifact = _artifact(source), _artifact(result)
     program_artifact = _artifact(program) if program is not None else None
     contract = read_source(source)
+    gaussian_smoothing = contract["schema"] == GAUSSIAN_SMOOTHING_SOURCE
+    if gaussian_smoothing and schema not in (None, GAUSSIAN_SMOOTHING_SCHEMA):
+        raise ValueError(
+            "fixed-observation Gaussian smoothing requires its own receipt schema"
+        )
     if contract["model"] == "gaussian_product":
         from .witness_composition import build_composition_witness
 
@@ -328,7 +336,12 @@ def build_semantic_witness(
     if not isinstance(payload, dict):
         raise ValueError("native result must be a JSON object")
     finite = contract["model"] == "finite"
-    observations = payload.get("observations" if finite else "observations_continuous")
+    reported_observations = payload.get(
+        "observations" if finite else "observations_continuous"
+    )
+    observations = (
+        contract["observations"] if gaussian_smoothing else reported_observations
+    )
     actions = payload.get("transition_actions") if finite else []
     if not isinstance(observations, list) or not isinstance(actions, list):
         raise ValueError(
@@ -352,7 +365,11 @@ def build_semantic_witness(
         "num_timesteps": t,
         "num_states": len(contract["state_ids"]),
         "num_observations": len(contract["observation_ids"]),
-        "random_seed": contract["model_parameters"]["random_seed"],
+        **(
+            {}
+            if gaussian_smoothing
+            else {"random_seed": contract["model_parameters"]["random_seed"]}
+        ),
         "inference_contract": "bnlearn_fixed_action_filter_v1"
         if finite
         else "gnn_lgssm_filter_v1",
@@ -361,13 +378,35 @@ def build_semantic_witness(
         else "gaussian_filtering",
         "control_mode": "fixed_transition_actions" if finite else "passive",
     }
+    if gaussian_smoothing:
+        identity.update(
+            question="smoothing",
+            source_sha256=contract["source_sha256"],
+            state_ids=contract["state_ids"],
+            observation_ids=contract["observation_ids"],
+            inference_contract=GAUSSIAN_SMOOTHING_CONTRACT,
+            inference_mode="gaussian_smoothing",
+        )
     comparisons = {
         f"identity:{key}": _identity(value, payload.get(key))
         for key, value in identity.items()
     }
-    comparisons.update(_declared_checks(payload, contract))
+    if gaussian_smoothing:
+        comparisons.update(
+            _declared_checks(
+                payload,
+                contract,
+                schema_version=GAUSSIAN_SMOOTHING_CONTRACT,
+                frameworks=("rxinfer",),
+            )
+        )
+        comparisons["observations_continuous"] = _quantity(
+            observations, reported_observations, exact=True
+        )
+    else:
+        comparisons.update(_declared_checks(payload, contract))
     comparisons.update(_candidate_validity(payload, contract))
-    if contract["question"] != "filtering":
+    if contract["question"] != "filtering" and not gaussian_smoothing:
         comparisons["identity:question"] = _row(
             "refused",
             "native adapter admits filtering only; smoothing requires a separate result contract",
@@ -409,21 +448,25 @@ def build_semantic_witness(
         comparisons[key] = row
     candidate = {key: deepcopy(payload.get(key)) for key in identity}
     candidate.update(
-        observations=observations,
+        observations=reported_observations,
         transition_actions=actions,
         quantities={key: deepcopy(payload.get(key)) for key in quantities},
     )
     reference = {
-        "algorithm": "finite_complete_path_enumeration"
-        if finite
-        else "joint_gaussian_prefix_conditioning",
+        "algorithm": (
+            "joint_gaussian_full_sequence_conditioning"
+            if gaussian_smoothing
+            else "finite_complete_path_enumeration"
+            if finite
+            else "joint_gaussian_prefix_conditioning"
+        ),
         "quantities": quantities,
         "observations": observations,
         "transition_actions": actions,
         "conditioning_horizon": identity["conditioning_horizon"],
     }
     return {
-        "schema": SCHEMA,
+        "schema": GAUSSIAN_SMOOTHING_SCHEMA if gaussian_smoothing else SCHEMA,
         "status": _outcome(comparisons),
         "source_contract": contract,
         "reference": reference,
@@ -437,7 +480,11 @@ def build_semantic_witness(
             "axes": contract["axes"],
             "conditioning_horizon": identity["conditioning_horizon"],
             "label_mapping": "Ordered source labels name numeric axes; native label provenance is not authenticated.",
-            "scope": "One stationary factor, fixed exogenous actions or passive LGSSM; float64; at most eight times/four dimensions; no planning, coupled/hybrid semantics or universal equivalence.",
+            "scope": (
+                "One passive stationary LGSSM with source-authored fixed observations and full-sequence smoothing; float64; at most eight times/four dimensions."
+                if gaussian_smoothing
+                else "One stationary factor, fixed exogenous actions or passive LGSSM; float64; at most eight times/four dimensions; no planning, coupled/hybrid semantics or universal equivalence."
+            ),
         },
         "artifacts": {
             "source": source_artifact,
@@ -459,6 +506,11 @@ def build_semantic_witness(
                     "torch_version",
                 )
                 if key in payload
+            }
+            | {
+                key: payload[key]
+                for key in ("julia_version", "rxinfer_version")
+                if gaussian_smoothing and key in payload
             },
         },
     }

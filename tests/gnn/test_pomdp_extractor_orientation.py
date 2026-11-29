@@ -27,8 +27,45 @@ from gnn.extract.pomdp_extractor import (
     canonicalize_pomdp,
     extract_pomdp_from_file,
 )
+from gnn.render.pomdp_processor import POMDPRenderProcessor
 
 REPO = Path(__file__).resolve().parents[2]
+
+
+def test_factorized_fixture_declares_existing_transition_reading(tmp_path, caplog):
+    fixture = REPO / "input/gnn_files/structured/factorized_posterior.md"
+    first = extract_pomdp_from_file(fixture, on_error="raise")
+    assert first is not None
+    processor = POMDPRenderProcessor(tmp_path)
+    declared = processor._pomdp_to_gnn_spec(first)
+    raw = np.asarray(first.matrices["B_f0"])
+    transition = declared["structured_pomdp"]["matrix_provenance"]["B_f0"]
+    assert transition["source_order"] == "action_previous_state_next_state"
+    assert transition["declared_order_explicit"]
+    assert raw[1, 0, 1] == 0.9
+    assert raw[1, 1, 0] == 0.0
+    joint = np.asarray(declared["initialparameterization"]["B"])
+    assert joint[2, 0, 1] == 0.9
+    assert joint[0, 2, 1] == 0.0
+    assert "B_f0 has multiple stochastic axis orders" not in caplog.text
+
+    old_text = fixture.read_text().replace(
+        "b_tensor_order_f0: action_previous_state_next_state\n", ""
+    )
+    for name, size in (("D_f0", 4), ("D_f1", 2), ("C_m0", 3), ("C_m1", 2)):
+        old_text = old_text.replace(f"{name}[{size},", f"{name}[{size},1,")
+    previous = tmp_path / "undeclared.md"
+    previous.write_text(old_text)
+    earlier = extract_pomdp_from_file(previous, on_error="raise")
+    assert earlier is not None
+    inferred = processor._pomdp_to_gnn_spec(earlier)
+    assert "B_f0 has multiple stochastic axis orders" in caplog.text
+    for key in ("A", "B", "C", "D"):
+        np.testing.assert_array_equal(
+            declared["initialparameterization"][key],
+            inferred["initialparameterization"][key],
+        )
+
 
 # Row-stochastic-only slices: each row sums to 1.0, no column does —
 # orientation detection is decisive (positive evidence).

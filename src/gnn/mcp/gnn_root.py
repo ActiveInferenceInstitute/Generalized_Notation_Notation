@@ -146,6 +146,18 @@ def validate_gnn_content(
             "semantic_checksum": result.semantic_checksum,
             "cross_format_consistent": result.cross_format_consistent,
             "round_trip_success_rate": result.get_round_trip_success_rate(),
+            "round_trip_results": [
+                {
+                    "source_format": row.source_format.value,
+                    "target_format": row.target_format.value,
+                    "success": row.success,
+                    "verdict": row.verdict,
+                    "semantic_sha256_original": row.semantic_sha256_original,
+                    "semantic_sha256_converted": row.semantic_sha256_converted,
+                    "semantic_differences": row.semantic_differences,
+                }
+                for row in result.round_trip_results
+            ],
             "performance_metrics": result.performance_metrics,
         }
 

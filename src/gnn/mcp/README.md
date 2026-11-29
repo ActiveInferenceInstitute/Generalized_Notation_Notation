@@ -118,6 +118,13 @@ Implementation lives at `src/gnn/mcp/processors.py`; validators come from `gnn.s
 - Model structure analysis
 - Parameter extraction and validation
 
+Call `validate_gnn_content` with `validation_level="round_trip"` and
+`enable_round_trip=true` to request JSON, XML, and YAML conversion checks.
+`round_trip_results` reports the source and target format, conversion success,
+semantic verdict, original and converted semantic SHA-256, and any semantic
+differences for each attempted format. Ordinary validation returns an empty
+list. `round_trip_success_rate` measures conversion success.
+
 ### Type Checker (`src/gnn/type_checker/mcp.py`)
 - GNN syntax validation
 - Resource estimation

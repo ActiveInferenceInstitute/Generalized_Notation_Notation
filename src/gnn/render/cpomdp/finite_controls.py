@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import math
+from collections.abc import Callable
 from numbers import Real
 from typing import Any
 
@@ -10,6 +11,8 @@ from .admission import MAX_ESTIMATED_BYTES, MAX_POLICIES, MAX_STEP_EVALUATIONS
 
 FINITE_CONTROL_CONTRACT = "gnn-cpomdp-finite-actions-v1"
 CANDIDATE_SEARCH_CONTRACT = "gnn-cpomdp-candidate-sequences-v1"
+TRANSITION_SEARCH_CONTRACT = "gnn-cpomdp-candidate-transitions-v1"
+MAX_TRANSITION_HORIZON = 64
 
 
 def _label(value: object, source: str) -> str:
@@ -146,4 +149,90 @@ def candidate_search(raw: object, action_ids: list[str]) -> dict[str, Any]:
         "version": version,
         "horizon": horizon,
         "policies": sequences,
+    }
+
+
+def transition_candidate_search(
+    raw: dict[str, Any],
+    action_ids: list[str],
+    admit: Callable[[int, int], None],
+) -> dict[str, Any]:
+    """Compile all fixed-length paths through source-declared action transitions."""
+    keys = {"contract", "version", "horizon", "start_actions", "transitions"}
+    if set(raw) != keys:
+        raise ValueError(f"cpomdp transition search requires exactly {sorted(keys)}")
+    version = _label(raw["version"], "cpomdp_search")
+    horizon = raw["horizon"]
+    if type(horizon) is not int or not 1 <= horizon <= MAX_TRANSITION_HORIZON:
+        raise ValueError(
+            f"cpomdp transition search horizon requires 1..{MAX_TRANSITION_HORIZON}"
+        )
+    action_set = set(action_ids)
+    authored_edges = raw["transitions"]
+    if not isinstance(authored_edges, dict) or set(authored_edges) != action_set:
+        raise ValueError("cpomdp transitions require one row per declared action")
+    ordered_index = {action: index for index, action in enumerate(action_ids)}
+
+    def ordered_subset(value: object, label: str) -> list[str]:
+        if not isinstance(value, (list, tuple)) or len(value) > len(action_ids):
+            raise ValueError(f"{label} must be a bounded list of declared action IDs")
+        subset: set[str] = set()
+        for action in value:
+            if not isinstance(action, str) or action not in action_set:
+                raise ValueError(f"{label} must reference declared action IDs")
+            if action in subset:
+                raise ValueError(f"{label} must contain distinct action IDs")
+            subset.add(action)
+        return sorted(subset, key=ordered_index.__getitem__)
+
+    starts = ordered_subset(raw["start_actions"], "cpomdp start_actions")
+    if not starts:
+        raise ValueError("cpomdp start_actions must not be empty")
+    transitions = {}
+    work = len(action_ids) * horizon
+    for action in action_ids:
+        targets = ordered_subset(
+            authored_edges[action], f"cpomdp transitions[{action!r}]"
+        )
+        work += len(targets) * horizon
+        if work > MAX_STEP_EVALUATIONS:
+            raise ValueError("cpomdp transition graph exceeds max_step_evaluations")
+        transitions[action] = targets
+
+    # Count suffixes with saturation before materializing any policy list.
+    maximum = min(MAX_POLICIES, MAX_STEP_EVALUATIONS // horizon)
+    suffix_counts = [dict.fromkeys(action_ids, 1)]
+    for _ in range(horizon - 1):
+        previous = suffix_counts[-1]
+        suffix_counts.append(
+            {
+                action: min(maximum + 1, sum(previous[end] for end in targets))
+                for action, targets in transitions.items()
+            }
+        )
+    count = sum(suffix_counts[-1][action] for action in starts)
+    if not count:
+        raise ValueError(
+            "cpomdp transition search has no legal policy at the declared horizon"
+        )
+    if count > MAX_POLICIES:
+        raise ValueError("cpomdp transition search exceeds max_policies")
+    if count * horizon > MAX_STEP_EVALUATIONS:
+        raise ValueError("cpomdp transition search exceeds max_step_evaluations")
+    admit(horizon, count)
+    policies = [[action] for action in starts if suffix_counts[-1][action]]
+    for remaining in range(horizon - 2, -1, -1):
+        policies = [
+            [*prefix, action]
+            for prefix in policies
+            for action in transitions[prefix[-1]]
+            if suffix_counts[remaining][action]
+        ]
+    return {
+        "contract": TRANSITION_SEARCH_CONTRACT,
+        "version": version,
+        "horizon": horizon,
+        "start_actions": starts,
+        "transitions": transitions,
+        "policies": policies,
     }

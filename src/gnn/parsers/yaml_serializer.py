@@ -72,7 +72,7 @@ class YAMLSerializer(BaseGNNSerializer):
                     "format": eq.format,
                     "description": eq.description,
                 }
-                for eq in sorted(model.equations, key=lambda e: e.label or "")
+                for eq in model.equations
             ],
             "time_specification": {
                 "time_type": model.time_specification.time_type,

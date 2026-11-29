@@ -60,10 +60,10 @@ B_f1[2,2,type=float]      # Goal transitions (typically identity — goal is sta
 
 # Priors and preferences
 
-D_f0[4,1,type=float]      # Prior over locations (uniform)
-D_f1[2,1,type=float]      # Prior over goals
-C_m0[3,1,type=float]      # Visual preferences
-C_m1[2,1,type=float]      # Proprioceptive preferences
+D_f0[4,type=float]        # Prior over locations (uniform)
+D_f1[2,type=float]        # Prior over goals
+C_m0[3,type=float]        # Visual preferences
+C_m1[2,type=float]        # Proprioceptive preferences
 
 ## Connections
 
@@ -121,7 +121,7 @@ C_m0={(0.0, 0.0, 1.0)}
 
 C_m1={(0.5, 0.5)}
 
-# B_f0: location transitions (depends on action)
+# B_f0: stored as B_f0[action, previous_state, next_state]
 
 B_f0={
   ( (0.9,0.1,0.0,0.0), (0.1,0.9,0.0,0.0), (0.0,0.0,0.9,0.1), (0.0,0.0,0.1,0.9) ),
@@ -179,6 +179,7 @@ num_hidden_states_factor1: 2
 num_obs_modality0: 3
 num_obs_modality1: 2
 num_actions: 3
+b_tensor_order_f0: action_previous_state_next_state
 num_factors: 2
 num_modalities: 2
 num_timesteps: 15

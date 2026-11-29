@@ -69,7 +69,13 @@ def render_gnn_to_cpomdp(
         return False, UNSUPPORTED_MESSAGE, []
 
     try:
-        from gnn.render.cpomdp.finite_controls import candidate_search, finite_controls
+        from gnn.render.cpomdp.admission import admit_search
+        from gnn.render.cpomdp.finite_controls import (
+            TRANSITION_SEARCH_CONTRACT,
+            candidate_search,
+            finite_controls,
+            transition_candidate_search,
+        )
         from gnn.render.pomdp_contract import (
             detect_model_kinds,
             unsupported_composition_reason,
@@ -105,9 +111,36 @@ def render_gnn_to_cpomdp(
                 raise ValueError(
                     "cpomdp_search requires source-declared cpomdp_control"
                 )
-            action_ids = resolved["finite_controls"]["action_ids"]
-            search = candidate_search(searches[0], action_ids)
-            if any(candidate_search(raw, action_ids) != search for raw in searches[1:]):
+            control = resolved["finite_controls"]
+            action_ids = control["action_ids"]
+
+            def admit_transitions(horizon: int, candidate_count: int) -> None:
+                admit_search(
+                    spec.n,
+                    spec.m,
+                    len(control["control_matrix"][0]),
+                    spec.num_timesteps,
+                    horizon,
+                    True,
+                    resolved["max_policies"],
+                    resolved["max_step_evaluations"],
+                    resolved["max_estimated_bytes"],
+                    action_count=len(action_ids),
+                    candidate_count=candidate_count,
+                )
+
+            def compile_search(raw: object) -> dict[str, Any]:
+                if (
+                    isinstance(raw, dict)
+                    and raw.get("contract") == TRANSITION_SEARCH_CONTRACT
+                ):
+                    return transition_candidate_search(
+                        raw, action_ids, admit_transitions
+                    )
+                return candidate_search(raw, action_ids)
+
+            search = compile_search(searches[0])
+            if any(compile_search(raw) != search for raw in searches[1:]):
                 raise ValueError(
                     "cpomdp_search declarations differ between parameter mappings"
                 )
