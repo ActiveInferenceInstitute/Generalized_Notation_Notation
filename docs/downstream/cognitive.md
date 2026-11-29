@@ -18,6 +18,12 @@ executable reference; the vault is the explanation.
 
 ## Pinned GNN revision
 
+Origin `main` at [`93f37e27`](https://github.com/ActiveInferenceInstitute/cognitive/blob/93f37e279e886efa5fc931d28ba0e235a7a2ede5/specs/gnn-pin.json)
+declares `v5.2.1` at `c0becd6aa1bf55e5b865c2fb96ae121232f2c6ca` in `specs/gnn-pin.json`
+(observed 2026-11-29).
+
+Earlier v5.2.0 observation:
+
 Origin `main` at [`1b7c0ded`](https://github.com/ActiveInferenceInstitute/cognitive/blob/1b7c0ded36939ba965b692013b74b7edd27be634/specs/gnn-pin.json)
 declares `v5.2.0` at `4a7cccce6d4d7cb483f00323ec5cdd79300f3464` in `specs/gnn-pin.json`
 (observed 2026-11-28).

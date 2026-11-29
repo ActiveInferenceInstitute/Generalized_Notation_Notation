@@ -415,11 +415,11 @@ their documented producer and re-pin procedures.
 
 The [release index](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/releases) lists each accepted version and its verified distribution files.
 
-[GNN 5.2.0](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/releases/tag/v5.2.0)
+[GNN 5.2.1](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/releases/tag/v5.2.1)
 records the accepted tag and commit and links to the verified wheel, source
 distribution, source manifest, importer bootstrap, manuscript PDF,
 qualification record and checksums in the
-[immutable distribution bundle](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/tree/3af3c273f36c568a687d4bd5cd146ae1cbe71ea8).
+[immutable distribution bundle](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/tree/b0e32a9d20bf1bb973c70a1cdc30beb88fd758d7).
 The [downstream registry](docs/downstream/README.md) records each member's pin
 and conformance evidence.
 [The version map](docs/VERSION_MAP.md) records the history of earlier

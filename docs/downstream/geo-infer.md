@@ -24,6 +24,12 @@ artifacts and run in separate Python environments.
 
 ## Pinned GNN revision
 
+Origin `main` at [`0215beb4`](https://github.com/ActiveInferenceInstitute/GEO_INFER/blob/0215beb45491b83e40854f1b32f4991e02bca362/.github/gnn-pair.json)
+declares `v5.2.1` at `c0becd6aa1bf55e5b865c2fb96ae121232f2c6ca` in `.github/gnn-pair.json`
+(observed 2026-11-29).
+
+Earlier v5.2.0 observation:
+
 Origin `main` at [`c16908e9`](https://github.com/ActiveInferenceInstitute/GEO_INFER/blob/c16908e9faa60f9befcdfe93f5aed84fe98f0ad8/.github/gnn-pair.json)
 declares `v5.2.0` at `4a7cccce6d4d7cb483f00323ec5cdd79300f3464` in `.github/gnn-pair.json`
 (observed 2026-11-28).
