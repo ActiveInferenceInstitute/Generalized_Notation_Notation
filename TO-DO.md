@@ -395,14 +395,13 @@ in [CHANGELOG.md](CHANGELOG.md).
   profile definitions. Keep previous receipts tied to their releases.
   Record unmeasured rows explicitly and use the same tests on a direct or
   hosted runner.
-- [ ] **Measure a bounded native execution baseline (P2).** Start with the
-  released cpomdp finite-candidate fixture. Run equivalent cold-process and
-  warm runs with fixed source, runtime, dimensions, policy order, resource
-  bounds and seeds where applicable. Record compilation and inference time,
-  peak RSS and resulting policy/component receipts. Change scheduling or
-  allocation only after a measured bottleneck and compatible native outputs
-  are established. Keep algorithm and wider performance claims in their own
-  evidence scopes.
+- [ ] **Qualify changes to native execution against measured baselines (P2).**
+  The [released cpomdp finite-candidate baseline](docs/performance/README.md#native-cpomdp-finite-candidate-baseline)
+  records equivalent fresh-process and warm cases, native compilation, inference,
+  peak RSS and matching policy/component outputs. It identifies one recurring
+  scorer compilation per full warm invocation. Any subsequent scheduling or
+  allocation change needs the same fixed fixture, runtime, seeds and policy
+  order with compatible numeric results, plus measured evidence for its scope.
 - [ ] **Qualify affected importer upgrades one consumer at a time (P1).**
   Use the [canonical released reader](src/gnn/importers.py) on
   the member's own pin and specs before retiring local conformance code.
