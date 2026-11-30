@@ -86,6 +86,7 @@ Execution needs no cpomdp-specific module. The execute step runs the rendered sc
 ## See also
 
 - [NumPyro](numpyro.md), which renders the same continuous models with a Kalman filter and NUTS
+- [Released finite-candidate performance baseline](../../performance/README.md#native-cpomdp-finite-candidate-baseline)
 - [GNN implementations index](README.md)
 
 ## Source-declared finite controls (E3-FA1)

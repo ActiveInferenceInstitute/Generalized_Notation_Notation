@@ -20,6 +20,28 @@ Use a small model directory for repeatable comparisons. Record the command, Pyth
 versions, selected frameworks, and the generated pipeline summary. Do not turn one
 local timing into a general performance guarantee.
 
+## Native cpomdp finite-candidate baseline
+
+GNN v5.3.0 generated the released finite-candidate fixture with three state
+dimensions, two observation dimensions, one control dimension, three authored
+policies of horizon nine, four cycles, and seed 19. The measurement ran on one
+Linux x86-64 CPU with CPython 3.14.10, `cpomdp==0.5.1`, and `jax==0.12.0.1`.
+Three fresh processes and three subsequent runs in a single warmed process
+used the same fixture and policy order. [Raw measurements and runtime identity](cpomdp-finite-baseline-v5.3.0.json)
+
+| Scope | Median simulation wall | Median time logged by XLA compilation | Median score call without compilation | Largest process peak RSS |
+| --- | ---: | ---: | ---: | ---: |
+| Fresh process, three trials | 4.485 s | 3.669 s | 0.208 ms | 321.1 MB |
+| Repeated in-process run, three trials | 0.916 s | 0.803 s | 0.178 ms | 330.4 MB |
+
+The scorer compiled once on the first scoring call of every warm invocation.
+All seven runs, including warm-up, produced identical result payloads after
+removing measurement fields. The largest absolute error against the independent
+NumPy filter and score calculation was `7.99e-15`. The receipt retains the
+logged compiler events and observed process resource bounds. Corresponding
+XLA durations and wall times describe this instrumented fixture on this host.
+[Released NumPy reference and fixture](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/blob/8db7dab691a9707854f7aa9622b3e2c269383332/tests/render/test_cpomdp_finite_controls.py)
+
 ## Estimate model resources
 
 ```bash
