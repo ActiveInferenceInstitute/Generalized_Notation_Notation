@@ -5,8 +5,8 @@ revision they pin, and where their conformance evidence lives. Each model or
 bridge entry links to an evidence page. The pin-only entries link to their
 own repositories and conformance definitions.
 
-The registry contains 42 repositories. The 2026-11-29 origin check found
-31 of 36 ordinary public repositories declaring
+The registry contains 43 repositories. The 2026-11-29 origin check of the
+previous registry found 31 of 36 ordinary public repositories declaring
 [GNN 5.3.0](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/releases/tag/v5.3.0)
 at `8db7dab691a9707854f7aa9622b3e2c269383332`. The other ordinary public rows retain
 their earlier recorded pins. Four requested archive targets and the private
@@ -112,7 +112,8 @@ pin, workflow and `.github/GNN.md` pointer from that commit. With `--json`,
 matched the registry, found drift or was unavailable. This report supports
 release preparation and stays outside the blocking gate.
 
-A consumer can check its own checkout against the same reader GNN ships:
+A consumer with a JSON importer pin can check its own checkout against the
+same reader GNN ships:
 
 ```bash
 python -m gnn.importers check --repo . --expected-commit 8db7dab691a9707854f7aa9622b3e2c269383332
@@ -176,13 +177,13 @@ equals the pin, plus its orchestrator tests.
 ## Revisions recorded in the repository's own contract
 
 These repositories carry GNN files or GNN bridge code on the default branch and
-record the upstream revision in their own contract; all five also carry a
+record the upstream revision in their own contract. Five carry a
 `.github/gnn-pin.json`. Courses and Active Inference Ontology publish dedicated
 conformance jobs. ActiveInferenceCategoryTheory and act_inf_metaanalysis run
 conformance inside a combined job. The `pymdp` repository runs the reader from
-its local `./gate.sh gnn` arm. Each evidence page links to the immutable
-2026-11-29 pin readback and the consumer's own qualification. Earlier release
-observations remain in the rows below with their historical scope.
+its local `./gate.sh gnn` arm. Step By Step records its revision in `pyproject.toml`
+and checks its authored `models/*.md` through its local gate. Earlier release
+observations retain their historical scope.
 
 | Repository | GNN content | Where the revision is recorded | Evidence categories |
 | --- | --- | --- | --- |
@@ -191,6 +192,7 @@ observations remain in the rows below with their historical scope.
 | [courses](courses.md) | `course_development/gnn/01_gnn_syntax/` (syntax module, lab, model exemplars) | Current pin `v5.3.0` · `8db7dab6` in [`.github/gnn-pin.json`](https://github.com/ActiveInferenceInstitute/courses/blob/4249337a5d094d0b95b0859ffc4f5c5f56122d5d/.github/gnn-pin.json). Earlier observation: [`course_development/gnn/01_gnn_syntax/models/README.md`](https://github.com/ActiveInferenceInstitute/courses/blob/main/course_development/gnn/01_gnn_syntax/models/README.md) provenance table (release `v5.1.0`, commit `75c834bd`; the exemplars are byte-identical at `v5.0.3`) with a `git show` and `diff` recipe against the pinned corpus; it also carries `.github/gnn-pin.json` (`v5.1.0`) and a `gnn conformance (pinned)` job (2026-11-11) | `reference`, `source_pin`, `conformance` <!-- evidence_categories: reference, source_pin, conformance --> |
 | [pymdp](pymdp.md) | Bridge code `pymdp/gnn.py`, `examples/gnn/publish_gnn_spec.py`, `test/test_gnn_bridge.py`, `docs-mkdocs/guides/gnn-interoperability.md` | Current pin `v5.3.0` · `8db7dab6` in [`.github/gnn-pin.json`](https://github.com/ActiveInferenceInstitute/pymdp/blob/d275320cd098274db900d7a53695ecd43023bcc9/.github/gnn-pin.json). Earlier observation: `.github/gnn-pin.json` (`v5.1.0` · `75c834bd`) and `.github/GNN.md`, which names the local `./gate.sh gnn` arm; `GNN_PINNED_RELEASE` and `GNN_PINNED_REVISION` in [`pymdp/gnn.py`](https://github.com/ActiveInferenceInstitute/pymdp/blob/master/pymdp/gnn.py) mirror the pin; the scaling-manifest verifier landed in PR #12 (default branch `master`) | `reference`, `source_pin`, `conformance`, `cli_invocation` <!-- evidence_categories: reference, source_pin, conformance, cli_invocation --> |
 | [Active_Inference_Ontology](active-inference-ontology.md) | Term export `GNN/act_inf_ontology_terms.json`, `GNN/README.md` | Current pin `v5.3.0` · `8db7dab6` in [`.github/gnn-pin.json`](https://github.com/ActiveInferenceInstitute/Active_Inference_Ontology/blob/4642210536aeb6e31696ab1fd0c5ea6e61296f82/.github/gnn-pin.json). Earlier observation: [`GNN/declared-labels.json`](https://github.com/ActiveInferenceInstitute/Active_Inference_Ontology/blob/main/GNN/declared-labels.json) records the audited GNN source at `v5.1.0` / `75c834bd` with its SHA-256. GNN separately pins the ontology repository at `ad808b12d51ec990227d52c528f62db36dfd54bc` (15 of 64 declared labels resolved) in `src/gnn/ontology/ontology-pin.json`; the repository also carries `.github/gnn-pin.json` (`v5.1.0`) and a `gnn conformance (pinned)` job (re-read 2026-11-12). | `reference`, `source_pin`, `conformance` <!-- evidence_categories: reference, source_pin, conformance --> |
+| [Step_By_Step_Active_Inference](https://github.com/ActiveInferenceInstitute/Step_By_Step_Active_Inference/blob/e375edb313421b544d6d980e0d9c5b7818b95cdc/docs/development/local-ci.md) | [17 tutorial models](https://github.com/ActiveInferenceInstitute/Step_By_Step_Active_Inference/tree/e375edb313421b544d6d980e0d9c5b7818b95cdc/models), including perception, policy precision, and group simulation | `v5.2.1` · `c0becd6a` in [`pyproject.toml`](https://github.com/ActiveInferenceInstitute/Step_By_Step_Active_Inference/blob/e375edb313421b544d6d980e0d9c5b7818b95cdc/pyproject.toml#L26-L27). The [local gate](https://github.com/ActiveInferenceInstitute/Step_By_Step_Active_Inference/blob/e375edb313421b544d6d980e0d9c5b7818b95cdc/scripts/local_ci.sh#L91-L95) runs `gnn validate --strict` on each `models/*.md`. | `reference`, `source_pin`, `conformance`, `cli_invocation` <!-- evidence_categories: reference, source_pin, conformance, cli_invocation --> |
 
 ## Upgrade holds
 
