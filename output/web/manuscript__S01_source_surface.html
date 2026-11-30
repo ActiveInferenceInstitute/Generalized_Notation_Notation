@@ -891,19 +891,18 @@ re-exports the same objects, and the tests assert that identity. These
 contracts state which imports are refused. They do not establish that
 the packages behind them can be installed separately.</p>
 <p>A repository that applies GNN records the upstream revision it
-consumes in a pin file, and the released reader
-<code>src/gnn/importers.py</code> normalizes the pin shapes in use and
-validates the member’s specifications with the installed parser.
-<code>docs/downstream/importers.json</code> registers 42 such importers,
-of which 31 pin the v5.3.0 release by tag and commit; any other member
-holds a different recorded identity.
+consumes. The released reader <code>src/gnn/importers.py</code> handles
+supported JSON pin records and validates the member’s specifications
+with the installed parser. Step By Step pins a Git revision in
+<code>pyproject.toml</code> and runs <code>gnn validate --strict</code>
+on its authored models through its locked local gate.
+<code>docs/downstream/importers.json</code> registers 43 importers, of
+which 31 pin the v5.3.0 release by tag and commit.
 <code>scripts/check_importer_registry.py</code> checks the registry
 against its prose form and this repository’s tags without network
-access, and with <code>--online</code> compares each row with the pin
-file the member publishes on its default branch. A row is evidence of
-what a member declares. Whether that member’s specifications still parse
-at its pin is decided by the member’s own gate, run in its own
-repository.</p>
+access. The <code>--online</code> mode compares each public row with the
+declaration on the member’s default branch. Each member’s own gate
+decides whether its specifications parse at the recorded revision.</p>
 <h2 data-number="8.2" id="authored-source-versus-generated-output"><span
 class="header-section-number">8.2</span> Authored Source Versus
 Generated Output</h2>

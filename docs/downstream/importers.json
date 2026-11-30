@@ -1050,6 +1050,33 @@
       ]
     },
     {
+      "repo": "Step_By_Step_Active_Inference",
+      "visibility": "public",
+      "kind": "spec",
+      "pin": {
+        "kind": "dependency",
+        "path": "pyproject.toml",
+        "tag": "v5.2.1",
+        "commit": "c0becd6aa1bf55e5b865c2fb96ae121232f2c6ca",
+        "schema": null
+      },
+      "specs": {
+        "count": 17
+      },
+      "conformance": {
+        "workflow": null,
+        "job": null,
+        "name": "strict GNN model validation (local arm)",
+        "local_arm": "scripts/local_ci.sh"
+      },
+      "evidence_categories": [
+        "reference",
+        "source_pin",
+        "conformance",
+        "cli_invocation"
+      ]
+    },
+    {
       "repo": "Symposium",
       "visibility": "public",
       "kind": "pin-only",
