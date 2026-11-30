@@ -8,14 +8,14 @@ markers and platform constraints are declared in `pyproject.toml` and `uv.lock`.
 ## Start with the released wheel
 
 Run these commands in an empty directory with `uv`, `curl` and `sha256sum`
-available. Download the wheel for the [v5.3.0 release](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/releases/tag/v5.3.0)
+available. Download the wheel for the [v5.4.0 release](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/releases/tag/v5.4.0)
 from its immutable bundle and verify its SHA-256 before installing:
 
 ```bash
-wheel=generalized_notation_notation-5.3.0-py3-none-any.whl
-bundle=https://raw.githubusercontent.com/ActiveInferenceInstitute/Generalized_Notation_Notation/854c4d8831c69bcf7be03c62bc3454c9f7be3147
+wheel=generalized_notation_notation-5.4.0-py3-none-any.whl
+bundle=https://raw.githubusercontent.com/ActiveInferenceInstitute/Generalized_Notation_Notation/e0ea668cb11c2d941675c24f2c91a91368258901
 curl --fail --location --output "$wheel" "$bundle/$wheel"
-printf '%s  %s\n' 5660ef8e7453b608ed9cd37ca42473b36077972652812e514c315ba2e44b9f66 "$wheel" \
+printf '%s  %s\n' f2b076e97f463beba24a90fffdc74c2b48743667e0c28aacee69400e2be1f88b "$wheel" \
   | sha256sum --check
 ```
 
@@ -31,7 +31,7 @@ uv pip install --python .venv/bin/python "$wheel"
 .venv/bin/gnn extract models/pomdp_gridworld_3x3.md --strict --json
 ```
 
-The metadata command prints `5.3.0`. `.venv/bin/gnn --version` reads the
+The metadata command prints `5.4.0`. `.venv/bin/gnn --version` reads the
 same package metadata. See the
 [interoperability guide](development/interop.md#importer-conformance) for
 checking a consumer's own pin and specifications.
@@ -94,7 +94,7 @@ Optional system tools:
 git clone https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation.git
 cd Generalized_Notation_Notation
 # Select the published release for a versioned install.
-git checkout v5.3.0
+git checkout v5.4.0
 ```
 
 ### 2. Install the project environment
