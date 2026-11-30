@@ -42,7 +42,7 @@ metadata:
   documentclass: "extarticle"
   fontsize: "9pt"
   geometry: "margin=2cm"
-  license: "CC-BY-NC-SA-4.0"
+  license: "CC-BY-4.0"
   language: "en"
 
 manuscript_dir: "docs/manuscript"

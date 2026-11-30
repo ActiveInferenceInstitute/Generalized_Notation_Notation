@@ -8,7 +8,8 @@ version = "5.3.0"
 description = "A text-based language for standardizing Active Inference generative models"
 readme = "README.md"
 requires-python = ">=3.12,<3.15"
-license = {text = "CC-BY-NC-SA-4.0"}
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE", "REUSE.toml", "LICENSES/*.txt"]
 authors = [
     {name = "Active Inference Institute", email = "contact@activeinference.org"}
 ]

@@ -1,0 +1,79 @@
+# Machine-readable licensing for every path (https://reuse.software/spec-3.3/).
+# When several annotations match a path, the last one applies.
+version = 1
+
+# Tooling: source code, tests, scripts, configuration, example models and pipeline data.
+[[annotations]]
+path = "**"
+precedence = "override"
+SPDX-FileCopyrightText = "2023-2026 Daniel Ari Friedman"
+SPDX-License-Identifier = "Apache-2.0"
+
+# Specification and documentation.
+[[annotations]]
+path = [
+    "docs/**",
+    "*.md",
+    ".github/**/*.md",
+    ".agent_rules/**",
+    "output/data/**",
+    "output/figures/**",
+    "output/manuscript/**",
+    "output/pdf/**",
+    "output/reports/**",
+    "output/slides/**",
+    "output/web/**",
+]
+precedence = "override"
+SPDX-FileCopyrightText = "2023-2026 Daniel Ari Friedman"
+SPDX-License-Identifier = "CC-BY-4.0"
+
+# Runnable code kept beside the documentation stays with the tooling.
+[[annotations]]
+path = [
+    "docs/**/*.py",
+    "docs/**/*.jl",
+    "docs/**/*.toml",
+    "docs/**/*.sh",
+    "docs/**/*.ipynb",
+]
+precedence = "override"
+SPDX-FileCopyrightText = "2023-2026 Daniel Ari Friedman"
+SPDX-License-Identifier = "Apache-2.0"
+
+# Third-party material keeps its own license (see NOTICE).
+[[annotations]]
+path = "docs/gnn/gnn_paper.md"
+precedence = "override"
+SPDX-FileCopyrightText = "2023 Jakub Smekal and Daniel Ari Friedman"
+SPDX-License-Identifier = "CC-BY-4.0"
+
+[[annotations]]
+path = "docs/cognitive_phenomena/effort/cognitive_effort_initial_paper.md"
+precedence = "override"
+SPDX-FileCopyrightText = "2023 Thomas Parr, Emma Holmes, Karl J. Friston and Giovanni Pezzulo"
+SPDX-License-Identifier = "CC-BY-4.0"
+
+[[annotations]]
+path = "docs/activeinference_jl/activeinference-jl_source_code.md"
+precedence = "override"
+SPDX-FileCopyrightText = "2023 Jonathan Ehrenreich Laursen, Samuel William Nehrer"
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = "docs/other/glowstick/glowstick.md"
+precedence = "override"
+SPDX-FileCopyrightText = "2025 Nick Senger"
+SPDX-License-Identifier = "MIT"
+
+[[annotations]]
+path = "CODE_OF_CONDUCT.md"
+precedence = "override"
+SPDX-FileCopyrightText = "Contributor Covenant contributors; 2023-2026 Daniel Ari Friedman"
+SPDX-License-Identifier = "CC-BY-4.0"
+
+[[annotations]]
+path = "output/web/assets/source-web-fonts.js"
+precedence = "override"
+SPDX-FileCopyrightText = ["2010 Google Corporation", "2012 Red Hat, Inc."]
+SPDX-License-Identifier = "OFL-1.1"

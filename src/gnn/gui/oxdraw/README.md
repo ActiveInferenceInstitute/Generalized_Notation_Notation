@@ -260,7 +260,7 @@ Follow GNN pipeline development guidelines:
 
 ## License
 
-MIT License - See main repository LICENSE file
+Apache-2.0, as part of the GNN tooling. See the repository [LICENSE](../../../../LICENSE) and [NOTICE](../../../../NOTICE).
 
 ---
 
