@@ -1,6 +1,9 @@
 # Optional Dependencies Guide
 
-This document provides a comprehensive guide to optional dependencies in the GNN Pipeline. Understanding which dependencies are optional helps you install only what you need for your specific use case.
+Choose a frozen Python profile and provision any external runtime the selected
+backend requires. The [setup guide](../SETUP.md) owns interpreter and platform
+constraints. [Framework availability](../execution/FRAMEWORK_AVAILABILITY.md)
+describes runtime checks and model admission.
 
 ## Quick Reference
 
@@ -13,14 +16,16 @@ This document provides a comprehensive guide to optional dependencies in the GNN
 | Stan | Optional | cmdstanpy driver for HMM (discrete) and LGSSM (continuous) programs | `uv sync --extra stan` + local CmdStan | 12 (Execute) |
 | RxInfer.jl | Optional (Julia) | Julia probabilistic inference (discrete + continuous LGSSM) | `julia --startup-file=no --project=src/gnn/execute/rxinfer -e 'using Pkg; Pkg.instantiate()'` | 12 (Execute) |
 | ActiveInference.jl | Optional (Julia) | Julia Active Inference (discrete categorical models) | `julia --startup-file=no --project=src/gnn/execute/activeinference_jl -e 'using Pkg; Pkg.instantiate()'` | 12 (Execute) |
-| PyTorch | Optional | Deep learning backend; discrete factorized and continuous LGSSM | `uv sync --extra torch` | 12 (Execute) |
-| Lean | Optional | FEP_Formal bridge for proof-carrying model verification | sibling FEP_Formal checkout (see `docs/other/fep_lean/README.md`) | 12 (Execute) |
-| bnlearn | Optional | Bayesian network learning (render/execute; runtime optional) | `uv sync --extra bnlearn` | 12 (Execute) |
+| PyTorch | Optional | Categorical tensor simulation and continuous LGSSM | `uv sync --frozen --extra torch` | 12 (Execute) |
+| Lean | Optional | GNN document verification through the [FEP_Formal bridge](../other/fep_lean/README.md) | Provision the intended FEP_Formal checkout | 12 (Execute) |
+| bnlearn | Optional | Finite-model Bayesian filtering and synthetic parameter-learning demonstrations | `uv sync --frozen --extra bnlearn` | 12 (Execute) |
 | Plotly | Core | Interactive visualizations | `uv sync` | 8-9 (Visualization) |
 | GraphViz | Optional | Advanced graph layouts | `brew install graphviz` / `apt-get install graphviz` | 8-9 (Visualization) |
 
-> Core status reflects `[project.dependencies]` in `pyproject.toml` (2026-08-02).
-> Julia backends additionally require a local Julia install.
+Core packages come from `[project.dependencies]`. The lock also resolves
+optional groups such as `torch` and `bnlearn`, which are installed when selected.
+Julia backends require Julia and their respective project environments.
+[Package metadata](../../pyproject.toml) · [Lockfile](../../uv.lock)
 
 ---
 
@@ -236,77 +241,40 @@ Download from: <https://graphviz.org/download/>
 
 ### Strategy 1: Minimal Installation (Fastest)
 
-**Best for**: Quick testing, CI/CD pipelines, resource-constrained environments
+Install the runtime dependencies for a core-only checkout.
 
 ```bash
-# Core-only installation — includes PyMDP, JAX/Flax, NumPyro, DisCoPy
-uv sync
+uv sync --frozen --no-dev --python 3.14
 ```
 
-**Result**:
-
-- ✅ Full pipeline works
-- ✅ All rendering (code generation) works
-- ✅ Step 12 Python backends run (PyMDP, JAX, NumPyro, DisCoPy)
-- ⚠️ Julia backends (RxInfer.jl, ActiveInference.jl) and PyTorch require manual installs
-
-**Framework support**: PyMDP ✅, JAX+Flax ✅, NumPyro ✅, DisCoPy ✅
+This profile includes PyMDP, JAX with Flax, NumPyro, and DisCoPy. Consult each
+backend's admission guide to select a compatible model and execution path.
 
 ### Strategy 2: Standard Installation (Balanced)
 
-**Best for**: Most users, development, standard workloads
+Use the default development group for the repository's tests and tools. Add
+the extras your work needs in the same sync command. This example selects both
+the PyTorch and bnlearn runtime extras.
 
 ```bash
-uv sync
-# Optional: Julia frameworks
-# RxInfer.jl — instantiate the committed env (no runtime Pkg.add)
-julia --startup-file=no --project=src/gnn/execute/rxinfer -e 'using Pkg; Pkg.instantiate()'
-# ActiveInference.jl — instantiate the committed env (no runtime Pkg.add)
-julia --startup-file=no --project=src/gnn/execute/activeinference_jl -e 'using Pkg; Pkg.instantiate()'
+uv sync --frozen --python 3.14 --extra torch --extra bnlearn
 ```
 
-**Result**:
-
-- ✅ Full pipeline works
-- ✅ Python core frameworks available
-- ✅ Julia backends available when Julia is installed
-
-**Framework support**: PyMDP ✅, JAX+Flax ✅, NumPyro ✅, DisCoPy ✅, RxInfer.jl ✅ (with Julia), ActiveInference.jl ✅ (with Julia)
+Keep every needed extra in later sync commands so uv retains the requested
+environment across updates.
 
 ### Strategy 3: Complete Installation (All Features)
 
-**Best for**: Comprehensive testing, research, all frameworks
+Use the supported Python 3.12 profile to install all declared Python extras.
 
 ```bash
-# Core Python runtime dependencies
-uv sync
-
-# Optional extras (see pyproject.toml for the canonical group list)
-uv sync --all-extras
-
-# Julia packages
-# RxInfer.jl — instantiate the committed env (no runtime Pkg.add)
-julia --startup-file=no --project=src/gnn/execute/rxinfer -e 'using Pkg; Pkg.instantiate()'
-# ActiveInference.jl — instantiate the committed env (no runtime Pkg.add)
-julia --startup-file=no --project=src/gnn/execute/activeinference_jl -e 'using Pkg; Pkg.instantiate()'
-
-# System dependencies
-# macOS:
-brew install graphviz
-# Linux:
-sudo apt-get install graphviz
-
-# PyTorch backend (torch extra; torch>=2.13.0 resolves GHSA-rrmf-rvhw-rf47)
-uv sync --extra torch
+uv sync --frozen --all-extras --python 3.12
 ```
 
-**Result**:
-
-- ✅ Full pipeline with all features
-- ✅ All frameworks available
-- ✅ All visualization features enabled
-
-**Framework support**: All ✅
+Provision the external tools required for the selected path, such as Julia and
+its pinned project, CmdStan, Graphviz, or the FEP_Formal Lean workspace. Then
+check the prepared environment with `uv run --frozen --no-sync gnn health`.
+[Setup guide](../SETUP.md) · [Framework availability](../execution/FRAMEWORK_AVAILABILITY.md)
 
 ---
 
@@ -403,58 +371,24 @@ grep -i "successfully loaded" output/21_mcp_output/*.log
 
 ## Recommendations by Use Case
 
-### For Research & Publication
-
-```bash
-# Install everything for maximum features
-uv sync
-# Plus Julia packages
-# RxInfer.jl — instantiate the committed env (no runtime Pkg.add)
-julia --startup-file=no --project=src/gnn/execute/rxinfer -e 'using Pkg; Pkg.instantiate()'
-# Plus system dependencies
-brew install graphviz  # or apt-get on Linux
-```
-
-### For Development/Testing
-
-```bash
-# Install core + testing frameworks
-uv sync
-```
-
-### For Quick Prototyping
-
-```bash
-# Install only core
-uv sync
-# Add optional deps as needed
-```
-
-### For CI/CD Pipelines
-
-```bash
-# Install core - skip optional for speed
-uv sync
-# CI will test that pipeline works without optional deps
-```
-
-### For Production Deployment
-
-```bash
-# Install known-working set
-uv sync
-# Skip rarely-used optional deps
-```
+- For a first model or deployment, select the runtime-only profile and add
+  the prerequisites of the target backend. [Deployment guide](../deployment/README.md)
+- For contribution and CI, select the repository profile for the relevant gate.
+  [Gate and CI run guide](../RUN_GUIDE.md)
+- For research and publication, record the interpreter, selected extras,
+  native runtime identities, and model-specific acceptance. [Release procedure](../releases/README.md)
 
 ---
 
 ## FAQ
 
 **Q: Do I need to install all optional dependencies?**  
-A: No. The pipeline works without them. Rendering always works; execution uses whatever frameworks are installed.
+A: Install the dependencies required by the selected model and backend. The
+renderer and executor each report their own admission and runtime outcomes.
 
 **Q: Will the pipeline fail if I don't install optional dependencies?**  
-A: No. The pipeline completes successfully with status SUCCESS_WITH_WARNINGS. Missing frameworks are skipped gracefully.
+A: Optional backend availability affects the reported outcome and can fail an
+explicit request. See the Step 12 outcome rules below.
 
 **Q: How many frameworks do I need for success?**  
 A: The Step 12 outcome contract classifies each run: any failed script marks the
@@ -473,23 +407,9 @@ A: PyMDP, JAX, NumPyro, and DisCoPy are installed with the core `uv sync` — st
 
 ## Performance Impact
 
-### Installation Size
-
-- **Core only**: ~500MB (+ dependencies)
-- **Core + PyMDP + Flax**: ~1.2GB
-- **Full installation**: ~3-5GB (with Julia)
-
-### Installation Time
-
-- **Core only**: 2-5 minutes
-- **Core + PyMDP + Flax**: 5-10 minutes
-- **Full installation**: 15-30 minutes (includes Julia)
-
-### Runtime Performance
-
-- **Optional deps loading**: <100ms per framework
-- **Missing framework skip**: ~10ms per framework
-- **Overall impact**: Negligible - pipeline still completes in 3-4 minutes
+Measure installation size and timing in the intended platform and profile.
+For runtime comparisons, record the backend, admitted model, and observed run
+outputs. [Performance guide](../performance/README.md)
 
 ---
 
@@ -497,10 +417,7 @@ A: PyMDP, JAX, NumPyro, and DisCoPy are installed with the core `uv sync` — st
 
 If you encounter issues with optional dependencies:
 
-1. Check version compatibility: Some frameworks require specific versions
-2. Try fresh installation: `uv pip install --upgrade --force-reinstall inferactively-pymdp`
-3. Report issues with: Python version, OS, and error messages
-4. See [TROUBLESHOOTING.md](../troubleshooting/README.md) for more help
-
----
-**Status**: ✅ Current for Pipeline v3.6.0 (verified 2026-09-26 — framework statuses reflect `[project.dependencies]` in `pyproject.toml`)
+1. Check the supported interpreter, selected extras, and required native runtimes.
+2. Reproduce in a fresh environment using the matching frozen profile.
+3. Report the Python version, operating system, sync command, and readiness or execution diagnostics.
+   [Troubleshooting guide](../troubleshooting/README.md)

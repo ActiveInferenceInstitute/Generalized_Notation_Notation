@@ -33,19 +33,19 @@ a second pipeline or directory inventory; use [INDEX.md](INDEX.md) for flat link
 
 ## Framework network
 
-All framework-specific paths are mediated by Step 11 rendering and, where an executor
-exists, Step 12 execution. See the [framework integration guide](gnn/integration/framework_integration_guide.md)
-for the current render/execute split.
+The [framework integration guide](gnn/integration/framework_integration_guide.md)
+maps the code generators in Step 11 and their corresponding executors in Step 12.
+Use the individual guides to check model admission and runtime prerequisites.
 
 - **PyMDP**: [guide](pymdp/gnn_pymdp.md) · [templates](templates/pomdp_template.md)
 - **RxInfer.jl**: [guide](rxinfer/gnn_rxinfer.md) · [engineering](rxinfer/engineering_rxinfer_gnn.md)
 - **ActiveInference.jl**: [guide](activeinference_jl/activeinference-jl.md)
 - **JAX**: [implementation guide](gnn/implementations/jax.md)
 - **DisCoPy**: [guide](discopy/gnn_discopy.md)
-- **PyTorch**: [implementation guide](gnn/implementations/pytorch.md); manually enabled and not in the default lock
+- [PyTorch](gnn/implementations/pytorch.md) uses the locked `torch` extra for native execution.
 - **NumPyro**: [implementation guide](gnn/implementations/numpyro.md)
 - **Stan**: [implementation guide](gnn/implementations/stan.md); executable in Step 12 via the cmdstanpy driver
-- **bnlearn**: [renderer inventory](../src/gnn/render/AGENTS.md); manually enabled and not in the default lock
+- [bnlearn](bnlearn/README.md) uses the locked `bnlearn` extra for native execution.
 - **Lean**: proof verification via the FEP_Formal bridge (no render target; see [FEP bridge docs](other/fep_lean/README.md))
 
 ## Downstream consumers

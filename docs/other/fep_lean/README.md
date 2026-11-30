@@ -1,85 +1,45 @@
-# fep_lean
+# FEP_Formal bridge for GNN
 
-> **Document Metadata**
-> **Type**: External project documentation (research archive) | **Audience**: Researchers, Developers | **Complexity**: Advanced
-> **Cross-References**: [AGENTS.md](AGENTS.md) | [Main documentation](../../README.md)
-> **Last Updated**: 2026-09-06 | **Version**: 0.6
+GNN owns the model notation, parsing, rendering, and execution interfaces.
+FEP_Formal owns the Lean definitions and proofs for the bridge's finite and
+continuous linear-Gaussian model families. The shared [bridge contract
+mirror](bridge-contract.md) records version 0.7 and the source-owner boundary.
+The current sibling checkout is `../fep_formal`. The historical GNN directory
+name `fep_lean` also appears in retained source-pin keys and proof records.
 
-## Overview
+## Choose a task
 
-`fep_lean` is the Active Inference Institute's standalone catalogue of 155
-Free Energy Principle / Active Inference / Bayesian Mechanics / Information
-Geometry / Thermodynamics topics, each carrying a reviewed invariant, explicit
-assumptions, and a Lean 4 theorem body compiled in a pinned workspace. The
-sibling checkout lives at `../fep_lean` (paths in this folder that start with
-`../fep_lean/` are written as inline code on purpose: each repository
-validates its own links, so cross-repo references are never markdown links).
-
-The two projects are complementary layers:
-
-- **GNN** specifies, renders, and executes generative-model instances: a
-  sectioned document syntax (see [normative syntax](../../gnn/gnn_syntax.md))
-  and a 25-step pipeline whose canonical registry is
-  `src/gnn/pipeline/step_registry.py`.
-- **fep_lean** states and proves invariants about the same objects: finite
-  laws and kernels, Markov blankets, variational free energy, expected free
-  energy, policy selection, and Gaussian/OU dynamics.
-
-This folder documents the formal collaboration program between the two, from
-the GNN side: how fep_lean-expressed models can be rendered and executed by
-this pipeline, and how GNN's own steps and methods can be formalized in Lean.
-
-Current status (2026-09-06): W2 source custody and the Q5 PyMDP, Q6 Julia
-embedded-input, and Q7 scalar-OU coefficient proofs have validated schema-2
-native receipts in `../fep_lean/specs/`. The
-[bridge contract mirror](bridge-contract.md) is version 0.6: the GNN-side
-Python package is canonically `gnn` (src-layout `src/gnn/`), the GNN owner
-roster binds the declared notation contract (`pyproject.toml`, `uv.lock`,
-`src/gnn/main.py`, `docs/gnn/gnn_syntax.md`,
-`src/gnn/pipeline/step_registry.py` and this mirror) instead of the whole
-`src/gnn/**/*.py` implementation tree, and the new `verify-document`
-bridge operation checks any emitted document against the `FEP.GnnDocument`
-typed surface (syntax + `WellFormed`; conformance proofs stay out of scope).
-H2.7 acceptance opens only read-only H3.G0 eligibility; actual study metadata
-is still required. Current records and exact test scopes live in
-`../fep_lean/specs/gnn-bridge-w2-source-custody/WAVE2-REPORT.md`.
-
-## Documents
-
-| Document | Description |
+| Task | Guide |
 | --- | --- |
-| [fep_lean.md](fep_lean.md) | What the catalogue formalizes, its evidence planes, and commands of record |
-| [fep_lean_gnn.md](fep_lean_gnn.md) | The GNN-side collaboration program: Lean-derived models in the pipeline, and the Lean formalization of GNN steps and methods |
-| [bridge-contract.md](bridge-contract.md) | Mirror of the cross-repo articulation contract (canonical copy lives in the fep_lean checkout) |
-| [AGENTS.md](AGENTS.md) | Agent scaffolding and editing rules for this folder |
-| [SPEC.md](SPEC.md) | Scope specification for this documentation module |
+| Understand the interchange schema and model families | [Bridge contract mirror](bridge-contract.md) and [GNN syntax](../../gnn/gnn_syntax.md) |
+| Find the currently qualified pair and available evidence | [FEP_Formal in the downstream registry](../../downstream/fep-formal.md) |
+| Qualify a new pair or change a declared owner file | [Paired-revision procedure](../../development/fep_lean_paired_revision.md) |
+| Use GNN's execution-only Lean adapter | [Execution guide](../../execution/README.md) and [Lean runner source](../../../src/gnn/execute/lean/lean_runner.py) |
 
-## Key integration points
+## Check source custody
 
-| Pipeline surface | Relevance to fep_lean |
-| --- | --- |
-| Step 3 (parse) and step 5 (type check) | First acceptance gate for any fep_lean-emitted GNN document (`gnn validate --strict`) |
-| Step 10 (ontology) | Validates variable bindings against the canonical vocabulary; new Lean-specific bindings need an explicit vocabulary decision |
-| Step 11 (render) and step 12 (execute) | Where a Lean-expressed generative model becomes a rendered program and a run; the discrete and continuous model kinds align with fep_lean's finite and Gaussian carrier families |
-| Exemplars | `input/gnn_files/discrete/actinf_pomdp_agent.md` and the `input/gnn_files/continuous/` family are the correspondence anchors |
+From an installed FEP_Formal checkout for the intended source pair, give the
+bridge the explicit GNN repository root. Substitute your checkout path below.
 
-## Quick navigation
+```bash
+uv run --frozen --no-sync fep-formal bridge status --gnn-root /path/to/gnn
+```
 
-- [fep_lean catalogue overview](fep_lean.md)
-- [Collaboration program](fep_lean_gnn.md)
-- [Bridge contract mirror](bridge-contract.md)
-- [GNN syntax](../../gnn/gnn_syntax.md)
-- [Active Inference foundations](../../active_inference/fep_foundations.md)
+The read-only command checks the bound source owners and retained finite and
+continuous emissions. Use the [downstream record](../../downstream/fep-formal.md)
+for the exact GNN v5.3.0 partner. To inspect the maintained FEP_Formal program
+from that repository's current docs, start at
+`../fep_formal/docs/integrations/README.md` and follow its GNN bridge route.
 
-## Related documentation
+## Read the evidence by scope
 
-- [Active Inference: generative models](../../active_inference/generative_models.md),
-  [expected free energy](../../active_inference/expected_free_energy.md),
-  [GNN integration](../../active_inference/gnn_integration.md)
-- [Pipeline guide](../../pipeline/README.md) and
-  [PyMDP documentation](../../pymdp/README.md)
-- [docs/other archive](../README.md) — this folder's parent
+The v5.3.0 reciprocal pair includes the Q7 scalar continuous coefficient proof.
+FEP_Formal later added `FactorizedConforms` and a two-factor discrete exemplar
+under `FEP.GnnFactorized`. That foundation states when lawful component tables
+give a lawful joint discrete payload. The [downstream record](../../downstream/fep-formal.md#factorized-lean-foundation)
+links the separate proof revision and its acceptance scope.
+Step 12's `lean` runner invokes the bridge's `verify-document` operation for a
+selected document and records a receipt for that operation.
 
-The canonical bridge documentation lives in the sibling checkout at
-`../fep_lean/docs/design/gnn-bridge/` (design program, canonical contract,
-and both direction programs).
+The [catalogue snapshot](fep_lean.md) and [collaboration program](fep_lean_gnn.md)
+retain the earlier architecture and commands. [Maintenance guide](AGENTS.md)
