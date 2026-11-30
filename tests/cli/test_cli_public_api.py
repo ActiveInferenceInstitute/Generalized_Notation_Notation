@@ -8,7 +8,9 @@ _cmd_lsp, _cmd_watch, _cmd_graph, _cmd_templates, _cmd_pull, and
 
 import argparse
 import json
+import shutil
 import sys
+import tempfile
 from pathlib import Path
 from typing import Any
 
@@ -245,6 +247,42 @@ class TestCmdHandlers:
         assert envelope["status"] == "success"
         assert "matching_models" in envelope["data"]
         assert len(envelope["data"]["matching_models"]) >= 1
+
+    def test_cmd_models_isolates_each_call(self, tmp_path: Path, capsys: Any) -> None:
+        """Each call reports only the models in its own target directory."""
+        from gnn.cli import _cmd_models
+
+        first, second = tmp_path / "first", tmp_path / "second"
+        first.mkdir()
+        second.mkdir()
+        basics = Path("input/gnn_files/basics")
+        shutil.copy(basics / "static_perception.md", first)
+        shutil.copy(basics / "dynamic_perception.md", second)
+
+        reported = []
+        for target in (first, second):
+            args = argparse.Namespace(target_dir=target, query_ontology=None, json=True)
+            assert _cmd_models(args) == 0
+            envelope = json.loads(capsys.readouterr().out)
+            reported.append(envelope["data"]["matching_models"])
+        assert reported == [["static_perception"], ["dynamic_perception"]]
+
+    def test_cmd_models_ignores_former_shared_path(
+        self, tmp_path: Path, monkeypatch: Any, capsys: Any
+    ) -> None:
+        """An unrelated entry at the former fixed scratch path is not touched."""
+        from gnn.cli import _cmd_models
+
+        monkeypatch.setattr(tempfile, "tempdir", str(tmp_path))
+        occupied = tmp_path / "gnn_cli_models_registry"
+        occupied.write_text("occupied\n", encoding="utf-8")
+        args = argparse.Namespace(
+            target_dir=Path("input/gnn_files/basics"), query_ontology=None, json=True
+        )
+        assert _cmd_models(args) == 0
+        assert json.loads(capsys.readouterr().out)["status"] == "success"
+        assert occupied.read_text(encoding="utf-8") == "occupied\n"
+        assert [p.name for p in tmp_path.iterdir()] == ["gnn_cli_models_registry"]
 
     def test_cmd_pull_missing_template(self, tmp_path: Path) -> None:
         from gnn.cli import _cmd_pull

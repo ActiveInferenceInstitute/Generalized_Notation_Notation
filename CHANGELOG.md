@@ -7,6 +7,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/) and [Semantic Ver
 
 ## [Unreleased]
 
+- `gnn models` builds its registry in a fresh temporary directory per call.
+  It previously reused one fixed directory under the system temp path, so a
+  call also reported models registered by earlier calls on other directories,
+  and failed when another user owned that directory.
+
 ## [5.4.0] - 2026-11-30
 
 - The GNN tooling (source code, tests, scripts, configuration, example models
