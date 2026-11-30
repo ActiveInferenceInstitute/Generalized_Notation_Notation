@@ -16,6 +16,13 @@ restates the foraging generative model in the shared notation.
 
 ## Pinned GNN revision
 
+Origin `main` at [`46353262`](https://github.com/ActiveInferenceInstitute/ants/blob/46353262b16d3af24d1cd08e15836ce9e8439d58/gnn/upstream.json)
+declares `v5.4.0` at `e2bba8ae2bb5c656558a59cfa5927229f3f4e436` in `gnn/upstream.json`
+(observed 2026-11-30).
+[ants #25](https://github.com/ActiveInferenceInstitute/ants/pull/25) records the adoption and its local conformance run.
+
+Earlier v5.3.0 observation.
+
 Origin `main` at [`81b041d3`](https://github.com/ActiveInferenceInstitute/ants/blob/81b041d3485c2dcc4aa63e2c8072621d6110b1b8/gnn/upstream.json)
 declares `v5.3.0` at `8db7dab691a9707854f7aa9622b3e2c269383332` in `gnn/upstream.json`
 (observed 2026-11-29).

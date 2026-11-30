@@ -18,6 +18,13 @@ specifications carry the small models the argument depends on.
 
 ## Pinned GNN revision
 
+Origin `main` at [`256acf09`](https://github.com/ActiveInferenceInstitute/on_policy_distillation/blob/256acf097ab949e41c571edaa3ee1911f9750304/gnn/upstream.json)
+declares `v5.4.0` at `e2bba8ae2bb5c656558a59cfa5927229f3f4e436` in `gnn/upstream.json`
+(observed 2026-11-30).
+[on_policy_distillation #40](https://github.com/ActiveInferenceInstitute/on_policy_distillation/pull/40) records the adoption and its local conformance run.
+
+Earlier v5.3.0 observation.
+
 Origin `main` at [`23ced63b`](https://github.com/ActiveInferenceInstitute/on_policy_distillation/blob/23ced63bf8c43e360d8db1c325e6fc1840dcfb5f/gnn/upstream.json)
 declares `v5.3.0` at `8db7dab691a9707854f7aa9622b3e2c269383332` in `gnn/upstream.json`
 (observed 2026-11-29).
