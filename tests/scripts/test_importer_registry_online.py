@@ -16,6 +16,7 @@ tests pin that behaviour with a stubbed ``gh``, so no network is touched:
 
 from __future__ import annotations
 
+import base64
 import hashlib
 import importlib.util
 import json
@@ -176,6 +177,8 @@ def _stub(monkeypatch, contents: Dict[str, str]) -> List[str]:
             return f"{ORIGIN_HEAD}\n"
         url = args[1]
         seen.append(url)
+        if url in contents:
+            return contents[url]
         for suffix, body in contents.items():
             if url.endswith(f"{suffix}?ref={ORIGIN_HEAD}"):
                 return body
@@ -231,14 +234,87 @@ def test_online_accepts_a_published_pointer(monkeypatch) -> None:
     assert findings.items == []
 
 
-def test_online_exempts_a_row_without_a_conformance_job(monkeypatch) -> None:
-    seen = _stub(monkeypatch, {".github/gnn-pin.json": PIN_BODY})
+@pytest.mark.parametrize(
+    ("shape", "case", "expected"),
+    [
+        ("file", "match", None),
+        ("owners", "match", None),
+        ("sha256", "match", None),
+        ("sha256", "empty-owner", None),
+        ("owners", "unbound-registry", "origin-pin-drift"),
+        ("owners", "wrong-commit", "origin-pin-drift"),
+        ("owners", "conflicting-revision", "origin-pin-drift"),
+        ("sha256", "wrong-party", "origin-pin-json"),
+        ("sha256", "wrong-repository", "origin-pin-drift"),
+        ("owners", "duplicate-revision", "origin-pin-json"),
+        ("owners", "bad-hash", "origin-owner-manifest"),
+        ("sha256", "missing-hashes", "origin-owner-manifest"),
+        ("owners", "owner-missing", "origin-owner-file"),
+        ("sha256", "owner-changed", "origin-owner-digest"),
+        ("owners", "truncated-tree", "online-unavailable"),
+    ],
+)
+def test_online_checks_pins_without_a_conformance_job(
+    monkeypatch, shape, case, expected
+) -> None:
+    row = _row("Alpha", conformance=False)
+    contents = {".github/gnn-pin.json": PIN_BODY}
+    api = f"repos/{check_importer_registry.UPSTREAM_REPOSITORY}/git"
+    tree_url = f"{api}/trees/{COMMIT}?recursive=1"
+    blob = "b" * 40
+    blob_url = f"{api}/blobs/{blob}"
+    if shape != "file":
+        row["pin"].update(kind="content-hash", tag=None, party="gnn")
+        # Raw Git bytes include CRLF and bytes outside UTF-8.
+        owner_bytes = b"" if case == "empty-owner" else b"\x00owner\r\n\xff"
+        path = "src/gnn/owner.py"
+        digest = hashlib.sha256(owner_bytes).hexdigest()
+        revision_key = "commit" if shape == "owners" else "revision"
+        source = {revision_key: COMMIT, shape: {path: digest}}
+        if shape == "sha256":
+            source["repository"] = check_importer_registry.UPSTREAM_REPOSITORY
+        if case == "unbound-registry":
+            row["pin"]["commit"] = None
+        if case == "wrong-commit":
+            source[revision_key] = "0" * 40
+        if case == "conflicting-revision":
+            source["revision"] = "0" * 40
+        if case == "wrong-repository":
+            source["repository"] = "different/gnn"
+        if case == "bad-hash":
+            source[shape][path] = "invalid digest"
+        if case == "missing-hashes":
+            del source[shape]
+        pin_payload = {"fep_lean": {"commit": COMMIT}}
+        pin_payload["other" if case == "wrong-party" else "gnn"] = source
+        pin_text = json.dumps(pin_payload)
+        if case == "duplicate-revision":
+            pin_text = pin_text.replace(
+                '"gnn": {', f'"gnn": {{"commit": "{COMMIT}", ', 1
+            )
+        contents[".github/gnn-pin.json"] = pin_text
+        contents[tree_url] = json.dumps(
+            {
+                "truncated": case == "truncated-tree",
+                "blobs": {} if case == "owner-missing" else {path: blob},
+            }
+        )
+        observed_bytes = b"modified" if case == "owner-changed" else owner_bytes
+        contents[blob_url] = base64.b64encode(observed_bytes).decode("ascii") + "\n"
+
+    seen = _stub(monkeypatch, contents)
     findings = check_importer_registry.Findings()
-    check_importer_registry.check_online(
-        _registry(_row("Alpha", conformance=False)), findings
-    )
+    observations = check_importer_registry.check_online(_registry(row), findings)
     assert not any("/contents/.github/GNN.md?" in url for url in seen)
-    assert findings.items == []
+    assert [item["code"] for item in findings.items] == ([expected] if expected else [])
+    if not expected:
+        assert observations[0]["state"] == "matched"
+        if shape != "file":
+            assert seen[-2:] == [tree_url, blob_url]
+    elif expected == "online-unavailable":
+        assert observations[0]["state"] == "unavailable"
+    else:
+        assert observations[0]["state"] == "drift"
 
 
 def test_online_skips_a_private_row(monkeypatch) -> None:
