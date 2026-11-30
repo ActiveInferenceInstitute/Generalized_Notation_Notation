@@ -71,7 +71,7 @@ artifacts:
   kind: doc
   description: Changelog.
 provenance:
-  license: CC-BY-NC-SA-4.0
+  license: Apache-2.0 AND CC-BY-4.0
   citation:
     # CITATION.cff records this project concept DOI; 10.5281/zenodo.7803328 is
     # the 2023 article DOI, not a software version (see README.md#zenodo-archives).

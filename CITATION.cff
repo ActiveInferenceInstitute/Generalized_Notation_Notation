@@ -7,7 +7,7 @@ authors:
     affiliation: "Active Inference Institute"
 
 title: "Generalized_Notation_Notation (GNN)"
-version: 5.3.0
+version: 5.4.0
 # Manuscript authored epoch: 2026-10-02.
 # Project concept DOI. Exact 4.0.1 source archive: 10.5281/zenodo.23222085.
 # Exact 4.1.0 source archive: 10.5281/zenodo.23245091.
@@ -29,7 +29,9 @@ keywords:
   - "gnn"
   - "python"
 
-license: CC-BY-NC-SA-4.0
+license:
+  - Apache-2.0
+  - CC-BY-4.0
 
 repository-code: "https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation"
 url: "https://activeinference.institute/" # General URL for the institute

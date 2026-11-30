@@ -27,7 +27,8 @@
                 "wellKnown": ""
             },
             "licenses": [
-                "spdx:CC-BY-NC-SA-4.0"
+                "spdx:Apache-2.0",
+                "spdx:CC-BY-4.0"
             ],
             "tags": [
                 "active-inference",
