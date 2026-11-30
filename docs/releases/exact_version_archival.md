@@ -6,9 +6,50 @@ A specific software release needs its own version DOI and directly verified
 public archive. The [2023 article record 7803328](https://zenodo.org/records/7803328)
 is a historical manuscript publication, not a GNN 4.x software version.
 
+## Published GNN 5.4.0 record
+
+The current software source record is
+[10.5281/zenodo.24701025](https://doi.org/10.5281/zenodo.24701025), version
+`v5.4.0`, a new version of the project concept. Its rights list Apache-2.0 and
+CC BY 4.0, and a note states the per-path licensing and the 5.3.0 boundary. The
+record supplements the
+[`v5.4.0` tree](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/tree/v5.4.0)
+at `e2bba8ae2bb5c656558a59cfa5927229f3f4e436`.
+
+Zenodo's GitHub integration rejected the release: its citation schema accepts
+one license string, and `CITATION.cff` lists two. The record owner deposited the
+GitHub source ZIP of the tag through the Zenodo API on 2026-11-30.
+
+Directly downloading the public file established:
+
+- Provider MD5: `280a511cbd460435bb186a913357acd0`; downloaded bytes match.
+- ZIP SHA-256: `00b6baffcb550b2b6506d29bbdd17e9a6c49a764c9b04e51cec7bb9618a46de5`.
+- Source parity: all 3,828 tracked Git blobs match the tag, with no missing,
+  extra or different files.
+- The archived `output/pdf/GeneralizedNotationNotation_combined.pdf` is
+  byte-identical to the release's `GNN-v5.4.0-manuscript.pdf`
+  (`a1c0022eee0f0f6f9f3bebbe95a32b1d8d81a563d0ce5aa01eb73a95a077b7c7`, as listed in
+  its `SHA256SUMS`).
+
+The [archive verification receipt](../development/zenodo_5_4_0_source_archive.json)
+records these results. As with the earlier integration records, the source ZIP
+does not include the wheel, sdist or `SHA256SUMS`, which are served from
+release-assets commit `e0ea668cb11c2d941675c24f2c91a91368258901`.
+
+## Archiving later releases
+
+[`.zenodo.json`](../../.zenodo.json) supplies the integration's metadata, so
+publishing a GitHub release archives it again. Its legacy format takes one
+license: it names Apache-2.0, and its notes state the CC BY 4.0 documentation
+license. After the integration publishes a version, the record owner adds
+`cc-by-4.0` to the record's rights, then downloads the public file and records
+its checksum and source parity in a receipt like the one above.
+`tests/docs/test_zenodo_metadata.py` keeps `.zenodo.json` consistent with
+`CITATION.cff`.
+
 ## Published GNN 5.0.1 checkpoint
 
-The current published software source record is
+The published 5.0.1 software source record is
 [10.5281/zenodo.23631909](https://doi.org/10.5281/zenodo.23631909), version
 `v5.0.1`, paired with the immutable
 [GitHub release](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/releases/tag/v5.0.1).

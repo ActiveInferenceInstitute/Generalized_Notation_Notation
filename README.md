@@ -9,7 +9,7 @@ framework-specific code, and inspect the evidence from its execution.**
 [![Code: Apache-2.0](https://img.shields.io/badge/Code-Apache--2.0-blue.svg)](LICENSE)
 [![Spec and docs: CC BY 4.0](https://img.shields.io/badge/Spec%20%26%20docs-CC%20BY%204.0-lightgrey.svg)](LICENSES/CC-BY-4.0.txt)
 [![Project DOI](https://img.shields.io/badge/Project%20DOI-10.5281%2Fzenodo.7803313-blue.svg)](https://doi.org/10.5281/zenodo.7803313)
-[![Software archive](https://img.shields.io/badge/Software%20archive-10.5281%2Fzenodo.23631909-blue.svg)](https://doi.org/10.5281/zenodo.23631909)
+[![Software archive](https://img.shields.io/badge/Software%20archive-10.5281%2Fzenodo.24701025-blue.svg)](https://doi.org/10.5281/zenodo.24701025)
 
 [Quick start](#quick-start) · [Models and backends](#model-kinds-and-framework-support) ·
 [Documentation](#documentation) · [Examples](#examples) ·
@@ -437,6 +437,8 @@ original tag and source identities.
 | Record | DOI | Scope |
 | --- | --- | --- |
 | Project concept | [10.5281/zenodo.7803313](https://doi.org/10.5281/zenodo.7803313) | Identifies the version family and resolves to the latest published record |
+| GNN 5.4.0 software source | [10.5281/zenodo.24701025](https://doi.org/10.5281/zenodo.24701025) | Current source record for `v5.4.0` (Apache-2.0 and CC BY 4.0); its [archive receipt](docs/development/zenodo_5_4_0_source_archive.json) records byte parity with the tag |
+| GNN 5.0.3–5.3.0 software sources | [5.3.0](https://doi.org/10.5281/zenodo.24658628) · [5.2.1](https://doi.org/10.5281/zenodo.24639960) · [5.2.0](https://doi.org/10.5281/zenodo.24634761) · [5.1.0](https://doi.org/10.5281/zenodo.24167564) · [5.0.3](https://doi.org/10.5281/zenodo.23902909) | Records the GitHub integration created under CC BY-NC-SA 4.0; not separately verified in this repository |
 | GNN 5.0.1 software source | [10.5281/zenodo.23631909](https://doi.org/10.5281/zenodo.23631909) | Published source record for `v5.0.1`, paired with its GitHub release |
 | GNN 4.1.0 software source | [10.5281/zenodo.23245091](https://doi.org/10.5281/zenodo.23245091) | Historical version-specific record |
 | GNN 4.0.1 software source | [10.5281/zenodo.23222085](https://doi.org/10.5281/zenodo.23222085) | Historical version-specific record |
@@ -446,8 +448,9 @@ A specific software release needs its own version DOI and a directly verified
 public archive; the concept DOI does not identify one version, and a historical
 DOI is never reused as a current software DOI. GitHub release assets (the wheel,
 sdist, manuscript PDF and checksums) and the Zenodo source archive are separate
-acceptances, and publishing a GitHub release does not by itself create a Zenodo
-deposit. New versions follow the
+acceptances. Zenodo's GitHub integration archives a published release from
+[`.zenodo.json`](.zenodo.json); it rejected `v5.4.0`, whose `CITATION.cff` lists
+two licenses, so that record was deposited through the Zenodo API. New versions follow the
 [exact-version archival procedure](docs/releases/exact_version_archival.md),
 which requires the archive owner's authorized provider access. The companion
 [FEP_Formal 2.1.0 manuscript](https://doi.org/10.5281/zenodo.23607007) and
