@@ -5,6 +5,10 @@
 > **Cross-References**: [README.md](README.md) | [fep_lean overview](fep_lean.md) | [Bridge contract mirror](bridge-contract.md)
 > **Last Updated**: 2026-09-06
 
+This September 2026 record retains the collaboration program and its original
+runtime inventory. The [FEP_Formal bridge guide](README.md) routes current
+readers to the verified source pair, commands, and execution boundaries.
+
 ## Overview
 
 The sibling repository `fep_lean` proves invariants about Active Inference
