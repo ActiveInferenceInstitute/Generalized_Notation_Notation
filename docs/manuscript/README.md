@@ -14,6 +14,7 @@ A standardized text-based language and processing pipeline for Active Inference 
 
 Published editions have a PDF fixed to their release version.
 
+- [v5.4.0 manuscript PDF](https://raw.githubusercontent.com/ActiveInferenceInstitute/Generalized_Notation_Notation/e0ea668cb11c2d941675c24f2c91a91368258901/GNN-v5.4.0-manuscript.pdf) · [Release notes](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/releases/tag/v5.4.0)
 - [v5.3.0 manuscript PDF](https://raw.githubusercontent.com/ActiveInferenceInstitute/Generalized_Notation_Notation/854c4d8831c69bcf7be03c62bc3454c9f7be3147/GNN-v5.3.0-manuscript.pdf) · [Release notes](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/releases/tag/v5.3.0)
 - [v5.2.1 manuscript PDF](https://raw.githubusercontent.com/ActiveInferenceInstitute/Generalized_Notation_Notation/b0e32a9d20bf1bb973c70a1cdc30beb88fd758d7/GNN-v5.2.1-manuscript.pdf) · [Release notes](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/releases/tag/v5.2.1)
 

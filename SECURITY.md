@@ -44,8 +44,8 @@ We are committed to ensuring the security of the GeneralizedNotationNotation (GN
 
 | Version | Supported | Security Coverage |
 | ------- | ------------------ | ----------------- |
-| 5.4.0 | Candidate | Same code and dependency floors as 5.3.0; licensing metadata only |
-| 5.3.0 | Latest published minor series | Existing dependency floors, explicit structured-input admission and source-bound release verification |
+| 5.4.0 | Current minor series | Same code and dependency floors as 5.3.0; licensing metadata only |
+| 5.3.0 | Previous minor series | Existing dependency floors, explicit structured-input admission and source-bound release verification |
 | 5.2.1 | Previous patch series | Existing dependency floors, bounded receipt admission, read-only importer checks, and owned process cleanup |
 | 5.2.0 | Previous published release | Existing dependency floors, bounded receipt admission, read-only importer checks, and owned process cleanup |
 | 5.1.0 | Previous published release | Existing dependency floors, bounded receipt admission and owned process cleanup; the importer reader is read-only over each checkout |

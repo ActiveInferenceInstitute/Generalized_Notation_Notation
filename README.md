@@ -251,12 +251,12 @@ Commands below run from the repository root and reuse the frozen environment.
 
 ### Direct Installation
 
-Use the version tag in the [release record](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/releases). This example selects `v5.3.0`.
+Use the version tag in the [release record](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/releases). This example selects `v5.4.0`.
 
 ```bash
 git clone https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation.git
 cd Generalized_Notation_Notation
-git checkout v5.3.0
+git checkout v5.4.0
 uv sync --frozen --python 3.14
 uv run --frozen --no-sync gnn --help
 ```
@@ -416,11 +416,11 @@ their documented producer and re-pin procedures.
 
 The [release index](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/releases) lists each accepted version and its verified distribution files.
 
-[GNN 5.3.0](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/releases/tag/v5.3.0)
+[GNN 5.4.0](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/releases/tag/v5.4.0)
 records the accepted tag and commit and links to the verified wheel, source
 distribution, source manifest, importer bootstrap, manuscript PDF,
 qualification record and checksums in the
-[immutable distribution bundle](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/tree/854c4d8831c69bcf7be03c62bc3454c9f7be3147).
+[immutable distribution bundle](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/tree/e0ea668cb11c2d941675c24f2c91a91368258901).
 The [downstream registry](docs/downstream/README.md) records each member's pin
 and conformance evidence.
 [The version map](docs/VERSION_MAP.md) records the history of earlier
