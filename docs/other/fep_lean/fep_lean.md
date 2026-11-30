@@ -5,6 +5,10 @@
 > **Cross-References**: [README.md](README.md) | [Collaboration program](fep_lean_gnn.md)
 > **Last Updated**: 2026-09-03
 
+This September 2026 snapshot retains the catalogue counts, namespace, and
+command names from its review. Current commands and evidence are linked from
+the [FEP_Formal bridge guide](README.md).
+
 ## Overview
 
 `fep_lean` (sibling checkout `../fep_lean`) is a standalone catalogue of 155
