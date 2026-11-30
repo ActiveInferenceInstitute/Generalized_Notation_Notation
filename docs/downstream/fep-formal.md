@@ -1,7 +1,7 @@
 # fep_formal
 
 **Repository**: [`ActiveInferenceInstitute/fep_formal`](https://github.com/ActiveInferenceInstitute/fep_formal)
-· **Default branch**: `main` · **Source pair verified**: 2026-11-29.
+· **Default branch**: `main` · **Source pair verified**: 2026-11-30.
 
 ## What it models
 
@@ -31,17 +31,21 @@ The bridge source pin records a separately qualified content-hash pair.
 - `specs/gnn-bridge-w1-bridge-operations/syntax-pin.json` records SHA-256
   hashes for GNN's `docs/gnn/gnn_syntax.md` and
   `src/gnn/pipeline/step_registry.py`.
-- [`specs/gnn-bridge-w2-source-custody/source-pin.json`](https://github.com/ActiveInferenceInstitute/fep_formal/blob/ce0e6f27f75270ffca77a496de46b575d80915ce/specs/gnn-bridge-w2-source-custody/source-pin.json)
-  binds GNN producer `d5687ba31efd2607848c5e50c74ae08824cbc477` and the six owner files
+- [`specs/gnn-bridge-w2-source-custody/source-pin.json`](https://github.com/ActiveInferenceInstitute/fep_formal/blob/c7fb90848189b335c0d6fff8cc766b7813f34b82/specs/gnn-bridge-w2-source-custody/source-pin.json)
+  binds GNN producer `37e75649898e2d5891c64558318a12e2b3a42a17` and the six owner files
   (`pyproject.toml`, `uv.lock`, `src/gnn/main.py`,
   `docs/gnn/gnn_syntax.md`, `src/gnn/pipeline/step_registry.py`, and
   `docs/other/fep_lean/bridge-contract.md`). The companion source
-  `fep_lean` is separately bound at `1472a9f1489e1abe0863eaf3bd20e02c9ca87d38`.
+  `fep_lean` is separately bound at `9ee0ab4b4fdc8371cb202b09622b90ca8e5f9fe0`.
 
 The [reciprocal GNN pin](../../.github/fep-lean-pair.json) names
-FEP_Formal `ce0e6f27f75270ffca77a496de46b575d80915ce`. The released GNN
-source `8db7dab691a9707854f7aa9622b3e2c269383332`
-matches all six hashes at the paired producer revision. [FEP PR #285](https://github.com/ActiveInferenceInstitute/fep_formal/pull/285) records the accepted local qualification.
+FEP_Formal `c7fb90848189b335c0d6fff8cc766b7813f34b82`. All six GNN owner hashes
+match the paired producer and the merged GNN source. The pair uses GNN source
+version 5.4.0, whose tag and release were pending on 2026-11-30.
+
+The registry's published baseline is [GNN v5.3.0](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/releases/tag/v5.3.0)
+at `8db7dab691a9707854f7aa9622b3e2c269383332`. [FEP PR #285](https://github.com/ActiveInferenceInstitute/fep_formal/pull/285)
+records the local qualification for that earlier source pair.
 
 The [v5.2.1 source pair](https://github.com/ActiveInferenceInstitute/fep_formal/pull/279)
 bound GNN producer `727fd8eb963dc046401f1b6ad232c0faa49c78e6` and accepted companion
@@ -59,14 +63,14 @@ checks a document against declared factor and modality carriers and lawful
 payload tables. The native proof establishes that lawful components yield a
 lawful joint payload and verifies the two-Boolean-state-factor exemplar. The
 result concerns the Lean payload and document declarations. GNN's Step 12
-admission continues to follow the `verify-document` bridge contract, and the
-reciprocal v5.3.0 receipt covers its frozen source pair. [FEP_Formal #284](https://github.com/ActiveInferenceInstitute/fep_formal/pull/284)
+admission continues to follow the `verify-document` bridge contract. [FEP_Formal #284](https://github.com/ActiveInferenceInstitute/fep_formal/pull/284)
 
 ## Conformance and validation evidence
 
-- [FEP PR #285](https://github.com/ActiveInferenceInstitute/fep_formal/pull/285) records the current paired
-  source and fresh Lean 4.36.0 compilation of 12 Q7 theorem
-  signatures. The receipt covers the declared static numerical scope.
+- [FEP PR #297](https://github.com/ActiveInferenceInstitute/fep_formal/pull/297) records the current pair's Q7 render and fresh
+  Lean 4.36.0 compilation of 12 theorem signatures. The [native receipt](https://github.com/ActiveInferenceInstitute/fep_formal/blob/c7fb90848189b335c0d6fff8cc766b7813f34b82/specs/gnn-bridge-q7-continuous-ou-proof/native_receipt_20261130_fep9ee0ab4_gnn37e7564.json)
+  covers static binary64 coefficient approximation and real-arithmetic
+  prediction bounds. It records no runtime execution verification.
 - When CI is enabled, the `gnn-conformance` job publishes the
   `gnn conformance (pinned)` context. Its `bash scripts/gate.sh gnn` arm runs
   the pinned importer, read-only checks on committed Q5, Cascadia and GEO
