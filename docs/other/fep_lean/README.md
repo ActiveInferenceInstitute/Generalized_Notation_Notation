@@ -27,13 +27,13 @@ uv run --frozen --no-sync fep-formal bridge status --gnn-root /path/to/gnn
 
 The read-only command checks the bound source owners and retained finite and
 continuous emissions. Use the [downstream record](../../downstream/fep-formal.md)
-for the exact GNN v5.3.0 partner. To inspect the maintained FEP_Formal program
+for the exact GNN v5.4.0 partner. To inspect the maintained FEP_Formal program
 from that repository's current docs, start at
 `../fep_formal/docs/integrations/README.md` and follow its GNN bridge route.
 
 ## Read the evidence by scope
 
-The v5.3.0 reciprocal pair includes the Q7 scalar continuous coefficient proof.
+The v5.4.0 reciprocal pair includes the Q7 scalar continuous coefficient proof.
 FEP_Formal later added `FactorizedConforms` and a two-factor discrete exemplar
 under `FEP.GnnFactorized`. That foundation states when lawful component tables
 give a lawful joint discrete payload. The [downstream record](../../downstream/fep-formal.md#factorized-lean-foundation)

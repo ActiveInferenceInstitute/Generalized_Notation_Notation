@@ -1,6 +1,6 @@
 # TO-DO — GNN next steps
 
-Updated for the GNN 5.3.0 release.
+Updated for the GNN 5.4.0 release.
 Current software version is owned by [pyproject.toml](pyproject.toml).
 [GitHub release records](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/releases)
 own exact tags, accepted sources, checks and public artifacts. Version metadata
@@ -83,14 +83,17 @@ labels, 15 resolve and 49 remain `candidate_only` alignments. `import gnn` and
 See the [current published source release](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/releases/latest)
 for the latest accepted tag and assets.
 
-[GNN 5.3.0](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/releases/tag/v5.3.0) tags source
-`8db7dab691a9707854f7aa9622b3e2c269383332`. The
-[qualification record](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/blob/854c4d8831c69bcf7be03c62bc3454c9f7be3147/release-qualification.json)
-reports 9,812 passing repository tests, 78.64% core coverage, clean Linux
-wheel and sdist installation on CPython 3.12.15 and 3.14.10, and independent
-manuscript rerendering. The reciprocal FEP_Formal revision `ce0e6f27f75270ffca77a496de46b575d80915ce`
-passed both Python rows and the fresh static Lean proof. The 35-consumer
-preview checked 52 actual specifications. Current public pins and active
+[GNN 5.4.0](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/releases/tag/v5.4.0) tags source
+`e2bba8ae2bb5c656558a59cfa5927229f3f4e436`; it relicenses the tooling under Apache-2.0 and the specification and
+documentation under CC BY 4.0, with software behavior unchanged from 5.3.0. The
+[qualification record](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/blob/e0ea668cb11c2d941675c24f2c91a91368258901/release-qualification.json)
+reports 9,826 passing repository tests, 78.71% core coverage, clean Linux
+wheel and sdist installation on CPython 3.14.10, and independent manuscript
+rerendering. The reciprocal FEP_Formal revision `c7fb90848189b335c0d6fff8cc766b7813f34b82`
+passed both Python rows and a fresh static Lean Q7 proof. Its unmeasured scopes
+include other platforms and Pythons, optional native runtimes and the online
+downstream preview. [GNN 5.3.0](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/releases/tag/v5.3.0) (`8db7dab691a9707854f7aa9622b3e2c269383332`) retains its own
+qualification, including the 35-consumer preview of 52 specifications. Current public pins and active
 consumer evidence are recorded in the [downstream registry](docs/downstream/README.md).
 A [post-release base installation check](docs/development/installed_platform_acceptance.md#gnn-v530-linux-x86-64-base-installation)
 also passed for both public artifacts on Linux x86-64 with CPython 3.13.5.

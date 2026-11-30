@@ -41,11 +41,16 @@ The bridge source pin records a separately qualified content-hash pair.
 The [reciprocal GNN pin](../../.github/fep-lean-pair.json) names
 FEP_Formal `c7fb90848189b335c0d6fff8cc766b7813f34b82`. All six GNN owner hashes
 match the paired producer and the merged GNN source. The pair uses GNN source
-version 5.4.0, whose tag and release were pending on 2026-11-30.
+version 5.4.0, published on 2026-11-30 as
+[GNN v5.4.0](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/releases/tag/v5.4.0)
+at `e2bba8ae2bb5c656558a59cfa5927229f3f4e436`, which is the registry's published
+baseline. [FEP PR #295](https://github.com/ActiveInferenceInstitute/fep_formal/pull/295)
+re-pinned the bridge custody, and [FEP PR #297](https://github.com/ActiveInferenceInstitute/fep_formal/pull/297)
+records the Q7 render and native evidence for that pin.
 
-The registry's published baseline is [GNN v5.3.0](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/releases/tag/v5.3.0)
-at `8db7dab691a9707854f7aa9622b3e2c269383332`. [FEP PR #285](https://github.com/ActiveInferenceInstitute/fep_formal/pull/285)
-records the local qualification for that earlier source pair.
+Earlier v5.3.0 observation: [FEP PR #285](https://github.com/ActiveInferenceInstitute/fep_formal/pull/285)
+records the local qualification for the source pair at
+`8db7dab691a9707854f7aa9622b3e2c269383332`.
 
 The [v5.2.1 source pair](https://github.com/ActiveInferenceInstitute/fep_formal/pull/279)
 bound GNN producer `727fd8eb963dc046401f1b6ad232c0faa49c78e6` and accepted companion
