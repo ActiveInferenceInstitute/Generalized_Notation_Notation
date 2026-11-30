@@ -1,7 +1,9 @@
 # Generalized Notation Notation (GNN) — Comprehensive Documentation
 
-This guide maps the GNN package, pipeline, and integration points. The
-[version map](docs/VERSION_MAP.md) records source releases and published assets.
+This guide maps the GNN package, pipeline, and integration points. Use the
+[documentation hub](docs/README.md) to choose an installation, modeling, or
+development guide. The [version map](docs/VERSION_MAP.md) records source releases
+and published assets.
 
 ## What is GNN?
 
@@ -90,7 +92,7 @@ flowchart LR
 ```mermaid
 graph TB
   A[main.py] --> B[0_template.py..24_intelligent_analysis.py\nThin orchestrators]
-  B --> C[Modules in src/*/\nCore implementations]
+  B --> C[Modules in src/gnn/*/\nCore implementations]
   C --> D[Tests in tests/]
   A --> E[utils/, pipeline/\nShared infra]
 ```

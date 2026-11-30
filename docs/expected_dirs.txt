@@ -7,9 +7,9 @@ bnlearn
 cognitive_phenomena
 configuration
 d2
+decisions
 dependencies
 deployment
-dev
 development
 discopy
 downstream
@@ -34,6 +34,7 @@ rxinfer
 sapf
 security
 spm
+standards
 sympy
 templates
 testing

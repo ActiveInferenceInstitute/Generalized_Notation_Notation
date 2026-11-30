@@ -4,7 +4,8 @@
 
 Top-level documentation tree for GNN. **Human onboarding**: [README.md](README.md). **Flat link index**: [INDEX.md](INDEX.md). **Narrative tour**: [START_HERE.md](START_HERE.md). **Curated curricula**: [learning_paths.md](learning_paths.md). **Topic cross-links**: [CROSS_REFERENCE_INDEX.md](CROSS_REFERENCE_INDEX.md).
 
-**Full directory inventory**: [INDEX.md](INDEX.md) (topic index) and [expected_dirs.txt](expected_dirs.txt) (canonical name list for scripts and audits).
+The [topic index](INDEX.md) routes readers to maintained guides. The [top-level
+directory list](expected_dirs.txt) records the documentation layout.
 
 ## Contents
 
@@ -13,7 +14,7 @@ Top-level documentation tree for GNN. **Human onboarding**: [README.md](README.m
 | [gnn/](gnn/) | GNN language, syntax, tutorials, pipeline module pages |
 | [pipeline/](pipeline/) | Pipeline-oriented documentation |
 | [development/](development/) | Dev workflows, `docs_audit.py`, link rewrites |
-| [dev/](dev/) | `src/` doc inventory script and notes |
+| [development/inventory/](development/inventory/) | Source documentation inventory and coverage notes |
 | [testing/](testing/) | Testing strategy guide (see `tests/` for layout) |
 | [troubleshooting/](troubleshooting/) | Errors, FAQ, pipeline recovery |
 | [api/](api/) | REST / API docs |

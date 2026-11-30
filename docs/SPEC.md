@@ -17,7 +17,8 @@ Leaf `SPEC.md` files under experimental or research subtrees may omit bundle ver
 ## Design requirements
 
 - **`docs/`** is the static documentation tree; it does not execute pipeline steps. Runtime behavior lives under `src/`.
-- **Top-level folder list**: [expected_dirs.txt](expected_dirs.txt) is the canonical list of `docs/<name>/` directories for tooling; update it when adding or renaming a top-level doc subtree. Do not copy a directory count into prose; derive it from this file when needed.
+- Keep [the top-level folder list](expected_dirs.txt) and [the topic index](INDEX.md)
+  current when adding, moving, or renaming a `docs/<name>/` directory.
 - **Mechanical completeness** is enforced by [development/docs_audit.py](development/docs_audit.py) (`uv run --extra dev python docs/development/docs_audit.py --strict` from repo root). With `--strict` and failures, the tool prints every issue to stderr by default; use `-q` for summary only. Optional: `--check-anchors` validates `#fragments` against heading slugs (heuristic).
 - **GNN authority** for syntax and pipeline narrative: [docs/gnn/README.md](gnn/README.md), [docs/gnn/SPEC.md](gnn/SPEC.md), [AGENTS.md](../AGENTS.md), [src/gnn/AGENTS.md](../src/gnn/AGENTS.md).
 

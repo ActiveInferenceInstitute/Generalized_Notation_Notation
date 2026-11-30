@@ -1,6 +1,7 @@
-# docs/dev
+# Source documentation inventory
 
-Small development utilities and generated inventories for the documentation tree.
+Use this inventory to find directories under `src/` that need a maintainer guide
+or a README. Paths in the report are relative to the repository root.
 
 ## Contents
 
@@ -13,10 +14,11 @@ Small development utilities and generated inventories for the documentation tree
 Run the inventory script from the repository root:
 
 ```bash
-uv run python docs/dev/regenerate_src_doc_inventory.py
+uv run --frozen --no-sync python docs/development/inventory/regenerate_src_doc_inventory.py
 ```
 
-See [../development/README.md](../development/README.md) for the full documentation audit tool. Doc hub: [../INDEX.md](../INDEX.md).
+Use the [documentation audit](../README.md#documentation-audit-tooling) for links,
+anchors, ownership claims, and directory scaffolding. [Documentation index](../../INDEX.md)
 
 ## Related
 
