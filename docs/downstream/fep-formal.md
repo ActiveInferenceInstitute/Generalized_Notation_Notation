@@ -12,6 +12,9 @@ documents rather than a corpus of generative models.
 
 ## GNN specification
 
+- The current FEP_Formal documentation routes the bridge through
+  [Integrations](https://github.com/ActiveInferenceInstitute/fep_formal/blob/6bbdf2737e18269c0a70118c71b9635629342eb1/docs/integrations/README.md)
+  and the [GNN bridge program](https://github.com/ActiveInferenceInstitute/fep_formal/blob/6bbdf2737e18269c0a70118c71b9635629342eb1/docs/design/gnn-bridge/README.md).
 - Bridge contract: `docs/design/gnn-bridge/bridge-contract.md`; design notes
   `docs/design/gnn-bridge/direction-1-lean-to-gnn.md` and
   `direction-2-gnn-to-lean.md`.
@@ -48,31 +51,37 @@ The earlier v5.2.0 qualification at `9cef72a7bb8ce8f692cb47332446d1bdd73456f1`
 bound producer `1e3235b06aab576369a522b1dd330692e0457390` and
 the earlier companion `440bcaa0eeb4f7948b774ef9c118f83adbb61719`.
 
+## Factorized Lean foundation
+
+FEP_Formal separately merged `FEP.GnnFactorized` at
+`2dfd5605aeeddd3f893e0a98f7a7f144528e30e3`. `FactorizedConforms`
+checks a document against declared factor and modality carriers and lawful
+payload tables. The native proof establishes that lawful components yield a
+lawful joint payload and verifies the two-Boolean-state-factor exemplar. The
+result concerns the Lean payload and document declarations. GNN's Step 12
+admission continues to follow the `verify-document` bridge contract, and the
+reciprocal v5.3.0 receipt covers its frozen source pair. [FEP_Formal #284](https://github.com/ActiveInferenceInstitute/fep_formal/pull/284)
+
 ## Conformance and validation evidence
 
 - [FEP PR #285](https://github.com/ActiveInferenceInstitute/fep_formal/pull/285) records the current paired
   source and fresh Lean 4.36.0 compilation of 12 Q7 theorem
   signatures. The receipt covers the declared static numerical scope.
-- Automatic, on every push and pull request: the `.github/workflows/ci.yml`
-  `python` job runs the step "Check the frozen-custody bridge gates", which
-  validates committed bridge artifacts
-  (`specs/gnn-bridge-q5-artifact-proof/generate_probe.py`,
-  `specs/cascadia-geo-act-proof/generate_probe.py`,
-  `specs/geo-infer-notation-bridge/check_geo_notation_bridge.py`, each in its
-  read-only check mode), and its pytest selection includes
-  `tests/test_gnn_bridge_operations.py`, which exercises the bridge's read-only
-  checks and their refusal paths.
-- A dedicated `.github/workflows/ci.yml` job key `gnn-conformance` publishes the
-  `gnn conformance (pinned)` context on push and pull request when the
-  workflow is enabled. The `python` job above checks bridge artifacts.
+- When CI is enabled, the `gnn-conformance` job publishes the
+  `gnn conformance (pinned)` context. Its `bash scripts/gate.sh gnn` arm runs
+  the pinned importer, read-only checks on committed Q5, Cascadia and GEO
+  notation artifacts, the retained runner validator and its tests, and the GNN
+  composition tests. The job classifies Markdown-only pull requests outside
+  publication inputs and skips the check arm for eligible changes.
+  [Workflow at the documentation refactor](https://github.com/ActiveInferenceInstitute/fep_formal/blob/6bbdf2737e18269c0a70118c71b9635629342eb1/.github/workflows/ci.yml)
 - `docs/pin_audit.py` (run in `ci.yml` as "Require the newest stable Lean-Mathlib
   release pair" and in the scheduled `pin-audit` job of `lean-latest.yml`)
   audits the Lean toolchain, Mathlib revision and model pins in project
   markdown. It does not audit the GNN syntax pin and is not bridge evidence.
-- Run the live pair check `fep-formal bridge status`, pointed
-  at a GNN checkout, compares the source pin against that checkout
-  (`specs/gnn-bridge-w1-bridge-operations/bridge_status.py` is the compatibility
-  entry point); the source pin is rewritten only by `fep-formal bridge pin`.
+- `uv run --frozen --no-sync fep-formal bridge status --gnn-root /path/to/gnn`
+  compares the retained pin against the explicitly selected GNN checkout. The
+  FEP_Formal compatibility entry point is
+  `specs/gnn-bridge-w1-bridge-operations/bridge_status.py`.
 - Dispatch-only: `.github/workflows/source-pair-qualification.yml` job
   `qualify-source-pair` takes explicit `fep_revision` and `gnn_revision` inputs
   (40-character lowercase hex) and validates them when the workflow runs.
@@ -96,7 +105,7 @@ the earlier companion `440bcaa0eeb4f7948b774ef9c118f83adbb61719`.
 
 ## Verification limits
 
-The current receipt records local qualification for the frozen pair. Use
-`fep-formal bridge status` with the intended GNN checkout to verify the bound
-source files. Workflow status and native results for other revisions require
-their own evidence.
+The receipt records local qualification for the frozen pair. Run the read-only
+status command from that FEP_Formal checkout to verify the bound source files.
+Workflow status and native results for other revisions require their own
+evidence.
