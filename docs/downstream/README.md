@@ -11,7 +11,9 @@ The registry contains 42 repositories. The 2026-11-29 origin check found
 at `8db7dab691a9707854f7aa9622b3e2c269383332`. The other ordinary public rows retain
 their earlier recorded pins. Four requested archive targets and the private
 Active_Cardference row retain their earlier records. FEP_Formal has a separately
-reviewed content-hash pair. The JSON mirror names each pin.
+reviewed content-hash pair. The online check compares the recorded GNN revision
+and verifies each declared SHA-256 against the upstream Git file at that revision.
+The JSON mirror names each pin.
 
 The [released source manifest](https://raw.githubusercontent.com/ActiveInferenceInstitute/Generalized_Notation_Notation/854c4d8831c69bcf7be03c62bc3454c9f7be3147/v5.3.0-source-manifest.json) is also retained
 [in this repository](../../interop/v5.3.0-source-manifest.json) with SHA-256
