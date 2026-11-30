@@ -1,44 +1,19 @@
-# other
+# Companion integrations and exploratory research — agent guide
 
 ## Overview
 
-This directory contains documentation and resources for the other subsystem.
+The [directory guide](README.md) routes readers to companion contracts, proposed
+integrations, and research records. The [directory specification](SPEC.md)
+defines how to describe evidence here.
 
-**Status**: ✅ Documentation Module  
-**Version**: 1.0  
+## Maintenance
 
----
+Use the companion's stated contract and revision when updating cross-repository
+material. Preserve the dates and source identities of archived research. Tie
+runtime capabilities to the matching source registry or native validation.
 
-## Purpose
+## Related
 
-Miscellaneous research documents and experimental ideas
-
-This subsystem is part of the broader GNN (Generalized Notation Notation) documentation ecosystem, integrated with the 25-step processing pipeline.
-
-## Quick Navigation
-
-- **README.md**: [Directory overview](README.md)
-- **GNN Documentation**: [gnn/AGENTS.md](../gnn/AGENTS.md)
-- **Main Documentation**: [docs/README.md](../README.md)
-- **Pipeline Reference**: [src/gnn/AGENTS.md](../../src/gnn/AGENTS.md)
-
-## Integration with Pipeline
-
-This documentation is integrated with the 25-step GNN processing pipeline:
-
-1. **Core Processing** (Steps 0-9): GNN parsing, validation, export
-2. **Simulation** (Steps 10-16): Model execution and analysis  
-3. **Integration** (Steps 17-24): System coordination and output
-
-See [src/gnn/AGENTS.md](../../src/gnn/AGENTS.md) for complete pipeline documentation.
-
-## Related Resources
-
-**Main GNN Documentation**: [gnn/](../gnn/)
-- [GNN Overview](../gnn/gnn_overview.md)
-- [GNN Quickstart](../gnn/tutorials/quickstart_tutorial.md)
-- [GNN Examples](../gnn/tutorials/gnn_examples_doc.md)
-
-**Pipeline Architecture**: [src/](../../src/)
-- [Pipeline AGENTS](../../src/gnn/AGENTS.md)
-- [Pipeline README](../../src/gnn/README.md)
+- [Documentation index](../INDEX.md)
+- [Companion and custody procedures](../development/fep_lean_paired_revision.md)
+- [Framework integration guide](../gnn/integration/framework_integration_guide.md)

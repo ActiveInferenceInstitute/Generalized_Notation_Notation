@@ -7,7 +7,7 @@ Historical summary of the first full repo-wide audit (links, pairing, canonical 
 ## Automation
 
 - [`docs_audit.py`](docs_audit.py) — `--strict` for CI; see [`docs_audit_report.md`](docs_audit_report.md).
-- [`../dev/regenerate_src_doc_inventory.py`](../dev/regenerate_src_doc_inventory.py) — `src/` dir coverage.
+- [Source documentation inventory](inventory/README.md) — current `src/` directory coverage tool.
 
 ## Canonical test line
 

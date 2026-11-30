@@ -50,6 +50,10 @@ Do not treat an import, parser success or mocked test as native scientific accep
 
 ## Documentation audit tooling
 
+Use the [source documentation inventory](inventory/README.md) when moving or
+adding source packages. It reports which source directories need a README or
+AGENTS guide and how to regenerate the report.
+
 After provisioning the frozen environment:
 
 ```bash
