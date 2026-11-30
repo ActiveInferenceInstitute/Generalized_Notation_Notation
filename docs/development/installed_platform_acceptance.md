@@ -18,17 +18,17 @@ x86-64 with CPython 3.13.5 and uv 0.13.6. The public wheel and source tarball
 matched the published checksums. Each install used a fresh environment outside
 the released source checkout with all 89 frozen runtime dependencies. The
 source tarball built in isolation with the six hash-pinned build dependencies.
-[CPython 3.13 qualification](installed-acceptance/v5.3.0-linux-cp313/qualification.json)
+[CPython 3.13 qualification](installed-acceptance-v5.3.0-linux-cp313/qualification.json)
 
 Both environments passed dependency consistency and installed version checks,
 CLI validation and extraction, the fallback LSP initialize/shutdown exchange,
 and rejection of an invalid model field. The base profile also confirmed the
 expected diagnostics for absent API and THRML extras. The wheel and sdist
 receipts bind to the same verified dependency inventory.
-[Wheel witness](installed-acceptance/v5.3.0-linux-cp313/wheel.json) ·
-[Sdist witness](installed-acceptance/v5.3.0-linux-cp313/sdist.json) ·
-[Dependency inventory](installed-acceptance/v5.3.0-linux-cp313/dependencies.json) ·
-[Hash-verified input wheels](installed-acceptance/v5.3.0-linux-cp313/locked-wheel-inputs.sha256)
+[Wheel witness](installed-acceptance-v5.3.0-linux-cp313/wheel.json) ·
+[Sdist witness](installed-acceptance-v5.3.0-linux-cp313/sdist.json) ·
+[Dependency inventory](installed-acceptance-v5.3.0-linux-cp313/dependencies.json) ·
+[Hash-verified input wheels](installed-acceptance-v5.3.0-linux-cp313/locked-wheel-inputs.sha256)
 
 The post-release run covers the base profile. Extended API/LSP, typing, GUI
 and scientific backend profiles, Linux containers, and native macOS and Windows
