@@ -603,7 +603,7 @@
         "kind": "content-hash",
         "path": "specs/gnn-bridge-w2-source-custody/source-pin.json",
         "tag": null,
-        "commit": null,
+        "commit": "d5687ba31efd2607848c5e50c74ae08824cbc477",
         "schema": null,
         "party": "gnn"
       },
