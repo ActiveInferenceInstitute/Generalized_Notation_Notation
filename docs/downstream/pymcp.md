@@ -3,6 +3,15 @@
 pymcp exposes PyMDP through Model Context Protocol and REST. Its GNN
 conformance fixture is a single [3×3 gridworld model](https://github.com/ActiveInferenceInstitute/pymcp/blob/1091cf2e65c131236a49d1e9714eb8865250c04c/models/gridworld_3x3.gnn.md).
 
+The [pin on `main`](https://github.com/ActiveInferenceInstitute/pymcp/blob/5ae597c7d39002a0ce9de43b7812bb51b12fccac/.github/gnn-pin.json)
+read on 2026-11-30 records GNN `v5.4.0` at `e2bba8ae2bb5c656558a59cfa5927229f3f4e436`.
+The [workflow](https://github.com/ActiveInferenceInstitute/pymcp/blob/5ae597c7d39002a0ce9de43b7812bb51b12fccac/.github/workflows/ci.yml)
+and [pointer](https://github.com/ActiveInferenceInstitute/pymcp/blob/5ae597c7d39002a0ce9de43b7812bb51b12fccac/.github/GNN.md)
+identify its `gnn-conformance` job.
+[pymcp #40](https://github.com/ActiveInferenceInstitute/pymcp/pull/40) records the adoption and its local conformance run.
+
+Earlier v5.3.0 observation.
+
 The [pin on `main`](https://github.com/ActiveInferenceInstitute/pymcp/blob/cf58d304228fb7de53bbae3b0f45ed77a9ddddb6/.github/gnn-pin.json)
 read on 2026-11-29 records GNN `v5.3.0` at `8db7dab691a9707854f7aa9622b3e2c269383332`.
 The [workflow](https://github.com/ActiveInferenceInstitute/pymcp/blob/cf58d304228fb7de53bbae3b0f45ed77a9ddddb6/.github/workflows/ci.yml)
