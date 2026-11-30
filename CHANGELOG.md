@@ -7,6 +7,23 @@ Format follows [Keep a Changelog](https://keepachangelog.com/) and [Semantic Ver
 
 ## [Unreleased]
 
+## [5.4.0] - 2026-11-30
+
+- The GNN tooling (source code, tests, scripts, configuration, example models
+  and pipeline data) is licensed under Apache-2.0. Redistributions keep the new
+  NOTICE file, and the license adds an express patent grant.
+- The GNN specification and documentation, including the rendered manuscript,
+  figures, slides and web pages, are licensed under CC BY 4.0.
+- REUSE.toml records the license of every path and carves out third-party
+  material under its own terms; NOTICE lists it. The copy of Coinbase's x402
+  announcement, which was not openly licensed, is replaced by a note that links
+  to it. Package, citation, funding and sidecar metadata declare the new
+  licenses, and the wheel ships the license files.
+- Version boundary: releases up to and including 5.3.0 were published under
+  CC BY-NC-SA 4.0 and remain available under those terms. The Apache-2.0 and
+  CC BY 4.0 terms apply from 5.4.0.
+- Software behavior is unchanged from 5.3.0.
+
 ## [5.3.0] - 2026-11-29
 
 - The pipeline SDK honors requested step selections and validates Boolean options
@@ -3645,7 +3662,8 @@ Completes the remaining RED_TEAM_REVIEW.md items from the 2026-08-14 wave.
 - pytest test suite with comprehensive coverage
 - MCP tool registration framework
 
-[Unreleased]: https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/compare/v5.3.0...HEAD
+[Unreleased]: https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/compare/v5.4.0...HEAD
+[5.4.0]: https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/compare/v5.3.0...v5.4.0
 [5.3.0]: https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/compare/v5.2.1...v5.3.0
 [5.2.1]: https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/compare/v5.2.0...v5.2.1
 [5.2.0]: https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/compare/v5.1.0...v5.2.0
