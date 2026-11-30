@@ -114,9 +114,10 @@ execution within the guard, not finalized qualification through this nested-repo
 API. A code repair requires a separately reviewed resource identity; do not
 replace these immutable bytes or silently rebind their digest.
 
-These GNN resources retain the repository's
-[CC BY-NC-SA 4.0 license](../../LICENSE.md), attribution and noncommercial/
-share-alike terms; this publication does not grant a different license.
+These GNN resources follow the repository licensing in [NOTICE](../../NOTICE)
+and [REUSE.toml](../../REUSE.toml): Apache-2.0 for code and CC BY 4.0 for
+documentation, from GNN 5.4.0. Copies published with releases up to and
+including 5.3.0 keep the CC BY-NC-SA 4.0 terms they were released under.
 
 ### Local registry validation
 

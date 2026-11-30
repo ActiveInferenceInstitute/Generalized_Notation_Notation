@@ -6,7 +6,8 @@ framework-specific code, and inspect the evidence from its execution.**
 [![GitHub release](https://img.shields.io/github/v/release/ActiveInferenceInstitute/Generalized_Notation_Notation)](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/releases/latest)
 [![CI](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/actions/workflows/ci.yml)
 [![Python 3.12–3.14](https://img.shields.io/badge/python-3.12%E2%80%933.14-blue.svg)](pyproject.toml)
-[![License: CC BY-NC-SA 4.0](https://img.shields.io/badge/License-CC%20BY--NC--SA%204.0-lightgrey.svg)](LICENSE.md)
+[![Code: Apache-2.0](https://img.shields.io/badge/Code-Apache--2.0-blue.svg)](LICENSE)
+[![Spec and docs: CC BY 4.0](https://img.shields.io/badge/Spec%20%26%20docs-CC%20BY%204.0-lightgrey.svg)](LICENSES/CC-BY-4.0.txt)
 [![Project DOI](https://img.shields.io/badge/Project%20DOI-10.5281%2Fzenodo.7803313-blue.svg)](https://doi.org/10.5281/zenodo.7803313)
 [![Software archive](https://img.shields.io/badge/Software%20archive-10.5281%2Fzenodo.23631909-blue.svg)](https://doi.org/10.5281/zenodo.23631909)
 
@@ -460,6 +461,18 @@ Inference Models*, Active Inference Journal. See
 
 ## License
 
-GNN is maintained by the [Active Inference Institute](https://activeinference.org/)
-community under [CC BY-NC-SA 4.0](LICENSE.md). Attribution, noncommercial use and
-share-alike terms apply; consult the license for the full terms.
+Copyright 2023-2026 Daniel Ari Friedman. GNN is maintained by the
+[Active Inference Institute](https://activeinference.org/) community.
+
+- **Tooling** (source code, tests, scripts, configuration, example models and
+  pipeline data): [Apache License 2.0](LICENSE). Redistributions keep the
+  [NOTICE](NOTICE) file, and the license includes an express patent grant.
+- **Specification and documentation** (the `docs/` tree, the top-level and
+  contributor documentation, and the rendered manuscript, figures, slides and
+  web pages): [Creative Commons Attribution 4.0 International](LICENSES/CC-BY-4.0.txt).
+- **Third-party material** inside the repository keeps its own license. It is
+  listed in [NOTICE](NOTICE), and [REUSE.toml](REUSE.toml) records the license
+  of every path.
+
+These licenses apply from GNN 5.4.0. Releases up to and including 5.3.0 were
+published under CC BY-NC-SA 4.0 and remain available under those terms.

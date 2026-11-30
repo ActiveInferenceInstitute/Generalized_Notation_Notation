@@ -1,0 +1,34 @@
+Generalized Notation Notation (GNN)
+Copyright 2023-2026 Daniel Ari Friedman
+
+The GNN tooling (source code, tests, scripts, configuration, example models and
+pipeline data) is licensed under the Apache License, Version 2.0 (LICENSE).
+
+The GNN specification and documentation (the docs/ tree, the top-level and
+contributor documentation, and the rendered manuscript, figures, slides and web
+outputs) are licensed under Creative Commons Attribution 4.0 International
+(LICENSES/CC-BY-4.0.txt).
+
+REUSE.toml records the license and copyright of every path. The material below
+is third-party, keeps its own license, and is not covered by the licenses above.
+
+- docs/gnn/gnn_paper.md
+  "Generalized Notation Notation for Active Inference Models",
+  Jakub Smekal and Daniel Ari Friedman (2023), doi:10.5281/zenodo.7803328.
+  CC BY 4.0.
+- docs/cognitive_phenomena/effort/cognitive_effort_initial_paper.md
+  "Cognitive effort and active inference", Thomas Parr, Emma Holmes,
+  Karl J. Friston and Giovanni Pezzulo, Neuropsychologia (2023),
+  doi:10.1016/j.neuropsychologia.2023.108562. CC BY 4.0.
+- docs/activeinference_jl/activeinference-jl_source_code.md
+  Source of ActiveInference.jl, Copyright (c) 2023 Jonathan Ehrenreich Laursen,
+  Samuel William Nehrer. MIT License (LICENSES/MIT.txt).
+- docs/other/glowstick/glowstick.md
+  Source of glowstick, Copyright 2025 Nick Senger. MIT License (LICENSES/MIT.txt).
+- CODE_OF_CONDUCT.md
+  Adapted from the Contributor Covenant (https://www.contributor-covenant.org).
+  CC BY 4.0.
+- output/web/assets/source-web-fonts.js
+  Embeds the Liberation Mono, Liberation Sans and Liberation Serif fonts,
+  Copyright 2010 Google Corporation and Copyright 2012 Red Hat, Inc.
+  SIL Open Font License 1.1 (LICENSES/OFL-1.1.txt).

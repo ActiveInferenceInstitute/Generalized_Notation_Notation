@@ -24,7 +24,7 @@ Institute repositories without touching this project's own content. The schema i
 | Category | `research-software` |
 | Status | `active` |
 | Maturity | `released` |
-| License | `CC-BY-NC-SA-4.0` |
+| License | `Apache-2.0 AND CC-BY-4.0` |
 | Default branch | `main` |
 | Homepage | — |
 | Tags | `gnn`, `active-inference`, `modeling`, `simulation`, `python` |

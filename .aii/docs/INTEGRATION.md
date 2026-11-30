@@ -12,7 +12,7 @@
 | Steward | Active Inference Institute |
 | Default branch | `main` |
 | Current release | — |
-| License | `CC-BY-NC-SA-4.0` |
+| License | `Apache-2.0 AND CC-BY-4.0` |
 | Citation | Active Inference Institute — Generalized_Notation_Notation. |
 
 ## Federation

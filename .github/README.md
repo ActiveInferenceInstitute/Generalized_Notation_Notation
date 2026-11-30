@@ -6,7 +6,8 @@ render framework-specific code, execute admitted models and inspect the evidence
 [![GitHub release](https://img.shields.io/github/v/release/ActiveInferenceInstitute/Generalized_Notation_Notation)](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/releases/latest)
 [![CI](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/actions/workflows/ci.yml)
 [![CI Python: 3.12–3.14](https://img.shields.io/badge/CI%20Python-3.12%E2%80%933.14-3776ab.svg)](workflows/ci.yml)
-[![License: CC BY-NC-SA 4.0](https://img.shields.io/badge/license-CC%20BY--NC--SA%204.0-lightgrey.svg)](../LICENSE.md)
+[![Code: Apache-2.0](https://img.shields.io/badge/code-Apache--2.0-blue.svg)](../LICENSE)
+[![Spec and docs: CC BY 4.0](https://img.shields.io/badge/spec%20%26%20docs-CC%20BY%204.0-lightgrey.svg)](../LICENSES/CC-BY-4.0.txt)
 
 GNN is a human-readable, machine-parsable **Markdown notation** for
 [Active Inference](https://activeinference.org/) generative models. Use it to
@@ -328,8 +329,10 @@ see the [archive procedure](../docs/releases/exact_version_archival.md) and
 [remaining archival work](../TO-DO.md#minor-work).
 
 The repository is maintained by the
-[Active Inference Institute](https://activeinference.org/) community and licensed
-under [CC BY-NC-SA 4.0](../LICENSE.md).
+[Active Inference Institute](https://activeinference.org/) community. The tooling
+is licensed under [Apache-2.0](../LICENSE) and the specification and
+documentation under [CC BY 4.0](../LICENSES/CC-BY-4.0.txt); see
+[NOTICE](../NOTICE) and [REUSE.toml](../REUSE.toml).
 
 ## Next steps
 
