@@ -6,7 +6,7 @@ Formal **three-pass** gate so structural, canonical, and semantic checks do not 
 
 | Pass | Focus | Primary tools |
 |------|--------|----------------|
-| 1 | Structure and links | [`docs_audit.py`](docs_audit.py) `--strict`, [`../dev/regenerate_src_doc_inventory.py`](../dev/regenerate_src_doc_inventory.py) |
+| 1 | Structure and links | [`docs_audit.py`](docs_audit.py) `--strict` and the [source documentation inventory](inventory/README.md) |
 | 2 | Single source of truth | Pytest (documented ignores), grep across `README.md`, `CLAUDE.md`, [`../../AGENTS.md`](../../AGENTS.md), [`../../src/gnn/AGENTS.md`](../../src/gnn/AGENTS.md) |
 | 3 | Meaning vs code | Tier A step lines vs `src/N_*.py`; entry README sanity |
 

@@ -21,8 +21,11 @@ Open integration work uses the [canonical backlog](../TO-DO.md).
 - [Pipeline guide](pipeline/README.md)
 - [Pipeline scripts](PIPELINE_SCRIPTS.md)
 - [Troubleshooting](troubleshooting/README.md)
+- [Execution guides](execution/README.md)
 - [Framework availability](execution/FRAMEWORK_AVAILABILITY.md)
 - [Optional dependencies](dependencies/OPTIONAL_DEPENDENCIES.md)
+- [Dependency guides](dependencies/README.md)
+- [Deployment](deployment/README.md)
 
 ## Language
 
@@ -50,6 +53,7 @@ Open integration work uses the [canonical backlog](../TO-DO.md).
 - [Cross-repository workflow contracts](workflows/README.md)
 - [Testing](testing/README.md)
 - [Security](security/README.md)
+- [Performance](performance/README.md)
 - [Doc audit](development/docs_audit.py)
 
 ## Frameworks and integrations
@@ -58,21 +62,35 @@ Open integration work uses the [canonical backlog](../TO-DO.md).
 - [PyMDP](pymdp/README.md)
 - [RxInfer.jl](rxinfer/README.md)
 - [ActiveInference.jl](activeinference_jl/README.md)
+- [bnlearn](bnlearn/README.md)
 - [DisCoPy](discopy/README.md)
-- [Visualization](visualization/README.md)
+- [SymPy](sympy/README.md)
 - [MCP](mcp/README.md)
 - [LLM](llm/README.md)
-- [Audio](audio/README.md)
 - [FEP_Formal (Lean 4)](other/fep_lean/README.md) — Lean ↔ GNN bridge program (contract v0.7); [reviewed companion and custody rules](development/fep_lean_paired_revision.md)
 - [GEO_INFER (spatial active inference)](other/geo_infer/README.md) — JSON artifact interchange (categorical, Gaussian, factored); consumer boundary in GEO-INFER-ACT, validation harness in GEO-INFER-TEST
 - [Downstream registry](downstream/README.md) — specifications, pins and conformance evidence; [read-only machine projection](downstream/importers.json)
+
+## Visualization, export, and audio tools
+
+- [Visualization](visualization/README.md) and [advanced visualization](advanced_visualization/README.md)
+- [D2 diagrams](d2/README.md)
+- [Oxdraw GUI](gui_oxdraw/README.md)
+- [Export](export/README.md)
+- [Apple Pkl serialization](pkl/README.md)
+- [Audio](audio/README.md), [Pedalboard](pedalboard/README.md), and [SAPF](sapf/README.md)
 
 ## Theory and applications
 
 - [Active Inference](active_inference/README.md)
 - [POMDP](pomdp/README.md)
+- [Petri nets](petri_nets/README.md)
+- [SPM](spm/README.md)
+- [Type Inference Zoo](type-inference-zoo/README.md)
 - [Cognitive phenomena](cognitive_phenomena/README.md)
 - [Research](research/README.md)
+- [Exploratory integrations and research material](other/README.md)
+- [Tutorials](tutorials/README.md)
 - [Learning paths](learning_paths.md)
 - [Cross-reference index](CROSS_REFERENCE_INDEX.md)
 
@@ -80,43 +98,19 @@ Open integration work uses the [canonical backlog](../TO-DO.md).
 
 - [Documentation specification](SPEC.md)
 - [Documentation review workflow](development/documentation_review.md)
+- [Source documentation inventory](development/inventory/README.md)
 - [Style guide](style_guide.md)
 - [Expected top-level directories](expected_dirs.txt)
+- [Architecture decisions](decisions/README.md)
+- [Repository standards](standards/README.md)
+- [Release management](releases/README.md)
 - [Changelog](CHANGELOG.md)
 - [Quick reference guide](QUICK_REFERENCE.md)
 - [Pipeline template assessment](TEMPLATE_ASSESSMENT.md)
 - [Single-sentence overview](single_sentence_overview.md)
 - [uv 0.12.0 compatibility audit](uv_0.12.0_compatibility_audit.md)
 
-## Additional topic hubs
-
-These directories document specialized tools and maintained conventions. Their
-examples retain declared runtime and scientific scope; a link is not native
-acceptance.
-
-- [Advanced Visualization Documentation](advanced_visualization/README.md)
-- [bnlearn: Causal Discovery and Bayesian Networks](bnlearn/README.md)
-- [D2 Diagramming Integration for GNN](d2/README.md)
-- [docs/decisions/ — Architecture Decision Records](decisions/README.md)
-- [dependencies](dependencies/README.md)
-- [GNN Deployment Guide](deployment/README.md)
-- [docs/dev](dev/README.md)
-- [execution](execution/README.md)
-- [Export Documentation](export/README.md)
-- [GUI Oxdraw Integration for GNN](gui_oxdraw/README.md)
-- [Pedalboard Integration for GNN](pedalboard/README.md)
-- [GNN Performance Guide](performance/README.md)
-- [Petri Net Modeling for GNN](petri_nets/README.md)
-- [Pkl Integration for GNN](pkl/README.md)
-- [GNN release management](releases/README.md)
-- [SAPF Integration for GNN](sapf/README.md)
-- [SPM Integration for GNN](spm/README.md)
-- [docs/standards/](standards/README.md)
-- [SymPy Integration for GNN](sympy/README.md)
-- [GNN Tutorials](tutorials/README.md)
-- [Type Inference Zoo Integration](type-inference-zoo/README.md)
-
-### GNN topic indexes
+## GNN topic indexes
 
 - [Advanced patterns](gnn/advanced/README.md)
 - [Integration](gnn/integration/README.md)

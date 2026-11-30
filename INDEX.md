@@ -73,7 +73,7 @@ test matrix.
 | [docs/pymdp/](docs/pymdp/), [docs/rxinfer/](docs/rxinfer/) | Framework integration guides |
 | [docs/execution/](docs/execution/), [docs/export/](docs/export/) | Step-specific contracts |
 | [docs/visualization/](docs/visualization/), [docs/advanced_visualization/](docs/advanced_visualization/) | Graph and advanced visualization |
-| [docs/development/](docs/development/) | Maintainer tooling, including the documentation audit |
+| [docs/development/](docs/development/) | Maintainer tooling, including the [documentation audit](docs/development/README.md#documentation-audit-tooling) and [source documentation inventory](docs/development/inventory/README.md) |
 | [docs/deployment/](docs/deployment/) | Deployment notes |
 | [docs/decisions/](docs/decisions/) | Architecture decision records |
 | [docs/](docs/) | Static documentation; maintained folders carry `README.md` + `AGENTS.md` |
