@@ -13,3 +13,4 @@ documentation artifacts.
 - `test_doc_contracts.py` — regression tests for source-backed documentation contracts.
 - `test_docs_audit.py` — tests for the `docs/development/docs_audit.py` helpers.
 - `test_skill_contracts.py` — skill-documentation contract checks.
+- `test_zenodo_metadata.py` — keeps `.zenodo.json` consistent with `CITATION.cff` (one Zenodo license, per-path licensing in the notes).
