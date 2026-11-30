@@ -18,8 +18,9 @@ one artifact in two forms:
   releases: the registry records the release each member actually declares,
   not one estate-wide pin.
 - **Online (``--online``).** Resolves each public default branch to one commit,
-  compares the pin file at that commit with the registry, checks the named
-  workflow for the named job, and confirms the row's
+  compares the pin file at that commit with the registry, verifies content-hash
+  owner bytes at the pinned upstream commit, checks the named workflow for the
+  named job, and confirms the row's
   repository publishes the ``.github/GNN.md`` pointer that records what the job
   parses. This is the drift detector; it needs ``gh`` and network access, so it
   is never part of the local gate. JSON includes the source revision and
@@ -41,6 +42,7 @@ interoperability guide for the separate installed/source admission boundaries.
 from __future__ import annotations
 
 import argparse
+import base64
 import hashlib
 import json
 import re
@@ -871,6 +873,103 @@ def check_online(
     return observations
 
 
+def _unique_json_members(pairs: List[tuple[str, Any]]) -> Dict[str, Any]:
+    result = dict(pairs)
+    if len(result) != len(pairs):
+        raise ValueError("duplicate JSON member")
+    return result
+
+
+def _check_content_hash_pin(
+    repo: str, pin: Dict[str, Any], raw: str, findings: Findings
+) -> None:
+    """Verify the selected upstream party's revision and Git owner bytes."""
+    party = pin.get("party")
+    try:
+        payload = json.loads(raw, object_pairs_hook=_unique_json_members)
+        source = payload[party] if party is not None else payload
+    except (KeyError, TypeError, ValueError):
+        source = None
+    if not isinstance(source, dict):
+        findings.error(
+            "origin-pin-json",
+            f"{repo}: invalid content-hash pin or missing party {party!r}",
+        )
+        return
+
+    commit = pin.get("commit")
+    revisions = [source[key] for key in ("commit", "revision") if key in source]
+    if (
+        not isinstance(commit, str)
+        or not re.fullmatch(r"[0-9a-f]{40}", commit)
+        or not revisions
+        or any(revision != commit for revision in revisions)
+        or source.get("repository", UPSTREAM_REPOSITORY) != UPSTREAM_REPOSITORY
+    ):
+        findings.error(
+            "origin-pin-drift",
+            f"{repo}: party {party!r} must name {UPSTREAM_REPOSITORY} at {commit}",
+        )
+        return
+
+    manifests = [source[key] for key in ("owners", "sha256") if key in source]
+    owners = manifests[0] if manifests else None
+    if (
+        not isinstance(owners, dict)
+        or not owners
+        or any(manifest != owners for manifest in manifests[1:])
+        or any(
+            not isinstance(digest, str) or not re.fullmatch(r"[0-9a-f]{64}", digest)
+            for digest in owners.values()
+        )
+    ):
+        findings.error(
+            "origin-owner-manifest", f"{repo}: invalid SHA-256 owner map for {party!r}"
+        )
+        return
+
+    api = f"repos/{UPSTREAM_REPOSITORY}/git"
+    tree = _gh(
+        "api",
+        f"{api}/trees/{commit}?recursive=1",
+        "--jq",
+        '{truncated, blobs: [.tree[] | select(.type == "blob" and '
+        '(.mode == "100644" or .mode == "100755")) | {key: .path, value: .sha}] | from_entries}',
+    )
+    try:
+        tree_response = json.loads(tree or "null")
+        blobs = tree_response["blobs"]
+        if tree_response["truncated"] is not False or not isinstance(blobs, dict):
+            raise ValueError("incomplete tree")
+    except (KeyError, TypeError, ValueError) as exc:
+        raise GhError(f"could not read complete upstream tree at {commit}") from exc
+    for path, digest in owners.items():
+        blob = blobs.get(path)
+        if not isinstance(blob, str) or not re.fullmatch(r"[0-9a-f]{40}", blob):
+            findings.error(
+                "origin-owner-file",
+                f"{repo}: {path!r} is not a regular file at {commit}",
+            )
+            continue
+        encoded = _gh(
+            "api",
+            f"{api}/blobs/{blob}",
+            "--jq",
+            '. | select(.encoding == "base64" and (.content | type) == "string") | .content',
+        )
+        try:
+            if not encoded:
+                raise ValueError("missing blob response")
+            data = base64.b64decode("".join(encoded.split()), validate=True)
+        except ValueError as exc:
+            raise GhError(f"could not read upstream blob {blob}") from exc
+        if hashlib.sha256(data).hexdigest() != digest:
+            findings.error(
+                "origin-owner-digest",
+                f"{repo}: SHA-256 mismatch for {path!r} at {commit}",
+            )
+
+
 def _check_public_row_online(
     row: Dict[str, Any], findings: Findings, revision: str
 ) -> None:
@@ -888,6 +987,8 @@ def _check_public_row_online(
             findings.error(
                 "origin-pin", f"{repo}: {pin['path']} not found at {revision}"
             )
+        elif pin.get("kind") == "content-hash":
+            _check_content_hash_pin(repo, pin, raw, findings)
         elif pin.get("kind") == "dependency":
             # A dependency pin is a declaration inside a build file, not a
             # JSON document: the revision must appear in the file's text.
@@ -900,11 +1001,10 @@ def _check_public_row_online(
             try:
                 payload = json.loads(raw)
             except json.JSONDecodeError:
-                if pin.get("kind") != "content-hash":
-                    findings.error(
-                        "origin-pin-json",
-                        f"{repo}: {pin['path']} is not JSON at origin",
-                    )
+                findings.error(
+                    "origin-pin-json",
+                    f"{repo}: {pin['path']} is not JSON at origin",
+                )
             else:
                 if pin.get("kind") in ("file", "dependency") and isinstance(
                     payload, dict
