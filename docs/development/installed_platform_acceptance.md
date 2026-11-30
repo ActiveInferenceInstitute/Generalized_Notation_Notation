@@ -9,6 +9,31 @@ a resolvable wheel plan or classifier alone does not establish support.
 The ordinary source test suite has a separate Python 3.12–3.14 matrix, and
 comprehensive native coverage runs Python 3.12–3.14.
 
+## GNN v5.3.0 Linux x86-64 base installation
+
+The [published v5.3.0 qualification](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/blob/854c4d8831c69bcf7be03c62bc3454c9f7be3147/release-qualification.json)
+records base wheel and sdist acceptance on Linux x86-64 with CPython 3.12.15
+and 3.14.10. A separate post-release run passed both base installs on Linux
+x86-64 with CPython 3.13.5 and uv 0.13.6. The public wheel and source tarball
+matched the published checksums. Each install used a fresh environment outside
+the released source checkout with all 89 frozen runtime dependencies. The
+source tarball built in isolation with the six hash-pinned build dependencies.
+[CPython 3.13 qualification](installed-acceptance/v5.3.0-linux-cp313/qualification.json)
+
+Both environments passed dependency consistency and installed version checks,
+CLI validation and extraction, the fallback LSP initialize/shutdown exchange,
+and rejection of an invalid model field. The base profile also confirmed the
+expected diagnostics for absent API and THRML extras. The wheel and sdist
+receipts bind to the same verified dependency inventory.
+[Wheel witness](installed-acceptance/v5.3.0-linux-cp313/wheel.json) ·
+[Sdist witness](installed-acceptance/v5.3.0-linux-cp313/sdist.json) ·
+[Dependency inventory](installed-acceptance/v5.3.0-linux-cp313/dependencies.json) ·
+[Hash-verified input wheels](installed-acceptance/v5.3.0-linux-cp313/locked-wheel-inputs.sha256)
+
+The post-release run covers the base profile. Extended API/LSP, typing, GUI
+and scientific backend profiles, Linux containers, and native macOS and Windows
+acceptance for these v5.3.0 artifacts are tracked separately.
+
 ## Version 4.1.0 installed evidence
 
 The exact ordinary wheel/source/lock/environment and native results belong to

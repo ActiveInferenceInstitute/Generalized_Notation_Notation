@@ -92,6 +92,8 @@ manuscript rerendering. The reciprocal FEP_Formal revision `ce0e6f27f75270ffca77
 passed both Python rows and the fresh static Lean proof. The 35-consumer
 preview checked 52 actual specifications. Current public pins and active
 consumer evidence are recorded in the [downstream registry](docs/downstream/README.md).
+A [post-release base installation check](docs/development/installed_platform_acceptance.md#gnn-v530-linux-x86-64-base-installation)
+also passed for both public artifacts on Linux x86-64 with CPython 3.13.5.
 
 ### Earlier checkpoints
 
@@ -385,16 +387,15 @@ in [CHANGELOG.md](CHANGELOG.md).
   check using the released AILM v1.0.0 wheel verified authored YAML equation
   order in L5 and L5w. Its raw-section differences remain open.
   MCP exposes the three bounded conversion verdicts when explicitly requested.
-- [ ] **Qualify installed runtime profiles independently (P1).** Start with
-  clean Linux CPython 3.12 and 3.13 wheel and sdist installs from the public
-  hashes. Define separate rows for API/LSP, typing, UI and changed scientific
-  extras, and actual macOS, Windows and Linux container runtime profiles.
-  Record OS/architecture, interpreter, dependency lock, distribution or
-  source identity, entry points, backend and missing-extra outcomes. The
-  [installed guide](docs/development/installed_platform_acceptance.md) owns
-  profile definitions. Keep previous receipts tied to their releases.
-  Record unmeasured rows explicitly and use the same tests on a direct or
-  hosted runner.
+- [ ] **Qualify extended installed runtime profiles independently (P1).**
+  The [Linux x86-64 base profile](docs/development/installed_platform_acceptance.md#gnn-v530-linux-x86-64-base-installation)
+  is measured for the public v5.3.0 wheel and sdist on CPython 3.12.15,
+  3.13.5 and 3.14.10. Measure separate rows for the API and optional LSP
+  backend, typing, UI and changed scientific extras, plus native macOS,
+  Windows and Linux container profiles. Record the OS and architecture,
+  interpreter, dependency lock, distribution or source identity, entry
+  points, backend and missing-extra outcomes. Keep each receipt tied to
+  the artifact it tested and report unmeasured rows explicitly.
 - [ ] **Qualify changes to native execution against measured baselines (P2).**
   The [released cpomdp finite-candidate baseline](docs/performance/README.md#native-cpomdp-finite-candidate-baseline)
   records equivalent fresh-process and warm cases, native compilation, inference,
