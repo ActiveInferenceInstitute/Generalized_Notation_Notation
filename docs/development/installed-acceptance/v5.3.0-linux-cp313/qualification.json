@@ -1,0 +1,39 @@
+{
+  "schema": "gnn-installed-public-artifact-qualification/v1",
+  "status": "passed",
+  "release": "https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/releases/tag/v5.3.0",
+  "distribution_commit": "854c4d8831c69bcf7be03c62bc3454c9f7be3147",
+  "source_commit": "8db7dab691a9707854f7aa9622b3e2c269383332",
+  "source_tree": "1bb345b5c550e38d089ece896929e55718092faf",
+  "platform": "Linux-6.18.57-x86_64-with-glibc2.41",
+  "architecture": "x86_64",
+  "python": "3.13.5 (main, Aug 10 2026, 12:06:59) [GCC 14.2.0]",
+  "uv": "uv 0.13.6 (x86_64-unknown-linux-gnu)",
+  "lock_sha256": "bd4a3a6e6c243402d074f64df687b27c311b373ae75ab3b8ec273c242aab67c6",
+  "base_runtime_export_sha256": "2203ed9c0ecbf370786e4e92f9fcc3ebfb907f7f457e2744bec46d60b272c279",
+  "build_constraints_sha256": "c9767839aabc57345f354e3dbab70fb8d3ad9e44953aea1d5a14d2cfe01c14b8",
+  "verified_release_checksums_sha256": "fd993446bf6b2d8f9e3c4ea4e566c369b6504a7d42fe0e6a2035248bea2d14d4",
+  "wheelhouse_sha256_manifest_sha256": "2657c41f9af8fb958d929968833319c3d28a8a39793394c6b3d375b1e0a077cb",
+  "acceptance_script_sha256": "a789abb60ba968e3d73a924f44b638b15747c903aba4cc8ecbd054766d5c377d",
+  "fixture": "input/gnn_files/basics/static_perception.md",
+  "installed": {
+    "wheel": {
+      "artifact": "generalized_notation_notation-5.3.0-py3-none-any.whl",
+      "artifact_sha256": "5660ef8e7453b608ed9cd37ca42473b36077972652812e514c315ba2e44b9f66",
+      "profile": "base-wheel",
+      "qualifying_model_sha256": "1ddd0fbde8155e2083d586a368503278373f26f6aae11dd4a2b4adfdf5ea7b8c",
+      "native_receipt_sha256": "0c165a24de6543efdedb3c27da7c24de97a17e6838195f6db6284325f1bc5a19",
+      "dependency_inventory_sha256": "a9f063839fcbe5aeeb0055ae27cf0563811f27dc466ffb1c055546ab958eb1ee",
+      "dependency_count": 89
+    },
+    "sdist": {
+      "artifact": "generalized_notation_notation-5.3.0.tar.gz",
+      "artifact_sha256": "3c5b4a9aaeafc52ce47b154d45b2c09d1ee6fddd6350291bf7dcfb40920b24c5",
+      "profile": "base-wheel",
+      "qualifying_model_sha256": "1ddd0fbde8155e2083d586a368503278373f26f6aae11dd4a2b4adfdf5ea7b8c",
+      "native_receipt_sha256": "135ad6ece370b345fe00a28b28e9c17c8ed984349f96185997aa60140cb9112e",
+      "dependency_inventory_sha256": "a9f063839fcbe5aeeb0055ae27cf0563811f27dc466ffb1c055546ab958eb1ee",
+      "dependency_count": 89
+    }
+  }
+}
