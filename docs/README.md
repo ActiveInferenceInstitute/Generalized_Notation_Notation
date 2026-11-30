@@ -54,6 +54,7 @@ records release and distribution identities.
 - [Active Inference foundations](active_inference/README.md)
 - [Cognitive phenomena](cognitive_phenomena/README.md)
 - [Advanced modeling patterns](gnn/advanced/advanced_modeling_patterns.md)
+- [Exploratory integrations and research material](other/README.md)
 
 ## Basic Examples
 
@@ -165,6 +166,8 @@ See [Framework Integrations](gnn/integration/framework_integration_guide.md).
 
 For versioning policy, see [SPEC.md](SPEC.md). For contribution conventions, see
 [style_guide.md](style_guide.md) and [../CONTRIBUTING.md](../CONTRIBUTING.md).
+When moving source packages, regenerate the
+[source documentation inventory](development/inventory/README.md).
 
 ## Manuscript
 

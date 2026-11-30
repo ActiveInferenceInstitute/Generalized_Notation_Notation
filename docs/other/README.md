@@ -1,116 +1,36 @@
-# Miscellaneous Documentation and Research Materials
+# Companion integrations and exploratory research
 
-> **📋 Document Metadata**  
-> **Type**: Research Archive | **Audience**: Researchers, Developers | **Complexity**: Intermediate-Advanced  
-> **Cross-References**: [AGENTS.md](AGENTS.md) | [Main Documentation](../README.md)
+This directory collects cross-repository integration notes, proposed extensions,
+model sketches, and research records. Select the guide by the evidence you need.
 
-## Overview
+## Maintained companion contracts
 
-This directory contains miscellaneous documentation, research materials, experimental ideas, and exploratory work that captures research transparency and maintains documentation of exploratory concepts in the GNN (Generalized Notation Notation) ecosystem.
+- [FEP_Formal](fep_lean/README.md) describes the Lean proof bridge and its verification
+  boundary. [Paired revision procedure](../development/fep_lean_paired_revision.md)
+- [GEO_INFER](geo_infer/README.md) describes the versioned spatial model interchange
+  and its validation owners. [GEO_INFER in the downstream registry](../downstream/geo-infer.md)
 
-**Status**: ✅ Documentation Module  
-**Version**: 1.0
+## Exploratory integration notes
 
-> **📝 Note**: This directory contains exploratory and experimental materials. For production documentation, see the main [docs/](../) directory.
+Use the local guide to find the proposed mapping and any scope stated for it.
+The [framework integration guide](../gnn/integration/framework_integration_guide.md)
+owns the pipeline's render and execution boundaries.
 
-## Quick Navigation
+- [ARC-AGI](arc-agi/README.md), [AutoGenLib](autogenlib/README.md), [AXIOM](axiom/README.md)
+- [CatColab](catcolab/README.md), [CEREBRUM](cerebrum/README.md), [DSPy](dspy/README.md)
+- [Glowstick](glowstick/README.md), [Iroh](iroh/README.md), [Kit](kit/README.md)
+- [Klong](klong/README.md), [Muscle-Mem](muscle-mem/README.md), [Nock](nock/README.md)
+- [NTQR](ntqr/README.md), [OneFileLLM](onefilellm/README.md), [PoE-World](poe-world/README.md)
+- [Quadray](quadray/README.md), [TimEP](timep/README.md), [Vec2Text](vec2text/README.md), [X402](x402/README.md)
 
-### This Directory
-- **[README.md](README.md)**: Directory overview (this file)
-- **[AGENTS.md](AGENTS.md)**: Technical documentation and agent scaffolding
+## Research materials
 
-### Main Documentation
-- **[docs/README.md](../README.md)**: Main documentation hub
-- **[CROSS_REFERENCE_INDEX.md](../CROSS_REFERENCE_INDEX.md)**: Complete cross-reference index
-- **[learning_paths.md](../learning_paths.md)**: Learning pathways
+- [Triple Play dialogue](triple_play_dialog.md) and [from plaintext to Triple Play](from_plaintext_to_triple_play_dialog.md)
+- [Songs of inference and experience](songs_of_inference_and_experience.md), [the perforated wall dialogues](the_perforated_wall_dialogues.md), and [Golden Who’s on First](golden_whos_one_first.md)
+- Active InferAnt stream 014 in [part 1](active_inferant_stream_014-1.md), [part 2](active_inferant_stream_014-2.md), and [part 3](active_inferant_stream_014-3.md)
+- Example sketches for [continuous navigation](continuous_navigation.md), [hierarchical POMDPs](hierarchical_pomdp.md), and [multi-agent coordination](multi_agent_coordination.md)
 
-### Related Directories
-- **[Research Tools](../research/README.md)**: Research workflow tools
-- **[Cognitive Phenomena](../cognitive_phenomena/README.md)**: Cognitive modeling applications
-
-### Pipeline Integration
-- **[Pipeline Documentation](../gnn/operations/gnn_tools.md)**: Complete pipeline guide
-- **[src/gnn/AGENTS.md](../../src/gnn/AGENTS.md)**: Implementation details
-
-## Contents
-
-**Files**: 43 | **Subdirectories**: 19
-
-### Research Materials
-
-This directory contains:
-
-- **Experimental Ideas**: Exploratory concepts and research directions
-- **Dialog Documentation**: Research discussions and conceptual explorations
-- **Stream Archives**: Research stream documentation and notes
-- **Exploratory Work**: Early-stage research and development materials
-
-### Key Files
-
-- **`triple_play_dialog.md`**: Dialog on the "triple play" approach (text, graphical, executable models)
-- **`from_plaintext_to_triple_play_dialog.md`**: Evolution of the triple play concept
-- **`songs_of_inference_and_experience.md`**: Poetic and conceptual explorations
-- **`the_perforated_wall_dialogues.md`**: Philosophical and conceptual discussions
-- **`golden_whos_one_first.md`**: Research discussions
-- **`active_inferant_stream_014-*.md`**: Research stream archives
-
-## Integration with Pipeline
-
-This documentation is integrated with the 25-step GNN processing pipeline:
-
-1. **Core Processing** (Steps 0-9): GNN parsing, validation, export
-   - Experimental models and concepts may inform pipeline development
-
-2. **Simulation** (Steps 10-16): Model execution and analysis
-   - Research materials may guide simulation approaches
-
-3. **Integration** (Steps 17-24): System coordination and output
-   - Exploratory work may influence integration patterns
-
-See [src/gnn/AGENTS.md](../../src/gnn/AGENTS.md) for complete pipeline documentation.
-
-## Research Transparency
-
-This directory maintains research transparency by:
-
-- **Capturing Exploratory Work**: Preserving early-stage research and development
-- **Maintaining Research Lineage**: Documenting evolution of concepts
-- **Supporting Collaboration**: Sharing experimental ideas and discussions
-- **Enabling Reproducibility**: Providing context for research decisions
-
-## Related Resources
-
-### Main GNN Documentation
-- **[GNN Overview](../gnn/gnn_overview.md)**: Core GNN concepts
-- **[GNN Quickstart](../gnn/tutorials/quickstart_tutorial.md)**: Getting started guide
-- **[GNN Examples](../gnn/tutorials/gnn_examples_doc.md)**: Example models
-
-### Research Resources
-- **[Research Tools](../research/README.md)**: Research workflow tools
-- **[Cognitive Phenomena](../cognitive_phenomena/README.md)**: Cognitive modeling applications
-
-### Pipeline Architecture
-- **[Pipeline Documentation](../gnn/operations/gnn_tools.md)**: Complete pipeline guide
-- **[Pipeline AGENTS](../../src/gnn/AGENTS.md)**: Implementation details
-- **[Pipeline README](../../src/gnn/README.md)**: Pipeline overview
-
-## Standards and Guidelines
-
-All documentation in this module adheres to professional standards:
-
-- **Clarity**: Concrete, technical writing with research context
-- **Functionality**: Describes exploratory capabilities and concepts
-- **Completeness**: Comprehensive coverage of research materials
-- **Consistency**: Uniform structure and style with GNN documentation ecosystem
-
-## See Also
-
-- **[Miscellaneous Cross-Reference](../CROSS_REFERENCE_INDEX.md#other)**: Cross-reference index entry
-- **[Research Tools](../research/README.md)**: Research workflow tools
-- **[Main Index](../README.md)**: Return to main documentation
-
----
-
-**Status**: ✅ Production Ready  
-**Compliance**: Professional documentation standards  
-**Maintenance**: Regular updates with new research materials and exploratory work
+For runnable model examples and their supported paths, use the
+[exemplar index](../../input/gnn_files/INDEX.md). For maintained research and
+modeling resources, use the [research guide](../research/README.md) and
+[cognitive phenomena index](../cognitive_phenomena/README.md).

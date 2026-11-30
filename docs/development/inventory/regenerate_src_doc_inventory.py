@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Regenerate docs/dev/src_folder_doc_inventory.md from the current src/ tree."""
+"""Regenerate the adjacent documentation inventory from the current src/ tree."""
 
 from __future__ import annotations
 
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2] / "src"
+ROOT = Path(__file__).resolve().parents[3] / "src"
 OUT = Path(__file__).resolve().parent / "src_folder_doc_inventory.md"
 EXCLUDE_PARTS = frozenset({"__pycache__", ".claude", ".desloppify", ".git"})
 
@@ -31,10 +31,11 @@ def main() -> None:
         )
         if not py_here and not subdirs and not is_pkg:
             continue
+        repo_relative_path = (Path(ROOT.name) / rel).as_posix()
         if not has_agents:
-            missing_agents.append(str(d))
+            missing_agents.append(repo_relative_path)
         if not has_readme:
-            missing_readme.append(str(d))
+            missing_readme.append(repo_relative_path)
 
     lines = [
         "# src/ folder documentation inventory",
