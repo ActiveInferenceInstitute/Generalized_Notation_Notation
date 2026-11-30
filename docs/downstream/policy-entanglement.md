@@ -23,6 +23,13 @@ boundary alongside pymdp POMDP simulations.
 
 ## Pinned GNN revision
 
+Origin `main` at [`a2caed56`](https://github.com/ActiveInferenceInstitute/policy_entanglement/blob/a2caed56ae627886204f46021ffb75fcb3253252/gnn/upstream.json)
+declares `v5.4.0` at `e2bba8ae2bb5c656558a59cfa5927229f3f4e436` in `gnn/upstream.json`
+(observed 2026-11-30).
+[policy_entanglement #39](https://github.com/ActiveInferenceInstitute/policy_entanglement/pull/39) records the adoption and its local conformance run.
+
+Earlier v5.3.0 observation.
+
 Origin `main` at [`e17d6a5b`](https://github.com/ActiveInferenceInstitute/policy_entanglement/blob/e17d6a5bb5c92be9abf4d3b7d79c9b974bb32b83/gnn/upstream.json)
 declares `v5.3.0` at `8db7dab691a9707854f7aa9622b3e2c269383332` in `gnn/upstream.json`
 (observed 2026-11-29).

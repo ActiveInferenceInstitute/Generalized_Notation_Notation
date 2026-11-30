@@ -24,6 +24,13 @@ artifacts and run in separate Python environments.
 
 ## Pinned GNN revision
 
+Origin `main` at [`e361fe8b`](https://github.com/ActiveInferenceInstitute/GEO_INFER/blob/e361fe8b98ec8c237158ce4e2adc7d7796d5e298/.github/gnn-pair.json)
+declares `v5.4.0` at `e2bba8ae2bb5c656558a59cfa5927229f3f4e436` in `.github/gnn-pair.json`
+(observed 2026-11-30).
+[GEO_INFER #155](https://github.com/ActiveInferenceInstitute/GEO_INFER/pull/155) records the adoption and its local conformance run.
+
+Earlier v5.3.0 observation.
+
 Origin `main` at [`30407dff`](https://github.com/ActiveInferenceInstitute/GEO_INFER/blob/30407dff9bf50a92d516950a640d22343d3c9f39/.github/gnn-pair.json)
 declares `v5.3.0` at `8db7dab691a9707854f7aa9622b3e2c269383332` in `.github/gnn-pair.json`
 (observed 2026-11-29).
