@@ -57,13 +57,14 @@ def _cmd_models(args: argparse.Namespace) -> int:
 
     from gnn.model_registry import process_model_registry
 
-    temp_out = Path(tempfile.gettempdir()) / "gnn_cli_models_registry"
-    temp_out.mkdir(parents=True, exist_ok=True)
-    res = process_model_registry(
-        target_dir=target_dir,
-        output_dir=temp_out,
-        query_ontology=query_ontology,
-    )
+    # A private directory per call: a shared fixed path would reload models
+    # registered by earlier calls and fail when another user owns it.
+    with tempfile.TemporaryDirectory(prefix="gnn_cli_models_registry_") as temp_out:
+        res = process_model_registry(
+            target_dir=target_dir,
+            output_dir=Path(temp_out),
+            query_ontology=query_ontology,
+        )
     matching = res.get("matching_models", [])
 
     if getattr(args, "json", False):
