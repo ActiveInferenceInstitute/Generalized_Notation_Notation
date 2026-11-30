@@ -52,12 +52,26 @@ scope. An incomplete or failed check in that scope blocks publication.
 
 ### Observe hosted workflows
 
-Use the [workflow collector](../../.github/release_gate.py) when hosted runs
-are available. It reads a single source revision, ref and event without
-dispatching by default. For a full main observation, specify `--revision`,
-`--ref main` and `--event workflow_dispatch`. Add `--dispatch-missing` to
-submit only active workflows that lack a visible run. For a tag observation,
-use the version tag as the ref and `push` as the event.
+Use the [workflow collector](../../.github/release_gate.py) to record hosted
+runs for one source revision, ref and event. Run this read-only observation from
+the exact commit on public main.
+
+```sh
+receipt_dir=$(mktemp -d)
+python .github/release_gate.py \
+  --revision "$(git rev-parse HEAD)" \
+  --ref main \
+  --event workflow_dispatch \
+  --output "$receipt_dir/main-workflows.json"
+```
+
+Pass a fresh `--output` path in an existing directory for each observation. A
+completed observation writes its JSON receipt and exits `1` unless every hosted
+workflow passed. Retain that receipt alongside direct qualification evidence.
+
+Add `--dispatch-missing` to the main command to submit active workflows that
+lack a visible run. For a tag observation, pass the version tag to `--ref`, its
+peeled commit SHA to `--revision`, and `push` to `--event`.
 
 ### Publish and verify the release
 

@@ -41,7 +41,15 @@ WORKFLOWS = (
 
 # A successful run with a partial matrix is not a release qualification.
 REQUIRED_MATRIX_JOBS = {
-    "ci.yml": {"test (3.13)", "test (3.14)", "pytest (3.12)"},
+    "ci.yml": {
+        "test (3.13)",
+        "test (3.14)",
+        "pytest (3.12)",
+        "quality (3.12)",
+        "pipeline-contracts",
+        "extras",
+        "security",
+    },
     "comprehensive-native-coverage.yml": {
         f"Comprehensive native ({python})" for python in ("3.12", "3.13", "3.14")
     },
