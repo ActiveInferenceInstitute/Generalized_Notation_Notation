@@ -348,19 +348,18 @@ contracts state which imports are refused. They do not establish that
 Downstream Importers}
 the packages behind them can be installed separately.
 
-A repository that applies GNN records the upstream revision it consumes
-in a pin file, and the released reader \breaktt{src/gnn/importers.py}
-normalizes the pin shapes in use and validates the member's
-specifications with the installed parser.
-\breaktt{docs/downstream/importers.json} registers 42 such importers, of
-which 31 pin the v5.3.0 release by tag and commit; any other member
-holds a different recorded identity.
+A repository that applies GNN records the upstream revision it consumes.
+The released reader \breaktt{src/gnn/importers.py} handles supported JSON
+pin records and validates the member's specifications with the installed
+parser. Step By Step pins a Git revision in \texttt{pyproject.toml} and
+runs \texttt{gnn\ validate\ -\/-strict} on its authored models through
+its locked local gate. \breaktt{docs/downstream/importers.json} registers
+43 importers, of which 31 pin the v5.3.0 release by tag and commit.
 \breaktt{scripts/check\_importer\_registry.py} checks the registry
 against its prose form and this repository's tags without network
-access, and with \texttt{-\/-online} compares each row with the pin file
-the member publishes on its default branch. A row is evidence of what a
-member declares. Whether that member's specifications still parse at its
-pin is decided by the member's own gate, run in its own repository.
+access. The \texttt{-\/-online} mode compares each public row with the
+declaration on the member's default branch. Each member's own gate
+decides whether its specifications parse at the recorded revision.
 \end{frame}
 
 \begin{frame}[fragile,allowframebreaks]{Authored Source Versus Generated
