@@ -92,6 +92,27 @@ class ReleaseGateControls(unittest.TestCase):
             jobs.append(dict(status="completed", conclusion=conclusion))
             self.assertEqual(self.state(jobs=jobs), "incomplete_jobs")
 
+    def test_ci_release_run_requires_every_authored_job(self):
+        job_names = {
+            "test (3.13)",
+            "test (3.14)",
+            "pytest (3.12)",
+            "quality (3.12)",
+            "pipeline-contracts",
+            "extras",
+            "security",
+        }
+        required = REQUIRED_MATRIX_JOBS["ci.yml"]
+        jobs = [dict(self.jobs[0], name=name) for name in sorted(job_names)]
+        complete = evaluate([self.run], jobs, self.sha, required_jobs=required)
+        self.assertEqual(complete["state"], "success")
+        for missing in sorted(job_names):
+            with self.subTest(missing=missing):
+                partial = [job for job in jobs if job["name"] != missing]
+                result = evaluate([self.run], partial, self.sha, required_jobs=required)
+                self.assertEqual(result["state"], "incomplete_jobs")
+                self.assertEqual(result["missing_jobs"], [missing])
+
     def test_an_all_green_partial_matrix_cannot_qualify(self):
         required = REQUIRED_MATRIX_JOBS["installed-platforms.yml"]
         jobs = [dict(self.jobs[0], name=name) for name in sorted(required)]

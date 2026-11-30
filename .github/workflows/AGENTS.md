@@ -21,7 +21,7 @@ Defines behavior and guardrails for workflows in this directory. Human index of 
 | `installed-platforms.yml` | Linux/Python 3.12, 3.13, and 3.14, macOS/Python 3.14, and Windows/Python 3.14 verify ordinary wheel and sdist installs outside the checkout. POSIX lanes resolve `all` and test Gradio and Pillow. Frozen JAX/THRML, API, CLI, resources, and filesystem/worker checks retain source, lock, and wheel identities. Selected skips fail acceptance. |
 | `local-gates.yml` | Repository gates bind manuscript tokens, hydrated prose and figures, then check MCP/skills, imports, thin orchestrators, flags, dependencies, public validation and maintained documentation. PR inherited-drift qualification is limited to byte-identical base evidence; main/manual checks remain strict. |
 | `mcp-audit.yml` | MCP tool count ≥ `MCP_TOOL_FLOOR` audit on push/PR to `main`. |
-| `full-extras.yml` | Weekly all-extras suite: `uv sync --frozen --all-extras`, optional-import validation, full pytest (Python 3.12). |
+| `full-extras.yml` | Weekly all-extras suite: `uv sync --frozen --all-extras`, optional-import validation, full pytest (Python 3.14). |
 | `docs-audit.yml` | Strict Markdown/anchor and repository/maintained-doc terminology audits on every push/PR; scheduled or explicitly requested manual external-link observations. |
 | `actionlint.yml` | Lint workflow YAML when `.github/workflows/**` changes. |
 | `dependency-review.yml` | PR gate: high-severity failures; AGPL deny list; PR comment summary on failure. |
@@ -104,7 +104,7 @@ acceptance, not a claim about scientific answer quality. Versioned Julia inputs
 may be saved after a later stage fails; cached test outcomes are never accepted.
 
 The all-extras lane uses pytest-xdist work stealing over the unchanged full
-test selection, with the same coverage and JUnit outputs. Its Python 3.12
+test selection, with the same coverage and JUnit outputs. Its Python 3.14
 selection is explicit; installation happens once before `--frozen --no-sync`
 commands. Selected test failures still fail the job.
 

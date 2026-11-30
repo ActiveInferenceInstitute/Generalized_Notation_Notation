@@ -71,7 +71,7 @@ schedule, and manual runs in addition to any release behavior called out in a ro
 | [fep-lean-paired-revision.yml](fep-lean-paired-revision.yml) | tags; `workflow_dispatch` (release-time only) | Strict current-source bridge and Q7 checks on Python 3.12/3.14 against the exact pinned FEP companion, retaining both revisions and runtime/source bookends. The bridge binds the declared notation contract. Current native proof requires separate Lean evidence. [Policy and direct execution](../../docs/development/fep_lean_paired_revision.md#current-source-qualification). |
 | [geo-infer-interchange.yml](geo-infer-interchange.yml) | `push` / `pull_request` → `main`; `workflow_dispatch` | Python 3.12 (GNN and GEO on the same interpreter; GEO numpy<2 ceiling) categorical, Gaussian and factored interchange with the pinned GEO companion, deterministic replay and artifact digests. H3 state labels alone do not establish geographic or inference claims. |
 | [mcp-audit.yml](mcp-audit.yml) | `push` / `pull_request` → `main`; `workflow_dispatch` | MCP tool count ≥ 140 via `tests.mcp.test_mcp_audit.count_mcp_tools`. |
-| [full-extras.yml](full-extras.yml) | Weekly cron Sunday 06:00 UTC (`0 6 * * 0`); `workflow_dispatch` | `uv sync --frozen --all-extras`, optional-import checks (audio, GUI, research/scaling), full pytest suite under all extras (Python 3.12). |
+| [full-extras.yml](full-extras.yml) | Weekly cron Sunday 06:00 UTC (`0 6 * * 0`); `workflow_dispatch` | `uv sync --frozen --all-extras`, optional-import checks (audio, GUI, research/scaling), full pytest suite under all extras (Python 3.14). |
 | [docs-audit.yml](docs-audit.yml) | `push` / `pull_request` → `main`; weekly Monday 06:00 UTC; `workflow_dispatch` | `./run.sh docs`: strict links/anchors, terminology, doc-pattern, documentation-contract and capability audits. Scheduled, version-tag and opt-in manual runs also check external URLs. HTTP 404/410 fail; inconclusive responses are retained. |
 | [actionlint.yml](actionlint.yml) | Main pushes and pull requests changing `.github/workflows/**` or `.github/*release*`; `workflow_dispatch` | `rhysd/actionlint@v1.7.12` |
 | [dependency-review.yml](dependency-review.yml) | `pull_request` → `main`; `workflow_dispatch` | High severity + AGPL deny; PR comment summary on failure. Fork PRs may get limited review. |
@@ -174,7 +174,7 @@ acceptance, not a claim about scientific answer quality. Versioned Julia inputs
 may be saved after a later stage fails; cached test outcomes are never accepted.
 
 The all-extras lane uses pytest-xdist work stealing over the unchanged full
-test selection, with the same coverage and JUnit outputs. Its Python 3.12
+test selection, with the same coverage and JUnit outputs. Its Python 3.14
 selection is explicit; installation happens once before `--frozen --no-sync`
 commands. Selected test failures still fail the job.
 
