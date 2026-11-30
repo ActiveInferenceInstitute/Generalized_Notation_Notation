@@ -12,8 +12,10 @@ A standardized text-based language and processing pipeline for Active Inference 
 - [HTML manuscript index](../../output/web/index.html). Open it locally with the rest of the web directory to retain section navigation and figures.
 - [Section slide decks](../../output/slides/), with a PDF for each section.
 
-The [v5.2.1 release](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/releases/tag/v5.2.1)
-also provides the PDF fixed to that published version.
+Published editions have a PDF fixed to their release version.
+
+- [v5.3.0 manuscript PDF](https://raw.githubusercontent.com/ActiveInferenceInstitute/Generalized_Notation_Notation/854c4d8831c69bcf7be03c62bc3454c9f7be3147/GNN-v5.3.0-manuscript.pdf) · [Release notes](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/releases/tag/v5.3.0)
+- [v5.2.1 manuscript PDF](https://raw.githubusercontent.com/ActiveInferenceInstitute/Generalized_Notation_Notation/b0e32a9d20bf1bb973c70a1cdc30beb88fd758d7/GNN-v5.2.1-manuscript.pdf) · [Release notes](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/releases/tag/v5.2.1)
 
 ## File Inventory
 
