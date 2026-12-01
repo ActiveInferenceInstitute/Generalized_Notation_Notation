@@ -7,6 +7,36 @@ Format follows [Keep a Changelog](https://keepachangelog.com/) and [Semantic Ver
 
 ## [Unreleased]
 
+- `python -m gnn.model_record FILE` (`gnn.model_record.read_model`) returns one
+  deterministic `gnn-model-record/v1` document per model: the Markdown parser's
+  view with verbatim declarations and extension sections, the extraction
+  payload, the model-kind set, the compliance gate, the type checker and
+  ontology label resolution. `compliant` is true only when both gates pass.
+- Model-kind detection moved to the stdlib-only `gnn.extract.model_kinds`;
+  `gnn.render.pomdp_contract` re-exports the same objects. The extraction
+  payload carries `gnn_section`, and `model_kinds_from_extraction` classifies
+  it without NumPy.
+- `python -m gnn.importers check --typecheck` also runs the type checker and
+  reports `spec-typecheck-failed`; the compliance gate and the type checker
+  accept different files.
+- GNNSection, flags, Footer, Signature and custom sections survive a round trip
+  through every registered format. Twelve serializers embedded a partial
+  `MODEL_DATA` copy and five readers ignored `extensions`, so those sections
+  were lost through seventeen formats.
+- Markdown serialization keeps the trailing comma of a 1xN matrix literal
+  (`{(a,b),}`), which `gnn.extract` reads as a matrix and `{(a,b)}` as a
+  vector; the extractor returns lists, not tuples, for such literals.
+- oxdraw file conversion reads models with the canonical Markdown parser. It
+  previously wrote every file as an untitled model with no edges.
+- Missing required sections are reported in the section contract's order on
+  every run; set iteration made the order depend on `PYTHONHASHSEED`.
+- Two permission tests no longer depend on the user id, so the suite passes
+  when it runs as root.
+- The Markdown parser reads bracket lists inside braces
+  (`A={[[0.9, 0.1], [0.1, 0.9]]}`) as `gnn.extract` does. They parsed to an
+  empty list without a warning, because rows the braced-matrix reader could not
+  read were dropped; such a row now keeps the value as text.
+
 ## [5.4.1] - 2026-12-01
 
 - GNN 5.4.0 is archived on Zenodo as

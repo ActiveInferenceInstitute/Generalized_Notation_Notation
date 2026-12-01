@@ -8,6 +8,7 @@ Headless extraction of POMDP state spaces from GNN specification files, with a v
 src/gnn/extract/
 ├── __init__.py            # JSON envelope facade: extract_to_json, main (schema 1.0.0)
 ├── pomdp_extractor.py     # POMDP/state-space extraction (stdlib-only)
+├── model_kinds.py         # Model-kind taxonomy and detection (stdlib-only)
 ├── __main__.py            # python -m gnn.extract entry point
 ├── README.md              # This documentation
 └── AGENTS.md              # Agent scaffolding documentation
@@ -35,6 +36,21 @@ from gnn.extract import extract_to_json
 
 json_text = extract_to_json("input/gnn_files/example.gnn", strict_validation=True)
 ```
+
+### Model kinds
+
+```python
+import json
+
+from gnn.extract import extract_to_json
+from gnn.extract.model_kinds import model_kinds_from_extraction
+
+payload = json.loads(extract_to_json("input/gnn_files/discrete/actinf_pomdp_agent.md"))
+kinds = model_kinds_from_extraction(payload)  # frozenset({ModelKind.FLAT})
+```
+
+`gnn.extract.model_kinds` is the stdlib-only owner of the model-kind taxonomy;
+`gnn.render.pomdp_contract` re-exports `ModelKind` and the detectors unchanged.
 
 `extract_to_json(path, *, strict_validation=True, on_error="lenient", compact=False, strict_probabilities=False) -> str` always returns a JSON string and never raises:
 

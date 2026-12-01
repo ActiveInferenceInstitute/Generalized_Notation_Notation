@@ -83,12 +83,22 @@ success = process_oxdraw(
 **Example**:
 
 ```python
-from gnn.processing.processor import parse_gnn_file
-from gnn.gui.oxdraw.mermaid_converter import gnn_to_mermaid
+from pathlib import Path
 
-gnn_model = parse_gnn_file("model.md")
+from gnn.gui.oxdraw.mermaid_converter import gnn_to_mermaid, load_gnn_model
+
+gnn_model = load_gnn_model(Path("model.md"))
 mermaid_diagram = gnn_to_mermaid(gnn_model)
 ```
+
+#### `load_gnn_model(gnn_file_path) -> Dict`
+
+**Description**: Read a GNN Markdown file with the canonical
+`MarkdownGNNParser` into the dictionary `gnn_to_mermaid` converts: model name,
+variables (dimensions, type, ontology term, description), one connection per
+source/target pair, and parameters. Names annotated or connected without a
+`StateSpaceBlock` declaration become nodes with `declared: False`. Raises
+`ValueError` when the file does not parse as GNN.
 
 #### `mermaid_to_gnn(mermaid_content, validate_ontology=False) -> Dict`
 
@@ -112,7 +122,8 @@ gnn_model = mermaid_to_gnn(mermaid_content, validate_ontology=True)
 
 #### `convert_gnn_file_to_mermaid(gnn_file_path, output_path=None) -> str`
 
-**Description**: Convert GNN file to Mermaid format for oxdraw
+**Description**: Convert GNN file to Mermaid format for oxdraw (reads the
+file with `load_gnn_model`)
 
 **Example**:
 
@@ -155,7 +166,8 @@ gnn_model = convert_mermaid_file_to_gnn(
 
 ### Internal Dependencies
 
-- `gnn.processing.processor` - GNN file discovery and parsing (`discover_gnn_files`, `parse_gnn_file`)
+- `gnn.processing.processor` - GNN file discovery (`discover_gnn_files`)
+- `gnn.parsers.markdown_parser` - Canonical Markdown parser behind `load_gnn_model`
 - `gnn.gui.websocket_bridge` - Initial websocket message contract
 - `gnn.gui.backend` - Atomic JSON output writing
 
@@ -372,12 +384,13 @@ print(f"   Connections: {len(gnn_model['connections'])}")
 
 - `gui.__init__.py` - GUI module aggregator
 - `tests/gui/test_oxdraw_integration.py` - Integration tests
+- `tests/gui/test_oxdraw_file_conversion.py` - File conversion through the canonical parser
 - `main.py` - Pipeline orchestration via GUI module
 
 ### Data Flow
 
 ```
-GNN Files → parse_gnn_file() → gnn_to_mermaid() → Mermaid Files
+GNN Files → load_gnn_model() → gnn_to_mermaid() → Mermaid Files
                 ↓                                          ↓
             Variables                                 oxdraw Editor
             Connections                                    ↓

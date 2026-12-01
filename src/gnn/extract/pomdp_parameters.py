@@ -22,6 +22,13 @@ if TYPE_CHECKING:
     import logging
 
 
+def _as_lists(value: Any) -> Any:
+    """Return ``value`` with every tuple, at any depth, converted to a list."""
+    if isinstance(value, (list, tuple)):
+        return [_as_lists(item) for item in value]
+    return value
+
+
 class POMDPParametersMixin(POMDPExtractorSupportMixin):
     """Verbatim parameter-parsing methods moved from ``POMDPExtractor``."""
 
@@ -429,9 +436,11 @@ class POMDPParametersMixin(POMDPExtractorSupportMixin):
                 # Matrix/tensor literals are shallow but legitimately large
                 # (scaling-study B tensors reach ~2.6M chars), so use the
                 # matrix length bound rather than the scalar default.
+                # A trailing comma (``{(a,b),}``, the 1xN matrix spelling)
+                # evaluates to a tuple; return lists at every depth.
                 return cast(
                     "list[Any] | float | int",
-                    safe_literal_eval(clean_str, max_len=MATRIX_MAX_LEN),
+                    _as_lists(safe_literal_eval(clean_str, max_len=MATRIX_MAX_LEN)),
                 )
             except (ValueError, SyntaxError) as e:
                 self.logger.warning(

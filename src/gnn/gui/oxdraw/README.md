@@ -202,7 +202,7 @@ Launch interactive oxdraw editor.
 
 ```bash
 # Run all oxdraw tests
-uv run --extra dev python -m pytest tests/gui/test_oxdraw_integration.py tests/visualization/test_mermaid_converter.py tests/visualization/test_mermaid_parser.py -v
+uv run --extra dev python -m pytest tests/gui/test_oxdraw_integration.py tests/gui/test_oxdraw_file_conversion.py tests/visualization/test_mermaid_converter.py tests/visualization/test_mermaid_parser.py -v
 ```
 
 ## Examples

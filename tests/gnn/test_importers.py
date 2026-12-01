@@ -278,6 +278,34 @@ def test_check_importer_passes_a_conformant_repository(tmp_path: Path) -> None:
     assert report["findings"] == []
 
 
+def test_typecheck_arm_is_opt_in_and_reports_type_failures(tmp_path: Path) -> None:
+    """The compliance gate accepts an unknown type; the type checker does not."""
+    _write_pin(tmp_path, _canonical_pin())
+    _write_spec(tmp_path, VALID_SPEC.replace("D[2,type=float]", "D[2,type=quaternion]"))
+
+    plain = check_importer(tmp_path, expected_commit=COMMIT)
+    assert plain["ok"] is True
+    assert "typecheck" not in plain["specs"]
+
+    report = check_importer(tmp_path, expected_commit=COMMIT, typecheck_specs=True)
+    assert report["ok"] is False
+    assert report["specs"]["typecheck"]["checked"] == 1
+    [failed] = report["specs"]["typecheck"]["failed"]
+    assert failed["file"] == "models/min.gnn.md"
+    assert any("quaternion" in error for error in failed["errors"])
+    assert [f["code"] for f in report["findings"]] == ["spec-typecheck-failed"]
+    assert main(["check", "--repo", str(tmp_path), "--typecheck"]) == 1
+
+
+def test_typecheck_arm_passes_a_conformant_repository(tmp_path: Path) -> None:
+    _write_pin(tmp_path, _canonical_pin())
+    _write_spec(tmp_path)
+    report = check_importer(tmp_path, expected_commit=COMMIT, typecheck_specs=True)
+    assert report["ok"] is True
+    assert report["specs"]["typecheck"] == {"checked": 1, "failed": []}
+    assert main(["check", "--repo", str(tmp_path), "--typecheck", "--json"]) == 0
+
+
 def test_check_importer_reports_a_missing_pin_as_an_error(tmp_path: Path) -> None:
     _write_spec(tmp_path)
 

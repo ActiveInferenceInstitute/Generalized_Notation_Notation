@@ -300,6 +300,13 @@ REQUIRED_SECTIONS: set[Any] = {
     "StateSpaceBlock",
     "Connections",
 }
+_REQUIRED_SECTION_ORDER: tuple[str, ...] = (
+    "GNNSection",
+    "GNNVersionAndFlags",
+    "ModelName",
+    "StateSpaceBlock",
+    "Connections",
+)
 
 
 def validate_required_sections(
@@ -314,7 +321,8 @@ def validate_required_sections(
             found.add(line.strip()[3:].strip())
 
     errors: list[Any] = []
-    for section in REQUIRED_SECTIONS:
+    # Document order, not set order: identical errors on every run.
+    for section in _REQUIRED_SECTION_ORDER:
         if section not in found:
             errors.append(
                 GNNParseError(

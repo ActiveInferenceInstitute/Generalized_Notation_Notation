@@ -31,6 +31,7 @@ four file locations), reads the specifications the pin declares or discovers
 them, and validates each at the compliance level — the normative section
 contract, not just a parse. Findings carry stable codes (`pin-missing`,
 `pin-commit-mismatch`, `pin-tag-mismatch`, `spec-missing`, `spec-invalid`,
+`spec-typecheck-failed` with `--typecheck`,
 `pin-schema-unversioned`) and `--json` emits the whole report. The canonical pin
 schema is `gnn-importer-pin/v1`; pins written before the schema are read and reported, never
 rewritten.
@@ -41,6 +42,11 @@ conformance. Native execution and independent source admission have their own
 checks. Pins that omit a repository identity remain supported. A present, non-null
 repository declaration that fails normalization is a `pin-unreadable` error,
 never an omitted value that can bypass the repository comparison.
+
+A consumer that reads individual models out of process can request one
+`gnn-model-record/v1` record per file (`python -m gnn.model_record FILE`): the
+parser view, extraction, model kinds and both gates in one deterministic
+document. See [model records](interop_api.md#model-records-and-model-kinds).
 
 The estate-wide view is [the downstream registry](../downstream/README.md) and
 its machine-readable mirror

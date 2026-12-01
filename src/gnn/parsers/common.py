@@ -837,6 +837,24 @@ class BaseGNNParser(ABC):
         return extract_embedded_json_data(content, self.EMBEDDED_JSON_PATTERNS)
 
     @staticmethod
+    def _restore_embedded_extensions(
+        model: "GNNInternalRepresentation", embedded_data: Dict[str, Any]
+    ) -> None:
+        """Restore what MODEL_DATA carries beyond the structured fields.
+
+        ``extensions`` holds the sections the structured fields do not
+        (``gnn_section``, ``flags``, ``footer``, ``signature`` and custom
+        sections); every format reader restores it so those sections survive
+        a round trip through any serializer that embeds MODEL_DATA.
+        """
+        extensions = embedded_data.get("extensions")
+        if isinstance(extensions, dict):
+            model.extensions.update(extensions)
+        checksum = embedded_data.get("checksum")
+        if checksum is not None:
+            model.checksum = checksum
+
+    @staticmethod
     def _read_embedded_equations(embedded_data: Dict[str, Any]) -> list[Equation]:
         """Accept older equation text and structured equation records."""
         return [
