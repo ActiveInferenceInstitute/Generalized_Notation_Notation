@@ -12,6 +12,7 @@ Syntax-level GNN validation: the regex-based parser that turns GNN source text i
 - `__init__.py` - Curated public surface; re-exports `ParsedGNN`, `ValidationLevel`, `ValidationResult` from `gnn.types`
 
 ## Invariants
+- Missing required sections are reported in `gnn.schemas.section_contract.REQUIRED_SECTIONS` order, so identical input yields an identical error list under any `PYTHONHASHSEED` (`tests/schema_validator/test_required_section_order.py`).
 - Parser and validator are separated by design: `validator.py` imports `GNNParser` from `syntax.py`, never the reverse.
 - `ROUND_TRIP_AVAILABLE` degrades gracefully when the enhanced
   `gnn.parsers.GNNParsingSystem` import fails; basic parsing and validation
