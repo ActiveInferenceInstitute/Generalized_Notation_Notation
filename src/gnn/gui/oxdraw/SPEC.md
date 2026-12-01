@@ -20,7 +20,7 @@ interactive editing through the external `oxdraw` Rust CLI.
 oxdraw/
 ├── __init__.py            # Public API (oxdraw_gui, process_oxdraw, converters)
 ├── processor.py           # process_oxdraw, check_oxdraw_installed, launch_oxdraw_editor
-├── mermaid_converter.py   # GNN → Mermaid (gnn_to_mermaid, convert_gnn_file_to_mermaid)
+├── mermaid_converter.py   # GNN → Mermaid (load_gnn_model, gnn_to_mermaid, convert_gnn_file_to_mermaid)
 ├── mermaid_parser.py      # Mermaid → GNN (mermaid_to_gnn, convert_mermaid_file_to_gnn)
 ├── utils.py               # Node-shape / edge-style inference, syntax validation
 └── mcp.py                 # MCP tool registration

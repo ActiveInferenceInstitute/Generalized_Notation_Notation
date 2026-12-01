@@ -11,7 +11,13 @@ import tempfile
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-from gnn.processing.processor import parse_gnn_file
+# GNN connection type -> GNN connection symbol (the Markdown operators).
+_CONNECTION_SYMBOLS: Dict[str, str] = {
+    "directed": ">",
+    "undirected": "-",
+    "bidirectional": "<->",
+    "conditional": "|",
+}
 
 
 def gnn_to_mermaid(
@@ -332,6 +338,91 @@ def generate_mermaid_metadata(gnn_model: Dict[str, Any]) -> Dict[str, Any]:
     return metadata
 
 
+def _json_safe(value: Any) -> Any:
+    """Return ``value`` when it is strict JSON, else its ``repr``."""
+    try:
+        json.dumps(value, allow_nan=False)
+    except (TypeError, ValueError):
+        return repr(value)
+    return value
+
+
+def load_gnn_model(gnn_file_path: Path) -> Dict[str, Any]:
+    """Read a GNN Markdown file into the model dictionary this module converts.
+
+    Uses GNN's canonical Markdown parser, so the diagram carries the declared
+    model name, every variable with its dimensions, type and ontology term,
+    and one edge per source/target pair of every connection (a grouped
+    ``(a,b)>c`` connection becomes ``a ==> c`` and ``b ==> c``). Names that
+    are annotated or connected but not declared become nodes with
+    ``declared: False`` and no dimensions.
+
+    Raises:
+        ValueError: the file does not parse as a GNN model.
+    """
+    from gnn.parsers.markdown_parser import MarkdownGNNParser
+
+    parsed = MarkdownGNNParser().parse_file(str(gnn_file_path))
+    model: Optional[Any] = parsed.model
+    if not parsed.success or model is None:
+        detail = "; ".join(str(error) for error in parsed.errors) or "no model"
+        raise ValueError(f"cannot parse {gnn_file_path} as GNN: {detail}")
+    representation = model.to_dict()
+    ontology = {
+        item["variable_name"]: item["ontology_term"]
+        for item in representation.get("ontology_mappings", [])
+    }
+    variables: Dict[str, Dict[str, Any]] = {}
+    for var in representation.get("variables", []):
+        variables[var["name"]] = {
+            "dimensions": list(var.get("dimensions") or []),
+            "data_type": var.get("data_type") or "float",
+            "ontology_mapping": ontology.get(var["name"], ""),
+            "description": var.get("description") or "",
+        }
+    # Names an underspecified file annotates or connects without declaring
+    # them in StateSpaceBlock still appear as nodes, marked undeclared.
+    referenced = list(ontology)
+    for conn in representation.get("connections", []):
+        referenced += list(conn.get("source_variables", []))
+        referenced += list(conn.get("target_variables", []))
+    for name in referenced:
+        if name not in variables:
+            variables[name] = {
+                "dimensions": [],
+                "data_type": "float",
+                "ontology_mapping": ontology.get(name, ""),
+                "description": "undeclared in StateSpaceBlock",
+                "declared": False,
+            }
+    connections: List[Dict[str, Any]] = []
+    for conn in representation.get("connections", []):
+        kind = str(conn.get("connection_type") or "directed")
+        for source in conn.get("source_variables", []):
+            for target in conn.get("target_variables", []):
+                connections.append(
+                    {
+                        "source": source,
+                        "target": target,
+                        "symbol": _CONNECTION_SYMBOLS.get(kind, ">"),
+                        "connection_type": kind,
+                        "description": conn.get("description") or "",
+                    }
+                )
+    parameters = {
+        str(param["name"]): _json_safe(param.get("value"))
+        for param in representation.get("parameters", [])
+        if param.get("name")
+    }
+    return {
+        "model_name": representation.get("model_name") or "Untitled Model",
+        "version": representation.get("version") or "1.0",
+        "variables": variables,
+        "connections": connections,
+        "parameters": parameters,
+    }
+
+
 def convert_gnn_file_to_mermaid(
     gnn_file_path: Path,
     output_path: Optional[Path] = None,
@@ -350,8 +441,7 @@ def convert_gnn_file_to_mermaid(
     Returns:
         Mermaid diagram string
     """
-    # Parse GNN file using existing pipeline module
-    parsed_model = parse_gnn_file(gnn_file_path)
+    parsed_model = load_gnn_model(gnn_file_path)
 
     # Convert to Mermaid
     mermaid_content = gnn_to_mermaid(
