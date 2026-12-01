@@ -43,6 +43,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/) and [Semantic Ver
 - The framework registry declares the model kinds bnlearn and THRML refuse
   beyond their capability dimensions (`RENDER_REFUSED_MODEL_KINDS`); both
   renderers read the table instead of their own literal sets.
+- Extension sections have a registry and a naming rule.
+  `gnn.schemas.extension_registry` classifies each heading as `contract`,
+  `registered` (name, owner, purpose, optional schema reference),
+  `private` (`X-<Owner>-<Name>`) or `unregistered`, and states the
+  registration rules; no section is registered yet. The EBNF and BNF
+  grammars admit an `extension_section` after any section, and the language
+  server no longer warns about registered or private extension sections.
+  Parsers keep every extension section verbatim, as before.
 
 ## [5.4.1] - 2026-12-01
 

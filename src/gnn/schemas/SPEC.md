@@ -13,6 +13,11 @@ Schema **source files** for validating or describing serialized GNN models:
 | `asn1.asn1` | ASN.1 |
 | `pkl.pkl` | Pkl |
 
+Two standard-library Python leaves live beside the schema files:
+`section_contract.py` (the section universe and required/optional
+classification) and `extension_registry.py` (registered extension sections and
+the private `X-<Owner>-<Name>` naming rule, schema `gnn-extension-sections/v1`).
+
 Runtime parsing and validation use **`src/gnn/parsers/schema_parser.py`**, **`schema_serializer.py`**, and related code in **`src/gnn/parsers/`**.
 
 ## Requirements

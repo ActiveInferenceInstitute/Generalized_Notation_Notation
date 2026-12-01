@@ -17,6 +17,17 @@ schemas/
 └── pkl.pkl          # PKL DSL schema reference
 ```
 
+## Extension-section registry
+
+`extension_registry.py` classifies every `## <name>` heading as `contract`,
+`registered`, `private` (`X-<Owner>-<Name>`) or `unregistered`, and holds the
+reviewed table of registered extension sections (name, owner, purpose,
+optional schema reference). Register a section by adding an `ExtensionSection`
+entry; `registration_problems` states the rules and
+`tests/gnn/test_extension_registry.py` applies them to every entry. Do not
+register a section another project defines without that project's request.
+Parsers keep every extension section verbatim whatever its class.
+
 ## Purpose
 
 - **Validation anchors** — Used by `gnn/schema_validator.py` to validate parsed models.

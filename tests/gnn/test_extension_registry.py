@@ -1,0 +1,196 @@
+"""Extension-section registry, naming rule and grammar production.
+
+Sections outside the section contract are extension sections. The registry
+(``gnn.schemas.extension_registry``) classifies every heading, states the
+registration rules, and the grammars carry the matching production. Parsers
+keep extension sections verbatim through every registered format.
+"""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+import pytest
+
+import gnn.grammars
+from gnn.parsers import GNNFormat, GNNParsingSystem, MarkdownGNNParser
+from gnn.parsers.system import SERIALIZER_REGISTRY
+from gnn.schemas import extension_registry as registry
+from gnn.schemas.extension_registry import ExtensionSection
+from gnn.schemas.section_contract import (
+    CANONICAL_GNN_SECTIONS,
+    OPTIONAL_SECTIONS,
+    REQUIRED_SECTIONS,
+)
+
+GRAMMARS = Path(gnn.grammars.__file__).parent
+
+SOURCE = """## GNNSection
+ActInfPOMDP
+
+## GNNVersionAndFlags
+GNN v1
+
+## ModelName
+Private Extension Section
+
+## StateSpaceBlock
+s[2,1,type=float]
+o[2,1,type=int]
+A[2,2,type=float]
+
+## Connections
+s-A
+A-o
+
+## InitialParameterization
+A={(0.9,0.1),(0.1,0.9)}
+
+## X-Acme-LabBinding
+step: incubate
+temperature: 37
+
+## Time
+Static
+
+## Footer
+Private Extension Section
+
+## Lab Notes
+unregistered free text
+"""
+
+
+def test_every_registered_entry_meets_the_registration_rules() -> None:
+    for name, entry in registry.REGISTERED_EXTENSION_SECTIONS.items():
+        assert entry.name == name
+        assert registry.registration_problems(entry) == [], name
+    assert registry.registered_sections() == tuple(
+        sorted(registry.REGISTERED_EXTENSION_SECTIONS.values(), key=lambda e: e.name)
+    )
+
+
+@pytest.mark.parametrize(
+    ("heading", "expected"),
+    [
+        ("ModelName", "contract"),
+        ("Model Name", "contract"),
+        ("ActInf Ontology Annotation", "contract"),
+        ("ImageFromPaper", "contract"),
+        ("X-Acme-LabBinding", "private"),
+        ("  X-Acme2-Lab_Binding_2  ", "private"),
+        ("X-Acme", "unregistered"),
+        ("X--LabBinding", "unregistered"),
+        ("x-acme-LabBinding", "unregistered"),
+        ("Lab Binding", "unregistered"),
+        ("LabBinding", "unregistered"),
+    ],
+)
+def test_classify_section(heading: str, expected: str) -> None:
+    assert registry.classify_section(heading) == expected
+
+
+def test_contract_sections_cover_the_section_contract() -> None:
+    assert set(registry.CONTRACT_SECTIONS) == {
+        *CANONICAL_GNN_SECTIONS,
+        *REQUIRED_SECTIONS,
+        *OPTIONAL_SECTIONS,
+    }
+    assert len(registry.CONTRACT_SECTIONS) == len(set(registry.CONTRACT_SECTIONS))
+    for name in registry.CONTRACT_SECTIONS:
+        assert registry.classify_section(name) == "contract"
+
+
+@pytest.mark.parametrize(
+    ("entry", "problem"),
+    [
+        (ExtensionSection("Footer", "Acme", "notes"), "section-contract name"),
+        (ExtensionSection("model name", "Acme", "notes"), "not a plain identifier"),
+        (ExtensionSection("modelname", "Acme", "notes"), "section-contract name"),
+        (ExtensionSection("X-Acme-Lab", "Acme", "notes"), "private X- prefix"),
+        (ExtensionSection("LabBinding", " ", "notes"), "owner is empty"),
+        (ExtensionSection("LabBinding", "Acme", ""), "purpose is empty"),
+        (ExtensionSection("LabBinding", "Acme", "notes", " "), "schema reference"),
+    ],
+)
+def test_registration_problems_reject_malformed_entries(
+    entry: ExtensionSection, problem: str
+) -> None:
+    problems = registry.registration_problems(entry)
+    assert any(problem in item for item in problems), problems
+
+
+def test_registration_rejects_a_name_owned_by_another_entry() -> None:
+    owned = ExtensionSection("LabBinding", "Acme", "lab protocol binding")
+    table = {"LabBinding": owned}
+    assert registry.registration_problems(owned, table) == []
+    other = ExtensionSection("LabBinding", "Beta", "lab protocol binding")
+    assert registry.registration_problems(other, table) == [
+        "name 'LabBinding' is already registered to 'Acme'"
+    ]
+
+
+def test_registry_document_is_deterministic_and_complete() -> None:
+    document = registry.registry_document()
+    assert document == registry.registry_document()
+    assert document["schema"] == "gnn-extension-sections/v1"
+    assert document["registered"] == [
+        entry.to_dict() for entry in registry.registered_sections()
+    ]
+    assert document["private_prefix"] == "X-"
+    assert document["private_pattern"] == registry.PRIVATE_SECTION_PATTERN.pattern
+    assert document["contract_sections"] == list(registry.CONTRACT_SECTIONS)
+
+
+def test_grammars_carry_the_extension_production() -> None:
+    ebnf = (GRAMMARS / "ebnf.ebnf").read_text(encoding="utf-8")
+    bnf = (GRAMMARS / "bnf.bnf").read_text(encoding="utf-8")
+    prefix = registry.PRIVATE_SECTION_PREFIX
+    assert "gnn_file = gnn_header, {extension_section}," in ebnf
+    assert "extension_section = " in ebnf
+    assert f'private_extension_name = "{prefix}", extension_owner' in ebnf
+    assert "<extension_sections> ::=" in bnf
+    assert f'<private_extension_name> ::= "{prefix}" <extension_owner>' in bnf
+
+
+@pytest.fixture(scope="module")
+def parsed_model():  # type: ignore[no-untyped-def]
+    parsed = MarkdownGNNParser().parse_string(SOURCE)
+    assert parsed.success, parsed.errors
+    return parsed.model
+
+
+def test_parser_keeps_extension_sections_verbatim(parsed_model) -> None:  # type: ignore[no-untyped-def]
+    assert parsed_model.extensions["X-Acme-LabBinding"] == (
+        "step: incubate\ntemperature: 37"
+    )
+    assert parsed_model.extensions["Lab Notes"] == "unregistered free text"
+    assert registry.classify_sections(parsed_model.raw_sections) == [
+        {
+            "name": "X-Acme-LabBinding",
+            "class": "private",
+            "owner": "Acme",
+            "schema": None,
+        },
+        {"name": "Lab Notes", "class": "unregistered", "owner": None, "schema": None},
+    ]
+
+
+@pytest.mark.parametrize(
+    "fmt",
+    sorted(
+        (fmt for fmt in SERIALIZER_REGISTRY if fmt is not GNNFormat.MARKDOWN),
+        key=lambda fmt: fmt.value,
+    ),
+    ids=lambda fmt: fmt.value,
+)
+def test_private_section_survives_every_format(parsed_model, fmt: GNNFormat) -> None:  # type: ignore[no-untyped-def]
+    system = GNNParsingSystem()
+    result = system.parse_string(system.serialize(parsed_model, fmt), fmt)
+    assert result.success, result.errors
+    assert (
+        result.model.extensions["X-Acme-LabBinding"]
+        == parsed_model.extensions["X-Acme-LabBinding"]
+    )
+    markdown = system.serialize(result.model, GNNFormat.MARKDOWN)
+    assert "## X-Acme-LabBinding\nstep: incubate\ntemperature: 37" in markdown
