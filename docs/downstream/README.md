@@ -200,8 +200,9 @@ No upgrade holds remain for v5.4.0.
 
 Journal_Utilities adopted v5.4.0 in
 [Journal_Utilities #72](https://github.com/ActiveInferenceInstitute/Journal_Utilities/pull/72).
-Its three live YouTube enumeration checks remain unqualified until a run can reach
-`www.youtube.com` ([Journal_Utilities #69](https://github.com/ActiveInferenceInstitute/Journal_Utilities/issues/69)).
+Its three live YouTube enumeration checks passed on 2026-12-01 in an environment
+that allows `www.youtube.com`, together with its full gate at `196016c`
+([Journal_Utilities #69](https://github.com/ActiveInferenceInstitute/Journal_Utilities/issues/69#issuecomment-7300728866)).
 Active_Inference_Ontology adopted v5.4.0 with a manuscript re-render in
 [Ontology #30](https://github.com/ActiveInferenceInstitute/Active_Inference_Ontology/pull/30),
 COGANT after full package and metrics qualification in
