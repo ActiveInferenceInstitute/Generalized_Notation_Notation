@@ -52,6 +52,10 @@ def test_exemplar_record_is_compliant_and_classified() -> None:
     )
     assert "Footer" in model["sections"]
     assert record["extraction"]["gnn_section"] == "ActInfPOMDP"
+    ontology = record["ontology_resolution"]
+    assert ontology is not None
+    assert {"release", "sha256", "pin_commit", "verified", "labels"} <= set(ontology)
+    assert ontology["labels"]["TransitionMatrix"]["status"]
 
 
 def test_record_is_deterministic_and_json() -> None:
