@@ -5,11 +5,9 @@
 across RxInfer.jl, PyMDP, and ActiveInference.jl, but must not import the
 ``gnn.execute`` package statically: the executor/runner stack is heavy at
 import time and is execute-owned. :class:`FrameworkRuntime` is the small
-frozen handle an execute-owning caller passes in; :func:`default_julia_runtime`
-resolves the stock handle from ``gnn.execute`` lazily at call time, so a
-broken execute package surfaces at comparison time (a per-framework
-gate-unavailable verdict, or an envelope import error) and never at
-analysis import time.
+frozen handle an execute-owning caller passes in. The stock handle is built by
+:func:`gnn.execute.julia_runtime.default_julia_runtime`, which the analysis
+side resolves at call time; this module imports nothing from ``gnn``.
 """
 
 from __future__ import annotations
@@ -44,33 +42,4 @@ class FrameworkRuntime:
     never_started: int = -1
 
 
-def default_julia_runtime() -> FrameworkRuntime:
-    """Resolve the stock runtime from the execute-owning modules.
-
-    All ``gnn.execute`` imports happen here, at call time, so importing
-    this module (and the analysis stack above it) never pays the
-    executor/runner import cost.
-    """
-    from gnn.execute.julia_env import julia_subprocess_env
-    from gnn.execute.julia_setup import julia_executable
-    from gnn.execute.subprocess_envelope import NEVER_STARTED, run_subprocess_envelope
-
-    def _load_security_gate() -> Callable[[Path], dict[str, Any]]:
-        # Bound lazily rather than eagerly: importing
-        # ``gnn.execute.security_gate`` routes through the full execute
-        # package init, and its failure must stay a per-framework
-        # gate-unavailable outcome, not a construction crash.
-        from gnn.execute.security_gate import check_script_allowed
-
-        return check_script_allowed
-
-    return FrameworkRuntime(
-        julia_executable=julia_executable,
-        julia_subprocess_env=julia_subprocess_env,
-        run_envelope=run_subprocess_envelope,
-        load_security_gate=_load_security_gate,
-        never_started=NEVER_STARTED,
-    )
-
-
-__all__ = ["FrameworkRuntime", "default_julia_runtime"]
+__all__ = ["FrameworkRuntime"]

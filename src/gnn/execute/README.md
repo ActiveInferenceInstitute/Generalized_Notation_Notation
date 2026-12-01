@@ -43,6 +43,7 @@ src/gnn/execute/
 ├── validator.py             # Output validation
 ├── data_extractors.py       # Result data extraction
 ├── julia_setup.py           # Julia environment setup
+├── julia_runtime.py         # Stock Julia runtime handle for analysis-side runners
 ├── pymdp/                   # PyMDP execution
 │   └── simulation.py        # PyMDP simulation runner
 ├── rxinfer/                 # RxInfer.jl execution

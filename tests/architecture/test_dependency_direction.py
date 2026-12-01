@@ -271,7 +271,6 @@ KNOWN_RECIPROCAL_PAIRS: frozenset[tuple[str, str]] = frozenset(
     {
         ("analysis", "execute"),
         ("analysis", "pipeline"),
-        ("execute", "utils"),
         ("main", "pipeline"),
         ("parsers", "schema_validator"),
         ("parsers", "types"),
