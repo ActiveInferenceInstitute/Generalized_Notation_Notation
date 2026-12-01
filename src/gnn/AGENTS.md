@@ -271,7 +271,10 @@ document; `admissible_frameworks(kinds, *, include_experimental=True)`,
 kind-level admission from `gnn.render.framework_registry` in the Step 11 gate
 order. The parse/serialize format tuples mirror `parsers/system.py` and
 `FORMAT_EXTENSION_MAP`; `tests/gnn/test_capabilities.py` pins the mirrors and
-drives the real gate and renderers over the corpus. Keep the module on
+drives the real gate and renderers over the corpus. `READER_PROFILE` (also
+`profiles.reader` in the document) lists the reader modules and their
+requirements (PyYAML, defusedxml; NumPy for continuous extraction);
+`tests/architecture/test_reader_profile.py` enforces it. Keep the module on
 standard-library leaves: `tests/architecture` fails if it loads NumPy, a
 renderer or a parser. CLI: `python -m gnn.capabilities [--kinds K,...]` and
 `gnn capabilities [--kinds K,...] [--json]`.
