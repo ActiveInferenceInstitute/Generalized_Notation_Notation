@@ -42,6 +42,11 @@ checks. Pins that omit a repository identity remain supported. A present, non-nu
 repository declaration that fails normalization is a `pin-unreadable` error,
 never an omitted value that can bypass the repository comparison.
 
+A consumer that reads individual models out of process can request one
+`gnn-model-record/v1` record per file (`python -m gnn.model_record FILE`): the
+parser view, extraction, model kinds and both gates in one deterministic
+document. See [model records](interop_api.md#model-records-and-model-kinds).
+
 The estate-wide view is [the downstream registry](../downstream/README.md) and
 its machine-readable mirror
 [importers.json](../downstream/importers.json). `scripts/check_importer_registry.py`
