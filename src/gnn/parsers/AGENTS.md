@@ -45,5 +45,6 @@ so one heading names one section in every path.
 ```bash
 uv run --extra dev python -m pytest tests/gnn/test_gnn_parsing.py tests/gnn/test_gnn_parsers_common.py \
   tests/parsers/test_markdown_serializer_literals.py \
-  tests/parsers/test_format_extension_sections.py -q
+  tests/parsers/test_format_extension_sections.py \
+  tests/parsers/test_markdown_bracket_literals.py -q
 ```
