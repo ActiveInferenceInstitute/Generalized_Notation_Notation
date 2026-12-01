@@ -218,7 +218,11 @@ src/gnn/render/
 
 ## Module exports
 
-`gnn.render.__all__` (from `src/gnn/render/__init__.py`):
+`gnn.render.__all__` (from `src/gnn/render/__init__.py`). The package is lazy
+(PEP 562): importing `gnn.render` loads no renderer and no NumPy, and each
+name below imports only its owning submodule on first use. The inventory
+leaves `framework_registry.py` and `admission.py` import without the render
+stack.
 
 - Core: `process_render`, `render_gnn_spec`, `get_available_renderers`, `get_module_info`
 - Generators: `generate_pymdp_code`, `generate_rxinfer_code`, `generate_activeinference_jl_code`, `generate_discopy_code`

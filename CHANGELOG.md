@@ -36,6 +36,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/) and [Semantic Ver
   (`A={[[0.9, 0.1], [0.1, 0.9]]}`) as `gnn.extract` does. They parsed to an
   empty list without a warning, because rows the braced-matrix reader could not
   read were dropped; such a row now keeps the value as text.
+- `gnn.render` re-exports lazily (PEP 562). Importing the package, its
+  framework registry or its option admission no longer loads every
+  renderer and NumPy; every `from gnn.render import X` and submodule
+  attribute still resolves.
 
 ## [5.4.1] - 2026-12-01
 

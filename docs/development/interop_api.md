@@ -148,6 +148,9 @@ Dependency direction is pinned by
 - `gnn.extract` never imports `gnn.render`; `gnn.render.pomdp_contract`
   re-exports the model-kind detector from `gnn.extract.model_kinds`, and
   importing that leaf or `gnn.model_record` also leaves NumPy unloaded.
+- `gnn.render` re-exports lazily: importing the package,
+  `gnn.render.framework_registry` or `gnn.render.admission` loads no renderer
+  and no NumPy, and every `from gnn.render import X` still resolves.
 
 The static checks resolve relative, function-scope, `TYPE_CHECKING` and literal
 `importlib.import_module` imports, so moving an edge into a function or a
