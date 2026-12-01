@@ -1,11 +1,21 @@
 """GNN temporal serializer.
 
-Serializes GNN internal representations to temporal format.
+Serializes GNN internal representations to TLA+ and Agda.
+
+The TLA+ module is a round-trip carrier: it declares each variable with a
+type invariant over its declared shape (``s \\in [1..3 -> Real]``) and
+symbolic sizes as ``CONSTANTS``, but has no ``Init`` or ``Next``; the model
+itself travels in the ``MODEL_DATA`` comment.
 """
 
-from typing import Any, cast
+from typing import Any, Dict, List, cast
 
-from .base_serializer import BaseGNNSerializer, comment_safe_json
+from .base_serializer import (
+    BaseGNNSerializer,
+    comment_safe_json,
+    declared_shape,
+    size_symbols,
+)
 from .common import GNNInternalRepresentation
 from .identifiers import IDENTIFIER_RULES, identifier_map, module_identifier
 
@@ -32,13 +42,20 @@ class TemporalSerializer(BaseGNNSerializer):
         # Header
         rule = IDENTIFIER_RULES["tla_plus"]
         module = module_identifier(model.model_name, rule)
+        sizes = size_symbols(model)
         names = identifier_map(
-            (var.name for var in model.variables), rule, taken=[module]
+            [*(var.name for var in model.variables), *sizes], rule, taken=[module]
         )
         lines.append(f"---- MODULE {module} ----")
         lines.append("")
         lines.append("EXTENDS Naturals, Reals")
         lines.append("")
+
+        # Symbolic axis sizes
+        if sizes:
+            lines.append("CONSTANTS")
+            lines.append("  " + ", ".join(names[size] for size in sizes))
+            lines.append("")
 
         # Variables
         if model.variables:
@@ -52,10 +69,9 @@ class TemporalSerializer(BaseGNNSerializer):
         # Type invariants
         if model.variables:
             lines.append("TypeOK ==")
-            for i, var in enumerate(sorted(model.variables, key=lambda v: v.name)):
-                connector = "/\\" if i > 0 else ""
-                tla_type = self._map_to_tla_type(var.data_type.value)
-                lines.append(f"  {connector} {names[var.name]} \\in {tla_type}")
+            for var in sorted(model.variables, key=lambda v: v.name):
+                tla_type = self._tla_shape_type(var, names)
+                lines.append(f"  /\\ {names[var.name]} \\in {tla_type}")
             lines.append("")
 
         lines.append("====")
@@ -98,16 +114,35 @@ class TemporalSerializer(BaseGNNSerializer):
         ]
 
     def _map_to_tla_type(self, data_type: str) -> str:
-        """Map GNN data types to TLA+ types."""
+        """Map a GNN data type to the TLA+ set of one element."""
         mapping: dict[str, Any] = {
-            "categorical": "Seq(Nat)",
+            "categorical": "Nat",
             "continuous": "Real",
             "binary": "BOOLEAN",
             "integer": "Int",
             "float": "Real",
-            "complex": "STRING",
+            "complex": "Real \\X Real",
         }
-        return cast("str", mapping.get(data_type, "STRING"))
+        return cast("str", mapping.get(data_type, "Real"))
+
+    def _tla_shape_type(self, var: Any, names: Dict[str, str]) -> str:
+        """Return the TLA+ set of a variable's values over its declared shape.
+
+        A scalar is an element; an array is a function from the product of
+        its index ranges, ``[(1..2) \\X (1..n) -> Real]``.
+        """
+        element = self._map_to_tla_type(var.data_type.value)
+        axes = declared_shape(var)
+        if not axes:
+            return element
+        ranges: List[str] = [
+            f"1..{names.get(axis, axis) if isinstance(axis, str) else axis}"
+            for axis in axes
+        ]
+        domain = (
+            ranges[0] if len(ranges) == 1 else " \\X ".join(f"({r})" for r in ranges)
+        )
+        return f"[{domain} -> {element}]"
 
     def _serialize_agda(self, model: GNNInternalRepresentation) -> str:
         """Convert GNN model to Agda format."""

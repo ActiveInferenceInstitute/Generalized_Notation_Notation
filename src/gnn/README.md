@@ -21,6 +21,12 @@ For the reference model used in tests, those **21** formats achieve **100%** rou
 - **Other**: Maxima, Pickle (2)
 - **Reference**: Markdown (1)
 
+Round-trip success means the model reads back from the embedded `MODEL_DATA`.
+The TLA+, Coq, Alloy and Z outputs declare variables by their declared shape
+but state no initial condition, transition relation or dynamics: they are
+round-trip carriers, not checkable specifications (see the
+[parsers serializer roles](parsers/README.md#serializer-output-roles)).
+
 ## Overview
 
 GNN enables researchers and practitioners to:
