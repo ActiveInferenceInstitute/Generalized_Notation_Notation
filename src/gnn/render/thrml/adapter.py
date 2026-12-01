@@ -16,7 +16,7 @@ from typing import Any
 
 import numpy as np
 
-from gnn.render.framework_registry import refused_model_kinds
+from gnn.render.kind_refusals import refused_model_kinds
 from gnn.render.pomdp_contract import (
     ModelKind,
     _declared_b_order,
