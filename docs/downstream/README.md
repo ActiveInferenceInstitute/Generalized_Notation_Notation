@@ -6,10 +6,9 @@ bridge entry links to an evidence page. The pin-only entries link to their
 own repositories and conformance definitions.
 
 The registry contains 43 repositories. The 2026-12-01 origin check of the
-previous registry found 36 of 37 ordinary public repositories declaring
+previous registry found all 37 ordinary public repositories declaring
 [GNN 5.4.0](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/releases/tag/v5.4.0)
-at `e2bba8ae2bb5c656558a59cfa5927229f3f4e436`. The other ordinary public row
-retains its earlier recorded pin; the [upgrade holds](#upgrade-holds) say why.
+at `e2bba8ae2bb5c656558a59cfa5927229f3f4e436`.
 Four requested archive targets and the private Active_Cardference row retain
 their earlier records. FEP_Formal has a separately reviewed content-hash pair.
 The online check compares the recorded GNN revision and verifies each declared
@@ -25,7 +24,7 @@ The [released source manifest](https://raw.githubusercontent.com/ActiveInference
 | [active_inference_language_model](active-inference-language-model.md) | Explicit discrete language stack in pymdp, letters through document position | `gnn/models/L1_letter.gnn.md` … `L6_narrative.gnn.md`; AILM-side contract `gnn/SPEC.md` | `v5.4.0` · `e2bba8ae` in [`gnn/upstream.json`](https://github.com/ActiveInferenceInstitute/active_inference_language_model/blob/aeb9a19c47ab13aef4f4b88b27480a1d91aaa122/gnn/upstream.json) | CI job key `gnn-interop`, display `gnn conformance (pinned)`; `scripts/verify_gnn_release.py` | `reference`, `source_pin`, `conformance` <!-- evidence_categories: reference, source_pin, conformance --> |
 | [GEO_INFER](geo-infer.md) | Geospatial active inference monorepo (H3 topology, place and risk models) | Interchange contract `GEO-INFER-ACT/docs/gnn_interchange.md`; example `GEO-INFER-ACT/examples/cascadia/data/smith_river_homing.gnn.md` | `v5.4.0` · `e2bba8ae` in [`.github/gnn-pair.json`](https://github.com/ActiveInferenceInstitute/GEO_INFER/blob/e361fe8b98ec8c237158ce4e2adc7d7796d5e298/.github/gnn-pair.json) | Workflow `Paired GNN interchange` job key `interchange`: `gnn conformance (pinned)` on Python 3.12 and `gnn interchange (3.11)` on Python 3.11; `GEO-INFER-TEST/validate_gnn_interchange.py` | `reference`, `source_pin`, `conformance`, `paired_interchange` <!-- evidence_categories: reference, source_pin, conformance, paired_interchange --> |
 | [COGANT](cogant.md) | Translates Python, JavaScript and TypeScript codebases into GNN state-space models; reverse synthesizer | Format docs `cogant/docs/theory/gnn_format.md`; emitted models `cogant/examples/zoo/*/model.gnn.md` | `v5.4.0` · `e2bba8ae` in [`.github/gnn-pin.json`](https://github.com/ActiveInferenceInstitute/COGANT/blob/1eafbff2a96cc170a0cfa639f9596bd5d6e261f5/.github/gnn-pin.json) | CI job `gnn-conformance` (`gnn conformance (pinned)`) runs the shared reader and the upstream bridge probe; default-branch admission merged in PR #23. The 5.0.3 compatibility receipt records an earlier revision. | `reference`, `source_pin`, `conformance`, `installed_import`, `cli_invocation` <!-- evidence_categories: reference, source_pin, conformance, installed_import, cli_invocation --> |
-| [active_inference_battleship](active-inference-battleship.md) | GNN-based active inference for Battleship with a playable dashboard | `models/battleship.gnn.md`; contract table `docs/GNN_SPECIFICATION.md` | `v5.2.0` · `4a7cccce` in [`models/gnn.pin.json`](https://github.com/ActiveInferenceInstitute/active_inference_battleship/blob/6480a330356341b45f6c7446350641a00e7314cd/models/gnn.pin.json) | `bun run model:check`; `scripts/contract.ts`, `scripts/parse_gnn.py`; CI job `model-check` (`gnn conformance (pinned)`) | `reference`, `source_pin`, `conformance` <!-- evidence_categories: reference, source_pin, conformance --> |
+| [active_inference_battleship](active-inference-battleship.md) | GNN-based active inference for Battleship with a playable dashboard | `models/battleship.gnn.md`; contract table `docs/GNN_SPECIFICATION.md` | `v5.4.0` · `e2bba8ae` in [`models/gnn.pin.json`](https://github.com/ActiveInferenceInstitute/active_inference_battleship/blob/42a895bef12263f5377b69a2ccc2d6ccc5816571/models/gnn.pin.json) | `bun run model:check`; `scripts/contract.ts`, `scripts/parse_gnn.py`; CI job `model-check` (`gnn conformance (pinned)`) | `reference`, `source_pin`, `conformance` <!-- evidence_categories: reference, source_pin, conformance --> |
 | [policy_entanglement](policy-entanglement.md) | Mean-field deformation framework for multi-stream policy ensembles | `gnn/bernoulli_toy.gnn.md`, `gnn/k_stream_ensemble.gnn.md`, `gnn/production_ensemble.gnn.md` | `v5.4.0` · `e2bba8ae` in [`gnn/upstream.json`](https://github.com/ActiveInferenceInstitute/policy_entanglement/blob/a2caed56ae627886204f46021ffb75fcb3253252/gnn/upstream.json) | `tests/test_gnn_validation.py`, `tests/test_gnn_upstream_conformance.py`; CI job `gnn-conformance` (`gnn conformance (pinned)`) | `reference`, `source_pin`, `conformance` <!-- evidence_categories: reference, source_pin, conformance --> |
 | [active_fractal_rabbit](active-fractal-rabbit.md) | Closed-loop active inference over synthetic waypoint data (claim boundary: synthetic-only) | `models/single_factor_reference.gnn.md`, `models/factorial_latent_mode.gnn.md` | `v5.4.0` · `e2bba8ae` in [`.github/gnn-pin.json`](https://github.com/ActiveInferenceInstitute/active_fractal_rabbit/blob/d9803066bb25aefca83251664891560556285eb5/.github/gnn-pin.json) | CI job `gnn-conformance` invokes `./run.sh gnn`, which runs the shared reader and `tests/test_gnn_spec.py` | `reference`, `source_pin`, `conformance` <!-- evidence_categories: reference, source_pin, conformance --> |
 | [Active_Cardference](active-cardference.md) | Deck-generic card-game engine with GNN-specified active inference agents | `specs/kuhn_aif_p1.gnn.md` | `v5.1.0` · `75c834bd` in `specs/gnn-pin.json` | CI job `test` (`gnn conformance (pinned)`), step "GNN conformance against the pinned parser" (`./run.sh gnn`); `scripts/validate_gnn_spec.py` | `reference`, `source_pin`, `conformance` <!-- evidence_categories: reference, source_pin, conformance --> |
@@ -197,23 +196,20 @@ observations retain their historical scope.
 
 ## Upgrade holds
 
-The held repository has an open GNN v5.4.0 pull request that stays unmerged
-until the acceptance named here completes.
+No upgrade holds remain for v5.4.0.
 
-- **active_inference_battleship** awaits publication evidence: the owner's
-  acceptance of new dashboard captures and the edition and archive decision.
-  Its model check and an independent replay passed at the pull request head
-  ([evidence](https://github.com/ActiveInferenceInstitute/active_inference_battleship/pull/34#issuecomment-7295493682)).
-  [Battleship #34](https://github.com/ActiveInferenceInstitute/active_inference_battleship/pull/34),
-  [Battleship #30](https://github.com/ActiveInferenceInstitute/active_inference_battleship/issues/30)
 Journal_Utilities adopted v5.4.0 in
 [Journal_Utilities #72](https://github.com/ActiveInferenceInstitute/Journal_Utilities/pull/72).
 Its three live YouTube enumeration checks remain unqualified until a run can reach
 `www.youtube.com` ([Journal_Utilities #69](https://github.com/ActiveInferenceInstitute/Journal_Utilities/issues/69)).
 Active_Inference_Ontology adopted v5.4.0 with a manuscript re-render in
 [Ontology #30](https://github.com/ActiveInferenceInstitute/Active_Inference_Ontology/pull/30),
-and COGANT after full package and metrics qualification in
-[COGANT #38](https://github.com/ActiveInferenceInstitute/COGANT/pull/38).
+COGANT after full package and metrics qualification in
+[COGANT #38](https://github.com/ActiveInferenceInstitute/COGANT/pull/38), and
+active_inference_battleship in
+[Battleship #34](https://github.com/ActiveInferenceInstitute/active_inference_battleship/pull/34)
+with its publication evidence renewed in
+[Battleship #35](https://github.com/ActiveInferenceInstitute/active_inference_battleship/pull/35).
 
 The four archive requests remain open and those repositories remain public.
 [Research-Discovery-Engine #101](https://github.com/ActiveInferenceInstitute/Research-Discovery-Engine/issues/101),
