@@ -38,11 +38,13 @@ def test_precedence_covers_every_kind_once() -> None:
 
 @pytest.mark.parametrize("path", CORPUS, ids=lambda path: path.stem)
 def test_extraction_payload_classifies_like_its_state_space(path: Path) -> None:
-    state, _problems = extract_pomdp_from_file(
+    state, problems = extract_pomdp_from_file(
         path, strict_validation=False, on_error="collect"
     )
     if state is None:
-        pytest.skip("not extractable as a POMDP state space")
+        # Not a POMDP state space: the extractor must say why.
+        assert problems, path
+        return
     payload = state.to_dict()
     assert payload["gnn_section"] == state.gnn_section
     assert model_kinds_from_extraction(payload) == detect_pomdp_space_model_kinds(state)
