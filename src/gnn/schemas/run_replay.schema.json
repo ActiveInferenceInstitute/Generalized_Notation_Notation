@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/schemas/gnn.run_replay-v1.json",
+  "title": "GNN run replay receipt (gnn.run_replay/v1)",
+  "description": "Returned by gnn.pipeline.run_manifest.replay_run_manifest and printed under data by `gnn replay --json` after the retained manifests, the trace and the summary provenance re-verify. run_id, run_hash and overall_status come from the manifest index provenance; they are null when the run has no execution summary (evidence_mode directories). trace_sha256 is the replay digest of the stored execution trace.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "run_id",
+    "run_hash",
+    "overall_status",
+    "evidence_mode",
+    "trace_event_count",
+    "trace_sha256"
+  ],
+  "properties": {
+    "schema": {"const": "gnn.run_replay/v1"},
+    "run_id": {"type": ["string", "null"], "minLength": 1},
+    "run_hash": {"type": ["string", "null"], "pattern": "^[0-9a-f]+$"},
+    "overall_status": {"type": ["string", "null"]},
+    "evidence_mode": {"enum": ["summary", "directories"]},
+    "trace_event_count": {"type": "integer", "minimum": 0},
+    "trace_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"evidence_mode": {"const": "directories"}}},
+      "then": {
+        "properties": {
+          "run_id": {"type": "null"},
+          "run_hash": {"type": "null"},
+          "overall_status": {"type": "null"}
+        }
+      }
+    }
+  ]
+}

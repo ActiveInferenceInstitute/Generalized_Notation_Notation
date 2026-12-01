@@ -86,6 +86,18 @@ Model-kind classification lives in the stdlib-only leaf
 existing imports are unchanged; importing the leaf or the record reader does
 not load NumPy.
 
+## Run receipts
+
+A consumer that binds evidence to a GNN run validates three published JSON
+Schemas instead of importing the pipeline: `run_summary_identity` (the
+identity fields of `00_pipeline_summary/pipeline_execution_summary.json`),
+`run_manifest_index` (`v3_run_manifest/index.json`, schema 3.2) and
+`run_replay` (the `gnn.run_replay/v1` receipt from `gnn replay --json`).
+[`gnn.pipeline.receipt_schemas`](../../src/gnn/pipeline/receipt_schemas.py)
+loads them from package data and computes `summary_sha256`; it and the lazy
+`gnn.pipeline` root import only the standard library. See
+[durable runs](durable-runs.md).
+
 ## HTTP applications
 
 `gnn serve --surface` selects the factory. Both factories are in the `api` extra
@@ -151,6 +163,9 @@ Dependency direction is pinned by
 - `gnn.render` re-exports lazily: importing the package,
   `gnn.render.framework_registry` or `gnn.render.admission` loads no renderer
   and no NumPy, and every `from gnn.render import X` still resolves.
+- `gnn.pipeline` re-exports lazily: the package root and
+  `gnn.pipeline.receipt_schemas` load only the standard library, and
+  `gnn.pipeline.run_manifest` loads pydantic but not NumPy.
 
 The static checks resolve relative, function-scope, `TYPE_CHECKING` and literal
 `importlib.import_module` imports, so moving an edge into a function or a
