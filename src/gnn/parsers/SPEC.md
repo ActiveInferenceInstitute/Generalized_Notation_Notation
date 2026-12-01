@@ -56,6 +56,9 @@
   `BaseGNNParser._restore_embedded_extensions`. GNNSection, flags, Footer,
   Signature and custom sections therefore survive a round trip through every
   registered format (`tests/parsers/test_format_extension_sections.py`).
+  Readers also restore each variable's `constraints`, which hold symbolic
+  axis sizes (`dimension_references`); Lean's bridge payload does not carry
+  them (`tests/parsers/test_variable_constraints_roundtrip.py`).
 - Authored prose stays inside native comments. Line-comment emitters write
   every annotation line with the comment prefix (`base_serializer.comment_lines`);
   block comments and documentation elements break their own delimiters
