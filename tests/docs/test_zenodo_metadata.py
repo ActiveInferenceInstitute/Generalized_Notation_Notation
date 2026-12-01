@@ -2,7 +2,7 @@
 
 Zenodo's GitHub integration reads `.zenodo.json` in place of `CITATION.cff`.
 Its citation schema accepts one license string, so the two-license list in
-`CITATION.cff` made the integration reject the v5.4.0 release. The legacy
+`CITATION.cff` made the integration reject the v5.4.0 release. The
 `.zenodo.json` format also takes one license; these checks keep the shared
 fields identical and the per-path licensing stated in the notes.
 """
