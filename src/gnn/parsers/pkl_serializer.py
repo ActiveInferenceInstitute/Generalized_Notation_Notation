@@ -52,14 +52,14 @@ class PKLSerializer(BaseGNNSerializer):
         lines.append("")
 
         # Model class with complete structure
-        lines.append("class GNNModel {{")
+        lines.append("class GNNModel {")
         lines.append(f"  name: String = {pkl_string(model.model_name)}")
         lines.append(f"  annotation: String = {pkl_string(model.annotation)}")
         lines.append("")
 
         # Variables with complete type information
         if model.variables:
-            lines.append("  variables: Mapping<String, Variable> = new Mapping {{")
+            lines.append("  variables: Mapping<String, Variable> = new Mapping {")
             for var in sorted(model.variables, key=lambda v: v.name):
                 dims_str = (
                     f"List({', '.join(map(str, var.dimensions))})"
@@ -77,13 +77,13 @@ class PKLSerializer(BaseGNNSerializer):
                 lines.append(f"      varType = {pkl_string(var_type)}")
                 lines.append(f"      dataType = {pkl_string(data_type)}")
                 lines.append(f"      dimensions = {dims_str}")
-                lines.append("    }}")
-            lines.append("  }}")
+                lines.append("    }")
+            lines.append("  }")
             lines.append("")
 
         # Connections with complete relationship data
         if model.connections:
-            lines.append("  connections: Mapping<String, Connection> = new Mapping {{")
+            lines.append("  connections: Mapping<String, Connection> = new Mapping {")
             for i, conn in enumerate(model.connections):
                 sources = (
                     conn.source_variables if hasattr(conn, "source_variables") else []
@@ -110,13 +110,13 @@ class PKLSerializer(BaseGNNSerializer):
                 lines.append(f"      sourceVariables = {sources_str}")
                 lines.append(f"      targetVariables = {targets_str}")
                 lines.append(f"      connectionType = {pkl_string(conn_type)}")
-                lines.append("    }}")
-            lines.append("  }}")
+                lines.append("    }")
+            lines.append("  }")
             lines.append("")
 
         # Parameters with values and types
         if model.parameters:
-            lines.append("  parameters: Mapping<String, Parameter> = new Mapping {{")
+            lines.append("  parameters: Mapping<String, Parameter> = new Mapping {")
             for param in sorted(model.parameters, key=lambda p: p.name):
                 value_str = self._format_pkl_value(param.value)
                 param_type = getattr(param, "param_type", "constant")
@@ -124,26 +124,26 @@ class PKLSerializer(BaseGNNSerializer):
                 lines.append(f"      name = {pkl_string(param.name)}")
                 lines.append(f"      value = {value_str}")
                 lines.append(f"      paramType = {pkl_string(param_type)}")
-                lines.append("    }}")
-            lines.append("  }}")
+                lines.append("    }")
+            lines.append("  }")
             lines.append("")
 
         # Equations if present
         if hasattr(model, "equations") and model.equations:
-            lines.append("  equations: List<String> = new List {{")
+            lines.append("  equations: List<String> = new List {")
             for eq in model.equations:
                 if isinstance(eq, dict) and "equation" in eq:
                     lines.append(f"    {pkl_string(eq['equation'])}")
                 else:
                     lines.append(f"    {pkl_string(getattr(eq, 'content', eq))}")
-            lines.append("  }}")
+            lines.append("  }")
             lines.append("")
 
         # Time specification if present
         if hasattr(model, "time_specification") and model.time_specification:
             time_spec = model.time_specification
             if isinstance(time_spec, dict):
-                lines.append("  timeSpecification: TimeSpec = new TimeSpec {{")
+                lines.append("  timeSpecification: TimeSpec = new TimeSpec {")
                 lines.append(
                     f"    timeType = {pkl_string(time_spec.get('time_type', 'discrete'))}"
                 )
@@ -152,65 +152,65 @@ class PKLSerializer(BaseGNNSerializer):
                     lines.append(
                         f"    description = {pkl_string(time_spec['description'])}"
                     )
-                lines.append("  }}")
+                lines.append("  }")
                 lines.append("")
 
         # Ontology mappings if present
         if hasattr(model, "ontology_mappings") and model.ontology_mappings:
-            lines.append("  ontologyMappings: List<OntologyMapping> = new List {{")
+            lines.append("  ontologyMappings: List<OntologyMapping> = new List {")
             for mapping in model.ontology_mappings:
                 if isinstance(mapping, dict):
                     var_name = mapping.get("variable_name", "unknown")
                     ontology_term = mapping.get("ontology_term", "unknown")
-                    lines.append("    new OntologyMapping {{")
+                    lines.append("    new OntologyMapping {")
                     lines.append(f"      variableName = {pkl_string(var_name)}")
                     lines.append(f"      ontologyTerm = {pkl_string(ontology_term)}")
-                    lines.append("    }}")
-            lines.append("  }}")
+                    lines.append("    }")
+            lines.append("  }")
             lines.append("")
 
-        lines.append("}}")
+        lines.append("}")
         lines.append("")
 
         # Class definitions
         if model.variables:
-            lines.append("class Variable {{")
+            lines.append("class Variable {")
             lines.append("  name: String")
             lines.append("  varType: String")
             lines.append("  dataType: String")
             lines.append("  dimensions: List<Int>")
-            lines.append("}}")
+            lines.append("}")
             lines.append("")
 
         if model.connections:
-            lines.append("class Connection {{")
+            lines.append("class Connection {")
             lines.append("  sourceVariables: List<String>")
             lines.append("  targetVariables: List<String>")
             lines.append("  connectionType: String")
-            lines.append("}}")
+            lines.append("}")
             lines.append("")
 
         if model.parameters:
-            lines.append("class Parameter {{")
+            lines.append("class Parameter {")
             lines.append("  name: String")
             lines.append("  value: Any")
             lines.append("  paramType: String")
-            lines.append("}}")
+            lines.append("}")
             lines.append("")
 
         if hasattr(model, "time_specification") and model.time_specification:
-            lines.append("class TimeSpec {{")
+            lines.append("class TimeSpec {")
             lines.append("  timeType: String")
             lines.append("  steps: Int")
             lines.append("  description: String?")
-            lines.append("}}")
+            lines.append("}")
             lines.append("")
 
         if hasattr(model, "ontology_mappings") and model.ontology_mappings:
-            lines.append("class OntologyMapping {{")
+            lines.append("class OntologyMapping {")
             lines.append("  variableName: String")
             lines.append("  ontologyTerm: String")
-            lines.append("}}")
+            lines.append("}")
             lines.append("")
 
         # Embed complete model data as JSON comment for round-trip fidelity
