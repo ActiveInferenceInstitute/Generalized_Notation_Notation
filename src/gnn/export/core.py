@@ -10,11 +10,11 @@ from typing import Any
 from gnn.pipeline import get_output_dir_for_script
 from gnn.utils import log_step_error, log_step_start, log_step_success, log_step_warning
 
-# Import format exporters
+# The Markdown section reader and the single export writer family
 try:
-    from .format_exporters import (
+    from .format_exporters import _gnn_model_to_dict
+    from .formatters import (
         HAS_NETWORKX,
-        _gnn_model_to_dict,
         export_to_gexf,
         export_to_graphml,
         export_to_json_adjacency_list,
@@ -31,14 +31,12 @@ except ImportError:
 
 
 def _writer_success(result: Any) -> bool:
-    """Normalize a format_exporters writer result to a plain success flag.
+    """Normalize a writer result to a plain success flag.
 
-    Writers in :mod:`export.format_exporters` return ``Tuple[bool, str]``;
-    the existing ``formatters`` writers return a bare ``bool``. Treat anything
-    truthy-but-not-a-tuple as success, and any tuple whose first element is
-    truthy as success. This closes a silent-failure path where the tuple
-    ``(False, "NetworkX not available…")`` was being logged as a successful
-    export by ``export_gnn_files``.
+    The :mod:`export.formatters` writers return a bare ``bool``; the
+    ``(ok, message)`` entry points in :mod:`export.format_exporters` return a
+    tuple. Treat a tuple whose first element is truthy as success, so a
+    ``(False, message)`` result is never logged as a successful export.
     """
     if isinstance(result, tuple):
         return bool(result[0]) if result else False
@@ -46,7 +44,7 @@ def _writer_success(result: Any) -> bool:
 
 
 def _writer_error(result: Any) -> str:
-    """Extract the error message from a tuple-returning writer, else ``""``."""
+    """Extract the error message from an ``(ok, message)`` result, else ``""``."""
     if isinstance(result, tuple) and len(result) > 1:
         return str(result[1])
     return ""
@@ -97,19 +95,19 @@ def export_gnn_files(
     success_count = 0
     total_files = len(gnn_files)
 
-    # Per-format writer dispatch table. Each entry is (label, writer, path_template, needs_networkx).
-    # Writers come from format_exporters and return Tuple[bool, str]; we normalize via
-    # _writer_success and capture the error message on failure. Graph formats are only
-    # dispatched when NetworkX is available; the others are pure-stdlib and always run.
+    # Per-format writer dispatch table: (label, writer, path_template, needs_networkx).
+    # Writers come from the single formatters family; _writer_success also accepts
+    # an (ok, message) result. Only the adjacency list needs NetworkX. Pickle output
+    # uses .pickle, because .pkl is Apple's PKL language, which GNN also reads.
     writer_table: list[tuple[str, Any, str, bool]] = [
         ("JSON", export_to_json_gnn, "{stem}.json", False),
         ("XML", export_to_xml_gnn, "{stem}.xml", False),
         ("Summary", export_to_plaintext_summary, "{stem}_summary.txt", False),
         ("DSL", export_to_plaintext_dsl, "{stem}_dsl.txt", False),
-        ("GEXF", export_to_gexf, "{stem}.gexf", True),
-        ("GraphML", export_to_graphml, "{stem}.graphml", True),
+        ("GEXF", export_to_gexf, "{stem}.gexf", False),
+        ("GraphML", export_to_graphml, "{stem}.graphml", False),
         ("Adjacency", export_to_json_adjacency_list, "{stem}_adjacency.json", True),
-        ("Pickle", export_to_python_pickle, "{stem}.pkl", False),
+        ("Pickle", export_to_python_pickle, "{stem}.pickle", False),
     ]
 
     for gnn_file in gnn_files:
@@ -131,7 +129,7 @@ def export_gnn_files(
                 out_path = template.format(stem=gnn_file.stem)
                 out_target = file_output_dir / out_path
                 try:
-                    result = writer(gnn_dict, str(out_target))
+                    result = writer(gnn_dict, out_target)
                 except Exception as e:  # defensive: writers shouldn't raise
                     export_success = False
                     export_errors.append(f"{label}: {e}")

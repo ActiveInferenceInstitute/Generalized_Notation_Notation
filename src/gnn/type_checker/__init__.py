@@ -21,6 +21,7 @@ FEATURES: dict[str, Any] = {
 from .checking import (
     GNNTypeChecker,
     ResourceEstimate,
+    TypeCheckOutcome,
     ValidationSummary,
     estimate_file_resources,
     extract_gnn_dimensions,
@@ -32,6 +33,7 @@ __all__: list[Any] = [
     "FEATURES",
     "GNNTypeChecker",
     "ResourceEstimate",
+    "TypeCheckOutcome",
     "ValidationSummary",
     "__version__",
     "estimate_file_resources",

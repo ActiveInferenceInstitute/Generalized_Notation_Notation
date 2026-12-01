@@ -367,6 +367,42 @@ class TestPomdpConfigTruthfulness:
             assert spec["continuous_only"] == (tuple(declared) == ("continuous",)), name
 
 
+class TestRefusedModelKinds:
+    """Declared per-frame kind refusals name real kinds and real refusals."""
+
+    def test_table_uses_registry_frames_and_model_kind_values(self) -> None:
+        from gnn.extract.model_kinds import ModelKind
+        from gnn.render.execution_contracts import REFUSAL_CLASSES
+        from gnn.render.kind_refusals import RENDER_REFUSED_MODEL_KINDS
+
+        values = {kind.value for kind in ModelKind}
+        assert set(RENDER_REFUSED_MODEL_KINDS) <= set(FRAMEWORK_REGISTRY)
+        # Each refusing frame refuses under its own declared refusal class.
+        assert set(RENDER_REFUSED_MODEL_KINDS) <= set(REFUSAL_CLASSES)
+        for frame, refused in RENDER_REFUSED_MODEL_KINDS.items():
+            assert refused and refused <= values, frame
+        # bnlearn source filtering admits stationary finite models only.
+        assert values - RENDER_REFUSED_MODEL_KINDS["bnlearn"] == {"flat", "factored"}
+
+    def test_renderers_refuse_each_declared_kind(self) -> None:
+        """bnlearn and THRML raise for exactly the kinds the table declares."""
+        from gnn.render.bnlearn.source_program import source_payload
+        from gnn.render.kind_refusals import refused_model_kinds
+        from gnn.render.thrml.adapter import UnsupportedTHRMLModel, build_thrml_payload
+
+        learning = {
+            "model_parameters": {},
+            "initialparameterization": {"A": [[1.0]], "dirichlet_A": [[1.0]]},
+        }
+        with pytest.raises(ValueError, match="unsupported-bnlearn:"):
+            source_payload(learning)
+        with pytest.raises(UnsupportedTHRMLModel, match=r"\['learning'\]"):
+            build_thrml_payload(learning)
+        assert "learning" in refused_model_kinds("bnlearn")
+        assert "learning" in refused_model_kinds("thrml")
+        assert refused_model_kinds("pymdp") == frozenset()
+
+
 class TestCanonicalConsistency:
     """The registry stays in lockstep with ``gnn.frameworks.ALL_FRAMEWORKS``."""
 

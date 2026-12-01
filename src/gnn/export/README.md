@@ -12,8 +12,8 @@ src/gnn/export/
 ├── SPEC.md                        # Module specification
 ├── core.py                        # Pipeline integration adapter
 ├── processor.py                   # Export orchestration and GNN parsing
-├── formatters.py                  # Format-specific serializers
-├── format_exporters.py            # Advanced GNN-aware exporters
+├── formatters.py                  # The single export writer family
+├── format_exporters.py            # Markdown section reader and (ok, message) entry points
 ├── registry.py                    # Canonical format registry (single source of truth)
 ├── utils.py                       # Module introspection utilities
 └── mcp.py                         # Model Context Protocol integration
@@ -37,7 +37,7 @@ graph LR
     XML --> File2[model.xml]
     GraphML --> File3[model.graphml]
     GEXF --> File4[model.gexf]
-    Pickle --> File5[model.pkl]
+    Pickle --> File5[model.pickle]
 ```
 
 ### Export Architecture
@@ -475,7 +475,7 @@ output/7_export_output/
 │   ├── model_name.xml
 │   ├── model_name.graphml
 │   ├── model_name.gexf
-│   └── model_name_pickle.pkl
+│   └── model_name_pickle.pickle
 ├── export_results.json
 └── export_summary.json
 ```
@@ -512,7 +512,7 @@ output/7_export_output/
 
 There are no `ExportError`/`FormatExportError` exception types.
 
-`validate_export_outputs` reads XML, GraphML, and GEXF with `defusedxml`; DTDs, entities, and external references are forbidden. Both `.pkl` and `.pickle` records use the GNN restricted `safe_pickle_load` loader. Extension opcodes and trailing bytes are rejected before reconstruction. Malformed content and missing reader dependencies are reported as invalid artifacts. These are content checks, not artifact authentication or memory/CPU limits.
+`validate_export_outputs` reads XML, GraphML, and GEXF with `defusedxml`; DTDs, entities, and external references are forbidden. Pickle exports are written as `.pickle`, because `.pkl` is Apple's PKL language; `.pickle` records and `.pkl` records from earlier runs both use the GNN restricted `safe_pickle_load` loader. Extension opcodes and trailing bytes are rejected before reconstruction. Malformed content and missing reader dependencies are reported as invalid artifacts. These are content checks, not artifact authentication or memory/CPU limits.
 
 ## Testing
 

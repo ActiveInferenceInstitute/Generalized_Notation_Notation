@@ -270,6 +270,7 @@ class YAMLGNNParser(BaseGNNParser):
                     model.created_at = datetime.fromisoformat(data["created_at"])
                 else:
                     model.created_at = data["created_at"]
+                model.authored_timestamps.add("created_at")
             except (ValueError, TypeError) as e:
                 logger.debug(f"Could not parse created_at timestamp: {e}")
 
@@ -279,6 +280,7 @@ class YAMLGNNParser(BaseGNNParser):
                     model.modified_at = datetime.fromisoformat(data["modified_at"])
                 else:
                     model.modified_at = data["modified_at"]
+                model.authored_timestamps.add("modified_at")
             except (ValueError, TypeError) as e:
                 logger.debug(f"Could not parse modified_at timestamp: {e}")
 

@@ -3,8 +3,9 @@
 GNN Language Server — Minimal LSP server for GNN file diagnostics.
 
 Provides:
-  - textDocument/didOpen + didChange + didSave → diagnostics (section
-    validation, parse errors, matrix-dimension cross-validation, unknown
+  - textDocument/didOpen + didChange + didSave → diagnostics (parse-level
+    and compliance-level section validation, parse errors, matrix-dimension
+    cross-validation, registered section diagnostic providers, unknown
     section headers)
   - textDocument/hover → variable info (dimensions, type)
   - textDocument/completion → GNN vocabulary completions (shared pygls-free
@@ -16,6 +17,7 @@ Requires `pygls` package. Falls back gracefully when not installed.
 from typing import Any, cast
 
 from gnn import __version__
+from gnn.schemas.extension_registry import classify_section
 from gnn.schemas.section_contract import CANONICAL_GNN_SECTIONS
 
 FEATURES: dict[str, Any] = {
@@ -142,6 +144,8 @@ def _publish_diagnostics(server: Any, uri: str, content: str) -> None:
         from gnn.schema import (
             parse_connections,
             parse_state_space,
+            run_diagnostic_providers,
+            validate_compliance_sections,
             validate_matrix_dimensions,
             validate_required_sections,
         )
@@ -199,8 +203,14 @@ def _publish_diagnostics(server: Any, uri: str, content: str) -> None:
             )
 
         # Matrix-dimension cross-validation (GNN-E002 errors and GNN-W003
-        # undeclared-parameterization warnings, by the error's severity).
-        for err in validate_matrix_dimensions(content, variables, file_path=file_path):
+        # undeclared-parameterization warnings), compliance-level sections
+        # (GNN-W004 warnings) and registered section diagnostic providers,
+        # each by the error's severity.
+        for err in [
+            *validate_matrix_dimensions(content, variables, file_path=file_path),
+            *validate_compliance_sections(content, file_path=file_path),
+            *run_diagnostic_providers(content, file_path=file_path),
+        ]:
             line = _extract_line(err)
             severity = (
                 DiagnosticSeverity.Warning
@@ -234,12 +244,17 @@ def _publish_diagnostics(server: Any, uri: str, content: str) -> None:
 
     # Unknown `## ` section headers — header normalization mirrors
     # MarkdownGNNParser._split_into_sections (strip -> "## " -> [3:].strip()).
+    # Registered and private (X-<Owner>-<Name>) extension sections follow the
+    # extension-section rule in gnn.schemas.extension_registry: no warning.
     for line_no, raw_line in enumerate(content.splitlines(), start=1):
         stripped = raw_line.strip()
         if not stripped.startswith("## "):
             continue
         header = stripped[3:].strip()
-        if header in CANONICAL_GNN_SECTIONS:
+        if header in CANONICAL_GNN_SECTIONS or classify_section(header) in {
+            "registered",
+            "private",
+        }:
             continue
         diagnostics.append(
             Diagnostic(

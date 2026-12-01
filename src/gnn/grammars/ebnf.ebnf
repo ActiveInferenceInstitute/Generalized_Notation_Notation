@@ -6,20 +6,21 @@
  * It covers variable definitions, connections, parameterization, and all GNN constructs.
  *)
 
-(* Root grammar rule - a complete GNN file *)
-gnn_file = gnn_header, 
-           gnn_version_section,
-           model_name_section,
-           model_annotation_section,
-           state_space_section,
-           connections_section,
-           parameterization_section,
-           [equations_section],
-           time_section,
-           [ontology_section],
-           [model_parameters_section],
-           footer_section,
-           [signature_section];
+(* Root grammar rule - a complete GNN file. Extension sections (below) may
+   appear after any section; readers keep them verbatim. *)
+gnn_file = gnn_header, {extension_section},
+           gnn_version_section, {extension_section},
+           model_name_section, {extension_section},
+           model_annotation_section, {extension_section},
+           state_space_section, {extension_section},
+           connections_section, {extension_section},
+           parameterization_section, {extension_section},
+           [equations_section, {extension_section}],
+           time_section, {extension_section},
+           [ontology_section, {extension_section}],
+           [model_parameters_section, {extension_section}],
+           footer_section, {extension_section},
+           [signature_section, {extension_section}];
 
 (* File structure sections *)
 gnn_header = "## GNNSection", newline, identifier, newline;
@@ -35,6 +36,18 @@ ontology_section = "## ActInfOntologyAnnotation", newline, {ontology_mapping | c
 model_parameters_section = "## ModelParameters", newline, {parameter_definition | comment}, newline;
 footer_section = "## Footer", newline, footer_text, newline;
 signature_section = "## Signature", newline, signature_text, newline;
+
+(* Extension sections: any section outside the section contract
+   (gnn.schemas.section_contract). A registered name is listed in
+   gnn.schemas.extension_registry with an owner, a purpose and an optional
+   schema for its body; an unregistered section uses the private
+   X-<Owner>-<Name> form. GNN does not interpret the body. *)
+extension_section = "## ", extension_section_name, newline, extension_text, newline;
+extension_section_name = registered_extension_name | private_extension_name;
+registered_extension_name = ? identifier listed in gnn.schemas.extension_registry ?;
+private_extension_name = "X-", extension_owner, "-", identifier;
+extension_owner = letter, {letter | digit};
+extension_text = ? multi-line text until next section, kept verbatim ?;
 
 (* Version specification *)
 version_spec = "GNN v", version_number, [version_flags];

@@ -86,6 +86,100 @@ Model-kind classification lives in the stdlib-only leaf
 existing imports are unchanged; importing the leaf or the record reader does
 not load NumPy.
 
+## Capability manifest
+
+A consumer that decides backend admission, or checks which formats and
+contract versions an installation supports, reads one document instead of
+importing the render stack:
+
+```bash
+PYTHONPATH="$PWD/src" uv run --frozen --no-sync python -m gnn.capabilities --kinds factored,continuous
+```
+
+[`gnn.capabilities`](../../src/gnn/capabilities.py) returns the
+`gnn-capabilities/v1` mapping (`capabilities()`): parse and serialize formats
+with their extensions, the model kinds and their precedence, each render
+framework's declared capabilities, option schema, refused and admitted model
+kinds, the framework sets (`render`, `default`, `lite`, `execution_only`), the
+extension-section registry, and the versions of `gnn-model-record/v1`,
+extraction `1.x`, the importer pin, the run receipts and their schema `$id`s.
+`admissible_frameworks(kinds)` returns the frameworks whose declarations admit
+a model-kind set (for example the `model_kinds` of a model record), and
+`kind_admission(framework, kinds)` returns the refusal reason with the render
+gate's prefix. Admission is kind-level: a framework it rules out refuses every
+model of that kind set, and an admitted framework can still refuse one model
+for missing matrices, a planning horizon or an execution contract. `gnn
+capabilities --json` prints the same document in the CLI envelope. Importing
+the module loads no renderer, no parser and no NumPy.
+
+## Reader install profile
+
+A consumer that only reads models needs PyYAML and defusedxml, not the
+pipeline's scientific stack. The reader modules are listed in
+`gnn.capabilities.READER_PROFILE` (and under `profiles.reader` in the
+capability document): `gnn.parsers`, `gnn.extract` (with
+`pomdp_extractor` and `model_kinds`), `gnn.type_checker`,
+`gnn.schemas.section_contract`, `gnn.schemas.extension_registry`,
+`gnn.importers`, `gnn.model_record`, `gnn.ontology.bridge`,
+`gnn.capabilities` and `gnn.pipeline.receipt_schemas`.
+
+| Distribution | Needed for |
+| --- | --- |
+| `pyyaml` | every reader (the parser registry imports the YAML format) |
+| `defusedxml` | every reader (the XML-family parsers) |
+| `numpy` | extracting linear-Gaussian (continuous) models only; without it their extraction reports an error and parsing, compliance, the type checker and discrete extraction are unchanged |
+
+The core dependencies in `pyproject.toml` install the whole pipeline, so a
+reader installs the wheel without its dependencies and adds the profile.
+Download and verify the wheel as in the [wheel setup](../SETUP.md#start-with-the-released-wheel),
+then:
+
+```bash
+uv venv --python 3.14 .venv
+uv pip install --python .venv/bin/python --no-deps "$wheel"
+uv pip install --python .venv/bin/python pyyaml defusedxml  # add numpy for continuous models
+```
+
+The profile and its test describe this source revision; a released wheel
+carries the reader modules of its own release.
+
+Matplotlib (type-check plots) and psutil (host metrics) are optional to the
+readers: their imports are guarded. `tests/architecture/test_reader_profile.py`
+runs the reader modules in a fresh interpreter that refuses every other
+third-party import, reads the whole input corpus as model records and builds
+the capability document, and requires the records to equal the full
+installation's.
+
+**Packaging proposal (a decision for a later release).** An optional extra cannot remove
+core dependencies, so a `reader` extra alone would not shorten the install.
+Two options keep existing `pip install generalized-notation-notation` users
+on the full pipeline:
+
+1. Publish a second distribution (for example `generalized-notation-notation-core`)
+   from the same source, containing the reader modules with `pyyaml` and
+   `defusedxml` as dependencies and a `continuous` extra for `numpy`; the
+   full distribution depends on it at the same version and keeps every
+   current dependency.
+2. In a major release, move the scientific stack into a `pipeline` extra and
+   make the plain install the reader profile, with a migration note for
+   `pip install "generalized-notation-notation[pipeline]"`.
+
+Either option keeps the reader test above as its contract and needs a wheel
+check that installs only the reader requirements in a fresh environment. The
+[backlog](../../TO-DO.md) tracks the decision.
+
+## Run receipts
+
+A consumer that binds evidence to a GNN run validates three published JSON
+Schemas instead of importing the pipeline: `run_summary_identity` (the
+identity fields of `00_pipeline_summary/pipeline_execution_summary.json`),
+`run_manifest_index` (`v3_run_manifest/index.json`, schema 3.2) and
+`run_replay` (the `gnn.run_replay/v1` receipt from `gnn replay --json`).
+[`gnn.pipeline.receipt_schemas`](../../src/gnn/pipeline/receipt_schemas.py)
+loads them from package data and computes `summary_sha256`; it and the lazy
+`gnn.pipeline` root import only the standard library. See
+[durable runs](durable-runs.md).
+
 ## HTTP applications
 
 `gnn serve --surface` selects the factory. Both factories are in the `api` extra
@@ -148,6 +242,14 @@ Dependency direction is pinned by
 - `gnn.extract` never imports `gnn.render`; `gnn.render.pomdp_contract`
   re-exports the model-kind detector from `gnn.extract.model_kinds`, and
   importing that leaf or `gnn.model_record` also leaves NumPy unloaded.
+- Importing `gnn.capabilities` and building its document loads no renderer, no
+  parser and no NumPy.
+- `gnn.render` re-exports lazily: importing the package,
+  `gnn.render.framework_registry` or `gnn.render.admission` loads no renderer
+  and no NumPy, and every `from gnn.render import X` still resolves.
+- `gnn.pipeline` re-exports lazily: the package root and
+  `gnn.pipeline.receipt_schemas` load only the standard library, and
+  `gnn.pipeline.run_manifest` loads pydantic but not NumPy.
 
 The static checks resolve relative, function-scope, `TYPE_CHECKING` and literal
 `importlib.import_module` imports, so moving an edge into a function or a

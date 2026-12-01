@@ -158,7 +158,7 @@ def test_export_single_gnn_file_only_documented_timestamp_differs(
         "xml": "xml",
         "graphml": "graphml",
         "gexf": "gexf",
-        "pickle": "pkl",
+        "pickle": "pickle",
     }
     for fmt, ext in extensions.items():
         file_a = dir_a / f"spec_a.{ext}"

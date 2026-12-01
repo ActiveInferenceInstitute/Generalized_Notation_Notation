@@ -27,8 +27,8 @@ class XMLSerializer(BaseGNNSerializer):
         # Metadata - always first
         metadata = ET.SubElement(root, "metadata")
         ET.SubElement(metadata, "annotation").text = model.annotation or ""
-        ET.SubElement(metadata, "created_at").text = model.created_at.isoformat()
-        ET.SubElement(metadata, "modified_at").text = model.modified_at.isoformat()
+        for name, stamp in self._timestamps(model).items():
+            ET.SubElement(metadata, name).text = stamp
         if model.extensions:
             ET.SubElement(metadata, "extensions").text = json.dumps(
                 model.extensions, ensure_ascii=False

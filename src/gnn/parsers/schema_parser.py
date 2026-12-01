@@ -40,6 +40,7 @@ from .common import (
     VariableType,
     extract_embedded_json_data,
 )
+from .identifiers import restore_identifiers
 
 logger = logging.getLogger(__name__)
 
@@ -128,6 +129,7 @@ class XSDParser(BaseGNNParser):
                     ),
                     dimensions=var_data.get("dimensions", [1]),
                     description=var_data.get("description", ""),
+                    constraints=var_data.get("constraints") or {},
                 )
                 result.model.variables.append(variable)
 
@@ -180,6 +182,7 @@ class XSDParser(BaseGNNParser):
         except Exception as e:
             result.add_error(f"Failed to parse embedded data: {e}")
 
+        restore_identifiers(result.model, data)
         return result
 
     def _parse_enum_value(self, enum_class: Any, value_str: str) -> Any:
@@ -338,6 +341,7 @@ class ASN1Parser(BaseGNNParser):
                     ),
                     dimensions=var_data.get("dimensions", [1]),
                     description=var_data.get("description", ""),
+                    constraints=var_data.get("constraints") or {},
                 )
                 result.model.variables.append(variable)
 
@@ -390,6 +394,7 @@ class ASN1Parser(BaseGNNParser):
         except Exception as e:
             result.add_error(f"Failed to parse embedded data: {e}")
 
+        restore_identifiers(result.model, data)
         return result
 
     def _parse_enum_value(self, enum_class: Any, value_str: str) -> Any:
@@ -551,6 +556,7 @@ class PKLParser(BaseGNNParser):
                     ),
                     dimensions=var_data.get("dimensions", [1]),
                     description=var_data.get("description", ""),
+                    constraints=var_data.get("constraints") or {},
                 )
                 result.model.variables.append(variable)
 
@@ -604,6 +610,7 @@ class PKLParser(BaseGNNParser):
         except Exception as e:
             result.add_error(f"Failed to parse embedded data: {e}")
 
+        restore_identifiers(result.model, data)
         return result
 
     def _parse_enum_value(self, enum_class: Any, value_str: str) -> Any:
@@ -1173,6 +1180,7 @@ class PKLParser(BaseGNNParser):
                     for mapping in ontology_data
                     if isinstance(mapping, dict)
                 ]
+        restore_identifiers(model, data)
 
     def _map_pkl_type_to_variable_type(self, pkl_type: str) -> VariableType:
         """Map PKL types to GNN variable types."""
@@ -1288,6 +1296,7 @@ class AlloyParser(BaseGNNParser):
                     var_type=VariableType(var_data.get("var_type", "hidden_state")),
                     data_type=DataType(var_data.get("data_type", "categorical")),
                     dimensions=var_data.get("dimensions", []),
+                    constraints=var_data.get("constraints") or {},
                 )
                 result.model.variables.append(var)
 
@@ -1335,6 +1344,7 @@ class AlloyParser(BaseGNNParser):
                 )
                 result.model.ontology_mappings.append(mapping)
 
+            restore_identifiers(result.model, embedded_data)
             return result
 
         except Exception as e:
@@ -1444,6 +1454,7 @@ class ZNotationParser(BaseGNNParser):
                     var_type=VariableType(var_data.get("var_type", "hidden_state")),
                     data_type=DataType(var_data.get("data_type", "categorical")),
                     dimensions=var_data.get("dimensions", []),
+                    constraints=var_data.get("constraints") or {},
                 )
                 result.model.variables.append(var)
 
@@ -1491,6 +1502,7 @@ class ZNotationParser(BaseGNNParser):
                 )
                 result.model.ontology_mappings.append(mapping)
 
+            restore_identifiers(result.model, embedded_data)
             return result
 
         except Exception as e:

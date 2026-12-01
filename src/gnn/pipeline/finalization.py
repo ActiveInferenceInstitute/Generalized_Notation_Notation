@@ -183,8 +183,10 @@ def record_failed_evidence(output_dir: Path, summary: dict[str, Any]) -> None:
     if not staged.resolve().is_relative_to(output_dir.resolve()):
         raise ValueError("Failed evidence staging directory escapes its output root")
     staged.mkdir(parents=True)
+    from gnn.pipeline.receipt_schemas import MANIFEST_INDEX_SCHEMA_VERSION
+
     index = {
-        "schema_version": "3.2",
+        "schema_version": MANIFEST_INDEX_SCHEMA_VERSION,
         "verification_status": "FAILED",
         "provenance": {
             "run_id": summary["run_id"],

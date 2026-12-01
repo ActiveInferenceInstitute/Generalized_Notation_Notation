@@ -22,10 +22,10 @@ _CONFIG_PARSE_ERRORS: tuple[type[Exception], ...] = (
     yaml.YAMLError,
 )
 
-# Canonical default paths used across the pipeline package (single source).
-DEFAULT_TARGET_DIR = "input/gnn_files"
-DEFAULT_OUTPUT_DIR = "output"
-
+# Canonical default paths used across the pipeline package (single source in
+# the standard-library leaf ``gnn.pipeline.defaults``).
+from gnn.pipeline.defaults import DEFAULT_OUTPUT_DIR as DEFAULT_OUTPUT_DIR  # noqa: E402
+from gnn.pipeline.defaults import DEFAULT_TARGET_DIR as DEFAULT_TARGET_DIR  # noqa: E402
 
 # Pipeline configuration derived from canonical step registry
 from gnn.pipeline.step_registry import (

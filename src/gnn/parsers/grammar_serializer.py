@@ -3,10 +3,9 @@
 Serializes GNN internal representations to grammar/BNF format.
 """
 
-import json
 from typing import Any
 
-from .base_serializer import BaseGNNSerializer
+from .base_serializer import BaseGNNSerializer, comment_lines, comment_safe_json
 from .common import GNNInternalRepresentation
 
 
@@ -18,8 +17,8 @@ class GrammarSerializer(BaseGNNSerializer):
         lines: list[Any] = []
 
         # Header
-        lines.append(f"# Grammar for GNN Model: {model.model_name}")
-        lines.append(f"# {model.annotation}")
+        lines.extend(comment_lines(f"Grammar for GNN Model: {model.model_name}", "# "))
+        lines.extend(comment_lines(model.annotation, "# "))
         lines.append("")
 
         # Root rule
@@ -57,7 +56,7 @@ class GrammarSerializer(BaseGNNSerializer):
         model_data = self._create_embedded_model_data(model)
 
         # Add embedded JSON data as BNF comment
-        lines.append("# MODEL_DATA: " + json.dumps(model_data, separators=(",", ":")))
+        lines.append("# MODEL_DATA: " + comment_safe_json(model_data))
         lines.append("")
 
         return "\n".join(lines)

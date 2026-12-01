@@ -21,6 +21,22 @@
 | `unified_parser.py` | Optional unified entry |
 | `validators.py` | Parser-oriented validation helpers |
 
+## Serializer output roles
+
+| Role | Formats | What the native text is |
+|------|---------|-------------------------|
+| Native source | Markdown | The GNN source language itself. |
+| Data interchange | JSON, YAML, XML, Pickle | The model's fields as data; readers do not need `MODEL_DATA`. |
+| Typed carrier | Lean | The FEP_Formal bridge's typed `FEP.GnnDocument` surface, plus `MODEL_DATA`. |
+| Round-trip carrier, formal | TLA+, Coq, Alloy, Z | Declarations typed by each variable's declared shape (functions over index ranges; symbolic sizes as constants). No initial state, transition relation, parameter values or dynamics: nothing to model-check or prove. The model travels in `MODEL_DATA`. |
+| Round-trip carrier, other | Isabelle, Agda, Scala, Haskell, Python, Maxima, Protobuf, PKL, XSD, ASN.1, BNF, EBNF | Element-type or schematic declarations and documentation; the model travels in `MODEL_DATA`. |
+
+Carrier outputs are syntactically valid target-language files that read back
+into GNN; they are not checkable semantic specifications. Semantic encodings
+(finite domains, `Init`, `Next`, likelihood and transition values) belong to a
+downstream exporter that validates its output with the target tool; the
+carriers do not attempt them.
+
 ## Requirements
 
 - **Python** >= 3.12 (project `requires-python`; see repo root `pyproject.toml`).
@@ -56,16 +72,49 @@
   `BaseGNNParser._restore_embedded_extensions`. GNNSection, flags, Footer,
   Signature and custom sections therefore survive a round trip through every
   registered format (`tests/parsers/test_format_extension_sections.py`).
-- Markdown reads bracket lists inside braces as `gnn.extract` does:
-  `{[[a, b], [c, d]]}` and `{[a, b], [c, d]}` are 2x2, `{[a, b]}` is a vector
-  and `{[a, b],}` is 1xN. A braced row the reader cannot parse keeps the whole
-  value as text; no row is dropped silently
+  Readers also restore each variable's `constraints`, which hold symbolic
+  axis sizes (`dimension_references`); Lean's bridge payload does not carry
+  them (`tests/parsers/test_variable_constraints_roundtrip.py`).
+- Authored prose stays inside native comments. Line-comment emitters write
+  every annotation line with the comment prefix (`base_serializer.comment_lines`);
+  block comments and documentation elements break their own delimiters
+  (`block_comment_text`, Coq also doubles quotes, Isabelle breaks cartouche
+  delimiters, XSD escapes markup); string literals escape line breaks (PKL
+  `pkl_string`). Embedded `MODEL_DATA` uses `comment_safe_json`, which writes
+  `/*`, `*/`, `(*`, `*)`, `{-`, `-}` and `--` inside JSON strings as `\u`
+  escapes (and, in Coq and Isabelle comments, quotes as `\u0022`); the decoded
+  value is unchanged. `tests/parsers/test_serializer_comment_safety.py` lexes
+  every registered serializer's output with a multi-line annotation.
+- Native identifiers come from `identifiers.identifier_map` with the target
+  language's `IDENTIFIER_RULES` entry: valid unreserved names are kept, other
+  names are transliterated (`π` -> `pi`, `'` -> `_prime`), reserved words are
+  suffixed with `_` and collisions are numbered in sorted-name order.
+  `MODEL_DATA` records changed spellings under `identifier_map`
+  (emitted -> GNN name) and readers restore them
+  (`tests/parsers/test_serializer_identifiers.py`).
+- Serializations are deterministic: the same model gives the same bytes in
+  every registered format. Readers record source-supplied `created_at` /
+  `modified_at` in `GNNInternalRepresentation.authored_timestamps`, and those
+  are always written. Parse-clock stamps and generation times need
+  `include_timestamps=True` (`BaseGNNSerializer`, `GNNParsingSystem`);
+  `SOURCE_DATE_EPOCH` replaces them when set
+  (`tests/parsers/test_serializer_determinism.py`).
+- Markdown reads numeric braced literals with
+  `gnn.schemas.matrix_literal.parse_matrix_literal`, the reader `gnn.extract`
+  and the `gnn.schema` dimension check also use. `{(a, b)}` and `{[a, b]}` are
+  vectors, `{(a, b),}` and `{[a, b],}` are 1xN, `{[[a, b], [c, d]]}`,
+  `{((a, b), (c, d))}` and `{(a, b), (c, d)}` are 2x2. An
+  `InitialParameterization` literal is read against its `StateSpaceBlock`
+  declaration: leading singleton axes are added or removed so a declared
+  vector (`D[2]`, column vector `D[2,1]`) is a vector and a declared 1xN
+  matrix (`C[1,2]`) is a matrix (`tests/gnn/test_matrix_literal.py`).
+  Non-numeric braced rows keep the row reader; a row it cannot parse keeps
+  the whole value as text and no row is dropped silently
   (`tests/parsers/test_markdown_bracket_literals.py`).
 - Markdown records a braced matrix literal that ends with a comma
   (`A={(0.5,0.5),}`) as `metadata["markdown_trailing_comma"]`, and the Markdown
-  serializer writes the comma back. `gnn.extract` reads `{(a,b),}` as a 1xN
-  matrix and `{(a,b)}` as a vector, while this parser reads both as `[[a, b]]`;
-  the recorded spelling keeps parse, serialize and extract consistent.
+  serializer writes the comma back. A vector value is written as `{a,b}`,
+  which every reader also reads as a vector.
 - Nested JSON lists with lowercase booleans reuse the public bounded literal
   parser's length/depth guards before JSON decoding. Scalar values, quoted text
   and shape are preserved; JSON mappings are not newly admitted. Rejected,

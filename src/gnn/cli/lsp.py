@@ -27,6 +27,8 @@ from gnn.lsp.completions import completion_context, context_completions
 from gnn.schema import (
     parse_connections,
     parse_state_space,
+    run_diagnostic_providers,
+    validate_compliance_sections,
     validate_matrix_dimensions,
     validate_required_sections,
 )
@@ -166,10 +168,11 @@ def diagnose_text(text: str) -> list[dict[str, Any]]:
     """Return LSP diagnostic dicts for GNN text issues.
 
     Keeps the brace sanity check and delegates semantic validation to
-    ``gnn.schema`` (required sections, state space, connections, matrix
-    dimension cross-validation), mapping ``GNNParseError`` objects to the
-    same ``{range, severity, message, source}`` shape the pygls server path
-    emits.
+    ``gnn.schema`` (parse-level required sections, state space, connections,
+    matrix dimension cross-validation, compliance-level sections and
+    registered section diagnostic providers), mapping ``GNNParseError``
+    objects to the same ``{range, severity, message, source}`` shape the
+    pygls server path emits.
 
     Pure function: no I/O, deterministic output for a given document.
     Empty/whitespace-only text yields no diagnostics (nothing typed yet).
@@ -206,6 +209,12 @@ def diagnose_text(text: str) -> list[dict[str, Any]]:
         diagnostics.append(_schema_error_diagnostic(err))
 
     for err in validate_matrix_dimensions(text, variables):
+        diagnostics.append(_schema_error_diagnostic(err))
+
+    for err in validate_compliance_sections(text):
+        diagnostics.append(_schema_error_diagnostic(err))
+
+    for err in run_diagnostic_providers(text):
         diagnostics.append(_schema_error_diagnostic(err))
 
     return diagnostics

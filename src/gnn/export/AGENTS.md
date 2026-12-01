@@ -173,12 +173,24 @@ output/7_export_output/
 │   ├── model_name.xml
 │   ├── model_name.graphml
 │   ├── model_name.gexf
-│   └── model_name_pickle.pkl
+│   └── model_name_pickle.pickle
 ├── export_results.json
 └── export_summary.json
 ```
 
-`generate_exports` (standalone) instead writes `{stem}.{json,xml,graphml,gexf,pkl}` plus `export_results.json` under `output_dir/exports/`.
+`generate_exports` (standalone) instead writes `{stem}.{json,xml,graphml,gexf,pickle}` plus `export_results.json` under `output_dir/exports/`.
+
+Pickle exports use `.pickle`: `.pkl` is Apple's PKL language, which GNN also
+reads. `validate_export_outputs` still reads `.pkl` records from earlier runs.
+
+### Writer family
+
+`formatters.py` is the only export writer family: every writer takes the model
+dict and a path and returns `bool`. `format_exporters.py` keeps the Markdown
+section reader `_gnn_model_to_dict` and `export_to_*` entry points that return
+`(ok, message)` and write through `formatters`; `core.export_gnn_files`
+dispatches to the same writers. Add a writer to `formatters.py` and, for a
+pipeline format, to `registry.py`.
 
 ---
 
@@ -225,6 +237,7 @@ src/gnn/7_export.py (Multi-format export)
 - `tests/export/test_export_registry_and_validate.py`
 - `tests/export/test_geo_infer_contract.py`
 - `tests/export/test_export_geo_pipeline.py`
+- `tests/export/test_export_single_writer_family.py`
 
 ### Test Coverage
 

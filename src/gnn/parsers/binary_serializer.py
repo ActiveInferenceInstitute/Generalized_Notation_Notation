@@ -20,8 +20,7 @@ class BinarySerializer(BaseGNNSerializer):
         # Complete model data for perfect round-trip
         complete_model_data: dict[str, Any] = {
             **self._create_embedded_model_data(model),
-            "created_at": model.created_at.isoformat(),
-            "modified_at": model.modified_at.isoformat(),
+            **self._timestamps(model),
         }
 
         # Pickle the complete data structure
@@ -36,8 +35,7 @@ class BinarySerializer(BaseGNNSerializer):
         """Serialize directly to binary pickle file."""
         complete_model_data: dict[str, Any] = {
             **self._create_embedded_model_data(model),
-            "created_at": model.created_at.isoformat(),
-            "modified_at": model.modified_at.isoformat(),
+            **self._timestamps(model),
         }
 
         with open(file_path, "wb") as f:

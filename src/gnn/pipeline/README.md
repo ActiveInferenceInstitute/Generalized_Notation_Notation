@@ -18,6 +18,9 @@ src/gnn/pipeline/
 ├── mcp.py                        # MCP integration
 ├── verify_pipeline.py            # Pipeline verification
 ├── durable_streams.py            # v3: stream manifests + replayable execution traces
+├── run_manifest.py               # v3: run manifest index, verification and replay receipts
+├── receipt_schemas.py            # Published JSON Schemas for run receipts (stdlib only)
+├── defaults.py                   # Canonical default paths (stdlib only)
 ├── run_session.py                # v3: resumable run sessions (checkpoint/resume/cleanup)
 ├── container_plan.py             # v3: auditable container plans + static security review
 ├── dag.py                        # Dependency-graph construction and step ordering
@@ -27,6 +30,23 @@ src/gnn/pipeline/
 ### Also exported
 
 Beyond the API classes above, `gnn.pipeline.__all__` exports `STEP_METADATA`, `DEFAULT_TARGET_DIR`, `DEFAULT_OUTPUT_DIR`, `FEATURES`, `__version__`, `get_module_info`, `create_pipeline_config`, `get_pipeline_info`, `validate_pipeline_config`, and `EnhancedHealthChecker`.
+
+### Light package root and run receipt schemas
+
+`import gnn.pipeline` loads only the step registry, the version and the
+default paths; every other export imports its submodule on first use. NumPy
+loads only for array streams, so `gnn.pipeline.run_manifest` needs pydantic
+but not NumPy.
+
+`gnn.pipeline.receipt_schemas` publishes JSON Schemas (draft 2020-12) for the
+documents a run leaves behind: `run_summary_identity` (the identity fields of
+`00_pipeline_summary/pipeline_execution_summary.json`), `run_manifest_index`
+(`v3_run_manifest/index.json`, schema version 3.2, verified or failed) and
+`run_replay` (the `gnn.run_replay/v1` receipt from `replay_run_manifest` and
+`gnn replay --json`). `receipt_schema(name)` loads one from the `gnn.schemas`
+package data and `summary_sha256(summary)` computes the digest the index
+records as `provenance.summary_sha256`. The module imports only the standard
+library; validate with any draft 2020-12 validator.
 
 ### Runtime validation workspace
 
