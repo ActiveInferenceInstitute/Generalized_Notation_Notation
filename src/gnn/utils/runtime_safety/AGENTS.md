@@ -38,7 +38,7 @@ atomic-write recipe and `run_context.py` (`RunContext`, `ModelRef`,
 only the standard library and this package; `gnn.pipeline._io` and
 `gnn.pipeline.run_context` re-export the same objects, so the streaming worker
 supervisor and the framework probes honour the invocation deadline without
-importing `gnn.pipeline`. Tests that stub the accessor for those consumers patch
+importing `gnn.pipeline`. Tests that replace the accessor for those consumers patch
 `gnn.utils.runtime_safety.run_context.current_run_context`.
 
 `subprocess_envelope.py` (`run_subprocess_envelope`, its sentinel exit codes),

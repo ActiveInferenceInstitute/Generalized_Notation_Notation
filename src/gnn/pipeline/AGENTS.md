@@ -213,7 +213,7 @@ Return the ordered list of registered step script stems (derived from
 
 Topologically sort **step numbers** into parallel execution tiers (Kahn's
 algorithm with tier grouping). `step_dependencies` maps each step number to
-the step numbers it depends on (`gnn.utils.pipeline_orchestration.pipeline_step_dependencies.PIPELINE_STEP_DEPENDENCIES`
+the step numbers it depends on (`gnn.pipeline.step_dependencies.PIPELINE_STEP_DEPENDENCIES`
 is the canonical dependency table). `total_steps` defaults to the registry
 step count. Circular dependencies are appended as a final tier unless
 `raise_on_circular=True`, which raises `ValueError`.
@@ -232,7 +232,7 @@ tool.
 Render DAG tiers (output of `resolve_execution_order`) as a human-readable
 multi-line string for logging.
 
-> **Note**: `validate_step_prerequisites` and `validate_pipeline_step_sequence` live in `gnn.utils.pipeline_orchestration.pipeline_validator` (prerequisite/output checking at execution time); `generate_execution_plan` from earlier documentation versions does not exist. Dependency ordering is in `pipeline/dag.py`, and E2E runtime testing is `pipeline/pipeline_runtime_validator.py`.
+> **Note**: `validate_step_prerequisites` and `validate_pipeline_step_sequence` live in `gnn.pipeline.step_prerequisites` (prerequisite/output checking at execution time); `generate_execution_plan` from earlier documentation versions does not exist. Dependency ordering is in `pipeline/dag.py`, and E2E runtime testing is `pipeline/pipeline_runtime_validator.py`.
 
 ### Execution Planning
 
@@ -304,7 +304,7 @@ progress is reported by the per-run `pipeline_execution_summary.json` instead.
 
 - `gnn.utils.arguments` - Argument parsing utilities
 - `gnn.utils.logging_utils` - Structured (JSON-L + text) logging helpers
-- `gnn.utils.pipeline_orchestration.pipeline_template` - Pipeline template utilities
+- `gnn.pipeline.step_script` - Pipeline template utilities
 
 ---
 
@@ -378,7 +378,7 @@ for step in discover_pipeline_steps():
 
 ```python
 from gnn.pipeline.dag import resolve_execution_order, find_circular_dependencies
-from gnn.utils.pipeline_orchestration.pipeline_step_dependencies import PIPELINE_STEP_DEPENDENCIES
+from gnn.pipeline.step_dependencies import PIPELINE_STEP_DEPENDENCIES
 
 # Resolve tiers over the canonical dependency table
 tiers = resolve_execution_order(dict(PIPELINE_STEP_DEPENDENCIES))
@@ -459,7 +459,7 @@ output/
 
 - `gnn.utils.arguments` - Argument parsing
 - `gnn.utils.logging_utils` - Structured logging
-- `gnn.utils.pipeline_orchestration.pipeline_template` - Template utilities
+- `gnn.pipeline.step_script` - Template utilities
 
 ### Imported By
 

@@ -7,6 +7,13 @@ from typing import Any, cast
 
 import pytest
 
+from gnn.pipeline.step_dependencies import (
+    resolve_step_dependencies,
+)
+from gnn.pipeline.step_script import (
+    _create_fallback_parser,
+    _parse_step_args,
+)
 from gnn.utils.arguments.arg_parsing import (
     ArgumentParser,
     audit_step_contracts,
@@ -18,13 +25,6 @@ from gnn.utils.arguments.pipeline_arguments import (
 )
 from gnn.utils.arguments.step_config import StepConfiguration
 from gnn.utils.errors.error_handling import CRITICAL_STEP_NUMBERS
-from gnn.utils.pipeline_orchestration.pipeline_step_dependencies import (
-    resolve_step_dependencies,
-)
-from gnn.utils.pipeline_orchestration.pipeline_template import (
-    _create_fallback_parser,
-    _parse_step_args,
-)
 
 
 def test_step_specific_arguments_are_exposed() -> None:

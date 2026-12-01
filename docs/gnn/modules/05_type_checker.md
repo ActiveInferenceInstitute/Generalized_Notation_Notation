@@ -2,7 +2,7 @@
 
 ## Architectural Mapping
 
-**Orchestrator**: `src/gnn/5_type_checker.py` (82 lines)
+**Orchestrator**: `src/gnn/5_type_checker.py` (81 lines)
 **Implementation Layer**: `src/gnn/type_checker/`
 **Canonical Entry Point**: `gnn.type_checker.GNNTypeChecker` (implemented in `checking/core.py`)
 

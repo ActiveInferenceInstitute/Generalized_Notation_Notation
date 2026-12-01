@@ -2,7 +2,7 @@
 
 ## Architectural Mapping
 
-**Orchestrator**: `src/gnn/11_render.py` (84 lines)
+**Orchestrator**: `src/gnn/11_render.py` (82 lines)
 **Implementation Layer**: `src/gnn/render/`
 
 ## Module Description
@@ -283,7 +283,7 @@ The shared contract is `canonical_pomdp_v1`, with B stored as `(next_state, prev
 
 ### Internal Dependencies
 - `gnn.parsers` - GNN parsing and validation
-- `gnn.utils.pipeline_orchestration.pipeline_template` - Pipeline utilities
+- `gnn.pipeline.step_script` - Pipeline utilities
 
 ---
 
@@ -408,7 +408,7 @@ Performance is tracked by the pipeline execution summaries and render summary JS
 
 ### Imports From
 - `gnn.parsers` - GNN parsing and validation
-- `gnn.utils.pipeline_orchestration.pipeline_template` - Pipeline utilities
+- `gnn.pipeline.step_script` - Pipeline utilities
 
 ### Imported By
 - `tests.test_render_*` - Render tests

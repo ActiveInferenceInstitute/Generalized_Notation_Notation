@@ -44,6 +44,8 @@ from pathlib import Path
 
 import pytest
 
+from tests.architecture.core_layers import UPWARD_ALIASES
+
 pytestmark = pytest.mark.fast
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -266,7 +268,10 @@ def test_runtime_safety_leaves_stay_inside_runtime_safety(leaf: str) -> None:
 
 
 #: Top-level ``gnn`` packages that import each other today, in either scope.
-#: The list may only shrink: cut a pair, then delete its row.
+#: Edges out of the allowlisted upward aliases
+#: (:data:`tests.architecture.core_layers.UPWARD_ALIASES`) do not count: an
+#: alias only re-exports objects that moved up. The list may only shrink: cut a
+#: pair, then delete its row.
 KNOWN_RECIPROCAL_PAIRS: frozenset[tuple[str, str]] = frozenset(
     {
         ("analysis", "execute"),
@@ -275,8 +280,6 @@ KNOWN_RECIPROCAL_PAIRS: frozenset[tuple[str, str]] = frozenset(
         ("parsers", "schema_validator"),
         ("parsers", "types"),
         ("pipeline", "processing"),
-        ("pipeline", "utils"),
-        ("processing", "utils"),
         ("schema_validator", "testing"),
     }
 )
@@ -293,6 +296,8 @@ def reciprocal_package_pairs() -> set[tuple[str, str]]:
     """Return every unordered pair of top-level groups with edges both ways."""
     directed: set[tuple[str, str]] = set()
     for edge in iter_import_edges(GNN_ROOT):
+        if edge.source in UPWARD_ALIASES:
+            continue
         source = _top_level_group(edge.source)
         target = _top_level_group(edge.target)
         if source and target and source != target:
@@ -424,6 +429,32 @@ def test_pipeline_reexports_the_run_context_leaves() -> None:
         assert getattr(pipeline_context, name) is getattr(leaf, name), name
     for name in atomic_files.__all__:
         assert getattr(pipeline_io, name) is getattr(atomic_files, name), name
+
+
+def test_utils_orchestration_aliases_reexport_the_pipeline_homes() -> None:
+    """The deprecated ``gnn.utils`` paths name the ``gnn.pipeline`` objects."""
+    import importlib
+
+    import gnn.utils as utils
+    import gnn.utils.pipeline_orchestration as orchestration
+
+    for alias, home in UPWARD_ALIASES.items():
+        alias_module = importlib.import_module(alias)
+        home_module = importlib.import_module(home)
+        for name in alias_module.__all__:
+            assert getattr(alias_module, name) is getattr(home_module, name), name
+    step_script = importlib.import_module("gnn.pipeline.step_script")
+    prerequisites = importlib.import_module("gnn.pipeline.step_prerequisites")
+    assert (
+        utils.create_standardized_pipeline_script
+        is step_script.create_standardized_pipeline_script
+    )
+    assert (
+        utils.validate_step_prerequisites is prerequisites.validate_step_prerequisites
+    )
+    assert (
+        orchestration.check_pipeline_readiness is prerequisites.check_pipeline_readiness
+    )
 
 
 def test_api_reexports_the_workspace_path_policy() -> None:

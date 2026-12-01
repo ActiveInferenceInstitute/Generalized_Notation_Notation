@@ -217,7 +217,7 @@ def generate_matrix_heatmap(data):
 
 ```python
 # ✅ CORRECT: Thin orchestrator delegating to module
-from gnn.utils.pipeline_orchestration.pipeline_template import create_standardized_pipeline_script
+from gnn.pipeline.step_script import create_standardized_pipeline_script
 from visualization import process_visualization
 
 run_script = create_standardized_pipeline_script(
@@ -256,7 +256,7 @@ if __name__ == "__main__":
 **Correct Import Pattern**:
 
 ```python
-from gnn.utils.pipeline_orchestration.pipeline_template import (
+from gnn.pipeline.step_script import (
     setup_step_logging,
     log_step_start,
     log_step_success,
@@ -673,7 +673,7 @@ Each AGENTS.md should include:
 - [Dependency 2]
 
 ### Internal Dependencies
-- `gnn.utils.pipeline_orchestration.pipeline_template` - Pipeline utilities
+- `gnn.pipeline.step_script` - Pipeline utilities
 
 ---
 
@@ -1075,7 +1075,7 @@ import numpy as np
 import pandas as pd
 
 # Local imports
-from gnn.utils.pipeline_orchestration.pipeline_template import setup_step_logging
+from gnn.pipeline.step_script import setup_step_logging
 from pipeline.config import get_output_dir_for_script
 from module.processor import process_module
 ```
@@ -1320,7 +1320,7 @@ python -m gnn.pipeline.pipeline_runtime_validator
 Step N: [Module Name] (Thin Orchestrator)
 """
 
-from gnn.utils.pipeline_orchestration.pipeline_template import (
+from gnn.pipeline.step_script import (
     setup_step_logging,
     log_step_start,
     log_step_success,

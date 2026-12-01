@@ -13,7 +13,7 @@ justify the boundary, not solely to make files shorter.
 
 Processing functions use actual module signatures. Shared numbered-script
 setup belongs to the
-[script factory](../src/gnn/utils/pipeline_orchestration/pipeline_template.py).
+[script factory](../src/gnn/pipeline/step_script.py).
 Use the existing run context, selected manifest and current artifact indexes
 instead of adding a local result type or rediscovering arbitrary directories.
 

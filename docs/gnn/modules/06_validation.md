@@ -2,7 +2,7 @@
 
 ## Architectural Mapping
 
-**Orchestrator**: `src/gnn/6_validation.py` (70 lines)
+**Orchestrator**: `src/gnn/6_validation.py` (68 lines)
 **Implementation Layer**: `src/gnn/validation/`
 
 ## Module Description
@@ -167,7 +167,7 @@ success = process_validation(
 - `re` - Regular expressions for parsing
 
 ### Internal Dependencies
-- `gnn.utils.pipeline_orchestration.pipeline_template` - Pipeline utilities
+- `gnn.pipeline.step_script` - Pipeline utilities
 
 ---
 
@@ -279,7 +279,7 @@ output/6_validation_output/
 - **Function**: `process_validation()`
 
 ### Imports From
-- `gnn.utils.pipeline_orchestration.pipeline_template` - Pipeline utilities
+- `gnn.pipeline.step_script` - Pipeline utilities
 
 ### Imported By
 - `main.py` - Pipeline orchestration

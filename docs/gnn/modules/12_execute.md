@@ -2,7 +2,7 @@
 
 ## Architectural Mapping
 
-**Orchestrator**: `src/gnn/12_execute.py` (114 lines)
+**Orchestrator**: `src/gnn/12_execute.py` (112 lines)
 **Implementation Layer**: `src/gnn/execute/`
 
 ## Module Description

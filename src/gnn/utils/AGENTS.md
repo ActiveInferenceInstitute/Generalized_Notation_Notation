@@ -194,7 +194,7 @@ The pipeline utility functions live in their canonical home, `gnn.pipeline`
 
 Each helper below is the only implementation of its concern; import it from the path shown:
 
-- **Writable-directory probe**: `gnn.utils.config_io.io_utils.verify_directory_writable(directory, probe_name=".write_probe") -> None` is the single create-rename-cleanup probe. `gnn.utils.pipeline_orchestration.pipeline_validator.check_pipeline_readiness` calls it and keeps its own error messaging.
+- **Writable-directory probe**: `gnn.utils.config_io.io_utils.verify_directory_writable(directory, probe_name=".write_probe") -> None` is the single create-rename-cleanup probe. `gnn.pipeline.step_prerequisites.check_pipeline_readiness` calls it and keeps its own error messaging.
 - **Canonical memory probe**: `gnn.utils.runtime_safety.resource_manager.get_memory_usage` (alias of `get_current_memory_usage`).
 - **Step-argument fallback defaults**: `gnn.utils.arguments.arg_parsing.fallback_default_for(arg_name)` backed by the `_FALLBACK_DEFAULTS` mapping supplies the defaults for `ArgumentParser.parse_step_arguments` and `ArgumentParser.create_default_namespace`; `create_default_namespace` matches the registered contract, including `advanced_stats` (`False`) and `simulation_params` (`"{}"`).
 - **Injectable project root**: `StepConfiguration.validate_step_args(step_name, args, project_root=None)` accepts an explicit project root for missing-input-path repair; when omitted, the caller-frame heuristic applies.
@@ -217,7 +217,15 @@ Each helper below is the only implementation of its concern; import it from the 
 - `numpy` - Numerical computations
 
 ### Internal Dependencies
-- None (base infrastructure module)
+- None upward: `gnn.utils` is in the reader/core layer and never imports a
+  runtime package (`gnn.pipeline`, `gnn.execute`, `gnn.processing`, ...). The
+  only exceptions are the three upward alias modules in
+  `pipeline_orchestration/` (`pipeline_step_dependencies`, `pipeline_template`,
+  `pipeline_validator`), which re-export the registry-bound helpers that moved
+  to `gnn.pipeline.step_dependencies`, `gnn.pipeline.step_script` and
+  `gnn.pipeline.step_prerequisites`; `src/gnn/main.py` and the frozen
+  `_EXPORT_MAP` keep those paths alive. The allowlist is frozen in
+  `tests/architecture/core_layers.py` and may only shrink.
 
 ---
 
@@ -248,7 +256,7 @@ print(f"GNN output directory: {output_dir}")
 
 ### Pipeline Script Creation
 ```python
-from gnn.utils.pipeline_orchestration.pipeline_template import create_standardized_pipeline_script
+from gnn.pipeline.step_script import create_standardized_pipeline_script
 
 run_script = create_standardized_pipeline_script(
     "3_gnn.py", process_gnn_files, "GNN file processing"
@@ -311,7 +319,7 @@ There is no fixed `output/logs/` or `output/performance/` directory tree owned b
 - All pipeline scripts and modules
 
 ### Imports From
-- None (base infrastructure module)
+- Core packages only (see Internal Dependencies above).
 
 ### Imported By
 - All pipeline scripts (0_template.py through 24_intelligent_analysis.py)

@@ -2,7 +2,7 @@
 
 ## Architectural Mapping
 
-**Orchestrator**: `src/gnn/1_setup.py` (121 lines)
+**Orchestrator**: `src/gnn/1_setup.py` (119 lines)
 **Implementation Layer**: `src/gnn/setup/`
 
 ## Module Description
@@ -191,7 +191,7 @@ graph TD
 - None (UV handles all dependency management)
 
 ### Internal Dependencies
-- `gnn.utils.pipeline_orchestration.pipeline_template` - Pipeline utilities
+- `gnn.pipeline.step_script` - Pipeline utilities
 
 ---
 
@@ -347,7 +347,7 @@ output/1_setup_output/
 - **Function**: `setup_uv_environment()`
 
 ### Imports From
-- `gnn.utils.pipeline_orchestration.pipeline_template` - Pipeline utilities
+- `gnn.pipeline.step_script` - Pipeline utilities
 
 ### Imported By
 - `main.py` - Pipeline orchestration

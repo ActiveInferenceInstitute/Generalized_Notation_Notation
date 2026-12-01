@@ -838,7 +838,7 @@ bidirectional synchronization.
 """
 
 from pathlib import Path
-from gnn.utils.pipeline_orchestration.pipeline_template import (
+from gnn.pipeline.step_script import (
     create_standardized_pipeline_script,
     log_step_start,
     log_step_success,

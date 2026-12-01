@@ -242,7 +242,7 @@ graph TD
 
 Step-orchestration prerequisites (used for `--only-steps` auto-inclusion) are
 declared separately in
-`src/gnn/utils/pipeline_orchestration/pipeline_step_dependencies.py` and are
+`src/gnn/pipeline/step_dependencies.py` and are
 deliberately broader than this artifact graph.
 
 ---

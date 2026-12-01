@@ -150,7 +150,7 @@ Step 22 (GUI) additionally needs `uv sync --extra gui` to pull Gradio.
 - None (UV handles all dependency management)
 
 ### Internal Dependencies
-- `gnn.utils.pipeline_orchestration.pipeline_template` - Pipeline utilities
+- `gnn.pipeline.step_script` - Pipeline utilities
 
 ---
 
@@ -242,7 +242,7 @@ Setup functions log failures and return `False` on: missing or outdated Python, 
 - **Function**: `setup_uv_environment()`
 
 ### Imports From
-- `gnn.utils.pipeline_orchestration.pipeline_template` - Pipeline utilities
+- `gnn.pipeline.step_script` - Pipeline utilities
 
 ### Imported By
 - `main.py` - Pipeline orchestration

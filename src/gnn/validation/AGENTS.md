@@ -161,7 +161,7 @@ On failure it returns the same best-effort shape as the other stages: `{status: 
 - `re` - Regular expressions for parsing
 
 ### Internal Dependencies
-- `gnn.utils.pipeline_orchestration.pipeline_template` - Pipeline utilities
+- `gnn.pipeline.step_script` - Pipeline utilities
 
 ---
 
@@ -249,7 +249,7 @@ output/6_validation_output/
 - **Function**: `process_validation()`
 
 ### Imports From
-- `gnn.utils.pipeline_orchestration.pipeline_template` - Pipeline utilities
+- `gnn.pipeline.step_script` - Pipeline utilities
 
 ### Imported By
 - `main.py` - Pipeline orchestration

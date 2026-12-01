@@ -30,10 +30,8 @@ from gnn.pipeline.admission import (
     validate_steps,
     validate_worker_count,
 )
+from gnn.pipeline.step_dependencies import resolve_step_dependencies
 from gnn.pipeline.step_registry import STEPS, get_llm_steps
-from gnn.utils.pipeline_orchestration.pipeline_step_dependencies import (
-    resolve_step_dependencies,
-)
 
 logger = logging.getLogger(__name__)
 

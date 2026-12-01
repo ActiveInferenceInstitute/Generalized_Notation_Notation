@@ -2,7 +2,7 @@
 
 ## Architectural Mapping
 
-**Orchestrator**: `src/gnn/22_gui.py` (103 lines)
+**Orchestrator**: `src/gnn/22_gui.py` (101 lines)
 **Implementation Layer**: `src/gnn/gui/`
 
 ## Module Description
@@ -297,7 +297,7 @@ at src/gnn/main.py:32. The step-20 website cross-links the GUI navigation hub.
 
 ### Imports From
 
-- `gnn.utils.pipeline_orchestration.pipeline_template.create_standardized_pipeline_script`
+- `gnn.pipeline.step_script.create_standardized_pipeline_script`
   — standardized pipeline script construction (22_gui.py:54-56)
 - `gnn.pipeline.config.resolve_step_output_dir` — shared output-root resolution
   (gui/runner.py:89-91)
