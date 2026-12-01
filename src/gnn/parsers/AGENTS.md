@@ -40,6 +40,8 @@ so one heading names one section in every path.
    Write authored prose into comments with `comment_lines` / `block_comment_text`
    and embed `MODEL_DATA` with `comment_safe_json` (all in `base_serializer.py`);
    add the language's lexicon to `tests/parsers/test_serializer_comment_safety.py`.
+   Emit native identifiers through `identifiers.identifier_map` with a rule in
+   `IDENTIFIER_RULES`, and pass the map to `_create_embedded_model_data`.
 3. Register in **`PARSER_REGISTRY`** and, if applicable, **`SERIALIZER_REGISTRY`** in **`system.py`**.
 4. Add tests under `tests/` and extend `tests/testing/test_round_trip.py` (participation configured in `src/gnn/testing/round_trip_config.py`) if the format should participate in round-trip.
 

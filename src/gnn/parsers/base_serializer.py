@@ -20,9 +20,10 @@ import os
 import re
 from abc import ABC, abstractmethod
 from datetime import UTC, datetime
-from typing import Any, Dict, Iterable, List, Optional, cast
+from typing import Any, Dict, Iterable, List, Mapping, Optional, cast
 
 from .common import GNNInternalRepresentation
+from .identifiers import IDENTIFIER_MAP_KEY, reverse_identifier_map
 
 #: ``*`` next to ``/``, ``(`` or ``)`` forms ``/*``, ``*/``, ``(*`` or ``*)``.
 _COMMENT_STAR = re.compile(r"(?<=[/(])\*|\*(?=[/)])")
@@ -192,15 +193,26 @@ class BaseGNNSerializer(ABC):
         return result
 
     def _create_embedded_model_data(
-        self, model: GNNInternalRepresentation
+        self,
+        model: GNNInternalRepresentation,
+        identifiers: Optional[Mapping[str, str]] = None,
     ) -> Dict[str, Any]:
-        """Create complete model data dict for embedding in format-specific comments."""
+        """Create complete model data dict for embedding in format-specific comments.
+
+        Args:
+            model: The model to embed; its fields keep the GNN names.
+            identifiers: GNN name -> identifier emitted in the native code.
+                Changed spellings are recorded under ``identifier_map``
+                (emitted -> GNN name) for tools that read the native code.
+        """
+        renamed = reverse_identifier_map(identifiers or {})
         return {
             "model_name": model.model_name,
             "version": model.version,
             "annotation": model.annotation,
             **({"checksum": model.checksum} if model.checksum is not None else {}),
             **({"extensions": model.extensions} if model.extensions else {}),
+            **({IDENTIFIER_MAP_KEY: renamed} if renamed else {}),
             "variables": [
                 {
                     "name": var.name,
@@ -292,10 +304,13 @@ class BaseGNNSerializer(ABC):
         return cast("str", comment_suffixes.get(format_name.lower(), ""))
 
     def _add_embedded_model_data(
-        self, content: str, model: GNNInternalRepresentation
+        self,
+        content: str,
+        model: GNNInternalRepresentation,
+        identifiers: Optional[Mapping[str, str]] = None,
     ) -> str:
         """Add embedded model data to serialized content for round-trip fidelity."""
-        model_data = self._create_embedded_model_data(model)
+        model_data = self._create_embedded_model_data(model, identifiers)
         json_data = comment_safe_json(model_data)
 
         prefix = self._get_embedded_comment_prefix(self.format_name)

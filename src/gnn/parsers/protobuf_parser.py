@@ -30,6 +30,7 @@ from .common import (
     Variable,
     VariableType,
 )
+from .identifiers import restore_identifiers
 
 
 class ProtobufGNNParser(BaseGNNParser):
@@ -503,6 +504,7 @@ class ProtobufGNNParser(BaseGNNParser):
         except Exception as e:
             result.add_error(f"Failed to parse embedded data: {e}")
 
+        restore_identifiers(result.model, data)
         return result
 
     def _map_protobuf_type_to_variable_type(self, proto_type: str) -> VariableType:

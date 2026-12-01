@@ -29,6 +29,25 @@ comment delimiters inside its strings without changing the decoded value. The
 comment text is documentation only; readers restore the annotation from
 `MODEL_DATA`.
 
+## Identifiers in native code
+
+GNN names may contain `π` and other Unicode letters, digits, `_` and the prime
+`'`; target languages are stricter and reserve words such as `in`, `type`,
+`data` or `sig`. `identifiers.py` holds one identifier rule per target
+language (TLA+, Coq, Alloy, Z, Scala, Haskell, Agda, Isabelle, Maxima, XSD
+element names and Protobuf packages) and `identifier_map`, which maps a model's
+names to valid, unreserved and distinct identifiers: valid names keep their
+spelling, `π` becomes `pi`, the prime becomes `_prime` where it is not allowed,
+Haskell type names are capitalized, reserved words get a `_` suffix and taken
+spellings are numbered (`pi_2`). The result depends only on the set of names.
+Module, theory and package names derived from the model name follow the same
+rules.
+
+`MODEL_DATA` keeps the GNN names and records each changed spelling under
+`identifier_map` (emitted identifier -> GNN name), so a model-checker trace or
+proof state naming `pi` can be mapped back to `π`. Every reader applies the map
+with `restore_identifiers`, so a model read back carries the GNN names.
+
 ## Reproducible output
 
 Serializing the same model gives the same bytes in every registered format.

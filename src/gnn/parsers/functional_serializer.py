@@ -7,6 +7,12 @@ from typing import Any, cast
 
 from .base_serializer import BaseGNNSerializer, comment_safe_json
 from .common import GNNInternalRepresentation
+from .identifiers import (
+    IDENTIFIER_RULES,
+    identifier_map,
+    model_names,
+    module_identifier,
+)
 
 
 class FunctionalSerializer(BaseGNNSerializer):
@@ -17,7 +23,11 @@ class FunctionalSerializer(BaseGNNSerializer):
         lines: list[Any] = []
 
         # Module declaration
-        model_name_clean = model.model_name.replace(" ", "").replace("-", "")
+        # Types and constructors start uppercase; functions start lowercase.
+        model_name_clean = module_identifier(
+            model.model_name, IDENTIFIER_RULES["haskell"]
+        )
+        names = identifier_map(model_names(model), IDENTIFIER_RULES["haskell"])
         lines.append(f"module {model_name_clean} where")
         lines.append("")
 
@@ -31,26 +41,34 @@ class FunctionalSerializer(BaseGNNSerializer):
             lines.append("-- Variable Types")
             for var in sorted(model.variables, key=lambda v: v.name):
                 haskell_type = self._map_to_haskell_type(var.data_type.value)
-                lines.append(f"data {var.name} = {var.name} {haskell_type}")
+                type_name = names[var.name]
+                lines.append(f"data {type_name} = {type_name} {haskell_type}")
             lines.append("")
 
         # Connections as functions
         if model.connections:
             lines.append("-- Connections as Functions")
-            for conn in model.connections:
-                if hasattr(conn, "source_variables") and hasattr(
-                    conn, "target_variables"
-                ):
-                    sources = conn.source_variables
-                    targets = conn.target_variables
-                    for source in sources:
-                        for target in targets:
-                            lines.append(f"{source}To{target} :: {source} -> {target}")
-                            lines.append(f"{source}To{target} x = undefined")
+            pairs = dict.fromkeys(
+                (names[source], names[target])
+                for conn in model.connections
+                for source in conn.source_variables
+                for target in conn.target_variables
+            )
+            functions = identifier_map(
+                (
+                    source[0].lower() + source[1:] + "To" + target
+                    for source, target in pairs
+                ),
+                IDENTIFIER_RULES["haskell_function"],
+            )
+            for source, target in pairs:
+                function = functions[source[0].lower() + source[1:] + "To" + target]
+                lines.append(f"{function} :: {source} -> {target}")
+                lines.append(f"{function} x = undefined")
             lines.append("")
 
         # Embed complete model data as Haskell comment for round-trip fidelity
-        model_data = self._create_embedded_model_data(model)
+        model_data = self._create_embedded_model_data(model, names)
 
         # Add embedded JSON data as Haskell comment
         lines.append("-- MODEL_DATA: " + comment_safe_json(model_data))

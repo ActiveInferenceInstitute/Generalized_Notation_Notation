@@ -9,6 +9,7 @@ from xml.sax.saxutils import escape, quoteattr  # nosec B406 - writes, never par
 
 from .base_serializer import BaseGNNSerializer, comment_safe_json
 from .common import GNNInternalRepresentation
+from .identifiers import IDENTIFIER_RULES, identifier_map
 
 
 class XSDSerializer(BaseGNNSerializer):
@@ -42,7 +43,10 @@ class XSDSerializer(BaseGNNSerializer):
         lines.append("    <xs:complexType>")
         lines.append("      <xs:sequence>")
 
-        # Variables
+        # Variables: element names are XML NCNames.
+        names = identifier_map(
+            (var.name for var in model.variables), IDENTIFIER_RULES["xsd"]
+        )
         if model.variables:
             lines.append('        <xs:element name="variables">')
             lines.append("          <xs:complexType>")
@@ -50,7 +54,7 @@ class XSDSerializer(BaseGNNSerializer):
             for var in sorted(model.variables, key=lambda v: v.name):
                 xsd_type = self._map_to_xsd_type(var.data_type.value)
                 lines.append(
-                    f"              <xs:element name={quoteattr(var.name)}"
+                    f"              <xs:element name={quoteattr(names[var.name])}"
                     f' type="{xsd_type}"/>'
                 )
             lines.append("            </xs:sequence>")
@@ -63,7 +67,7 @@ class XSDSerializer(BaseGNNSerializer):
         lines.append("")
 
         # Embed complete model data as XML comment for round-trip fidelity
-        model_data = self._create_embedded_model_data(model)
+        model_data = self._create_embedded_model_data(model, names)
 
         # Add embedded JSON data as XML comment
         lines.append("<!-- MODEL_DATA: " + comment_safe_json(model_data) + " -->")

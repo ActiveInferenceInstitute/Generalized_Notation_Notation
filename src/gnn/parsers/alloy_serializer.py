@@ -7,6 +7,12 @@ from typing import Any, cast
 
 from .base_serializer import BaseGNNSerializer, comment_lines
 from .common import GNNInternalRepresentation
+from .identifiers import (
+    IDENTIFIER_RULES,
+    identifier_map,
+    model_names,
+    module_identifier,
+)
 
 
 class AlloySerializer(BaseGNNSerializer):
@@ -22,7 +28,13 @@ class AlloySerializer(BaseGNNSerializer):
         lines: list[Any] = []
 
         # Module declaration
-        model_name_clean = self._sanitize_alloy_name(model.model_name)
+        rule = IDENTIFIER_RULES["alloy"]
+        model_name_clean = module_identifier(model.model_name, rule)
+        names = identifier_map(
+            model_names(model),
+            rule,
+            taken=[model_name_clean, f"{model_name_clean}Valid"],
+        )
         lines.append(f"module {model_name_clean}")
         lines.append("")
 
@@ -39,8 +51,7 @@ class AlloySerializer(BaseGNNSerializer):
                 alloy_type = self._map_to_alloy_type(
                     var.data_type.value if hasattr(var, "data_type") else "categorical"
                 )
-                var_name_clean = self._sanitize_alloy_name(var.name)
-                lines.append(f"sig {var_name_clean} {{")
+                lines.append(f"sig {names[var.name]} {{")
                 lines.append(f"  value: {alloy_type},")
 
                 # Add dimensions if present
@@ -64,13 +75,11 @@ class AlloySerializer(BaseGNNSerializer):
 
                     for source in sources:
                         for target in targets:
-                            source_clean = self._sanitize_alloy_name(source)
-                            target_clean = self._sanitize_alloy_name(target)
                             lines.append(
                                 f"  // Connection {i + 1}: {source} -> {target}"
                             )
                             lines.append(
-                                f"  some {source_clean} and some {target_clean}"
+                                f"  some {names[source]} and some {names[target]}"
                             )
 
             lines.append("}")
@@ -83,8 +92,7 @@ class AlloySerializer(BaseGNNSerializer):
 
         if model.variables:
             for var in model.variables:
-                var_name_clean = self._sanitize_alloy_name(var.name)
-                lines.append(f"  some {var_name_clean}")
+                lines.append(f"  some {names[var.name]}")
         else:
             lines.append("  // No variables defined")
 
@@ -96,7 +104,6 @@ class AlloySerializer(BaseGNNSerializer):
             lines.append("// Parameter constraints")
             lines.append("fact Parameters {")
             for param in model.parameters:
-                self._sanitize_alloy_name(param.name)
                 lines.extend(
                     comment_lines(
                         f"Parameter: {param.name} = {getattr(param, 'value', 'undefined')}",
@@ -110,17 +117,7 @@ class AlloySerializer(BaseGNNSerializer):
         content = "\n".join(lines)
 
         # Add embedded model data for round-trip fidelity
-        return self._add_embedded_model_data(content, model)
-
-    def _sanitize_alloy_name(self, name: str) -> str:
-        """Sanitize names for Alloy syntax."""
-        # Remove invalid characters and ensure it starts with a letter
-        import re
-
-        sanitized = re.sub(r"[^a-zA-Z0-9_]", "_", name)
-        if sanitized and not sanitized[0].isalpha():
-            sanitized = "V" + sanitized
-        return sanitized or "UnnamedEntity"
+        return self._add_embedded_model_data(content, model, names)
 
     def _map_to_alloy_type(self, data_type: str) -> str:
         """Map GNN data types to Alloy types."""
