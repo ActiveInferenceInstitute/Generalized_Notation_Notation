@@ -42,7 +42,10 @@ def _parameter_line(parameter: Parameter, *, model_option: bool) -> str:
         and parameter.metadata.get("markdown_braced_matrix") is True
         and isinstance(value, (list, tuple))
     ):
-        matrix = "{" + ",".join(_matrix_row(row) for row in value) + "}"
+        trailing = (
+            "," if parameter.metadata.get("markdown_trailing_comma") is True else ""
+        )
+        matrix = "{" + ",".join(_matrix_row(row) for row in value) + trailing + "}"
         return _described(f"{parameter.name}={matrix}", parameter.description)
     literal = repr(value)
     if model_option:

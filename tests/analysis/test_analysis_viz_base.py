@@ -49,23 +49,20 @@ class TestSavefigReal:
         assert nested.exists()
 
     def test_returns_none_on_savefig_failure(self, tmp_path: Any) -> Any:
-        """Test failure handling using a readonly directory to trigger OSError."""
+        """A path whose parent is a regular file fails with OSError for any user.
+
+        A read-only directory does not fail for a superuser, so the failure is
+        produced by a parent that cannot be a directory.
+        """
         if not viz_base.MATPLOTLIB_AVAILABLE:
             raise AssertionError("Matplotlib not available")
 
-        readonly_dir = tmp_path / "readonly"
-        readonly_dir.mkdir()
-        # Make the directory readonly so creating a file inside it fails
-        os.chmod(readonly_dir, stat.S_IREAD | stat.S_IRGRP | stat.S_IROTH)
+        blocker = tmp_path / "blocker"
+        blocker.write_text("not a directory", encoding="utf-8")
+        fig, ax = viz_base.plt.subplots()
+        ax.plot([0, 1])
 
-        try:
-            fig, ax = viz_base.plt.subplots()
-            ax.plot([0, 1])
-
-            out = readonly_dir / "fig.png"
-            result = viz_base.safe_savefig(out)
-            assert result is None
-            # Some platforms leave a zero-byte or partial file after failed savefig; contract is None return.
-        finally:
-            # Restore permissions so pytest can properly clean up tmp_path afterward
-            os.chmod(readonly_dir, stat.S_IREAD | stat.S_IWRITE | stat.S_IEXEC)
+        out = blocker / "fig.png"
+        result = viz_base.safe_savefig(out)
+        assert result is None
+        assert not out.exists()

@@ -33,12 +33,18 @@ so one heading names one section in every path.
 ## Adding a format
 
 1. Extend **`GNNFormat`** in `common.py` if needed.
-2. Implement parser (and serializer unless parse-only) classes.
+2. Implement parser (and serializer unless parse-only) classes. Embed round-trip data with
+   `self._create_embedded_model_data(model)`, never a hand-built copy, and restore it with
+   `_parse_from_embedded_data` or `_restore_embedded_extensions`; the parametrized
+   `tests/parsers/test_format_extension_sections.py` covers every registered serializer.
 3. Register in **`PARSER_REGISTRY`** and, if applicable, **`SERIALIZER_REGISTRY`** in **`system.py`**.
 4. Add tests under `tests/` and extend `tests/testing/test_round_trip.py` (participation configured in `src/gnn/testing/round_trip_config.py`) if the format should participate in round-trip.
 
 ## Tests
 
 ```bash
-uv run --extra dev python -m pytest tests/gnn/test_gnn_parsing.py tests/gnn/test_gnn_parsers_common.py -q
+uv run --extra dev python -m pytest tests/gnn/test_gnn_parsing.py tests/gnn/test_gnn_parsers_common.py \
+  tests/parsers/test_markdown_serializer_literals.py \
+  tests/parsers/test_format_extension_sections.py \
+  tests/parsers/test_markdown_bracket_literals.py -q
 ```

@@ -278,19 +278,24 @@ class TestPermissionSemantics:
             target.chmod(0o644)
 
     def test_perform_security_check_unreadable_file_raises_typed_error(
-        self, tmp_path: Path
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     ) -> None:
         # The read failure is wrapped in the typed error — pin ONLY
         # SecurityScanError so a silently un-wrapped PermissionError escape
-        # would fail this test.
+        # would fail this test. The denial is injected rather than produced
+        # with chmod, which a superuser bypasses.
         target = tmp_path / "locked.md"
         target.write_text("secret = 'x'\n")
-        target.chmod(0o000)
-        try:
-            with pytest.raises(SecurityScanError):
-                perform_security_check(target)
-        finally:
-            target.chmod(0o644)
+        real_read_bytes = Path.read_bytes
+
+        def denied(self: Path) -> bytes:
+            if self == target:
+                raise PermissionError(13, "Permission denied", str(self))
+            return real_read_bytes(self)
+
+        monkeypatch.setattr(Path, "read_bytes", denied)
+        with pytest.raises(SecurityScanError):
+            perform_security_check(target)
 
     def test_stat_failure_reports_unknown_permissions(
         self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
