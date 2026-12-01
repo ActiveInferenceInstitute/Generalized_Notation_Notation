@@ -254,7 +254,9 @@ Backend-specific renderers live under:
 
 ### Model kinds
 
-`render.pomdp_contract.detect_model_kinds` preserves the full kind set.
+`render.pomdp_contract.detect_model_kinds` preserves the full kind set. It is
+re-exported from the stdlib-only leaf `gnn.extract.model_kinds`, which owns the
+taxonomy, so non-render consumers classify models without NumPy.
 `detect_model_kind` gives its precedence winner. The
 [syntax guide](../../../docs/gnn/gnn_syntax.md#model-kind-detection)
 defines the typed fields that determine classification. The
