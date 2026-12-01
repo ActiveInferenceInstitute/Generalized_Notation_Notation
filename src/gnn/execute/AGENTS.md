@@ -232,6 +232,14 @@ elif not detection.get("correct_package"):
   wrapping), `"prefer"` (wrap when firejail/bwrap/nsjail is found, otherwise
   run unsandboxed with a warning), or `"require"` (refuse to run when no
   backend is found). Explicit values outside these modes are rejected before launch. See `execute.sandbox` (RED_TEAM V-10).
+- **Owning modules**: the subprocess envelope, the sandbox policy and the
+  script-deadline scope variable live in the standard-library leaves
+  `gnn.utils.runtime_safety.subprocess_envelope`, `.sandbox` and
+  `.script_deadline`, so the framework probes in `gnn.utils` share them
+  without importing this package. `execute.subprocess_envelope`,
+  `execute.sandbox` and `execute.preconditions` re-export the same objects;
+  the envelope and sandbox loggers keep their `gnn.execute.*` names. Tests
+  that patch envelope or sandbox internals patch the owning leaf.
 - `GNN_JAX_PLATFORM` (str): pins `JAX_PLATFORM_NAME` for JAX-backed child processes (see Key Capabilities).
 
 ---

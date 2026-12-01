@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tests for the opt-in Step-12 sandbox wrapper (execute.sandbox)."""
+"""Tests for the opt-in Step-12 sandbox wrapper (runtime_safety.sandbox)."""
 
 import logging
 import subprocess
@@ -10,9 +10,9 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).parent.parent.parent))
 
-from gnn.execute import sandbox
 from gnn.execute.processor import execute_single_script
 from gnn.execute.subprocess_envelope import NEVER_STARTED, run_subprocess_envelope
+from gnn.utils.runtime_safety import sandbox
 
 
 class TestSandbox:

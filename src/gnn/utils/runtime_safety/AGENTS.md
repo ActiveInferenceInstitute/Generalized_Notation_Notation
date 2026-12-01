@@ -39,6 +39,14 @@ supervisor and the framework probes honour the invocation deadline without
 importing `gnn.pipeline`. Tests that stub the accessor for those consumers patch
 `gnn.utils.runtime_safety.run_context.current_run_context`.
 
+`subprocess_envelope.py` (`run_subprocess_envelope`, its sentinel exit codes),
+`sandbox.py` (the `GNN_SANDBOX` policy) and `script_deadline.py` (the
+synchronous script-deadline scope variable) are the execution primitives that
+`framework_availability.py` probes through. They import only the standard
+library, psutil (optional) and this package; `gnn.execute.subprocess_envelope`,
+`gnn.execute.sandbox` and `gnn.execute.preconditions` re-export the same
+objects, and the envelope and sandbox loggers keep their `gnn.execute.*` names.
+
 `workspace_paths.py` owns the workspace path policy for the HTTP API and the
 MCP tools of `gnn.execute`, `gnn.setup` and `gnn.llm`. It imports only this
 package's `filesystem` leaf; `gnn.api.path_utils` re-exports it.
