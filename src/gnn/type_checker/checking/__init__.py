@@ -18,6 +18,7 @@ from .dimensions import (
     parse_state_variables,
     validate_dimension_compatibility,
 )
+from .outcome import TypeCheckOutcome
 from .rules import (
     VALID_TYPES,
     check_type_consistency,
@@ -44,6 +45,7 @@ __all__: list[Any] = [
     "ResourceEstimate",
     "STOCHASTICITY_TOLERANCE",
     "TimeSpecKind",
+    "TypeCheckOutcome",
     "VALID_TYPES",
     "ValidationSummary",
     "check_type_consistency",

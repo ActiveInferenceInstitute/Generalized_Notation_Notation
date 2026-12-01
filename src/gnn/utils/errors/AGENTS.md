@@ -11,6 +11,9 @@ SC-38 facade takedown — import from this package.
   category / recovery-strategy enums, `ExitCode` contract, and the step
   exit-code helpers (`coerce_step_exit_code`, `status_from_exit_code`,
   `pipeline_exit_code`, `is_critical_pipeline_step`, ...).
+  `coerce_step_exit_code` maps `bool` to 0/1, passes `int` through, uses the
+  integer `exit_code` of a typed outcome (`gnn.type_checker.TypeCheckOutcome`)
+  and falls back to truthiness.
 - `error_recovery.py` — `ErrorRecoveryManager`/`ErrorReporter`,
   `ErrorContext`/`ErrorRecord` structures, `ErrorCodeRegistry`, and the
   formatting helpers (`format_error_message`, `format_and_log_error`,
