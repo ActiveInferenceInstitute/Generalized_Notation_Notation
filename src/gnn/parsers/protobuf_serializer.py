@@ -33,56 +33,56 @@ class ProtobufSerializer(BaseGNNSerializer):
         lines.append("")
 
         # Variable message
-        lines.append("message Variable {{")
+        lines.append("message Variable {")
         lines.append("  string name = 1;")
         lines.append("  string var_type = 2;")
         lines.append("  string data_type = 3;")
         lines.append("  repeated int32 dimensions = 4;")
         lines.append("  string description = 5;")
-        lines.append("}}")
+        lines.append("}")
         lines.append("")
 
         # Connection message
-        lines.append("message Connection {{")
+        lines.append("message Connection {")
         lines.append("  repeated string source_variables = 1;")
         lines.append("  repeated string target_variables = 2;")
         lines.append("  string connection_type = 3;")
         lines.append("  string description = 4;")
-        lines.append("}}")
+        lines.append("}")
         lines.append("")
 
         # Parameter message
-        lines.append("message Parameter {{")
+        lines.append("message Parameter {")
         lines.append("  string name = 1;")
         lines.append("  string value = 2;")
         lines.append("  string param_type = 3;")
-        lines.append("}}")
+        lines.append("}")
         lines.append("")
 
         # Equation message
-        lines.append("message Equation {{")
+        lines.append("message Equation {")
         lines.append("  string equation = 1;")
         lines.append("  string type = 2;")
-        lines.append("}}")
+        lines.append("}")
         lines.append("")
 
         # Time specification message
-        lines.append("message TimeSpecification {{")
+        lines.append("message TimeSpecification {")
         lines.append("  string time_type = 1;")
         lines.append("  int32 steps = 2;")
         lines.append("  string description = 3;")
-        lines.append("}}")
+        lines.append("}")
         lines.append("")
 
         # Ontology mapping message
-        lines.append("message OntologyMapping {{")
+        lines.append("message OntologyMapping {")
         lines.append("  string variable_name = 1;")
         lines.append("  string ontology_term = 2;")
-        lines.append("}}")
+        lines.append("}")
         lines.append("")
 
         # Main model message
-        lines.append("message GNNModel {{")
+        lines.append("message GNNModel {")
         lines.append("  string name = 1;")
         lines.append("  string annotation = 2;")
         lines.append("  repeated Variable variables = 3;")
@@ -91,7 +91,7 @@ class ProtobufSerializer(BaseGNNSerializer):
         lines.append("  repeated Equation equations = 6;")
         lines.append("  TimeSpecification time_specification = 7;")
         lines.append("  repeated OntologyMapping ontology_mappings = 8;")
-        lines.append("}}")
+        lines.append("}")
         lines.append("")
 
         # Embed complete model data as JSON in comments for round-trip fidelity

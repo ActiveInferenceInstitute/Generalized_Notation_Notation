@@ -40,6 +40,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/) and [Semantic Ver
   Lean, Z, Protobuf, PKL, BNF and EBNF commented only its first line, so the
   rest became code; Coq, Maxima, Isabelle and XSD comments, PKL strings and the
   block-comment `MODEL_DATA` payloads could be closed by delimiters in the text.
+- PKL and Protobuf output opens and closes each block with one brace. Both
+  serializers wrote `{{` and `}}`, leftovers of template escaping, which
+  neither language accepts.
 
 ## [5.4.1] - 2026-12-01
 

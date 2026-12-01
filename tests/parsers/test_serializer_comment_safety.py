@@ -318,3 +318,14 @@ def test_comment_safe_json_keeps_the_value(escape_quotes: bool) -> None:
         assert token not in encoded
     if escape_quotes:
         assert '\\"' not in re.findall(r"\\.", encoded)
+
+
+@pytest.mark.parametrize("fmt", [GNNFormat.PKL, GNNFormat.PROTOBUF], ids=str)
+def test_braces_balance_outside_comments(fmt: GNNFormat) -> None:
+    code = code_only(SERIALIZER_REGISTRY[fmt]().serialize(_model()), LEXICONS[fmt])
+    assert "{{" not in code and "}}" not in code
+    depth = 0
+    for char in code:
+        depth += {"{": 1, "}": -1}.get(char, 0)
+        assert depth >= 0
+    assert depth == 0
