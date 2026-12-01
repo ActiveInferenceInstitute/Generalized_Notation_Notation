@@ -16,6 +16,7 @@ Requires `pygls` package. Falls back gracefully when not installed.
 from typing import Any, cast
 
 from gnn import __version__
+from gnn.schemas.extension_registry import classify_section
 from gnn.schemas.section_contract import CANONICAL_GNN_SECTIONS
 
 FEATURES: dict[str, Any] = {
@@ -234,12 +235,17 @@ def _publish_diagnostics(server: Any, uri: str, content: str) -> None:
 
     # Unknown `## ` section headers — header normalization mirrors
     # MarkdownGNNParser._split_into_sections (strip -> "## " -> [3:].strip()).
+    # Registered and private (X-<Owner>-<Name>) extension sections follow the
+    # extension-section rule in gnn.schemas.extension_registry: no warning.
     for line_no, raw_line in enumerate(content.splitlines(), start=1):
         stripped = raw_line.strip()
         if not stripped.startswith("## "):
             continue
         header = stripped[3:].strip()
-        if header in CANONICAL_GNN_SECTIONS:
+        if header in CANONICAL_GNN_SECTIONS or classify_section(header) in {
+            "registered",
+            "private",
+        }:
             continue
         diagnostics.append(
             Diagnostic(

@@ -2,11 +2,14 @@
 # This file provides a Backus-Naur Form specification of the GNN language
 # for parser generators that prefer BNF over EBNF format.
 
-# Top-level GNN model structure
-<gnn_model> ::= <gnn_section> <version_section> <model_name_section> <annotation_section> 
-                <state_space_section> <connections_section> <parameters_section>
-                <equations_section> <time_section> <ontology_section> <model_params_section>
-                <footer_section> <signature_section>
+# Top-level GNN model structure. <extension_sections> may follow any section.
+<gnn_model> ::= <gnn_section> <extension_sections> <version_section> <extension_sections>
+                <model_name_section> <extension_sections> <annotation_section> <extension_sections>
+                <state_space_section> <extension_sections> <connections_section> <extension_sections>
+                <parameters_section> <extension_sections> <equations_section> <extension_sections>
+                <time_section> <extension_sections> <ontology_section> <extension_sections>
+                <model_params_section> <extension_sections> <footer_section> <extension_sections>
+                <signature_section> <extension_sections>
 
 # Core sections (required)
 <gnn_section> ::= "## GNNSection" <newline> <text_content>
@@ -34,6 +37,26 @@
 <footer_section> ::= "## Footer" <newline> <footer_text>
 
 <signature_section> ::= "## Signature" <newline> <signature_content>
+
+# Extension sections (outside the section contract; kept verbatim). A registered
+# name is listed in gnn.schemas.extension_registry; an unregistered section uses
+# the private X-<Owner>-<Name> form.
+<extension_sections> ::= <extension_section> <extension_sections> | <empty>
+
+<extension_section> ::= "## " <extension_section_name> <newline> <extension_text>
+
+<extension_section_name> ::= <registered_extension_name> | <private_extension_name>
+
+<private_extension_name> ::= "X-" <extension_owner> "-" <identifier>
+
+# Registered names are the identifiers listed in gnn.schemas.extension_registry.
+<registered_extension_name> ::= <identifier>
+
+<extension_owner> ::= <letter> <extension_owner_rest>
+
+<extension_owner_rest> ::= <empty> | <letter> <extension_owner_rest> | <digit> <extension_owner_rest>
+
+<extension_text> ::= <text_content> | <empty>
 
 # Version and flags specification
 <version_spec> ::= <version_number> <newline>
