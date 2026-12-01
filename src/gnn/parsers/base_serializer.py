@@ -1,13 +1,82 @@
 """GNN base (abstract) serializer.
 
 Serializes GNN internal representations to base (abstract) format.
+
+Comment emission
+----------------
+Authored prose (the model annotation, equations, parameter values) reaches
+native comments through :func:`comment_lines` and :func:`block_comment_text`.
+A line comment covers one physical line, so every line of the text carries the
+comment prefix; a block comment must not contain its own opener or closer.
+The embedded ``MODEL_DATA`` JSON goes through :func:`comment_safe_json`, which
+escapes, inside JSON strings, every sequence that opens or closes a comment in
+a supported target language. The comment text is documentation: the round-trip
+value is the JSON payload, so neutralizing a delimiter in the comment loses
+nothing.
 """
 
 import json
+import re
 from abc import ABC, abstractmethod
-from typing import Any, Dict, List, cast
+from typing import Any, Dict, Iterable, List, cast
 
 from .common import GNNInternalRepresentation
+
+#: ``*`` next to ``/``, ``(`` or ``)`` forms ``/*``, ``*/``, ``(*`` or ``*)``.
+_COMMENT_STAR = re.compile(r"(?<=[/(])\*|\*(?=[/)])")
+#: ``-`` next to ``-``, ``{`` or ``}`` forms ``--``, ``{-`` or ``-}``.
+_COMMENT_DASH = re.compile(r"(?<=[-{])-|-(?=[-}])")
+#: One JSON escape sequence (``json.dumps`` output only uses escapes in strings).
+_JSON_ESCAPE = re.compile(r"\\.")
+
+
+def break_comment_tokens(text: str, tokens: Iterable[str]) -> str:
+    """Insert a space inside every occurrence of each multi-character token.
+
+    ``*/`` becomes ``* /`` and ``--`` becomes ``- -``; the loop handles
+    overlapping runs such as ``---``.
+    """
+    for token in tokens:
+        while token in text:
+            text = text.replace(token, f"{token[0]} {token[1:]}")
+    return text
+
+
+def comment_lines(
+    text: str, prefix: str, *, forbidden: Iterable[str] = ()
+) -> List[str]:
+    """Return ``text`` as line comments with ``prefix`` on every physical line.
+
+    ``forbidden`` names tokens that end the comment inside a line (ASN.1 ends
+    a ``--`` comment at the next ``--``); they are broken with a space.
+    """
+    lines = break_comment_tokens(text, tuple(forbidden)).splitlines()
+    return [f"{prefix}{line}".rstrip() for line in lines]
+
+
+def block_comment_text(text: str, opener: str, closer: str) -> str:
+    """Return ``text`` with ``opener`` and ``closer`` broken so it stays inside."""
+    return break_comment_tokens(text, (opener, closer))
+
+
+def comment_safe_json(data: Any, *, escape_quotes: bool = False) -> str:
+    """Serialize ``data`` as compact JSON that cannot open or close a comment.
+
+    ``json.dumps`` writes ``*``, ``/``, ``(``, ``)`` and ``--`` only inside
+    strings, so replacing a ``*`` or ``-`` that would form ``/*``, ``*/``,
+    ``(*``, ``*)``, ``{-``, ``-}`` or ``--`` with its ``\\u`` escape keeps the
+    JSON value unchanged. ``escape_quotes`` also writes an escaped quote as
+    ``\\u0022``: Coq-style comments read string literals, and ``\\"`` is not a
+    quote escape there.
+    """
+    text = json.dumps(data, separators=(",", ":"))
+    if escape_quotes:
+        text = _JSON_ESCAPE.sub(
+            lambda match: "\\u0022" if match.group(0) == '\\"' else match.group(0),
+            text,
+        )
+    text = _COMMENT_STAR.sub(r"\\u002a", text)
+    return _COMMENT_DASH.sub(r"\\u002d", text)
 
 
 class BaseGNNSerializer(ABC):
@@ -170,7 +239,7 @@ class BaseGNNSerializer(ABC):
     ) -> str:
         """Add embedded model data to serialized content for round-trip fidelity."""
         model_data = self._create_embedded_model_data(model)
-        json_data = json.dumps(model_data, separators=(",", ":"))
+        json_data = comment_safe_json(model_data)
 
         prefix = self._get_embedded_comment_prefix(self.format_name)
         suffix = self._get_embedded_comment_suffix(self.format_name)

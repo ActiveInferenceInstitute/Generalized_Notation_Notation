@@ -3,11 +3,10 @@
 Serializes GNN internal representations to Python format.
 """
 
-import json
 import re
 from datetime import datetime
 
-from .base_serializer import BaseGNNSerializer
+from .base_serializer import BaseGNNSerializer, comment_safe_json
 from .common import GNNInternalRepresentation
 
 
@@ -74,7 +73,7 @@ class PythonSerializer(BaseGNNSerializer):
             parameter["param_type"] = parameter["type_hint"] or "constant"
         if model.time_specification is None:
             model_data["time_specification"] = None
-        lines.append("# MODEL_DATA: " + json.dumps(model_data, separators=(",", ":")))
+        lines.append("# MODEL_DATA: " + comment_safe_json(model_data))
         lines.append("")
 
         return "\n".join(lines)

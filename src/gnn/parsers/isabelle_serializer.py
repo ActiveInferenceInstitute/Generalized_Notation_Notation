@@ -3,10 +3,9 @@
 Serializes GNN internal representations to Isabelle format.
 """
 
-import json
 from typing import Any, cast
 
-from .base_serializer import BaseGNNSerializer
+from .base_serializer import BaseGNNSerializer, break_comment_tokens, comment_safe_json
 from .common import GNNInternalRepresentation
 
 
@@ -25,8 +24,9 @@ class IsabelleSerializer(BaseGNNSerializer):
         lines.append("")
 
         # Documentation
-        lines.append(f"text \\<open>{model.model_name}\\<close>")
-        lines.append(f"text \\<open>{model.annotation}\\<close>")
+        lines.append(self._text_block(model.model_name))
+        if model.annotation:
+            lines.append(self._text_block(model.annotation))
         lines.append("")
 
         # Variable types
@@ -43,11 +43,26 @@ class IsabelleSerializer(BaseGNNSerializer):
 
         # Add embedded JSON data as Isabelle comment
         lines.append(
-            "(* MODEL_DATA: " + json.dumps(model_data, separators=(",", ":")) + " *)"
+            "(* MODEL_DATA: "
+            + comment_safe_json(model_data, escape_quotes=True)
+            + " *)"
         )
         lines.append("")
 
         return "\n".join(lines)
+
+    @staticmethod
+    def _text_block(text: str) -> str:
+        """Return ``text`` as an Isabelle ``text`` cartouche.
+
+        Cartouche delimiters inside ``text`` are broken (``\\<open>`` and
+        ``\\<close>``) or written as ASCII angle brackets (``‹`` and ``›``),
+        so the text cannot end its cartouche early; ``@{`` is broken so it
+        cannot start an antiquotation.
+        """
+        body = break_comment_tokens(text, ("\\<open>", "\\<close>", "@{"))
+        body = body.replace("‹", "<").replace("›", ">")
+        return f"text \\<open>{body}\\<close>"
 
     def _serialize_time_spec(self, time_spec: Any) -> Any:
         """Serialize time specification object."""

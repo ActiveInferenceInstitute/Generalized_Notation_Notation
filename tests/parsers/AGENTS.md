@@ -28,3 +28,9 @@ entries and `GNNParsingSystem` format listing plus string parsing.
 visible warning, an unrecognized `ActInf…` heading warns instead of leaving
 silently empty bindings, canonical headings stay warning-free, and whitespace
 normalization applies to the other canonical sections too.
+
+`test_serializer_comment_safety.py` serializes a model with a multi-line
+annotation through every registered serializer, strips each target language's
+comments, strings and documentation elements with a small lexer, and asserts
+that no annotation line remains in code; data formats must hold the annotation
+as one value.

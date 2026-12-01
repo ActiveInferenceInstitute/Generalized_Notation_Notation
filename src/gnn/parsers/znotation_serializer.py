@@ -3,10 +3,9 @@
 Serializes GNN internal representations to Z-notation format.
 """
 
-import json
 from typing import Any, cast
 
-from .base_serializer import BaseGNNSerializer
+from .base_serializer import BaseGNNSerializer, comment_lines, comment_safe_json
 from .common import GNNInternalRepresentation
 
 
@@ -19,9 +18,10 @@ class ZNotationSerializer(BaseGNNSerializer):
 
         # Z notation header
         model_name_clean = model.model_name.replace(" ", "").replace("-", "")
-        lines.append(f"% Z Notation Specification for {model.model_name}")
-        if model.annotation:
-            lines.append(f"% {model.annotation}")
+        lines.extend(
+            comment_lines(f"Z Notation Specification for {model.model_name}", "% ")
+        )
+        lines.extend(comment_lines(model.annotation, "% "))
         lines.append("")
 
         # Schema definitions for variables
@@ -57,7 +57,7 @@ class ZNotationSerializer(BaseGNNSerializer):
         model_data = self._create_embedded_model_data(model)
 
         # Add embedded JSON data as Z notation comment
-        lines.append("% MODEL_DATA: " + json.dumps(model_data, separators=(",", ":")))
+        lines.append("% MODEL_DATA: " + comment_safe_json(model_data))
         lines.append("")
 
         return "\n".join(lines)
