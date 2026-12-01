@@ -53,6 +53,9 @@ type_checker/
 ## Input
 
 - GNN files re-parsed directly from the target directory (no Step 3 artifacts consumed)
+- Inside a pipeline run, the run's immutable model selection, projected by the
+  injected `select_sources` (`SourceSelection`; Step 5 passes
+  `gnn.pipeline.run_context.selected_model_sources`)
 
 ## Directory outcome
 
