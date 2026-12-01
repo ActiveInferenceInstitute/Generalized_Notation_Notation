@@ -44,13 +44,15 @@ Do not assume the two lists stay identical: lightweight discovery favors typical
 | Cross-Format | `schema_validator/cross_format.py` | Cross-format consistency validation |
 | MCP | `mcp/` | Model Context Protocol integration for external tool access |
 | Multi-Format | `multi_format_processor.py` | Pipeline step for multi-format serialization |
+| Capabilities | `capabilities.py` | `gnn-capabilities/v1` manifest and kind-level framework admission (stdlib leaves only) |
+| Model records | `model_record.py` | `gnn-model-record/v1` record per model |
 
 ## Subdirectories
 
 | Directory | Purpose |
 |-----------|---------|
 | `parsers/` | Format-specific parsers & serializers: `PARSER_REGISTRY` (23) and `SERIALIZER_REGISTRY` (22); per-format `*_parser.py` / `*_serializer.py` modules in `parsers/system.py` |
-| `schemas/` | Schema definition files (JSON, YAML, XSD, Proto, ASN.1, PKL) |
+| `schemas/` | Schema definition files (JSON, YAML, XSD, Proto, ASN.1, PKL, run receipts), the section contract and the extension-section registry |
 | `grammars/` | BNF and EBNF grammar definitions |
 | `testing/` | Round-trip tests, performance benchmarks, integration tests |
 | `type_systems/` | Scala and Haskell type system implementations |

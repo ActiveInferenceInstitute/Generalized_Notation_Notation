@@ -59,6 +59,30 @@ obligation, and it is worth keeping them apart:
 | 12 | `## Footer` | Compliance | `_parse_footer` |
 | 13 | `## Signature` | Expected | `_parse_signature` |
 
+### Extension sections
+
+A section outside this inventory is an extension section. Parsers keep its
+body verbatim, and every registered format carries it through a round trip;
+GNN does not interpret it. [`gnn.schemas.extension_registry`](../../../src/gnn/schemas/extension_registry.py)
+classifies each heading:
+
+| Class | Rule | Example |
+|-------|------|---------|
+| `contract` | A section of the section contract (whitespace ignored) | `## ModelName` |
+| `registered` | A plain identifier listed in the registry with an owner, a purpose and an optional schema reference | none registered yet |
+| `private` | `X-<Owner>-<Name>`: owner of letters and digits, name an identifier | `## X-Acme-LabBinding` |
+| `unregistered` | Anything else; kept verbatim, and the language server warns | `## Lab Notes` |
+
+Use the private form for a section only your project reads. GNN never defines
+a name starting with `X-`, so a private section cannot collide with a contract
+or registered name. To register a section, add an `ExtensionSection` entry to
+the registry in a reviewed change; `registration_problems` states the rules
+(plain identifier, not a contract name, not already owned, non-empty owner and
+purpose). A private section that becomes registered is renamed once to its
+registered name. The grammar production is `extension_section` in
+[ebnf.ebnf](../../../src/gnn/grammars/ebnf.ebnf), and `gnn capabilities --json`
+lists the registered sections.
+
 For native simulation, supply the concrete parameters required by the chosen
 execution contract. Include `ActInfOntologyAnnotation` when you want downstream
 steps to consume explicit ontology bindings.

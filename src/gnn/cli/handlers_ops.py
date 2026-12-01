@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """
-Operational subcommand handlers: report, reproduce, preflight, and health.
+Operational subcommand handlers: report, replay, reproduce, capabilities,
+preflight, and health.
 
 Each handler receives the parsed argparse namespace and returns a process
 exit code per the CLI contract (0 success, 1 error, 2 warnings). Extracted
@@ -10,6 +11,7 @@ from ``cli.__init__``.
 from __future__ import annotations
 
 import argparse
+import json
 import logging
 from pathlib import Path
 from typing import Any
@@ -160,6 +162,31 @@ def _cmd_report(args: argparse.Namespace) -> int:
         )
     else:
         print(f"📄 Report written to: {report_path}")
+    return EXIT_SUCCESS
+
+
+def _cmd_capabilities(args: argparse.Namespace) -> int:
+    """Print the gnn-capabilities/v1 document (and an admission answer)."""
+    from gnn.capabilities import admission_document, capabilities
+
+    document = capabilities()
+    kinds = getattr(args, "kinds", None)
+    if kinds is not None:
+        try:
+            document["admission"] = admission_document(kinds)
+        except ValueError as exc:
+            logger.error("%s", exc)
+            if args.json:
+                _print_envelope(
+                    "error",
+                    error={"code": "invalid_model_kinds", "message": str(exc)},
+                    command="capabilities",
+                )
+            return EXIT_ERROR
+    if args.json:
+        _print_envelope("success", data=document, command="capabilities")
+    else:
+        print(json.dumps(document, indent=2, sort_keys=True, ensure_ascii=False))
     return EXIT_SUCCESS
 
 
