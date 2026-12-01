@@ -8,7 +8,8 @@ Pytest contracts for package dependency direction and import surfaces across
   `gnn.api`.
 - Fresh-interpreter `sys.modules` probes: `gnn`, `gnn.parsers`, `gnn.types`,
   `gnn.importers` and `gnn.operations` stay light; API apps and pipeline
-  producers do not load the packages they must not depend on.
+  producers do not load the packages they must not depend on; `gnn.render`
+  and its framework inventory load no renderer and no NumPy.
 
 See [interop_api.md](../../docs/development/interop_api.md#shared-operations-and-dependency-direction).
 
