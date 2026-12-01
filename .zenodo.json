@@ -1,0 +1,26 @@
+{
+  "title": "Generalized_Notation_Notation (GNN)",
+  "upload_type": "software",
+  "description": "Generalized Notation Notation (GNN) is a text-based language designed to standardize the representation and communication of Active Inference generative models. It aims to enhance clarity, reproducibility, and interoperability in the field of Active Inference and cognitive modeling. GNN provides a structured way to describe complex models, making them human-readable and machine-parsable. It supports a \"Triple Play\" approach: text-based models, graphical model visualizations, and a blueprint for executable cognitive models.",
+  "creators": [
+    {
+      "name": "Friedman, Daniel Ari",
+      "affiliation": "Active Inference Institute",
+      "orcid": "0000-0001-6232-9096"
+    }
+  ],
+  "keywords": [
+    "active inference",
+    "generative models",
+    "cognitive modeling",
+    "notation system",
+    "reproducibility",
+    "computational neuroscience",
+    "bayesian inference",
+    "standards",
+    "gnn",
+    "python"
+  ],
+  "license": "Apache-2.0",
+  "notes": "Licensing from version 5.4.0: the GNN tooling (source code, tests, scripts, configuration, example models and pipeline data) is licensed under the Apache License 2.0, and redistributions keep the NOTICE file. The GNN specification and documentation, including the rendered manuscript, figures, slides and web pages, are licensed under Creative Commons Attribution 4.0 International. REUSE.toml in the archive records the license of every path, and third-party material keeps its own terms, listed in NOTICE. Releases up to and including 5.3.0 were published under CC BY-NC-SA 4.0 and remain available under those terms."
+}

@@ -7,6 +7,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/) and [Semantic Ver
 
 ## [Unreleased]
 
+- GNN 5.4.0 is archived on Zenodo as
+  [10.5281/zenodo.24701025](https://doi.org/10.5281/zenodo.24701025) under
+  Apache-2.0 and CC BY 4.0. The GitHub integration had rejected the release
+  because `CITATION.cff` lists two licenses; the new `.zenodo.json` gives the
+  integration one license and states the per-path licensing in its notes.
+- `gnn models` builds its registry in a fresh temporary directory per call.
+  It previously reused one fixed directory under the system temp path, so a
+  call also reported models registered by earlier calls on other directories,
+  and failed when another user owned that directory.
+
 ## [5.4.0] - 2026-11-30
 
 - The GNN tooling (source code, tests, scripts, configuration, example models

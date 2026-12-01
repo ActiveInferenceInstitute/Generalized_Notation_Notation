@@ -16,6 +16,13 @@ active inference agent that anchors the course material.
 
 ## Pinned GNN revision
 
+Origin `main` at [`455ddb0e`](https://github.com/ActiveInferenceInstitute/Active_Skillference/blob/455ddb0e5a20c92de5d20ba8b7747f33eaeaf469/gnn/upstream.json)
+declares `v5.4.0` at `e2bba8ae2bb5c656558a59cfa5927229f3f4e436` in `gnn/upstream.json`
+(observed 2026-12-01).
+[Active_Skillference #36](https://github.com/ActiveInferenceInstitute/Active_Skillference/pull/36) records the adoption and its local conformance run.
+
+Earlier v5.2.1 observation.
+
 Origin `main` at [`ca9f02bd`](https://github.com/ActiveInferenceInstitute/Active_Skillference/blob/ca9f02bd3534bcac5087188f5b9857e0bb8a5c18/gnn/upstream.json)
 declares `v5.2.1` at `c0becd6aa1bf55e5b865c2fb96ae121232f2c6ca` in `gnn/upstream.json`
 (observed 2026-11-29).

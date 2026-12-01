@@ -1,0 +1,40 @@
+{
+  "schema": "gnn_zenodo_exact_archive_v1",
+  "checked_at": "2026-11-30T23:58:19+00:00",
+  "record": 24701025,
+  "version": "v5.4.0",
+  "version_doi": "10.5281/zenodo.24701025",
+  "concept_doi": "10.5281/zenodo.7803313",
+  "source_commit": "e2bba8ae2bb5c656558a59cfa5927229f3f4e436",
+  "source_tag": "v5.4.0",
+  "download": {
+    "record_id": 24701025,
+    "doi": "10.5281/zenodo.24701025",
+    "version": "v5.4.0",
+    "filename": "Generalized_Notation_Notation-v5.4.0.zip",
+    "size": 47313408,
+    "sha256": "00b6baffcb550b2b6506d29bbdd17e9a6c49a764c9b04e51cec7bb9618a46de5",
+    "md5": "280a511cbd460435bb186a913357acd0",
+    "provider_md5_matches": true,
+    "entries": 4220
+  },
+  "git_blob_byte_parity": true,
+  "verified_blob_count": 3828,
+  "missing_tracked_blobs": [],
+  "mismatches": [],
+  "manuscript_sha256": "a1c0022eee0f0f6f9f3bebbe95a32b1d8d81a563d0ce5aa01eb73a95a077b7c7",
+  "doi_resolution": {
+    "status": 302,
+    "resolved_url": "https://zenodo.org/doi/10.5281/zenodo.24701025"
+  },
+  "rights": [
+    "apache-2.0",
+    "cc-by-4.0"
+  ],
+  "deposit_route": "Zenodo REST API new version of record 24658628 by the record owner; the GitHub integration rejected the v5.4.0 release because CITATION.cff lists two licenses and its citation schema accepts one.",
+  "archive_contents_limits": [
+    "GitHub source ZIP of tag v5.4.0 includes the committed manuscript PDF, CITATION.cff, uv.lock and license files but not the separately published wheel, sdist or SHA256SUMS, which are served from release-assets commit e0ea668cb11c2d941675c24f2c91a91368258901."
+  ],
+  "manuscript_release_asset_parity": true,
+  "release_manuscript_url": "https://raw.githubusercontent.com/ActiveInferenceInstitute/Generalized_Notation_Notation/e0ea668cb11c2d941675c24f2c91a91368258901/GNN-v5.4.0-manuscript.pdf"
+}

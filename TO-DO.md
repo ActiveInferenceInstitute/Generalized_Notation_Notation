@@ -137,8 +137,9 @@ release preparation is complete; it is not a remaining scientific workstream.
 New source changes follow the active
 [paired-revision procedure](docs/development/fep_lean_paired_revision.md).
 
-GNN's software source archive is version DOI
-[10.5281/zenodo.23631909](https://doi.org/10.5281/zenodo.23631909).
+GNN's current software source archive is version DOI
+[10.5281/zenodo.24701025](https://doi.org/10.5281/zenodo.24701025) (`v5.4.0`); the
+`v5.0.1` record is [10.5281/zenodo.23631909](https://doi.org/10.5281/zenodo.23631909).
 The FEP_Formal software source archive is version DOI
 [10.5281/zenodo.23631895](https://doi.org/10.5281/zenodo.23631895).
 These software records are separate from the FEP manuscript deposit and from
