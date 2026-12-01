@@ -17,28 +17,18 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-logger = logging.getLogger(__name__)
-
-NON_MODEL_MARKDOWN_FILENAMES = {
-    "agents.md",
-    "changelog.md",
-    "contributing.md",
-    "index.md",
-    "license.md",
-    "readme.md",
-}
-NON_MODEL_MARKDOWN_SUFFIXES = (
-    ".example.md",
-    ".template.md",
+# The model-source filename rule lives in a standard-library leaf so the reader
+# layer (type checker, resource estimator) applies it without importing this
+# package; these are the same objects.
+from gnn.utils.model_sources import (
+    NON_MODEL_MARKDOWN_FILENAMES as NON_MODEL_MARKDOWN_FILENAMES,
 )
+from gnn.utils.model_sources import (
+    NON_MODEL_MARKDOWN_SUFFIXES as NON_MODEL_MARKDOWN_SUFFIXES,
+)
+from gnn.utils.model_sources import is_model_source_path
 
-
-def is_model_source_path(file_path: Path) -> bool:
-    """Return True when a path is a maintained GNN model source."""
-    name = file_path.name.lower()
-    if name in NON_MODEL_MARKDOWN_FILENAMES:
-        return False
-    return not any(name.endswith(suffix) for suffix in NON_MODEL_MARKDOWN_SUFFIXES)
+logger = logging.getLogger(__name__)
 
 
 def has_registered_model_source(root: Path) -> bool:

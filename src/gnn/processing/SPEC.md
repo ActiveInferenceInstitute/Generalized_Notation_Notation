@@ -22,7 +22,7 @@ The processing concern for GNN files: corpus discovery, a lightweight parse/vali
 - Numbered step scripts stay thin: `src/gnn/3_gnn.py` wraps `process_gnn_multi_format` with `create_standardized_pipeline_script`; the step body lives here.
 - The root package lazily re-exports the lightweight surface and `process_gnn_multi_format` through `_EXPORT_MAP` in `src/gnn/__init__.py`; the orchestration engine (`GNNProcessor`) and discovery predicates must be imported from `gnn.processing` directly.
 - `gnn.manuscript.variables` mirrors the non-model markdown rules rather than importing them; `test_producer_model_census_matches_pipeline_discovery` pins the two definitions equal.
-- Discovery filtering is filename-based: `is_model_source_path` excludes the known non-model markdown names and the `.example.md` / `.template.md` suffixes.
+- Discovery filtering is filename-based: `is_model_source_path` excludes the known non-model markdown names and the `.example.md` / `.template.md` suffixes. The rule lives in `gnn.utils.model_sources`; `discovery.py` re-exports the same objects.
 
 ## Key Exports
 ```python

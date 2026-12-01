@@ -11,7 +11,7 @@ import logging
 import math
 from datetime import datetime
 from pathlib import Path
-from typing import Any, Dict, TypedDict
+from typing import Any, Dict, Iterable, Optional, Protocol, TypedDict
 
 from gnn.utils.observability.structured_logging import (
     log_step_error,
@@ -44,6 +44,24 @@ from .sections import (
 from .summary import summarize_type_check_results
 
 _module_logger = logging.getLogger(__name__)
+
+
+class SourceSelection(Protocol):
+    """Project the current pipeline run's immutable model selection.
+
+    The pipeline layer injects this into :meth:`GNNTypeChecker.validate_gnn_files`
+    (Step 5 passes ``gnn.pipeline.run_context.selected_model_sources``), so the
+    type checker never imports ``gnn.pipeline`` or ``gnn.processing`` to learn
+    which sources a run selected.
+    """
+
+    def __call__(
+        self,
+        target_dir: Path,
+        step_number: int,
+        *,
+        extensions: Optional[Iterable[str]] = None,
+    ) -> list[Path]: ...
 
 
 class ResourceEstimate(TypedDict):
@@ -214,7 +232,7 @@ class GNNTypeChecker:
         for deterministic, reproducible discovery.
         """
         from gnn.parsers.common import get_supported_gnn_extensions
-        from gnn.processing.discovery import is_model_source_path
+        from gnn.utils.model_sources import is_model_source_path
 
         return sorted(
             path
@@ -229,6 +247,8 @@ class GNNTypeChecker:
         output_dir: Path,
         verbose: bool = False,
         cancel_token: Any = None,
+        *,
+        select_sources: Optional[SourceSelection] = None,
         **kwargs: Any,
     ) -> TypeCheckOutcome:
         """Validate every GNN file in a directory.
@@ -237,6 +257,11 @@ class GNNTypeChecker:
             target_dir: Directory containing GNN files to validate.
             output_dir: Directory to save validation results.
             verbose: Enable verbose output.
+            select_sources: Model-source discovery injected by the pipeline
+                layer. While a run context is active the checker validates
+                exactly ``select_sources(target_dir, 5, extensions=...)``, the
+                run's immutable selection; without a run context, or when no
+                selection is injected, it discovers ``target_dir`` itself.
             **kwargs: ``strict`` overrides the instance default;
                 ``estimate_resources`` triggers a resource-estimation pass.
 
@@ -256,15 +281,12 @@ class GNNTypeChecker:
         logger = logging.getLogger("type_checker")
 
         try:
-            from gnn.pipeline.run_context import (
-                current_run_context,
-                selected_model_sources,
-            )
             from gnn.utils.file_workers import (
                 check_file_work,
                 ordered_file_map,
                 resolve_file_workers,
             )
+            from gnn.utils.runtime_safety.run_context import current_run_context
 
             context = current_run_context()
             deadline = context.deadline_monotonic if context else None
@@ -289,10 +311,10 @@ class GNNTypeChecker:
             strict = bool(kwargs.get("strict", self.strict_mode))
             estimate_resources = bool(kwargs.get("estimate_resources", False))
 
-            if context is not None:
+            if context is not None and select_sources is not None:
                 from gnn.parsers.common import get_supported_gnn_extensions
 
-                gnn_files = selected_model_sources(
+                gnn_files = select_sources(
                     target_dir,
                     5,
                     extensions=get_supported_gnn_extensions(

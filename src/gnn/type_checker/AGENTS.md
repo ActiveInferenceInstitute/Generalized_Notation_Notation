@@ -8,6 +8,16 @@ source hashes authoritative, and check cancellation/deadlines before
 scheduling and publication. Multiworker pipeline steps use their supervised
 subprocess so descendant cleanup precedes output lease release.
 
+The type checker is in the reader/core layer: it never imports `gnn.pipeline`
+or `gnn.processing`. The pipeline layer injects model-source discovery:
+`validate_gnn_files(..., select_sources=...)` takes a `SourceSelection`
+(Step 5 passes `gnn.pipeline.run_context.selected_model_sources`), which
+projects the run's immutable selection while a run context is active.
+Standalone calls (no run context, or no selection injected) discover the
+directory with the shared filename rule `gnn.utils.model_sources`, and the
+deadline and source hashes come from the standard-library run-context leaf
+`gnn.utils.runtime_safety.run_context`.
+
 ## Agent Identity
 **Name**: GNNTypeChecker
 **Role**: Structural Analyst & Resource Forecaster
