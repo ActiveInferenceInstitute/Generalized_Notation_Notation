@@ -7,6 +7,31 @@ Format follows [Keep a Changelog](https://keepachangelog.com/) and [Semantic Ver
 
 ## [Unreleased]
 
+- The reader core (`gnn.utils`, `gnn.parsers`, `gnn.schemas`, `gnn.schema`,
+  `gnn.extract`, `gnn.types`, `gnn.type_checker`, `gnn.schema_validator`,
+  `gnn.model_record`, `gnn.importers`, `gnn.frameworks`, `gnn.ontology`) no
+  longer imports a runtime package, so the 19-package import cycle splits into
+  an 8-package runtime cycle and a 3-package parser cycle.
+  `tests/architecture/test_core_layering.py` keeps it that way (static and lazy
+  imports, frozen cycles that may only shrink).
+- The step dependency tables, `create_standardized_pipeline_script` and the
+  pre-execution prerequisite checks moved to `gnn.pipeline.step_dependencies`,
+  `gnn.pipeline.step_script` and `gnn.pipeline.step_prerequisites`. The
+  `gnn.utils.pipeline_orchestration` module paths and the `gnn.utils` exports
+  keep re-exporting the same objects.
+- The run context, atomic writes, subprocess envelope, sandbox policy,
+  script-deadline scope, worker-limit admission, headless Julia environment and
+  model-source filename rule live in standard-library leaves under
+  `gnn.utils` (`runtime_safety.*`, `model_sources`); `gnn.pipeline`,
+  `gnn.execute` and `gnn.processing` re-export the same objects, and the moved
+  envelope and sandbox loggers keep their `gnn.execute.*` names.
+  `default_julia_runtime` moved to `gnn.execute.julia_runtime`.
+- `GNNTypeChecker.validate_gnn_files` takes the run's model selection as an
+  injected `select_sources` (Step 5 passes
+  `gnn.pipeline.run_context.selected_model_sources`).
+- `GNNValidator` takes its round-trip tester as `round_trip_tester_factory`
+  (`gnn.testing.create_round_trip_tester`); with `enable_round_trip_testing`
+  and no factory it warns and keeps round-trip testing off.
 - `python -m gnn.model_record FILE` (`gnn.model_record.read_model`) returns one
   deterministic `gnn-model-record/v1` document per model: the Markdown parser's
   view with verbatim declarations and extension sections, the extraction
