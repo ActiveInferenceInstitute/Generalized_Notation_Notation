@@ -217,6 +217,12 @@ def test_haskell_types_start_uppercase() -> None:
     assert emitted == {"S": "S", "data": "Data", "s": "S_2", "π": "Π"}
 
 
+def test_caseless_and_xml_names_get_a_prefix() -> None:
+    assert identifier_map(["中"], IDENTIFIER_RULES["haskell"]) == {"中": "V中"}
+    assert identifier_map(["中"], IDENTIFIER_RULES["tla_plus"]) == {"中": "u4e2d"}
+    assert identifier_map(["XMLx"], IDENTIFIER_RULES["xsd"]) == {"XMLx": "vXMLx"}
+
+
 def test_readers_apply_the_identifier_map() -> None:
     """A payload that uses emitted spellings reads back under GNN names."""
     text = ScalaSerializer().serialize(_model())
