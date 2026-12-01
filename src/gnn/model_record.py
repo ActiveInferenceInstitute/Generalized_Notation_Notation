@@ -199,6 +199,7 @@ def _ontology_resolution(labels: Sequence[str]) -> Optional[Dict[str, Any]]:
     return {
         "release": status.get("release"),
         "sha256": status.get("sha256"),
+        "pin_commit": status.get("pin_commit"),
         "verified": bool(status.get("verified")),
         "problem": problem,
         "labels": resolved,
