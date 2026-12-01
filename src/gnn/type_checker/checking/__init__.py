@@ -14,6 +14,7 @@ from .dimensions import (
     extract_gnn_dimensions,
     extract_gnn_dimensions_with_diagnostics,
     numeric_matrix,
+    parameter_shape_errors,
     parse_state_variables,
     validate_dimension_compatibility,
 )
@@ -58,6 +59,7 @@ __all__: list[Any] = [
     "extract_types_from_content",
     "get_validation_rules",
     "numeric_matrix",
+    "parameter_shape_errors",
     "parse_resource_connections",
     "parse_state_variables",
     "section_presence",
