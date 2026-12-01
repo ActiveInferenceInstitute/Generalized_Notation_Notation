@@ -229,7 +229,7 @@ def test_extract_never_imports_render() -> None:
 
 def test_shared_run_leaves_import_nothing_from_gnn() -> None:
     """The leaves stay leaves: no ``gnn`` import can re-create the cycle."""
-    for leaf in ("cancellation", "julia_probe"):
+    for leaf in ("cancellation", "julia_probe", "worker_admission"):
         path = GNN_ROOT / "utils" / "runtime_safety" / f"{leaf}.py"
         tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
         for node in ast.walk(tree):
@@ -362,6 +362,14 @@ def test_execute_reexports_the_shared_run_leaves() -> None:
     assert envelope.CancelToken is cancellation.CancelToken
     assert "CancelToken" in envelope.__all__
     assert julia_setup.julia_executable is julia_probe.julia_executable
+
+
+def test_pipeline_admission_reexports_the_worker_limit_leaf() -> None:
+    """``gnn.utils`` admits worker limits through the leaf the pipeline uses."""
+    import gnn.pipeline.admission as admission
+    from gnn.utils.runtime_safety import worker_admission
+
+    assert admission.validate_worker_count is worker_admission.validate_worker_count
 
 
 def test_api_reexports_the_workspace_path_policy() -> None:

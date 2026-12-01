@@ -6,6 +6,13 @@ from typing import Any
 
 from gnn.pipeline.step_registry import STEPS
 
+# Worker-limit admission lives in a standard-library leaf so ``gnn.utils``
+# can admit configuration values without importing ``gnn.pipeline``; this
+# module re-exports the same function object.
+from gnn.utils.runtime_safety.worker_admission import (
+    validate_worker_count as validate_worker_count,
+)
+
 STEP_NUMBERS = frozenset(int(step.script_stem.partition("_")[0]) for step in STEPS)
 _ALIASES = {
     alias: int(step.script_stem.partition("_")[0])
@@ -69,15 +76,4 @@ def validate_boolean(value: Any, *, field_name: str) -> bool:
     """Reject implicit coercion of strings, numbers and containers into flags."""
     if not isinstance(value, bool):
         raise ValueError(f"{field_name} must be a boolean")
-    return value
-
-
-def validate_worker_count(
-    value: Any, *, field_name: str, allow_none: bool = False
-) -> int | None:
-    """Admit a bounded worker limit without numeric or Boolean coercion."""
-    if value is None and allow_none:
-        return None
-    if type(value) is not int or not 1 <= value <= 256:
-        raise ValueError(f"{field_name} must be an integer between 1 and 256")
     return value

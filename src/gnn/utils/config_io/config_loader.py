@@ -50,7 +50,7 @@ class PipelineConfig:
 
     def __post_init__(self) -> Any:
         """Post-initialization validation and path resolution."""
-        from gnn.pipeline.admission import validate_worker_count
+        from gnn.utils.runtime_safety.worker_admission import validate_worker_count
 
         validate_worker_count(self.file_workers, field_name="file_workers")
         validate_worker_count(
@@ -167,7 +167,7 @@ class GNNPipelineConfig:
             config.pipeline.output_dir = Path(pipeline_data.get("output_dir", "output"))
             config.pipeline.recursive = pipeline_data.get("recursive", True)
             config.pipeline.verbose = pipeline_data.get("verbose", True)
-            from gnn.pipeline.admission import validate_worker_count
+            from gnn.utils.runtime_safety.worker_admission import validate_worker_count
 
             for name in ("file_workers", "step_workers"):
                 if name in pipeline_data:
