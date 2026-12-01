@@ -16,9 +16,12 @@ pulling pipeline weight.
   - `GNNParseError` (dataclass: `code`, `message`, optional `line`) and
     `GNNVariable` (name/type/dimensions/params), `GNNConnectionEdge`
     (src/tgt + optional annotations)
-  - `REQUIRED_SECTIONS` and `validate_required_sections(content)` — section
-    presence checks with error codes (`GNN-E001`-style), reported in document
-    order (never set order, which varies with the hash seed)
+  - `REQUIRED_SECTIONS` and `validate_required_sections(content)` — the
+    parse level of `gnn.schemas.section_contract` (`PARSE_REQUIRED_SECTIONS`,
+    `GNN-E001` errors), reported in contract order (never set order, which
+    varies with the hash seed)
+  - `validate_compliance_sections(content)` — the sections the compliance
+    level (`COMPLIANCE_REQUIRED_SECTIONS`) adds, as `GNN-W004` warnings
   - `GNN_MODEL_SCHEMA` — JSON Schema dict for a single parsed GNN model
   - `validate_gnn_object(obj)` — validate a dict against the schema
   - `parse_connections(content)` — extract edges with optional annotations

@@ -8,6 +8,8 @@ Provides:
   - validate_gnn_object(): validates a dict against the schema
   - parse_connections(): extracts edges with optional annotations
   - validate_matrix_dimensions(): cross-checks parameterization vs declarations
+  - validate_required_sections() / validate_compliance_sections(): the parse
+    and compliance levels of gnn.schemas.section_contract
 """
 
 import logging
@@ -15,6 +17,11 @@ import re
 from typing import Any, Dict, List, Optional, Tuple
 
 from gnn.parsers.common import split_variable_bracket_fields
+from gnn.schemas.section_contract import (
+    PARSE_REQUIRED_SECTIONS,
+    SectionLevel,
+    missing_required_sections,
+)
 
 from .parameter_dimensions import (
     validate_matrix_dimensions as validate_matrix_dimensions,
@@ -293,20 +300,8 @@ def validate_gnn_object(obj: Dict[str, Any]) -> List[str]:
 
 # ─── Required Sections Validation ────────────────────────────────────────────────
 
-REQUIRED_SECTIONS: set[Any] = {
-    "GNNSection",
-    "GNNVersionAndFlags",
-    "ModelName",
-    "StateSpaceBlock",
-    "Connections",
-}
-_REQUIRED_SECTION_ORDER: tuple[str, ...] = (
-    "GNNSection",
-    "GNNVersionAndFlags",
-    "ModelName",
-    "StateSpaceBlock",
-    "Connections",
-)
+#: Parse-level required sections (``GNN-E001``), from the section contract.
+REQUIRED_SECTIONS: set[Any] = set(PARSE_REQUIRED_SECTIONS)
 
 
 def validate_required_sections(
@@ -314,21 +309,38 @@ def validate_required_sections(
     *,
     file_path: Optional[str] = None,
 ) -> List[GNNParseError]:
-    """Check that all required sections are present."""
-    found: set[Any] = set()
-    for line in content.splitlines():
-        if line.strip().startswith("## "):
-            found.add(line.strip()[3:].strip())
+    """Report each missing parse-level section as a ``GNN-E001`` error.
 
-    errors: list[Any] = []
-    # Document order, not set order: identical errors on every run.
-    for section in _REQUIRED_SECTION_ORDER:
-        if section not in found:
-            errors.append(
-                GNNParseError(
-                    code="GNN-E001",
-                    message=f"Missing required section: '## {section}'",
-                    file=file_path,
-                )
-            )
-    return errors
+    The parse level is ``gnn.schemas.section_contract.PARSE_REQUIRED_SECTIONS``;
+    errors follow the contract's order, never set order.
+    """
+    return [
+        GNNParseError(
+            code="GNN-E001",
+            message=f"Missing required section: '## {section}'",
+            file=file_path,
+        )
+        for section in missing_required_sections(content, SectionLevel.PARSE)
+    ]
+
+
+def validate_compliance_sections(
+    content: str,
+    *,
+    file_path: Optional[str] = None,
+) -> List[GNNParseError]:
+    """Report each missing compliance-only section as a ``GNN-W004`` warning.
+
+    Covers the sections ``COMPLIANCE_REQUIRED_SECTIONS`` requires beyond the
+    parse level; a missing parse-level section is already ``GNN-E001``.
+    """
+    return [
+        GNNParseError(
+            code="GNN-W004",
+            message=(f"Missing section required for compliance: '## {section}'"),
+            file=file_path,
+            severity="warning",
+        )
+        for section in missing_required_sections(content, SectionLevel.COMPLIANCE)
+        if section not in PARSE_REQUIRED_SECTIONS
+    ]

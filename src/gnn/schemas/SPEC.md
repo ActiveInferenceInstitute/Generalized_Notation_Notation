@@ -18,7 +18,14 @@ Runtime parsing and validation use **`src/gnn/parsers/schema_parser.py`**, **`sc
 Two standard-library Python modules hold notation contracts:
 
 - `section_contract.py` — the canonical section inventory and the required
-  sections.
+  sections at two levels: `PARSE_REQUIRED_SECTIONS` (five sections,
+  `GNN-E001` in `gnn validate` and the language servers) and
+  `COMPLIANCE_REQUIRED_SECTIONS` (= `REQUIRED_SECTIONS`, nine sections, the
+  formal schemas and the compliance gate). The parse level is a subset of the
+  compliance level. `SectionLevel`, `required_sections(level)`,
+  `section_headings(content)`, `missing_required_sections(content, level)` and
+  `check_section_compliance(content)` (a `SectionCompliance` with `missing`,
+  `compliant` and `to_dict()`) are the shared helpers.
 - `matrix_literal.py` — `parse_matrix_literal(text, declared_shape=None)`, the
   one reader for numeric matrix literals. Parentheses, brackets and inner
   braces delimit lists; outer braces delimit the value, so `{(a, b)}` is a

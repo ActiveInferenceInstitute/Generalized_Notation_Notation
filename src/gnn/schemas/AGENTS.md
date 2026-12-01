@@ -9,7 +9,7 @@ Contains schema definitions for GNN model validation in multiple serialization f
 ```
 schemas/
 ├── __init__.py     # Package marker
-├── section_contract.py  # Canonical section inventory and required sections
+├── section_contract.py  # Section inventory; parse- and compliance-level required sections
 ├── matrix_literal.py    # The one GNN matrix-literal reader (stdlib only)
 ├── json.json       # JSON Schema for GNN model validation
 ├── yaml.yaml       # YAML schema definition

@@ -29,12 +29,17 @@ For complete pipeline documentation, see **[src/gnn/AGENTS.md](../../../src/gnn/
 
 ## Canonical Section Inventory
 
-A valid GNN file uses the following sections in the order below. Two distinct
-levels of obligation apply, and it is worth keeping them apart:
+A valid GNN file uses the following sections in the order below. The section
+contract (`src/gnn/schemas/section_contract.py`) defines two levels of
+obligation, and it is worth keeping them apart:
 
-- **Enforced** — listed in `src/gnn/schema/parser.py::REQUIRED_SECTIONS`. Absence is
-  a hard error: `validate_required_sections` emits `GNN-E001`
-  (*missing required section*) and the file fails type checking.
+- **Enforced** — the parse level, `PARSE_REQUIRED_SECTIONS`. Absence is a hard
+  error: `validate_required_sections` emits `GNN-E001` (*missing required
+  section*) and the file fails type checking.
+- **Compliance** — the rest of `COMPLIANCE_REQUIRED_SECTIONS`, required by the
+  formal schemas and the compliance gate. `gnn validate` reports a missing one
+  under `compliance` (and the language servers as `GNN-W004`) without changing
+  its exit code.
 - **Expected** — optional in the strict section inventory. Include the
   sections consumed by your chosen downstream steps and model contract.
 
@@ -43,15 +48,15 @@ levels of obligation apply, and it is worth keeping them apart:
 | 1 | `## GNNSection` | **Enforced** | `_parse_gnn_section` |
 | 2 | `## GNNVersionAndFlags` | **Enforced** | `_parse_version_section` |
 | 3 | `## ModelName` | **Enforced** | `_parse_model_name` |
-| 4 | `## ModelAnnotation` | Optional | `_parse_annotation` |
+| 4 | `## ModelAnnotation` | Compliance | `_parse_annotation` |
 | 5 | `## StateSpaceBlock` | **Enforced** | `_parse_state_space` |
 | 6 | `## Connections` | **Enforced** | `_parse_connections` |
-| 7 | `## InitialParameterization` | Expected | `_parse_parameters` |
+| 7 | `## InitialParameterization` | Compliance | `_parse_parameters` |
 | 8 | `## Equations` | Expected | `_parse_equations` |
-| 9 | `## Time` | Expected | `_parse_time` |
+| 9 | `## Time` | Compliance | `_parse_time` |
 | 10 | `## ActInfOntologyAnnotation` | Expected | `_parse_ontology` |
 | 11 | `## ModelParameters` | Expected | `_parse_model_parameters` |
-| 12 | `## Footer` | Expected | `_parse_footer` |
+| 12 | `## Footer` | Compliance | `_parse_footer` |
 | 13 | `## Signature` | Expected | `_parse_signature` |
 
 For native simulation, supply the concrete parameters required by the chosen
