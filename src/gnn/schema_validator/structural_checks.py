@@ -240,10 +240,12 @@ class StructuralChecksMixin:
                 section_name = line[3:].strip()
                 found_sections.append(section_name)
 
-        # Check for missing required sections
-        missing_sections = set(required_sections) - set(found_sections)
-        for section in missing_sections:
-            result.errors.append(f"Required section missing: {section}")
+        # Check for missing required sections, in the contract's canonical
+        # order so the error list is identical on every run.
+        present = set(found_sections)
+        for section in required_sections:
+            if section not in present:
+                result.errors.append(f"Required section missing: {section}")
 
         # Also check for required sections that exist but have no substantive content
         try:

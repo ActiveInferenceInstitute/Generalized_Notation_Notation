@@ -22,6 +22,7 @@
 src/gnn/extract/
 ├── __init__.py            # JSON envelope facade: extract_to_json, main (schema 1.0.0)
 ├── pomdp_extractor.py     # POMDP/state-space extraction (stdlib-only at module scope)
+├── model_kinds.py         # Model-kind taxonomy and detection (stdlib-only; re-exported by render)
 ├── continuous_spec.py     # Validated linear-Gaussian, per-factor and per-agent specifications (NumPy)
 ├── __main__.py            # python -m gnn.extract FILE [options] entry point
 ├── README.md              # Module documentation
@@ -42,6 +43,7 @@ src/gnn/extract/
 - `main(argv=None) -> int` — CLI wrapper; exit 0 on success, exit 1 on failure (repo convention).
 - `POMDPExtractor` — stdlib-only parser producing `POMDPStateSpace` (state factors, observation modalities, control factors, A/B/C/D/E matrices with `matrix_provenance`, continuous families with `x, F, H, Q, R`).
 - `extract_pomdp_from_file` / `extract_pomdp_from_content` / `canonicalize_pomdp` — functional surface of the extractor module.
+- `gnn.extract.model_kinds` — `ModelKind`, `detect_model_kinds`, `detect_model_kind` and `model_kinds_from_extraction(payload)`; stdlib-only, the single owner of model-kind classification (`gnn.render.pomdp_contract` re-exports it).
 - `OnErrorMode` (`"lenient" | "raise" | "collect"`) — structured error surfacing; parameter-parse failures are recorded in `matrix_provenance` in every mode.
 - `strict_probabilities` / `probability_atol` (`POMDPExtractor`, `extract_pomdp_from_*`, `extract_to_json`) — opt-in strict probability and dimension contract from `pomdp_stochastic.stochastic_diagnostics` (`GNN-E007` / `GNN-E002`); off by default.
 
@@ -68,5 +70,6 @@ The FEP_Formal bridge `verify-document` operation imports `gnn.extract.pomdp_ext
 - The public surface is exactly `__all__ = ["extract_to_json", "main"]` in `__init__.py`; the extractor module's functions are importable by path.
 - Keep `pomdp_extractor.py` stdlib-only at module scope; heavy or pipeline imports must stay lazy inside call paths.
 - The JSON envelope schema version is `1.0.0`; additive keys only, no breaking changes to `status`/`error` shapes.
-- Tests: `tests/cli/test_cli_extract.py`, `tests/gnn/test_pomdp_extractor_continuous.py`, `tests/gnn/test_pomdp_extractor_counts.py`, `tests/gnn/test_pomdp_extractor_errors.py`, `tests/gnn/test_pomdp_extractor_isolation.py`, `tests/gnn/test_pomdp_extractor_orientation.py`, `tests/extract/test_extract_mcp_tools.py`.
+- Tests: `tests/cli/test_cli_extract.py`, `tests/gnn/test_pomdp_extractor_continuous.py`, `tests/gnn/test_pomdp_extractor_counts.py`, `tests/gnn/test_pomdp_extractor_errors.py`, `tests/gnn/test_pomdp_extractor_isolation.py`, `tests/gnn/test_pomdp_extractor_orientation.py`, `tests/extract/test_extract_mcp_tools.py`, `tests/extract/test_model_kinds_leaf.py`.
+- Keep `model_kinds.py` stdlib-only; change model-kind predicates there, never in a renderer.
 - Maintain `README.md` alongside any surface change; the per-directory doc audit checks it.

@@ -20,10 +20,12 @@ referenced by DONE units, including resolved aliases and descendants. One
 writer must own a session/output directory at a time: atomic checkpoint
 replacement does not provide a cross-process execution lock.
 
-Manifest index schema 3.1 verifies the complete discovered artifact inventory,
-stream identities and top-level summary provenance. Missing entries, duplicate
-identities, escapes and inconsistent traces fail validation. Indexes below schema 3.1
-require explicit re-emission. Individual files are published atomically; a
+Manifest index schema 3.2 verifies the complete discovered artifact inventory,
+stream identities and top-level summary provenance, and adds the binary-artifact
+inventory (`binary_artifacts`, `binary_count`). Missing entries, duplicate
+identities, escapes and inconsistent traces fail validation. A schema 3.1 index
+is still accepted, with binary artifacts on disk reported as unrecorded; indexes
+below schema 3.1 require explicit re-emission. Individual files are published atomically; a
 crash across several manifest writes can require re-emission. Directory-only
 verification remains an explicitly narrower fallback.
 

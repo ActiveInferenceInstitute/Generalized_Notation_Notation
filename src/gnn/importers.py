@@ -49,6 +49,7 @@ in the same change that writes the pointer.
 Usage::
 
     python -m gnn.importers check --repo . --json
+    python -m gnn.importers check --repo . --typecheck
     python -m gnn.importers check --repo . --expected-commit 8f293d9b...
     python -m gnn.importers check --repo . --require-pointer \
         --workflow .github/workflows/ci.yml --job gnn-conformance
@@ -411,6 +412,29 @@ def _validate_spec(path: Path) -> List[str]:
     return [str(error) for error in errors] or ["invalid specification"]
 
 
+def _typecheck_spec(path: Path) -> List[str]:
+    """Run GNN's type checker on one specification; return its errors."""
+    from gnn.type_checker import GNNTypeChecker
+
+    try:
+        content = path.read_text(encoding="utf-8")
+        result = GNNTypeChecker().validate_content(content, source_name=path.name)
+    except (
+        OSError,
+        UnicodeDecodeError,
+        ValueError,
+        TypeError,
+        KeyError,
+        RecursionError,
+    ) as exc:
+        return [f"type checker raised {type(exc).__name__}: {exc}"]
+    if result.get("valid") is True:
+        return []
+    return sorted(str(error) for error in result.get("errors") or []) or [
+        "type check failed"
+    ]
+
+
 def _relative(path: Path, root: Path) -> str:
     """Return ``path`` relative to ``root`` when it is inside it, else the name."""
     try:
@@ -544,6 +568,7 @@ def check_importer(
     expected_tag: Optional[str] = None,
     expected_repository: Optional[str] = UPSTREAM_REPOSITORY,
     validate_specs: bool = True,
+    typecheck_specs: bool = False,
     require_pin: bool = True,
     pin_path: Optional[Path] = None,
     pin_party: Optional[str] = None,
@@ -557,6 +582,11 @@ def check_importer(
     and ``code`` so a caller can filter without parsing prose.
 
     Args:
+        typecheck_specs: Also run ``GNNTypeChecker`` on every specification
+            (needs ``validate_specs``). The compliance gate and the type
+            checker accept different files, so a consumer that wants both
+            verdicts asks for both; failures are ``spec-typecheck-failed``
+            and the report gains ``specs.typecheck``.
         pin_path: Read this pin instead of discovering one. Needed where a
             repository keeps a differently named custody pin
             (``fep_formal``'s ``source-pin.json``) or where the conventional
@@ -717,6 +747,23 @@ def check_importer(
                     "message": f"{spec.relative_to(repo_root)}: {errors[0]}",
                 }
             )
+        if typecheck_specs:
+            typecheck = report["specs"].setdefault(
+                "typecheck", {"checked": 0, "failed": []}
+            )
+            typecheck["checked"] += 1
+            type_errors = _typecheck_spec(spec)
+            if type_errors:
+                typecheck["failed"].append(
+                    {"file": str(spec.relative_to(repo_root)), "errors": type_errors}
+                )
+                findings.append(
+                    {
+                        "level": "error",
+                        "code": "spec-typecheck-failed",
+                        "message": f"{spec.relative_to(repo_root)}: {type_errors[0]}",
+                    }
+                )
 
     if pin is not None and not specs:
         findings.append(
@@ -802,6 +849,11 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         help="read the pin and list specifications without parsing them",
     )
     check.add_argument(
+        "--typecheck",
+        action="store_true",
+        help="also run GNN's type checker on each specification",
+    )
+    check.add_argument(
         "--allow-missing-pin",
         action="store_true",
         help="treat a missing pin as a warning instead of an error",
@@ -840,6 +892,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         expected_tag=args.expected_tag,
         expected_repository=args.expected_repository or None,
         validate_specs=not args.no_validate,
+        typecheck_specs=args.typecheck and not args.no_validate,
         require_pin=not args.allow_missing_pin,
         pin_path=Path(args.pin) if args.pin else None,
         pin_party=args.pin_party,

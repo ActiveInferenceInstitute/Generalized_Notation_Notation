@@ -19,60 +19,9 @@ class BinarySerializer(BaseGNNSerializer):
         # Create a comprehensive data structure for pickling
         # Complete model data for perfect round-trip
         complete_model_data: dict[str, Any] = {
-            "model_name": model.model_name,
-            "version": model.version,
-            "annotation": model.annotation,
-            "variables": [
-                {
-                    "name": var.name,
-                    "var_type": var.var_type.value
-                    if hasattr(var, "var_type")
-                    else "hidden_state",
-                    "data_type": var.data_type.value
-                    if hasattr(var, "data_type")
-                    else "categorical",
-                    "dimensions": var.dimensions if hasattr(var, "dimensions") else [],
-                }
-                for var in model.variables
-            ],
-            "connections": [
-                {
-                    "annotation": getattr(conn, "annotation", None),
-                    "source_variables": conn.source_variables
-                    if hasattr(conn, "source_variables")
-                    else [],
-                    "target_variables": conn.target_variables
-                    if hasattr(conn, "target_variables")
-                    else [],
-                    "connection_type": conn.connection_type.value
-                    if hasattr(conn, "connection_type")
-                    else "directed",
-                }
-                for conn in model.connections
-            ],
-            "parameters": [
-                {
-                    "name": param.name,
-                    "value": param.value,
-                    "param_type": getattr(param, "param_type", "constant"),
-                }
-                for param in model.parameters
-            ],
-            "equations": [
-                str(eq)
-                for eq in (model.equations if hasattr(model, "equations") else [])
-            ],
-            "time_specification": self._serialize_time_spec(model.time_specification)
-            if hasattr(model, "time_specification") and model.time_specification
-            else None,
-            "ontology_mappings": self._serialize_ontology_mappings(
-                model.ontology_mappings
-            )
-            if hasattr(model, "ontology_mappings")
-            else [],
+            **self._create_embedded_model_data(model),
             "created_at": model.created_at.isoformat(),
             "modified_at": model.modified_at.isoformat(),
-            "checksum": model.checksum,
         }
 
         # Pickle the complete data structure
@@ -86,60 +35,9 @@ class BinarySerializer(BaseGNNSerializer):
     ) -> None:
         """Serialize directly to binary pickle file."""
         complete_model_data: dict[str, Any] = {
-            "model_name": model.model_name,
-            "version": model.version,
-            "annotation": model.annotation,
-            "variables": [
-                {
-                    "name": var.name,
-                    "var_type": var.var_type.value
-                    if hasattr(var, "var_type")
-                    else "hidden_state",
-                    "data_type": var.data_type.value
-                    if hasattr(var, "data_type")
-                    else "categorical",
-                    "dimensions": var.dimensions if hasattr(var, "dimensions") else [],
-                }
-                for var in model.variables
-            ],
-            "connections": [
-                {
-                    "annotation": getattr(conn, "annotation", None),
-                    "source_variables": conn.source_variables
-                    if hasattr(conn, "source_variables")
-                    else [],
-                    "target_variables": conn.target_variables
-                    if hasattr(conn, "target_variables")
-                    else [],
-                    "connection_type": conn.connection_type.value
-                    if hasattr(conn, "connection_type")
-                    else "directed",
-                }
-                for conn in model.connections
-            ],
-            "parameters": [
-                {
-                    "name": param.name,
-                    "value": param.value,
-                    "param_type": getattr(param, "param_type", "constant"),
-                }
-                for param in model.parameters
-            ],
-            "equations": [
-                str(eq)
-                for eq in (model.equations if hasattr(model, "equations") else [])
-            ],
-            "time_specification": self._serialize_time_spec(model.time_specification)
-            if hasattr(model, "time_specification") and model.time_specification
-            else None,
-            "ontology_mappings": self._serialize_ontology_mappings(
-                model.ontology_mappings
-            )
-            if hasattr(model, "ontology_mappings")
-            else [],
+            **self._create_embedded_model_data(model),
             "created_at": model.created_at.isoformat(),
             "modified_at": model.modified_at.isoformat(),
-            "checksum": model.checksum,
         }
 
         with open(file_path, "wb") as f:

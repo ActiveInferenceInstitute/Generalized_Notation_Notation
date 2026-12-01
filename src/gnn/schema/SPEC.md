@@ -17,7 +17,8 @@ pulling pipeline weight.
     `GNNVariable` (name/type/dimensions/params), `GNNConnectionEdge`
     (src/tgt + optional annotations)
   - `REQUIRED_SECTIONS` and `validate_required_sections(content)` — section
-    presence checks with error codes (`GNN-E001`-style)
+    presence checks with error codes (`GNN-E001`-style), reported in document
+    order (never set order, which varies with the hash seed)
   - `GNN_MODEL_SCHEMA` — JSON Schema dict for a single parsed GNN model
   - `validate_gnn_object(obj)` — validate a dict against the schema
   - `parse_connections(content)` — extract edges with optional annotations

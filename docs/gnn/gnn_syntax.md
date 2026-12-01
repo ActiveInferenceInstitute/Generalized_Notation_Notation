@@ -231,8 +231,10 @@ the table order. Backend admission also checks the full set. For example,
 `{HYBRID, CONTINUOUS}` identifies a model that the current renderers refuse
 with `unsupported-composition`.
 
-The implementation is in
-[`pomdp_contract.py`](../../src/gnn/render/pomdp_contract.py).
+The implementation is the stdlib-only
+[`gnn.extract.model_kinds`](../../src/gnn/extract/model_kinds.py), re-exported
+unchanged by [`pomdp_contract.py`](../../src/gnn/render/pomdp_contract.py).
+`model_kinds_from_extraction` classifies a `gnn.extract` payload the same way.
 
 #### B-tensor orientation (canonical vs. textbook POMDP)
 

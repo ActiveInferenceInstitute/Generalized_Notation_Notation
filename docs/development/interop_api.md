@@ -1,7 +1,7 @@
 # Typed models and API consumer contract
 
 The distribution is `generalized-notation-notation`; [pyproject.toml](../../pyproject.toml)
-is authoritative for its version (`5.1.0`), its Python floor (`>=3.12,<3.15`) and its
+is authoritative for its version (`5.4.0`), its Python floor (`>=3.12,<3.15`) and its
 only console script (`gnn = gnn.cli:main`). `gnn.__version__` mirrors the pyproject
 version, and `gnn.api.MODULE_VERSION` re-exports it. Other version strings in the tree
 — for example the LSP fallback's `serverInfo` block — are separate identities and do
@@ -58,6 +58,33 @@ return variables and connections without `pomdp`. That key requires at
 least one parsed parameter with `InitialParameterization` provenance.
 A `pomdp` object can still be incomplete. Use `gnn extract --strict` and
 check the intended backend before treating a model as executable.
+
+## Model records and model kinds
+
+A consumer that reads models out of process can ask for one versioned record
+instead of composing the parser, extractor, classifier and gates itself:
+
+```bash
+PYTHONPATH="$PWD/src" uv run --frozen --no-sync python -m gnn.model_record input/gnn_files/discrete/actinf_pomdp_agent.md
+```
+
+[`gnn.model_record.read_model`](../../src/gnn/model_record.py) returns a
+`gnn-model-record/v1` mapping: the installed GNN identity, the source digest,
+the Markdown parser's view (variables with their verbatim declaration text,
+connections, parameters, ontology annotations, and every other section
+verbatim under `model.sections`), the `gnn.extract` payload with its collected
+errors, the model-kind set, the compliance gate (`validate_gnn_syntax`), the
+type checker, and ontology label resolution. `compliant` is true only when both
+gates pass. The record is deterministic for a given file and revision. The CLI
+prints the record and exits 0 for a compliant model, 1 otherwise.
+
+Model-kind classification lives in the stdlib-only leaf
+[`gnn.extract.model_kinds`](../../src/gnn/extract/model_kinds.py):
+`ModelKind`, `detect_model_kinds`, `detect_model_kind`, and
+`model_kinds_from_extraction` for a `gnn.extract` payload (which now carries
+`gnn_section`). `gnn.render.pomdp_contract` re-exports the same objects, so
+existing imports are unchanged; importing the leaf or the record reader does
+not load NumPy.
 
 ## HTTP applications
 
@@ -118,6 +145,9 @@ Dependency direction is pinned by
   `gnn.importers` or `gnn.operations` leaves `gnn.report`, `gnn.execute`,
   `gnn.cli`, `gnn.api`, `jax`, `matplotlib` and `pandas` unloaded, and building
   either FastAPI app leaves `gnn.cli` unloaded.
+- `gnn.extract` never imports `gnn.render`; `gnn.render.pomdp_contract`
+  re-exports the model-kind detector from `gnn.extract.model_kinds`, and
+  importing that leaf or `gnn.model_record` also leaves NumPy unloaded.
 
 The static checks resolve relative, function-scope, `TYPE_CHECKING` and literal
 `importlib.import_module` imports, so moving an edge into a function or a
