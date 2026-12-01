@@ -16,6 +16,7 @@ from typing import Any
 
 import numpy as np
 
+from gnn.render.framework_registry import refused_model_kinds
 from gnn.render.pomdp_contract import (
     ModelKind,
     _declared_b_order,
@@ -265,18 +266,11 @@ def build_thrml_payload(
         raise ValueError(f"unknown THRML options: {sorted(set(options) - OPTION_KEYS)}")
     _declared_dimensions(gnn_spec)
     kinds = detect_model_kinds(gnn_spec)
-    excluded = {
-        ModelKind.CONTINUOUS,
-        ModelKind.HYBRID,
-        ModelKind.NONSTATIONARY,
-        ModelKind.HIERARCHICAL,
-        ModelKind.LEARNING,
-        ModelKind.STRUCTURAL,
-    }
-    if kinds & excluded:
-        raise UnsupportedTHRMLModel(
-            f"unsupported model kinds for THRML: {sorted(kind.value for kind in kinds & excluded)}"
-        )
+    excluded = sorted(
+        kind.value for kind in kinds if kind.value in refused_model_kinds("thrml")
+    )
+    if excluded:
+        raise UnsupportedTHRMLModel(f"unsupported model kinds for THRML: {excluded}")
     if "control_mode" in options or "horizon" in options:
         raise UnsupportedTHRMLModel(
             "THRML fixed-action sampling does not optimize policies/EFE"

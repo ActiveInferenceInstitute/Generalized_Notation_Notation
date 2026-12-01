@@ -491,6 +491,47 @@ RENDER_CAPABILITY_DECLARATIONS: Mapping[str, Mapping[str, Tuple[str, ...]]] = (
 )
 
 
+#: Model kinds (``gnn.extract.model_kinds.ModelKind`` values) a frame's
+#: renderer refuses whatever its dimension declarations admit. The dimensions
+#: above gate continuous, composed and nonstationary families for every
+#: frame; these two renderers additionally refuse discrete families their
+#: mapping does not express, and read this table at render time so the
+#: declaration and the refusal cannot drift. bnlearn's source filtering
+#: needs a stationary finite model (flat or factored); the experimental THRML
+#: mapping has no hierarchical, learning or switching semantics. A frame
+#: absent from the table refuses no kind beyond its dimensions.
+RENDER_REFUSED_MODEL_KINDS: Mapping[str, frozenset[str]] = MappingProxyType(
+    {
+        "bnlearn": frozenset(
+            {
+                "multi_agent",
+                "hybrid",
+                "hierarchical",
+                "continuous",
+                "nonstationary",
+                "learning",
+                "structural",
+            }
+        ),
+        "thrml": frozenset(
+            {
+                "continuous",
+                "hybrid",
+                "nonstationary",
+                "hierarchical",
+                "learning",
+                "structural",
+            }
+        ),
+    }
+)
+
+
+def refused_model_kinds(framework: str) -> frozenset[str]:
+    """Return the model-kind values *framework*'s renderer refuses outright."""
+    return RENDER_REFUSED_MODEL_KINDS.get(framework, frozenset())
+
+
 def get_render_capabilities(framework: str) -> Mapping[str, Tuple[str, ...]]:
     """Return the frame's declared render capabilities.
 
