@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/schemas/run-summary-identity-v1.json",
+  "title": "GNN execution summary identity",
+  "description": "The identity fields of 00_pipeline_summary/pipeline_execution_summary.json, the terminal execution summary of a GNN run. Other summary fields (environment, performance, step output) are not constrained here. run_id names one invocation; run_hash is the content address of the inputs and identity configuration under run_hash_schema. The manifest index binds the whole summary through provenance.summary_sha256: the SHA-256 of json.dumps(summary, sort_keys=True, ensure_ascii=False) encoded as UTF-8 (gnn.pipeline.receipt_schemas.summary_sha256).",
+  "type": "object",
+  "required": ["run_id", "run_hash", "run_hash_schema", "overall_status", "steps"],
+  "properties": {
+    "run_id": {"type": "string", "minLength": 1},
+    "run_hash": {"type": ["string", "null"], "pattern": "^[0-9a-f]+$"},
+    "run_hash_schema": {"type": ["string", "null"]},
+    "overall_status": {
+      "enum": ["SUCCESS", "SUCCESS_WITH_WARNINGS", "PARTIAL_SUCCESS", "FAILED", "RUNNING"]
+    },
+    "start_time": {"type": ["string", "null"]},
+    "end_time": {"type": ["string", "null"]},
+    "run_session_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "artifact_inventory_contract": {"type": "string"},
+    "evidence_integrity": {
+      "type": "object",
+      "required": ["status"],
+      "properties": {"status": {"type": "string"}}
+    },
+    "planned_steps": {"type": "array", "items": {"type": "string"}},
+    "steps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["script_name", "status"],
+        "properties": {
+          "script_name": {"type": "string", "minLength": 1},
+          "step_number": {"type": "integer", "minimum": 0},
+          "status": {"type": "string", "minLength": 1},
+          "run_id": {"type": ["string", "null"]},
+          "artifacts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["path", "sha256"],
+              "properties": {
+                "path": {"type": "string", "minLength": 1},
+                "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

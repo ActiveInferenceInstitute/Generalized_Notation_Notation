@@ -12,6 +12,9 @@ Schema **source files** for validating or describing serialized GNN models:
 | `xsd.xsd` | XML Schema |
 | `asn1.asn1` | ASN.1 |
 | `pkl.pkl` | Pkl |
+| `run_summary_identity.schema.json` | JSON Schema 2020-12: run execution summary identity |
+| `run_manifest_index.schema.json` | JSON Schema 2020-12: run manifest index 3.2 |
+| `run_replay.schema.json` | JSON Schema 2020-12: `gnn.run_replay/v1` receipt |
 
 Two standard-library Python leaves live beside the schema files:
 `section_contract.py` (the section universe and required/optional

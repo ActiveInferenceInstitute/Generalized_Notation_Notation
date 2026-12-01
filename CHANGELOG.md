@@ -51,6 +51,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/) and [Semantic Ver
   grammars admit an `extension_section` after any section, and the language
   server no longer warns about registered or private extension sections.
   Parsers keep every extension section verbatim, as before.
+- `gnn.pipeline` imports lazily: the package root loads only the step
+  registry, the version and the default paths, and `gnn.pipeline.run_manifest`
+  no longer loads NumPy. JSON Schemas for the execution summary identity, the
+  manifest index (schema 3.2) and the `gnn.run_replay/v1` replay receipt ship in
+  `gnn.schemas`; `gnn.pipeline.receipt_schemas` loads them without the
+  pipeline's dependencies, and tests validate a real run's documents.
+  `from gnn.pipeline import *` works again (`resolve_step_numbers` was listed
+  in `__all__` but not defined at the root).
 
 ## [5.4.1] - 2026-12-01
 

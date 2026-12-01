@@ -14,7 +14,12 @@ schemas/
 ├── xsd.xsd         # XML Schema Definition for GNN XML format
 ├── proto.proto      # Protocol Buffers schema
 ├── asn1.asn1        # ASN.1 schema definition
-└── pkl.pkl          # PKL DSL schema reference
+├── pkl.pkl          # PKL DSL schema reference
+├── run_summary_identity.schema.json  # Run execution summary identity
+├── run_manifest_index.schema.json    # Run manifest index 3.2
+├── run_replay.schema.json            # gnn.run_replay/v1 receipt
+├── section_contract.py               # Section universe (stdlib leaf)
+└── extension_registry.py             # Extension-section registry (stdlib leaf)
 ```
 
 ## Extension-section registry

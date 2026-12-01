@@ -99,10 +99,10 @@ shared owners new code must reuse instead of re-implementing.
   `total_steps` to `len(step_registry.STEPS)`; `get_pipeline_status()` and
   `get_pipeline_info()` count steps from the registry-derived
   `_STEP_SCRIPT_BY_NUM`, so no module hardcodes 25.
-- **Path constants** — `config.DEFAULT_TARGET_DIR` (`"input/gnn_files"`) and
-  `config.DEFAULT_OUTPUT_DIR` (`"output"`) are the canonical defaults;
-  `execution` and the package defaults read them instead of repeating the
-  literals.
+- **Path constants** — `defaults.DEFAULT_TARGET_DIR` (`"input/gnn_files"`) and
+  `defaults.DEFAULT_OUTPUT_DIR` (`"output"`) are the canonical defaults, a
+  standard-library leaf that `config` re-exports; `execution` and the package
+  defaults read them instead of repeating the literals.
 - **Status set** — `execution._SUCCESS_STATUSES` (frozenset of `SUCCESS`,
   `SUCCESS_WITH_WARNINGS`, `SKIPPED`) is the one success predicate.
 - **Step-list normalization** — `execution.resolve_step_numbers()` is the one
@@ -115,7 +115,17 @@ shared owners new code must reuse instead of re-implementing.
 - **Package surface** — `pipeline/__init__.py` declares a typed, complete
   `__all__` that includes `resolve_step_numbers`, `get_module_info`,
   `validate_pipeline_step`, `discover_pipeline_steps`, `DEFAULT_TARGET_DIR`,
-  and `DEFAULT_OUTPUT_DIR`.
+  and `DEFAULT_OUTPUT_DIR`. The root is lazy (PEP 562): it imports only the
+  step registry, `_version` and `defaults`; configuration, execution and
+  health-check names import their submodule on first use. Keep new eager
+  imports out of the root.
+- **Run receipt schemas** — `receipt_schemas.py` (standard library only) owns
+  `RUN_REPLAY_SCHEMA`, `MANIFEST_INDEX_SCHEMA_VERSION`, the readable index
+  versions, `summary_sha256` and the loader for the published JSON Schemas in
+  `gnn.schemas` (`run_summary_identity`, `run_manifest_index`, `run_replay`).
+  `run_manifest.py` and `finalization.py` write those constants; change a
+  receipt shape and its schema together. `tests/pipeline/test_receipt_schemas.py`
+  validates a real run's documents.
 - **Step status type** — `pipeline.schemas.StepStatus` is the status literal;
   the former `PipelineContext` carrier is gone and has no replacement.
 
