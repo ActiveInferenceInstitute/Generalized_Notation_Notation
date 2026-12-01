@@ -2,12 +2,16 @@
 
 This directory holds round-trip tests, integration tests, and benchmarks for the GNN module.
 
-- **`round_trip_tester.py`** — Round-trip harness (`GNNRoundTripTester`, production helper used by `schema_validator`). Default config lists **21** format strings in `FORMAT_TEST_CONFIG['test_formats']` (**`markdown`** plus **20** targets). See **[../SPEC.md](../SPEC.md)** for how that relates to all **23** `GNNFormat` values and **22** serializers. The pytest suite exercising it lives in **`tests/testing/`**.
+- **`round_trip_tester.py`** — Round-trip harness (`GNNRoundTripTester`, production helper injected into `schema_validator` through `gnn.testing.create_round_trip_tester`). Default config lists **21** format strings in `FORMAT_TEST_CONFIG['test_formats']` (**`markdown`** plus **20** targets). See **[../SPEC.md](../SPEC.md)** for how that relates to all **23** `GNNFormat` values and **22** serializers. The pytest suite exercising it lives in **`tests/testing/`**.
 - **`README_round_trip.md`** — Methodology, configuration, and historical notes.
 - **`round_trip_reports/`** — Generated reports when enabled.
 - **`performance_benchmarks.py`**, **`test_*.py`** — Other tests as named.
 
 `GNNValidator` uses this harness for its JSON, XML and YAML round-trip checks.
+The validator sits in the reader core and never imports this package: callers
+inject the harness with
+`GNNValidator(enable_round_trip_testing=True, round_trip_tester_factory=create_round_trip_tester)`,
+where `create_round_trip_tester` is exported by `gnn.testing`.
 The adapter carries supplied parameter names and exact values into independent
 copies, retaining zero, false and nested containers alongside the existing
 variable dimensions and model metadata. A passing conversion is checked

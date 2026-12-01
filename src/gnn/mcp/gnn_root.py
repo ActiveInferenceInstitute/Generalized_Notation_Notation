@@ -126,7 +126,12 @@ def validate_gnn_content(
         }
 
     try:
-        validator = GNNValidator(enable_round_trip_testing=enable_round_trip)
+        from gnn.testing import create_round_trip_tester
+
+        validator = GNNValidator(
+            enable_round_trip_testing=enable_round_trip,
+            round_trip_tester_factory=create_round_trip_tester,
+        )
         with tempfile.TemporaryDirectory() as directory:
             temp_file = Path(directory) / "model.md"
             temp_file.write_text(content, encoding="utf-8")

@@ -8,6 +8,7 @@ import pytest
 from gnn.parsers import GNNParsingSystem
 from gnn.parsers.common import DataType
 from gnn.schema_validator import GNNParser, GNNValidator, ValidationLevel
+from gnn.testing import create_round_trip_tester
 from gnn.utils.runtime_safety.safe_eval import safe_literal_eval
 
 pytestmark = [pytest.mark.unit, pytest.mark.fast]
@@ -209,6 +210,7 @@ def test_validator_saved_artifacts_preserve_declared_datatype_and_values(
     monkeypatch.setitem(round_trip_config.OUTPUT_CONFIG, "save_test_artifacts", True)
     validator = GNNValidator(
         enable_round_trip_testing=True,
+        round_trip_tester_factory=create_round_trip_tester,
         enable_cross_validation=False,
         validation_level=ValidationLevel.ROUND_TRIP,
     )
