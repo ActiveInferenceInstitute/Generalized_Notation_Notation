@@ -7,6 +7,7 @@ from typing import Any, cast
 
 from .base_serializer import BaseGNNSerializer, comment_safe_json
 from .common import GNNInternalRepresentation
+from .identifiers import IDENTIFIER_RULES, identifier_map, module_identifier
 
 
 class TemporalSerializer(BaseGNNSerializer):
@@ -29,8 +30,12 @@ class TemporalSerializer(BaseGNNSerializer):
         lines: list[Any] = []
 
         # Header
-        model_name_clean = model.model_name.replace(" ", "").replace("-", "")
-        lines.append(f"---- MODULE {model_name_clean} ----")
+        rule = IDENTIFIER_RULES["tla_plus"]
+        module = module_identifier(model.model_name, rule)
+        names = identifier_map(
+            (var.name for var in model.variables), rule, taken=[module]
+        )
+        lines.append(f"---- MODULE {module} ----")
         lines.append("")
         lines.append("EXTENDS Naturals, Reals")
         lines.append("")
@@ -39,7 +44,7 @@ class TemporalSerializer(BaseGNNSerializer):
         if model.variables:
             lines.append("VARIABLES")
             var_names = [
-                var.name for var in sorted(model.variables, key=lambda v: v.name)
+                names[var.name] for var in sorted(model.variables, key=lambda v: v.name)
             ]
             lines.append("  " + ", ".join(var_names))
             lines.append("")
@@ -50,13 +55,13 @@ class TemporalSerializer(BaseGNNSerializer):
             for i, var in enumerate(sorted(model.variables, key=lambda v: v.name)):
                 connector = "/\\" if i > 0 else ""
                 tla_type = self._map_to_tla_type(var.data_type.value)
-                lines.append(f"  {connector} {var.name} \\in {tla_type}")
+                lines.append(f"  {connector} {names[var.name]} \\in {tla_type}")
             lines.append("")
 
         lines.append("====")
 
         # Embed complete model data as TLA+ comment for round-trip fidelity
-        model_data = self._create_embedded_model_data(model)
+        model_data = self._create_embedded_model_data(model, names)
 
         # Add embedded JSON data as TLA+ comment
         lines.append("\\* MODEL_DATA: " + comment_safe_json(model_data))
@@ -109,8 +114,12 @@ class TemporalSerializer(BaseGNNSerializer):
         lines: list[Any] = []
 
         # Header
-        model_name_clean = model.model_name.replace(" ", "").replace("-", "")
-        lines.append(f"module {model_name_clean} where")
+        rule = IDENTIFIER_RULES["agda"]
+        module = module_identifier(model.model_name, rule)
+        names = identifier_map(
+            (var.name for var in model.variables), rule, taken=[module]
+        )
+        lines.append(f"module {module} where")
         lines.append("")
         lines.append("open import Level")
         lines.append("open import Data.Nat")
@@ -122,11 +131,11 @@ class TemporalSerializer(BaseGNNSerializer):
             lines.append("-- Variables")
             for var in sorted(model.variables, key=lambda v: v.name):
                 agda_type = self._map_to_agda_type(var.data_type.value)
-                lines.append(f"postulate {var.name} : {agda_type}")
+                lines.append(f"postulate {names[var.name]} : {agda_type}")
             lines.append("")
 
         # Embed complete model data as Agda comment for round-trip fidelity
-        model_data = self._create_embedded_model_data(model)
+        model_data = self._create_embedded_model_data(model, names)
 
         # Add embedded JSON data as Agda comment
         lines.append("{- MODEL_DATA: " + comment_safe_json(model_data) + " -}")

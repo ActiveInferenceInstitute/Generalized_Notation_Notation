@@ -37,6 +37,7 @@ if TYPE_CHECKING:
     from gnn.types import ValidationResult
 
 from gnn.parsers.converters import ConversionError as _CanonicalConversionError
+from gnn.parsers.identifiers import restore_identifiers
 
 logger = logging.getLogger(__name__)
 
@@ -955,6 +956,7 @@ class BaseGNNParser(ABC):
                     model.ontology_mappings.append(mapping)
 
             model.equations.extend(self._read_embedded_equations(embedded_data))
+            restore_identifiers(model, embedded_data)
             result.model = model
             result.success = True
             return result
@@ -1041,6 +1043,7 @@ class BaseGNNParser(ABC):
                 result.model.ontology_mappings.append(mapping)
 
             result.model.equations.extend(self._read_embedded_equations(embedded_data))
+            restore_identifiers(result.model, embedded_data)
             return result
 
         except Exception as e:

@@ -7,6 +7,7 @@ from typing import Any, Dict
 
 from .base_serializer import BaseGNNSerializer, comment_lines, comment_safe_json
 from .common import GNNInternalRepresentation
+from .identifiers import IDENTIFIER_RULES, identifier_map
 
 
 class ProtobufSerializer(BaseGNNSerializer):
@@ -21,7 +22,10 @@ class ProtobufSerializer(BaseGNNSerializer):
         lines.append("")
 
         # Package declaration
-        package_name = model.model_name.lower().replace(" ", "_").replace("-", "_")
+        package_source = model.model_name.lower().replace(" ", "_").replace("-", "_")
+        package_name = identifier_map(
+            [package_source], IDENTIFIER_RULES["protobuf_package"]
+        )[package_source]
         lines.append(f"package {package_name};")
         lines.append("")
 

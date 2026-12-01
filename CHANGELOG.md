@@ -49,6 +49,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/) and [Semantic Ver
   no longer write `Generated: <now>`. Timestamps read from the source document
   are still written; clock timestamps need `include_timestamps=True` on a
   serializer or `GNNParsingSystem`, and `SOURCE_DATE_EPOCH` replaces them.
+- Serializers emit valid target-language identifiers for GNN names. `π`, `s'`
+  and reserved words such as `in`, `type` or `sig` were written verbatim into
+  TLA+, Coq, Alloy, Z, Scala, Haskell, Agda, Isabelle, Maxima and XSD, and
+  Haskell type names did not start with an uppercase letter. One helper,
+  `gnn.parsers.identifiers`, applies per-language rules and reserved-word
+  lists; `MODEL_DATA` records each changed spelling under `identifier_map`, and
+  readers restore the GNN names.
 
 ## [5.4.1] - 2026-12-01
 

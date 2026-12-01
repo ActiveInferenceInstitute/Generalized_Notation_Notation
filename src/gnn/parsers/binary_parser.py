@@ -29,6 +29,7 @@ from .common import (
     Variable,
     VariableType,
 )
+from .identifiers import restore_identifiers
 
 # ---------------------------------------------------------------------------
 # Restricted unpickling for untrusted .pickle input (CVE-2023-23933 class).
@@ -302,6 +303,7 @@ class PickleGNNParser(BaseGNNParser):
             )
             model.ontology_mappings.append(mapping)
 
+        restore_identifiers(model, data)
         return model
 
     def _parse_dict_data(self, data: Dict[str, Any], result: ParseResult) -> Any:

@@ -7,6 +7,12 @@ from typing import Any, cast
 
 from .base_serializer import BaseGNNSerializer, comment_lines, comment_safe_json
 from .common import GNNInternalRepresentation
+from .identifiers import (
+    IDENTIFIER_RULES,
+    identifier_map,
+    model_names,
+    module_identifier,
+)
 
 
 class ZNotationSerializer(BaseGNNSerializer):
@@ -17,7 +23,10 @@ class ZNotationSerializer(BaseGNNSerializer):
         lines: list[Any] = []
 
         # Z notation header
-        model_name_clean = model.model_name.replace(" ", "").replace("-", "")
+        rule = IDENTIFIER_RULES["z_notation"]
+        model_name_clean = module_identifier(model.model_name, rule)
+        schemas = [model_name_clean + suffix for suffix in ("", "State", "Operation")]
+        names = identifier_map(model_names(model), rule, taken=schemas)
         lines.extend(
             comment_lines(f"Z Notation Specification for {model.model_name}", "% ")
         )
@@ -29,7 +38,7 @@ class ZNotationSerializer(BaseGNNSerializer):
             lines.append("┌─ " + model_name_clean + " ─┐")
             for var in sorted(model.variables, key=lambda v: v.name):
                 z_type = self._map_to_z_type(var.data_type.value)
-                lines.append(f"│ {var.name}: {z_type}")
+                lines.append(f"│ {names[var.name]}: {z_type}")
             lines.append("└─────────────────┘")
             lines.append("")
 
@@ -37,11 +46,11 @@ class ZNotationSerializer(BaseGNNSerializer):
         lines.append("┌─ " + model_name_clean + "State ─┐")
         if model.variables:
             for var in sorted(model.variables, key=lambda v: v.name):
-                lines.append(f"│ {var.name}: ℕ")
+                lines.append(f"│ {names[var.name]}: ℕ")
             lines.append("│")
             lines.append("│ // State constraints")
             for var in model.variables:
-                lines.append(f"│ {var.name} ∈ ℕ")
+                lines.append(f"│ {names[var.name]} ∈ ℕ")
         lines.append("└─────────────────┘")
         lines.append("")
 
@@ -54,7 +63,7 @@ class ZNotationSerializer(BaseGNNSerializer):
         lines.append("")
 
         # Embed complete model data as Z notation comment for round-trip fidelity
-        model_data = self._create_embedded_model_data(model)
+        model_data = self._create_embedded_model_data(model, names)
 
         # Add embedded JSON data as Z notation comment
         lines.append("% MODEL_DATA: " + comment_safe_json(model_data))

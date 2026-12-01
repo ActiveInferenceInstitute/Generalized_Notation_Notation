@@ -7,6 +7,12 @@ from typing import Any, cast
 
 from .base_serializer import BaseGNNSerializer, block_comment_text, comment_safe_json
 from .common import GNNInternalRepresentation
+from .identifiers import (
+    IDENTIFIER_RULES,
+    identifier_map,
+    model_names,
+    module_identifier,
+)
 
 
 def coq_comment(text: str) -> str:
@@ -37,7 +43,9 @@ class CoqSerializer(BaseGNNSerializer):
         lines.append("")
 
         # Module
-        model_name_clean = model.model_name.replace(" ", "").replace("-", "")
+        rule = IDENTIFIER_RULES["coq"]
+        model_name_clean = module_identifier(model.model_name, rule)
+        names = identifier_map(model_names(model), rule, taken=[model_name_clean])
         lines.append(f"Module {model_name_clean}.")
         lines.append("")
 
@@ -46,13 +54,13 @@ class CoqSerializer(BaseGNNSerializer):
             lines.append("(* Variables *)")
             for var in sorted(model.variables, key=lambda v: v.name):
                 coq_type = self._map_to_coq_type(var.data_type.value)
-                lines.append(f"Parameter {var.name} : {coq_type}.")
+                lines.append(f"Parameter {names[var.name]} : {coq_type}.")
             lines.append("")
 
         lines.append(f"End {model_name_clean}.")
 
         # Embed complete model data as Coq comment for round-trip fidelity
-        model_data = self._create_embedded_model_data(model)
+        model_data = self._create_embedded_model_data(model, names)
 
         # Add embedded JSON data as Coq comment
         lines.append(

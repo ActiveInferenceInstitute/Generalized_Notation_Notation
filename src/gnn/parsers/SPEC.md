@@ -66,6 +66,13 @@
   escapes (and, in Coq and Isabelle comments, quotes as `\u0022`); the decoded
   value is unchanged. `tests/parsers/test_serializer_comment_safety.py` lexes
   every registered serializer's output with a multi-line annotation.
+- Native identifiers come from `identifiers.identifier_map` with the target
+  language's `IDENTIFIER_RULES` entry: valid unreserved names are kept, other
+  names are transliterated (`π` -> `pi`, `'` -> `_prime`), reserved words are
+  suffixed with `_` and collisions are numbered in sorted-name order.
+  `MODEL_DATA` records changed spellings under `identifier_map`
+  (emitted -> GNN name) and readers restore them
+  (`tests/parsers/test_serializer_identifiers.py`).
 - Serializations are deterministic: the same model gives the same bytes in
   every registered format. Readers record source-supplied `created_at` /
   `modified_at` in `GNNInternalRepresentation.authored_timestamps`, and those

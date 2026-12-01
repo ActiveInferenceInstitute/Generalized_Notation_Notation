@@ -7,6 +7,12 @@ from typing import Any, cast
 
 from .base_serializer import BaseGNNSerializer, break_comment_tokens, comment_safe_json
 from .common import GNNInternalRepresentation
+from .identifiers import (
+    IDENTIFIER_RULES,
+    identifier_map,
+    model_names,
+    module_identifier,
+)
 
 
 class IsabelleSerializer(BaseGNNSerializer):
@@ -17,7 +23,9 @@ class IsabelleSerializer(BaseGNNSerializer):
         lines: list[Any] = []
 
         # Theory header
-        model_name_clean = model.model_name.replace(" ", "").replace("-", "")
+        rule = IDENTIFIER_RULES["isabelle"]
+        model_name_clean = module_identifier(model.model_name, rule)
+        names = identifier_map(model_names(model), rule, taken=[model_name_clean])
         lines.append(f"theory {model_name_clean}")
         lines.append("imports Main")
         lines.append("begin")
@@ -33,13 +41,13 @@ class IsabelleSerializer(BaseGNNSerializer):
         if model.variables:
             for var in sorted(model.variables, key=lambda v: v.name):
                 isabelle_type = self._map_to_isabelle_type(var.data_type.value)
-                lines.append(f'type_synonym {var.name} = "{isabelle_type}"')
+                lines.append(f'type_synonym {names[var.name]} = "{isabelle_type}"')
             lines.append("")
 
         lines.append("end")
 
         # Embed complete model data as Isabelle comment for round-trip fidelity
-        model_data = self._create_embedded_model_data(model)
+        model_data = self._create_embedded_model_data(model, names)
 
         # Add embedded JSON data as Isabelle comment
         lines.append(

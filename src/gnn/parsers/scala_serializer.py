@@ -7,6 +7,12 @@ from typing import Any
 
 from .base_serializer import BaseGNNSerializer, comment_safe_json
 from .common import GNNInternalRepresentation
+from .identifiers import (
+    IDENTIFIER_RULES,
+    identifier_map,
+    model_names,
+    module_identifier,
+)
 
 
 class ScalaSerializer(BaseGNNSerializer):
@@ -25,8 +31,10 @@ class ScalaSerializer(BaseGNNSerializer):
         lines.append("")
 
         # Model object
-        model_name_clean = model.model_name.replace(" ", "").replace("-", "")
-        lines.append(f"object {model_name_clean}Model {{")
+        rule = IDENTIFIER_RULES["scala"]
+        object_name = module_identifier(model.model_name, rule, suffix="Model")
+        names = identifier_map(model_names(model), rule, taken=[object_name])
+        lines.append(f"object {object_name} {{")
         lines.append("")
 
         # State space definition
@@ -34,7 +42,7 @@ class ScalaSerializer(BaseGNNSerializer):
             lines.append("  // State Space")
             for var in sorted(model.variables, key=lambda v: v.name):
                 var_type = self._map_variable_type(var)
-                lines.append(f"  type {var.name} = {var_type}")
+                lines.append(f"  type {names[var.name]} = {var_type}")
             lines.append("")
 
         # Morphisms (connections)
@@ -47,16 +55,20 @@ class ScalaSerializer(BaseGNNSerializer):
                     ",".join(sorted(c.target_variables)),
                 ),
             )
-            for conn in sorted_conns:
-                for src in sorted(conn.source_variables):
-                    for tgt in sorted(conn.target_variables):
-                        lines.append(f"  val {src}To{tgt}: {src} => {tgt} = identity")
+            morphisms = dict.fromkeys(
+                (names[src], names[tgt])
+                for conn in sorted_conns
+                for src in sorted(conn.source_variables)
+                for tgt in sorted(conn.target_variables)
+            )
+            for src, tgt in morphisms:
+                lines.append(f"  val {src}To{tgt}: {src} => {tgt} = identity")
             lines.append("")
 
         lines.append("}")
 
         # Embed complete model data as Scala comment for round-trip fidelity
-        model_data = self._create_embedded_model_data(model)
+        model_data = self._create_embedded_model_data(model, names)
 
         # Add embedded JSON data as Scala comment
         lines.append("// MODEL_DATA: " + comment_safe_json(model_data))
