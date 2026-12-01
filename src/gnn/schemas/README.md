@@ -13,6 +13,12 @@ Schema files defining the structural contracts for valid GNN models across multi
 | `asn1.asn1` | ASN.1 | Formal notation schema |
 | `pkl.pkl` | PKL | Textual Apple PKL DSL serialization reference |
 
+## Python contracts
+
+- `section_contract.py` — canonical section inventory and required sections.
+- `matrix_literal.py` — `parse_matrix_literal`, the one reader for numeric
+  matrix literals, read against the `StateSpaceBlock` declaration.
+
 ## Usage
 
 Schemas are loaded by `gnn/schema_validator.py` during Steps 5–6 (type checking and validation).

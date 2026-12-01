@@ -1,13 +1,23 @@
 """Parameter assignment parsing and declaration-shape diagnostics.
 
-This lightweight boundary preserves symbolic and action-major layout semantics;
-it validates declared shapes, not scientific probability normalization.
+Values are read with :func:`gnn.schemas.matrix_literal.parse_matrix_literal`,
+the reader the Markdown parser and ``gnn.extract`` use, and compared with
+:func:`gnn.schemas.matrix_literal.declared_shape_agrees`. This lightweight
+boundary preserves symbolic and action-major layout semantics; it validates
+declared shapes, not scientific probability normalization.
 """
 
 import logging
 import re
 from collections.abc import Sequence
 from typing import Any, List, Optional
+
+from gnn.schemas.matrix_literal import (
+    declared_shape_agrees,
+    format_shape,
+    numeric_declared_shape,
+    parse_matrix_literal,
+)
 
 from .types import GNNParseError, GNNVariable
 
@@ -26,12 +36,11 @@ def _strip_parameter_comment(line: str) -> str:
     return line[: line.index("#")].strip()
 
 
-def _parse_parameter_value(raw_value: str) -> Any:
-    """Parse GNN tuple/braced parameter syntax as a Python literal structure."""
-    from gnn.utils.runtime_safety.safe_eval import safe_literal_eval
-
-    literal_text = raw_value.strip().replace("{", "[").replace("}", "]")
-    return safe_literal_eval(literal_text)
+def _parse_parameter_value(
+    raw_value: str, declared_shape: Optional[Sequence[int]] = None
+) -> Any:
+    """Parse a numeric parameter value with the shared matrix-literal reader."""
+    return parse_matrix_literal(raw_value, declared_shape)
 
 
 def _parameter_shape(value: Any) -> tuple[list[int], bool]:
@@ -50,37 +59,6 @@ def _parameter_shape(value: Any) -> tuple[list[int], bool]:
             ragged = True
         return [len(value), *first_shape], ragged
     return [], False
-
-
-def _numeric_dimensions(dimensions: list[str]) -> list[int] | None:
-    """Return numeric dimensions or None when any dimension is symbolic."""
-    try:
-        return [int(dim) for dim in dimensions]
-    except (TypeError, ValueError):
-        return None
-
-
-def _shape_for_comparison(
-    actual_shape: list[int], expected_shape: list[int]
-) -> list[int]:
-    """Normalize established GNN parameter layout conventions for comparison."""
-    if len(expected_shape) == 1 and len(actual_shape) == 2 and actual_shape[0] == 1:
-        return actual_shape[1:]
-    if len(expected_shape) == 2 and expected_shape[1] == 1:
-        if len(actual_shape) == 1 and actual_shape[0] == expected_shape[0]:
-            return expected_shape
-        if len(actual_shape) == 2 and actual_shape == [1, expected_shape[0]]:
-            return expected_shape
-    if len(expected_shape) == 3 and len(actual_shape) == 3:
-        action_major_shape = [expected_shape[2], expected_shape[0], expected_shape[1]]
-        if actual_shape == action_major_shape:
-            return expected_shape
-    return actual_shape
-
-
-def _format_shape(shape: list[int]) -> str:
-    """Format a numeric shape for diagnostics."""
-    return "scalar" if not shape else "x".join(str(part) for part in shape)
 
 
 def _validate_parameter_assignment(
@@ -104,7 +82,7 @@ def _validate_parameter_assignment(
         ]
 
     decl = var_map[variable_name]
-    expected_shape = _numeric_dimensions(decl.dimensions)
+    expected_shape = numeric_declared_shape(decl.dimensions)
     if expected_shape is None:
         logger.debug(
             "Symbolic dimensions for '%s', skipping numeric check: %s",
@@ -114,7 +92,7 @@ def _validate_parameter_assignment(
         return []
 
     try:
-        parsed_value = _parse_parameter_value(raw_value)
+        parsed_value = _parse_parameter_value(raw_value, expected_shape)
     except (SyntaxError, ValueError, TypeError) as e:
         logger.debug(
             "Could not parse parameterization for '%s', skipping shape check: %s",
@@ -124,8 +102,7 @@ def _validate_parameter_assignment(
         return []
 
     actual_shape, ragged = _parameter_shape(parsed_value)
-    comparable_shape = _shape_for_comparison(actual_shape, expected_shape)
-    if comparable_shape == expected_shape and not ragged:
+    if not ragged and declared_shape_agrees(actual_shape, expected_shape):
         return []
 
     ragged_suffix = " (ragged)" if ragged else ""
@@ -134,8 +111,8 @@ def _validate_parameter_assignment(
             code="GNN-E002",
             message=(
                 f"Matrix '{variable_name}': declared shape "
-                f"{_format_shape(expected_shape)} but parameterization has shape "
-                f"{_format_shape(comparable_shape)}{ragged_suffix}"
+                f"{format_shape(expected_shape)} but parameterization has shape "
+                f"{format_shape(actual_shape)}{ragged_suffix}"
             ),
             line=end_line,
             file=file_path,
