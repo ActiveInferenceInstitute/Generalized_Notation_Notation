@@ -3,10 +3,9 @@
 Serializes GNN internal representations to functional format.
 """
 
-import json
 from typing import Any, cast
 
-from .base_serializer import BaseGNNSerializer
+from .base_serializer import BaseGNNSerializer, comment_safe_json
 from .common import GNNInternalRepresentation
 
 
@@ -54,7 +53,7 @@ class FunctionalSerializer(BaseGNNSerializer):
         model_data = self._create_embedded_model_data(model)
 
         # Add embedded JSON data as Haskell comment
-        lines.append("-- MODEL_DATA: " + json.dumps(model_data, separators=(",", ":")))
+        lines.append("-- MODEL_DATA: " + comment_safe_json(model_data))
         lines.append("")
 
         return "\n".join(lines)

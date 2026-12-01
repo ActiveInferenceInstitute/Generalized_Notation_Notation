@@ -3,11 +3,21 @@
 Serializes GNN internal representations to Coq format.
 """
 
-import json
 from typing import Any, cast
 
-from .base_serializer import BaseGNNSerializer
+from .base_serializer import BaseGNNSerializer, block_comment_text, comment_safe_json
 from .common import GNNInternalRepresentation
+
+
+def coq_comment(text: str) -> str:
+    """Return ``text`` as one Coq comment.
+
+    Coq comments nest and read string literals, so ``(*`` and ``*)`` are
+    broken and every quote is doubled: an unpaired quote would open a string
+    that runs past the comment's end.
+    """
+    body = block_comment_text(text, "(*", "*)").replace('"', '""')
+    return f"(* {body} *)"
 
 
 class CoqSerializer(BaseGNNSerializer):
@@ -18,8 +28,9 @@ class CoqSerializer(BaseGNNSerializer):
         lines: list[Any] = []
 
         # Header
-        lines.append(f"(* GNN Model: {model.model_name} *)")
-        lines.append(f"(* {model.annotation} *)")
+        lines.append(coq_comment(f"GNN Model: {model.model_name}"))
+        if model.annotation:
+            lines.append(coq_comment(model.annotation))
         lines.append("")
         lines.append("Require Import Reals.")
         lines.append("Require Import List.")
@@ -45,7 +56,9 @@ class CoqSerializer(BaseGNNSerializer):
 
         # Add embedded JSON data as Coq comment
         lines.append(
-            "(* MODEL_DATA: " + json.dumps(model_data, separators=(",", ":")) + " *)"
+            "(* MODEL_DATA: "
+            + comment_safe_json(model_data, escape_quotes=True)
+            + " *)"
         )
         lines.append("")
 

@@ -37,6 +37,9 @@ so one heading names one section in every path.
    `self._create_embedded_model_data(model)`, never a hand-built copy, and restore it with
    `_parse_from_embedded_data` or `_restore_embedded_extensions`; the parametrized
    `tests/parsers/test_format_extension_sections.py` covers every registered serializer.
+   Write authored prose into comments with `comment_lines` / `block_comment_text`
+   and embed `MODEL_DATA` with `comment_safe_json` (all in `base_serializer.py`);
+   add the language's lexicon to `tests/parsers/test_serializer_comment_safety.py`.
 3. Register in **`PARSER_REGISTRY`** and, if applicable, **`SERIALIZER_REGISTRY`** in **`system.py`**.
 4. Add tests under `tests/` and extend `tests/testing/test_round_trip.py` (participation configured in `src/gnn/testing/round_trip_config.py`) if the format should participate in round-trip.
 

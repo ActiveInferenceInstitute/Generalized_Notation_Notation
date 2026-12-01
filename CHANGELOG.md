@@ -36,6 +36,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/) and [Semantic Ver
   (`A={[[0.9, 0.1], [0.1, 0.9]]}`) as `gnn.extract` does. They parsed to an
   empty list without a warning, because rows the braced-matrix reader could not
   read were dropped; such a row now keeps the value as text.
+- A multi-line `ModelAnnotation` stays inside comments in every serialization.
+  Lean, Z, Protobuf, PKL, BNF and EBNF commented only its first line, so the
+  rest became code; Coq, Maxima, Isabelle and XSD comments, PKL strings and the
+  block-comment `MODEL_DATA` payloads could be closed by delimiters in the text.
 
 ## [5.4.1] - 2026-12-01
 

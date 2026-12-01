@@ -5,7 +5,7 @@ Serializes GNN internal representations to ASN.1 format.
 
 from typing import Any
 
-from .base_serializer import BaseGNNSerializer
+from .base_serializer import BaseGNNSerializer, comment_lines
 from .common import GNNInternalRepresentation
 
 
@@ -28,9 +28,11 @@ class ASN1Serializer(BaseGNNSerializer):
 
         # Module comment
         lines.append("-- GNN Model Schema Definition")
-        lines.append(f"-- Model: {model.model_name}")
-        if model.annotation:
-            lines.append(f"-- {model.annotation.replace(chr(10), chr(10) + '-- ')}")
+        # An ASN.1 comment also ends at the next "--" on its line.
+        lines.extend(
+            comment_lines(f"Model: {model.model_name}", "-- ", forbidden=("--",))
+        )
+        lines.extend(comment_lines(model.annotation, "-- ", forbidden=("--",)))
         lines.append("")
 
         # Main model structure

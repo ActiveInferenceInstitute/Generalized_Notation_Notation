@@ -20,6 +20,15 @@ See **[SPEC.md](SPEC.md)** for the full layout table (`grammar_*`, `schema_*`, `
 
 `Connection.annotation` preserves the label after a connection's colon without changing source or target names. JSON/YAML interchange and embedded model dictionaries serialize this optional field, and reconstruction restores it. Older dictionaries that omit it retain `None`. The focused regression `tests/gnn/test_connection_annotation_roundtrip.py` exercises absent and Unicode labels across every registered serializer/parser pair; this is label-fidelity evidence, not a claim of complete model fidelity for every format.
 
+## Comments in serialized output
+
+A multi-line annotation stays documentation in every format. Line comments
+carry their prefix on every line, block comments and documentation elements
+cannot be closed by text inside them, and the embedded `MODEL_DATA` JSON escapes
+comment delimiters inside its strings without changing the decoded value. The
+comment text is documentation only; readers restore the annotation from
+`MODEL_DATA`.
+
 ## Pickle inputs
 
 Pickle inputs use `safe_pickle_load` and `safe_pickle_loads` in

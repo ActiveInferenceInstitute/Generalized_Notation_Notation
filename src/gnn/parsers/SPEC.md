@@ -56,6 +56,16 @@
   `BaseGNNParser._restore_embedded_extensions`. GNNSection, flags, Footer,
   Signature and custom sections therefore survive a round trip through every
   registered format (`tests/parsers/test_format_extension_sections.py`).
+- Authored prose stays inside native comments. Line-comment emitters write
+  every annotation line with the comment prefix (`base_serializer.comment_lines`);
+  block comments and documentation elements break their own delimiters
+  (`block_comment_text`, Coq also doubles quotes, Isabelle breaks cartouche
+  delimiters, XSD escapes markup); string literals escape line breaks (PKL
+  `pkl_string`). Embedded `MODEL_DATA` uses `comment_safe_json`, which writes
+  `/*`, `*/`, `(*`, `*)`, `{-`, `-}` and `--` inside JSON strings as `\u`
+  escapes (and, in Coq and Isabelle comments, quotes as `\u0022`); the decoded
+  value is unchanged. `tests/parsers/test_serializer_comment_safety.py` lexes
+  every registered serializer's output with a multi-line annotation.
 - Markdown reads bracket lists inside braces as `gnn.extract` does:
   `{[[a, b], [c, d]]}` and `{[a, b], [c, d]}` are 2x2, `{[a, b]}` is a vector
   and `{[a, b],}` is 1xN. A braced row the reader cannot parse keeps the whole

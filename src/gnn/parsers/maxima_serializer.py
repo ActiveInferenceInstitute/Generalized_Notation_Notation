@@ -3,10 +3,9 @@
 Serializes GNN internal representations to Maxima format.
 """
 
-import json
 from typing import Any
 
-from .base_serializer import BaseGNNSerializer
+from .base_serializer import BaseGNNSerializer, block_comment_text, comment_safe_json
 from .common import GNNInternalRepresentation
 
 
@@ -18,8 +17,9 @@ class MaximaSerializer(BaseGNNSerializer):
         lines: list[Any] = []
 
         # Header
-        lines.append(f"/* GNN Model: {model.model_name} */")
-        lines.append(f"/* {model.annotation} */")
+        lines.append(self._comment(f"GNN Model: {model.model_name}"))
+        if model.annotation:
+            lines.append(self._comment(model.annotation))
         lines.append("")
 
         # Variables
@@ -59,19 +59,22 @@ class MaximaSerializer(BaseGNNSerializer):
             lines.append("/* Equations */")
             for eq in model.equations:
                 if hasattr(eq, "content"):
-                    lines.append(f"/* {eq.content} */")
+                    lines.append(self._comment(eq.content))
             lines.append("")
 
         # Embed complete model data as Maxima comment for round-trip fidelity
         model_data = self._create_embedded_model_data(model)
 
         # Add embedded JSON data as Maxima comment
-        lines.append(
-            "/* MODEL_DATA: " + json.dumps(model_data, separators=(",", ":")) + " */"
-        )
+        lines.append("/* MODEL_DATA: " + comment_safe_json(model_data) + " */")
         lines.append("")
 
         return "\n".join(lines)
+
+    @staticmethod
+    def _comment(text: str) -> str:
+        """Return ``text`` as one Maxima comment (``/*`` and ``*/`` broken)."""
+        return f"/* {block_comment_text(text, '/*', '*/')} */"
 
     def _serialize_time_spec(self, time_spec: Any) -> Any:
         """Serialize time specification object."""
