@@ -26,6 +26,7 @@ from typing import (
     List,
     Optional,
     Protocol,
+    Set,
     Type,
     TypeVar,
     Union,
@@ -496,6 +497,13 @@ class GNNInternalRepresentation:
     # Extension points
     extensions: Dict[str, Any] = field(default_factory=dict)
     raw_sections: Dict[str, str] = field(default_factory=dict)
+
+    # Timestamp fields ("created_at", "modified_at") that a reader took from
+    # the source document. The others hold the parse clock, which serializers
+    # omit unless asked to include timestamps.
+    authored_timestamps: Set[str] = field(
+        default_factory=set, compare=False, repr=False
+    )
 
     def get_variables_by_type(self, var_type: VariableType) -> List[Variable]:
         """Get all variables of a specific type."""

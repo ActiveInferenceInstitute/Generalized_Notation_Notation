@@ -4,7 +4,6 @@ Serializes GNN internal representations to Apple's PKL configuration language
 (``.pkl``). Python pickle output is the separate ``BinarySerializer``.
 """
 
-from datetime import datetime
 from typing import Any
 
 from .base_serializer import BaseGNNSerializer, comment_lines, comment_safe_json
@@ -44,7 +43,8 @@ class PKLSerializer(BaseGNNSerializer):
         lines.extend(comment_lines(f"GNN Model: {model.model_name}", "/// "))
         if model.annotation:
             lines.extend(comment_lines(f"Annotation: {model.annotation}", "/// "))
-        lines.append(f"/// Generated: {datetime.now().isoformat()}")
+        if generated_at := self._generated_at():
+            lines.append(f"/// Generated: {generated_at}")
         lines.append("/// Enhanced by GNN PKL Serializer")
         lines.append("///")
         lines.append("")

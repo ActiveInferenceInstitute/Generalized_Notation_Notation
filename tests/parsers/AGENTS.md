@@ -34,3 +34,8 @@ annotation through every registered serializer, strips each target language's
 comments, strings and documentation elements with a small lexer, and asserts
 that no annotation line remains in code; data formats must hold the annotation
 as one value.
+
+`test_serializer_determinism.py` serializes two parses of one source, whose
+parse clocks differ, through every registered serializer and requires identical
+bytes; it also covers source-supplied timestamps, `include_timestamps` and
+`SOURCE_DATE_EPOCH`.

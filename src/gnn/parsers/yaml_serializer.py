@@ -97,8 +97,7 @@ class YAMLSerializer(BaseGNNSerializer):
                     model.ontology_mappings, key=lambda m: m.variable_name
                 )
             ],
-            "created_at": model.created_at.isoformat(),
-            "modified_at": model.modified_at.isoformat(),
+            **self._timestamps(model),
         }
 
         if not HAS_YAML:

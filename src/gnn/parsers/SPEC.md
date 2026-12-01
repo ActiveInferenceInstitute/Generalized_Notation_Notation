@@ -66,6 +66,13 @@
   escapes (and, in Coq and Isabelle comments, quotes as `\u0022`); the decoded
   value is unchanged. `tests/parsers/test_serializer_comment_safety.py` lexes
   every registered serializer's output with a multi-line annotation.
+- Serializations are deterministic: the same model gives the same bytes in
+  every registered format. Readers record source-supplied `created_at` /
+  `modified_at` in `GNNInternalRepresentation.authored_timestamps`, and those
+  are always written. Parse-clock stamps and generation times need
+  `include_timestamps=True` (`BaseGNNSerializer`, `GNNParsingSystem`);
+  `SOURCE_DATE_EPOCH` replaces them when set
+  (`tests/parsers/test_serializer_determinism.py`).
 - Markdown reads bracket lists inside braces as `gnn.extract` does:
   `{[[a, b], [c, d]]}` and `{[a, b], [c, d]}` are 2x2, `{[a, b]}` is a vector
   and `{[a, b],}` is 1xN. A braced row the reader cannot parse keeps the whole

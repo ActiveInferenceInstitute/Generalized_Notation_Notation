@@ -245,8 +245,10 @@ class PickleGNNParser(BaseGNNParser):
         try:
             if "created_at" in data:
                 model.created_at = datetime.fromisoformat(data["created_at"])
+                model.authored_timestamps.add("created_at")
             if "modified_at" in data:
                 model.modified_at = datetime.fromisoformat(data["modified_at"])
+                model.authored_timestamps.add("modified_at")
         except (ValueError, TypeError) as e:
             logger.debug("Timestamp parsing failed, skipping optional metadata: %s", e)
 

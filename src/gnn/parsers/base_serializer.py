@@ -16,9 +16,11 @@ nothing.
 """
 
 import json
+import os
 import re
 from abc import ABC, abstractmethod
-from typing import Any, Dict, Iterable, List, cast
+from datetime import UTC, datetime
+from typing import Any, Dict, Iterable, List, Optional, cast
 
 from .common import GNNInternalRepresentation
 
@@ -28,6 +30,26 @@ _COMMENT_STAR = re.compile(r"(?<=[/(])\*|\*(?=[/)])")
 _COMMENT_DASH = re.compile(r"(?<=[-{])-|-(?=[-}])")
 #: One JSON escape sequence (``json.dumps`` output only uses escapes in strings).
 _JSON_ESCAPE = re.compile(r"\\.")
+
+#: Model timestamp fields a serialization may write.
+TIMESTAMP_FIELDS = ("created_at", "modified_at")
+
+
+def source_date_epoch() -> Optional[datetime]:
+    """Return ``SOURCE_DATE_EPOCH`` as a UTC datetime, or ``None`` when unset.
+
+    Raises:
+        ValueError: The variable is set but is not a non-negative integer
+            number of seconds, as the reproducible-builds convention requires.
+    """
+    value = os.environ.get("SOURCE_DATE_EPOCH")
+    if value is None or value == "":
+        return None
+    if not value.isdigit():
+        raise ValueError(
+            f"SOURCE_DATE_EPOCH must be a non-negative integer, got {value!r}"
+        )
+    return datetime.fromtimestamp(int(value), tz=UTC)
 
 
 def break_comment_tokens(text: str, tokens: Iterable[str]) -> str:
@@ -80,11 +102,46 @@ def comment_safe_json(data: Any, *, escape_quotes: bool = False) -> str:
 
 
 class BaseGNNSerializer(ABC):
-    """Base class for all GNN serializers with common utility methods."""
+    """Base class for all GNN serializers with common utility methods.
 
-    def __init__(self) -> None:
-        """Initialize the instance."""
+    Serializations are deterministic by default: the same model gives the same
+    bytes. A timestamp a reader took from the source document
+    (``model.authored_timestamps``) is model data and is always written. The
+    parse clock (``created_at`` / ``modified_at`` of a model parsed from a
+    source without them) and a generation time are written only when
+    ``include_timestamps`` is true; ``SOURCE_DATE_EPOCH`` then replaces them.
+    """
+
+    def __init__(self, *, include_timestamps: bool = False) -> None:
+        """Initialize the instance.
+
+        Args:
+            include_timestamps: Also write parse-clock and generation
+                timestamps, which make the output differ between runs.
+        """
         self.format_name = self.__class__.__name__.replace("Serializer", "").lower()
+        self.include_timestamps = include_timestamps
+
+    def _timestamps(self, model: GNNInternalRepresentation) -> Dict[str, str]:
+        """Return the model timestamps this serialization writes, as ISO text."""
+        authored: set[str] = getattr(model, "authored_timestamps", set())
+        epoch = source_date_epoch() if self.include_timestamps else None
+        stamps: Dict[str, str] = {}
+        for name in TIMESTAMP_FIELDS:
+            value = getattr(model, name, None)
+            if name not in authored:
+                if not self.include_timestamps:
+                    continue
+                value = epoch or value
+            if value is not None:
+                stamps[name] = value.isoformat()
+        return stamps
+
+    def _generated_at(self) -> Optional[str]:
+        """Return the generation time to write, or ``None`` by default."""
+        if not self.include_timestamps:
+            return None
+        return (source_date_epoch() or datetime.now()).isoformat()
 
     @abstractmethod
     def serialize(self, model: GNNInternalRepresentation) -> str:

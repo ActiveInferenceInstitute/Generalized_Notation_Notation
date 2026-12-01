@@ -29,6 +29,16 @@ comment delimiters inside its strings without changing the decoded value. The
 comment text is documentation only; readers restore the annotation from
 `MODEL_DATA`.
 
+## Reproducible output
+
+Serializing the same model gives the same bytes in every registered format.
+Timestamps a reader took from the source document (JSON, YAML and pickle
+`created_at` / `modified_at`, recorded in `model.authored_timestamps`) are model
+data and are always written. The parse clock and the PKL / Python `Generated:`
+line are written only with `include_timestamps=True` on a serializer or
+`GNNParsingSystem`; `SOURCE_DATE_EPOCH`, when set, then replaces them, and a
+malformed value raises `ValueError`.
+
 ## Pickle inputs
 
 Pickle inputs use `safe_pickle_load` and `safe_pickle_loads` in
