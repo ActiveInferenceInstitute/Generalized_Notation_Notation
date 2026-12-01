@@ -131,7 +131,7 @@ def test_experimental_and_kind_refusing_frameworks() -> None:
     assert "thrml" not in caps.admissible_frameworks("flat", include_experimental=False)
     assert "bnlearn" not in caps.admissible_frameworks("learning")
     assert caps.kind_admission("bnlearn", "learning") == (
-        "unsupported-model-kind: bnlearn refuses ['learning']"
+        "unsupported-bnlearn: refuses model kinds ['learning']"
     )
     # A kind set without continuous is admitted exactly when every member is.
     assert caps.admissible_frameworks("factored,learning") == tuple(
@@ -177,7 +177,7 @@ def test_kind_admission_agrees_with_the_render_gate(tmp_path: Path) -> None:
             context = (path.name, frame, sorted(kind.value for kind in kinds))
             if reason is None:
                 continue
-            if reason.startswith("unsupported-model-kind:"):
+            if reason.startswith(f"unsupported-{frame}:"):
                 # Renderer-level refusal: the gate admits, the renderer refuses.
                 success, message, files = render_gnn_spec(
                     pomdp_to_gnn_spec(pomdp),

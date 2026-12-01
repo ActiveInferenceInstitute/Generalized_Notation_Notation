@@ -244,9 +244,10 @@ def kind_admission(framework: str, kinds: KindsInput) -> Optional[str]:
     the Step 11 gate's refusal prefixes (``unsupported-composition:``,
     ``unsupported-factored-continuous:``, ``unsupported-nonstationary:``,
     ``unsupported-continuous-state:``, ``structural-spec:``,
-    ``unsupported-discrete-state:``) and ``unsupported-model-kind:`` for a
-    kind the framework's renderer refuses outright. Raises ``ValueError`` for
-    an unregistered framework or an invalid kind set.
+    ``unsupported-discrete-state:``); a kind the framework's renderer refuses
+    outright (``gnn.render.kind_refusals``) is reported under the renderer's
+    own declared refusal class, as the renderer reports it. Raises
+    ``ValueError`` for an unregistered framework or an invalid kind set.
     """
     if framework not in FRAMEWORK_REGISTRY:
         raise ValueError(f"unknown render framework {framework!r}")
@@ -308,7 +309,7 @@ def kind_admission(framework: str, kinds: KindsInput) -> Optional[str]:
         )
     refused = sorted(values & refused_model_kinds(framework))
     if refused:
-        return f"unsupported-model-kind: {framework} refuses {refused}"
+        return f"unsupported-{framework}: refuses model kinds {refused}"
     return None
 
 
