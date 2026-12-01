@@ -607,3 +607,25 @@ def validate_dimension_compatibility(
         "variables_checked": list(dims.keys()),
         "dimension_map": dims,
     }
+
+
+def parameter_shape_errors(content: str) -> list[str]:
+    """Return ``[GNN-E002]`` errors for values that contradict their declaration.
+
+    Each ``InitialParameterization`` value with an integer ``StateSpaceBlock``
+    declaration is read with the shared matrix-literal reader
+    (:func:`gnn.schemas.matrix_literal.parse_matrix_literal`) and compared
+    with :func:`gnn.schemas.matrix_literal.declared_shape_agrees` — the same
+    check ``gnn validate`` runs (``gnn.schema.validate_matrix_dimensions``).
+    Symbolic declarations, undeclared names and non-numeric values are not
+    shape-checked here.
+    """
+    from gnn.schema import parse_state_space, validate_matrix_dimensions
+
+    variables, _ = parse_state_space(content)
+    return [
+        f"[{error.code}] {error.message}"
+        + (f" (line {error.line})" if error.line else "")
+        for error in validate_matrix_dimensions(content, variables)
+        if error.severity == "error"
+    ]

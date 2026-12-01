@@ -47,6 +47,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/) and [Semantic Ver
   after an inline `#` comment, reads `{a,b}` and `name = {...}` instead of
   returning `None`, and `gnn validate` no longer reports a scalar for a `[1]`
   declaration as a dimension mismatch.
+- The type checker reports `[GNN-E002]` when an `InitialParameterization`
+  value's shape contradicts its declared dimensions, in every mode; a strict
+  Step 5 run fails on it. Every model under `input/gnn_files` passes.
 
 ## [5.4.1] - 2026-12-01
 

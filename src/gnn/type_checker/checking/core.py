@@ -24,6 +24,7 @@ from ..estimation.strategies import VariableMap, calculate_complexity
 from .dimensions import (
     extract_b_matrix_evidence,
     extract_gnn_dimensions_with_diagnostics,
+    parameter_shape_errors,
     validate_dimension_compatibility,
 )
 from .rules import (
@@ -245,7 +246,9 @@ class GNNTypeChecker:
             "nothing to do" is a warning, not a hard error (matching
             Steps 12/16 and the render step);
             ``False`` (exit 1) on a hard failure (exception while
-            processing, or strict-mode B-orientation contradictions).
+            processing, or a strict-mode ``[GNN-E002]`` error: a B-orientation
+            contradiction or a parameter value whose shape contradicts its
+            declaration).
         """
         logger = logging.getLogger("type_checker")
 
@@ -279,7 +282,7 @@ class GNNTypeChecker:
                 "type_analysis": [],
             }
             hard_failure = False
-            b_orientation_failed = False
+            declaration_contradicted = False
             strict = bool(kwargs.get("strict", self.strict_mode))
             estimate_resources = bool(kwargs.get("estimate_resources", False))
 
@@ -359,7 +362,7 @@ class GNNTypeChecker:
                         "[GNN-E002]" in str(error)
                         for error in validation_result.get("errors", [])
                     ):
-                        b_orientation_failed = True
+                        declaration_contradicted = True
 
             check_file_work(deadline, cancel_token)
             results_file = output_dir / "type_check_results.json"
@@ -398,11 +401,11 @@ class GNNTypeChecker:
             if hard_failure:
                 log_step_error(logger, "Type checking failed")
                 return False
-            if strict and b_orientation_failed:
+            if strict and declaration_contradicted:
                 log_step_error(
                     logger,
-                    "Type checking failed (strict mode: B orientation "
-                    "contradictions [GNN-E002] are errors)",
+                    "Type checking failed (strict mode: [GNN-E002] B orientation "
+                    "and parameter shape contradictions are errors)",
                 )
                 return False
             log_step_warning(
@@ -573,6 +576,13 @@ class GNNTypeChecker:
                 validation_result["valid"] = False
             for warning in dim_check["warnings"]:
                 validation_result["warnings"].append(warning)
+
+        # A parameter value whose shape contradicts its declared dimensions
+        # is an error in every mode (``[GNN-E002]``).
+        shape_errors = parameter_shape_errors(content)
+        if shape_errors:
+            validation_result["errors"].extend(shape_errors)
+            validation_result["valid"] = False
 
         resources = estimate_file_resources(content)
         validation_result["resource_estimation"] = resources
