@@ -22,6 +22,14 @@ Package root; every module lives under `src/gnn/`.
   ratchet are enforced by
   [`scripts/check_thin_orchestrators.py`](../scripts/check_thin_orchestrators.py)
   with `thin_orchestrator_caps.json`. Domain logic belongs in the module package.
+- The reader core (`gnn.utils`, `gnn.parsers`, `gnn.schemas`, `gnn.extract`,
+  `gnn.types`, `gnn.type_checker`, `gnn.schema_validator`, `gnn.model_record`,
+  and the rest of `tests/architecture/core_layers.py`) never imports a runtime
+  package (`gnn.pipeline`, `gnn.execute`, `gnn.render`, `gnn.processing`,
+  `gnn.testing`, transports, step modules), eagerly or lazily
+  ([`test_core_layering.py`](../tests/architecture/test_core_layering.py)).
+  Share code through a standard-library leaf the runtime re-exports, or inject
+  it; the upward-alias allowlist may only shrink.
 - Every directly runnable `gnn/[0-9]*_*.py` carries the stdlib-shadowing guard
   ahead of its first import
   ([`scripts/check_stdlib_shadow_guard.py`](../scripts/check_stdlib_shadow_guard.py)).

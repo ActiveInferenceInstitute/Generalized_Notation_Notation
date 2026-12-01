@@ -255,6 +255,24 @@ The static checks resolve relative, function-scope, `TYPE_CHECKING` and literal
 `importlib.import_module` imports, so moving an edge into a function or a
 string does not hide it.
 
+The reader core is decycled from the runtime layers
+([`tests/architecture/test_core_layering.py`](../../tests/architecture/test_core_layering.py)).
+The core packages (`gnn.utils`, `gnn.parsers`, `gnn.schemas`, `gnn.schema`,
+`gnn.extract`, `gnn.types`, `gnn.type_checker`, `gnn.schema_validator`,
+`gnn.model_record`, `gnn.importers`, `gnn.frameworks`, `gnn.ontology` and the
+RxInfer interchange modules) import only core packages, in any scope, and in a
+fresh interpreter importing every core module and resolving every lazily
+exported core name loads no runtime package. The primitives they share with the
+runtime live in standard-library leaves that the runtime re-exports (the run
+context, the subprocess envelope and sandbox, the julia probe, worker-limit
+admission, the model-source filename rule); the type checker and the schema
+validator take model-source selection and the round-trip tester by injection.
+Three upward alias modules in `gnn.utils.pipeline_orchestration` re-export the
+registry-bound helpers that moved to `gnn.pipeline` and form a frozen allowlist
+([`core_layers.py`](../../tests/architecture/core_layers.py)) that may only
+shrink. The strongly connected components of the package graph are frozen too,
+so an import cycle can only shrink.
+
 ## Version limits
 
 - Python `>=3.12,<3.15`, declared once in [pyproject.toml](../../pyproject.toml).

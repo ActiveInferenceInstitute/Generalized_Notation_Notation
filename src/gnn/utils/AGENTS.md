@@ -226,7 +226,11 @@ Each helper below is the only implementation of its concern; import it from the 
   to `gnn.pipeline.step_dependencies`, `gnn.pipeline.step_script` and
   `gnn.pipeline.step_prerequisites`; `src/gnn/main.py` and the frozen
   `_EXPORT_MAP` keep those paths alive. The allowlist is frozen in
-  `tests/architecture/core_layers.py` and may only shrink.
+  `tests/architecture/core_layers.py` and may only shrink; the ratchet is
+  `tests/architecture/test_core_layering.py`. Primitives this package shares
+  with the runtime live in its standard-library leaves (`runtime_safety`'s run
+  context, subprocess envelope, sandbox, script deadline, julia probe and
+  worker admission, plus `model_sources`), which the runtime re-exports.
 
 ---
 
