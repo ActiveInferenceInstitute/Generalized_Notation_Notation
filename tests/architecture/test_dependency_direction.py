@@ -29,7 +29,11 @@ Directions pinned here:
   the API re-exports);
 * reciprocal pairs: the set of top-level packages that import each other is
   frozen, so a new two-way dependency fails and a removed one must be
-  deleted from the list.
+  deleted from the list (edges out of the allowlisted upward aliases in
+  ``core_layers.py`` do not count).
+
+``test_core_layering.py`` holds the reader-core ratchet built on the same
+scanner.
 """
 
 from __future__ import annotations

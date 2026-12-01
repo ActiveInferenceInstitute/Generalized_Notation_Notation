@@ -1,10 +1,36 @@
-"""The frozen allowlist of upward aliases out of ``gnn.utils``.
+"""The reader/core layer of ``gnn`` and its frozen upward-alias allowlist.
 
-``test_dependency_direction.py`` excludes these alias edges when it measures
-reciprocal package pairs: an alias only re-exports objects that moved up.
+Shared by ``test_core_layering.py`` (the core-layer ratchet) and
+``test_dependency_direction.py`` (the reciprocal-pair ratchet).
 """
 
 from __future__ import annotations
+
+#: Top-level ``gnn`` groups of the reader/core layer: model parsing,
+#: extraction, schemas and contracts, type checking and validation, the model
+#: record and importer pins, and the shared ``gnn.utils`` infrastructure. A core
+#: package imports only core packages. ``ontology`` is here because the model
+#: record and the reader profile read its bridge, and it imports only
+#: ``gnn.utils``. ``gnn.capabilities`` is not: it describes the runtime (renderer
+#: inventory, receipt schemas) and so sits above the core.
+CORE_PACKAGES: frozenset[str] = frozenset(
+    {
+        "extract",
+        "frameworks",
+        "importers",
+        "model_record",
+        "ontology",
+        "parsers",
+        "rxinfer_bridge",
+        "rxinfer_interchange",
+        "schema",
+        "schema_validator",
+        "schemas",
+        "type_checker",
+        "types",
+        "utils",
+    }
+)
 
 #: Upward alias modules: the only core modules that import a runtime
 #: package. Each re-exports objects whose implementation moved to
