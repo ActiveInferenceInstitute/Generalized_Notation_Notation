@@ -12,7 +12,7 @@ the bundled JSON-RPC server on standard input and output.
 
 | Feature | LSP Method | Description |
 |---------|-----------|-------------|
-| **Diagnostics on open** | `textDocument/didOpen` | Validates sections, state-space, and connections |
+| **Diagnostics on open** | `textDocument/didOpen` | Validates parse-level sections (`GNN-E001`), compliance-level sections (`GNN-W004`), state-space, connections, parameter shapes and registered section diagnostic providers |
 | **Diagnostics on edit** | `textDocument/didChange` | Re-publishes diagnostics as the document changes |
 | **Diagnostics on save** | `textDocument/didSave` | Re-validates after changes |
 | **Hover info** | `textDocument/hover` | Shows variable dimensions and type on hover |

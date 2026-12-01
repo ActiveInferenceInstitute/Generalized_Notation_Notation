@@ -394,11 +394,17 @@ def coerce_step_exit_code(
     """Coerce a processor return value to the canonical pipeline exit code.
 
     Contract: ``bool`` maps to exit codes (``True`` -> 0, ``False`` -> 1),
-    ``int`` passes through, and all other values are coerced by truthiness.
-    Integer ``2`` is the warning/skipped continuation path.
+    ``int`` passes through, a typed outcome with an integer ``exit_code``
+    attribute (such as ``gnn.type_checker.TypeCheckOutcome``) uses that code,
+    and all other values are coerced by truthiness. Integer ``2`` is the
+    warning/skipped continuation path.
     """
     if isinstance(result, bool):
         return ExitCode.SUCCESS if result else ExitCode.ERROR
+
+    outcome_code = getattr(result, "exit_code", None)
+    if not isinstance(result, int) and type(outcome_code) is int:
+        result = outcome_code
 
     if isinstance(result, int):
         if result == ExitCode.SUCCESS_WITH_WARNINGS:

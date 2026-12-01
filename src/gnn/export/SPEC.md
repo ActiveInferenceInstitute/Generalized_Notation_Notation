@@ -9,21 +9,27 @@ Multi-format export generation from parsed GNN models. Pipeline Step 7.
 The export module uses a layered design:
 
 - **`processor.py`** — Orchestrates multi-file and multi-format export workflows (`process_export`, `generate_exports`, `export_single_gnn_file`, `export_model`, `export_gnn_model`). Includes a built-in GNN content parser (`parse_gnn_content`) and `_gnn_model_to_dict`.
-- **`formatters.py`** — Format-specific serializers that write parsed GNN data to disk. Each function takes a data dict and an output `Path`, returning `bool` for success.
-- **`format_exporters.py`** — GNN-aware exporters with full section parsing, NetworkX graph construction, and logged output. Functions return `Tuple[bool, str]`.
+- **`formatters.py`** — The single export writer family. Each writer takes a data dict and an output `Path` and returns `bool` for success; failures are logged. Writers read the Step 7 dictionary from `parse_gnn_content` and the Markdown section dictionary from `format_exporters._gnn_model_to_dict`. Only `export_to_json_adjacency_list` needs NetworkX.
+- **`format_exporters.py`** — The Markdown section reader `_gnn_model_to_dict` and the `export_to_*` entry points with the `(ok, message)` call convention, which write through `formatters`. It holds no writer implementations.
 - **`utils.py`** — Module introspection (`get_module_info`, `get_supported_formats`).
 - **`mcp.py`** — Model Context Protocol tool registrations.
 
 ## Export Formats
 
 | Format | Extension | Module | Notes |
-| XML | `.xml` | formatters / format_exporters | Hierarchical; pretty-printed via `ET.indent` |
-| JSON | `.json` | formatters / format_exporters | Human-readable, portable |
-| GraphML | `.graphml` | formatters / format_exporters | Requires NetworkX (optional) |
-| GEXF | `.gexf` | formatters / format_exporters | Gephi-compatible, requires NetworkX |
-| Pickle | `.pkl` | formatters / format_exporters | Python binary serialization |
-| Plaintext Summary | `.txt` | formatters / format_exporters | Human-readable model summary |
-| Plaintext DSL | `.dsl` | formatters / format_exporters | Round-trip GNN-like text |
+| XML | `.xml` | formatters | Hierarchical; pretty-printed |
+| JSON | `.json` | formatters | Human-readable, portable |
+| GraphML | `.graphml` | formatters | Built directly; no NetworkX needed |
+| GEXF | `.gexf` | formatters | Gephi-compatible; no NetworkX needed |
+| JSON adjacency list | `.json` | formatters | NetworkX adjacency data; requires NetworkX; not a registry format |
+| Pickle | `.pickle` | formatters | Python binary serialization |
+| Plaintext Summary | `.txt` | formatters | Human-readable model summary |
+| Plaintext DSL | `.dsl` | formatters | Round-trip GNN-like text |
+
+Pickle output uses `.pickle`. `.pkl` is the extension of Apple's PKL language,
+which GNN also parses and serializes (`GNNFormat.PKL`). Export validation still
+reads a `.pkl` file recorded in an export manifest as a pickle, and the parsers
+route a `.pkl` file whose bytes are a binary pickle to `GNNFormat.PICKLE`.
 
 ## Key Exports
 

@@ -16,7 +16,10 @@ import logging
 import shutil
 import tempfile
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    from gnn.schemas.section_contract import SectionCompliance
 
 from gnn.operations.commands import (
     EXTRACT_DEFECT_EMPTY_SKELETON,
@@ -119,6 +122,7 @@ def _cmd_validate(args: argparse.Namespace) -> int:
     variables = outcome.variables
     connections = outcome.connections
     semantic = outcome.semantic
+    compliance = outcome.compliance.to_dict()
 
     # Output
     if errors:
@@ -128,6 +132,7 @@ def _cmd_validate(args: argparse.Namespace) -> int:
                 data={
                     "valid": False,
                     "semantic": semantic,
+                    "compliance": compliance,
                     "errors": [
                         {
                             "code": e.code,
@@ -146,6 +151,7 @@ def _cmd_validate(args: argparse.Namespace) -> int:
         else:
             for e in errors:
                 print(f"  {e}")
+            _print_compliance(outcome.compliance)
             if args.strict:
                 print(f"\n❌ {len(errors)} error(s) found")
             else:
@@ -160,6 +166,7 @@ def _cmd_validate(args: argparse.Namespace) -> int:
                 data={
                     "valid": True,
                     "semantic": semantic,
+                    "compliance": compliance,
                     "file": file_name,
                     "variables_count": len(variables),
                     "connections_count": len(connections),
@@ -170,7 +177,16 @@ def _cmd_validate(args: argparse.Namespace) -> int:
             print(
                 f"✅ {file_name}: valid ({len(variables)} variables, {len(connections)} connections)"
             )
+            _print_compliance(outcome.compliance)
         return EXIT_SUCCESS
+
+
+def _print_compliance(compliance: SectionCompliance) -> None:
+    """Print the compliance-level sections a document lacks (nothing if none)."""
+    if compliance.compliant:
+        return
+    missing = ", ".join(f"'## {section}'" for section in compliance.missing)
+    print(f"  compliance: missing required section(s) {missing}")
 
 
 def _cmd_parse(args: argparse.Namespace) -> int:

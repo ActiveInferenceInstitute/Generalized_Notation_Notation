@@ -1,21 +1,184 @@
 """GNN base (abstract) serializer.
 
 Serializes GNN internal representations to base (abstract) format.
+
+Comment emission
+----------------
+Authored prose (the model annotation, equations, parameter values) reaches
+native comments through :func:`comment_lines` and :func:`block_comment_text`.
+A line comment covers one physical line, so every line of the text carries the
+comment prefix; a block comment must not contain its own opener or closer.
+The embedded ``MODEL_DATA`` JSON goes through :func:`comment_safe_json`, which
+escapes, inside JSON strings, every sequence that opens or closes a comment in
+a supported target language. The comment text is documentation: the round-trip
+value is the JSON payload, so neutralizing a delimiter in the comment loses
+nothing.
 """
 
 import json
+import os
+import re
 from abc import ABC, abstractmethod
-from typing import Any, Dict, List, cast
+from datetime import UTC, datetime
+from typing import Any, Dict, Iterable, List, Mapping, Optional, cast
 
 from .common import GNNInternalRepresentation
+from .identifiers import IDENTIFIER_MAP_KEY, reverse_identifier_map
+
+#: ``*`` next to ``/``, ``(`` or ``)`` forms ``/*``, ``*/``, ``(*`` or ``*)``.
+_COMMENT_STAR = re.compile(r"(?<=[/(])\*|\*(?=[/)])")
+#: ``-`` next to ``-``, ``{`` or ``}`` forms ``--``, ``{-`` or ``-}``.
+_COMMENT_DASH = re.compile(r"(?<=[-{])-|-(?=[-}])")
+#: One JSON escape sequence (``json.dumps`` output only uses escapes in strings).
+_JSON_ESCAPE = re.compile(r"\\.")
+
+
+def declared_shape(variable: Any) -> List[Any]:
+    """Return a variable's declared axes: an ``int`` size or a size symbol.
+
+    A symbolic axis (``s[n_states]``) keeps its symbol from the
+    ``dimension_references`` constraint. GNN writes a scalar as ``[1]``
+    (``t[1,type=int]``), so a single axis of size one is a scalar: ``[]``.
+    """
+    references = (getattr(variable, "constraints", None) or {}).get(
+        "dimension_references"
+    ) or []
+    axes: List[Any] = []
+    for index, size in enumerate(getattr(variable, "dimensions", None) or []):
+        symbol = references[index] if index < len(references) else None
+        if isinstance(symbol, str) and symbol:
+            axes.append(symbol)
+        elif isinstance(size, int):
+            axes.append(int(size))
+        else:
+            text = str(size).strip()
+            axes.append(int(text) if text.isdigit() else text)
+    return [] if axes == [1] else axes
+
+
+def size_symbols(model: GNNInternalRepresentation) -> List[str]:
+    """Return the symbolic axis sizes that are not themselves variables."""
+    variables = {variable.name for variable in model.variables}
+    symbols = {
+        axis
+        for variable in model.variables
+        for axis in declared_shape(variable)
+        if isinstance(axis, str)
+    }
+    return sorted(symbols - variables)
+
+
+#: Model timestamp fields a serialization may write.
+TIMESTAMP_FIELDS = ("created_at", "modified_at")
+
+
+def source_date_epoch() -> Optional[datetime]:
+    """Return ``SOURCE_DATE_EPOCH`` as a UTC datetime, or ``None`` when unset.
+
+    Raises:
+        ValueError: The variable is set but is not a non-negative integer
+            number of seconds, as the reproducible-builds convention requires.
+    """
+    value = os.environ.get("SOURCE_DATE_EPOCH")
+    if value is None or value == "":
+        return None
+    if not value.isdigit():
+        raise ValueError(
+            f"SOURCE_DATE_EPOCH must be a non-negative integer, got {value!r}"
+        )
+    return datetime.fromtimestamp(int(value), tz=UTC)
+
+
+def break_comment_tokens(text: str, tokens: Iterable[str]) -> str:
+    """Insert a space inside every occurrence of each multi-character token.
+
+    ``*/`` becomes ``* /`` and ``--`` becomes ``- -``; the loop handles
+    overlapping runs such as ``---``.
+    """
+    for token in tokens:
+        while token in text:
+            text = text.replace(token, f"{token[0]} {token[1:]}")
+    return text
+
+
+def comment_lines(
+    text: str, prefix: str, *, forbidden: Iterable[str] = ()
+) -> List[str]:
+    """Return ``text`` as line comments with ``prefix`` on every physical line.
+
+    ``forbidden`` names tokens that end the comment inside a line (ASN.1 ends
+    a ``--`` comment at the next ``--``); they are broken with a space.
+    """
+    lines = break_comment_tokens(text, tuple(forbidden)).splitlines()
+    return [f"{prefix}{line}".rstrip() for line in lines]
+
+
+def block_comment_text(text: str, opener: str, closer: str) -> str:
+    """Return ``text`` with ``opener`` and ``closer`` broken so it stays inside."""
+    return break_comment_tokens(text, (opener, closer))
+
+
+def comment_safe_json(data: Any, *, escape_quotes: bool = False) -> str:
+    """Serialize ``data`` as compact JSON that cannot open or close a comment.
+
+    ``json.dumps`` writes ``*``, ``/``, ``(``, ``)`` and ``--`` only inside
+    strings, so replacing a ``*`` or ``-`` that would form ``/*``, ``*/``,
+    ``(*``, ``*)``, ``{-``, ``-}`` or ``--`` with its ``\\u`` escape keeps the
+    JSON value unchanged. ``escape_quotes`` also writes an escaped quote as
+    ``\\u0022``: Coq-style comments read string literals, and ``\\"`` is not a
+    quote escape there.
+    """
+    text = json.dumps(data, separators=(",", ":"))
+    if escape_quotes:
+        text = _JSON_ESCAPE.sub(
+            lambda match: "\\u0022" if match.group(0) == '\\"' else match.group(0),
+            text,
+        )
+    text = _COMMENT_STAR.sub(r"\\u002a", text)
+    return _COMMENT_DASH.sub(r"\\u002d", text)
 
 
 class BaseGNNSerializer(ABC):
-    """Base class for all GNN serializers with common utility methods."""
+    """Base class for all GNN serializers with common utility methods.
 
-    def __init__(self) -> None:
-        """Initialize the instance."""
+    Serializations are deterministic by default: the same model gives the same
+    bytes. A timestamp a reader took from the source document
+    (``model.authored_timestamps``) is model data and is always written. The
+    parse clock (``created_at`` / ``modified_at`` of a model parsed from a
+    source without them) and a generation time are written only when
+    ``include_timestamps`` is true; ``SOURCE_DATE_EPOCH`` then replaces them.
+    """
+
+    def __init__(self, *, include_timestamps: bool = False) -> None:
+        """Initialize the instance.
+
+        Args:
+            include_timestamps: Also write parse-clock and generation
+                timestamps, which make the output differ between runs.
+        """
         self.format_name = self.__class__.__name__.replace("Serializer", "").lower()
+        self.include_timestamps = include_timestamps
+
+    def _timestamps(self, model: GNNInternalRepresentation) -> Dict[str, str]:
+        """Return the model timestamps this serialization writes, as ISO text."""
+        authored: set[str] = getattr(model, "authored_timestamps", set())
+        epoch = source_date_epoch() if self.include_timestamps else None
+        stamps: Dict[str, str] = {}
+        for name in TIMESTAMP_FIELDS:
+            value = getattr(model, name, None)
+            if name not in authored:
+                if not self.include_timestamps:
+                    continue
+                value = epoch or value
+            if value is not None:
+                stamps[name] = value.isoformat()
+        return stamps
+
+    def _generated_at(self) -> Optional[str]:
+        """Return the generation time to write, or ``None`` by default."""
+        if not self.include_timestamps:
+            return None
+        return (source_date_epoch() or datetime.now()).isoformat()
 
     @abstractmethod
     def serialize(self, model: GNNInternalRepresentation) -> str:
@@ -66,15 +229,26 @@ class BaseGNNSerializer(ABC):
         return result
 
     def _create_embedded_model_data(
-        self, model: GNNInternalRepresentation
+        self,
+        model: GNNInternalRepresentation,
+        identifiers: Optional[Mapping[str, str]] = None,
     ) -> Dict[str, Any]:
-        """Create complete model data dict for embedding in format-specific comments."""
+        """Create complete model data dict for embedding in format-specific comments.
+
+        Args:
+            model: The model to embed; its fields keep the GNN names.
+            identifiers: GNN name -> identifier emitted in the native code.
+                Changed spellings are recorded under ``identifier_map``
+                (emitted -> GNN name) for tools that read the native code.
+        """
+        renamed = reverse_identifier_map(identifiers or {})
         return {
             "model_name": model.model_name,
             "version": model.version,
             "annotation": model.annotation,
             **({"checksum": model.checksum} if model.checksum is not None else {}),
             **({"extensions": model.extensions} if model.extensions else {}),
+            **({IDENTIFIER_MAP_KEY: renamed} if renamed else {}),
             "variables": [
                 {
                     "name": var.name,
@@ -166,11 +340,14 @@ class BaseGNNSerializer(ABC):
         return cast("str", comment_suffixes.get(format_name.lower(), ""))
 
     def _add_embedded_model_data(
-        self, content: str, model: GNNInternalRepresentation
+        self,
+        content: str,
+        model: GNNInternalRepresentation,
+        identifiers: Optional[Mapping[str, str]] = None,
     ) -> str:
         """Add embedded model data to serialized content for round-trip fidelity."""
-        model_data = self._create_embedded_model_data(model)
-        json_data = json.dumps(model_data, separators=(",", ":"))
+        model_data = self._create_embedded_model_data(model, identifiers)
+        json_data = comment_safe_json(model_data)
 
         prefix = self._get_embedded_comment_prefix(self.format_name)
         suffix = self._get_embedded_comment_suffix(self.format_name)

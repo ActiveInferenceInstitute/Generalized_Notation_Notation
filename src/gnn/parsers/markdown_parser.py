@@ -448,6 +448,13 @@ class MarkdownGNNParser(ParameterParsingMixin, BaseGNNParser):
         in_matrix = False
         matrix_brace_count = 0
         first_parameter = len(model.parameters)
+        # Matrix literals are read against the StateSpaceBlock declaration
+        # (parsed earlier in document order) so declared vectors stay vectors.
+        declared_shapes = (
+            self._declared_shapes(model)
+            if section == "InitialParameterization"
+            else None
+        )
 
         for line in lines:
             line = line.strip()
@@ -460,7 +467,7 @@ class MarkdownGNNParser(ParameterParsingMixin, BaseGNNParser):
                     if current_parameter and current_value_lines:
                         value_str = "\n".join(current_value_lines)
                         parameter = self._parse_parameter_assignment(
-                            f"{current_parameter}={value_str}"
+                            f"{current_parameter}={value_str}", declared_shapes
                         )
                         if parameter:
                             model.parameters.append(parameter)
@@ -501,12 +508,29 @@ class MarkdownGNNParser(ParameterParsingMixin, BaseGNNParser):
         if current_parameter and current_value_lines:
             value_str = "\n".join(current_value_lines)
             parameter = self._parse_parameter_assignment(
-                f"{current_parameter}={value_str}"
+                f"{current_parameter}={value_str}", declared_shapes
             )
             if parameter:
                 model.parameters.append(parameter)
         for parameter in model.parameters[first_parameter:]:
             parameter.section = section
+
+    @staticmethod
+    def _declared_shapes(
+        model: GNNInternalRepresentation,
+    ) -> Dict[str, tuple[int, ...]]:
+        """Return integer declared dimensions by variable name.
+
+        Symbolic declarations (``A[n,n]``) are left out: the parser records
+        each symbolic axis as 1, which is not a shape to read a literal against.
+        """
+        shapes: Dict[str, tuple[int, ...]] = {}
+        for variable in model.variables:
+            if any(variable.constraints.get("dimension_references") or ()):
+                continue
+            if variable.dimensions:
+                shapes[variable.name] = tuple(variable.dimensions)
+        return shapes
 
     # _parse_parameter_assignment, _parse_parameter_value, _parse_matrix_rows,
     # _parse_matrix_row, _has_nested_tuples, _extract_tuples, and _parse_single_value

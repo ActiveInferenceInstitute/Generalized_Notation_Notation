@@ -27,7 +27,7 @@ python src/gnn/main.py --only-steps 7 --verbose
 | **XML** | `.xml` | Enterprise integration |
 | **GraphML** | `.graphml` | Graph analysis tools (Gephi, yEd) |
 | **GEXF** | `.gexf` | Dynamic graph visualization |
-| **Pickle** | `.pkl` | Python-native serialization |
+| **Pickle** | `.pickle` | Python-native serialization |
 
 ## API
 

@@ -286,6 +286,19 @@ def test_validate_non_strict_warnings_map_to_exit_code_2(
 
 
 @pytest.mark.unit
+def test_validate_reports_section_compliance_like_the_cli(
+    client: TestClient, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """``compliance`` carries the compliance-level sections a file lacks."""
+    for relative_path, compliant in ((VALID_EXEMPLAR, True), (INVALID_EXEMPLAR, False)):
+        response = client.post("/api/v1/validate", json={"file_path": relative_path})
+        data = _assert_envelope(response.json())["data"]
+        assert data["compliance"]["compliant"] is compliant
+        _, out = _cli(["validate", str(REPO_ROOT / relative_path), "--json"], capsys)
+        assert json.loads(out)["data"]["compliance"] == data["compliance"]
+
+
+@pytest.mark.unit
 def test_validate_strict_escalates_warnings_to_400(client: TestClient) -> None:
     """strict=True escalates a would-be exit 2 to a 400 bad_request envelope."""
     response = client.post(

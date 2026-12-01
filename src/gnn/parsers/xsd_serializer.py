@@ -3,11 +3,13 @@
 Serializes GNN internal representations to XSD format.
 """
 
-import json
 from typing import Any, Dict, cast
+from urllib.parse import quote
+from xml.sax.saxutils import escape, quoteattr  # nosec B406 - writes, never parses
 
-from .base_serializer import BaseGNNSerializer
+from .base_serializer import BaseGNNSerializer, comment_safe_json
 from .common import GNNInternalRepresentation
+from .identifiers import IDENTIFIER_RULES, identifier_map
 
 
 class XSDSerializer(BaseGNNSerializer):
@@ -20,17 +22,18 @@ class XSDSerializer(BaseGNNSerializer):
         # XML Schema header
         lines.append('<?xml version="1.0" encoding="UTF-8"?>')
         lines.append('<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"')
-        lines.append(
-            f'           targetNamespace="https://gnn/models/{model.model_name.lower().replace(" ", "_")}"'
-        )
+        namespace = quote(model.model_name.lower().replace(" ", "_"), safe="")
+        lines.append(f'           targetNamespace="https://gnn/models/{namespace}"')
         lines.append('           elementFormDefault="qualified">')
         lines.append("")
 
         # Model documentation
         lines.append("  <xs:annotation>")
         lines.append("    <xs:documentation>")
-        lines.append(f"      Generated GNN Schema for: {model.model_name}")
-        lines.append(f"      {model.annotation}")
+        lines.append(f"      Generated GNN Schema for: {escape(model.model_name)}")
+        lines.extend(
+            f"      {line}".rstrip() for line in escape(model.annotation).splitlines()
+        )
         lines.append("    </xs:documentation>")
         lines.append("  </xs:annotation>")
         lines.append("")
@@ -40,7 +43,10 @@ class XSDSerializer(BaseGNNSerializer):
         lines.append("    <xs:complexType>")
         lines.append("      <xs:sequence>")
 
-        # Variables
+        # Variables: element names are XML NCNames.
+        names = identifier_map(
+            (var.name for var in model.variables), IDENTIFIER_RULES["xsd"]
+        )
         if model.variables:
             lines.append('        <xs:element name="variables">')
             lines.append("          <xs:complexType>")
@@ -48,7 +54,8 @@ class XSDSerializer(BaseGNNSerializer):
             for var in sorted(model.variables, key=lambda v: v.name):
                 xsd_type = self._map_to_xsd_type(var.data_type.value)
                 lines.append(
-                    f'              <xs:element name="{var.name}" type="{xsd_type}"/>'
+                    f"              <xs:element name={quoteattr(names[var.name])}"
+                    f' type="{xsd_type}"/>'
                 )
             lines.append("            </xs:sequence>")
             lines.append("          </xs:complexType>")
@@ -60,12 +67,10 @@ class XSDSerializer(BaseGNNSerializer):
         lines.append("")
 
         # Embed complete model data as XML comment for round-trip fidelity
-        model_data = self._create_embedded_model_data(model)
+        model_data = self._create_embedded_model_data(model, names)
 
         # Add embedded JSON data as XML comment
-        lines.append(
-            "<!-- MODEL_DATA: " + json.dumps(model_data, separators=(",", ":")) + " -->"
-        )
+        lines.append("<!-- MODEL_DATA: " + comment_safe_json(model_data) + " -->")
         lines.append("")
         lines.append("</xs:schema>")
 

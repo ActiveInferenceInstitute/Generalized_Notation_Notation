@@ -29,6 +29,7 @@ from .common import (
     Variable,
     VariableType,
 )
+from .identifiers import restore_identifiers
 
 # ---------------------------------------------------------------------------
 # Restricted unpickling for untrusted .pickle input (CVE-2023-23933 class).
@@ -245,8 +246,10 @@ class PickleGNNParser(BaseGNNParser):
         try:
             if "created_at" in data:
                 model.created_at = datetime.fromisoformat(data["created_at"])
+                model.authored_timestamps.add("created_at")
             if "modified_at" in data:
                 model.modified_at = datetime.fromisoformat(data["modified_at"])
+                model.authored_timestamps.add("modified_at")
         except (ValueError, TypeError) as e:
             logger.debug("Timestamp parsing failed, skipping optional metadata: %s", e)
 
@@ -257,6 +260,7 @@ class PickleGNNParser(BaseGNNParser):
                 var_type=VariableType(var_data.get("var_type", "hidden_state")),
                 data_type=DataType(var_data.get("data_type", "categorical")),
                 dimensions=var_data.get("dimensions", []),
+                constraints=var_data.get("constraints") or {},
             )
             model.variables.append(var)
 
@@ -300,6 +304,7 @@ class PickleGNNParser(BaseGNNParser):
             )
             model.ontology_mappings.append(mapping)
 
+        restore_identifiers(model, data)
         return model
 
     def _parse_dict_data(self, data: Dict[str, Any], result: ParseResult) -> Any:

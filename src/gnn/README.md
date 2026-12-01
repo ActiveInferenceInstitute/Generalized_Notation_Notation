@@ -21,6 +21,12 @@ For the reference model used in tests, those **21** formats achieve **100%** rou
 - **Other**: Maxima, Pickle (2)
 - **Reference**: Markdown (1)
 
+Round-trip success means the model reads back from the embedded `MODEL_DATA`.
+The TLA+, Coq, Alloy and Z outputs declare variables by their declared shape
+but state no initial condition, transition relation or dynamics: they are
+round-trip carriers, not checkable specifications (see the
+[parsers serializer roles](parsers/README.md#serializer-output-roles)).
+
 ## Overview
 
 GNN enables researchers and practitioners to:
@@ -272,6 +278,17 @@ python -m gnn.extract input/gnn_files/discrete/actinf_pomdp_agent.md --strict
   shape/orientation, `GNN-E006` parameter-parse, `GNN-E000` bare no-result).
 - Library surface: `gnn.extract.extract_to_json(path, *, strict_validation=True,
   on_error="lenient", compact=False) -> str` — never raises, always returns JSON.
+
+## Capability Manifest
+
+`python -m gnn.capabilities` (and `gnn capabilities --json`) prints one
+`gnn-capabilities/v1` document: the formats GNN parses and serializes, the
+model kinds, every render framework with its declared capabilities, options
+and admitted model kinds, the registered extension sections, and the schema
+and contract versions of GNN's published documents.
+`gnn.capabilities.admissible_frameworks(kinds)` answers backend admission for
+a model-kind set from the framework registry. The module loads no renderer, no
+parser and no NumPy.
 
 Both `gnn/__init__.py` and `utils/__init__.py` re-export their names lazily
 (PEP 562 `__getattr__`), so `import gnn` stays light: no submodule — and no

@@ -3,11 +3,11 @@
 Serializes GNN internal representations to Maxima format.
 """
 
-import json
 from typing import Any
 
-from .base_serializer import BaseGNNSerializer
+from .base_serializer import BaseGNNSerializer, block_comment_text, comment_safe_json
 from .common import GNNInternalRepresentation
+from .identifiers import IDENTIFIER_RULES, identifier_map, model_names
 
 
 class MaximaSerializer(BaseGNNSerializer):
@@ -18,9 +18,15 @@ class MaximaSerializer(BaseGNNSerializer):
         lines: list[Any] = []
 
         # Header
-        lines.append(f"/* GNN Model: {model.model_name} */")
-        lines.append(f"/* {model.annotation} */")
+        lines.append(self._comment(f"GNN Model: {model.model_name}"))
+        if model.annotation:
+            lines.append(self._comment(model.annotation))
         lines.append("")
+
+        # Variables and parameters share Maxima's namespace.
+        names = identifier_map(
+            model_names(model, parameters=True), IDENTIFIER_RULES["maxima"]
+        )
 
         # Variables
         if model.variables:
@@ -28,16 +34,16 @@ class MaximaSerializer(BaseGNNSerializer):
             for var in sorted(model.variables, key=lambda v: v.name):
                 if var.dimensions:
                     dims_str = f"[{','.join(map(str, var.dimensions))}]"
-                    lines.append(f"{var.name}: matrix{dims_str};")
+                    lines.append(f"{names[var.name]}: matrix{dims_str};")
                 else:
-                    lines.append(f"{var.name}: 0;")
+                    lines.append(f"{names[var.name]}: 0;")
             lines.append("")
 
         # Parameters
         if model.parameters:
             lines.append("/* Parameters */")
             for param in sorted(model.parameters, key=lambda p: p.name):
-                lines.append(f"{param.name}: {param.value};")
+                lines.append(f"{names[param.name]}: {param.value};")
             lines.append("")
 
         # Connections as function dependencies
@@ -59,19 +65,22 @@ class MaximaSerializer(BaseGNNSerializer):
             lines.append("/* Equations */")
             for eq in model.equations:
                 if hasattr(eq, "content"):
-                    lines.append(f"/* {eq.content} */")
+                    lines.append(self._comment(eq.content))
             lines.append("")
 
         # Embed complete model data as Maxima comment for round-trip fidelity
-        model_data = self._create_embedded_model_data(model)
+        model_data = self._create_embedded_model_data(model, names)
 
         # Add embedded JSON data as Maxima comment
-        lines.append(
-            "/* MODEL_DATA: " + json.dumps(model_data, separators=(",", ":")) + " */"
-        )
+        lines.append("/* MODEL_DATA: " + comment_safe_json(model_data) + " */")
         lines.append("")
 
         return "\n".join(lines)
+
+    @staticmethod
+    def _comment(text: str) -> str:
+        """Return ``text`` as one Maxima comment (``/*`` and ``*/`` broken)."""
+        return f"/* {block_comment_text(text, '/*', '*/')} */"
 
     def _serialize_time_spec(self, time_spec: Any) -> Any:
         """Serialize time specification object."""

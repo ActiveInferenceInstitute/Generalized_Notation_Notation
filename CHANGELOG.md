@@ -36,6 +36,120 @@ Format follows [Keep a Changelog](https://keepachangelog.com/) and [Semantic Ver
   (`A={[[0.9, 0.1], [0.1, 0.9]]}`) as `gnn.extract` does. They parsed to an
   empty list without a warning, because rows the braced-matrix reader could not
   read were dropped; such a row now keeps the value as text.
+- A multi-line `ModelAnnotation` stays inside comments in every serialization.
+  Lean, Z, Protobuf, PKL, BNF and EBNF commented only its first line, so the
+  rest became code; Coq, Maxima, Isabelle and XSD comments, PKL strings and the
+  block-comment `MODEL_DATA` payloads could be closed by delimiters in the text.
+- PKL and Protobuf output opens and closes each block with one brace. Both
+  serializers wrote `{{` and `}}`, leftovers of template escaping, which
+  neither language accepts.
+- Serializations are reproducible: serializing the same model twice gives the
+  same bytes in every registered format. JSON, XML, YAML and pickle no longer
+  write the parser's wall-clock `created_at` / `modified_at`, and PKL and Python
+  no longer write `Generated: <now>`. Timestamps read from the source document
+  are still written; clock timestamps need `include_timestamps=True` on a
+  serializer or `GNNParsingSystem`, and `SOURCE_DATE_EPOCH` replaces them.
+- Serializers emit valid target-language identifiers for GNN names. `π`, `s'`
+  and reserved words such as `in`, `type` or `sig` were written verbatim into
+  TLA+, Coq, Alloy, Z, Scala, Haskell, Agda, Isabelle, Maxima and XSD, and
+  Haskell type names did not start with an uppercase letter. One helper,
+  `gnn.parsers.identifiers`, applies per-language rules and reserved-word
+  lists; `MODEL_DATA` records each changed spelling under `identifier_map`, and
+  readers restore the GNN names.
+- TLA+, Coq, Alloy and Z declare each variable by its declared shape instead
+  of as a scalar: `A \in [(1..3) \X (1..2) -> Real]`,
+  `Parameter A : Fin.t 3 -> Fin.t 2 -> R.`, an Alloy `value` relation with one
+  bounded `Int` index per axis, and `A: (1 .. 3) × (1 .. 2) → ℝ`. Symbolic
+  sizes are declared constants, and the Z state schema includes the model
+  schema instead of redeclaring every variable as `ℕ`. The parsers README and
+  SPEC document these outputs as round-trip carriers, not checkable
+  specifications: they state no initial condition, transition relation or
+  dynamics.
+- XSD, ASN.1, PKL, Protobuf, Alloy, Z and pickle readers keep variable
+  `constraints` from `MODEL_DATA`. They dropped them, so a symbolic size such as
+  `s[n_states]` came back as a size-1 axis without its symbol.
+- The export package has one writer family. `export.formatters` writes every
+  format, reads both the Step 7 dictionary and the Markdown section dictionary,
+  and gains `export_to_json_adjacency_list`; `export.format_exporters` keeps its
+  Markdown section reader and `(ok, message)` entry points, which now write
+  through `formatters`. GEXF and GraphML no longer need NetworkX.
+- Pickle exports are written as `.pickle` instead of `.pkl`, the extension of
+  Apple's PKL language that GNN also reads. `process_export` writes
+  `{model}_pickle.pickle`; export validation, the parsers and the GUI still read
+  binary `.pkl` files from earlier runs.
+- One matrix-literal reader, `gnn.schemas.matrix_literal.parse_matrix_literal`,
+  serves the Markdown parser, `gnn.extract` and the `gnn validate` dimension
+  check. A literal is read against its `StateSpaceBlock` declaration, so a
+  declared vector stays a vector and a declared 1xN matrix stays a matrix. The
+  Markdown parser read `{(a,b)}` as the row `[[a, b]]` while the extractor read
+  a vector: 411 corpus values that contradicted their declaration now follow
+  it (393 of them declared vectors), and the Markdown serializer writes vectors
+  as `{a,b}`. The extractor now keeps rows
+  after an inline `#` comment, reads `{a,b}` and `name = {...}` instead of
+  returning `None`, and `gnn validate` no longer reports a scalar for a `[1]`
+  declaration as a dimension mismatch.
+- The type checker reports `[GNN-E002]` when an `InitialParameterization`
+  value's shape contradicts its declared dimensions, in every mode; a strict
+  Step 5 run fails on it. Every model under `input/gnn_files` passes.
+- `GNNTypeChecker.validate_gnn_files` returns `TypeCheckOutcome` (`PASSED`,
+  `WARNINGS`, `FAILED`, with `exit_code` 0, 2, 1) instead of `True` / `2` /
+  `False`. The outcome compares equal to the old value and has the same truth
+  value, so `== True`, `== 2` and `if result:` keep working; `is True` needs
+  `is TypeCheckOutcome.PASSED`. `coerce_step_exit_code` reads an outcome's
+  `exit_code`, and the MCP result adds an `outcome` key.
+- One section contract: `gnn.schemas.section_contract` defines the parse level
+  (`PARSE_REQUIRED_SECTIONS`, five sections, `GNN-E001`) next to the
+  compliance level (`COMPLIANCE_REQUIRED_SECTIONS`, the nine sections the
+  formal schemas and the compliance gate require), and `gnn.schema` derives its
+  required set from it. `gnn validate` reports the compliance-level sections a
+  file lacks under `compliance` in `--json` output (and the HTTP API) and as a
+  `compliance:` line, without changing the exit code; both language servers
+  publish them as `GNN-W004` warnings.
+- `gnn.schema.register_diagnostic_provider(section, provider)` lets an
+  extension contribute diagnostics for its own `## <section>`: the provider
+  receives a `SectionContext` and returns `GNNParseError` findings, which
+  `gnn validate` and both language servers report with document line numbers.
+- `gnn.render` re-exports lazily (PEP 562). Importing the package, its
+  framework registry or its option admission no longer loads every
+  renderer and NumPy; every `from gnn.render import X` and submodule
+  attribute still resolves.
+- `gnn.render.kind_refusals` declares the model kinds bnlearn and THRML refuse
+  beyond their capability dimensions (`RENDER_REFUSED_MODEL_KINDS`); both
+  renderers read the table instead of their own literal sets.
+- Extension sections have a registry and a naming rule.
+  `gnn.schemas.extension_registry` classifies each heading as `contract`,
+  `registered` (name, owner, purpose, optional schema reference),
+  `private` (`X-<Owner>-<Name>`) or `unregistered`, and states the
+  registration rules; no section is registered yet. The EBNF and BNF
+  grammars admit an `extension_section` after any section, and the language
+  server no longer warns about registered or private extension sections.
+  Parsers keep every extension section verbatim, as before.
+- `gnn.pipeline` imports lazily: the package root loads only the step
+  registry, the version and the default paths, and `gnn.pipeline.run_manifest`
+  no longer loads NumPy. JSON Schemas for the execution summary identity, the
+  manifest index (schema 3.2) and the `gnn.run_replay/v1` replay receipt ship in
+  `gnn.schemas`; `gnn.pipeline.receipt_schemas` loads them without the
+  pipeline's dependencies, and tests validate a real run's documents.
+  `from gnn.pipeline import *` works again (`resolve_step_numbers` was listed
+  in `__all__` but not defined at the root).
+- `gnn capabilities [--kinds K,...] [--json]` and `python -m gnn.capabilities`
+  print one `gnn-capabilities/v1` document: parse and serialize formats,
+  model kinds, every render framework with its declared capabilities,
+  options and admitted model kinds, the extension-section registry and the
+  versions of GNN's published documents.
+  `gnn.capabilities.admissible_frameworks(kinds)` decides kind-level backend
+  admission from the framework registry, and a test checks it against the
+  render gate and renderers over the corpus. The module loads no renderer,
+  parser or NumPy. The extraction payload version is the public constant
+  `gnn.extract.pomdp_state.EXTRACTION_SCHEMA_VERSION`.
+- A reader profile: parsing, extraction, model kinds, the type checker,
+  importer checks, model records, the ontology bridge and the capability
+  manifest need only PyYAML and defusedxml, plus NumPy to extract
+  linear-Gaussian models. `gnn.capabilities.READER_PROFILE` lists the modules,
+  and an architecture test runs them with every other third-party import
+  refused and requires the corpus's model records to equal the full
+  installation's. The interoperability guide documents the `--no-deps`
+  install and proposes a reader distribution; `pyproject.toml` is unchanged.
 
 ## [5.4.1] - 2026-12-01
 

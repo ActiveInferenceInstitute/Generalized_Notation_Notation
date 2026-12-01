@@ -1,36 +1,102 @@
 #!/usr/bin/env python3
 """
 Pipeline module for centralized configuration and utilities.
+
+Importing ``gnn.pipeline`` is light (PEP 562 lazy re-exports): the package
+root loads only the step registry, the version and the default paths. The
+configuration, execution and health-check names import their owning
+submodule on first use, so a reader of run receipts
+(``gnn.pipeline.receipt_schemas``) does not load PyYAML, psutil, pydantic or
+NumPy through the package root.
 """
 
 from __future__ import annotations
 
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
-from gnn.pipeline.step_registry import STEP_METADATA_DICT as STEP_METADATA  # noqa: F401
+from gnn.pipeline.step_registry import STEP_METADATA_DICT as STEP_METADATA
 
 # Module metadata (single version source)
 from ._version import __version__
-from .config import (
-    DEFAULT_OUTPUT_DIR,
-    DEFAULT_TARGET_DIR,
-    PipelineConfig,
-    StepConfig,
-    get_output_dir_for_script,
-    get_pipeline_config,
-    set_pipeline_config,
-)
-from .execution import (
-    StepExecutionResult,
-    create_pipeline_config,
-    execute_pipeline_step,
-    execute_pipeline_steps,
-    get_pipeline_info,
-    get_pipeline_status,
-    run_pipeline,
-    validate_pipeline_config,
-)
-from .health_check import EnhancedHealthChecker, run_enhanced_health_check
+from .defaults import DEFAULT_OUTPUT_DIR, DEFAULT_TARGET_DIR
+
+if TYPE_CHECKING:
+    # Static re-export surface for type checkers; resolved lazily at runtime.
+    from .config import (
+        PipelineConfig,
+        StepConfig,
+        get_output_dir_for_script,
+        get_pipeline_config,
+        set_pipeline_config,
+    )
+    from .execution import (
+        StepExecutionResult,
+        create_pipeline_config,
+        execute_pipeline_step,
+        execute_pipeline_steps,
+        get_pipeline_info,
+        get_pipeline_status,
+        resolve_step_numbers,
+        run_pipeline,
+        validate_pipeline_config,
+    )
+    from .health_check import EnhancedHealthChecker, run_enhanced_health_check
+
+#: Re-exported name -> owning submodule. Resolving a name imports only that
+#: submodule.
+_EXPORT_MAP: dict[str, str] = {
+    "PipelineConfig": "config",
+    "StepConfig": "config",
+    "get_output_dir_for_script": "config",
+    "get_pipeline_config": "config",
+    "set_pipeline_config": "config",
+    "StepExecutionResult": "execution",
+    "create_pipeline_config": "execution",
+    "execute_pipeline_step": "execution",
+    "execute_pipeline_steps": "execution",
+    "get_pipeline_info": "execution",
+    "get_pipeline_status": "execution",
+    "resolve_step_numbers": "execution",
+    "run_pipeline": "execution",
+    "validate_pipeline_config": "execution",
+    "EnhancedHealthChecker": "health_check",
+    "run_enhanced_health_check": "health_check",
+}
+
+
+def __getattr__(name: str) -> Any:
+    """Lazily resolve a re-exported name or a submodule (PEP 562).
+
+    A re-exported name imports its owning submodule on first access and is
+    cached in the module globals. Any other public name that is a submodule
+    of this package imports that submodule, as ``gnn.pipeline.<submodule>``
+    resolved when the package root imported its submodules eagerly. An
+    ImportError raised while importing a submodule propagates unchanged.
+    """
+    from importlib import import_module
+
+    module_name = _EXPORT_MAP.get(name)
+    if module_name is not None:
+        value = getattr(import_module(f".{module_name}", __name__), name)
+        globals()[name] = value
+        return value
+    if not name.startswith("_"):
+        from importlib.util import find_spec
+
+        if find_spec(f"{__name__}.{name}") is not None:
+            return import_module(f".{name}", __name__)
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+
+
+def __dir__() -> list[str]:
+    """Include the lazy re-exports in ``dir(gnn.pipeline)``."""
+    return sorted(set(globals()) | set(_EXPORT_MAP))
+
+
+def _export(name: str) -> Any:
+    """Return a re-export, honoring a value already bound on this module."""
+    return globals()[name] if name in globals() else __getattr__(name)
+
 
 __author__ = "Active Inference Institute"
 __description__ = "GNN pipeline orchestration and execution"
@@ -64,7 +130,7 @@ class PipelineOrchestrator:
 
     def run(self) -> bool:
         """Execute configured steps through ``pipeline.execution.run_pipeline``."""
-        result = run_pipeline(
+        result = _export("run_pipeline")(
             target_dir=self.target_dir,
             output_dir=self.output_dir,
             steps=self.steps,
@@ -74,7 +140,7 @@ class PipelineOrchestrator:
 
     def get_pipeline_steps(self) -> list[str]:
         """Return pipeline steps."""
-        cfg = get_pipeline_config()
+        cfg = _export("get_pipeline_config")()
         steps = cfg.get("steps") if isinstance(cfg, dict) else None
         if steps is None:
             steps = list(STEP_METADATA.keys())
@@ -85,7 +151,7 @@ class PipelineOrchestrator:
         data = pipeline_data or {}
         default_steps = None if "steps" in data or "only_steps" in data else self.steps
         default_verbose = None if "verbose" in data else self.verbose
-        result = run_pipeline(
+        result: dict[str, Any] = _export("run_pipeline")(
             pipeline_data=data,
             target_dir=data.get("target_dir")
             or data.get("input_dir")
@@ -118,7 +184,7 @@ class PipelineStep:
 
     def execute(self) -> bool:
         """Execute this step through the same subprocess path used by ``main.py``."""
-        result = execute_pipeline_step(
+        result = _export("execute_pipeline_step")(
             self.name,
             {"verbose": self.verbose},
             {"target_dir": self.target_dir, "output_dir": self.output_dir},

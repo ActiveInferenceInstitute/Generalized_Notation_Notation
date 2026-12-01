@@ -8,7 +8,15 @@ Pytest contracts for package dependency direction and import surfaces across
   `gnn.api`.
 - Fresh-interpreter `sys.modules` probes: `gnn`, `gnn.parsers`, `gnn.types`,
   `gnn.importers` and `gnn.operations` stay light; API apps and pipeline
-  producers do not load the packages they must not depend on.
+  producers do not load the packages they must not depend on; `gnn.render`
+  and its framework inventory load no renderer and no NumPy; the `gnn.pipeline`
+  root and `gnn.pipeline.receipt_schemas` load only the standard library.
+
+- Reader profile (`test_reader_profile.py`): the modules in
+  `gnn.capabilities.READER_PROFILE` run in a fresh interpreter that refuses
+  every third-party import except PyYAML and defusedxml (and NumPy for
+  continuous extraction), and read the input corpus exactly as the full
+  installation does.
 
 See [interop_api.md](../../docs/development/interop_api.md#shared-operations-and-dependency-direction).
 

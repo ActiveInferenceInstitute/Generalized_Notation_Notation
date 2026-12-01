@@ -6,22 +6,22 @@ Provides parsing for the standard GNN Markdown format; the reference parser impl
 that other formats can use as a model.
 """
 
-import ast
 import json
 import logging
 import re
+from collections.abc import Sequence
 from typing import Any, Optional
 
+from gnn.schemas.matrix_literal import MatrixLiteralError, parse_matrix_literal
 from gnn.utils.runtime_safety.safe_eval import MATRIX_MAX_LEN, safe_literal_eval
 
 from .common import (
     Parameter,
+    normalize_variable_name,
 )
 
 logger = logging.getLogger(__name__)
-_NUMERIC_MATRIX = re.compile(r"[\s0-9eE+.,()\[\];-]*")
 _NUMERIC_SEQUENCE = re.compile(r"[\s0-9eE+.,\[\]-]+")
-_MATRIX_DELIMITERS = str.maketrans({"(": "[", ")": "]", ";": ","})
 
 
 def _braced_trailing_comma(value_str: str) -> bool:
@@ -84,8 +84,17 @@ class ParameterParsingMixin:
             i += 1
         return line.strip(), None
 
-    def _parse_parameter_assignment(self, line: str) -> Optional[Parameter]:
-        """Parse a single parameter assignment line."""
+    def _parse_parameter_assignment(
+        self,
+        line: str,
+        declared_shapes: Optional[dict[str, tuple[int, ...]]] = None,
+    ) -> Optional[Parameter]:
+        """Parse a single parameter assignment line.
+
+        ``declared_shapes`` maps variable names to their integer
+        ``StateSpaceBlock`` dimensions; a matrix literal assigned to a
+        declared name is read against that declaration.
+        """
         try:
             # Extract a leading inline comment (''#'' is the parser-wide
             # comment delimiter; ''###'' was a nonstandard former marker).
@@ -100,7 +109,8 @@ class ParameterParsingMixin:
             value_str = value_str.strip()
 
             # Parse value
-            value = self._parse_parameter_value(value_str)
+            declared = (declared_shapes or {}).get(normalize_variable_name(name))
+            value = self._parse_parameter_value(value_str, declared)
 
             metadata = {}
             if value_str.startswith("{") and isinstance(value, list):
@@ -118,8 +128,15 @@ class ParameterParsingMixin:
             logger.warning(f"Failed to parse parameter assignment '{line}': {e}")
             return None
 
-    def _parse_parameter_value(self, value_str: str) -> Any:
-        """Parse a parameter value string."""
+    def _parse_parameter_value(
+        self, value_str: str, declared_shape: Optional[Sequence[int]] = None
+    ) -> Any:
+        """Parse a parameter value string.
+
+        Numeric braced literals go through
+        :func:`gnn.schemas.matrix_literal.parse_matrix_literal`, which reads
+        them against ``declared_shape`` when one is given.
+        """
         value_str = value_str.strip()
         sequence = value_str.startswith("[") and value_str.endswith("]")
         numeric_sequence = sequence and _NUMERIC_SEQUENCE.fullmatch(value_str)
@@ -154,23 +171,14 @@ class ParameterParsingMixin:
                 # Handle matrix format: { (1.0, 0.0, 0.0), (0.0, 1.0, 0.0), (0.0, 0.0, 1.0) }
                 if cleaned_value.startswith("{") and cleaned_value.endswith("}"):
                     inner = cleaned_value[1:-1].strip()
-                    if _NUMERIC_MATRIX.fullmatch(inner):
-                        literal = "[" + inner.translate(_MATRIX_DELIMITERS) + "]"
-                        value = safe_literal_eval(literal, max_len=MATRIX_MAX_LEN)
-                        if (
-                            inner.startswith("[")
-                            and "(" not in inner
-                            and not inner.rstrip().endswith(",")
-                            and isinstance(value, list)
-                            and len(value) == 1
-                        ):
-                            # ``{[[a, b], [c, d]]}``: one bracketed list
-                            # literal; the braces only delimit it, as
-                            # gnn.extract reads it.
-                            return value[0]
-                        return value
+                    try:
+                        # The one matrix-literal reader, shared with
+                        # gnn.extract and the gnn.schema dimension check.
+                        return parse_matrix_literal(cleaned_value, declared_shape)
+                    except MatrixLiteralError as exc:
+                        logger.debug("Not a numeric matrix literal: %s", exc)
 
-                    # Enhanced parsing logic for nested tuples
+                    # Non-numeric rows (names, strings, booleans)
                     rows = self._parse_matrix_rows(inner)
 
                     # Parse each row

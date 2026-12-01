@@ -18,7 +18,7 @@ path reads (``model_name``, ``variables``, ``connections``, ``parameters``,
 import json
 from typing import Any, cast
 
-from .base_serializer import BaseGNNSerializer
+from .base_serializer import BaseGNNSerializer, comment_lines
 from .common import GNNInternalRepresentation
 
 #: Frozen section inventory in canonical rank order (``GnnSectionKind``).
@@ -113,9 +113,8 @@ class LeanSerializer(BaseGNNSerializer):
 
         lines: list[str] = []
         lines.append("-- Canonical: FEP.GnnDocument (FEP_Formal bridge v0.7)")
-        lines.append(f"-- Model: {model.model_name}")
-        if model.annotation:
-            lines.append(f"-- {model.annotation}")
+        lines.extend(comment_lines(f"Model: {model.model_name}", "-- "))
+        lines.extend(comment_lines(model.annotation, "-- "))
         lines.append("import FepSketches.gnn_document")
         lines.append("")
         lines.append("open FEP.GnnDocument")

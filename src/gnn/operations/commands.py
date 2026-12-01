@@ -31,6 +31,7 @@ from typing import TYPE_CHECKING, Any
 if TYPE_CHECKING:
     from gnn.pipeline.preflight import PreflightReport
     from gnn.schema import GNNConnectionEdge, GNNParseError, GNNVariable
+    from gnn.schemas.section_contract import SectionCompliance
 
 __all__ = [
     "EXTRACT_DEFECT_EMPTY_SKELETON",
@@ -66,28 +67,37 @@ EXTRACT_DEFECT_EMPTY_SKELETON = "empty-skeleton"
 
 @dataclass
 class ValidationOutcome:
-    """Result of the shared ``gnn validate`` check chain."""
+    """Result of the shared ``gnn validate`` check chain.
+
+    ``errors`` holds the parse-level findings that set the exit code;
+    ``compliance`` reports the compliance-level sections the document lacks
+    (``gnn.schemas.section_contract``) without changing the exit code.
+    """
 
     errors: list[GNNParseError]
     variables: list[GNNVariable]
     connections: list[GNNConnectionEdge]
     semantic: dict[str, Any]
+    compliance: SectionCompliance
 
 
 def run_validation_checks(content: str, file_name: str) -> ValidationOutcome:
     """Run the ``gnn validate`` check chain over one GNN document.
 
-    Sections → state space → connections (against the parsed variables) →
-    matrix dimensions → semantic validation, with ``GNN-SEMANTIC`` findings
-    deduplicated against earlier errors by message.
+    Parse-level sections → state space → connections (against the parsed
+    variables) → matrix dimensions → registered section diagnostic providers
+    → semantic validation, with ``GNN-SEMANTIC`` findings deduplicated against
+    earlier errors by message. Section compliance is reported alongside.
     """
     from gnn.schema import (
         GNNParseError,
         parse_connections,
         parse_state_space,
+        run_diagnostic_providers,
         validate_matrix_dimensions,
         validate_required_sections,
     )
+    from gnn.schemas.section_contract import check_section_compliance
     from gnn.validation import validate_content
 
     errors: list[GNNParseError] = []
@@ -101,6 +111,7 @@ def run_validation_checks(content: str, file_name: str) -> ValidationOutcome:
     )
     errors.extend(connection_errors)
     errors.extend(validate_matrix_dimensions(content, variables, file_path=file_name))
+    errors.extend(run_diagnostic_providers(content, file_path=file_name))
 
     semantic = validate_content(content)
     known_messages = {error.message for error in errors}
@@ -110,7 +121,11 @@ def run_validation_checks(content: str, file_name: str) -> ValidationOutcome:
         if message not in known_messages
     )
     return ValidationOutcome(
-        errors=errors, variables=variables, connections=connections, semantic=semantic
+        errors=errors,
+        variables=variables,
+        connections=connections,
+        semantic=semantic,
+        compliance=check_section_compliance(content),
     )
 
 

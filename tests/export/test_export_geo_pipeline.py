@@ -101,7 +101,7 @@ def test_process_export_without_geo_writes_five_and_no_geo_artifact(
             f"{SOURCE.stem}_graphml.graphml",
             f"{SOURCE.stem}_gexf.gexf",
             f"{SOURCE.stem}_json.json",
-            f"{SOURCE.stem}_pickle.pkl",
+            f"{SOURCE.stem}_pickle.pickle",
             f"{SOURCE.stem}_xml.xml",
         ]
     )

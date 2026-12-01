@@ -57,7 +57,7 @@ uv run python src/gnn/7_export.py --target-dir input/gnn_files --output-dir outp
 - Use case: Enterprise integration, validation
 
 > **No YAML exporter ships today.** `src/gnn/export/mcp.py` advertises `yaml` in a format
-> list, but `src/gnn/export/format_exporters.py` has no YAML writer, so nothing produces it.
+> list, but the export writer family (`src/gnn/export/formatters.py`) has no YAML writer, so nothing produces it.
 > The formats below plus the two plaintext writers are the complete set. Export to JSON
 > and convert if you need YAML.
 
@@ -115,8 +115,13 @@ graph TD
 
 ### Basic Export
 
+`gnn.export.formatters` is the single export writer family: each writer takes
+the model dictionary and a path and returns `True` on success. The entry points
+in `gnn.export.format_exporters` return `(ok, message)` and write through the
+same writers.
+
 ```python
-from export.format_exporters import _gnn_model_to_dict, export_to_json_gnn
+from gnn.export.format_exporters import _gnn_model_to_dict, export_to_json_gnn
 
 # Parse a GNN markdown file into a structured dictionary
 gnn_model = _gnn_model_to_dict("input/gnn_files/model.md")
@@ -129,7 +134,7 @@ export_to_json_gnn(gnn_model, "output/7_export_output/model.json")
 ### Format-Specific Export
 
 ```python
-from export.format_exporters import (
+from gnn.export.format_exporters import (
     _gnn_model_to_dict,
     export_to_json_gnn,
     export_to_xml_gnn,
@@ -147,7 +152,7 @@ gnn_model = _gnn_model_to_dict("input/gnn_files/model.md")
 export_to_xml_gnn(gnn_model, "output/exports/model.xml")
 export_to_gexf(gnn_model, "output/exports/model.gexf")
 export_to_graphml(gnn_model, "output/exports/model.graphml")
-export_to_python_pickle(gnn_model, "output/exports/model.pkl")
+export_to_python_pickle(gnn_model, "output/exports/model.pickle")  # .pkl is Apple PKL
 export_to_plaintext_summary(gnn_model, "output/exports/model_summary.txt")
 ```
 

@@ -29,6 +29,17 @@ below schema 3.1 require explicit re-emission. Individual files are published at
 crash across several manifest writes can require re-emission. Directory-only
 verification remains an explicitly narrower fallback.
 
+Three JSON Schemas (draft 2020-12) describe the retained evidence a consumer
+binds to: `run_summary_identity` for the identity fields of the execution
+summary, `run_manifest_index` for index schema 3.2 (the verified index, or the
+failed index written when terminal evidence is rejected) and `run_replay` for
+the `gnn.run_replay/v1` receipt that `replay_run_manifest` returns and
+`gnn replay --json` prints under `data`. They ship in the `gnn.schemas`
+package; `gnn.pipeline.receipt_schemas.receipt_schema(name)` loads one and
+`summary_sha256(summary)` computes the index's `provenance.summary_sha256`.
+That module and the `gnn.pipeline` package root import only the standard
+library. Tests validate the documents of a real run against each schema.
+
 Container review normalizes numeric root identities and sensitive mount paths.
 Compose export preserves reviewed capabilities, network/PID/IPC settings and
 named volumes; output arguments match their writable mount. These are static
@@ -36,5 +47,6 @@ plan checks. They do not validate an image or deployment.
 
 Implementation: [session acceptance](../../src/gnn/pipeline/session_acceptance.py),
 [run identity](../../src/gnn/pipeline/hasher.py),
-[manifest verification](../../src/gnn/pipeline/run_manifest.py), and
+[manifest verification](../../src/gnn/pipeline/run_manifest.py),
+[receipt schemas](../../src/gnn/pipeline/receipt_schemas.py), and
 [container plans](../../src/gnn/pipeline/container_plan.py).

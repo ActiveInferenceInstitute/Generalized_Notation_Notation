@@ -44,8 +44,8 @@ def _assert_pygls_graceful_when_absent() -> bool:
     return False
 
 
-# A fully-valid minimal GNN document: all parse-level required sections,
-# declared + connected variables, no parameterization to cross-check.
+# A fully-valid minimal GNN document: every compliance-level section,
+# declared + connected variables, a parameterization matching its declaration.
 VALID_MINIMAL_GNN = (
     "## GNNSection\n"
     "ActInfPOMDP\n"
@@ -56,12 +56,18 @@ VALID_MINIMAL_GNN = (
     "## ModelName\n"
     "Minimal Model\n"
     "\n"
+    "## ModelAnnotation\n"
+    "A compliant two-variable model.\n"
+    "\n"
     "## StateSpaceBlock\n"
     "s_f[2,1,type=float]\n"
     "s_x[2,1,type=float]\n"
     "\n"
     "## Connections\n"
     "s_f>s_x\n"
+    "\n"
+    "## InitialParameterization\n"
+    "s_f={(0.5, 0.5)}\n"
     "\n"
     "## Time\n"
     "Dynamic\n"
@@ -328,6 +334,17 @@ class TestPyglsDiagnostics:
         assert flagged[0].severity == DiagnosticSeverity.Warning
         assert flagged[0].source == "gnn"
         assert flagged[0].range.start.line == 26
+
+    def test_private_extension_section_header_is_not_warned(self) -> None:
+        if _assert_pygls_graceful_when_absent():
+            return
+        text = DIAGNOSTIC_PROBE_GNN + "\n## X-Acme-LabBinding\nstep: incubate\n"
+        flagged = [
+            d.message
+            for d in self._published(text)
+            if d.message.startswith("Unknown section header")
+        ]
+        assert flagged == ["Unknown section header 'NotASection'"]
 
     def test_matrix_shape_mismatch_published_as_error(self) -> None:
         if _assert_pygls_graceful_when_absent():

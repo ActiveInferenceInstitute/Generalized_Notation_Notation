@@ -167,6 +167,7 @@ src/gnn/render/
 ├── README.md                      # This documentation
 ├── mcp.py                         # Model Context Protocol integration
 ├── framework_registry.py          # Canonical framework inventory + availability
+├── kind_refusals.py               # Model kinds bnlearn and THRML refuse beyond their dimensions
 ├── contracts.py                   # Framework output contract checks for rendered code
 ├── render.py                      # Standalone CLI renderer entry point
 ├── health.py                      # Renderer importability health check
@@ -218,7 +219,11 @@ src/gnn/render/
 
 ## Module exports
 
-`gnn.render.__all__` (from `src/gnn/render/__init__.py`):
+`gnn.render.__all__` (from `src/gnn/render/__init__.py`). The package is lazy
+(PEP 562): importing `gnn.render` loads no renderer and no NumPy, and each
+name below imports only its owning submodule on first use. The inventory
+leaves `framework_registry.py` and `admission.py` import without the render
+stack.
 
 - Core: `process_render`, `render_gnn_spec`, `get_available_renderers`, `get_module_info`
 - Generators: `generate_pymdp_code`, `generate_rxinfer_code`, `generate_activeinference_jl_code`, `generate_discopy_code`
@@ -295,6 +300,12 @@ and mixed categorical/Gaussian parameters both receive
 `unsupported_framework_renderings`.
 
 The supported framework inventory is defined in `src/gnn/render/framework_registry.py` and consumed by `health.py`, `__init__.py`, `processor.py`, `pomdp_processor.py`, and `mcp.py`.
+
+`RENDER_REFUSED_MODEL_KINDS` in the standard-library leaf `kind_refusals.py`
+lists the model kinds a renderer refuses beyond its declared dimensions: bnlearn admits only flat and
+factored models, and THRML refuses continuous, hybrid, nonstationary,
+hierarchical, learning and structural models. Both renderers read the table
+when they refuse, and `gnn.capabilities` reads it to report admission.
 
 ## Usage Examples
 

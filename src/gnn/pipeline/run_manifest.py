@@ -45,6 +45,12 @@ from gnn.pipeline.durable_streams import (
     write_stream_manifest,
     write_trace,
 )
+from gnn.pipeline.receipt_schemas import (
+    MANIFEST_INDEX_SCHEMA_VERSION,
+    READABLE_MANIFEST_INDEX_VERSIONS,
+    RUN_REPLAY_SCHEMA,
+    summary_sha256,
+)
 
 # Step output directories are named like ``3_gnn_output`` or ``11_render_output``.
 _STEP_DIR_RE = re.compile(r"^(\d+)_.*_output$")
@@ -327,10 +333,9 @@ def _run_provenance(
             raise ValueError(
                 "Run session terminal identity/status differs from summary"
             )
-    canonical = json.dumps(summary, sort_keys=True, ensure_ascii=False).encode("utf-8")
     return {
         "mode": "summary",
-        "summary_sha256": hashlib.sha256(canonical).hexdigest(),
+        "summary_sha256": summary_sha256(summary),
         "run_id": summary.get("run_id"),
         "run_hash": summary.get("run_hash"),
         "overall_status": summary.get("overall_status"),
@@ -510,7 +515,7 @@ def emit_run_manifests(
     # 3. Write an index JSON listing every emitted artifact.
     index = {
         "run_output_dir": str(run_dir),
-        "schema_version": "3.2",
+        "schema_version": MANIFEST_INDEX_SCHEMA_VERSION,
         "provenance": provenance,
         "trace_file": trace_filename,
         "trace_event_count": len(trace.events),
@@ -643,7 +648,7 @@ def verify_run_manifests(
             return [
                 f"Run evidence explicitly failed finalization: {index.get('error')}"
             ]
-        if index.get("schema_version") not in ("3.1", "3.2"):
+        if index.get("schema_version") not in READABLE_MANIFEST_INDEX_VERSIONS:
             problems.append(
                 "Index lacks supported complete inventory/provenance schema 3.1/3.2"
             )
@@ -736,7 +741,11 @@ def verify_run_manifests(
 def replay_run_manifest(
     run_output_dir: Path, *, expected_run_id: str | None = None
 ) -> dict[str, Any]:
-    """Verify retained execution evidence and return a read-only replay receipt."""
+    """Verify retained execution evidence and return a read-only replay receipt.
+
+    The receipt follows the published ``run_replay`` JSON Schema
+    (``gnn.pipeline.receipt_schemas``, schema ``gnn.run_replay/v1``).
+    """
     run_dir = run_output_dir.resolve(strict=True)
     manifest_dir = run_dir / DEFAULT_MANIFEST_SUBDIR
     index_path = _contained_file(run_dir, f"{DEFAULT_MANIFEST_SUBDIR}/index.json")
@@ -758,7 +767,7 @@ def replay_run_manifest(
         raise ValueError("Run manifest does not match the expected run ID")
     trace = ExecutionTrace.model_validate_json(trace_bytes)
     return {
-        "schema": "gnn.run_replay/v1",
+        "schema": RUN_REPLAY_SCHEMA,
         "run_id": run_id,
         "run_hash": provenance.get("run_hash"),
         "overall_status": provenance.get("overall_status"),

@@ -18,8 +18,8 @@ src/gnn/export/
 ├── SPEC.md                        # Module specification
 ├── core.py                        # Pipeline integration adapter
 ├── processor.py                   # Export orchestration and GNN parsing
-├── formatters.py                  # Format-specific serializers
-├── format_exporters.py            # Advanced GNN-aware exporters
+├── formatters.py                  # The single export writer family
+├── format_exporters.py            # Markdown section reader and (ok, message) entry points
 
 ## Agent Identity & Capabilities
 
@@ -211,22 +211,24 @@ results = export_model(
 
 ### Output Products
 
-- `{model}_export.json` - JSON export
-- `{model}_export.xml` - XML export
-- `{model}_graph.graphml` - GraphML graph
-- `{model}_graph.gexf` - GEXF graph
-- `{model}_model.pkl` - Pickle serialization
-- `export_summary.json` - Export summary
+- `{model}/{model}_json.json` - JSON export
+- `{model}/{model}_xml.xml` - XML export
+- `{model}/{model}_graphml.graphml` - GraphML graph
+- `{model}/{model}_gexf.gexf` - GEXF graph
+- `{model}/{model}_pickle.pickle` - Pickle serialization (`.pkl` is Apple PKL)
+- `export_results.json`, `export_summary.json` - Export manifest and summary
 
 ### Output Directory Structure
 
 ```
 output/7_export_output/
-├── model_name_export.json
-├── model_name_export.xml
-├── model_name_graph.graphml
-├── model_name_graph.gexf
-├── model_name_model.pkl
+├── model_name/
+│   ├── model_name_json.json
+│   ├── model_name_xml.xml
+│   ├── model_name_graphml.graphml
+│   ├── model_name_gexf.gexf
+│   └── model_name_pickle.pickle
+├── export_results.json
 └── export_summary.json
 ```
 

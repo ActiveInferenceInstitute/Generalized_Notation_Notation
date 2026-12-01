@@ -29,12 +29,17 @@ For complete pipeline documentation, see **[src/gnn/AGENTS.md](../../../src/gnn/
 
 ## Canonical Section Inventory
 
-A valid GNN file uses the following sections in the order below. Two distinct
-levels of obligation apply, and it is worth keeping them apart:
+A valid GNN file uses the following sections in the order below. The section
+contract (`src/gnn/schemas/section_contract.py`) defines two levels of
+obligation, and it is worth keeping them apart:
 
-- **Enforced** — listed in `src/gnn/schema/parser.py::REQUIRED_SECTIONS`. Absence is
-  a hard error: `validate_required_sections` emits `GNN-E001`
-  (*missing required section*) and the file fails type checking.
+- **Enforced** — the parse level, `PARSE_REQUIRED_SECTIONS`. Absence is a hard
+  error: `validate_required_sections` emits `GNN-E001` (*missing required
+  section*) and the file fails type checking.
+- **Compliance** — the rest of `COMPLIANCE_REQUIRED_SECTIONS`, required by the
+  formal schemas and the compliance gate. `gnn validate` reports a missing one
+  under `compliance` (and the language servers as `GNN-W004`) without changing
+  its exit code.
 - **Expected** — optional in the strict section inventory. Include the
   sections consumed by your chosen downstream steps and model contract.
 
@@ -43,16 +48,40 @@ levels of obligation apply, and it is worth keeping them apart:
 | 1 | `## GNNSection` | **Enforced** | `_parse_gnn_section` |
 | 2 | `## GNNVersionAndFlags` | **Enforced** | `_parse_version_section` |
 | 3 | `## ModelName` | **Enforced** | `_parse_model_name` |
-| 4 | `## ModelAnnotation` | Optional | `_parse_annotation` |
+| 4 | `## ModelAnnotation` | Compliance | `_parse_annotation` |
 | 5 | `## StateSpaceBlock` | **Enforced** | `_parse_state_space` |
 | 6 | `## Connections` | **Enforced** | `_parse_connections` |
-| 7 | `## InitialParameterization` | Expected | `_parse_parameters` |
+| 7 | `## InitialParameterization` | Compliance | `_parse_parameters` |
 | 8 | `## Equations` | Expected | `_parse_equations` |
-| 9 | `## Time` | Expected | `_parse_time` |
+| 9 | `## Time` | Compliance | `_parse_time` |
 | 10 | `## ActInfOntologyAnnotation` | Expected | `_parse_ontology` |
 | 11 | `## ModelParameters` | Expected | `_parse_model_parameters` |
-| 12 | `## Footer` | Expected | `_parse_footer` |
+| 12 | `## Footer` | Compliance | `_parse_footer` |
 | 13 | `## Signature` | Expected | `_parse_signature` |
+
+### Extension sections
+
+A section outside this inventory is an extension section. Parsers keep its
+body verbatim, and every registered format carries it through a round trip;
+GNN does not interpret it. [`gnn.schemas.extension_registry`](../../../src/gnn/schemas/extension_registry.py)
+classifies each heading:
+
+| Class | Rule | Example |
+|-------|------|---------|
+| `contract` | A section of the section contract (whitespace ignored) | `## ModelName` |
+| `registered` | A plain identifier listed in the registry with an owner, a purpose and an optional schema reference | none registered yet |
+| `private` | `X-<Owner>-<Name>`: owner of letters and digits, name an identifier | `## X-Acme-LabBinding` |
+| `unregistered` | Anything else; kept verbatim, and the language server warns | `## Lab Notes` |
+
+Use the private form for a section only your project reads. GNN never defines
+a name starting with `X-`, so a private section cannot collide with a contract
+or registered name. To register a section, add an `ExtensionSection` entry to
+the registry in a reviewed change; `registration_problems` states the rules
+(plain identifier, not a contract name, not already owned, non-empty owner and
+purpose). A private section that becomes registered is renamed once to its
+registered name. The grammar production is `extension_section` in
+[ebnf.ebnf](../../../src/gnn/grammars/ebnf.ebnf), and `gnn capabilities --json`
+lists the registered sections.
 
 For native simulation, supply the concrete parameters required by the chosen
 execution contract. Include `ActInfOntologyAnnotation` when you want downstream
@@ -219,6 +248,16 @@ D={0.5,0.5}                    # Vector
 A={(0.9,0.1),(0.2,0.8)}       # Matrix rows
 B={((1,0),(0,1)),((0,1),(1,0))} # 3D tensor
 ```
+
+Every reader (the Markdown parser, `gnn.extract`, `gnn validate` and the type
+checker) parses numeric literals with
+`gnn.schemas.matrix_literal.parse_matrix_literal`. Parentheses and brackets
+both delimit a list, and outer braces delimit the value: `{(0.5,0.5)}` is the
+same vector as `{0.5,0.5}`, while a trailing comma keeps a single row as a
+matrix (`{(0.5,0.5),}` is 1x2). The `StateSpaceBlock` declaration settles that
+ambiguity: `D[2]` and the column vector `D[2,1]` read `{(0.5,0.5)}` as a
+vector and `C[1,2]` reads it as a 1x2 matrix. A value whose shape still
+contradicts its declaration is reported as `GNN-E002`.
 
 Three further key families are recognized alongside the discrete POMDP
 matrices `A`/`B`/`C`/`D`/`E`, and a file may carry more than one at once:
