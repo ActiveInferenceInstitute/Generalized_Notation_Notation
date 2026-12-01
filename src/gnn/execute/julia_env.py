@@ -8,49 +8,24 @@ check. Extracted from ``execute.processor``.
 """
 
 import logging
-import os
-from pathlib import Path
-from typing import Dict, List, Optional
+from typing import List, Optional
+
+# The headless subprocess environment and the committed-project lookup live in
+# the standard-library leaf next to the julia probe, so the framework probe in
+# ``gnn.utils`` loads the committed project without importing this package.
+# These are the same objects.
+from gnn.utils.runtime_safety.julia_probe import (
+    GKSWSTYPE_HEADLESS as GKSWSTYPE_HEADLESS,
+)
+from gnn.utils.runtime_safety.julia_probe import GKSWSTYPE_VAR as GKSWSTYPE_VAR
+from gnn.utils.runtime_safety.julia_probe import _julia_project_for_framework
+from gnn.utils.runtime_safety.julia_probe import (
+    julia_subprocess_env as julia_subprocess_env,
+)
 
 from .types import ScriptExecutionContext
 
 logger = logging.getLogger(__name__)
-
-GKSWSTYPE_VAR = "GKSwstype"
-
-#: GR workspace type that renders headlessly (no gksqt Qt window): rendered
-#: scripts may plot via Plots.jl/GR, and without it GR spawns the Qt window
-#: process, which hangs indefinitely on display-less hosts (CI, agents).
-GKSWSTYPE_HEADLESS = "100"
-
-
-def julia_subprocess_env(
-    overrides: Optional[Dict[str, str]] = None,
-) -> Dict[str, str]:
-    """Build the environment for one Julia subprocess.
-
-    Parent environment plus the headless GR default ``GKSwstype=100``:
-    forces Plots.jl/GR to render without the ``gksqt`` Qt window, which
-    hangs indefinitely on display-less hosts. A ``GKSwstype`` already
-    present in the caller's environment wins (explicit override).
-    ``overrides`` (e.g. ``{"JULIA_PROJECT": ...}``) apply last and win
-    over both.
-    """
-    env = dict(os.environ)
-    env.setdefault(GKSWSTYPE_VAR, GKSWSTYPE_HEADLESS)
-    if overrides:
-        env.update(overrides)
-    return env
-
-
-def _julia_project_for_framework(framework: str) -> Optional[Path]:
-    """Return the committed Julia environment for a supported framework."""
-    execute_dir = Path(__file__).resolve().parent
-    projects = {
-        "rxinfer": execute_dir / "rxinfer",
-        "activeinference_jl": execute_dir / "activeinference_jl",
-    }
-    return projects.get(framework)
 
 
 def _build_script_execution_command(
