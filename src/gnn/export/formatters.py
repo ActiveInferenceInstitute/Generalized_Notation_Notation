@@ -1,8 +1,21 @@
 #!/usr/bin/env python3
 """
-Export formatters module for GNN Processing Pipeline.
+Export writers for the GNN Processing Pipeline.
 
-This module provides format-specific export functionality.
+This is the single export writer family. Every writer takes the model data
+and an output path and returns ``True`` on success; failures are logged and
+return ``False``. ``export.registry`` dispatches to these writers, and
+``export.format_exporters`` keeps its older ``(ok, message)`` call convention
+as thin adapters over them.
+
+The writers read either model shape the package produces:
+
+- the Step 7 dictionary from ``processor.parse_gnn_content`` (``sections``
+  as line lists, ``variables`` with ``name`` / ``type``, ``connections`` with
+  ``source`` / ``target``), and
+- the Markdown section dictionary from ``format_exporters._gnn_model_to_dict``
+  (``raw_sections`` as text, ``statespaceblock`` entries with ``id``,
+  ``connections`` with ``sources`` / ``targets``).
 """
 
 import json
@@ -11,11 +24,29 @@ import pickle  # nosec B403
 import xml.etree.ElementTree as ET  # nosec B405
 from collections.abc import Iterator
 from pathlib import Path
-from typing import Any, Dict
+from typing import Any, Dict, List, cast
 
 from defusedxml.minidom import parseString as _xml_parseString
 
+try:
+    import networkx as nx
+
+    HAS_NETWORKX = True
+except (ImportError, RecursionError, AttributeError, ValueError):
+    nx = cast(Any, None)
+    HAS_NETWORKX = False
+
 logger = logging.getLogger(__name__)
+
+
+def _configure_networkx() -> None:
+    """Apply NetworkX environment workarounds on Python 3.13+ (called lazily)."""
+    import os
+    import sys
+
+    if sys.version_info >= (3, 13):
+        os.environ.pop("NETWORKX_AUTOMATIC_BACKENDS", None)
+        os.environ["NETWORKX_CACHE_CONVERTED_GRAPHS"] = "1"
 
 
 def _pretty_xml(root: ET.Element) -> str:
@@ -58,13 +89,50 @@ def _connection_pairs(parsed_content: Dict[str, Any]) -> Iterator[tuple[str, str
                     yield source, target
 
 
+def _variable_entries(model_data: Dict[str, Any]) -> List[tuple[str, str]]:
+    """Return ``(name, type)`` for each declared variable of either shape.
+
+    Variables may also be bare names, as in ``gnn.parse_gnn_file`` results.
+    """
+    entries = [
+        (str(var.get("name", "")), str(var.get("type", var.get("data_type", ""))))
+        if isinstance(var, dict)
+        else (var, "")
+        for var in model_data.get("variables", [])
+        if isinstance(var, (dict, str))
+    ]
+    entries.extend(
+        (str(entry["id"]), str(entry.get("type", "")))
+        for entry in model_data.get("statespaceblock", [])
+        if isinstance(entry, dict) and entry.get("id")
+    )
+    return entries
+
+
+def _section_lines(model_data: Dict[str, Any]) -> Dict[str, List[str]]:
+    """Return each section as a list of lines (``sections`` or ``raw_sections``).
+
+    A list of section names, as in ``gnn.parse_gnn_file`` results, gives
+    sections without lines.
+    """
+    sections = model_data.get("sections") or model_data.get("raw_sections") or {}
+    if isinstance(sections, list):
+        return {str(name): [] for name in sections}
+    if not isinstance(sections, dict):
+        return {}
+    return {
+        str(name): content.splitlines()
+        if isinstance(content, str)
+        else [str(line) for line in content]
+        for name, content in sections.items()
+    }
+
+
 def _graph_structure(
     parsed_content: Dict[str, Any],
 ) -> tuple[Dict[str, str], list[tuple[str, str]]]:
     """Resolve connection names to emitted graph IDs in stable source order."""
-    names = dict.fromkeys(
-        var.get("name") for var in parsed_content.get("variables", [])
-    )
+    names = dict.fromkeys(name for name, _ in _variable_entries(parsed_content))
     connections = list(_connection_pairs(parsed_content))
     for source, target in connections:
         names.setdefault(source, None)
@@ -277,26 +345,26 @@ def export_to_xml_gnn(model_data: Dict[str, Any], output_file: Path) -> bool:
 
         # Add sections
         sections_elem = ET.SubElement(root, "sections")
-        for section_name, section_content in model_data.get("sections", {}).items():
+        for section_name, lines in _section_lines(model_data).items():
             section_elem = ET.SubElement(sections_elem, "section")
             section_elem.set("name", section_name)
-            for line in section_content:
+            for line in lines:
                 line_elem = ET.SubElement(section_elem, "line")
-                line_elem.text = str(line)
+                line_elem.text = line
 
         # Add variables
         variables_elem = ET.SubElement(root, "variables")
-        for var in model_data.get("variables", []):
+        for name, var_type in _variable_entries(model_data):
             var_elem = ET.SubElement(variables_elem, "variable")
-            var_elem.set("name", var.get("name", ""))
-            var_elem.set("type", var.get("type", ""))
+            var_elem.set("name", name)
+            var_elem.set("type", var_type)
 
         # Add connections
         connections_elem = ET.SubElement(root, "connections")
-        for conn in model_data.get("connections", []):
+        for source, target in _connection_pairs(model_data):
             conn_elem = ET.SubElement(connections_elem, "connection")
-            conn_elem.set("source", conn.get("source", ""))
-            conn_elem.set("target", conn.get("target", ""))
+            conn_elem.set("source", source)
+            conn_elem.set("target", target)
 
         # Write XML
         _write_pretty_xml(root, output_file)
@@ -328,24 +396,24 @@ def export_to_plaintext_summary(model_data: Dict[str, Any], output_file: Path) -
             f.write(f"Model Type: {model_data.get('model_type', 'gnn')}\n\n")
 
             # Variables
-            variables = model_data.get("variables", [])
+            variables = _variable_entries(model_data)
             f.write(f"Variables ({len(variables)}):\n")
-            for var in variables:
-                f.write(f"  - {var.get('name', '')}: {var.get('type', '')}\n")
+            for name, var_type in variables:
+                f.write(f"  - {name}: {var_type}\n")
             f.write("\n")
 
             # Connections
-            connections = model_data.get("connections", [])
+            connections = list(_connection_pairs(model_data))
             f.write(f"Connections ({len(connections)}):\n")
-            for conn in connections:
-                f.write(f"  - {conn.get('source', '')} -> {conn.get('target', '')}\n")
+            for source, target in connections:
+                f.write(f"  - {source} -> {target}\n")
             f.write("\n")
 
             # Sections
-            sections = model_data.get("sections", {})
+            sections = _section_lines(model_data)
             f.write(f"Sections ({len(sections)}):\n")
-            for section_name, section_content in sections.items():
-                f.write(f"  - {section_name}: {len(section_content)} lines\n")
+            for section_name, lines in sections.items():
+                f.write(f"  - {section_name}: {len(lines)} lines\n")
 
         return True
     except Exception as e:
@@ -394,4 +462,30 @@ def export_to_plaintext_dsl(model_data: Dict[str, Any], output_file: Path) -> bo
         return True
     except Exception as e:
         logger.warning("export_to_plaintext_dsl failed: %s", e)
+        return False
+
+
+def export_to_json_adjacency_list(
+    model_data: Dict[str, Any], output_file: Path
+) -> bool:
+    """Export the model graph as NetworkX JSON adjacency data.
+
+    Nodes are variable names and edges are connections. Requires the
+    optional ``networkx`` dependency; without it the writer returns ``False``.
+    """
+    if not HAS_NETWORKX:
+        logger.warning("export_to_json_adjacency_list requires NetworkX")
+        return False
+    try:
+        _configure_networkx()
+        node_ids, connections = _graph_structure(model_data)
+        graph = nx.DiGraph(name=model_data.get("name", "GNN_Model"))
+        graph.add_nodes_from(node_ids)
+        graph.add_edges_from(connections)
+        adjacency = nx.readwrite.json_graph.adjacency_data(graph)
+        with open(output_file, "w", encoding="utf-8") as f:
+            json.dump(adjacency, f, indent=2, ensure_ascii=False)
+        return True
+    except Exception as e:
+        logger.warning("export_to_json_adjacency_list failed: %s", e)
         return False

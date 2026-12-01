@@ -194,13 +194,13 @@ def export_single_gnn_file(gnn_file: Path, exports_dir: Path) -> Dict[str, Any]:
             }
 
         # Generate exports for the five pipeline formats, using the
-        # canonical extension for each (pickle uses ``.pkl``).
+        # registry extension for each (pickle uses ``.pickle``).
         exports: dict[Any, Any] = {}
-        extensions = {"pickle": "pkl"}
         for fmt in DEFAULT_PIPELINE_FORMATS:
             writer = resolve_format_writer(fmt)
-            ext = extensions.get(fmt, fmt)
-            output_file = exports_dir / f"{gnn_file.stem}.{ext}"
+            spec = get_format_spec(fmt)
+            ext = spec["extension"] if spec else f".{fmt}"
+            output_file = exports_dir / f"{gnn_file.stem}{ext}"
             if writer is None:
                 exports[fmt] = False
             else:

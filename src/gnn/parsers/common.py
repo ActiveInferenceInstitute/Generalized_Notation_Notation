@@ -26,6 +26,7 @@ from typing import (
     List,
     Optional,
     Protocol,
+    Set,
     Type,
     TypeVar,
     Union,
@@ -36,6 +37,7 @@ if TYPE_CHECKING:
     from gnn.types import ValidationResult
 
 from gnn.parsers.converters import ConversionError as _CanonicalConversionError
+from gnn.parsers.identifiers import restore_identifiers
 
 logger = logging.getLogger(__name__)
 
@@ -497,6 +499,13 @@ class GNNInternalRepresentation:
     extensions: Dict[str, Any] = field(default_factory=dict)
     raw_sections: Dict[str, str] = field(default_factory=dict)
 
+    # Timestamp fields ("created_at", "modified_at") that a reader took from
+    # the source document. The others hold the parse clock, which serializers
+    # omit unless asked to include timestamps.
+    authored_timestamps: Set[str] = field(
+        default_factory=set, compare=False, repr=False
+    )
+
     def get_variables_by_type(self, var_type: VariableType) -> List[Variable]:
         """Get all variables of a specific type."""
         return [var for var in self.variables if var.var_type == var_type]
@@ -947,6 +956,7 @@ class BaseGNNParser(ABC):
                     model.ontology_mappings.append(mapping)
 
             model.equations.extend(self._read_embedded_equations(embedded_data))
+            restore_identifiers(model, embedded_data)
             result.model = model
             result.success = True
             return result
@@ -1033,6 +1043,7 @@ class BaseGNNParser(ABC):
                 result.model.ontology_mappings.append(mapping)
 
             result.model.equations.extend(self._read_embedded_equations(embedded_data))
+            restore_identifiers(result.model, embedded_data)
             return result
 
         except Exception as e:

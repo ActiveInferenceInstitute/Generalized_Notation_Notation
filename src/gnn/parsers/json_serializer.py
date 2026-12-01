@@ -21,12 +21,7 @@ class JSONSerializer(BaseGNNSerializer):
             "annotation": model.annotation,
             "version": getattr(model, "version", "1.0"),
             "checksum": getattr(model, "checksum", None),
-            "created_at": model.created_at.isoformat()
-            if hasattr(model, "created_at")
-            else None,
-            "modified_at": model.modified_at.isoformat()
-            if hasattr(model, "modified_at")
-            else None,
+            **self._timestamps(model),
             "extensions": getattr(model, "extensions", {}),
             "variables": [
                 {
