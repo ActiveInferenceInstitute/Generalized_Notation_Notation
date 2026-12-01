@@ -24,6 +24,16 @@ _NUMERIC_SEQUENCE = re.compile(r"[\s0-9eE+.,\[\]-]+")
 _MATRIX_DELIMITERS = str.maketrans({"(": "[", ")": "]", ";": ","})
 
 
+def _braced_trailing_comma(value_str: str) -> bool:
+    """Return whether a ``{...}`` literal ends with a comma before its brace."""
+    body = value_str.strip()
+    if not (body.startswith("{") and body.endswith("}")):
+        return False
+    lines = body[1:-1].split("\n")
+    uncommented = "\n".join(line.split("#", 1)[0] for line in lines)
+    return uncommented.rstrip().endswith(",")
+
+
 class ParameterParsingMixin:
     """Mixin providing parameter and matrix parsing helpers.
 
@@ -95,6 +105,11 @@ class ParameterParsingMixin:
             metadata = {}
             if value_str.startswith("{") and isinstance(value, list):
                 metadata["markdown_braced_matrix"] = True
+                if _braced_trailing_comma(value_str):
+                    # ``{(a,b),}`` is a 1xN matrix to the extractor while
+                    # ``{(a,b)}`` is a vector; both parse to the same list
+                    # here, so record the spelling for the serializer.
+                    metadata["markdown_trailing_comma"] = True
             return Parameter(
                 name=name, value=value, description=comment, metadata=metadata
             )
