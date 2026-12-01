@@ -17,8 +17,8 @@ Run `uv run --extra dev python -m pytest tests/parsers/ -q`.
 `get_parse_tree_visualization` on small deterministic GNN inputs.
 
 `test_markdown_serializer_literals.py` checks that a trailing-comma braced
-matrix (`{(a,b),}`, a 1xN matrix to `gnn.extract`) survives Markdown
-parse → serialize → extract, while a vector literal keeps no comma.
+matrix (`{(a,b),}`, a 1xN matrix) survives Markdown parse → serialize →
+extract, while a declared vector is written as `{a,b}` without a comma.
 
 `test_parsers_registry.py` checks `PARSER_REGISTRY` / `SERIALIZER_REGISTRY`
 entries and `GNNParsingSystem` format listing plus string parsing.

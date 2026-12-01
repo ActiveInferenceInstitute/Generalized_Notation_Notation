@@ -24,8 +24,10 @@ from ..estimation.strategies import VariableMap, calculate_complexity
 from .dimensions import (
     extract_b_matrix_evidence,
     extract_gnn_dimensions_with_diagnostics,
+    parameter_shape_errors,
     validate_dimension_compatibility,
 )
+from .outcome import TypeCheckOutcome
 from .rules import (
     check_type_consistency,
     extract_types_from_content,
@@ -139,8 +141,9 @@ class GNNTypeChecker:
       re-keys the same verdict as ``is_valid``; renderers accept either.
     - :meth:`check_file` returns the CLI 4-tuple
       ``(valid, errors, warnings, result_dict)`` derived from the dict.
-    - :meth:`validate_gnn_files` returns the pipeline exit sentinel:
-      ``True`` (exit 0), ``2`` (SUCCESS_WITH_WARNINGS), ``False`` (exit 1).
+    - :meth:`validate_gnn_files` returns a :class:`TypeCheckOutcome`
+      (``PASSED`` exit 0, ``WARNINGS`` exit 2, ``FAILED`` exit 1) that still
+      compares equal to the former ``True`` / ``2`` / ``False`` sentinel.
     """
 
     def __init__(self, strict_mode: bool = False) -> None:
@@ -227,7 +230,7 @@ class GNNTypeChecker:
         verbose: bool = False,
         cancel_token: Any = None,
         **kwargs: Any,
-    ) -> bool | int:
+    ) -> TypeCheckOutcome:
         """Validate every GNN file in a directory.
 
         Args:
@@ -238,14 +241,17 @@ class GNNTypeChecker:
                 ``estimate_resources`` triggers a resource-estimation pass.
 
         Returns:
-            ``True`` (pipeline exit 0) when every file validates;
-            ``2`` (``SUCCESS_WITH_WARNINGS``) when the run completed but one
-            or more files had type/consistency problems, **or when no GNN
-            files were found** — per the Phase 1.1 widened contract,
-            "nothing to do" is a warning, not a hard error (matching
-            Steps 12/16 and the render step);
-            ``False`` (exit 1) on a hard failure (exception while
-            processing, or strict-mode B-orientation contradictions).
+            :class:`TypeCheckOutcome`: ``PASSED`` (pipeline exit 0) when every
+            file validates;
+            ``WARNINGS`` (exit 2, ``SUCCESS_WITH_WARNINGS``) when the run
+            completed but one or more files had type/consistency problems,
+            **or when no GNN files were found** — per the Phase 1.1 widened
+            contract, "nothing to do" is a warning, not a hard error
+            (matching Steps 12/16 and the render step);
+            ``FAILED`` (exit 1) on a hard failure (exception while
+            processing, or a strict-mode ``[GNN-E002]`` error: a B-orientation
+            contradiction or a parameter value whose shape contradicts its
+            declaration).
         """
         logger = logging.getLogger("type_checker")
 
@@ -279,7 +285,7 @@ class GNNTypeChecker:
                 "type_analysis": [],
             }
             hard_failure = False
-            b_orientation_failed = False
+            declaration_contradicted = False
             strict = bool(kwargs.get("strict", self.strict_mode))
             estimate_resources = bool(kwargs.get("estimate_resources", False))
 
@@ -359,7 +365,7 @@ class GNNTypeChecker:
                         "[GNN-E002]" in str(error)
                         for error in validation_result.get("errors", [])
                     ):
-                        b_orientation_failed = True
+                        declaration_contradicted = True
 
             check_file_work(deadline, cancel_token)
             results_file = output_dir / "type_check_results.json"
@@ -394,27 +400,27 @@ class GNNTypeChecker:
             check_file_work(deadline, cancel_token)
             if results["success"]:
                 log_step_success(logger, "Type checking completed successfully")
-                return True
+                return TypeCheckOutcome.PASSED
             if hard_failure:
                 log_step_error(logger, "Type checking failed")
-                return False
-            if strict and b_orientation_failed:
+                return TypeCheckOutcome.FAILED
+            if strict and declaration_contradicted:
                 log_step_error(
                     logger,
-                    "Type checking failed (strict mode: B orientation "
-                    "contradictions [GNN-E002] are errors)",
+                    "Type checking failed (strict mode: [GNN-E002] B orientation "
+                    "and parameter shape contradictions are errors)",
                 )
-                return False
+                return TypeCheckOutcome.FAILED
             log_step_warning(
                 logger,
                 "Type checking completed with warnings (no GNN files found,"
                 " or some files invalid)",
             )
-            return 2
+            return TypeCheckOutcome.WARNINGS
 
         except Exception as e:
             log_step_error(logger, "Type checking failed", error=str(e))
-            return False
+            return TypeCheckOutcome.FAILED
 
     def _compute_file(
         self, path: Path, verbose: bool, strict: bool, expected_hash: str | None
@@ -573,6 +579,13 @@ class GNNTypeChecker:
                 validation_result["valid"] = False
             for warning in dim_check["warnings"]:
                 validation_result["warnings"].append(warning)
+
+        # A parameter value whose shape contradicts its declared dimensions
+        # is an error in every mode (``[GNN-E002]``).
+        shape_errors = parameter_shape_errors(content)
+        if shape_errors:
+            validation_result["errors"].extend(shape_errors)
+            validation_result["valid"] = False
 
         resources = estimate_file_resources(content)
         validation_result["resource_estimation"] = resources

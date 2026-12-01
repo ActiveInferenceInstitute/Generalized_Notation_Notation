@@ -6,6 +6,7 @@ from typing import Any
 from .checking import (
     GNNTypeChecker,
     ResourceEstimate,
+    TypeCheckOutcome,
     ValidationSummary,
     estimate_file_resources,
     extract_b_matrix_evidence,
@@ -19,6 +20,7 @@ from .checking import (
 __all__: list[Any] = [
     "GNNTypeChecker",
     "ResourceEstimate",
+    "TypeCheckOutcome",
     "ValidationSummary",
     "estimate_file_resources",
     "extract_b_matrix_evidence",

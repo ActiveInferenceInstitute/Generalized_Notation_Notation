@@ -99,16 +99,22 @@ carriers do not attempt them.
   `include_timestamps=True` (`BaseGNNSerializer`, `GNNParsingSystem`);
   `SOURCE_DATE_EPOCH` replaces them when set
   (`tests/parsers/test_serializer_determinism.py`).
-- Markdown reads bracket lists inside braces as `gnn.extract` does:
-  `{[[a, b], [c, d]]}` and `{[a, b], [c, d]}` are 2x2, `{[a, b]}` is a vector
-  and `{[a, b],}` is 1xN. A braced row the reader cannot parse keeps the whole
-  value as text; no row is dropped silently
+- Markdown reads numeric braced literals with
+  `gnn.schemas.matrix_literal.parse_matrix_literal`, the reader `gnn.extract`
+  and the `gnn.schema` dimension check also use. `{(a, b)}` and `{[a, b]}` are
+  vectors, `{(a, b),}` and `{[a, b],}` are 1xN, `{[[a, b], [c, d]]}`,
+  `{((a, b), (c, d))}` and `{(a, b), (c, d)}` are 2x2. An
+  `InitialParameterization` literal is read against its `StateSpaceBlock`
+  declaration: leading singleton axes are added or removed so a declared
+  vector (`D[2]`, column vector `D[2,1]`) is a vector and a declared 1xN
+  matrix (`C[1,2]`) is a matrix (`tests/gnn/test_matrix_literal.py`).
+  Non-numeric braced rows keep the row reader; a row it cannot parse keeps
+  the whole value as text and no row is dropped silently
   (`tests/parsers/test_markdown_bracket_literals.py`).
 - Markdown records a braced matrix literal that ends with a comma
   (`A={(0.5,0.5),}`) as `metadata["markdown_trailing_comma"]`, and the Markdown
-  serializer writes the comma back. `gnn.extract` reads `{(a,b),}` as a 1xN
-  matrix and `{(a,b)}` as a vector, while this parser reads both as `[[a, b]]`;
-  the recorded spelling keeps parse, serialize and extract consistent.
+  serializer writes the comma back. A vector value is written as `{a,b}`,
+  which every reader also reads as a vector.
 - Nested JSON lists with lowercase booleans reuse the public bounded literal
   parser's length/depth guards before JSON decoding. Scalar values, quoted text
   and shape are preserved; JSON mappings are not newly admitted. Rejected,

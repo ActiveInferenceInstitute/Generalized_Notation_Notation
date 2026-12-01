@@ -216,7 +216,8 @@ class POMDPExtractor(POMDPSectionsMixin, POMDPParametersMixin, POMDPOrientationM
 
             # Parse initial parameterization FIRST (needed for dimension inference)
             initial_params = self._parse_initial_parameterization(
-                sections.get("InitialParameterization", "")
+                sections.get("InitialParameterization", ""),
+                self._declared_parameter_shapes(sections.get("StateSpaceBlock", "")),
             )
             model_parameters = self._parse_model_parameters(
                 sections.get("ModelParameters", "")

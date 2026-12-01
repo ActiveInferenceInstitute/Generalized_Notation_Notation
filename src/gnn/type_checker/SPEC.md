@@ -41,6 +41,7 @@ type_checker/
 3. **Probability normalization** — Stochastic matrices must have rows summing to 1.0 (within tolerance)
 4. **Prior compatibility** — Prior distributions must match model structure
 5. **B-orientation contradictions** — `[GNN-E002]` flags comment-vs-comment axis-order contradictions and row-stochastic-only slices; warnings by default, errors in `strict_mode`
+6. **Parameter shape contradictions** — `checking.dimensions.parameter_shape_errors` reads every `InitialParameterization` value with the shared matrix-literal reader (`gnn.schemas.matrix_literal`) against its integer `StateSpaceBlock` declaration; a value whose shape contradicts the declaration is a `[GNN-E002]` error in every mode, the same check `gnn validate` runs. A strict directory run fails on any `[GNN-E002]` error
 
 ## Resource Estimation
 
@@ -52,6 +53,15 @@ type_checker/
 ## Input
 
 - GNN files re-parsed directly from the target directory (no Step 3 artifacts consumed)
+
+## Directory outcome
+
+`GNNTypeChecker.validate_gnn_files` returns `TypeCheckOutcome`
+(`checking/outcome.py`): `PASSED` (exit 0), `WARNINGS` (exit 2: invalid files
+or no files) or `FAILED` (exit 1: a processing exception or a strict-mode
+`[GNN-E002]` error). The enum compares equal to the former `True` / `2` /
+`False` sentinel and has the same truth value; `from_sentinel` classifies an
+untyped value strictly (only `True` passes).
 
 ## Output
 

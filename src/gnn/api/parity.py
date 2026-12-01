@@ -343,6 +343,13 @@ class ValidateResponse(BaseModel):
     variables_count: int
     connections_count: int
     semantic: Dict[str, Any]
+    compliance: Dict[str, Any] = Field(
+        default_factory=dict,
+        description=(
+            "Compliance-level sections the document lacks "
+            "(level, compliant, missing_sections); never changes exit_code."
+        ),
+    )
 
 
 class ParseVariable(BaseModel):
@@ -641,6 +648,7 @@ def _validate_gnn(gnn_file: Path, *, strict: bool) -> ValidateResponse:
         variables_count=len(variables),
         connections_count=len(connections),
         semantic=semantic,
+        compliance=outcome.compliance.to_dict(),
     )
 
 

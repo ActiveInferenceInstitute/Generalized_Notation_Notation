@@ -15,7 +15,11 @@ from typing import Any
 
 import pytest
 
-from gnn.type_checker import GNNTypeChecker, summarize_type_check_results
+from gnn.type_checker import (
+    GNNTypeChecker,
+    TypeCheckOutcome,
+    summarize_type_check_results,
+)
 from gnn.type_checker.checking.sections import (
     CANONICAL_GNN_SECTIONS,
     connection_group,
@@ -354,7 +358,7 @@ def test_validate_gnn_files_estimate_resources_writes_reports(
     success = GNNTypeChecker().validate_gnn_files(
         tmp_path, out, estimate_resources=True
     )
-    assert success is True
+    assert success is TypeCheckOutcome.PASSED
     assert (out / "type_check_results.json").exists()
     assert (out / "type_check_summary.json").exists()
     assert (out / "type_check_summary.md").exists()
@@ -385,7 +389,7 @@ def test_validate_gnn_files_writes_summary_json_envelope(
         GNNTypeChecker().validate_gnn_files(
             parallel_source, parallel_out, file_workers=2
         )
-        is True
+        is TypeCheckOutcome.PASSED
     )
     parallel = json.loads((parallel_out / "type_check_results.json").read_text())
     assert parallel["processed_files"] == 2
@@ -422,6 +426,7 @@ def test_validate_single_gnn_file_never_raises_on_content_error(
     )
     out = tmp_path / "out"
     success = GNNTypeChecker().validate_gnn_files(tmp_path, out)
+    assert success is TypeCheckOutcome.WARNINGS
     assert success == 2
 
 
@@ -431,6 +436,7 @@ def test_validate_gnn_files_no_files_is_warning_exit_2(tmp_path: Path) -> None:
     render step. See docs/gnn/testing/SPEC.md."""
     out = tmp_path / "out"
     success = GNNTypeChecker().validate_gnn_files(tmp_path, out)
+    assert success is TypeCheckOutcome.WARNINGS
     assert success == 2
     # Artifacts still land so downstream consumers find a summary.
     receipt = json.loads((out / "type_check_results.json").read_text())

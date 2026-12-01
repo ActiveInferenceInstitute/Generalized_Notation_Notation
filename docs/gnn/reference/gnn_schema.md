@@ -89,10 +89,12 @@ A-o          # A relates to o (undirected)
 ```
 
 **Implementation:** `src/gnn/schema/parser.py:validate_required_sections()`
+(parse level) and `validate_compliance_sections()` (compliance level), both
+from `src/gnn/schemas/section_contract.py`
 
-**Required sections** — the exact contents of
-`src/gnn/schema/parser.py::REQUIRED_SECTIONS`. A missing one is a hard `GNN-E001`
-error:
+**Parse-level sections** — the exact contents of
+`gnn.schemas.section_contract.PARSE_REQUIRED_SECTIONS`. A missing one is a hard
+`GNN-E001` error:
 
 - `## GNNSection` - Short, space-free model identifier
 - `## GNNVersionAndFlags` - Specification version and optional flags
@@ -100,17 +102,24 @@ error:
 - `## StateSpaceBlock` - Variable declarations
 - `## Connections` - Connection specifications
 
-**Not enforced by the validator**, but expected by downstream steps — a model
-without `InitialParameterization` cannot render, and one without
-`ActInfOntologyAnnotation` is invisible to Steps 10, 13, and 24:
+**Compliance-level sections** — `COMPLIANCE_REQUIRED_SECTIONS` adds these to
+the parse level; the compliance gate (`GNNValidator`,
+`check_schema_compliance_mcp`) requires them, and `gnn validate` and the
+language servers report a missing one (`compliance` in `--json` output,
+`GNN-W004` diagnostics) without failing the parse:
 
 - `## ModelAnnotation` - Description
 - `## InitialParameterization` - Parameter values
-- `## Equations` - Mathematical relations
 - `## Time` - Temporal regime and horizon
+- `## Footer` - Closure
+
+**Optional**, but expected by downstream steps — a model without
+`ActInfOntologyAnnotation` is invisible to Steps 10, 13, and 24:
+
+- `## Equations` - Mathematical relations
 - `## ActInfOntologyAnnotation` - Semantic mappings
 - `## ModelParameters` - Scalar parameters read by renderers
-- `## Footer` / `## Signature` - Closure and provenance
+- `## Signature` - Provenance
 
 The full obligation table is in
 [`gnn_syntax.md`](gnn_syntax.md#canonical-section-inventory).

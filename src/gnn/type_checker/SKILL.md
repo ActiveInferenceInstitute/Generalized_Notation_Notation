@@ -15,10 +15,10 @@ from pathlib import Path
 
 # Spin up analyzer mapping
 checker = GNNTypeChecker()
-success = checker.validate_gnn_files(Path("models/"), Path("output/5_type_checker"))
+outcome = checker.validate_gnn_files(Path("models/"), Path("output/5_type_checker"))
 
-# This cleanly generates Type Validity Mosaics and Baseball Cards intrinsically evaluated
-print("Completed successfully:", success)
+# TypeCheckOutcome: PASSED / WARNINGS / FAILED with exit_code 0 / 2 / 1
+print("Completed successfully:", outcome.succeeded, "exit code:", outcome.exit_code)
 
 # Pure content validation (no file on disk) with strict-mode B-orientation checking
 from gnn.type_checker import GNNTypeChecker as _TC

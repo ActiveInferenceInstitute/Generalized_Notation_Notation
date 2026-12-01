@@ -77,6 +77,38 @@ Format follows [Keep a Changelog](https://keepachangelog.com/) and [Semantic Ver
   Apple's PKL language that GNN also reads. `process_export` writes
   `{model}_pickle.pickle`; export validation, the parsers and the GUI still read
   binary `.pkl` files from earlier runs.
+- One matrix-literal reader, `gnn.schemas.matrix_literal.parse_matrix_literal`,
+  serves the Markdown parser, `gnn.extract` and the `gnn validate` dimension
+  check. A literal is read against its `StateSpaceBlock` declaration, so a
+  declared vector stays a vector and a declared 1xN matrix stays a matrix. The
+  Markdown parser read `{(a,b)}` as the row `[[a, b]]` while the extractor read
+  a vector: 411 corpus values that contradicted their declaration now follow
+  it (393 of them declared vectors), and the Markdown serializer writes vectors
+  as `{a,b}`. The extractor now keeps rows
+  after an inline `#` comment, reads `{a,b}` and `name = {...}` instead of
+  returning `None`, and `gnn validate` no longer reports a scalar for a `[1]`
+  declaration as a dimension mismatch.
+- The type checker reports `[GNN-E002]` when an `InitialParameterization`
+  value's shape contradicts its declared dimensions, in every mode; a strict
+  Step 5 run fails on it. Every model under `input/gnn_files` passes.
+- `GNNTypeChecker.validate_gnn_files` returns `TypeCheckOutcome` (`PASSED`,
+  `WARNINGS`, `FAILED`, with `exit_code` 0, 2, 1) instead of `True` / `2` /
+  `False`. The outcome compares equal to the old value and has the same truth
+  value, so `== True`, `== 2` and `if result:` keep working; `is True` needs
+  `is TypeCheckOutcome.PASSED`. `coerce_step_exit_code` reads an outcome's
+  `exit_code`, and the MCP result adds an `outcome` key.
+- One section contract: `gnn.schemas.section_contract` defines the parse level
+  (`PARSE_REQUIRED_SECTIONS`, five sections, `GNN-E001`) next to the
+  compliance level (`COMPLIANCE_REQUIRED_SECTIONS`, the nine sections the
+  formal schemas and the compliance gate require), and `gnn.schema` derives its
+  required set from it. `gnn validate` reports the compliance-level sections a
+  file lacks under `compliance` in `--json` output (and the HTTP API) and as a
+  `compliance:` line, without changing the exit code; both language servers
+  publish them as `GNN-W004` warnings.
+- `gnn.schema.register_diagnostic_provider(section, provider)` lets an
+  extension contribute diagnostics for its own `## <section>`: the provider
+  receives a `SectionContext` and returns `GNNParseError` findings, which
+  `gnn validate` and both language servers report with document line numbers.
 
 ## [5.4.1] - 2026-12-01
 

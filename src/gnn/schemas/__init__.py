@@ -1,8 +1,9 @@
 """
 Schemas module for GNN
 
-This module contains schema definitions in various formats (JSON, YAML, Protocol Buffers, etc.).
-The package is data-only: it ships schema definition files and exposes no Python API.
+This module contains schema definitions in various formats (JSON, YAML, Protocol Buffers, etc.)
+and two standard-library notation contracts imported by path:
+``gnn.schemas.section_contract`` and ``gnn.schemas.matrix_literal``.
 """
 
 __all__: list[str] = []
