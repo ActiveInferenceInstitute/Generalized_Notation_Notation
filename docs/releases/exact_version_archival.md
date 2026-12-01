@@ -39,7 +39,7 @@ release-assets commit `e0ea668cb11c2d941675c24f2c91a91368258901`.
 ## Archiving later releases
 
 [`.zenodo.json`](../../.zenodo.json) supplies the integration's metadata, so
-publishing a GitHub release archives it again. Its legacy format takes one
+publishing a GitHub release archives it again. That file accepts one
 license: it names Apache-2.0, and its notes state the CC BY 4.0 documentation
 license. After the integration publishes a version, the record owner adds
 `cc-by-4.0` to the record's rights, then downloads the public file and records
