@@ -433,6 +433,7 @@ class ProtobufGNNParser(BaseGNNParser):
                     or DataType.CATEGORICAL,
                     dimensions=var_data.get("dimensions", []),
                     description=var_data.get("description", ""),
+                    constraints=var_data.get("constraints") or {},
                 )
                 result.model.variables.append(variable)
 

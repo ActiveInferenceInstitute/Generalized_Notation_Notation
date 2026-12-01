@@ -129,6 +129,7 @@ class XSDParser(BaseGNNParser):
                     ),
                     dimensions=var_data.get("dimensions", [1]),
                     description=var_data.get("description", ""),
+                    constraints=var_data.get("constraints") or {},
                 )
                 result.model.variables.append(variable)
 
@@ -340,6 +341,7 @@ class ASN1Parser(BaseGNNParser):
                     ),
                     dimensions=var_data.get("dimensions", [1]),
                     description=var_data.get("description", ""),
+                    constraints=var_data.get("constraints") or {},
                 )
                 result.model.variables.append(variable)
 
@@ -554,6 +556,7 @@ class PKLParser(BaseGNNParser):
                     ),
                     dimensions=var_data.get("dimensions", [1]),
                     description=var_data.get("description", ""),
+                    constraints=var_data.get("constraints") or {},
                 )
                 result.model.variables.append(variable)
 
@@ -1293,6 +1296,7 @@ class AlloyParser(BaseGNNParser):
                     var_type=VariableType(var_data.get("var_type", "hidden_state")),
                     data_type=DataType(var_data.get("data_type", "categorical")),
                     dimensions=var_data.get("dimensions", []),
+                    constraints=var_data.get("constraints") or {},
                 )
                 result.model.variables.append(var)
 
@@ -1450,6 +1454,7 @@ class ZNotationParser(BaseGNNParser):
                     var_type=VariableType(var_data.get("var_type", "hidden_state")),
                     data_type=DataType(var_data.get("data_type", "categorical")),
                     dimensions=var_data.get("dimensions", []),
+                    constraints=var_data.get("constraints") or {},
                 )
                 result.model.variables.append(var)
 
