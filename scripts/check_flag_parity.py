@@ -11,7 +11,7 @@ Registered surface = the union of
   minus ``-h``/``--help``; and
 - static: ``additional_arguments`` keys of every ``src/gnn/[0-9]*_*.py`` call
   site, resolved per the runtime parser-selection semantics in
-  ``pipeline_template._parse_step_args``. When every key of a step's dict is
+  ``step_script._parse_step_args``. When every key of a step's dict is
   registered in ``ArgumentParser.ARGUMENT_DEFINITIONS``, the primary parser
   registers those keys under their dash-spelled definition flags (already
   covered by the dynamic scan), so the AST half adds nothing. When any key
@@ -204,7 +204,7 @@ def _literal_dict_flags(node: ast.Dict) -> list[tuple[str, str | None]]:
 def static_registered_flags(arg_def_names: set[str]) -> set[str]:
     """Flags the per-step runtime parsers actually register.
 
-    Mirrors ``pipeline_template._parse_step_args``: all keys registered ->
+    Mirrors ``step_script._parse_step_args``: all keys registered ->
     the primary parser wins (dash-spelled definition flags, covered by the
     dynamic scan); any unregistered key -> the recovery parser registers
     every key verbatim or under its explicit ``"flag"`` override.

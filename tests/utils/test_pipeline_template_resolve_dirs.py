@@ -13,7 +13,7 @@ from pathlib import Path
 
 import pytest
 
-from gnn.utils.pipeline_orchestration.pipeline_template import _resolve_dirs
+from gnn.pipeline.step_script import _resolve_dirs
 
 
 @pytest.mark.unit
@@ -32,8 +32,7 @@ class TestResolveDirsDegradedMode:
             raise RuntimeError(f"config unavailable for {script_name}")
 
         monkeypatch.setattr(
-            "gnn.utils.pipeline_orchestration.pipeline_template."
-            "_get_output_dir_for_script",
+            "gnn.pipeline.step_script._get_output_dir_for_script",
             _boom,
         )
         args = argparse.Namespace(
@@ -61,8 +60,7 @@ class TestResolveDirsDegradedMode:
     ) -> None:
         """Successful resolution emits no degraded-mode warning."""
         monkeypatch.setattr(
-            "gnn.utils.pipeline_orchestration.pipeline_template."
-            "_get_output_dir_for_script",
+            "gnn.pipeline.step_script._get_output_dir_for_script",
             lambda script_name, base_output_dir: base_output_dir / script_name,
         )
         args = argparse.Namespace(

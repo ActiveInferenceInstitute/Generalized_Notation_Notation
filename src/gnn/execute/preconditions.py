@@ -5,21 +5,19 @@ from __future__ import annotations
 import math
 import time
 from contextlib import contextmanager
-from contextvars import ContextVar
 from typing import Any, Iterator
 
 from gnn.utils.runtime_safety.framework_availability import FrameworkStatus
 
-from .subprocess_envelope import CancelToken, _resolve_timeout
-
-_SCRIPT_DEADLINE: ContextVar[float | None] = ContextVar(
-    "gnn_script_deadline", default=None
+# The scope's context variable lives in a standard-library leaf so the
+# subprocess envelope and the framework probes in ``gnn.utils`` can read it
+# without importing this package; these are the same objects.
+from gnn.utils.runtime_safety.script_deadline import (
+    _SCRIPT_DEADLINE,
+    current_script_deadline,
 )
 
-
-def current_script_deadline() -> float | None:
-    """Return the ceiling of this thread's synchronous execution scope."""
-    return _SCRIPT_DEADLINE.get()
+from .subprocess_envelope import CancelToken, _resolve_timeout
 
 
 @contextmanager

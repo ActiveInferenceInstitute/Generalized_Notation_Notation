@@ -141,7 +141,7 @@ Raises `RuntimeError` if metrics cannot be computed.
 - `seaborn` - Enhanced statistical plots (recovery: matplotlib)
 
 ### Internal Dependencies
-- `gnn.utils.pipeline_orchestration.pipeline_template` - Standardized pipeline processing patterns
+- `gnn.pipeline.step_script` - Standardized pipeline processing patterns
 - `pipeline.config` - Pipeline configuration management
 
 ---

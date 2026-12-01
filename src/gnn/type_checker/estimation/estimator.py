@@ -199,7 +199,7 @@ class GNNResourceEstimator:
             Dictionary mapping file paths to resource estimates
         """
         from gnn.parsers.common import get_supported_gnn_extensions
-        from gnn.processing.discovery import is_model_source_path
+        from gnn.utils.model_sources import is_model_source_path
 
         path = Path(dir_path)
         results: dict[str, Dict[str, Any]] = {}

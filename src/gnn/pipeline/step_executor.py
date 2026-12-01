@@ -11,7 +11,7 @@ surface asserted by ``tests/pipeline/test_step_registry.py`` — so the
 numbered scripts remain the single source of the step contract.
 
 Each call mirrors the argument contract of
-``gnn.utils.pipeline_orchestration.pipeline_template.create_standardized_pipeline_script``: the
+``gnn.pipeline.step_script.create_standardized_pipeline_script``: the
 per-step CLI surface from ``StepConfiguration`` is forwarded as keyword
 values, ``target_dir``/``output_dir`` resolve to the standard numbered
 ``<stem>_output`` directory, and the return value coerces through the shared
@@ -49,6 +49,7 @@ from pathlib import Path
 from typing import Any, Callable, Dict, Generator, Optional, TextIO, Tuple, cast
 
 from gnn.pipeline.config import get_output_dir_for_script
+from gnn.pipeline.step_prerequisites import validate_step_prerequisites
 from gnn.pipeline.step_registry import (
     CONSOLIDATED_IN_PROCESS_STEMS,
     canonical_step_stem,
@@ -58,9 +59,6 @@ from gnn.pipeline.step_timeouts import get_step_timeout
 from gnn.utils.arguments.step_config import StepConfiguration
 from gnn.utils.errors.error_handling import coerce_step_exit_code, status_from_exit_code
 from gnn.utils.observability.structured_logging import log_step_warning
-from gnn.utils.pipeline_orchestration.pipeline_validator import (
-    validate_step_prerequisites,
-)
 from gnn.utils.runtime_safety.resource_manager import get_current_memory_usage
 
 __all__ = [

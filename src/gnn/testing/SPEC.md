@@ -5,6 +5,9 @@
 - **`round_trip_tester.py`** — `GNNRoundTripTester`; round-trip harness (default **21** format strings in config; see **[../SPEC.md](../SPEC.md)**). Pytest coverage lives under `tests/testing/`.
 - **`round_trip_config.py`**, **`round_trip_results.py`**, **`round_trip_comparison.py`**, **`round_trip_report.py`**, **`round_trip_markdown_parser.py`**, **`round_trip_availability.py`**, **`round_trip_strategy.py`** — harness configuration / results / mixins / availability probe / strategy.
 - **`performance_benchmarks.py`** — benchmarks helper (exercised by `tests/testing/`).
+- **`__init__.py`** — `create_round_trip_tester()`, the factory injected as
+  `GNNValidator(round_trip_tester_factory=...)`; the schema validator never
+  imports this package.
 - **`round_trip_reports/`** — optional output directory for reports.
 
 ## Requirements

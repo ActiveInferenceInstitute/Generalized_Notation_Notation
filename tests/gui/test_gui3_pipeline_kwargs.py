@@ -2,7 +2,7 @@
 """Regression tests for the gui_3 pipeline-kwarg contract.
 
 The standardized step runner
-(``gnn.utils.pipeline_orchestration.pipeline_template``) forwards every parsed
+(``gnn.pipeline.step_script``) forwards every parsed
 CLI argument — including ``recursive`` — into ``process_gui(**kwargs)``, which
 splats the same kwarg soup into each GUI wrapper. gui_1/gui_2/oxdraw tolerate
 the extras; gui_3's wrapper must extract its supported keys before calling

@@ -2,7 +2,7 @@
 
 ## Architectural Mapping
 
-**Orchestrator**: `src/gnn/8_visualization.py` (60 lines)
+**Orchestrator**: `src/gnn/8_visualization.py` (58 lines)
 **Implementation Layer**: `src/gnn/visualization/`
 
 ## Module Description
@@ -124,7 +124,7 @@ success = process_visualization(
 - `graphviz` - Graph layout and rendering
 
 ### Internal Dependencies
-- `gnn.utils.pipeline_orchestration.pipeline_template` - Pipeline utilities
+- `gnn.pipeline.step_script` - Pipeline utilities
 
 ---
 
@@ -249,7 +249,7 @@ output/8_visualization_output/
 - **Function**: `process_visualization()` ([core/process.py](../../../src/gnn/visualization/core/process.py))
 
 ### Imports From
-- `gnn.utils.pipeline_orchestration.pipeline_template` - Pipeline utilities
+- `gnn.pipeline.step_script` - Pipeline utilities
 
 ### Imported By
 - `advanced_visualization` - Advanced visualization module

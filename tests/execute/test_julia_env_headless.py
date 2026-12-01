@@ -190,8 +190,8 @@ def test_julia_package_probe_runs_headless(
 ) -> None:
     calls: List[Dict[str, Any]] = []
 
-    from gnn.execute import julia_setup
     from gnn.utils.runtime_safety import framework_availability as availability
+    from gnn.utils.runtime_safety import julia_probe
 
     def fake_run(cmd: List[str], **kwargs: Any) -> Dict[str, Any]:
         calls.append({"cmd": cmd, "kwargs": kwargs})
@@ -202,7 +202,7 @@ def test_julia_package_probe_runs_headless(
         }
 
     monkeypatch.setattr(availability, "_run_probe_envelope", fake_run)
-    monkeypatch.setattr(julia_setup, "julia_executable", lambda: "/test/julia")
+    monkeypatch.setattr(julia_probe, "julia_executable", lambda: "/test/julia")
 
     assert julia_env.check_julia_dependencies(False) is True
 

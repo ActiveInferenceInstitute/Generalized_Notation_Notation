@@ -38,9 +38,7 @@ import argparse
 from typing import cast
 
 from gnn.audio import process_audio
-from gnn.utils.pipeline_orchestration.pipeline_template import (
-    create_standardized_pipeline_script,
-)
+from gnn.pipeline.step_script import create_standardized_pipeline_script
 
 run_script = create_standardized_pipeline_script(
     "15_audio.py",

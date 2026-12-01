@@ -11,6 +11,9 @@ src/gnn/pipeline/
 ├── AGENTS.md                      # Agent scaffolding documentation
 ├── config.py                      # Pipeline configuration management
 ├── step_executor.py                # Consolidated in-process step execution (ADR 0001)
+├── step_script.py                  # create_standardized_pipeline_script (numbered-step factory)
+├── step_dependencies.py            # Step prerequisite tables derived from the registry
+├── step_prerequisites.py           # Pre-execution prerequisite and step-sequence checks
 ├── health_check.py               # Pipeline health checker
 ├── diagnostic_enhancer.py        # Diagnostic enhancement
 ├── execution.py                   # Pipeline execution
@@ -238,7 +241,7 @@ Renders DAG tiers as a human-readable multi-line string.
 The canonical `STEPS` list (25 `StepInfo` entries) with lookups `step_for_name`,
 `step_for_stem`, tag filters `get_core_steps()` / `get_llm_steps()`, and stage
 definitions in `STAGE_DEFINITIONS`. Step-level prerequisites are validated by
-`gnn.utils.pipeline_orchestration.pipeline_validator`; there are no `register_step` / `get_step_status`
+`gnn.pipeline.step_prerequisites`; there are no `register_step` / `get_step_status`
 / `reset_step` runtime registration APIs — steps are declared in `STEPS`.
 
 ## Usage Examples
@@ -274,7 +277,7 @@ status = get_pipeline_status()
 
 ```python
 from gnn.pipeline.dag import find_circular_dependencies, resolve_execution_order
-from gnn.utils.pipeline_orchestration.pipeline_step_dependencies import PIPELINE_STEP_DEPENDENCIES
+from gnn.pipeline.step_dependencies import PIPELINE_STEP_DEPENDENCIES
 
 # Resolve tiers over the canonical dependency table
 tiers = resolve_execution_order(dict(PIPELINE_STEP_DEPENDENCIES))

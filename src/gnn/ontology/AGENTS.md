@@ -159,7 +159,7 @@ No other configuration keys are read; term suggestions come from Levenshtein-dis
 - `pathlib` - File operations
 
 ### Internal Dependencies
-- `gnn.utils.pipeline_orchestration.pipeline_template` - Logging utilities
+- `gnn.pipeline.step_script` - Logging utilities
 - `pipeline.config` - Configuration management
 - `ontology.processor` - Core processing logic
 

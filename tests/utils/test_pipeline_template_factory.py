@@ -12,7 +12,7 @@ from typing import Any, Callable, Dict
 
 import pytest
 
-from gnn.utils.pipeline_orchestration.pipeline_template import (
+from gnn.pipeline.step_script import (
     create_standardized_pipeline_script,
 )
 

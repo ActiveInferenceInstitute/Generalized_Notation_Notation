@@ -26,9 +26,7 @@ if globals().get("__package__") is None and not sys.flags.safe_path:
 
 from typing import cast
 
-from gnn.utils.pipeline_orchestration.pipeline_template import (
-    create_standardized_pipeline_script,
-)
+from gnn.pipeline.step_script import create_standardized_pipeline_script
 
 # Hard import: validation is a core module and must always be available.
 from gnn.validation import process_validation

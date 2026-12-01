@@ -23,9 +23,7 @@ import os
 from pathlib import Path
 from typing import Any, cast
 
-from gnn.utils.pipeline_orchestration.pipeline_template import (
-    create_standardized_pipeline_script,
-)
+from gnn.pipeline.step_script import create_standardized_pipeline_script
 
 
 def _test_runner_wrapper(

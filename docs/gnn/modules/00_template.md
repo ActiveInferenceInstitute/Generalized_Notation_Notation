@@ -2,7 +2,7 @@
 
 ## Architectural Mapping
 
-**Orchestrator**: `src/gnn/0_template.py` (61 lines)
+**Orchestrator**: `src/gnn/0_template.py` (59 lines)
 **Implementation Layer**: `src/gnn/template/`
 
 ## Module Description
@@ -182,7 +182,7 @@ correlation_id = generate_correlation_id()
 - `datetime` - Timestamp generation
 
 ### Internal Dependencies
-- `gnn.utils.pipeline_orchestration.pipeline_template` - Pipeline template utilities
+- `gnn.pipeline.step_script` - Pipeline template utilities
 
 ---
 
@@ -288,7 +288,7 @@ output/0_template_output/
 - **Function**: `process_template_standardized()`
 
 ### Imports From
-- `gnn.utils.pipeline_orchestration.pipeline_template` - Pipeline utilities
+- `gnn.pipeline.step_script` - Pipeline utilities
 
 ### Imported By
 - `main.py` - Pipeline orchestration

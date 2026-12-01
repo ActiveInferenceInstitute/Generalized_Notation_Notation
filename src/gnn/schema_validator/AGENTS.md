@@ -30,7 +30,7 @@ modules were decomposed into mixin submodules in 2026-09):
    `GNNParser`).
 2. `validator.py` — `GNNValidator` + `validate_gnn_file_comprehensive`: schema validation
    against `schemas/json.json`, semantic checks, optional round-trip testing
-   (via `gnn.parsers`), and binary/pickle validation. Imports `GNNParser`
+   (via `gnn.parsers` and an injected tester), and binary/pickle validation. Imports `GNNParser`
    from `.syntax`. Facade keeps `__init__`, `validate_file`, and the entry
    point; the checks live in mixin submodules: `validation_levels.py`
    (level resolution), `structural_checks.py` (format/structure gates),
@@ -50,6 +50,12 @@ re-exports them for convenience.
   from the submodules, except for genuinely internal use within the package.
 - Do not add new validation policy to `syntax.py`; it is parsing only.
 - `FORMAL_PARSER_AVAILABLE` is intentionally `False` (no Lark dependency).
+- This package is in the reader core and never imports `gnn.testing` (or any
+  runtime package). Round-trip testing takes its tester from the caller:
+  `GNNValidator(enable_round_trip_testing=True,
+  round_trip_tester_factory=gnn.testing.create_round_trip_tester)`. The factory
+  is called inside the validator's own failure handling; with no factory the
+  validator warns and keeps round-trip testing off.
 
 ## Test Coverage
 

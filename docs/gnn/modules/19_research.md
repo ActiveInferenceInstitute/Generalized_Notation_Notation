@@ -2,7 +2,7 @@
 
 ## Architectural Mapping
 
-**Orchestrator**: `src/gnn/19_research.py` (57 lines)
+**Orchestrator**: `src/gnn/19_research.py` (55 lines)
 **Implementation Layer**: `src/gnn/research/`
 
 ## Module Description
@@ -130,7 +130,7 @@ success = process_research(
 - `jupyter` - Interactive research notebooks
 
 ### Internal Dependencies
-- `gnn.utils.pipeline_orchestration.pipeline_template` - Pipeline utilities
+- `gnn.pipeline.step_script` - Pipeline utilities
 
 ---
 
@@ -245,7 +245,7 @@ output/19_research_output/
 - **Function**: `process_research()`
 
 ### Imports From
-- `gnn.utils.pipeline_orchestration.pipeline_template` - Pipeline utilities
+- `gnn.pipeline.step_script` - Pipeline utilities
 
 ### Imported By
 - Research-specific applications

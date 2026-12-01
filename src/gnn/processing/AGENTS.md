@@ -64,9 +64,12 @@ Four concerns, one package:
   `process_gnn_multi_format` via `_EXPORT_MAP` (`processing.processor`,
   `processing.multi_format_processor`); `GNNProcessor` and the discovery
   predicates are package-level only.
-- Discovery filtering lives in `discovery.py`; `processor.py` and
-  `multi_format_processor.py` both consume `is_model_source_path` — extend
-  the predicate there, never re-implement per module.
+- Discovery filtering is exported from `discovery.py`; `processor.py` and
+  `multi_format_processor.py` both consume `is_model_source_path`. The
+  filename rule itself lives in the standard-library leaf
+  `gnn.utils.model_sources` (re-exported here as the same objects) so the
+  type checker applies it without importing this package — extend the rule
+  there, never re-implement per module.
 - `process_gnn_multi_format` resolves the step output directory through
   `gnn.pipeline.config.get_output_dir_for_script("3_gnn.py", ...)`; keep
   the numbered script thin, put step behavior here.

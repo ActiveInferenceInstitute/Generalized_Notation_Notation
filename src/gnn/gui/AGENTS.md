@@ -402,7 +402,7 @@ document does not track timings.
 - **Function**: `process_gui()`
 
 ### Imports From
-- `gnn.utils.pipeline_orchestration.pipeline_template` - Standardized processing patterns
+- `gnn.pipeline.step_script` - Standardized processing patterns
 - `pipeline.config` - Configuration management
 
 ### Imported By

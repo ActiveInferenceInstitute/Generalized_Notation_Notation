@@ -2,7 +2,7 @@
 
 ## Architectural Mapping
 
-**Orchestrator**: `src/gnn/14_ml_integration.py` (57 lines)
+**Orchestrator**: `src/gnn/14_ml_integration.py` (55 lines)
 **Implementation Layer**: `src/gnn/ml_integration/`
 
 ## Module Description
@@ -125,7 +125,7 @@ success = process_ml_integration(
 - `optax` - JAX optimization (recovery: basic optimizers)
 
 ### Internal Dependencies
-- `gnn.utils.pipeline_orchestration.pipeline_template` - Standardized pipeline processing
+- `gnn.pipeline.step_script` - Standardized pipeline processing
 - `pipeline.config` - Configuration management
 
 ---
@@ -202,7 +202,7 @@ output/14_ml_integration_output/
 - **Function**: `process_ml_integration()`
 
 ### Imports From
-- `gnn.utils.pipeline_orchestration.pipeline_template` - Standardized processing patterns
+- `gnn.pipeline.step_script` - Standardized processing patterns
 - `pipeline.config` - Configuration management
 
 ### Imported By

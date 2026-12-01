@@ -39,9 +39,7 @@ from pathlib import Path
 from typing import cast
 
 from gnn.execute import process_execute
-from gnn.utils.pipeline_orchestration.pipeline_template import (
-    create_standardized_pipeline_script,
-)
+from gnn.pipeline.step_script import create_standardized_pipeline_script
 
 run_script = create_standardized_pipeline_script(
     "12_execute.py",

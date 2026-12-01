@@ -29,7 +29,11 @@ Directions pinned here:
   the API re-exports);
 * reciprocal pairs: the set of top-level packages that import each other is
   frozen, so a new two-way dependency fails and a removed one must be
-  deleted from the list.
+  deleted from the list (edges out of the allowlisted upward aliases in
+  ``core_layers.py`` do not count).
+
+``test_core_layering.py`` holds the reader-core ratchet built on the same
+scanner.
 """
 
 from __future__ import annotations
@@ -43,6 +47,8 @@ from dataclasses import dataclass
 from pathlib import Path
 
 import pytest
+
+from tests.architecture.core_layers import UPWARD_ALIASES
 
 pytestmark = pytest.mark.fast
 
@@ -229,7 +235,13 @@ def test_extract_never_imports_render() -> None:
 
 def test_shared_run_leaves_import_nothing_from_gnn() -> None:
     """The leaves stay leaves: no ``gnn`` import can re-create the cycle."""
-    for leaf in ("cancellation", "julia_probe"):
+    for leaf in (
+        "cancellation",
+        "julia_probe",
+        "worker_admission",
+        "atomic_files",
+        "script_deadline",
+    ):
         path = GNN_ROOT / "utils" / "runtime_safety" / f"{leaf}.py"
         tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
         for node in ast.walk(tree):
@@ -244,9 +256,12 @@ def test_shared_run_leaves_import_nothing_from_gnn() -> None:
             )
 
 
-def test_workspace_path_policy_stays_inside_runtime_safety() -> None:
-    """The path policy may use its own concern package and nothing above it."""
-    path = GNN_ROOT / "utils" / "runtime_safety" / "workspace_paths.py"
+@pytest.mark.parametrize(
+    "leaf", ["workspace_paths", "run_context", "subprocess_envelope", "sandbox"]
+)
+def test_runtime_safety_leaves_stay_inside_runtime_safety(leaf: str) -> None:
+    """These leaves may use their own concern package and nothing above it."""
+    path = GNN_ROOT / "utils" / "runtime_safety" / f"{leaf}.py"
     edges = {
         edge.target
         for edge in iter_import_edges(path.parent)
@@ -257,19 +272,18 @@ def test_workspace_path_policy_stays_inside_runtime_safety() -> None:
 
 
 #: Top-level ``gnn`` packages that import each other today, in either scope.
-#: The list may only shrink: cut a pair, then delete its row.
+#: Edges out of the allowlisted upward aliases
+#: (:data:`tests.architecture.core_layers.UPWARD_ALIASES`) do not count: an
+#: alias only re-exports objects that moved up. The list may only shrink: cut a
+#: pair, then delete its row.
 KNOWN_RECIPROCAL_PAIRS: frozenset[tuple[str, str]] = frozenset(
     {
         ("analysis", "execute"),
         ("analysis", "pipeline"),
-        ("execute", "utils"),
         ("main", "pipeline"),
         ("parsers", "schema_validator"),
         ("parsers", "types"),
         ("pipeline", "processing"),
-        ("pipeline", "utils"),
-        ("processing", "utils"),
-        ("schema_validator", "testing"),
     }
 )
 
@@ -285,6 +299,8 @@ def reciprocal_package_pairs() -> set[tuple[str, str]]:
     """Return every unordered pair of top-level groups with edges both ways."""
     directed: set[tuple[str, str]] = set()
     for edge in iter_import_edges(GNN_ROOT):
+        if edge.source in UPWARD_ALIASES:
+            continue
         source = _top_level_group(edge.source)
         target = _top_level_group(edge.target)
         if source and target and source != target:
@@ -362,6 +378,86 @@ def test_execute_reexports_the_shared_run_leaves() -> None:
     assert envelope.CancelToken is cancellation.CancelToken
     assert "CancelToken" in envelope.__all__
     assert julia_setup.julia_executable is julia_probe.julia_executable
+
+
+def test_execute_reexports_the_julia_environment_leaf() -> None:
+    """The headless Julia environment and project lookup have one owner."""
+    import gnn.execute.julia_env as julia_env
+    from gnn.utils.runtime_safety import julia_probe
+
+    assert julia_env.julia_subprocess_env is julia_probe.julia_subprocess_env
+    assert (
+        julia_env._julia_project_for_framework
+        is julia_probe._julia_project_for_framework
+    )
+    assert julia_env.GKSWSTYPE_HEADLESS == julia_probe.GKSWSTYPE_HEADLESS
+    project = julia_probe._julia_project_for_framework("rxinfer")
+    assert project is not None and (project / "Project.toml").is_file()
+
+
+def test_execute_reexports_the_execution_primitive_leaves() -> None:
+    """The envelope, sandbox and deadline scope keep one implementation."""
+    import gnn.execute.preconditions as preconditions
+    import gnn.execute.sandbox as execute_sandbox
+    import gnn.execute.subprocess_envelope as execute_envelope
+    from gnn.utils.runtime_safety import sandbox, script_deadline, subprocess_envelope
+
+    for name in execute_envelope.__all__:
+        assert getattr(execute_envelope, name) is getattr(subprocess_envelope, name)
+    for name in execute_sandbox.__all__:
+        assert getattr(execute_sandbox, name) is getattr(sandbox, name), name
+    assert execute_sandbox.resolve_sandbox is sandbox.resolve_sandbox
+    assert preconditions._SCRIPT_DEADLINE is script_deadline._SCRIPT_DEADLINE
+    assert (
+        preconditions.current_script_deadline is script_deadline.current_script_deadline
+    )
+
+
+def test_pipeline_admission_reexports_the_worker_limit_leaf() -> None:
+    """``gnn.utils`` admits worker limits through the leaf the pipeline uses."""
+    import gnn.pipeline.admission as admission
+    from gnn.utils.runtime_safety import worker_admission
+
+    assert admission.validate_worker_count is worker_admission.validate_worker_count
+
+
+def test_pipeline_reexports_the_run_context_leaves() -> None:
+    """Old and new run-context paths name the same objects."""
+    import gnn.pipeline._io as pipeline_io
+    import gnn.pipeline.run_context as pipeline_context
+    from gnn.utils.runtime_safety import atomic_files
+    from gnn.utils.runtime_safety import run_context as leaf
+
+    for name in leaf.__all__:
+        assert getattr(pipeline_context, name) is getattr(leaf, name), name
+    for name in atomic_files.__all__:
+        assert getattr(pipeline_io, name) is getattr(atomic_files, name), name
+
+
+def test_utils_orchestration_aliases_reexport_the_pipeline_homes() -> None:
+    """The deprecated ``gnn.utils`` paths name the ``gnn.pipeline`` objects."""
+    import importlib
+
+    import gnn.utils as utils
+    import gnn.utils.pipeline_orchestration as orchestration
+
+    for alias, home in UPWARD_ALIASES.items():
+        alias_module = importlib.import_module(alias)
+        home_module = importlib.import_module(home)
+        for name in alias_module.__all__:
+            assert getattr(alias_module, name) is getattr(home_module, name), name
+    step_script = importlib.import_module("gnn.pipeline.step_script")
+    prerequisites = importlib.import_module("gnn.pipeline.step_prerequisites")
+    assert (
+        utils.create_standardized_pipeline_script
+        is step_script.create_standardized_pipeline_script
+    )
+    assert (
+        utils.validate_step_prerequisites is prerequisites.validate_step_prerequisites
+    )
+    assert (
+        orchestration.check_pipeline_readiness is prerequisites.check_pipeline_readiness
+    )
 
 
 def test_api_reexports_the_workspace_path_policy() -> None:

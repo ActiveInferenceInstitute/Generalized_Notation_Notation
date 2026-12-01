@@ -2,7 +2,7 @@
 
 ## Architectural Mapping
 
-**Orchestrator**: `src/gnn/17_integration.py` (57 lines)
+**Orchestrator**: `src/gnn/17_integration.py` (55 lines)
 **Implementation Layer**: `src/gnn/integration/`
 
 ## Module Description
@@ -108,7 +108,7 @@ success = process_integration(
 - `requests` - HTTP communication (recovery: local only)
 
 ### Internal Dependencies
-- `gnn.utils.pipeline_orchestration.pipeline_template` - Standardized pipeline processing patterns
+- `gnn.pipeline.step_script` - Standardized pipeline processing patterns
 - `pipeline.config` - Pipeline configuration management
 
 ---
@@ -180,7 +180,7 @@ output/17_integration_output/
 - **Function**: `process_integration()`
 
 ### Imports From
-- `gnn.utils.pipeline_orchestration.pipeline_template` - Standardized processing patterns
+- `gnn.pipeline.step_script` - Standardized processing patterns
 - `pipeline.config` - Configuration management
 
 ### Imported By

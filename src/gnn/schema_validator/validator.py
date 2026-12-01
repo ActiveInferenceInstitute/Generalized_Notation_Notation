@@ -18,7 +18,7 @@ Enhanced Features:
 
 import logging
 from pathlib import Path
-from typing import Any, Optional, Union, cast
+from typing import Any, Callable, Optional, Union, cast
 
 from gnn.schema_validator.round_trip_checks import RoundTripChecksMixin
 from gnn.schema_validator.semantic_checks import SemanticChecksMixin
@@ -51,11 +51,19 @@ class GNNValidator(
         enable_round_trip_testing: bool = False,
         validation_level: ValidationLevel = ValidationLevel.STANDARD,
         enable_cross_validation: bool = True,
+        round_trip_tester_factory: Optional[Callable[[], Any]] = None,
     ) -> None:
         """Initialize the instance.
 
         ``schema_path`` is retained for cross-format callers that bind a
         validator to a specific schema file; it is not parsed at init.
+
+        ``round_trip_tester_factory`` builds the tester that round-trip
+        validation runs. The layer that owns the tester injects it (pass
+        ``gnn.testing.create_round_trip_tester``), so this package never
+        imports ``gnn.testing``. It is called here, under the same failure
+        handling as before; with ``enable_round_trip_testing`` and no factory,
+        round-trip testing is unavailable and stays off with a warning.
         """
         if schema_path is None:
             schema_path = Path(__file__).parent.parent / "schemas/json.json"
@@ -79,12 +87,16 @@ class GNNValidator(
             except ImportError:
                 self.cross_validator = None
 
-        # Initialize round-trip tester if enabled
-        if self.enable_round_trip_testing:
+        # Initialize the injected round-trip tester if enabled
+        if self.enable_round_trip_testing and round_trip_tester_factory is None:
+            logger.warning(
+                "Could not initialize round-trip tester: no round_trip_tester_factory "
+                "was supplied (pass gnn.testing.create_round_trip_tester)"
+            )
+            self.enable_round_trip_testing = False
+        elif self.enable_round_trip_testing and round_trip_tester_factory is not None:
             try:
-                from gnn.testing.round_trip_tester import GNNRoundTripTester
-
-                self.round_trip_tester = GNNRoundTripTester()
+                self.round_trip_tester = round_trip_tester_factory()
                 logger.info("Round-trip testing enabled for comprehensive validation")
             except Exception as e:
                 logger.warning(f"Could not initialize round-trip tester: {e}")
