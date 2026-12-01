@@ -86,6 +86,32 @@ Model-kind classification lives in the stdlib-only leaf
 existing imports are unchanged; importing the leaf or the record reader does
 not load NumPy.
 
+## Capability manifest
+
+A consumer that decides backend admission, or checks which formats and
+contract versions an installation supports, reads one document instead of
+importing the render stack:
+
+```bash
+PYTHONPATH="$PWD/src" uv run --frozen --no-sync python -m gnn.capabilities --kinds factored,continuous
+```
+
+[`gnn.capabilities`](../../src/gnn/capabilities.py) returns the
+`gnn-capabilities/v1` mapping (`capabilities()`): parse and serialize formats
+with their extensions, the model kinds and their precedence, each render
+framework's declared capabilities, option schema, refused and admitted model
+kinds, the framework sets (`render`, `default`, `lite`, `execution_only`), the
+extension-section registry, and the versions of `gnn-model-record/v1`,
+extraction `1.x`, the importer pin, the run receipts and their schema `$id`s.
+`admissible_frameworks(kinds)` returns the frameworks whose declarations admit
+a model-kind set (for example the `model_kinds` of a model record), and
+`kind_admission(framework, kinds)` returns the refusal reason with the render
+gate's prefix. Admission is kind-level: a framework it rules out refuses every
+model of that kind set, and an admitted framework can still refuse one model
+for missing matrices, a planning horizon or an execution contract. `gnn
+capabilities --json` prints the same document in the CLI envelope. Importing
+the module loads no renderer, no parser and no NumPy.
+
 ## Run receipts
 
 A consumer that binds evidence to a GNN run validates three published JSON
@@ -160,6 +186,8 @@ Dependency direction is pinned by
 - `gnn.extract` never imports `gnn.render`; `gnn.render.pomdp_contract`
   re-exports the model-kind detector from `gnn.extract.model_kinds`, and
   importing that leaf or `gnn.model_record` also leaves NumPy unloaded.
+- Importing `gnn.capabilities` and building its document loads no renderer, no
+  parser and no NumPy.
 - `gnn.render` re-exports lazily: importing the package,
   `gnn.render.framework_registry` or `gnn.render.admission` loads no renderer
   and no NumPy, and every `from gnn.render import X` still resolves.

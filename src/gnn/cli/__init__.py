@@ -10,6 +10,7 @@ Provides:
   gnn render     — Render a GNN file to a specific framework
   gnn report     — Generate pipeline report
   gnn replay     — Verify retained run evidence and replay its trace
+  gnn capabilities — Formats, frameworks, model kinds and contract versions
   gnn reproduce  — Re-run from a previous run hash
   gnn preflight  — Run environment & config checks
   gnn health     — Show renderer & dependency status
@@ -44,6 +45,7 @@ from gnn.cli.handlers_library import (
     _cmd_templates,
 )
 from gnn.cli.handlers_ops import (
+    _cmd_capabilities,
     _cmd_health,
     _cmd_preflight,
     _cmd_replay,
@@ -108,6 +110,7 @@ COMMAND_HANDLERS: Final[dict[str, str]] = {
     "render": "_cmd_render",
     "report": "_cmd_report",
     "replay": "_cmd_replay",
+    "capabilities": "_cmd_capabilities",
     "reproduce": "_cmd_reproduce",
     "preflight": "_cmd_preflight",
     "health": "_cmd_health",

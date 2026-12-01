@@ -263,6 +263,19 @@ Prints the payload JSON (exit 0) or the error envelope (exit 1).
 **Location**: `src/gnn/extract/__init__.py` (stdlib-only at module scope; the
 extractor module is imported lazily inside the call path).
 
+### Capability manifest (`gnn.capabilities`)
+
+`capabilities() -> dict` returns the deterministic `gnn-capabilities/v1`
+document; `admissible_frameworks(kinds, *, include_experimental=True)`,
+`kind_admission(framework, kinds)` and `framework_admission(kinds)` decide
+kind-level admission from `gnn.render.framework_registry` in the Step 11 gate
+order. The parse/serialize format tuples mirror `parsers/system.py` and
+`FORMAT_EXTENSION_MAP`; `tests/gnn/test_capabilities.py` pins the mirrors and
+drives the real gate and renderers over the corpus. Keep the module on
+standard-library leaves: `tests/architecture` fails if it loads NumPy, a
+renderer or a parser. CLI: `python -m gnn.capabilities [--kinds K,...]` and
+`gnn capabilities [--kinds K,...] [--json]`.
+
 ### Lazy package `__init__`
 
 `gnn/__init__.py` re-exports its names lazily via PEP 562 module

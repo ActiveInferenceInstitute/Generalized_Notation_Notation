@@ -65,8 +65,8 @@ class TestBuildParser:
 
     def test_subcommands_sorted_and_complete(self) -> None:
         assert cli.SUBCOMMANDS == tuple(sorted(cli.SUBCOMMANDS))
-        assert len(cli.SUBCOMMANDS) == 22
-        assert {"replay", "witness"} <= set(cli.SUBCOMMANDS)
+        assert len(cli.SUBCOMMANDS) == 23
+        assert {"replay", "witness", "capabilities"} <= set(cli.SUBCOMMANDS)
 
     def test_extract_flags_introspectable(self) -> None:
         parser = cli.build_parser()
@@ -112,6 +112,7 @@ class TestDispatchTable:
             "gui",
             "mcp",
             "witness",
+            "capabilities",
         ],
     )
     def test_handler_attr_exists_and_is_callable(self, command: str) -> None:
@@ -143,6 +144,7 @@ class TestDispatchTable:
             "complexity",
             "benchmark",
             "witness",
+            "capabilities",
         }
         assert set(cli.COMMAND_HANDLERS) == expected
 
@@ -515,6 +517,7 @@ def argparse_namespace_for(command: str, *, missing_file: bool) -> argparse.Name
         },
         "reproduce": {"run_hash": "abc123def456", "history_dir": Path("no/such")},
         "preflight": {"config": None, "json": False},
+        "capabilities": {"kinds": None, "json": False},
         "health": {"strict": False, "json": False},
         "serve": {"host": "127.0.0.1", "port": 8000, "surface": "runs"},
         "templates": {"templates_command": None, "json": False},

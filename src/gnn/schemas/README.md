@@ -28,7 +28,8 @@ The three run receipt schemas are loaded by
 | `extension_registry.py` | Registered extension sections, the private `X-<Owner>-<Name>` naming rule and `classify_section` |
 
 Both import only the standard library. `extension_registry.registry_document()`
-returns the registry as one `gnn-extension-sections/v1` document. See [extension sections](../../../docs/gnn/reference/gnn_syntax.md#extension-sections).
+returns the registry as one `gnn-extension-sections/v1` document, which
+`gnn capabilities --json` reports under `extension_sections`. See [extension sections](../../../docs/gnn/reference/gnn_syntax.md#extension-sections).
 
 ## Usage
 

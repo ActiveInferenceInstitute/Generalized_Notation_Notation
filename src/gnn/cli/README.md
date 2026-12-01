@@ -26,6 +26,7 @@ descriptor or replacing the stream.
 | `gnn witness <file> --results <result> --program <script>` | Compare independently read source semantics with native reported values; optional `--output` writes a v2 receipt |
 | `gnn witness --verify <receipt>` | Recompute all numerical evidence from retained bytes; refuse altered or nonpassing records |
 | `gnn reproduce <hash>` | Re-run from a previous run hash (content-addressable) |
+| `gnn capabilities` | Print the `gnn-capabilities/v1` document: formats, frameworks with their admitted model kinds, model kinds, extension sections and contract versions; `--kinds flat,factored` adds the frameworks that admit that kind set; `--json` emits the standard envelope |
 | `gnn preflight` | Run environment & config checks |
 | `gnn health` | Show renderer generator-module availability and environment preflight status |
 | `gnn health --strict` | Exit nonzero when environment preflight reports errors |
@@ -101,6 +102,7 @@ The CLI module is a thin dispatcher — each subcommand delegates to the corresp
 - `render` → `render.process_render()`
 - `report` → `report.pipeline_report.generate_pipeline_report()`
 - `replay` → `pipeline.run_manifest.replay_run_manifest()`
+- `capabilities` → `gnn.capabilities.capabilities()` + `admission_document()` (stdlib leaves; no renderer or NumPy import)
 - `reproduce` → `pipeline.hasher.lookup_run()` + `main.main(override_args=...)`
 - `preflight` → `pipeline.preflight.run_preflight()`
 - `health` → `render.health.check_renderers()` + `pipeline.preflight.check_environment()`
