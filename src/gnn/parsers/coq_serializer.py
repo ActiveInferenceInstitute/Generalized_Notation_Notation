@@ -1,11 +1,22 @@
 """GNN Coq serializer.
 
 Serializes GNN internal representations to Coq format.
+
+The module is a round-trip carrier: each variable is a ``Parameter`` typed
+by its declared shape (``Fin.t 2 -> Fin.t 3 -> R``) and each symbolic size is
+a ``Parameter`` of type ``nat``; no definitions or dynamics are stated. The
+model itself travels in the ``MODEL_DATA`` comment.
 """
 
 from typing import Any, cast
 
-from .base_serializer import BaseGNNSerializer, block_comment_text, comment_safe_json
+from .base_serializer import (
+    BaseGNNSerializer,
+    block_comment_text,
+    comment_safe_json,
+    declared_shape,
+    size_symbols,
+)
 from .common import GNNInternalRepresentation
 from .identifiers import (
     IDENTIFIER_RULES,
@@ -39,21 +50,34 @@ class CoqSerializer(BaseGNNSerializer):
             lines.append(coq_comment(model.annotation))
         lines.append("")
         lines.append("Require Import Reals.")
+        lines.append("Require Import ZArith.")
         lines.append("Require Import List.")
+        # Required, not imported: importing Fin would shadow R with Fin.R.
+        lines.append("Require Coq.Vectors.Fin.")
         lines.append("")
 
         # Module
         rule = IDENTIFIER_RULES["coq"]
         model_name_clean = module_identifier(model.model_name, rule)
-        names = identifier_map(model_names(model), rule, taken=[model_name_clean])
+        sizes = size_symbols(model)
+        names = identifier_map(
+            [*model_names(model), *sizes], rule, taken=[model_name_clean]
+        )
         lines.append(f"Module {model_name_clean}.")
         lines.append("")
+
+        # Symbolic axis sizes
+        if sizes:
+            lines.append("(* Axis sizes *)")
+            for size in sizes:
+                lines.append(f"Parameter {names[size]} : nat.")
+            lines.append("")
 
         # Variable declarations
         if model.variables:
             lines.append("(* Variables *)")
             for var in sorted(model.variables, key=lambda v: v.name):
-                coq_type = self._map_to_coq_type(var.data_type.value)
+                coq_type = self._coq_shape_type(var, names)
                 lines.append(f"Parameter {names[var.name]} : {coq_type}.")
             lines.append("")
 
@@ -101,13 +125,25 @@ class CoqSerializer(BaseGNNSerializer):
         ]
 
     def _map_to_coq_type(self, data_type: str) -> str:
-        """Map GNN data types to Coq types."""
+        """Map a GNN data type to the Coq type of one element."""
         mapping: dict[str, Any] = {
-            "categorical": "list nat",
+            "categorical": "nat",
             "continuous": "R",
             "binary": "bool",
             "integer": "Z",
             "float": "R",
-            "complex": "string",
+            "complex": "(R * R)",
         }
-        return cast("str", mapping.get(data_type, "string"))
+        return cast("str", mapping.get(data_type, "R"))
+
+    def _coq_shape_type(self, var: Any, names: dict[str, str]) -> str:
+        """Return a variable's Coq type over its declared shape.
+
+        A scalar is an element; an array is a function of one ``Fin.t``
+        index per axis, ``Fin.t 2 -> Fin.t n -> R``.
+        """
+        indices = [
+            f"Fin.t {names.get(axis, axis) if isinstance(axis, str) else axis} -> "
+            for axis in declared_shape(var)
+        ]
+        return "".join(indices) + self._map_to_coq_type(var.data_type.value)

@@ -32,6 +32,42 @@ _COMMENT_DASH = re.compile(r"(?<=[-{])-|-(?=[-}])")
 #: One JSON escape sequence (``json.dumps`` output only uses escapes in strings).
 _JSON_ESCAPE = re.compile(r"\\.")
 
+
+def declared_shape(variable: Any) -> List[Any]:
+    """Return a variable's declared axes: an ``int`` size or a size symbol.
+
+    A symbolic axis (``s[n_states]``) keeps its symbol from the
+    ``dimension_references`` constraint. GNN writes a scalar as ``[1]``
+    (``t[1,type=int]``), so a single axis of size one is a scalar: ``[]``.
+    """
+    references = (getattr(variable, "constraints", None) or {}).get(
+        "dimension_references"
+    ) or []
+    axes: List[Any] = []
+    for index, size in enumerate(getattr(variable, "dimensions", None) or []):
+        symbol = references[index] if index < len(references) else None
+        if isinstance(symbol, str) and symbol:
+            axes.append(symbol)
+        elif isinstance(size, int):
+            axes.append(int(size))
+        else:
+            text = str(size).strip()
+            axes.append(int(text) if text.isdigit() else text)
+    return [] if axes == [1] else axes
+
+
+def size_symbols(model: GNNInternalRepresentation) -> List[str]:
+    """Return the symbolic axis sizes that are not themselves variables."""
+    variables = {variable.name for variable in model.variables}
+    symbols = {
+        axis
+        for variable in model.variables
+        for axis in declared_shape(variable)
+        if isinstance(axis, str)
+    }
+    return sorted(symbols - variables)
+
+
 #: Model timestamp fields a serialization may write.
 TIMESTAMP_FIELDS = ("created_at", "modified_at")
 

@@ -56,6 +56,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/) and [Semantic Ver
   `gnn.parsers.identifiers`, applies per-language rules and reserved-word
   lists; `MODEL_DATA` records each changed spelling under `identifier_map`, and
   readers restore the GNN names.
+- TLA+, Coq, Alloy and Z declare each variable by its declared shape instead
+  of as a scalar: `A \in [(1..3) \X (1..2) -> Real]`,
+  `Parameter A : Fin.t 3 -> Fin.t 2 -> R.`, an Alloy `value` relation with one
+  bounded `Int` index per axis, and `A: (1 .. 3) × (1 .. 2) → ℝ`. Symbolic
+  sizes are declared constants, and the Z state schema includes the model
+  schema instead of redeclaring every variable as `ℕ`. The parsers README and
+  SPEC document these outputs as round-trip carriers, not checkable
+  specifications: they state no initial condition, transition relation or
+  dynamics.
 - XSD, ASN.1, PKL, Protobuf, Alloy, Z and pickle readers keep variable
   `constraints` from `MODEL_DATA`. They dropped them, so a symbolic size such as
   `s[n_states]` came back as a size-1 axis without its symbol.

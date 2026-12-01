@@ -21,6 +21,22 @@
 | `unified_parser.py` | Optional unified entry |
 | `validators.py` | Parser-oriented validation helpers |
 
+## Serializer output roles
+
+| Role | Formats | What the native text is |
+|------|---------|-------------------------|
+| Native source | Markdown | The GNN source language itself. |
+| Data interchange | JSON, YAML, XML, Pickle | The model's fields as data; readers do not need `MODEL_DATA`. |
+| Typed carrier | Lean | The FEP_Formal bridge's typed `FEP.GnnDocument` surface, plus `MODEL_DATA`. |
+| Round-trip carrier, formal | TLA+, Coq, Alloy, Z | Declarations typed by each variable's declared shape (functions over index ranges; symbolic sizes as constants). No initial state, transition relation, parameter values or dynamics: nothing to model-check or prove. The model travels in `MODEL_DATA`. |
+| Round-trip carrier, other | Isabelle, Agda, Scala, Haskell, Python, Maxima, Protobuf, PKL, XSD, ASN.1, BNF, EBNF | Element-type or schematic declarations and documentation; the model travels in `MODEL_DATA`. |
+
+Carrier outputs are syntactically valid target-language files that read back
+into GNN; they are not checkable semantic specifications. Semantic encodings
+(finite domains, `Init`, `Next`, likelihood and transition values) belong to a
+downstream exporter that validates its output with the target tool; the
+carriers do not attempt them.
+
 ## Requirements
 
 - **Python** >= 3.12 (project `requires-python`; see repo root `pyproject.toml`).

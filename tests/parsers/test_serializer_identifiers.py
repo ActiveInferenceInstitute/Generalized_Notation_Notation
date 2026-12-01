@@ -87,7 +87,7 @@ NATIVE: dict[GNNFormat, tuple[Callable[[str], list[str]], str, set[str]]] = {
         {"end", "in", "fun", "match", "Type", "forall", "R"},
     ),
     GNNFormat.ALLOY: (
-        _lines(r"^sig (\S+) \{"),
+        _lines(r"^one sig (\S+) \{"),
         ASCII,
         {"in", "sig", "Int", "some", "all", "one", "set", "module"},
     ),
