@@ -7,7 +7,7 @@ failed cleanup remain distinct outcomes.
 
 Numbered scripts use shared
 [exit-code coercion](../src/gnn/utils/errors/error_handling.py) through the
-[script factory](../src/gnn/utils/pipeline_orchestration/pipeline_template.py).
+[script factory](../src/gnn/pipeline/step_script.py).
 Read those owners for Boolean, integer and truthiness handling. Zero
 denotes success, one failure and two warning; scheduling policy determines
 subsequent work. Do not force Steps 8, 9 or 12 to return zero after failure.

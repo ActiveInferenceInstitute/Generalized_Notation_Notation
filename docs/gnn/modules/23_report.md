@@ -2,7 +2,7 @@
 
 ## Architectural Mapping
 
-**Orchestrator**: `src/gnn/23_report.py` (57 lines)
+**Orchestrator**: `src/gnn/23_report.py` (55 lines)
 **Implementation Layer**: `src/gnn/report/`
 
 ## Module Description
@@ -223,7 +223,7 @@ success = process_report(
 
 ### Internal Dependencies
 
-- `gnn.utils.pipeline_orchestration.pipeline_template` - Standardized pipeline processing
+- `gnn.pipeline.step_script` - Standardized pipeline processing
 - `pipeline.config` - Configuration management
 
 ---
@@ -375,7 +375,7 @@ output/23_report_output/
 
 ### Imports From
 
-- `gnn.utils.pipeline_orchestration.pipeline_template` - Standardized processing patterns
+- `gnn.pipeline.step_script` - Standardized processing patterns
 - `pipeline.config` - Configuration management
 
 ### Imported By

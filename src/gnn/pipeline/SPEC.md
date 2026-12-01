@@ -11,6 +11,12 @@ Pipeline orchestration, configuration, and execution utilities.
 - `execution.py` - `run_pipeline`, `execute_pipeline_step(s)`, `get_pipeline_status`
 - `dag.py` - `resolve_execution_order`, `visualize_dag`
 - `step_executor.py` - Opt-in consolidated in-process step execution (ADR 0001)
+- `step_script.py` - `create_standardized_pipeline_script`, the numbered-step factory
+  (argument parsing, logging, per-step output directory, exit-code coercion)
+- `step_dependencies.py` - Step prerequisite tables and resolvers derived from the registry
+- `step_prerequisites.py` - Pre-execution prerequisite, output and step-sequence checks
+  (the `gnn.utils.pipeline_orchestration` modules of the same names are
+  their earlier import paths and only re-export them)
 - `admission.py` - Strict step/flag and bounded worker-count admission. `file_workers`
   limits per-file CPU processes in Steps 3/5; `step_workers` limits parallel tiers.
   Summaries distinguish requested limits from actual tier widths and file-result PIDs.

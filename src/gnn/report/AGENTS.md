@@ -145,7 +145,7 @@ None. HTML/Markdown generation is pure Python string templating.
 
 ### Internal Dependencies
 
-- `gnn.utils.pipeline_orchestration.pipeline_template` - Standardized pipeline processing
+- `gnn.pipeline.step_script` - Standardized pipeline processing
 - `pipeline.config` - Configuration management
 - Submodules: `analyzer.py` (pipeline data collection), `formatters.py` (HTML/Markdown section rendering), `generator.py` (report file writers), `pipeline_report.py` (re-exports the per-step report renderer owned by `gnn.pipeline.summary_wiring`), `diff_report.py` (run-to-run comparison), `model_family.py`, `semantic_fidelity.py`, `cross_framework_reliability.py` (re-export ledger renderers owned by the `gnn.pipeline` producers)
 
@@ -258,7 +258,7 @@ output/23_report_output/
 
 ### Imports From
 
-- `gnn.utils.pipeline_orchestration.pipeline_template` - Standardized processing patterns
+- `gnn.pipeline.step_script` - Standardized processing patterns
 - `pipeline.config` - Configuration management
 
 ### Imported By

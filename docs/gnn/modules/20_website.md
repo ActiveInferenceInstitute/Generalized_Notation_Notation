@@ -2,7 +2,7 @@
 
 ## Architectural Mapping
 
-**Orchestrator**: `src/gnn/20_website.py` (59 lines)
+**Orchestrator**: `src/gnn/20_website.py` (57 lines)
 **Implementation Layer**: `src/gnn/website/`
 
 ## Module Description
@@ -127,7 +127,7 @@ Stdlib only: `logging`, `pathlib`, `json`, `shutil`, `datetime`, `html`.
 None — the module imports no third-party packages: pages are built with inline CSS/HTML written directly to the output directory, with no templating engine.
 
 ### Internal Dependencies
-- `gnn.utils.pipeline_orchestration.pipeline_template` - Pipeline utilities
+- `gnn.pipeline.step_script` - Pipeline utilities
 ---
 
 ## Configuration
@@ -240,7 +240,7 @@ output/20_website_output/
 - **Function**: `process_website()`
 
 ### Imports From
-- `gnn.utils.pipeline_orchestration.pipeline_template` - Pipeline utilities
+- `gnn.pipeline.step_script` - Pipeline utilities
 
 ### Imported By
 - `main.py` - Pipeline orchestration

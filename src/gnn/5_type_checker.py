@@ -38,12 +38,11 @@ import logging
 from pathlib import Path
 from typing import Any, cast
 
+from gnn.pipeline.step_script import create_standardized_pipeline_script
+
 # Hard import: type_checker is a core module and must always be available.
 # ImportError here means the module is broken or missing — fail loudly.
 from gnn.type_checker import GNNTypeChecker
-from gnn.utils.pipeline_orchestration.pipeline_template import (
-    create_standardized_pipeline_script,
-)
 
 
 def _type_check_dispatch(

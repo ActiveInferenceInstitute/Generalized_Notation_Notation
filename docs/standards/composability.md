@@ -36,7 +36,7 @@ five-seam doctrine; ADR 048 records that it is superseded, not adopted.
 **Canonical pattern.** A numbered script `src/gnn/N_<name>.py` is a thin
 orchestrator: the stdlib-shadowing guard, one import of its implementation
 module, and a single `create_standardized_pipeline_script` call
-(`src/gnn/utils/pipeline_orchestration/pipeline_template.py`). Step logic
+(`src/gnn/pipeline/step_script.py`). Step logic
 belongs in `src/gnn/<module>/`, never in the numbered file.
 
 **Conformance.** All 25 numbered scripts conform — each carries the guard

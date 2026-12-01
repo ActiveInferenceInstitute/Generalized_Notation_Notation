@@ -2,7 +2,7 @@
 
 ## Architectural Mapping
 
-**Orchestrator**: `src/gnn/13_llm.py` (57 lines)
+**Orchestrator**: `src/gnn/13_llm.py` (55 lines)
 **Implementation Layer**: `src/gnn/llm/`
 
 ## Module Description
@@ -230,7 +230,7 @@ Every selected model receives structural analysis before provider initialization
 - Note: there is no `anthropic` package dependency in use — no code in `src/gnn/llm/` imports `anthropic`; `ANTHROPIC_API_KEY` is only checked for presence in the provider matrix
 
 ### Internal Dependencies
-- `gnn.utils.pipeline_orchestration.pipeline_template` - Logging utilities
+- `gnn.pipeline.step_script` - Logging utilities
 - `pipeline.config` - Configuration management
 - `llm.processor` - Core LLM logic
 

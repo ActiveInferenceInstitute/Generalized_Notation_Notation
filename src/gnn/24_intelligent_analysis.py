@@ -17,9 +17,7 @@ if globals().get("__package__") is None and not sys.flags.safe_path:
 from typing import cast
 
 from gnn.intelligent_analysis import process_intelligent_analysis
-from gnn.utils.pipeline_orchestration.pipeline_template import (
-    create_standardized_pipeline_script,
-)
+from gnn.pipeline.step_script import create_standardized_pipeline_script
 
 # Create the runnable script using the standardized template
 run_script = create_standardized_pipeline_script(

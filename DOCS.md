@@ -53,7 +53,7 @@ mindmap
 ## Pipeline Overview (0–24)
 
 The diagram shows the registered step numbers. The scheduler expands the
-requested steps using the [dependency table](src/gnn/utils/pipeline_orchestration/pipeline_step_dependencies.py).
+requested steps using the [dependency table](src/gnn/pipeline/step_dependencies.py).
 See [step boundaries](docs/pipeline/README.md#step-boundaries) for run ownership
 and artifact admission.
 

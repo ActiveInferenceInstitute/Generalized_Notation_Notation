@@ -2,7 +2,7 @@
 
 ## Architectural Mapping
 
-**Orchestrator**: `src/gnn/2_tests.py` (115 lines)
+**Orchestrator**: `src/gnn/2_tests.py` (113 lines)
 **Implementation Layer**: `tests/`
 
 ## Module Description
@@ -192,7 +192,7 @@ errors = _extract_collection_errors(pytest_stdout, pytest_stderr)
 - `pytest-html` - HTML test reports
 
 ### Internal Dependencies
-- `gnn.utils.pipeline_orchestration.pipeline_template` - Pipeline utilities
+- `gnn.pipeline.step_script` - Pipeline utilities
 
 ---
 
@@ -364,7 +364,7 @@ output/2_tests_output/
 - **Function**: `run_tests()`
 
 ### Imports From
-- `gnn.utils.pipeline_orchestration.pipeline_template` - Pipeline utilities
+- `gnn.pipeline.step_script` - Pipeline utilities
 
 ### Imported By
 - `main.py` - Pipeline orchestration

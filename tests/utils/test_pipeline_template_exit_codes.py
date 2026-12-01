@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Tests for the widened exit-code contract in gnn.utils.pipeline_orchestration.pipeline_template.
+"""Tests for the widened exit-code contract in gnn.pipeline.step_script.
 
 Contract under test:
   canonical wording: 0=success, 1=error, 2=success with warnings/skipped
-  src/gnn/utils/pipeline_orchestration/pipeline_template.py::_coerce_exit_code delegates to shared helpers.
+  src/gnn/pipeline/step_script.py::_coerce_exit_code delegates to shared helpers.
   bool  -> True→0, False→1
   int   -> passthrough (0, 1, 2, ...); 2 emits a warning log line
   other -> coerced via bool()
@@ -21,12 +21,12 @@ SRC = Path(__file__).resolve().parents[2]
 if str(SRC) not in sys.path:
     sys.path.insert(0, str(SRC))
 
+from gnn.pipeline.step_script import (
+    _coerce_exit_code,  # noqa: E402
+)
 from gnn.utils.errors.error_handling import (  # noqa: E402
     pipeline_exit_code,
     status_from_exit_code,
-)
-from gnn.utils.pipeline_orchestration.pipeline_template import (
-    _coerce_exit_code,  # noqa: E402
 )
 
 

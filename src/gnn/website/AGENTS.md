@@ -174,7 +174,7 @@ unchanged.
 
 ## Dependencies
 
-The website module is stdlib-only plus one first-party import (`gnn.pipeline.step_registry`, the canonical step catalogue); no optional pip extra is required to import or run it. The `gnn.pipeline` package init adds ~50 ms of import time. The Jinja2/Markdown/Bleach templating stack is not used — pages are built with inline CSS/HTML. (The orchestrator `src/gnn/20_website.py` pulls in `gnn.utils.pipeline_orchestration.pipeline_template`, a core utility.)
+The website module is stdlib-only plus one first-party import (`gnn.pipeline.step_registry`, the canonical step catalogue); no optional pip extra is required to import or run it. The `gnn.pipeline` package init adds ~50 ms of import time. The Jinja2/Markdown/Bleach templating stack is not used — pages are built with inline CSS/HTML. (The orchestrator `src/gnn/20_website.py` pulls in `gnn.pipeline.step_script`, a core utility.)
 
 ---
 
@@ -255,7 +255,7 @@ Each of the seven pages is rendered and written independently (atomic temp-file 
 - **Function**: `process_website()`
 
 ### Imports From
-- `gnn.utils.pipeline_orchestration.pipeline_template` - Pipeline utilities
+- `gnn.pipeline.step_script` - Pipeline utilities
 
 ### Imported By
 - `main.py` - Pipeline orchestration
