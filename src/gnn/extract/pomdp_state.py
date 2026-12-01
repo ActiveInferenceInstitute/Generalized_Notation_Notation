@@ -29,6 +29,9 @@ CANONICAL_B_ORDER = ["next_state", "previous_state", "action"]
 """Canonical B tensor semantic order: B[s', s, a] per pymdp 1.0.0
 (control.py: B[f][s, v, u]; per-action slices column-stochastic over next_state)."""
 
+#: Version of the ``POMDPStateSpace.to_dict()`` payload (``extraction_schema_version``).
+EXTRACTION_SCHEMA_VERSION = "1.0.0"
+
 ON_ERROR_MODES = ("lenient", "raise", "collect")
 OnErrorMode = Literal["lenient", "raise", "collect"]
 
@@ -177,7 +180,7 @@ class POMDPStateSpace:
             "model_kind": self.model_kind,
             "gnn_section": self.gnn_section,
             "gnn_version": _gnn_distribution_version(),
-            "extraction_schema_version": "1.0.0",
+            "extraction_schema_version": EXTRACTION_SCHEMA_VERSION,
             "num_state_factors": self.num_state_factors,
             "num_observation_modalities": self.num_observation_modalities,
             "num_control_factors": self.num_control_factors,

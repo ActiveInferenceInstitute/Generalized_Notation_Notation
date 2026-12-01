@@ -18,15 +18,19 @@ Public surface:
   - replay_trace(trace) -> str / verify_replay(trace, expected_digest) -> bool
 """
 
+from __future__ import annotations
+
 import hashlib
 import re
 from enum import Enum
 from math import prod
 from pathlib import Path
-from typing import List, Union
+from typing import TYPE_CHECKING, List, Union
 
-import numpy as np
 from pydantic import BaseModel, Field
+
+if TYPE_CHECKING:
+    import numpy as np
 
 # A well-formed sha256 digest is exactly 64 lowercase hex characters.
 _SHA256_HEX_RE = re.compile(r"^[0-9a-f]{64}$")
@@ -83,7 +87,7 @@ class StreamManifest(BaseModel):
         source: str = "",
         chunk_size: int = 1024,
         created_by: str = "",
-    ) -> "StreamManifest":
+    ) -> StreamManifest:
         """Build an ARRAY manifest from a real numpy array.
 
         shape / dtype / n_elements / checksum are computed deterministically
@@ -99,6 +103,10 @@ class StreamManifest(BaseModel):
         Returns:
             A populated :class:`StreamManifest`.
         """
+        # NumPy is needed only for array streams; file streams and the run
+        # manifests built on them import this module without it.
+        import numpy as np
+
         arr = np.ascontiguousarray(array)
         # Canonicalize to little-endian before hashing so the checksum is identical
         # across architectures (a big-endian host would otherwise hash the same
@@ -125,7 +133,7 @@ class StreamManifest(BaseModel):
         chunk_size: int = 1024,
         dtype: str = "uint8",
         created_by: str = "",
-    ) -> "StreamManifest":
+    ) -> StreamManifest:
         """Build a FILE manifest by checksumming the file's bytes.
 
         Args:
@@ -179,7 +187,7 @@ class ExecutionTrace(BaseModel):
         action: str,
         payload_bytes: bytes,
         payload_ref: str = "",
-    ) -> "ExecutionTrace":
+    ) -> ExecutionTrace:
         """Return a NEW trace with one event appended.
 
         The new event's ``seq`` is the next monotonic integer (starting at 0)
@@ -360,6 +368,8 @@ def validate_stream_manifest(
         if not manifest.dtype:
             problems.append("dtype is empty")
         else:
+            import numpy as np
+
             try:
                 np.dtype(manifest.dtype)
             except TypeError:

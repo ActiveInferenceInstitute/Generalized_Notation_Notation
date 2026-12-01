@@ -290,6 +290,19 @@ def build_parser(*, machine_errors: bool = False) -> argparse.ArgumentParser:
         help="Directory containing index.json",
     )
 
+    # ── gnn capabilities ─────────────────────────────────────────────────────
+    capabilities_p = subparsers.add_parser(
+        "capabilities",
+        help="Print GNN's formats, frameworks, model kinds and contract versions",
+    )
+    capabilities_p.add_argument(
+        "--kinds",
+        help="Comma-separated model kinds; adds the frameworks that admit them",
+    )
+    capabilities_p.add_argument(
+        "--json", action="store_true", help="Output standard JSON envelope"
+    )
+
     # ── gnn preflight ────────────────────────────────────────────────────────
     preflight_p = subparsers.add_parser(
         "preflight", help="Run environment & config checks"

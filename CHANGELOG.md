@@ -109,6 +109,47 @@ Format follows [Keep a Changelog](https://keepachangelog.com/) and [Semantic Ver
   extension contribute diagnostics for its own `## <section>`: the provider
   receives a `SectionContext` and returns `GNNParseError` findings, which
   `gnn validate` and both language servers report with document line numbers.
+- `gnn.render` re-exports lazily (PEP 562). Importing the package, its
+  framework registry or its option admission no longer loads every
+  renderer and NumPy; every `from gnn.render import X` and submodule
+  attribute still resolves.
+- `gnn.render.kind_refusals` declares the model kinds bnlearn and THRML refuse
+  beyond their capability dimensions (`RENDER_REFUSED_MODEL_KINDS`); both
+  renderers read the table instead of their own literal sets.
+- Extension sections have a registry and a naming rule.
+  `gnn.schemas.extension_registry` classifies each heading as `contract`,
+  `registered` (name, owner, purpose, optional schema reference),
+  `private` (`X-<Owner>-<Name>`) or `unregistered`, and states the
+  registration rules; no section is registered yet. The EBNF and BNF
+  grammars admit an `extension_section` after any section, and the language
+  server no longer warns about registered or private extension sections.
+  Parsers keep every extension section verbatim, as before.
+- `gnn.pipeline` imports lazily: the package root loads only the step
+  registry, the version and the default paths, and `gnn.pipeline.run_manifest`
+  no longer loads NumPy. JSON Schemas for the execution summary identity, the
+  manifest index (schema 3.2) and the `gnn.run_replay/v1` replay receipt ship in
+  `gnn.schemas`; `gnn.pipeline.receipt_schemas` loads them without the
+  pipeline's dependencies, and tests validate a real run's documents.
+  `from gnn.pipeline import *` works again (`resolve_step_numbers` was listed
+  in `__all__` but not defined at the root).
+- `gnn capabilities [--kinds K,...] [--json]` and `python -m gnn.capabilities`
+  print one `gnn-capabilities/v1` document: parse and serialize formats,
+  model kinds, every render framework with its declared capabilities,
+  options and admitted model kinds, the extension-section registry and the
+  versions of GNN's published documents.
+  `gnn.capabilities.admissible_frameworks(kinds)` decides kind-level backend
+  admission from the framework registry, and a test checks it against the
+  render gate and renderers over the corpus. The module loads no renderer,
+  parser or NumPy. The extraction payload version is the public constant
+  `gnn.extract.pomdp_state.EXTRACTION_SCHEMA_VERSION`.
+- A reader profile: parsing, extraction, model kinds, the type checker,
+  importer checks, model records, the ontology bridge and the capability
+  manifest need only PyYAML and defusedxml, plus NumPy to extract
+  linear-Gaussian models. `gnn.capabilities.READER_PROFILE` lists the modules,
+  and an architecture test runs them with every other third-party import
+  refused and requires the corpus's model records to equal the full
+  installation's. The interoperability guide documents the `--no-deps`
+  install and proposes a reader distribution; `pyproject.toml` is unchanged.
 
 ## [5.4.1] - 2026-12-01
 

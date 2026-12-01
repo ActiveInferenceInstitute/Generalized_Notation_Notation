@@ -477,6 +477,104 @@ def test_model_readers_import_without_numpy(module: str) -> None:
     assert loaded_after_import([module], HEAVY_PREFIXES + ("numpy",)) == []
 
 
+#: Renderer submodules, plus NumPy, whose presence means the lazy
+#: ``gnn.render`` package executed its renderers.
+RENDER_STACK_PREFIXES = (
+    "numpy",
+    "gnn.render.processor",
+    "gnn.render.pomdp_processor",
+    "gnn.render.generators",
+    "gnn.render.pymdp",
+    "gnn.render.rxinfer",
+    "gnn.render.jax",
+    "gnn.render.discopy",
+    "gnn.render.stan",
+    "gnn.render.pytorch",
+    "gnn.render.numpyro",
+    "gnn.render.activeinference_jl",
+    "gnn.render.bnlearn",
+    "gnn.render.cpomdp",
+    "gnn.render.thrml",
+    "gnn.render.ngclearn",
+    "gnn.render.pomdp_contract",
+)
+
+
+@pytest.mark.parametrize(
+    "module",
+    ["gnn.render", "gnn.render.framework_registry", "gnn.render.admission"],
+)
+def test_render_package_and_inventory_load_no_renderer(module: str) -> None:
+    """The render package is lazy, so its inventory leaves load alone."""
+    assert loaded_after_import([module], RENDER_STACK_PREFIXES) == []
+
+
+def test_capability_leaf_loads_no_numpy_renderer_or_parser() -> None:
+    """Building the capability document stays on stdlib-only leaves."""
+    loaded = loaded_after_import(
+        ["gnn.capabilities"],
+        HEAVY_PREFIXES
+        + RENDER_STACK_PREFIXES
+        + ("gnn.parsers", "yaml", "defusedxml", "pydantic", "psutil", "jsonschema"),
+        then=(
+            "from gnn.capabilities import admissible_frameworks, capabilities\n"
+            "document = capabilities()\n"
+            "assert document['schema'] == 'gnn-capabilities/v1'\n"
+            "assert admissible_frameworks('factored,continuous') == ('jax',)\n"
+        ),
+    )
+    assert loaded == []
+
+
+def test_lazy_render_exports_resolve_to_their_owners() -> None:
+    """Every ``gnn.render`` export and submodule attribute still resolves."""
+    import gnn.render as render
+    import gnn.render.health as health
+    from gnn.render.pymdp.pymdp_renderer import PyMDPRenderer
+    from gnn.render.render import main
+
+    for name in render.__all__:
+        assert getattr(render, name) is not None, name
+    assert render.PyMDPRenderer is PyMDPRenderer
+    assert render.main is main
+    assert render.health is health
+    assert set(render.__all__) <= set(dir(render))
+    with pytest.raises(AttributeError):
+        _ = render.no_such_render_attribute
+
+
+@pytest.mark.parametrize("module", ["gnn.pipeline", "gnn.pipeline.receipt_schemas"])
+def test_pipeline_root_and_receipt_schemas_load_no_runtime_dependency(
+    module: str,
+) -> None:
+    """The lazy pipeline root and the receipt schemas stay standard-library."""
+    heavy = ("yaml", "psutil", "pydantic", "numpy", "gnn.pipeline.config")
+    assert loaded_after_import([module], HEAVY_PREFIXES + heavy) == []
+
+
+def test_run_manifest_replay_loads_no_numpy() -> None:
+    """Verifying and replaying run evidence needs pydantic but not NumPy."""
+    loaded = loaded_after_import(
+        ["gnn.pipeline.run_manifest"], HEAVY_PREFIXES + ("numpy",)
+    )
+    assert loaded == []
+
+
+def test_lazy_pipeline_exports_resolve_to_their_owners() -> None:
+    import gnn.pipeline as pipeline
+    import gnn.pipeline.config as config
+    import gnn.pipeline.execution as execution
+
+    for name in pipeline.__all__:
+        assert hasattr(pipeline, name), name
+    assert pipeline.run_pipeline is execution.run_pipeline
+    assert pipeline.resolve_step_numbers is execution.resolve_step_numbers
+    assert pipeline.DEFAULT_TARGET_DIR == config.DEFAULT_TARGET_DIR
+    assert pipeline.config is config
+    with pytest.raises(AttributeError):
+        _ = pipeline.no_such_pipeline_attribute
+
+
 def test_light_public_surfaces_together_stay_unloaded() -> None:
     modules = ["gnn", "gnn.parsers", "gnn.types", "gnn.importers", "gnn.operations"]
     assert loaded_after_import(modules) == []

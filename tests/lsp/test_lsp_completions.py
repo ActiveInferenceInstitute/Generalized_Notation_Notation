@@ -335,6 +335,17 @@ class TestPyglsDiagnostics:
         assert flagged[0].source == "gnn"
         assert flagged[0].range.start.line == 26
 
+    def test_private_extension_section_header_is_not_warned(self) -> None:
+        if _assert_pygls_graceful_when_absent():
+            return
+        text = DIAGNOSTIC_PROBE_GNN + "\n## X-Acme-LabBinding\nstep: incubate\n"
+        flagged = [
+            d.message
+            for d in self._published(text)
+            if d.message.startswith("Unknown section header")
+        ]
+        assert flagged == ["Unknown section header 'NotASection'"]
+
     def test_matrix_shape_mismatch_published_as_error(self) -> None:
         if _assert_pygls_graceful_when_absent():
             return

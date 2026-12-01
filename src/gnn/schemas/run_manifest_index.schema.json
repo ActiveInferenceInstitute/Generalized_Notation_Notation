@@ -1,0 +1,121 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/schemas/run-manifest-index-3.2.json",
+  "title": "GNN run manifest index (schema_version 3.2)",
+  "description": "v3_run_manifest/index.json in a run output directory. A verified index is written by gnn.pipeline.run_manifest.emit_run_manifests: one file-backed stream manifest per JSON artifact (manifests) and per binary artifact (binary_artifacts) under the N_*_output step directories, the execution trace file and the run provenance. A failed index is written by gnn.pipeline.finalization.record_failed_evidence when terminal evidence could not be accepted; readers must treat it as a failed run. Readers also accept schema_version 3.1 indexes, which predate the binary keys; this schema describes 3.2.",
+  "type": "object",
+  "oneOf": [
+    {"$ref": "#/$defs/verifiedIndex"},
+    {"$ref": "#/$defs/failedIndex"}
+  ],
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "manifestEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["stream_id", "source", "manifest_file"],
+      "properties": {
+        "stream_id": {"type": "string", "pattern": "^[0-9A-Za-z_]+_[0-9a-f]{8}$"},
+        "source": {"type": "string", "minLength": 1},
+        "manifest_file": {"type": "string", "pattern": "\\.manifest\\.json$"}
+      }
+    },
+    "binaryEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["stream_id", "source", "manifest_file", "format"],
+      "properties": {
+        "stream_id": {"type": "string", "pattern": "^[0-9A-Za-z_]+_[0-9a-f]{8}$"},
+        "source": {"type": "string", "minLength": 1},
+        "manifest_file": {"type": "string", "pattern": "\\.manifest\\.json$"},
+        "format": {"enum": ["png", "gif", "npy", "csv"]}
+      }
+    },
+    "summaryProvenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mode", "summary_sha256", "run_id", "run_hash", "overall_status"],
+      "properties": {
+        "mode": {"const": "summary"},
+        "summary_sha256": {"$ref": "#/$defs/sha256"},
+        "run_id": {"type": ["string", "null"]},
+        "run_hash": {"type": ["string", "null"]},
+        "overall_status": {"type": ["string", "null"]}
+      }
+    },
+    "directoryProvenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["mode"],
+      "properties": {"mode": {"const": "directories"}}
+    },
+    "verifiedIndex": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "run_output_dir",
+        "schema_version",
+        "provenance",
+        "trace_file",
+        "trace_event_count",
+        "trace_integrity_ok",
+        "stream_count",
+        "manifests",
+        "binary_count",
+        "binary_artifacts"
+      ],
+      "properties": {
+        "run_output_dir": {"type": "string", "minLength": 1},
+        "schema_version": {"const": "3.2"},
+        "provenance": {
+          "oneOf": [
+            {"$ref": "#/$defs/summaryProvenance"},
+            {"$ref": "#/$defs/directoryProvenance"}
+          ]
+        },
+        "trace_file": {"type": "string", "minLength": 1},
+        "trace_event_count": {"type": "integer", "minimum": 0},
+        "trace_integrity_ok": {"type": "boolean"},
+        "stream_count": {"type": "integer", "minimum": 0},
+        "manifests": {"type": "array", "items": {"$ref": "#/$defs/manifestEntry"}},
+        "binary_count": {"type": "integer", "minimum": 0},
+        "binary_artifacts": {"type": "array", "items": {"$ref": "#/$defs/binaryEntry"}}
+      }
+    },
+    "failedIndex": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "verification_status",
+        "provenance",
+        "error",
+        "trace_integrity_ok",
+        "manifests",
+        "stream_count",
+        "binary_artifacts",
+        "binary_count"
+      ],
+      "properties": {
+        "schema_version": {"const": "3.2"},
+        "verification_status": {"const": "FAILED"},
+        "provenance": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["run_id", "run_hash", "overall_status"],
+          "properties": {
+            "run_id": {"type": "string", "minLength": 1},
+            "run_hash": {"type": ["string", "null"]},
+            "overall_status": {"const": "FAILED"}
+          }
+        },
+        "error": {},
+        "trace_integrity_ok": {"const": false},
+        "manifests": {"type": "array", "maxItems": 0},
+        "stream_count": {"const": 0},
+        "binary_artifacts": {"type": "array", "maxItems": 0},
+        "binary_count": {"const": 0}
+      }
+    }
+  }
+}

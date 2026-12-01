@@ -12,6 +12,24 @@ Schema files defining the structural contracts for valid GNN models across multi
 | `proto.proto` | Protocol Buffers | Binary format definition |
 | `asn1.asn1` | ASN.1 | Formal notation schema |
 | `pkl.pkl` | PKL | Textual Apple PKL DSL serialization reference |
+| `run_summary_identity.schema.json` | JSON Schema 2020-12 | Identity fields of a run's execution summary |
+| `run_manifest_index.schema.json` | JSON Schema 2020-12 | Run manifest index, schema version 3.2 |
+| `run_replay.schema.json` | JSON Schema 2020-12 | `gnn.run_replay/v1` replay receipt |
+
+The three run receipt schemas are loaded by
+`gnn.pipeline.receipt_schemas.receipt_schema(name)`; see
+[durable runs](../../../docs/development/durable-runs.md).
+
+## Python leaves
+
+| Module | Purpose |
+|--------|---------|
+| `section_contract.py` | Canonical section universe and required/optional classification |
+| `extension_registry.py` | Registered extension sections, the private `X-<Owner>-<Name>` naming rule and `classify_section` |
+
+Both import only the standard library. `extension_registry.registry_document()`
+returns the registry as one `gnn-extension-sections/v1` document, which
+`gnn capabilities --json` reports under `extension_sections`. See [extension sections](../../../docs/gnn/reference/gnn_syntax.md#extension-sections).
 
 ## Python contracts
 
