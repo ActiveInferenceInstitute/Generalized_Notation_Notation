@@ -171,8 +171,8 @@
       "pin": {
         "kind": "file",
         "path": "models/gnn.pin.json",
-        "tag": "v5.2.0",
-        "commit": "4a7cccce6d4d7cb483f00323ec5cdd79300f3464",
+        "tag": "v5.4.0",
+        "commit": "e2bba8ae2bb5c656558a59cfa5927229f3f4e436",
         "schema": "gnn-importer-pin/v1"
       },
       "specs": {
