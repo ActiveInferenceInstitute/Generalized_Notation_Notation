@@ -19,8 +19,11 @@ the semantic-fidelity pipeline.
 
 ## Core Functionality
 
-1. `validate_required_sections(content, *, file_path)` — required-section
-   check (`GNN-E001`).
+1. `validate_required_sections(content, *, file_path)` — parse-level
+   required-section check (`GNN-E001`), and
+   `validate_compliance_sections(content, *, file_path)` — the further
+   compliance-level sections (`GNN-W004` warnings). Both levels come from
+   `gnn.schemas.section_contract`.
 2. `parse_connections(content, *, known_variables, file_path)` — section-scoped
    edge extraction with cross-validation warnings (`GNN-W002`).
 3. `parse_state_space(content, *, file_path)` — variable-block parsing with
@@ -30,7 +33,8 @@ the semantic-fidelity pipeline.
    (`GNN-E002`/`W003`).
 5. `GNN_MODEL_SCHEMA` + `validate_gnn_object(obj)` — JSON Schema (draft
    2020-12) validation with a stdlib fallback when `jsonschema` is absent.
-6. `REQUIRED_SECTIONS` — the required section-name set.
+6. `REQUIRED_SECTIONS` — the parse-level section-name set
+   (`gnn.schemas.section_contract.PARSE_REQUIRED_SECTIONS`).
 
 ## Module Structure
 

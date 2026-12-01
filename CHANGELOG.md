@@ -56,6 +56,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/) and [Semantic Ver
   value, so `== True`, `== 2` and `if result:` keep working; `is True` needs
   `is TypeCheckOutcome.PASSED`. `coerce_step_exit_code` reads an outcome's
   `exit_code`, and the MCP result adds an `outcome` key.
+- One section contract: `gnn.schemas.section_contract` defines the parse level
+  (`PARSE_REQUIRED_SECTIONS`, five sections, `GNN-E001`) next to the
+  compliance level (`COMPLIANCE_REQUIRED_SECTIONS`, the nine sections the
+  formal schemas and the compliance gate require), and `gnn.schema` derives its
+  required set from it. `gnn validate` reports the compliance-level sections a
+  file lacks under `compliance` in `--json` output (and the HTTP API) and as a
+  `compliance:` line, without changing the exit code; both language servers
+  publish them as `GNN-W004` warnings.
 
 ## [5.4.1] - 2026-12-01
 

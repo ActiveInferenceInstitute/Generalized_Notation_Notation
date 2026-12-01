@@ -86,6 +86,7 @@ remaining codes come from the schema validator in
 | `GNN-E005` | `gnn/schema.py` | Unparseable connection syntax | error |
 | `GNN-W002` | `gnn/schema.py` | Connection references undeclared variable | warning |
 | `GNN-W003` | `gnn/schema.py` | Parameterization provided for undeclared variable | warning |
+| `GNN-W004` | `gnn/schema.py` (`gnn validate`, language servers) | Section the compliance level requires beyond the parse level is missing | warning |
 
 In `--strict` mode, B-orientation contradictions (`GNN-E002`) are promoted
 from warnings to errors, and any `GNN-E002` error (orientation or parameter
@@ -175,7 +176,7 @@ sample corpus rather than MagicMock fixtures.
 |---------|-------------|-------------|
 | Step 5 reports "no GNN files found" with exit code 2 | `--target-dir` points at an empty or non-existent dir | Verify path; Step 3 (GNN parse) should have populated it. |
 | Trading card images missing but summary present | matplotlib unavailable in venv | `uv sync` |
-| Resource estimates show `complexity_class: extreme` for small models | ModelParameters missing `num_hidden_states` so estimator fell back on StateSpaceBlock parsing | Add canonical keys to ModelParameters section; see GNN-W004. |
+| Resource estimates show `complexity_class: extreme` for small models | ModelParameters missing `num_hidden_states` so estimator fell back on StateSpaceBlock parsing | Add canonical keys to the ModelParameters section. |
 
 ## Source References
 

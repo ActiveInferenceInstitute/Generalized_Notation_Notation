@@ -139,6 +139,7 @@ tags:
 | `GNN-E003` | Unknown variable in connection (reserved — emitted as `GNN-W002`) |
 | `GNN-E004` | Duplicate variable declaration |
 | `GNN-E005` | Unparseable connection syntax |
+| `GNN-W004` | Missing compliance-level section (`gnn validate` and the language servers; not a parse failure) |
 
 ---
 

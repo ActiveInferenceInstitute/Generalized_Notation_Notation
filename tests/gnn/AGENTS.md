@@ -13,5 +13,9 @@ This directory owns pytest coverage for `src/gnn/`.
 Markdown parser, `gnn.extract` and the `gnn.schema` dimension check read every
 numeric `InitialParameterization` value of `input/gnn_files` identically.
 
+`test_section_compliance_surfaces.py` pins the two levels of
+`gnn.schemas.section_contract` and compliance reporting in `gnn validate` and
+both language servers (`GNN-W004`).
+
 ## Verification
 Run `uv run --extra dev python -m pytest tests/gnn/ -q`.

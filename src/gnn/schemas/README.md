@@ -15,7 +15,8 @@ Schema files defining the structural contracts for valid GNN models across multi
 
 ## Python contracts
 
-- `section_contract.py` — canonical section inventory and required sections.
+- `section_contract.py` — canonical section inventory and the parse-level and
+  compliance-level required sections.
 - `matrix_literal.py` — `parse_matrix_literal`, the one reader for numeric
   matrix literals, read against the `StateSpaceBlock` declaration.
 

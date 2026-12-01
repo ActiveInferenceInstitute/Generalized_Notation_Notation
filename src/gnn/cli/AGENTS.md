@@ -21,7 +21,7 @@ The CLI module provides the `gnn` command-line tool — a unified interface to t
 
 - **Pipeline execution** via `gnn run` with skip/only-steps, log-format, and skip-llm options
 - **Worker limits** via `gnn run --file-workers N` for Step 3/5 CPU file jobs and `--parallel --step-workers N` for concurrent step tiers; values are exact integers from 1 to 256.
-- **File validation** via `gnn validate` (section, state-space, connection, dimension checks)
+- **File validation** via `gnn validate` (parse-level section, state-space, connection and dimension checks set the exit code; compliance-level sections are reported under `compliance` in `--json` output and as a `compliance:` line in text output without changing it)
 - **JSON/YAML parsing** via `gnn parse` with format and summary modes
 - **Code generation** via `gnn render` (PyMDP, RxInfer, ActiveInference.jl, JAX, NumPyro, Stan, PyTorch, DisCoPy, bnlearn)
 - **POMDP extraction** via `gnn extract` (structured JSON of the POMDP state space, with graceful degradation when the extractor is unavailable)
