@@ -262,11 +262,11 @@ def check_framework(
                 execution_error_type="TimeoutExpired",
             )
     if is_julia:
-        from gnn.execute.julia_env import (
+        from gnn.utils.runtime_safety.julia_probe import (
             _julia_project_for_framework,
+            julia_executable,
             julia_subprocess_env,
         )
-        from gnn.execute.julia_setup import julia_executable
 
         interpreter = (
             julia_executable() if executor is None or executor == "julia" else executor

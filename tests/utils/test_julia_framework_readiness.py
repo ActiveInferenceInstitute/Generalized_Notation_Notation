@@ -10,19 +10,19 @@ from gnn.utils.runtime_safety import framework_availability as availability
 
 @pytest.mark.parametrize("framework", ["rxinfer", "activeinference_jl"])
 def test_absent_julia_launcher_is_not_ready(framework, monkeypatch) -> None:
-    from gnn.execute import julia_setup
+    from gnn.utils.runtime_safety import julia_probe
 
-    monkeypatch.setattr(julia_setup, "julia_executable", lambda: None)
+    monkeypatch.setattr(julia_probe, "julia_executable", lambda: None)
     status = availability.check_framework(framework)
     assert not status.available and status.reason_code == "executor_unavailable"
     assert status.missing_module is None
 
 
 def test_missing_committed_project_is_a_toolchain_gap(tmp_path, monkeypatch) -> None:
-    from gnn.execute import julia_env
+    from gnn.utils.runtime_safety import julia_probe
 
     monkeypatch.setattr(
-        julia_env, "_julia_project_for_framework", lambda name: tmp_path
+        julia_probe, "_julia_project_for_framework", lambda name: tmp_path
     )
     status = availability.check_framework("rxinfer", executor="/test/julia")
     assert not status.available and status.reason_code == "missing_toolchain"
@@ -32,14 +32,13 @@ def test_missing_committed_project_is_a_toolchain_gap(tmp_path, monkeypatch) -> 
 def test_same_julia_interpreter_alias_reuses_invocation_probe(monkeypatch) -> None:
     from types import SimpleNamespace
 
-    from gnn.execute import julia_setup
-    from gnn.utils.runtime_safety import run_context
+    from gnn.utils.runtime_safety import julia_probe, run_context
 
     context = SimpleNamespace(
         run_id="julia-alias-run", bounded_timeout=lambda seconds: seconds
     )
     monkeypatch.setattr(run_context, "current_run_context", lambda: context)
-    monkeypatch.setattr(julia_setup, "julia_executable", lambda: "/test/julia")
+    monkeypatch.setattr(julia_probe, "julia_executable", lambda: "/test/julia")
     calls = []
 
     def probe(command, **kwargs):
@@ -68,7 +67,7 @@ def test_missing_requested_julia_executor_has_typed_diagnosis(framework) -> None
 def test_real_julia_distinguishes_missing_package_and_failed_load(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, broken_load: bool
 ) -> None:
-    from gnn.execute import julia_env
+    from gnn.utils.runtime_safety import julia_probe
 
     name = "GNNProbeBrokenPackage" if broken_load else "GNNProbeAbsentPackage"
     (tmp_path / "Project.toml").write_text(
@@ -81,7 +80,7 @@ def test_real_julia_distinguishes_missing_package_and_failed_load(
             f'module {name}\nthrow(ArgumentError("deliberate load failure"))\nend\n'
         )
     monkeypatch.setattr(
-        julia_env, "_julia_project_for_framework", lambda framework: tmp_path
+        julia_probe, "_julia_project_for_framework", lambda framework: tmp_path
     )
     monkeypatch.setitem(availability.FRAMEWORK_JULIA_PACKAGES, "rxinfer", (name,))
     status = availability.check_framework("rxinfer")

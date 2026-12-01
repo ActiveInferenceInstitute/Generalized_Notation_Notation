@@ -373,6 +373,21 @@ def test_execute_reexports_the_shared_run_leaves() -> None:
     assert julia_setup.julia_executable is julia_probe.julia_executable
 
 
+def test_execute_reexports_the_julia_environment_leaf() -> None:
+    """The headless Julia environment and project lookup have one owner."""
+    import gnn.execute.julia_env as julia_env
+    from gnn.utils.runtime_safety import julia_probe
+
+    assert julia_env.julia_subprocess_env is julia_probe.julia_subprocess_env
+    assert (
+        julia_env._julia_project_for_framework
+        is julia_probe._julia_project_for_framework
+    )
+    assert julia_env.GKSWSTYPE_HEADLESS == julia_probe.GKSWSTYPE_HEADLESS
+    project = julia_probe._julia_project_for_framework("rxinfer")
+    assert project is not None and (project / "Project.toml").is_file()
+
+
 def test_execute_reexports_the_execution_primitive_leaves() -> None:
     """The envelope, sandbox and deadline scope keep one implementation."""
     import gnn.execute.preconditions as preconditions

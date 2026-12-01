@@ -17,12 +17,14 @@ SC-38 facade takedown — import from this package.
 
 ## Shared run leaves
 
-`cancellation.py` (`CancelToken`) and `julia_probe.py` (`julia_executable`)
-import only the standard library. `gnn.pipeline`, `gnn.setup` and
-`gnn.security` sit below `gnn.execute` and take these names from here, as does
-the `gnn.api` transport;
-`gnn.execute.subprocess_envelope` and `gnn.execute.julia_setup` re-export the
-same objects. Keep both files free of `gnn` imports
+`cancellation.py` (`CancelToken`) and `julia_probe.py` (`julia_executable`,
+the headless `julia_subprocess_env` and the committed-project lookup)
+import only the standard library. `gnn.pipeline`, `gnn.setup`,
+`gnn.security` and `framework_availability.py` sit below `gnn.execute` and
+take these names from here, as does the `gnn.api` transport;
+`gnn.execute.subprocess_envelope`, `gnn.execute.julia_setup` and
+`gnn.execute.julia_env` re-export the same objects. Keep both files free of
+`gnn` imports
 (`tests/architecture/test_dependency_direction.py`).
 
 `worker_admission.py` (`validate_worker_count`) is the bounded worker-limit
