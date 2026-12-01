@@ -487,6 +487,15 @@ described in the [run ownership guide](docs/development/run_ownership_migration.
   installed entry points with fresh-process checks for parser-only, CLI, API
   and scientific consumers. Change extras or distribution boundaries only
   after the installed profiles and downstream probes pass.
+- [ ] **Publish a reader distribution (P2).** The
+  [reader install profile](docs/development/interop_api.md#reader-install-profile)
+  needs only PyYAML and defusedxml (NumPy for continuous extraction), and
+  `tests/architecture/test_reader_profile.py` enforces it, but the core
+  dependencies install the whole pipeline, so readers install with
+  `--no-deps`. Decide between a second reader distribution built from the same
+  source and a major-release `pipeline` extra; qualify a fresh wheel install
+  of the reader requirements alone and at least one downstream reader before
+  changing `pyproject.toml`.
 - [ ] **Share versioned benchmark evidence across projects (P2).** Qualify
   an independent public consumer of the GNN scaling manifest in the
   [research contracts](docs/development/interop_research.md). Record exact

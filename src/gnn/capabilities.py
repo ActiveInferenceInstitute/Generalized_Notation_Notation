@@ -11,6 +11,8 @@ renderers, the parsers or NumPy:
   (``gnn.render.admission``) and the model kinds it admits;
 * registered extension sections and the private naming rule
   (``gnn.schemas.extension_registry``);
+* the reader profile (:data:`READER_PROFILE`): the modules that read models
+  and the distributions they need;
 * the schema and contract versions of GNN's published documents.
 
 :func:`admissible_frameworks` answers backend admission for a model-kind set
@@ -57,6 +59,7 @@ __all__ = [
     "CAPABILITIES_SCHEMA",
     "FORMAT_EXTENSIONS",
     "PARSE_FORMATS",
+    "READER_PROFILE",
     "SERIALIZE_FORMATS",
     "admissible_frameworks",
     "capabilities",
@@ -156,6 +159,34 @@ FORMAT_EXTENSIONS: Mapping[str, str] = MappingProxyType(
         ".tla": "tla_plus",
         ".agda": "agda",
         ".hs": "haskell",
+    }
+)
+
+#: The reader profile: the modules a consumer that only reads models uses,
+#: and the distributions they need beyond the standard library. NumPy is
+#: needed only to extract linear-Gaussian (continuous) models; without it
+#: their extraction reports an error and every other reader result holds.
+#: ``tests/architecture/test_reader_profile.py`` imports and runs these
+#: modules in a fresh interpreter where every other third-party package is
+#: blocked, and compares their model records with the full installation's.
+READER_PROFILE: Mapping[str, tuple[str, ...]] = MappingProxyType(
+    {
+        "modules": (
+            "gnn.parsers",
+            "gnn.extract",
+            "gnn.extract.pomdp_extractor",
+            "gnn.extract.model_kinds",
+            "gnn.type_checker",
+            "gnn.schemas.section_contract",
+            "gnn.schemas.extension_registry",
+            "gnn.importers",
+            "gnn.model_record",
+            "gnn.ontology.bridge",
+            "gnn.capabilities",
+            "gnn.pipeline.receipt_schemas",
+        ),
+        "requires": ("pyyaml", "defusedxml"),
+        "continuous_extraction_requires": ("numpy",),
     }
 )
 
@@ -399,6 +430,9 @@ def capabilities() -> Dict[str, Any]:
             ],
         },
         "extension_sections": registry_document(),
+        "profiles": {
+            "reader": {key: list(value) for key, value in READER_PROFILE.items()}
+        },
         "contracts": _contracts(),
     }
 

@@ -12,6 +12,12 @@ Pytest contracts for package dependency direction and import surfaces across
   and its framework inventory load no renderer and no NumPy; the `gnn.pipeline`
   root and `gnn.pipeline.receipt_schemas` load only the standard library.
 
+- Reader profile (`test_reader_profile.py`): the modules in
+  `gnn.capabilities.READER_PROFILE` run in a fresh interpreter that refuses
+  every third-party import except PyYAML and defusedxml (and NumPy for
+  continuous extraction), and read the input corpus exactly as the full
+  installation does.
+
 See [interop_api.md](../../docs/development/interop_api.md#shared-operations-and-dependency-direction).
 
 Run:

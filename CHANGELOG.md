@@ -69,6 +69,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/) and [Semantic Ver
   render gate and renderers over the corpus. The module loads no renderer,
   parser or NumPy. The extraction payload version is the public constant
   `gnn.extract.pomdp_state.EXTRACTION_SCHEMA_VERSION`.
+- A reader profile: parsing, extraction, model kinds, the type checker,
+  importer checks, model records, the ontology bridge and the capability
+  manifest need only PyYAML and defusedxml, plus NumPy to extract
+  linear-Gaussian models. `gnn.capabilities.READER_PROFILE` lists the modules,
+  and an architecture test runs them with every other third-party import
+  refused and requires the corpus's model records to equal the full
+  installation's. The interoperability guide documents the `--no-deps`
+  install and proposes a reader distribution; `pyproject.toml` is unchanged.
 
 ## [5.4.1] - 2026-12-01
 
