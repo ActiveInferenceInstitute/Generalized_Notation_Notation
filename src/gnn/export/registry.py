@@ -36,8 +36,8 @@ def _write_geo_infer(model_data: Dict[str, Any], output_file: Path) -> bool:
 
 
 #: A format writer takes the model/parse dict and the output path and
-#: returns ``True`` on success. This is the ``formatters``-family contract
-#: (the ``format_exporters``-family returns ``tuple[bool, str]`` instead).
+#: returns ``True`` on success: the contract of the single writer family in
+#: :mod:`export.formatters`.
 FormatWriter = Callable[[Dict[str, Any], Path], bool]
 
 #: Categories used by ``get_supported_formats_dict`` and ``get_module_info``.
@@ -97,7 +97,8 @@ _FORMAT_SPECS: Tuple[ExportFormatSpec, ...] = (
     ExportFormatSpec(
         name="pickle",
         category="data",
-        extension=".pkl",
+        # Not ".pkl": that is Apple's PKL language, which GNN also reads.
+        extension=".pickle",
         writer=export_to_pickle,
         description="Python pickle binary serialization",
     ),

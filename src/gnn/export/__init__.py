@@ -6,10 +6,16 @@ This module provides multi-format export capabilities for GNN files.
 
 from typing import Any
 
+from gnn import __version__
+
+# ``HAS_NETWORKX`` reports whether the optional ``networkx`` dependency
+# imported in the writer module; only the JSON adjacency list needs it.
 from .formatters import (
+    HAS_NETWORKX,
     export_to_gexf,
     export_to_graphml,
     export_to_json,
+    export_to_json_adjacency_list,
     export_to_json_gnn,
     export_to_pickle,
     export_to_plaintext_dsl,
@@ -35,18 +41,6 @@ from .registry import (
 )
 from .utils import get_module_info
 
-# ``HAS_NETWORKX`` reflects whether the optional ``networkx`` dependency
-# imported successfully. The real flag lives in ``format_exporters`` (set in
-# a try/except); we re-export it here so package consumers see the truth
-# instead of a hardcoded ``True``. When ``format_exporters`` itself fails
-# to import, networkx is by definition unavailable.
-try:
-    from .format_exporters import HAS_NETWORKX as _fe_has_networkx
-except ImportError:  # pragma: no cover - exercised when format_exporters broken
-    _fe_has_networkx = False
-HAS_NETWORKX: bool = bool(_fe_has_networkx)
-from gnn import __version__
-
 FEATURES: dict[str, Any] = {
     "json_export": True,
     "xml_export": True,
@@ -55,7 +49,6 @@ FEATURES: dict[str, Any] = {
     "pickle_export": True,
     "mcp_integration": True,
 }
-# (HAS_NETWORKX defined above from format_exporters)
 
 # --- Public API expected by tests ---
 
@@ -147,6 +140,7 @@ __all__: list[Any] = [
     "export_to_gexf",
     "export_to_pickle",
     "export_to_json_gnn",
+    "export_to_json_adjacency_list",
     "export_to_xml_gnn",
     "export_to_python_pickle",
     "export_to_plaintext_summary",

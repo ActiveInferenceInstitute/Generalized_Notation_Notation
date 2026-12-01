@@ -169,10 +169,10 @@ Applies type constraints and dimensional analysis:
 
 Produces:
 
-- GraphML: `output/7_export_output/actinf_pomdp_agent.graphml`
-- GEXF: `output/7_export_output/actinf_pomdp_agent.gexf`
-- XML: `output/7_export_output/actinf_pomdp_agent.xml`
-- Pickle: `output/7_export_output/actinf_pomdp_agent.pkl`
+- GraphML: `output/7_export_output/actinf_pomdp_agent/actinf_pomdp_agent_graphml.graphml`
+- GEXF: `output/7_export_output/actinf_pomdp_agent/actinf_pomdp_agent_gexf.gexf`
+- XML: `output/7_export_output/actinf_pomdp_agent/actinf_pomdp_agent_xml.xml`
+- Pickle: `output/7_export_output/actinf_pomdp_agent/actinf_pomdp_agent_pickle.pickle`
 
 ### 4. Render: JSON → Framework Code
 

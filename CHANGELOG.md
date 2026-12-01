@@ -68,6 +68,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/) and [Semantic Ver
 - XSD, ASN.1, PKL, Protobuf, Alloy, Z and pickle readers keep variable
   `constraints` from `MODEL_DATA`. They dropped them, so a symbolic size such as
   `s[n_states]` came back as a size-1 axis without its symbol.
+- The export package has one writer family. `export.formatters` writes every
+  format, reads both the Step 7 dictionary and the Markdown section dictionary,
+  and gains `export_to_json_adjacency_list`; `export.format_exporters` keeps its
+  Markdown section reader and `(ok, message)` entry points, which now write
+  through `formatters`. GEXF and GraphML no longer need NetworkX.
+- Pickle exports are written as `.pickle` instead of `.pkl`, the extension of
+  Apple's PKL language that GNN also reads. `process_export` writes
+  `{model}_pickle.pickle`; export validation, the parsers and the GUI still read
+  binary `.pkl` files from earlier runs.
 
 ## [5.4.1] - 2026-12-01
 

@@ -67,7 +67,8 @@ _SECTION_PATTERNS: dict[str, tuple[str, ...]] = {
     "4_model_registry": ("*.json",),
     "5_type_checker": ("*.json", "*.md"),
     "6_validation": ("*.json",),
-    "7_export": ("*.json", "*.xml", "*.pkl"),
+    # Pickle exports use .pickle; .pkl covers runs from before the rename.
+    "7_export": ("*.json", "*.xml", "*.pickle", "*.pkl"),
     "8_visualization": ("*.png", "*.svg", "*.csv", "*.json"),
     "9_advanced_viz": ("*.png", "*.svg", "*.json", "*.html", "*.csv"),
     "10_ontology": ("*.json",),

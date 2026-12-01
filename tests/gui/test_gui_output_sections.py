@@ -28,7 +28,7 @@ EXPECTED_SECTIONS: tuple[tuple[str, str, tuple[str, ...]], ...] = (
     ("Model Registry", "4_model_registry_output", ("*.json",)),
     ("Type Checker", "5_type_checker_output", ("*.json", "*.md")),
     ("Validation", "6_validation_output", ("*.json",)),
-    ("Export", "7_export_output", ("*.json", "*.xml", "*.pkl")),
+    ("Export", "7_export_output", ("*.json", "*.xml", "*.pickle", "*.pkl")),
     ("Visualization", "8_visualization_output", ("*.png", "*.svg", "*.csv", "*.json")),
     (
         "Advanced Visualization",
