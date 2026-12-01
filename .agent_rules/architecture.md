@@ -6,7 +6,7 @@ and processor-level artifact flow; scheduling prerequisites are separate.
 
 Numbered `src/gnn/N_module.py` scripts parse arguments, establish logging,
 resolve the step output directory and delegate to their module. The
-[script factory](../src/gnn/utils/pipeline_orchestration/pipeline_template.py)
+[script factory](../src/gnn/pipeline/step_script.py)
 owns that common behavior. Domain algorithms belong to named leaf owners.
 The executable [thin-script gate](../scripts/check_thin_orchestrators.py)
 enforces a 150-line hard ceiling and a committed measured ratchet. Preserve

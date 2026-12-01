@@ -14,11 +14,11 @@ from gnn.pipeline.config import get_output_dir_for_script
 from gnn.pipeline.run_context import RunContext
 from gnn.pipeline.run_session import RunSession, UnitStatus, WorkUnit, load_session
 from gnn.pipeline.run_session_wiring import run_session_path
-from gnn.pipeline.step_registry import step_for_name
-from gnn.utils.pipeline_orchestration.pipeline_step_dependencies import (
+from gnn.pipeline.step_dependencies import (
     PIPELINE_OPTIONAL_PRODUCERS,
     PIPELINE_STEP_DEPENDENCIES,
 )
+from gnn.pipeline.step_registry import step_for_name
 
 
 @dataclass(frozen=True)

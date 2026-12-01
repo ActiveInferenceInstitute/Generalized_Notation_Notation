@@ -2,7 +2,7 @@
 
 ## Architectural Mapping
 
-**Orchestrator**: `src/gnn/16_analysis.py` (71 lines)
+**Orchestrator**: `src/gnn/16_analysis.py` (69 lines)
 **Implementation Layer**: `src/gnn/analysis/`
 
 ## Module Description
@@ -205,7 +205,7 @@ uv run python src/gnn/16_analysis.py --target-dir input/gnn_files --output-dir o
 - `seaborn` - Enhanced statistical plots (recovery: matplotlib)
 
 ### Internal Dependencies
-- `gnn.utils.pipeline_orchestration.pipeline_template` - Standardized pipeline processing patterns
+- `gnn.pipeline.step_script` - Standardized pipeline processing patterns
 - `pipeline.config` - Pipeline configuration management
 
 ---
@@ -325,7 +325,7 @@ Measure duration and memory with the same selected models, configuration and run
 - **Function**: `process_analysis()`
 
 ### Imports From
-- `gnn.utils.pipeline_orchestration.pipeline_template` - Standardized processing patterns
+- `gnn.pipeline.step_script` - Standardized processing patterns
 - `pipeline.config` - Configuration management
 
 ### Imported By

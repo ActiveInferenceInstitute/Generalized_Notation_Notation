@@ -25,6 +25,7 @@ from typing import Any, Dict, List, Literal, Optional, cast
 
 from gnn.pipeline.artifact_ownership import current_artifact_files
 from gnn.pipeline.report_evidence import ReportEvidence, load_report_evidence
+from gnn.pipeline.step_prerequisites import validate_step_prerequisites
 from gnn.utils.arguments.pipeline_arguments import PipelineArguments
 from gnn.utils.arguments.step_config import StepConfiguration
 from gnn.utils.errors.error_handling import (
@@ -44,9 +45,6 @@ from gnn.utils.logging_utils import (
 from gnn.utils.observability.visual_logging import (
     print_completion_summary,
     print_step_summary,
-)
-from gnn.utils.pipeline_orchestration.pipeline_validator import (
-    validate_step_prerequisites,
 )
 from gnn.utils.runtime_safety.resource_manager import get_current_memory_usage
 
@@ -1895,7 +1893,7 @@ def _section_errors(
 
 
 # All pipeline utility functions have been moved to appropriate utils modules:
-# - validate_step_prerequisites, validate_pipeline_step_sequence → utils/pipeline_orchestration/pipeline_validator.py
+# - validate_step_prerequisites, validate_pipeline_step_sequence → pipeline/step_prerequisites.py
 # - get_current_memory_usage → utils/runtime_safety/resource_manager.py
 # - attempt_step_recovery and recovery functions → utils/errors/error_recovery.py
 # - generate_pipeline_health_report → utils/pipeline_orchestration/pipeline_monitor.py

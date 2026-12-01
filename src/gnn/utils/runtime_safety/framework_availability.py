@@ -189,7 +189,7 @@ def _run_probe_envelope(
     cancel_token: CancelToken | None = None,
 ) -> dict[str, Any]:
     """Lazy supervised child boundary; avoid importing execution at module load."""
-    from gnn.execute.subprocess_envelope import run_subprocess_envelope
+    from gnn.utils.runtime_safety.subprocess_envelope import run_subprocess_envelope
 
     options: dict[str, Any] = {
         "timeout": timeout,
@@ -229,7 +229,7 @@ def check_framework(
             reason=cancel_token.reason or "Framework probe cancelled",
             execution_error_type="Cancelled",
         )
-    from gnn.execute.preconditions import current_script_deadline
+    from gnn.utils.runtime_safety.script_deadline import current_script_deadline
 
     scoped_deadline = current_script_deadline()
     if scoped_deadline is not None:
@@ -262,11 +262,11 @@ def check_framework(
                 execution_error_type="TimeoutExpired",
             )
     if is_julia:
-        from gnn.execute.julia_env import (
+        from gnn.utils.runtime_safety.julia_probe import (
             _julia_project_for_framework,
+            julia_executable,
             julia_subprocess_env,
         )
-        from gnn.execute.julia_setup import julia_executable
 
         interpreter = (
             julia_executable() if executor is None or executor == "julia" else executor
@@ -319,7 +319,7 @@ def check_framework(
             ),
         ]
         probe_env = None
-    from gnn.pipeline.run_context import current_run_context
+    from gnn.utils.runtime_safety.run_context import current_run_context
 
     context = current_run_context()
     cache_key = None

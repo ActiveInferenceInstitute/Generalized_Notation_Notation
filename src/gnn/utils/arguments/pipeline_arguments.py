@@ -166,7 +166,7 @@ class PipelineArguments:
         """Validate argument values and return list of errors."""
         errors: list[Any] = []
 
-        from gnn.pipeline.admission import validate_worker_count
+        from gnn.utils.runtime_safety.worker_admission import validate_worker_count
 
         for name in ("file_workers", "step_workers"):
             try:

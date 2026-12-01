@@ -16,14 +16,12 @@ import logging
 from pathlib import Path
 from typing import Any, cast
 
+from gnn.pipeline.step_script import create_standardized_pipeline_script
 from gnn.setup import (
     setup_complete_environment,
     setup_uv_environment,
 )
 from gnn.setup.constants import SETUP_DEFAULT_PIPELINE_EXTRAS
-from gnn.utils.pipeline_orchestration.pipeline_template import (
-    create_standardized_pipeline_script,
-)
 
 
 def setup_orchestrator(

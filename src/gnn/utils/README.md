@@ -23,12 +23,16 @@ src/gnn/utils/
 ├── observability/                   # structured_logging, performance_tracking,
 │                                    #   visual_logging
 ├── pipeline_orchestration/          # base_processor, execution_utils,
-│                                    #   pipeline_dependencies, pipeline_monitor,
+│                                    #   pipeline_dependencies, pipeline_monitor;
+│                                    #   upward aliases of gnn.pipeline:
 │                                    #   pipeline_validator, pipeline_template,
 │                                    #   pipeline_step_dependencies
 ├── runtime_safety/                  # dependency_validator, framework_availability,
 │                                    #   jax_stack_validation, resource_manager, safe_eval,
-│                                    #   timeout_manager, validation_schemas
+│                                    #   timeout_manager, validation_schemas; stdlib leaves:
+│                                    #   atomic_files, cancellation, julia_probe,
+│                                    #   run_context, sandbox, script_deadline,
+│                                    #   subprocess_envelope, worker_admission
 ├── system_env/                      # system_utils, venv_utils, matplotlib_setup
 ├── testing/                         # Test runner, categories, stages, coverage targets
 └── mcp/                             # MCP dispatch (register_tools, redact_environment)
@@ -112,7 +116,7 @@ Composability Notes for the full consolidation map):
 
 #### `verify_directory_writable(directory: Path, probe_name: str = ".write_probe") -> None`
 The one writable-directory probe (create temp file → atomic rename → cleanup), used by
-`gnn.utils.pipeline_orchestration.pipeline_validator.check_pipeline_readiness`.
+`gnn.pipeline.step_prerequisites.check_pipeline_readiness`.
 Raises `OSError` when the directory does not accept writes.
 
 #### `get_memory_usage() -> float`

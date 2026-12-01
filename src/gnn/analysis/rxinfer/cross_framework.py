@@ -27,13 +27,26 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Literal, Optional, TypedDict
 
-from gnn.utils.julia_runtime import FrameworkRuntime, default_julia_runtime
+from gnn.utils.julia_runtime import FrameworkRuntime
 from gnn.utils.runtime_safety.framework_availability import (
     FRAMEWORK_IMPORT_CHECK,
     is_framework_available,
 )
 
 logger = logging.getLogger(__name__)
+
+
+def default_julia_runtime() -> FrameworkRuntime:
+    """Resolve the stock execute-owned runtime handle at call time.
+
+    The factory lives in :mod:`gnn.execute.julia_runtime`; importing it here
+    would load the executor/runner stack whenever the analysis stack is
+    imported, so the import is deferred to the first comparison.
+    """
+    from gnn.execute.julia_runtime import default_julia_runtime as stock_runtime
+
+    return stock_runtime()
+
 
 SRC_ROOT = Path(__file__).resolve().parents[4]
 PROJECT_ROOT = SRC_ROOT

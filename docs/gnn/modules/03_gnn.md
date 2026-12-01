@@ -2,7 +2,7 @@
 
 ## Architectural Mapping
 
-**Orchestrator**: `src/gnn/3_gnn.py` (34 lines)
+**Orchestrator**: `src/gnn/3_gnn.py` (32 lines)
 **Implementation Layer**: `src/gnn/`
 
 ## Module Description
@@ -338,7 +338,7 @@ otherwise `source` is treated as raw content.
 
 ### Internal Dependencies
 
-- `gnn.utils.pipeline_orchestration.pipeline_template` - Logging and pipeline utilities
+- `gnn.pipeline.step_script` - Logging and pipeline utilities
 - `pipeline.config` - Configuration management
 
 ---
@@ -471,7 +471,7 @@ output/3_gnn_output/
 
 ### Imports From
 
-- `gnn.utils.pipeline_orchestration.pipeline_template` - Standardized logging and error handling
+- `gnn.pipeline.step_script` - Standardized logging and error handling
 - `pipeline.config` - Output directory management
 
 ### Imported By

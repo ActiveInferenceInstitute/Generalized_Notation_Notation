@@ -116,7 +116,7 @@ def test_invocation_cache_never_dispatches_after_deadline(
 ) -> None:
     from types import SimpleNamespace
 
-    from gnn.pipeline import run_context
+    from gnn.utils.runtime_safety import run_context
 
     context = SimpleNamespace(
         run_id="probe-run", bounded_timeout=lambda timeout: timeout

@@ -6,7 +6,7 @@ Role: Runs the GNN pipeline via subprocess and validates that outputs are produc
 correctly. Tests end-to-end pipeline behavior. Does NOT analyze source code.
 
 See also:
-- utils/pipeline_orchestration/pipeline_validator.py: Pre-execution prerequisite checker (checks step outputs exist)
+- pipeline/step_prerequisites.py: Pre-execution prerequisite checker (checks step outputs exist)
 """
 
 import json

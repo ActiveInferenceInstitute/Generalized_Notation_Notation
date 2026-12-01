@@ -219,3 +219,43 @@ class TestEdgeAnnotations:
         result = validator.validate_file(_write_doc(tmp_path, document))
 
         assert any("undeclared" in error for error in result.errors), result.errors
+
+
+class TestRoundTripTesterInjection:
+    """The validator takes its round-trip tester from the layer that owns it."""
+
+    def test_injected_factory_enables_round_trip_testing(self) -> None:
+        from gnn.testing import create_round_trip_tester
+        from gnn.testing.round_trip_tester import GNNRoundTripTester
+
+        validator = GNNValidator(
+            enable_round_trip_testing=True,
+            enable_cross_validation=False,
+            round_trip_tester_factory=create_round_trip_tester,
+        )
+
+        assert validator.enable_round_trip_testing is True
+        assert isinstance(validator.round_trip_tester, GNNRoundTripTester)
+
+    def test_missing_factory_leaves_round_trip_testing_off(
+        self, caplog: pytest.LogCaptureFixture
+    ) -> None:
+        with caplog.at_level("WARNING", logger="gnn.schema_validator.validator"):
+            validator = GNNValidator(
+                enable_round_trip_testing=True, enable_cross_validation=False
+            )
+
+        assert validator.enable_round_trip_testing is False
+        assert "round_trip_tester_factory" in caplog.text
+
+    def test_failing_factory_leaves_round_trip_testing_off(self) -> None:
+        def unavailable() -> object:
+            raise ImportError("round-trip tester unavailable")
+
+        validator = GNNValidator(
+            enable_round_trip_testing=True,
+            enable_cross_validation=False,
+            round_trip_tester_factory=unavailable,
+        )
+
+        assert validator.enable_round_trip_testing is False

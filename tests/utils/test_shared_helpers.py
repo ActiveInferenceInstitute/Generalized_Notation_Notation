@@ -5,7 +5,7 @@ Pins the single-source-of-truth implementations introduced when duplicated
 logic across src/gnn/utils/ was collapsed:
 
 - ``io_utils.verify_directory_writable`` — the one writable-probe behind
-  ``gnn.utils.pipeline_orchestration.pipeline_validator.check_pipeline_readiness``
+  ``gnn.pipeline.step_prerequisites.check_pipeline_readiness``
 - the canonical memory probe ``gnn.utils.runtime_safety.resource_manager.get_memory_usage``
 - ``resource_manager.with_resource_limits`` exception-propagation semantics
 - the shared fallback-default table behind ``ArgumentParser``
@@ -90,7 +90,7 @@ class TestSharedProbeCallers:
     """The remaining former probe copy must behave identically through the helper."""
 
     def test_readiness_ready_when_output_writable(self, tmp_path: Path) -> None:
-        from gnn.utils.pipeline_orchestration.pipeline_validator import (
+        from gnn.pipeline.step_prerequisites import (
             check_pipeline_readiness,
         )
 
@@ -102,7 +102,7 @@ class TestSharedProbeCallers:
 
     @requires_write_permissions
     def test_readiness_blocks_when_output_unwritable(self, tmp_path: Path) -> None:
-        from gnn.utils.pipeline_orchestration.pipeline_validator import (
+        from gnn.pipeline.step_prerequisites import (
             check_pipeline_readiness,
         )
 

@@ -2,7 +2,7 @@
 
 ## Architectural Mapping
 
-**Orchestrator**: `src/gnn/21_mcp.py` (58 lines)
+**Orchestrator**: `src/gnn/21_mcp.py` (56 lines)
 **Implementation Layer**: `src/gnn/mcp/`
 
 ## Module Description
@@ -177,7 +177,7 @@ success = process_mcp(
 - `fastapi` - REST API framework (recovery: basic HTTP)
 
 ### Internal Dependencies
-- `gnn.utils.pipeline_orchestration.pipeline_template` - Standardized pipeline processing
+- `gnn.pipeline.step_script` - Standardized pipeline processing
 - `pipeline.config` - Configuration management
 
 ---
@@ -275,7 +275,7 @@ output/21_mcp_output/
 - **Function**: `process_mcp()`
 
 ### Imports From
-- `gnn.utils.pipeline_orchestration.pipeline_template` - Standardized processing patterns
+- `gnn.pipeline.step_script` - Standardized processing patterns
 - `pipeline.config` - Configuration management
 
 ### Imported By

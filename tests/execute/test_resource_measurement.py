@@ -69,7 +69,7 @@ def test_envelope_child_peak_rss_tracks_allocating_child(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
     """Peak sampled across the poll slices bounds the child's real footprint."""
-    from gnn.execute import subprocess_envelope
+    from gnn.utils.runtime_safety import subprocess_envelope
 
     release = tmp_path / "sample-observed"
     original_sample = subprocess_envelope._ChildRssSampler.sample

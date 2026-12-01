@@ -99,6 +99,7 @@ def process_gnn_folder(
     try:
         from gnn.schema_validator import GNNValidator
         from gnn.schema_validator import ValidationLevel as VL
+        from gnn.testing import create_round_trip_tester
 
         _vl_map: dict[str, Any] = {
             "basic": VL.BASIC,
@@ -109,6 +110,7 @@ def process_gnn_folder(
         validator: GNNValidator | None = GNNValidator(
             validation_level=vl,
             enable_round_trip_testing=enable_round_trip,
+            round_trip_tester_factory=create_round_trip_tester,
         )
         validator_mode = "full"
         _log.debug(f"Using GNNValidator with level={vl.value}")

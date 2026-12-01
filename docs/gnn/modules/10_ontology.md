@@ -2,7 +2,7 @@
 
 ## Architectural Mapping
 
-**Orchestrator**: `src/gnn/10_ontology.py` (60 lines)
+**Orchestrator**: `src/gnn/10_ontology.py` (58 lines)
 **Implementation Layer**: `src/gnn/ontology/`
 
 ## Module Description
@@ -170,7 +170,7 @@ success = process_ontology(
 - `pathlib` - File operations
 
 ### Internal Dependencies
-- `gnn.utils.pipeline_orchestration.pipeline_template` - Logging utilities
+- `gnn.pipeline.step_script` - Logging utilities
 - `pipeline.config` - Configuration management
 - `ontology.processor` - Core processing logic
 

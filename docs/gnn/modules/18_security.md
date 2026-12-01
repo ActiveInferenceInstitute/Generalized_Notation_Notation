@@ -2,7 +2,7 @@
 
 ## Architectural Mapping
 
-**Orchestrator**: `src/gnn/18_security.py` (57 lines)
+**Orchestrator**: `src/gnn/18_security.py` (55 lines)
 **Implementation Layer**: `src/gnn/security/`
 
 ## Module Description
@@ -136,7 +136,7 @@ success = process_security(
 - `requests` - External security service integration
 
 ### Internal Dependencies
-- `gnn.utils.pipeline_orchestration.pipeline_template` - Pipeline utilities
+- `gnn.pipeline.step_script` - Pipeline utilities
 
 ---
 
@@ -309,7 +309,7 @@ output/18_security_output/
 - **Function**: `process_security()`
 
 ### Imports From
-- `gnn.utils.pipeline_orchestration.pipeline_template` - Pipeline utilities
+- `gnn.pipeline.step_script` - Pipeline utilities
 
 ### Imported By
 - All pipeline steps requiring security validation

@@ -196,7 +196,7 @@ errors = _extract_collection_errors(pytest_stdout, pytest_stderr)
 - `pytest-html` - HTML test reports
 
 ### Internal Dependencies
-- `gnn.utils.testing` - Shared test configuration and helpers (`gnn.utils.pipeline_orchestration.pipeline_template` backs the `2_tests.py` CLI wrapper)
+- `gnn.utils.testing` - Shared test configuration and helpers (`gnn.pipeline.step_script` backs the `2_tests.py` CLI wrapper)
 
 ---
 
