@@ -409,6 +409,7 @@ class ProtobufGNNParser(BaseGNNParser):
             # Restore original model data
             result.model.model_name = data.get("model_name", "ProtobufModel")
             result.model.annotation = data.get("annotation", "")
+            self._restore_embedded_extensions(result.model, data)
             result.model.version = data.get("version", "1.0")
 
             # Restore variables

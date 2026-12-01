@@ -113,6 +113,7 @@ class XSDParser(BaseGNNParser):
             # Restore original model data
             result.model.model_name = data.get("model_name", "SchemaModel")
             result.model.annotation = data.get("annotation", "")
+            self._restore_embedded_extensions(result.model, data)
             result.model.version = data.get("version", "1.0")
 
             # Restore variables
@@ -322,6 +323,7 @@ class ASN1Parser(BaseGNNParser):
             # Restore original model data
             result.model.model_name = data.get("model_name", "SchemaModel")
             result.model.annotation = data.get("annotation", "")
+            self._restore_embedded_extensions(result.model, data)
             result.model.version = data.get("version", "1.0")
 
             # Restore variables
@@ -534,6 +536,7 @@ class PKLParser(BaseGNNParser):
             # Restore original model data
             result.model.model_name = data.get("model_name", "SchemaModel")
             result.model.annotation = data.get("annotation", "")
+            self._restore_embedded_extensions(result.model, data)
             result.model.version = data.get("version", "1.0")
 
             # Restore variables
@@ -1147,6 +1150,7 @@ class PKLParser(BaseGNNParser):
 
         if "annotation" in data and data["annotation"]:
             model.annotation = data["annotation"]
+        self._restore_embedded_extensions(model, data)
 
         # Restore time specification
         if "time_specification" in data and data["time_specification"]:
@@ -1275,6 +1279,7 @@ class AlloyParser(BaseGNNParser):
         try:
             result.model.model_name = embedded_data.get("model_name", "AlloyModel")
             result.model.annotation = embedded_data.get("annotation", "")
+            self._restore_embedded_extensions(result.model, embedded_data)
 
             # Restore variables
             for var_data in embedded_data.get("variables", []):
@@ -1430,6 +1435,7 @@ class ZNotationParser(BaseGNNParser):
         try:
             result.model.model_name = embedded_data.get("model_name", "ZNotationModel")
             result.model.annotation = embedded_data.get("annotation", "")
+            self._restore_embedded_extensions(result.model, embedded_data)
 
             # Restore variables
             for var_data in embedded_data.get("variables", []):

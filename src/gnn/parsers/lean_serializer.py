@@ -337,6 +337,10 @@ class LeanSerializer(BaseGNNSerializer):
             # gnn.parsers.common.BaseGNNParser._parse_from_embedded_data.
             "model_name": model.model_name,
             "annotation": model.annotation,
+            # Sections the structured keys do not carry (GNNSection, Footer,
+            # Signature, custom sections) and the source checksum.
+            **({"extensions": model.extensions} if model.extensions else {}),
+            **({"checksum": model.checksum} if model.checksum is not None else {}),
             "variables": [
                 {
                     "name": var.name,

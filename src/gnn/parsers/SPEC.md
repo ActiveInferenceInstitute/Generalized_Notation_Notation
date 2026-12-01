@@ -49,6 +49,13 @@
   `binary`, default float and unknown-type categorical recovery remain supported.
   Adjacent annotation fields remain in source `raw_sections`, without inferring
   initialized values or adding scientific datatype semantics.
+- Every serializer that embeds `MODEL_DATA` builds it with
+  `BaseGNNSerializer._create_embedded_model_data` (the Lean payload adds the
+  same `extensions` and `checksum` keys to its canonical keys), and every
+  format reader restores `extensions` and `checksum` through
+  `BaseGNNParser._restore_embedded_extensions`. GNNSection, flags, Footer,
+  Signature and custom sections therefore survive a round trip through every
+  registered format (`tests/parsers/test_format_extension_sections.py`).
 - Markdown records a braced matrix literal that ends with a comma
   (`A={(0.5,0.5),}`) as `metadata["markdown_trailing_comma"]`, and the Markdown
   serializer writes the comma back. `gnn.extract` reads `{(a,b),}` as a 1xN
