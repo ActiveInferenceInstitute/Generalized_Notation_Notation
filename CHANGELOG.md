@@ -7,6 +7,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/) and [Semantic Ver
 
 ## [Unreleased]
 
+## [5.4.1] - 2026-12-01
+
 - GNN 5.4.0 is archived on Zenodo as
   [10.5281/zenodo.24701025](https://doi.org/10.5281/zenodo.24701025) under
   Apache-2.0 and CC BY 4.0. The GitHub integration had rejected the release
@@ -16,6 +18,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/) and [Semantic Ver
   It previously reused one fixed directory under the system temp path, so a
   call also reported models registered by earlier calls on other directories,
   and failed when another user owned that directory.
+- The downstream registry records all 37 ordinary public consumers on 5.4.0,
+  and `docs/development/zenodo_5_4_0_source_archive.json` records the verified
+  5.4.0 source archive.
+- Software behavior is unchanged from 5.4.0 apart from the `gnn models` fix.
 
 ## [5.4.0] - 2026-11-30
 
