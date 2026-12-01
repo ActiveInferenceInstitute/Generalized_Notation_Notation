@@ -43,6 +43,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/) and [Semantic Ver
 - PKL and Protobuf output opens and closes each block with one brace. Both
   serializers wrote `{{` and `}}`, leftovers of template escaping, which
   neither language accepts.
+- Serializations are reproducible: serializing the same model twice gives the
+  same bytes in every registered format. JSON, XML, YAML and pickle no longer
+  write the parser's wall-clock `created_at` / `modified_at`, and PKL and Python
+  no longer write `Generated: <now>`. Timestamps read from the source document
+  are still written; clock timestamps need `include_timestamps=True` on a
+  serializer or `GNNParsingSystem`, and `SOURCE_DATE_EPOCH` replaces them.
 
 ## [5.4.1] - 2026-12-01
 

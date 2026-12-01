@@ -164,12 +164,14 @@ class JSONGNNParser(BaseGNNParser):
         if "created_at" in data:
             try:
                 model.created_at = datetime.fromisoformat(data["created_at"])
+                model.authored_timestamps.add("created_at")
             except (ValueError, TypeError) as e:
                 logger.debug(f"Skipping malformed created_at metadata: {e}")
 
         if "modified_at" in data:
             try:
                 model.modified_at = datetime.fromisoformat(data["modified_at"])
+                model.authored_timestamps.add("modified_at")
             except (ValueError, TypeError) as e:
                 logger.debug(f"Skipping malformed modified_at metadata: {e}")
 
