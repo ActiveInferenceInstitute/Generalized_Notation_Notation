@@ -24,7 +24,12 @@ pulling pipeline weight.
   - `parse_connections(content)` — extract edges with optional annotations
   - `parse_state_space(content)` — state-space block parsing
   - `validate_matrix_dimensions(...)` — cross-check parameterization vs
-    dimension declarations
+    dimension declarations (`parameter_dimensions.py`). Values are read with
+    `gnn.schemas.matrix_literal.parse_matrix_literal` against the declaration
+    and compared with `declared_shape_agrees`, the same reader and rule the
+    Markdown parser, `gnn.extract` and the type checker use. A scalar satisfies
+    an all-ones declaration (`t[1]` with `t=0`); non-numeric values are not
+    shape-checked.
 - `__init__.py` — thin re-export surface (no logic)
 
 ## Invariants

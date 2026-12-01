@@ -220,6 +220,16 @@ A={(0.9,0.1),(0.2,0.8)}       # Matrix rows
 B={((1,0),(0,1)),((0,1),(1,0))} # 3D tensor
 ```
 
+Every reader (the Markdown parser, `gnn.extract`, `gnn validate` and the type
+checker) parses numeric literals with
+`gnn.schemas.matrix_literal.parse_matrix_literal`. Parentheses and brackets
+both delimit a list, and outer braces delimit the value: `{(0.5,0.5)}` is the
+same vector as `{0.5,0.5}`, while a trailing comma keeps a single row as a
+matrix (`{(0.5,0.5),}` is 1x2). The `StateSpaceBlock` declaration settles that
+ambiguity: `D[2]` and the column vector `D[2,1]` read `{(0.5,0.5)}` as a
+vector and `C[1,2]` reads it as a 1x2 matrix. A value whose shape still
+contradicts its declaration is reported as `GNN-E002`.
+
 Three further key families are recognized alongside the discrete POMDP
 matrices `A`/`B`/`C`/`D`/`E`, and a file may carry more than one at once:
 

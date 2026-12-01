@@ -36,6 +36,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/) and [Semantic Ver
   (`A={[[0.9, 0.1], [0.1, 0.9]]}`) as `gnn.extract` does. They parsed to an
   empty list without a warning, because rows the braced-matrix reader could not
   read were dropped; such a row now keeps the value as text.
+- One matrix-literal reader, `gnn.schemas.matrix_literal.parse_matrix_literal`,
+  serves the Markdown parser, `gnn.extract` and the `gnn validate` dimension
+  check. A literal is read against its `StateSpaceBlock` declaration, so a
+  declared vector stays a vector and a declared 1xN matrix stays a matrix. The
+  Markdown parser read `{(a,b)}` as the row `[[a, b]]` while the extractor read
+  a vector: 411 corpus values that contradicted their declaration now follow
+  it (393 of them declared vectors), and the Markdown serializer writes vectors
+  as `{a,b}`. The extractor now keeps rows
+  after an inline `#` comment, reads `{a,b}` and `name = {...}` instead of
+  returning `None`, and `gnn validate` no longer reports a scalar for a `[1]`
+  declaration as a dimension mismatch.
 
 ## [5.4.1] - 2026-12-01
 
