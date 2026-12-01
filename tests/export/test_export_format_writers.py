@@ -83,7 +83,7 @@ def test_export_to_python_pickle_roundtrips(tmp_path: Path) -> None:
     import pickle
 
     model = _sample_model()
-    out = tmp_path / "model.pkl"
+    out = tmp_path / "model.pickle"
     ok, message = export_to_python_pickle(model, out)
     assert ok, message
     with open(out, "rb") as f:
@@ -134,21 +134,22 @@ def test_graph_exports_write_when_networkx_available(tmp_path: Path) -> None:
     assert "adjacency" in data
 
 
-def test_graph_exports_fail_closed_without_networkx(
+def test_adjacency_export_fails_closed_without_networkx(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    # Force the HAS_NETWORKX flag to False to pin the documented fail-closed path.
+    # Only the adjacency list needs NetworkX: GEXF and GraphML are written by
+    # the single formatters writer family, which builds the XML directly.
     import gnn.export.format_exporters as fe
 
     monkeypatch.setattr(fe, "HAS_NETWORKX", False)
     model = _sample_model()
-    ok, message = export_to_gexf(model, str(tmp_path / "x.gexf"))
-    assert ok is False
-    assert "NetworkX not available" in message
-    ok, message = export_to_graphml(model, str(tmp_path / "x.graphml"))
-    assert ok is False
     ok, message = export_to_json_adjacency_list(model, str(tmp_path / "x.json"))
     assert ok is False
+    assert "NetworkX not available" in message
+    ok, message = export_to_gexf(model, str(tmp_path / "x.gexf"))
+    assert ok, message
+    ok, message = export_to_graphml(model, str(tmp_path / "x.graphml"))
+    assert ok, message
 
 
 def test_export_gnn_files_writes_all_formats(tmp_path: Path) -> None:

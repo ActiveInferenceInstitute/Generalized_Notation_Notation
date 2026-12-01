@@ -36,6 +36,47 @@ Format follows [Keep a Changelog](https://keepachangelog.com/) and [Semantic Ver
   (`A={[[0.9, 0.1], [0.1, 0.9]]}`) as `gnn.extract` does. They parsed to an
   empty list without a warning, because rows the braced-matrix reader could not
   read were dropped; such a row now keeps the value as text.
+- A multi-line `ModelAnnotation` stays inside comments in every serialization.
+  Lean, Z, Protobuf, PKL, BNF and EBNF commented only its first line, so the
+  rest became code; Coq, Maxima, Isabelle and XSD comments, PKL strings and the
+  block-comment `MODEL_DATA` payloads could be closed by delimiters in the text.
+- PKL and Protobuf output opens and closes each block with one brace. Both
+  serializers wrote `{{` and `}}`, leftovers of template escaping, which
+  neither language accepts.
+- Serializations are reproducible: serializing the same model twice gives the
+  same bytes in every registered format. JSON, XML, YAML and pickle no longer
+  write the parser's wall-clock `created_at` / `modified_at`, and PKL and Python
+  no longer write `Generated: <now>`. Timestamps read from the source document
+  are still written; clock timestamps need `include_timestamps=True` on a
+  serializer or `GNNParsingSystem`, and `SOURCE_DATE_EPOCH` replaces them.
+- Serializers emit valid target-language identifiers for GNN names. `π`, `s'`
+  and reserved words such as `in`, `type` or `sig` were written verbatim into
+  TLA+, Coq, Alloy, Z, Scala, Haskell, Agda, Isabelle, Maxima and XSD, and
+  Haskell type names did not start with an uppercase letter. One helper,
+  `gnn.parsers.identifiers`, applies per-language rules and reserved-word
+  lists; `MODEL_DATA` records each changed spelling under `identifier_map`, and
+  readers restore the GNN names.
+- TLA+, Coq, Alloy and Z declare each variable by its declared shape instead
+  of as a scalar: `A \in [(1..3) \X (1..2) -> Real]`,
+  `Parameter A : Fin.t 3 -> Fin.t 2 -> R.`, an Alloy `value` relation with one
+  bounded `Int` index per axis, and `A: (1 .. 3) × (1 .. 2) → ℝ`. Symbolic
+  sizes are declared constants, and the Z state schema includes the model
+  schema instead of redeclaring every variable as `ℕ`. The parsers README and
+  SPEC document these outputs as round-trip carriers, not checkable
+  specifications: they state no initial condition, transition relation or
+  dynamics.
+- XSD, ASN.1, PKL, Protobuf, Alloy, Z and pickle readers keep variable
+  `constraints` from `MODEL_DATA`. They dropped them, so a symbolic size such as
+  `s[n_states]` came back as a size-1 axis without its symbol.
+- The export package has one writer family. `export.formatters` writes every
+  format, reads both the Step 7 dictionary and the Markdown section dictionary,
+  and gains `export_to_json_adjacency_list`; `export.format_exporters` keeps its
+  Markdown section reader and `(ok, message)` entry points, which now write
+  through `formatters`. GEXF and GraphML no longer need NetworkX.
+- Pickle exports are written as `.pickle` instead of `.pkl`, the extension of
+  Apple's PKL language that GNN also reads. `process_export` writes
+  `{model}_pickle.pickle`; export validation, the parsers and the GUI still read
+  binary `.pkl` files from earlier runs.
 
 ## [5.4.1] - 2026-12-01
 

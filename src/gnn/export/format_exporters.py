@@ -1,42 +1,22 @@
 """
-GNN Model Format Exporters and Parsers
+GNN Markdown section reader and the ``(ok, message)`` export entry points.
 
-This module provides the core GNN Markdown parsing function (`_gnn_model_to_dict`)
-and a comprehensive set of functions to export the parsed GNN model into various
-formats, including structured data (JSON, XML), graph formats (GEXF, GraphML),
-and text-based representations (Summary, DSL).
+``_gnn_model_to_dict`` reads a GNN Markdown file into a section dictionary
+(``raw_sections``, ``statespaceblock``, ``connections`` with ``sources`` /
+``targets``, ``initialparameterization``). The ``export_to_*`` functions here
+keep this module's call convention, returning ``(ok, message)``, and write
+through the single export writer family in :mod:`export.formatters`, which
+reads this dictionary shape. GEXF and GraphML no longer need NetworkX; the
+JSON adjacency list still does.
 """
 
-# Imports for specific exporters
-import json
 import logging
-import pickle  # nosec B403
 import re
-import xml.etree.ElementTree as ET  # nosec B405
 from pathlib import Path
-from typing import Any, Callable, Dict, List, Optional, Tuple, Union, cast
+from typing import Any, Callable, Dict, List, Optional, Tuple, Union
 
-try:
-    import networkx as nx
-
-    HAS_NETWORKX = True
-except (ImportError, RecursionError, AttributeError, ValueError):
-    nx = cast(Any, None)
-    HAS_NETWORKX = False
-    logging.getLogger(__name__).warning(
-        "NetworkX library not found. Graph export functionalities (GEXF, GraphML) will be disabled."
-    )
-
-
-def _configure_networkx() -> None:
-    """Apply NetworkX environment workarounds on Python 3.13+ (called lazily)."""
-    import os
-    import sys
-
-    if sys.version_info >= (3, 13):
-        os.environ.pop("NETWORKX_AUTOMATIC_BACKENDS", None)
-        os.environ["NETWORKX_CACHE_CONVERTED_GRAPHS"] = "1"
-
+from . import formatters
+from .formatters import HAS_NETWORKX
 
 logger = logging.getLogger(__name__)
 
@@ -264,234 +244,89 @@ def _gnn_model_to_dict(gnn_file_path_str: str) -> Dict[str, Any]:
     return model
 
 
-# --- XML Helpers ---
-def _pretty_print_xml(element: ET.Element) -> str:
-    """Handle pretty print xml for internal callers."""
-    ET.indent(element, space="  ")
-    return ET.tostring(element, encoding="unicode")
+# --- Export entry points (``(ok, message)`` convention) ---
+
+#: A writer of the single export family: ``(model data, path) -> bool``.
+_Writer = Callable[[Dict[str, Any], Path], bool]
 
 
-def _dict_to_xml(tag: str, d: Union[Dict, List, Any]) -> ET.Element:
-    """Handle dict to xml for internal callers."""
-    elem = ET.Element(tag)
-    if isinstance(d, dict):
-        for key, val in d.items():
-            safe_key = re.sub(r"[^a-zA-Z0-9_.-]", "_", str(key))
-            if not safe_key or not safe_key[0].isalpha() and safe_key[0] != "_":
-                safe_key = "_" + safe_key
-            elem.append(_dict_to_xml(safe_key, val))
-    elif isinstance(d, list):
-        for _, item in enumerate(d):
-            elem.append(_dict_to_xml(f"{tag}_item", item))
-    else:
-        elem.text = str(d)
-    return elem
-
-
-# --- Consolidated Export Functions ---
+def _report(
+    writer: _Writer, label: str, gnn_model: Dict[str, Any], path: Union[str, Path]
+) -> Tuple[bool, str]:
+    """Run a canonical writer and phrase its result as ``(ok, message)``."""
+    logger.info("Exporting GNN model to %s: %s", label, path)
+    if writer(gnn_model, Path(path)):
+        return True, f"Successfully exported GNN model to {label}: {path}"
+    return False, f"Failed to export to {label}: {path} (see the log for the cause)"
 
 
 def export_to_json_gnn(
     gnn_model: Dict[str, Any], output_file_path: Union[str, Path]
-) -> tuple[bool, str]:
-    """Exports the GNN model dictionary to a JSON file."""
-    logger.info(f"Exporting GNN model to JSON: {output_file_path}")
-    try:
-        with open(output_file_path, "w", encoding="utf-8") as f:
-            json.dump(gnn_model, f, indent=4, ensure_ascii=False)
-        logger.debug(f"Successfully exported GNN model to JSON: {output_file_path}")
-        return True, f"Successfully exported GNN model to JSON: {output_file_path}"
-    except Exception as e:
-        logger.error(f"Failed to export to JSON: {e}", exc_info=True)
-        return False, f"Failed to export to JSON: {e}"
+) -> Tuple[bool, str]:
+    """Write the GNN model dictionary as JSON."""
+    return _report(formatters.export_to_json_gnn, "JSON", gnn_model, output_file_path)
 
 
 def export_to_xml_gnn(
     gnn_model: Dict[str, Any], output_file_path: Union[str, Path]
-) -> tuple[bool, str]:
-    """Exports the GNN model dictionary to an XML file."""
-    logger.info(f"Exporting GNN model to XML: {output_file_path}")
-    try:
-        root_tag_name = gnn_model.get("name", "gnn_model").replace(" ", "_")
-        safe_root_tag = re.sub(r"[^a-zA-Z0-9_.-]", "_", root_tag_name)
-        if (
-            not safe_root_tag
-            or not safe_root_tag[0].isalpha()
-            and safe_root_tag[0] != "_"
-        ):
-            safe_root_tag = "_" + safe_root_tag
-        root_element = _dict_to_xml(safe_root_tag, gnn_model)
-        xml_string = _pretty_print_xml(root_element)
-        with open(output_file_path, "w", encoding="utf-8") as f:
-            f.write(xml_string)
-        logger.debug(f"Successfully exported GNN model to XML: {output_file_path}")
-        return True, f"Successfully exported GNN model to XML: {output_file_path}"
-    except Exception as e:
-        logger.error(f"Failed to export to XML: {e}", exc_info=True)
-        return False, f"Failed to export to XML: {e}"
+) -> Tuple[bool, str]:
+    """Write the GNN model's sections, variables and connections as XML."""
+    return _report(formatters.export_to_xml_gnn, "XML", gnn_model, output_file_path)
 
 
 def export_to_python_pickle(
     gnn_model: Dict[str, Any], output_file_path: Union[str, Path]
-) -> tuple[bool, str]:
-    """Serializes the GNN model dictionary to a Python pickle file."""
-    logger.info(f"Exporting GNN model to Pickle: {output_file_path}")
-    try:
-        with open(output_file_path, "wb") as f:
-            pickle.dump(gnn_model, f)
-        logger.debug(f"Successfully exported GNN model to Pickle: {output_file_path}")
-        return True, f"Successfully exported GNN model to Pickle: {output_file_path}"
-    except Exception as e:
-        logger.error(f"Failed to export to Pickle: {e}", exc_info=True)
-        return False, f"Failed to export to Pickle: {e}"
-
-
-def _build_networkx_graph(gnn_model: Dict[str, Any]) -> "Optional[nx.DiGraph]":
-    """Build networkx graph."""
-    if not HAS_NETWORKX:
-        return None
-    _configure_networkx()
-    graph = nx.DiGraph(name=gnn_model.get("name", "GNN_Model"))
-
-    # Add nodes from StateSpaceBlock (contains all variables including states, observations, etc.)
-    statespace_data = gnn_model.get("statespaceblock", [])
-    for node_data in statespace_data:
-        if "id" in node_data:
-            # Extract node attributes
-            attributes = {k: v for k, v in node_data.items() if k != "id"}
-            graph.add_node(node_data["id"], **attributes)
-
-    # Add edges from Connections
-    connections_data = gnn_model.get("connections", [])
-    for edge_data in connections_data:
-        sources = edge_data.get("sources", [])
-        targets = edge_data.get("targets", [])
-        operator = edge_data.get("operator", "-")
-        attributes = edge_data.get("attributes", {})
-
-        # Add operator information to edge attributes
-        edge_attrs = attributes.copy()
-        edge_attrs["operator"] = operator
-
-        # Create edges from all sources to all targets
-        for source in sources:
-            for target in targets:
-                # Ensure nodes exist (add them if they don't)
-                if not graph.has_node(source):
-                    graph.add_node(source, label=source)
-                if not graph.has_node(target):
-                    graph.add_node(target, label=target)
-
-                # Add the edge
-                graph.add_edge(source, target, **edge_attrs)
-
-    return graph
+) -> Tuple[bool, str]:
+    """Write the GNN model dictionary as a Python pickle (``.pickle``)."""
+    return _report(
+        formatters.export_to_python_pickle, "Pickle", gnn_model, output_file_path
+    )
 
 
 def export_to_gexf(
-    gnn_model: Dict[str, Any], output_file_path: str
+    gnn_model: Dict[str, Any], output_file_path: Union[str, Path]
 ) -> Tuple[bool, str]:
-    """Exports the GNN model graph to a GEXF file."""
-    logger.info(f"Exporting GNN model to GEXF: {output_file_path}")
-    if not HAS_NETWORKX:
-        return False, "NetworkX not available, GEXF export failed."
-    graph = _build_networkx_graph(gnn_model)
-    if graph is None:
-        return False, "Failed to build NetworkX graph from GNN model."
-    try:
-        nx.write_gexf(graph, output_file_path)
-        logger.debug(f"Successfully exported to GEXF: {output_file_path}")
-        return True, f"Successfully exported to GEXF: {output_file_path}"
-    except Exception as e:
-        logger.error(f"Failed to export to GEXF: {e}", exc_info=True)
-        return False, f"Failed to export to GEXF: {e}"
+    """Write the GNN model graph as GEXF."""
+    return _report(formatters.export_to_gexf, "GEXF", gnn_model, output_file_path)
 
 
 def export_to_graphml(
-    gnn_model: Dict[str, Any], output_file_path: str
+    gnn_model: Dict[str, Any], output_file_path: Union[str, Path]
 ) -> Tuple[bool, str]:
-    """Exports the GNN model graph to a GraphML file."""
-    logger.info(f"Exporting GNN model to GraphML: {output_file_path}")
-    if not HAS_NETWORKX:
-        return False, "NetworkX not available, GraphML export failed."
-    graph = _build_networkx_graph(gnn_model)
-    if graph is None:
-        return False, "Failed to build NetworkX graph from GNN model."
-    try:
-        nx.write_graphml(graph, output_file_path)
-        logger.debug(f"Successfully exported to GraphML: {output_file_path}")
-        return True, f"Successfully exported to GraphML: {output_file_path}"
-    except Exception as e:
-        logger.error(f"Failed to export to GraphML: {e}", exc_info=True)
-        return False, f"Failed to export to GraphML: {e}"
+    """Write the GNN model graph as GraphML."""
+    return _report(formatters.export_to_graphml, "GraphML", gnn_model, output_file_path)
 
 
 def export_to_json_adjacency_list(
-    gnn_model: Dict[str, Any], output_file_path: str
+    gnn_model: Dict[str, Any], output_file_path: Union[str, Path]
 ) -> Tuple[bool, str]:
-    """Exports the GNN model graph to a JSON adjacency list format."""
-    logger.info(f"Exporting GNN model to JSON Adjacency List: {output_file_path}")
+    """Write the GNN model graph as a NetworkX JSON adjacency list."""
     if not HAS_NETWORKX:
         return False, "NetworkX not available, JSON adjacency export failed."
-    graph = _build_networkx_graph(gnn_model)
-    if graph is None:
-        return False, "Failed to build NetworkX graph from GNN model."
-    try:
-        adj_data = nx.readwrite.json_graph.adjacency_data(graph)
-        with open(output_file_path, "w", encoding="utf-8") as f:
-            json.dump(adj_data, f, indent=4)
-        logger.debug(
-            f"Successfully exported to JSON Adjacency List: {output_file_path}"
-        )
-        return True, f"Successfully exported to JSON Adjacency List: {output_file_path}"
-    except Exception as e:
-        logger.error(f"Failed to export to JSON Adjacency List: {e}", exc_info=True)
-        return False, f"Failed to export to JSON Adjacency List: {e}"
+    return _report(
+        formatters.export_to_json_adjacency_list,
+        "JSON Adjacency List",
+        gnn_model,
+        output_file_path,
+    )
 
 
 def export_to_plaintext_summary(
-    gnn_model: Dict[str, Any], output_file_path: str
+    gnn_model: Dict[str, Any], output_file_path: Union[str, Path]
 ) -> Tuple[bool, str]:
-    """Exports a human-readable plain text summary of the GNN model."""
-    logger.info(f"Exporting GNN model to Plaintext Summary: {output_file_path}")
-    try:
-        with open(output_file_path, "w", encoding="utf-8") as f:
-            f.write(f"GNN Model Summary: {gnn_model.get('name', 'N/A')}\n\n")
-            for section, content in gnn_model.items():
-                if section not in ["name", "file_path", "raw_sections"] and content:
-                    f.write(f"--- {section.upper()} ---\n")
-                    if isinstance(content, list):
-                        for item in content:
-                            f.write(f"- {item}\n")
-                    elif isinstance(content, dict):
-                        for k, v in content.items():
-                            f.write(f"- {k}: {v}\n")
-                    else:
-                        f.write(f"{content}\n")
-                    f.write("\n")
-        logger.debug(f"Successfully exported to Plaintext Summary: {output_file_path}")
-        return True, f"Successfully exported to Plaintext Summary: {output_file_path}"
-    except Exception as e:
-        logger.error(f"Failed to export to Plaintext Summary: {e}", exc_info=True)
-        return False, f"Failed to export to Plaintext Summary: {e}"
+    """Write a human-readable plain text summary of the GNN model."""
+    return _report(
+        formatters.export_to_plaintext_summary,
+        "Plaintext Summary",
+        gnn_model,
+        output_file_path,
+    )
 
 
 def export_to_plaintext_dsl(
-    gnn_model: Dict[str, Any], output_file_path: str
+    gnn_model: Dict[str, Any], output_file_path: Union[str, Path]
 ) -> Tuple[bool, str]:
-    """Exports the GNN model back to a DSL-like format using the raw sections."""
-    logger.info(f"Exporting GNN model to Plaintext DSL: {output_file_path}")
-    try:
-        with open(output_file_path, "w", encoding="utf-8") as f:
-            raw_sections = gnn_model.get("raw_sections", {})
-            for section_name, section_content in raw_sections.items():
-                f.write(f"## {section_name}\n{section_content}\n\n")
-        logger.debug(f"Successfully exported to Plaintext DSL: {output_file_path}")
-        return True, f"Successfully exported to Plaintext DSL: {output_file_path}"
-    except Exception as e:
-        logger.error(f"Failed to export to Plaintext DSL: {e}", exc_info=True)
-        return False, f"Failed to export to Plaintext DSL: {e}"
-
-
-# This file is now the single source of truth for GNN parsing and exporting.
-# The main src/gnn/7_export.py script should now correctly find and use these functions.
+    """Write the GNN model back as GNN Markdown from its raw sections."""
+    return _report(
+        formatters.export_to_plaintext_dsl, "Plaintext DSL", gnn_model, output_file_path
+    )

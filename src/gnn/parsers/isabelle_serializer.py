@@ -3,11 +3,16 @@
 Serializes GNN internal representations to Isabelle format.
 """
 
-import json
 from typing import Any, cast
 
-from .base_serializer import BaseGNNSerializer
+from .base_serializer import BaseGNNSerializer, break_comment_tokens, comment_safe_json
 from .common import GNNInternalRepresentation
+from .identifiers import (
+    IDENTIFIER_RULES,
+    identifier_map,
+    model_names,
+    module_identifier,
+)
 
 
 class IsabelleSerializer(BaseGNNSerializer):
@@ -18,36 +23,54 @@ class IsabelleSerializer(BaseGNNSerializer):
         lines: list[Any] = []
 
         # Theory header
-        model_name_clean = model.model_name.replace(" ", "").replace("-", "")
+        rule = IDENTIFIER_RULES["isabelle"]
+        model_name_clean = module_identifier(model.model_name, rule)
+        names = identifier_map(model_names(model), rule, taken=[model_name_clean])
         lines.append(f"theory {model_name_clean}")
         lines.append("imports Main")
         lines.append("begin")
         lines.append("")
 
         # Documentation
-        lines.append(f"text \\<open>{model.model_name}\\<close>")
-        lines.append(f"text \\<open>{model.annotation}\\<close>")
+        lines.append(self._text_block(model.model_name))
+        if model.annotation:
+            lines.append(self._text_block(model.annotation))
         lines.append("")
 
         # Variable types
         if model.variables:
             for var in sorted(model.variables, key=lambda v: v.name):
                 isabelle_type = self._map_to_isabelle_type(var.data_type.value)
-                lines.append(f'type_synonym {var.name} = "{isabelle_type}"')
+                lines.append(f'type_synonym {names[var.name]} = "{isabelle_type}"')
             lines.append("")
 
         lines.append("end")
 
         # Embed complete model data as Isabelle comment for round-trip fidelity
-        model_data = self._create_embedded_model_data(model)
+        model_data = self._create_embedded_model_data(model, names)
 
         # Add embedded JSON data as Isabelle comment
         lines.append(
-            "(* MODEL_DATA: " + json.dumps(model_data, separators=(",", ":")) + " *)"
+            "(* MODEL_DATA: "
+            + comment_safe_json(model_data, escape_quotes=True)
+            + " *)"
         )
         lines.append("")
 
         return "\n".join(lines)
+
+    @staticmethod
+    def _text_block(text: str) -> str:
+        """Return ``text`` as an Isabelle ``text`` cartouche.
+
+        Cartouche delimiters inside ``text`` are broken (``\\<open>`` and
+        ``\\<close>``) or written as ASCII angle brackets (``‹`` and ``›``),
+        so the text cannot end its cartouche early; ``@{`` is broken so it
+        cannot start an antiquotation.
+        """
+        body = break_comment_tokens(text, ("\\<open>", "\\<close>", "@{"))
+        body = body.replace("‹", "<").replace("›", ">")
+        return f"text \\<open>{body}\\<close>"
 
     def _serialize_time_spec(self, time_spec: Any) -> Any:
         """Serialize time specification object."""

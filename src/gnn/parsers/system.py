@@ -132,7 +132,11 @@ class GNNParsingSystem:
     """
 
     def __init__(
-        self, strict_validation: bool = True, *, strict_structured: bool = False
+        self,
+        strict_validation: bool = True,
+        *,
+        strict_structured: bool = False,
+        include_timestamps: bool = False,
     ) -> None:
         """
         Initialize the parsing system.
@@ -142,8 +146,12 @@ class GNNParsingSystem:
                 to successful file and string parses.
             strict_structured: Admit only explicit canonical JSON and YAML
                 documents without ambiguous mappings or malformed declarations.
+            include_timestamps: Write parse-clock and generation timestamps
+                (``SOURCE_DATE_EPOCH`` replaces them when set). By default
+                serializations omit them and are byte-for-byte reproducible.
         """
         self.strict_validation = strict_validation
+        self.include_timestamps = include_timestamps
         self.parsers: Dict[GNNFormat, GNNParser] = {}
         self.serializers: Dict[GNNFormat, Any] = {}
         self.converter = FormatConverter()
@@ -167,7 +175,9 @@ class GNNParsingSystem:
         """Initialize all available serializers."""
         for format_type, serializer_class in SERIALIZER_REGISTRY.items():
             try:
-                self.serializers[format_type] = serializer_class()
+                serializer = serializer_class()
+                serializer.include_timestamps = self.include_timestamps
+                self.serializers[format_type] = serializer
             except Exception as e:
                 logger.warning(
                     f"Failed to initialize serializer for {format_type}: {e}"

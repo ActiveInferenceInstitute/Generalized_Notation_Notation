@@ -23,3 +23,9 @@ provenance, and rejects missing or duplicate physical metadata.
 in `cascadia/` (byte copies of the GEO-INFER-ACT example fixtures), compares
 it with the golden artifact through the API and the CLI, and checks B-axis
 evidence, exact dyadic literals, H3 locality and notation-declared metadata.
+
+`test_export_single_writer_family.py` checks that every `format_exporters`
+entry point writes through the `formatters` writer family, that the Markdown
+section dictionary reaches the graph and summary writers, that pickle exports
+use `.pickle`, and that binary `.pkl` exports from earlier runs still read as
+pickle while a text `.pkl` file stays Apple PKL.
