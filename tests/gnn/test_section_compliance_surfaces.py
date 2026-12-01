@@ -4,12 +4,14 @@
 sections) and the compliance level (nine sections, the formal schemas). The
 parse level still sets the ``gnn validate`` exit code; the compliance level is
 reported next to it (JSON ``compliance`` and a text line) and as ``GNN-W004``
-diagnostics in both language servers.
+diagnostics in both language servers. Registered section diagnostic providers
+contribute findings for named extension sections to the same surfaces.
 """
 
 from __future__ import annotations
 
 import json
+from collections.abc import Iterable, Iterator
 from pathlib import Path
 from typing import Any
 
@@ -22,6 +24,12 @@ from gnn.schema import (
     REQUIRED_SECTIONS as SCHEMA_REQUIRED,
 )
 from gnn.schema import (
+    GNNParseError,
+    SectionContext,
+    register_diagnostic_provider,
+    registered_diagnostic_sections,
+    run_diagnostic_providers,
+    unregister_diagnostic_provider,
     validate_compliance_sections,
     validate_required_sections,
 )
@@ -179,3 +187,76 @@ def test_pygls_language_server_reports_compliance_warnings() -> None:
     messages = _pygls_messages(PARSE_ONLY)
     if messages is not None:
         assert len([m for m in messages if "GNN-W004" in m]) == 3
+
+
+def _trail_provider(context: SectionContext) -> Iterable[GNNParseError]:
+    for offset, line in enumerate(context.body.splitlines(), start=1):
+        if line.strip() == "trail=stale":
+            yield GNNParseError(
+                code="PHEROMONE-W001",
+                message="stale trail",
+                line=context.line_of(offset),
+                severity="warning",
+            )
+    yield GNNParseError(code="PHEROMONE-I001", message=f"checked {context.name}")
+
+
+@pytest.fixture
+def trail_provider() -> Iterator[None]:
+    register_diagnostic_provider("Pheromones", _trail_provider)
+    try:
+        yield
+    finally:
+        unregister_diagnostic_provider("Pheromones", _trail_provider)
+
+
+def test_provider_diagnostics_carry_document_lines(trail_provider: None) -> None:
+    assert registered_diagnostic_sections() == ("Pheromones",)
+    heading = PARSE_ONLY.splitlines().index("## Pheromones") + 1
+    diagnostics = run_diagnostic_providers(PARSE_ONLY, file_path="model.md")
+    assert [(d.code, d.line, d.file) for d in diagnostics] == [
+        ("PHEROMONE-W001", heading + 2, "model.md"),
+        ("PHEROMONE-I001", heading, "model.md"),
+    ]
+    assert (
+        run_diagnostic_providers(COMPLIANT.replace("## Pheromones", "## Other")) == []
+    )
+
+
+def test_providers_reach_gnn_validate_and_both_language_servers(
+    trail_provider: None,
+) -> None:
+    outcome = run_validation_checks(PARSE_ONLY, "model.md")
+    assert [e.code for e in outcome.errors] == ["PHEROMONE-W001", "PHEROMONE-I001"]
+    messages = [d["message"] for d in cli_lsp.diagnose_text(PARSE_ONLY)]
+    assert "[PHEROMONE-W001] stale trail" in messages
+    published = _pygls_messages(PARSE_ONLY)
+    if published is not None:
+        assert any("PHEROMONE-W001" in message for message in published)
+
+
+def test_registration_is_idempotent_and_reversible() -> None:
+    register_diagnostic_provider(" Pheromones ", _trail_provider)
+    register_diagnostic_provider("Pheromones", _trail_provider)
+    assert len(run_diagnostic_providers(PARSE_ONLY)) == 2
+    assert unregister_diagnostic_provider("Pheromones", _trail_provider) is True
+    assert unregister_diagnostic_provider("Pheromones", _trail_provider) is False
+    assert registered_diagnostic_sections() == ()
+
+
+@pytest.mark.parametrize("name", ["", "  ", "Two\nLines"])
+def test_invalid_section_names_are_refused(name: str) -> None:
+    with pytest.raises(ValueError):
+        register_diagnostic_provider(name, _trail_provider)
+
+
+def test_provider_failures_propagate() -> None:
+    def broken(context: SectionContext) -> Iterable[GNNParseError]:
+        raise RuntimeError(f"cannot read {context.name}")
+
+    register_diagnostic_provider("Pheromones", broken)
+    try:
+        with pytest.raises(RuntimeError, match="cannot read Pheromones"):
+            run_diagnostic_providers(PARSE_ONLY)
+    finally:
+        unregister_diagnostic_provider("Pheromones", broken)

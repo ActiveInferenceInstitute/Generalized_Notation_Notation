@@ -35,6 +35,12 @@ the semantic-fidelity pipeline.
    2020-12) validation with a stdlib fallback when `jsonschema` is absent.
 6. `REQUIRED_SECTIONS` — the parse-level section-name set
    (`gnn.schemas.section_contract.PARSE_REQUIRED_SECTIONS`).
+7. `register_diagnostic_provider(section, provider)` /
+   `unregister_diagnostic_provider` / `run_diagnostic_providers(content, *,
+   file_path)` — the diagnostic-provider hook: callables registered for a
+   section name receive a `SectionContext` (name, body, heading line, document,
+   file) for each `## <name>` heading and return `GNNParseError` diagnostics,
+   which `gnn validate` and both language servers report.
 
 ## Module Structure
 
@@ -42,6 +48,7 @@ the semantic-fidelity pipeline.
 - `parser.py` — section/connection/state parsers and the public compatibility surface.
 - `types.py` — declaration and diagnostic dataclasses, re-exported by parser and package.
 - `parameter_dimensions.py` — parameter assignment parsing and declared-shape checks.
+- `diagnostic_providers.py` — the section diagnostic-provider registry.
 
 ## Dependencies
 
