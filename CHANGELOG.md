@@ -64,6 +64,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/) and [Semantic Ver
   file lacks under `compliance` in `--json` output (and the HTTP API) and as a
   `compliance:` line, without changing the exit code; both language servers
   publish them as `GNN-W004` warnings.
+- `gnn.schema.register_diagnostic_provider(section, provider)` lets an
+  extension contribute diagnostics for its own `## <section>`: the provider
+  receives a `SectionContext` and returns `GNNParseError` findings, which
+  `gnn validate` and both language servers report with document line numbers.
 
 ## [5.4.1] - 2026-12-01
 

@@ -33,6 +33,15 @@ pulling pipeline weight.
     Markdown parser, `gnn.extract` and the type checker use. A scalar satisfies
     an all-ones declaration (`t[1]` with `t=0`); non-numeric values are not
     shape-checked.
+- `diagnostic_providers.py` — section diagnostic-provider hook:
+  `register_diagnostic_provider(section, provider)`,
+  `unregister_diagnostic_provider`, `registered_diagnostic_sections` and
+  `run_diagnostic_providers(content, *, file_path)`. A provider is a callable
+  taking a `SectionContext` and returning `GNNParseError` diagnostics; it runs
+  for every `## <section>` heading whose stripped text equals the registered
+  name, in document then registration order. Diagnostics without a line are
+  placed on the heading; provider exceptions propagate. Section names are
+  plain strings, so the hook needs no section-registry import.
 - `__init__.py` — thin re-export surface (no logic)
 
 ## Invariants

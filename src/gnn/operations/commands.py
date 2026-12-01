@@ -85,14 +85,15 @@ def run_validation_checks(content: str, file_name: str) -> ValidationOutcome:
     """Run the ``gnn validate`` check chain over one GNN document.
 
     Parse-level sections → state space → connections (against the parsed
-    variables) → matrix dimensions → semantic validation, with
-    ``GNN-SEMANTIC`` findings deduplicated against earlier errors by message.
-    Section compliance is reported alongside.
+    variables) → matrix dimensions → registered section diagnostic providers
+    → semantic validation, with ``GNN-SEMANTIC`` findings deduplicated against
+    earlier errors by message. Section compliance is reported alongside.
     """
     from gnn.schema import (
         GNNParseError,
         parse_connections,
         parse_state_space,
+        run_diagnostic_providers,
         validate_matrix_dimensions,
         validate_required_sections,
     )
@@ -110,6 +111,7 @@ def run_validation_checks(content: str, file_name: str) -> ValidationOutcome:
     )
     errors.extend(connection_errors)
     errors.extend(validate_matrix_dimensions(content, variables, file_path=file_name))
+    errors.extend(run_diagnostic_providers(content, file_path=file_name))
 
     semantic = validate_content(content)
     known_messages = {error.message for error in errors}

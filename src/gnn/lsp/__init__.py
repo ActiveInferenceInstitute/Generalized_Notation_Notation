@@ -5,7 +5,8 @@ GNN Language Server — Minimal LSP server for GNN file diagnostics.
 Provides:
   - textDocument/didOpen + didChange + didSave → diagnostics (parse-level
     and compliance-level section validation, parse errors, matrix-dimension
-    cross-validation, unknown section headers)
+    cross-validation, registered section diagnostic providers, unknown
+    section headers)
   - textDocument/hover → variable info (dimensions, type)
   - textDocument/completion → GNN vocabulary completions (shared pygls-free
     vocabulary module: gnn.lsp.completions)
@@ -142,6 +143,7 @@ def _publish_diagnostics(server: Any, uri: str, content: str) -> None:
         from gnn.schema import (
             parse_connections,
             parse_state_space,
+            run_diagnostic_providers,
             validate_compliance_sections,
             validate_matrix_dimensions,
             validate_required_sections,
@@ -200,11 +202,13 @@ def _publish_diagnostics(server: Any, uri: str, content: str) -> None:
             )
 
         # Matrix-dimension cross-validation (GNN-E002 errors and GNN-W003
-        # undeclared-parameterization warnings) and compliance-level sections
-        # (GNN-W004 warnings), each by the error's severity.
+        # undeclared-parameterization warnings), compliance-level sections
+        # (GNN-W004 warnings) and registered section diagnostic providers,
+        # each by the error's severity.
         for err in [
             *validate_matrix_dimensions(content, variables, file_path=file_path),
             *validate_compliance_sections(content, file_path=file_path),
+            *run_diagnostic_providers(content, file_path=file_path),
         ]:
             line = _extract_line(err)
             severity = (
