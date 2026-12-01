@@ -268,8 +268,8 @@ extractor module is imported lazily inside the call path).
 `capabilities() -> dict` returns the deterministic `gnn-capabilities/v1`
 document; `admissible_frameworks(kinds, *, include_experimental=True)`,
 `kind_admission(framework, kinds)` and `framework_admission(kinds)` decide
-kind-level admission from `gnn.render.framework_registry` in the Step 11 gate
-order. The parse/serialize format tuples mirror `parsers/system.py` and
+kind-level admission from `gnn.render.framework_registry` and
+`gnn.render.kind_refusals` in the Step 11 gate order. The parse/serialize format tuples mirror `parsers/system.py` and
 `FORMAT_EXTENSION_MAP`; `tests/gnn/test_capabilities.py` pins the mirrors and
 drives the real gate and renderers over the corpus. `READER_PROFILE` (also
 `profiles.reader` in the document) lists the reader modules and their

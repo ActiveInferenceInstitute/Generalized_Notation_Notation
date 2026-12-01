@@ -8,7 +8,8 @@ renderers, the parsers or NumPy:
 * the model kinds GNN classifies (``gnn.extract.model_kinds``);
 * every render framework with its declared render capabilities
   (``gnn.render.framework_registry``), its option schema
-  (``gnn.render.admission``) and the model kinds it admits;
+  (``gnn.render.admission``) and the model kinds it admits
+  (``gnn.render.kind_refusals``);
 * registered extension sections and the private naming rule
   (``gnn.schemas.extension_registry``);
 * the reader profile (:data:`READER_PROFILE`): the modules that read models
@@ -51,9 +52,9 @@ from gnn.render.framework_registry import (
     FRAMEWORK_REGISTRY,
     get_default_frameworks,
     get_render_capabilities,
-    refused_model_kinds,
     supports_render_dimension,
 )
+from gnn.render.kind_refusals import refused_model_kinds
 
 __all__ = [
     "CAPABILITIES_SCHEMA",

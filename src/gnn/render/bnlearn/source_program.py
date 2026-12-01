@@ -21,7 +21,7 @@ from gnn.render.pomdp_contract import (
 
 def source_payload(model: dict[str, Any]) -> dict[str, Any]:
     """Validate a complete finite model without substituting synthetic CPTs."""
-    from gnn.render.framework_registry import refused_model_kinds
+    from gnn.render.kind_refusals import refused_model_kinds
     from gnn.render.pomdp_contract import detect_model_kinds
 
     kinds = detect_model_kinds(model)

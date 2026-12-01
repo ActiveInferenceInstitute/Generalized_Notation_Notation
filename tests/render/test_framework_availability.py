@@ -372,10 +372,13 @@ class TestRefusedModelKinds:
 
     def test_table_uses_registry_frames_and_model_kind_values(self) -> None:
         from gnn.extract.model_kinds import ModelKind
-        from gnn.render.framework_registry import RENDER_REFUSED_MODEL_KINDS
+        from gnn.render.execution_contracts import REFUSAL_CLASSES
+        from gnn.render.kind_refusals import RENDER_REFUSED_MODEL_KINDS
 
         values = {kind.value for kind in ModelKind}
         assert set(RENDER_REFUSED_MODEL_KINDS) <= set(FRAMEWORK_REGISTRY)
+        # Each refusing frame refuses under its own declared refusal class.
+        assert set(RENDER_REFUSED_MODEL_KINDS) <= set(REFUSAL_CLASSES)
         for frame, refused in RENDER_REFUSED_MODEL_KINDS.items():
             assert refused and refused <= values, frame
         # bnlearn source filtering admits stationary finite models only.
@@ -384,7 +387,7 @@ class TestRefusedModelKinds:
     def test_renderers_refuse_each_declared_kind(self) -> None:
         """bnlearn and THRML raise for exactly the kinds the table declares."""
         from gnn.render.bnlearn.source_program import source_payload
-        from gnn.render.framework_registry import refused_model_kinds
+        from gnn.render.kind_refusals import refused_model_kinds
         from gnn.render.thrml.adapter import UnsupportedTHRMLModel, build_thrml_payload
 
         learning = {
