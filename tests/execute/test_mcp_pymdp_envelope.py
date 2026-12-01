@@ -58,7 +58,7 @@ def test_mcp_pymdp_path_honors_sandbox_gate(
 ) -> None:
     """GNN_SANDBOX=require with no backend refuses the MCP PyMDP path pre-spawn."""
     # No sandbox backend on this host, whatever is actually installed.
-    monkeypatch.setattr("gnn.execute.sandbox.detect_sandbox", lambda: None)
+    monkeypatch.setattr("gnn.utils.runtime_safety.sandbox.detect_sandbox", lambda: None)
     monkeypatch.setenv("GNN_SANDBOX", "require")
 
     out_dir = repo_output_scratch / "pymdp_out"

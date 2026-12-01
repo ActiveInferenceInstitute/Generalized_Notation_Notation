@@ -183,7 +183,7 @@ def test_input_descriptor_is_private_and_closed_on_every_outcome(
     mode: str, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """A child that never reads input must still time out/cancel and reap."""
-    import gnn.execute.subprocess_envelope as module
+    import gnn.utils.runtime_safety.subprocess_envelope as module
 
     opened = []
     original = module.tempfile.TemporaryFile
@@ -241,7 +241,7 @@ def test_input_descriptor_is_private_and_closed_on_every_outcome(
 def test_stdin_staging_does_not_renew_an_exhausted_deadline(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    import gnn.execute.subprocess_envelope as module
+    import gnn.utils.runtime_safety.subprocess_envelope as module
 
     original = module.tempfile.TemporaryFile
     opened = []
@@ -268,7 +268,7 @@ def test_stdin_staging_does_not_renew_an_exhausted_deadline(
 def test_stdin_close_failure_still_reaps_the_real_child(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    import gnn.execute.subprocess_envelope as module
+    import gnn.utils.runtime_safety.subprocess_envelope as module
 
     original = module.tempfile.TemporaryFile
     opened = []
@@ -352,11 +352,11 @@ def test_sandbox_require_without_backend_refuses_to_run(
     """GNN_SANDBOX=require with no backend blocks before any subprocess runs."""
     import subprocess as sp
 
-    from gnn.execute import subprocess_envelope as se
+    from gnn.utils.runtime_safety import subprocess_envelope as se
 
     monkeypatch.setenv("GNN_SANDBOX", "require")
     monkeypatch.setattr(
-        "gnn.execute.sandbox.detect_sandbox", lambda: None, raising=False
+        "gnn.utils.runtime_safety.sandbox.detect_sandbox", lambda: None, raising=False
     )
 
     def _boom(*args: object, **kwargs: object) -> object:
@@ -378,7 +378,7 @@ def test_sandbox_prefer_wraps_command_when_backend_present(
 
     monkeypatch.setenv("GNN_SANDBOX", "prefer")
     monkeypatch.setattr(
-        "gnn.execute.sandbox.detect_sandbox",
+        "gnn.utils.runtime_safety.sandbox.detect_sandbox",
         lambda: SandboxSpec("echo", ("echo", "SANDBOXED")),
     )
     result = run_subprocess_envelope([PYTHON, "-c", "print('wrapped')"])
@@ -403,7 +403,7 @@ def test_cancel_before_spawn_spawns_nothing(monkeypatch: pytest.MonkeyPatch) -> 
     """A token already cancelled at entry reports cancelled without spawning."""
     import subprocess as sp
 
-    from gnn.execute import subprocess_envelope as se
+    from gnn.utils.runtime_safety import subprocess_envelope as se
 
     token = CancelToken()
     token.cancel("pre-spawn-abort")
@@ -499,7 +499,7 @@ def test_detached_descendant_cannot_hold_pipes_or_write_after_return(
 
     import psutil
 
-    from gnn.execute import subprocess_envelope as se
+    from gnn.utils.runtime_safety import subprocess_envelope as se
     from gnn.utils.runtime_safety.process_tree import descendant_observation_available
 
     def unrelated_host_scan(*args: object, **kwargs: object) -> None:
@@ -627,7 +627,7 @@ def test_unverified_cleanup_cannot_publish_success(
         raise PermissionError("cleanup observation denied")
 
     monkeypatch.setattr(
-        "gnn.execute.subprocess_envelope.terminate_process_tree", denied
+        "gnn.utils.runtime_safety.subprocess_envelope.terminate_process_tree", denied
     )
     result = run_subprocess_envelope([PYTHON, "-c", "print('completed')"])
     assert not result["success"]
@@ -646,7 +646,7 @@ def test_observer_stop_failure_still_kills_live_worker(
 
     import psutil
 
-    from gnn.execute import subprocess_envelope as se
+    from gnn.utils.runtime_safety import subprocess_envelope as se
 
     class FailedStop(se.DescendantTracker):
         def stop(self, timeout: float = 0.1) -> list[psutil.Process]:
@@ -725,7 +725,7 @@ def test_unobserved_inherited_pipe_has_bounded_failure_and_partial_output(
             return []
 
     monkeypatch.setattr(
-        "gnn.execute.subprocess_envelope.DescendantTracker", NoObservation
+        "gnn.utils.runtime_safety.subprocess_envelope.DescendantTracker", NoObservation
     )
     identity_file = tmp_path / "escaped.json"
     child_code = (
@@ -835,7 +835,9 @@ def test_child_rss_keys_null_when_psutil_handle_missing(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """A psutil failure degrades to explicit null keys; envelope shape holds."""
-    monkeypatch.setattr("gnn.execute.subprocess_envelope._psutil_module", None)
+    monkeypatch.setattr(
+        "gnn.utils.runtime_safety.subprocess_envelope._psutil_module", None
+    )
     result = run_subprocess_envelope([PYTHON, "-c", "import time; time.sleep(0.4)"])
     assert result["success"] is True
     assert result["child_peak_rss_mb"] is None

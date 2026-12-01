@@ -229,7 +229,13 @@ def test_extract_never_imports_render() -> None:
 
 def test_shared_run_leaves_import_nothing_from_gnn() -> None:
     """The leaves stay leaves: no ``gnn`` import can re-create the cycle."""
-    for leaf in ("cancellation", "julia_probe", "worker_admission", "atomic_files"):
+    for leaf in (
+        "cancellation",
+        "julia_probe",
+        "worker_admission",
+        "atomic_files",
+        "script_deadline",
+    ):
         path = GNN_ROOT / "utils" / "runtime_safety" / f"{leaf}.py"
         tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
         for node in ast.walk(tree):
@@ -244,7 +250,9 @@ def test_shared_run_leaves_import_nothing_from_gnn() -> None:
             )
 
 
-@pytest.mark.parametrize("leaf", ["workspace_paths", "run_context"])
+@pytest.mark.parametrize(
+    "leaf", ["workspace_paths", "run_context", "subprocess_envelope", "sandbox"]
+)
 def test_runtime_safety_leaves_stay_inside_runtime_safety(leaf: str) -> None:
     """These leaves may use their own concern package and nothing above it."""
     path = GNN_ROOT / "utils" / "runtime_safety" / f"{leaf}.py"
@@ -363,6 +371,24 @@ def test_execute_reexports_the_shared_run_leaves() -> None:
     assert envelope.CancelToken is cancellation.CancelToken
     assert "CancelToken" in envelope.__all__
     assert julia_setup.julia_executable is julia_probe.julia_executable
+
+
+def test_execute_reexports_the_execution_primitive_leaves() -> None:
+    """The envelope, sandbox and deadline scope keep one implementation."""
+    import gnn.execute.preconditions as preconditions
+    import gnn.execute.sandbox as execute_sandbox
+    import gnn.execute.subprocess_envelope as execute_envelope
+    from gnn.utils.runtime_safety import sandbox, script_deadline, subprocess_envelope
+
+    for name in execute_envelope.__all__:
+        assert getattr(execute_envelope, name) is getattr(subprocess_envelope, name)
+    for name in execute_sandbox.__all__:
+        assert getattr(execute_sandbox, name) is getattr(sandbox, name), name
+    assert execute_sandbox.resolve_sandbox is sandbox.resolve_sandbox
+    assert preconditions._SCRIPT_DEADLINE is script_deadline._SCRIPT_DEADLINE
+    assert (
+        preconditions.current_script_deadline is script_deadline.current_script_deadline
+    )
 
 
 def test_pipeline_admission_reexports_the_worker_limit_leaf() -> None:
