@@ -40,6 +40,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/) and [Semantic Ver
   framework registry or its option admission no longer loads every
   renderer and NumPy; every `from gnn.render import X` and submodule
   attribute still resolves.
+- The framework registry declares the model kinds bnlearn and THRML refuse
+  beyond their capability dimensions (`RENDER_REFUSED_MODEL_KINDS`); both
+  renderers read the table instead of their own literal sets.
 
 ## [5.4.1] - 2026-12-01
 

@@ -300,6 +300,12 @@ and mixed categorical/Gaussian parameters both receive
 
 The supported framework inventory is defined in `src/gnn/render/framework_registry.py` and consumed by `health.py`, `__init__.py`, `processor.py`, `pomdp_processor.py`, and `mcp.py`.
 
+`RENDER_REFUSED_MODEL_KINDS` in the same registry lists the model kinds a
+renderer refuses beyond its declared dimensions: bnlearn admits only flat and
+factored models, and THRML refuses continuous, hybrid, nonstationary,
+hierarchical, learning and structural models. Both renderers read the table
+when they refuse, and `gnn.capabilities` reads it to report admission.
+
 ## Usage Examples
 
 ### Basic Code Generation
