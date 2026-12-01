@@ -41,6 +41,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/) and [Semantic Ver
   every run; set iteration made the order depend on `PYTHONHASHSEED`.
 - Two permission tests no longer depend on the user id, so the suite passes
   when it runs as root.
+- The Markdown parser reads bracket lists inside braces
+  (`A={[[0.9, 0.1], [0.1, 0.9]]}`) as `gnn.extract` does. They parsed to an
+  empty list without a warning, because rows the braced-matrix reader could not
+  read were dropped; such a row now keeps the value as text.
 
 ## [5.4.0] - 2026-11-30
 

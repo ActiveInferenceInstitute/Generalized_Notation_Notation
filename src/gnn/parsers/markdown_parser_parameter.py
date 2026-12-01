@@ -19,7 +19,7 @@ from .common import (
 )
 
 logger = logging.getLogger(__name__)
-_NUMERIC_MATRIX = re.compile(r"[\s0-9eE+.,();-]*")
+_NUMERIC_MATRIX = re.compile(r"[\s0-9eE+.,()\[\];-]*")
 _NUMERIC_SEQUENCE = re.compile(r"[\s0-9eE+.,\[\]-]+")
 _MATRIX_DELIMITERS = str.maketrans({"(": "[", ")": "]", ";": ","})
 
@@ -156,7 +156,19 @@ class ParameterParsingMixin:
                     inner = cleaned_value[1:-1].strip()
                     if _NUMERIC_MATRIX.fullmatch(inner):
                         literal = "[" + inner.translate(_MATRIX_DELIMITERS) + "]"
-                        return safe_literal_eval(literal, max_len=MATRIX_MAX_LEN)
+                        value = safe_literal_eval(literal, max_len=MATRIX_MAX_LEN)
+                        if (
+                            inner.startswith("[")
+                            and "(" not in inner
+                            and not inner.rstrip().endswith(",")
+                            and isinstance(value, list)
+                            and len(value) == 1
+                        ):
+                            # ``{[[a, b], [c, d]]}``: one bracketed list
+                            # literal; the braces only delimit it, as
+                            # gnn.extract reads it.
+                            return value[0]
+                        return value
 
                     # Enhanced parsing logic for nested tuples
                     rows = self._parse_matrix_rows(inner)
@@ -166,8 +178,11 @@ class ParameterParsingMixin:
                     for row in rows:
                         row = row.strip()
                         parsed_row = self._parse_matrix_row(row)
-                        if parsed_row is not None:
-                            matrix.append(parsed_row)
+                        if parsed_row is None:
+                            # Never drop a row silently: the value is kept
+                            # as text by the fallback below instead.
+                            raise ValueError(f"unparseable matrix row {row[:40]!r}")
+                        matrix.append(parsed_row)
 
                     return matrix
 

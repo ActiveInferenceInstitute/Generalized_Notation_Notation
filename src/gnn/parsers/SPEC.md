@@ -56,6 +56,11 @@
   `BaseGNNParser._restore_embedded_extensions`. GNNSection, flags, Footer,
   Signature and custom sections therefore survive a round trip through every
   registered format (`tests/parsers/test_format_extension_sections.py`).
+- Markdown reads bracket lists inside braces as `gnn.extract` does:
+  `{[[a, b], [c, d]]}` and `{[a, b], [c, d]}` are 2x2, `{[a, b]}` is a vector
+  and `{[a, b],}` is 1xN. A braced row the reader cannot parse keeps the whole
+  value as text; no row is dropped silently
+  (`tests/parsers/test_markdown_bracket_literals.py`).
 - Markdown records a braced matrix literal that ends with a comma
   (`A={(0.5,0.5),}`) as `metadata["markdown_trailing_comma"]`, and the Markdown
   serializer writes the comma back. `gnn.extract` reads `{(a,b),}` as a 1xN
