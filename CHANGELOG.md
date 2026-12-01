@@ -21,6 +21,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/) and [Semantic Ver
 - The downstream registry records all 37 ordinary public consumers on 5.4.0,
   and `docs/development/zenodo_5_4_0_source_archive.json` records the verified
   5.4.0 source archive.
+- `.github/fep-lean-pair.json` moves from `fep_formal` `c7fb9084` to
+  `3d3880b9a23ceabc6938a2cdf7d6a755fb246b23`, the merge of FEP_Formal 2.2.0
+  (fep_formal PR #299). Its source pin seals GNN at the 5.4.1 candidate
+  `3f507ea140987e07da39f7b25aef9d3d29d8423f`, and the six `gnn.owners`
+  digests match this release.
+  [Pair pin](.github/fep-lean-pair.json)
 - Software behavior is unchanged from 5.4.0 apart from the `gnn models` fix.
 
 ## [5.4.0] - 2026-11-30
