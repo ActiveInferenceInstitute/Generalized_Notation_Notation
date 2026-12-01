@@ -239,6 +239,7 @@ class PickleGNNParser(BaseGNNParser):
         model.version = data.get("version", "1.0")
         model.annotation = data.get("annotation", "")
         model.checksum = data.get("checksum", "")
+        self._restore_embedded_extensions(model, data)
 
         # Parse timestamps
         try:
