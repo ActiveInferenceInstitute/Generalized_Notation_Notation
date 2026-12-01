@@ -25,6 +25,11 @@ the `gnn.api` transport;
 same objects. Keep both files free of `gnn` imports
 (`tests/architecture/test_dependency_direction.py`).
 
+`worker_admission.py` (`validate_worker_count`) is the bounded worker-limit
+admission used by `gnn.utils.arguments` and `gnn.utils.config_io`; it imports
+only the standard library and `gnn.pipeline.admission` re-exports the same
+function, so `gnn.utils` never imports `gnn.pipeline` to admit a worker count.
+
 `workspace_paths.py` owns the workspace path policy for the HTTP API and the
 MCP tools of `gnn.execute`, `gnn.setup` and `gnn.llm`. It imports only this
 package's `filesystem` leaf; `gnn.api.path_utils` re-exports it.
