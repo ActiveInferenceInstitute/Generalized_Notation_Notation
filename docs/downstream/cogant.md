@@ -21,6 +21,13 @@ the validation target.
 
 ## Pinned GNN revision
 
+Origin `main` at [`1eafbff2`](https://github.com/ActiveInferenceInstitute/COGANT/blob/1eafbff2a96cc170a0cfa639f9596bd5d6e261f5/.github/gnn-pin.json)
+declares `v5.4.0` at `e2bba8ae2bb5c656558a59cfa5927229f3f4e436` in `.github/gnn-pin.json`
+(observed 2026-12-01).
+[COGANT #38](https://github.com/ActiveInferenceInstitute/COGANT/pull/38) records the adoption and its local conformance run.
+
+Earlier v5.2.1 observation.
+
 Origin `main` at [`3ac0c823`](https://github.com/ActiveInferenceInstitute/COGANT/blob/3ac0c82328cec9d99283d02e834ed1c40ca6cb07/.github/gnn-pin.json)
 declares `v5.2.1` at `c0becd6aa1bf55e5b865c2fb96ae121232f2c6ca` in `.github/gnn-pin.json`
 (observed 2026-11-29).
