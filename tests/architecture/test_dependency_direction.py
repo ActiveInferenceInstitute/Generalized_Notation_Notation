@@ -229,7 +229,7 @@ def test_extract_never_imports_render() -> None:
 
 def test_shared_run_leaves_import_nothing_from_gnn() -> None:
     """The leaves stay leaves: no ``gnn`` import can re-create the cycle."""
-    for leaf in ("cancellation", "julia_probe", "worker_admission"):
+    for leaf in ("cancellation", "julia_probe", "worker_admission", "atomic_files"):
         path = GNN_ROOT / "utils" / "runtime_safety" / f"{leaf}.py"
         tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
         for node in ast.walk(tree):
@@ -244,9 +244,10 @@ def test_shared_run_leaves_import_nothing_from_gnn() -> None:
             )
 
 
-def test_workspace_path_policy_stays_inside_runtime_safety() -> None:
-    """The path policy may use its own concern package and nothing above it."""
-    path = GNN_ROOT / "utils" / "runtime_safety" / "workspace_paths.py"
+@pytest.mark.parametrize("leaf", ["workspace_paths", "run_context"])
+def test_runtime_safety_leaves_stay_inside_runtime_safety(leaf: str) -> None:
+    """These leaves may use their own concern package and nothing above it."""
+    path = GNN_ROOT / "utils" / "runtime_safety" / f"{leaf}.py"
     edges = {
         edge.target
         for edge in iter_import_edges(path.parent)
@@ -370,6 +371,19 @@ def test_pipeline_admission_reexports_the_worker_limit_leaf() -> None:
     from gnn.utils.runtime_safety import worker_admission
 
     assert admission.validate_worker_count is worker_admission.validate_worker_count
+
+
+def test_pipeline_reexports_the_run_context_leaves() -> None:
+    """Old and new run-context paths name the same objects."""
+    import gnn.pipeline._io as pipeline_io
+    import gnn.pipeline.run_context as pipeline_context
+    from gnn.utils.runtime_safety import atomic_files
+    from gnn.utils.runtime_safety import run_context as leaf
+
+    for name in leaf.__all__:
+        assert getattr(pipeline_context, name) is getattr(leaf, name), name
+    for name in atomic_files.__all__:
+        assert getattr(pipeline_io, name) is getattr(atomic_files, name), name
 
 
 def test_api_reexports_the_workspace_path_policy() -> None:

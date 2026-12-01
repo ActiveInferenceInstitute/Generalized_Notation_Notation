@@ -33,7 +33,7 @@ def test_same_julia_interpreter_alias_reuses_invocation_probe(monkeypatch) -> No
     from types import SimpleNamespace
 
     from gnn.execute import julia_setup
-    from gnn.pipeline import run_context
+    from gnn.utils.runtime_safety import run_context
 
     context = SimpleNamespace(
         run_id="julia-alias-run", bounded_timeout=lambda seconds: seconds

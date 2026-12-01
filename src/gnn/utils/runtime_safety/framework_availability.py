@@ -319,7 +319,7 @@ def check_framework(
             ),
         ]
         probe_env = None
-    from gnn.pipeline.run_context import current_run_context
+    from gnn.utils.runtime_safety.run_context import current_run_context
 
     context = current_run_context()
     cache_key = None
