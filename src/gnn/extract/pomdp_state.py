@@ -175,6 +175,7 @@ class POMDPStateSpace:
             "adapter_notes": self.adapter_notes,
             "initial_parameterization": self.initial_parameterization,
             "model_kind": self.model_kind,
+            "gnn_section": self.gnn_section,
             "gnn_version": _gnn_distribution_version(),
             "extraction_schema_version": "1.0.0",
             "num_state_factors": self.num_state_factors,

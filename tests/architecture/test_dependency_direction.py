@@ -396,6 +396,16 @@ def test_render_reexports_the_continuous_specifications() -> None:
     )
 
 
+def test_render_reexports_the_model_kind_detector() -> None:
+    """``gnn.render.pomdp_contract`` names the leaf's detector, not a copy."""
+    import gnn.extract.model_kinds as leaf
+    import gnn.render.pomdp_contract as contract
+
+    reexported = set(leaf.__all__) - {"MODEL_KIND_PRECEDENCE", "extraction_spec_view"}
+    for name in reexported:
+        assert getattr(contract, name) is getattr(leaf, name), name
+
+
 # ── Fresh-process import surfaces ────────────────────────────────────────────
 
 #: Packages whose presence in ``sys.modules`` means a light import went heavy.
@@ -459,6 +469,12 @@ def loaded_after_import(
 def test_light_public_surface_stays_unloaded(module: str) -> None:
     """Public light entry points leave transports, reports and heavy deps out."""
     assert loaded_after_import([module]) == []
+
+
+@pytest.mark.parametrize("module", ["gnn.extract.model_kinds", "gnn.model_record"])
+def test_model_readers_import_without_numpy(module: str) -> None:
+    """The model-kind leaf and the record reader import without NumPy."""
+    assert loaded_after_import([module], HEAVY_PREFIXES + ("numpy",)) == []
 
 
 def test_light_public_surfaces_together_stay_unloaded() -> None:
