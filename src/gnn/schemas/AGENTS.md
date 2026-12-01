@@ -9,6 +9,8 @@ Contains schema definitions for GNN model validation in multiple serialization f
 ```
 schemas/
 ├── __init__.py     # Package marker
+├── section_contract.py  # Section inventory; parse- and compliance-level required sections
+├── matrix_literal.py    # The one GNN matrix-literal reader (stdlib only)
 ├── json.json       # JSON Schema for GNN model validation
 ├── yaml.yaml       # YAML schema definition
 ├── xsd.xsd         # XML Schema Definition for GNN XML format
@@ -22,6 +24,11 @@ schemas/
 - **Validation anchors** — Used by `gnn/schema_validator.py` to validate parsed models.
 - **Format contracts** — Define the expected structure for each serialization format.
 - **Cross-format consistency** — Ensure semantic equivalence across JSON, YAML, XML, PKL, and binary pickle representations.
+
+- **Matrix literals** — `matrix_literal.parse_matrix_literal(text, declared_shape=None)`
+  is the value parser of the Markdown parser, `gnn.extract`, the `gnn.schema`
+  dimension check and the type checker, so `{(a, b)}` means one thing
+  everywhere. `declared_shape_agrees` is the shared declaration rule.
 
 ## Usage
 

@@ -11,7 +11,7 @@ from typing import Any, Dict
 logger = logging.getLogger(__name__)
 
 # Import utilities from the type_checker module via class API exposed in __init__
-from . import GNNTypeChecker
+from . import GNNTypeChecker, TypeCheckOutcome
 
 # MCP Tools for Type Checker Utilities Module
 
@@ -35,8 +35,8 @@ def validate_gnn_files_mcp(
 
     Returns:
         Dictionary with operation status and validation results. ``success``
-        is a real bool — only the pipeline ``True`` sentinel counts — and the
-        checker's raw exit sentinel is reported separately as ``exit_code``.
+        is a real bool — only ``TypeCheckOutcome.PASSED`` counts — and the
+        outcome's pipeline exit code is reported separately as ``exit_code``.
     """
     try:
         checker = GNNTypeChecker(strict_mode=strict)
@@ -47,24 +47,24 @@ def validate_gnn_files_mcp(
             strict=strict,
             estimate_resources=estimate_resources,
         )
-        # ``validate_gnn_files`` returns the pipeline exit sentinel:
-        # True (exit 0), 2 (exit 2, SUCCESS_WITH_WARNINGS), False (exit 1).
-        # Only literal ``True`` is a pass. ``False == 0`` is true in Python,
-        # so testing the sentinel against 0 would report a hard failure as
-        # success; the returned value is echoed on refusal so the refusal is
-        # diagnosable.
-        if returned is True:
-            exit_code, outcome = 0, "completed successfully"
-        elif returned == 2:
-            exit_code, outcome = (
-                2,
-                "completed with warnings (nothing to process or some files invalid)",
+        # ``validate_gnn_files`` returns a TypeCheckOutcome: PASSED (exit 0),
+        # WARNINGS (exit 2, SUCCESS_WITH_WARNINGS), FAILED (exit 1).
+        # ``from_sentinel`` also classifies an untyped True / 2 / False
+        # strictly, so ``False == 0`` can never read as a pass; the returned
+        # value is echoed on refusal so the refusal is diagnosable.
+        result = TypeCheckOutcome.from_sentinel(returned)
+        if result is TypeCheckOutcome.PASSED:
+            outcome = "completed successfully"
+        elif result is TypeCheckOutcome.WARNINGS:
+            outcome = (
+                "completed with warnings (nothing to process or some files invalid)"
             )
         else:
-            exit_code, outcome = 1, f"failed (checker returned {returned!r})"
+            outcome = f"failed (checker returned {returned!r})"
         return {
-            "success": returned is True,
-            "exit_code": exit_code,
+            "success": result.succeeded,
+            "exit_code": result.exit_code,
+            "outcome": result.value,
             "target_directory": target_directory,
             "output_directory": output_directory,
             "strict_mode": strict,

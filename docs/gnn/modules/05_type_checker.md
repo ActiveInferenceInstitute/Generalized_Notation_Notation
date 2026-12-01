@@ -2,7 +2,7 @@
 
 ## Architectural Mapping
 
-**Orchestrator**: `src/gnn/5_type_checker.py` (80 lines)
+**Orchestrator**: `src/gnn/5_type_checker.py` (82 lines)
 **Implementation Layer**: `src/gnn/type_checker/`
 **Canonical Entry Point**: `gnn.type_checker.GNNTypeChecker` (implemented in `checking/core.py`)
 
@@ -69,32 +69,49 @@ uv run python src/gnn/5_type_checker.py --target-dir input/gnn_files \
 
 ## Validation Rules
 
-The type checker itself emits one code, `GNN-E004` (matrix dimensions mismatch the
-declared shape). The remaining codes come from the schema validator in
+The type checker reports `GNN-E002` when an `InitialParameterization` value's
+shape contradicts its declared dimensions. It reads the value with the shared
+matrix-literal reader (`src/gnn/schemas/matrix_literal.py`) and runs the same
+check as `gnn validate`, so a declared vector written `{(a, b)}` agrees while a
+value with the wrong number of entries or axes is an error in every mode. The
+remaining codes come from the schema validator in
 `src/gnn/schema/parser.py`; their normative meanings are in
 [gnn_syntax.md § 8 Error Taxonomy](../gnn_syntax.md) and are summarised here:
 
 | Rule ID | Emitted by | Meaning | Default Severity |
 |---------|-----------|---------|------------------|
 | `GNN-E001` | `gnn/schema.py` | Missing required section | error |
-| `GNN-E002` | `gnn/schema.py` | Variable dimension mismatch (declaration vs parameterization) | error |
+| `GNN-E002` | `type_checker/` and `gnn/schema.py` | Variable dimension mismatch (declaration vs parameterization) | error |
 | `GNN-E004` | `type_checker/` and `gnn/schema.py` | Matrix dimensions mismatch declared shape / duplicate variable declaration | error |
 | `GNN-E005` | `gnn/schema.py` | Unparseable connection syntax | error |
 | `GNN-W002` | `gnn/schema.py` | Connection references undeclared variable | warning |
 | `GNN-W003` | `gnn/schema.py` | Parameterization provided for undeclared variable | warning |
+| `GNN-W004` | `gnn/schema.py` (`gnn validate`, language servers) | Section the compliance level requires beyond the parse level is missing | warning |
 
 In `--strict` mode, B-orientation contradictions (`GNN-E002`) are promoted
-from warnings to errors and the step exits with code 1. Without `--strict`,
+from warnings to errors, and any `GNN-E002` error (orientation or parameter
+shape) makes the step exit with code 1. Without `--strict`,
 the step exits 0 when every file validates, 1 only on hard errors
 (exceptions while processing), and 2 when the run completed but is only a
 warning-level outcome — some files are invalid, or no GNN files were found
 (per the Phase 1.1 widened contract: "nothing to do" is
 `SUCCESS_WITH_WARNINGS`, matching Steps 12/16 and the render step).
 
+`GNNTypeChecker.validate_gnn_files` returns a `TypeCheckOutcome`
+(`src/gnn/type_checker/checking/outcome.py`): `PASSED`, `WARNINGS` or `FAILED`,
+with `exit_code` `0` / `2` / `1`. It replaces the untyped `True` / `2` / `False`
+return value and still compares equal to it (`outcome == 2`, `outcome == False`)
+and tests the same way (`bool(outcome)` is false only for `FAILED`); an
+identity test such as `outcome is True` now needs
+`outcome is TypeCheckOutcome.PASSED` or `outcome.succeeded`. Step 5 returns
+`outcome.exit_code`, and the shared exit-code coercion also accepts the outcome
+itself.
+
 The MCP surface (`type_checker/mcp.py:validate_gnn_files_mcp`) reports the same
-three outcomes but never flattens them: `success` is `True` only for the literal
-`True` sentinel, `exit_code` echoes the sentinel as `0` / `2` / `1`, and the
-message names the refusal (`failed (checker returned False)`). A run with
+three outcomes but never flattens them: `success` is `True` only for `PASSED`
+(an untyped value counts only when it is literal `True`), `exit_code` is `0` /
+`2` / `1`, `outcome` names the result, and the message names the refusal
+(`failed (checker returned <TypeCheckOutcome.FAILED: 'failed'>)`). A run with
 invalid files — or with no files at all — is therefore reported as a warning,
 never as success.
 
@@ -159,7 +176,7 @@ sample corpus rather than MagicMock fixtures.
 |---------|-------------|-------------|
 | Step 5 reports "no GNN files found" with exit code 2 | `--target-dir` points at an empty or non-existent dir | Verify path; Step 3 (GNN parse) should have populated it. |
 | Trading card images missing but summary present | matplotlib unavailable in venv | `uv sync` |
-| Resource estimates show `complexity_class: extreme` for small models | ModelParameters missing `num_hidden_states` so estimator fell back on StateSpaceBlock parsing | Add canonical keys to ModelParameters section; see GNN-W004. |
+| Resource estimates show `complexity_class: extreme` for small models | ModelParameters missing `num_hidden_states` so estimator fell back on StateSpaceBlock parsing | Add canonical keys to the ModelParameters section. |
 
 ## Source References
 

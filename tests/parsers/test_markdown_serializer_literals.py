@@ -1,8 +1,9 @@
 """Markdown serialization keeps the tensor literal spelling the extractor reads.
 
-``{(a,b)}`` is a vector to ``gnn.extract`` and ``{(a,b),}`` a 1xN matrix. The
-Markdown parser reads both as ``[[a, b]]``, so it records the trailing comma
-and the serializer writes it back; parse → serialize → extract keeps shapes.
+``{(a,b)}`` is a vector and ``{(a,b),}`` a 1xN matrix. The Markdown parser
+records the trailing comma and the serializer writes it back, so parse →
+serialize → extract keeps shapes. A declared vector parses to a vector and is
+written as ``{a,b}``, which every reader also reads as a vector.
 """
 
 from __future__ import annotations
@@ -69,7 +70,7 @@ def test_single_row_matrix_survives_serialization(
 
     written = MarkdownSerializer().serialize(parsed.model)
     assert "A={(0.5,0.5),}" in written
-    assert "D={(0.5,0.5)}" in written
+    assert "D={0.5,0.5}" in written
 
     path = tmp_path / "written.md"
     path.write_text(written, encoding="utf-8")

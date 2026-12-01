@@ -6,9 +6,10 @@ Mechanical extraction from ``gnn.extract.pomdp_extractor`` (M-01 band split):
 ``POMDPParametersMixin`` holds the verbatim parameter-parsing machinery —
 model-kind detection, continuous dimension extraction, per-factor continuous
 parameter collection, matrix provenance, variable descriptions, initial
-parameterization, and the literal value parsers (the lazy
-``gnn.utils.runtime_safety.safe_eval`` import stays inside
-``_parse_parameter_value``).
+parameterization, and the literal value parsers. Numeric braced values are
+read by ``gnn.schemas.matrix_literal.parse_matrix_literal`` against their
+declaration; that import and the lazy ``gnn.utils.runtime_safety.safe_eval``
+import stay inside the methods.
 
 This module is stdlib-only at import time.
 """
@@ -20,6 +21,30 @@ from .pomdp_support import POMDPExtractorSupportMixin
 
 if TYPE_CHECKING:
     import logging
+
+
+#: ``name = {`` starts a braced value (spaces around ``=`` allowed).
+_BRACED_ASSIGNMENT = re.compile(r"^(?P<name>[^=#{]+?)\s*=\s*(?P<value>\{.*)$")
+#: ``name[dims...]`` declaration at the start of a StateSpaceBlock line.
+_DECLARATION = re.compile(
+    r"^(?P<name>[A-Za-z_\u03c0][A-Za-z0-9_\u03c0']*)\[(?P<dims>[^\]]*)\]"
+)
+
+
+def _close_braces(code: str, depth: int) -> Tuple[int, Optional[int]]:
+    """Scan one line of a braced value from nesting ``depth``.
+
+    Returns the depth after the line and, when the value's closing brace is on
+    this line, the index just past it (text after it is not part of the value).
+    """
+    for index, char in enumerate(code):
+        if char == "{":
+            depth += 1
+        elif char == "}":
+            depth -= 1
+            if depth == 0:
+                return 0, index + 1
+    return depth, None
 
 
 def _as_lists(value: Any) -> Any:
@@ -290,15 +315,81 @@ class POMDPParametersMixin(POMDPExtractorSupportMixin):
             return True
         return False
 
-    def _parse_initial_parameterization(self, content: str) -> Dict[str, Any]:
-        """Parse InitialParameterization section."""
-        params: dict[Any, Any] = {}
+    def _declared_parameter_shapes(
+        self, state_space: str
+    ) -> Dict[str, Tuple[int, ...]]:
+        """Return integer ``StateSpaceBlock`` dimensions by variable name.
 
-        # Split content into lines and process each parameter block
+        Covers every declaration, including the ``A``-``G`` parameters the
+        state-space categorizer skips. Symbolic declarations are left out.
+        """
+        from gnn.schemas.matrix_literal import numeric_declared_shape
+
+        shapes: Dict[str, Tuple[int, ...]] = {}
+        for raw_line in state_space.split("\n"):
+            match = _DECLARATION.match(raw_line.strip())
+            if match is None:
+                continue
+            tokens = [
+                token.strip()
+                for token in match.group("dims").split(",")
+                if token.strip() and "=" not in token
+            ]
+            shape = numeric_declared_shape(tokens)
+            if shape is not None:
+                shapes[match.group("name")] = shape
+        return shapes
+
+    def _parse_braced_value(
+        self, text: str, declared_shape: Optional[Tuple[int, ...]]
+    ) -> Any:
+        """Parse one braced ``InitialParameterization`` value.
+
+        Numeric literals go through the shared reader
+        ``gnn.schemas.matrix_literal.parse_matrix_literal`` (read against the
+        declaration); anything else keeps the structured-literal handling.
+        """
+        from gnn.schemas.matrix_literal import (
+            MatrixLiteralError,
+            parse_matrix_literal,
+        )
+
+        try:
+            return parse_matrix_literal(text, declared_shape)
+        except MatrixLiteralError as exc:
+            self.logger.debug("Not a numeric matrix literal: %s", exc)
+        inner = text.strip()[1:-1]
+        return self._parse_parameter_value(" ".join(inner.split("\n")))
+
+    def _parse_initial_parameterization(
+        self,
+        content: str,
+        declared_shapes: Optional[Dict[str, Tuple[int, ...]]] = None,
+    ) -> Dict[str, Any]:
+        """Parse InitialParameterization section.
+
+        ``declared_shapes`` (see :meth:`_declared_parameter_shapes`) directs
+        how ambiguous matrix literals are read: a declared vector stays a
+        vector and a declared 1xN matrix stays a matrix.
+        """
+        params: dict[Any, Any] = {}
+        shapes = declared_shapes or {}
+
         lines = content.split("\n")
-        current_param = None
-        current_value = ""
-        in_param_block = False
+        current_param: Optional[str] = None
+        current_lines: List[str] = []
+        depth = 0
+
+        def close_block(line_no: int) -> None:
+            assert current_param is not None
+            try:
+                params[current_param] = self._parse_braced_value(
+                    "\n".join(current_lines), shapes.get(current_param)
+                )
+            except (ValueError, SyntaxError) as e:
+                self._record_parameter_failure(current_param, e, line_no)
+            except Exception as e:  # unexpected — still never dropped
+                self._record_parameter_failure(current_param, e, line_no)
 
         for line_no, raw_line in enumerate(lines, start=1):
             line = raw_line.strip()
@@ -307,16 +398,23 @@ class POMDPParametersMixin(POMDPExtractorSupportMixin):
             if line.startswith("#") or not line:
                 continue
 
-            # Check if this line starts a matrix/vector block parameter definition.
-            if "={" in line and not in_param_block:
-                # Start of parameter block
-                param_name = line.split("={")[0].strip()
-                raw_value = line.split("=", 1)[1].strip()
-                raw_inner = (
-                    raw_value[1:-1].strip()
-                    if raw_value.startswith("{") and raw_value.endswith("}")
-                    else ""
-                )
+            if current_param is not None:
+                # Continue a braced value until its braces balance; ``#``
+                # comments inside the literal never reach the value.
+                code = line.split("#", 1)[0]
+                depth, end = _close_braces(code, depth)
+                current_lines.append(code if end is None else code[:end])
+                if end is not None:
+                    close_block(line_no)
+                    current_param = None
+                    current_lines = []
+                continue
+
+            braced = _BRACED_ASSIGNMENT.match(line)
+            if braced is not None:
+                param_name = braced.group("name").strip()
+                raw_value = braced.group("value").strip()
+                raw_inner = raw_value[1:-1].strip() if raw_value.endswith("}") else ""
                 if ":" in raw_inner:
                     try:
                         params[param_name] = self._parse_assignment_value(raw_value)
@@ -324,52 +422,18 @@ class POMDPParametersMixin(POMDPExtractorSupportMixin):
                         self._record_parameter_failure(param_name, e, line_no)
                     except Exception as e:  # unexpected — still never dropped
                         self._record_parameter_failure(param_name, e, line_no)
-                    current_param = None
-                    current_value = ""
                     continue
 
+                code = raw_value.split("#", 1)[0]
                 current_param = param_name
-                current_value = (
-                    raw_value[1:] if raw_value.startswith("{") else raw_value
-                )
-
-                # Check if parameter ends on the same line
-                if "}" in current_value:
-                    # Single-line parameter
-                    current_value = current_value.split("}")[0]
-                    try:
-                        parsed_value = self._parse_parameter_value(current_value)
-                        params[current_param] = parsed_value
-                    except (ValueError, SyntaxError) as e:
-                        self._record_parameter_failure(current_param, e, line_no)
-                    except Exception as e:  # unexpected — still never dropped
-                        self._record_parameter_failure(current_param, e, line_no)
+                depth, end = _close_braces(code, 0)
+                current_lines = [code if end is None else code[:end]]
+                if end is not None:
+                    close_block(line_no)
                     current_param = None
-                    current_value = ""
-                else:
-                    # Multi-line parameter
-                    in_param_block = True
+                    current_lines = []
 
-            elif in_param_block and current_param:
-                # Continue collecting parameter value
-                if "}" in line:
-                    # End of parameter block
-                    current_value += " " + line.split("}")[0]
-                    try:
-                        parsed_value = self._parse_parameter_value(current_value)
-                        params[current_param] = parsed_value
-                    except (ValueError, SyntaxError) as e:
-                        self._record_parameter_failure(current_param, e, line_no)
-                    except Exception as e:  # unexpected — still never dropped
-                        self._record_parameter_failure(current_param, e, line_no)
-                    in_param_block = False
-                    current_param = None
-                    current_value = ""
-                else:
-                    # Add line to current value
-                    current_value += " " + line
-
-            elif "=" in line and not in_param_block:
+            elif "=" in line:
                 param_name, raw_value = line.split("=", 1)
                 param_name = param_name.strip()
                 raw_value = raw_value.strip()

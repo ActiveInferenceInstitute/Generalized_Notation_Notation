@@ -263,8 +263,9 @@ class TestGuardInputFile:
 # cli.lsp — pure diagnostics + injectable transport loop
 # ---------------------------------------------------------------------------
 
-# Minimal fully-valid GNN document: all parse-level required sections, one
-# declared/connected variable pair, no parameterization to cross-check.
+# Minimal fully-valid GNN document: every compliance-level section, one
+# declared/connected variable pair and a parameterization matching its
+# declaration.
 _VALID_MINIMAL_GNN = (
     "## GNNSection\n"
     "ActInfPOMDP\n"
@@ -275,12 +276,18 @@ _VALID_MINIMAL_GNN = (
     "## ModelName\n"
     "Minimal Model\n"
     "\n"
+    "## ModelAnnotation\n"
+    "A compliant two-variable model.\n"
+    "\n"
     "## StateSpaceBlock\n"
     "s_f[2,1,type=float]\n"
     "s_x[2,1,type=float]\n"
     "\n"
     "## Connections\n"
     "s_f>s_x\n"
+    "\n"
+    "## InitialParameterization\n"
+    "s_f={(0.5, 0.5)}\n"
     "\n"
     "## Time\n"
     "Dynamic\n"
