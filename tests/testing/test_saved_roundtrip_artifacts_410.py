@@ -10,6 +10,7 @@ import pytest
 
 from gnn.parsers import GNNParsingSystem
 from gnn.schema_validator import GNNValidator, ValidationLevel
+from gnn.testing import create_round_trip_tester
 from gnn.testing.round_trip_tester import GNNRoundTripTester
 
 
@@ -71,6 +72,7 @@ def test_validator_saved_roundtrips_preserve_supplied_parameter_values(
     monkeypatch.setitem(round_trip_config.OUTPUT_CONFIG, "save_test_artifacts", True)
     validator = GNNValidator(
         enable_round_trip_testing=True,
+        round_trip_tester_factory=create_round_trip_tester,
         enable_cross_validation=False,
         validation_level=ValidationLevel.ROUND_TRIP,
     )
