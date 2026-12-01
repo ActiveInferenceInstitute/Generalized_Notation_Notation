@@ -85,15 +85,19 @@ class IdentifierRule:
     #: Required case of the first letter.
     initial: Optional[Literal["upper", "lower"]] = None
 
-    def is_valid(self, name: str) -> bool:
-        """Return True when ``name`` is a valid, unreserved identifier."""
-        if not self.pattern.fullmatch(name) or name in self.reserved:
+    def has_syntax(self, name: str) -> bool:
+        """Return True when ``name`` matches the pattern and the initial case."""
+        if not self.pattern.fullmatch(name):
             return False
         if self.initial == "upper":
             return name[0].isupper()
         if self.initial == "lower":
             return name[0].islower()
         return True
+
+    def is_valid(self, name: str) -> bool:
+        """Return True when ``name`` is a valid, unreserved identifier."""
+        return self.has_syntax(name) and name not in self.reserved
 
 
 def _words(text: str) -> frozenset[str]:
@@ -277,12 +281,14 @@ def mangle_identifier(name: str, rule: IdentifierRule) -> str:
     if rule.is_valid(name):
         return name
     candidate = _with_initial(_transliterate(name, rule), rule)
+    # A caseless first letter cannot start a Haskell type name, and
+    # "xml..." cannot start an XML name: a "v" prefix fixes both.
     for fallback in (
+        lambda text: "v" + text,
         lambda text: re.sub(r"[^A-Za-z0-9_]", "_", text),
         lambda text: re.sub(r"[^a-z0-9_]", "_", text.lower()),
-        lambda text: "v" + text,
     ):
-        if rule.pattern.fullmatch(candidate):
+        if rule.has_syntax(candidate):
             break
         candidate = _with_initial(fallback(candidate), rule)
     if candidate in rule.reserved:
