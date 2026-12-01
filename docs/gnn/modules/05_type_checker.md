@@ -2,7 +2,7 @@
 
 ## Architectural Mapping
 
-**Orchestrator**: `src/gnn/5_type_checker.py` (80 lines)
+**Orchestrator**: `src/gnn/5_type_checker.py` (82 lines)
 **Implementation Layer**: `src/gnn/type_checker/`
 **Canonical Entry Point**: `gnn.type_checker.GNNTypeChecker` (implemented in `checking/core.py`)
 
@@ -96,10 +96,21 @@ warning-level outcome — some files are invalid, or no GNN files were found
 (per the Phase 1.1 widened contract: "nothing to do" is
 `SUCCESS_WITH_WARNINGS`, matching Steps 12/16 and the render step).
 
+`GNNTypeChecker.validate_gnn_files` returns a `TypeCheckOutcome`
+(`src/gnn/type_checker/checking/outcome.py`): `PASSED`, `WARNINGS` or `FAILED`,
+with `exit_code` `0` / `2` / `1`. It replaces the untyped `True` / `2` / `False`
+return value and still compares equal to it (`outcome == 2`, `outcome == False`)
+and tests the same way (`bool(outcome)` is false only for `FAILED`); an
+identity test such as `outcome is True` now needs
+`outcome is TypeCheckOutcome.PASSED` or `outcome.succeeded`. Step 5 returns
+`outcome.exit_code`, and the shared exit-code coercion also accepts the outcome
+itself.
+
 The MCP surface (`type_checker/mcp.py:validate_gnn_files_mcp`) reports the same
-three outcomes but never flattens them: `success` is `True` only for the literal
-`True` sentinel, `exit_code` echoes the sentinel as `0` / `2` / `1`, and the
-message names the refusal (`failed (checker returned False)`). A run with
+three outcomes but never flattens them: `success` is `True` only for `PASSED`
+(an untyped value counts only when it is literal `True`), `exit_code` is `0` /
+`2` / `1`, `outcome` names the result, and the message names the refusal
+(`failed (checker returned <TypeCheckOutcome.FAILED: 'failed'>)`). A run with
 invalid files — or with no files at all — is therefore reported as a warning,
 never as success.
 

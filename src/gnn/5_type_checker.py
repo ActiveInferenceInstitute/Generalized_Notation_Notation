@@ -53,10 +53,12 @@ def _type_check_dispatch(
     *,
     cancel_token: Any = None,
     **kwargs: Any,
-) -> bool | int:
-    """Dispatch to GNNTypeChecker."""
-    return GNNTypeChecker().validate_gnn_files(
-        target_dir, output_dir, cancel_token=cancel_token, **kwargs
+) -> int:
+    """Dispatch to GNNTypeChecker and return its pipeline exit code."""
+    return (
+        GNNTypeChecker()
+        .validate_gnn_files(target_dir, output_dir, cancel_token=cancel_token, **kwargs)
+        .exit_code
     )
 
 

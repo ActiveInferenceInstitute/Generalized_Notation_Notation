@@ -1,15 +1,17 @@
 """Outcome judgement for the MCP ``validate_gnn_files`` surface.
 
-``GNNTypeChecker.validate_gnn_files`` returns the pipeline exit sentinel:
-``True`` (exit 0), ``2`` (exit 2, SUCCESS_WITH_WARNINGS), ``False`` (exit 1).
-Only literal ``True`` is a pass. ``False == 0`` is true in Python, so any
-comparison against zero turns a hard failure into a reported success.
+``GNNTypeChecker.validate_gnn_files`` returns a ``TypeCheckOutcome``:
+``PASSED`` (exit 0), ``WARNINGS`` (exit 2, SUCCESS_WITH_WARNINGS) or ``FAILED``
+(exit 1). The MCP tool also classifies an untyped ``True`` / ``2`` / ``False``
+strictly: only literal ``True`` is a pass, because ``False == 0`` is true in
+Python and a comparison against zero would turn a hard failure into success.
 """
 
 from pathlib import Path
 
 import pytest
 
+from gnn.type_checker import TypeCheckOutcome
 from gnn.type_checker.mcp import validate_gnn_files_mcp
 
 # B orientation contradictions are hard failures under strict mode; this
@@ -43,6 +45,9 @@ BOrientation
 @pytest.mark.parametrize(
     ("returned", "expected_success", "expected_exit_code"),
     [
+        (TypeCheckOutcome.PASSED, True, 0),
+        (TypeCheckOutcome.WARNINGS, False, 2),
+        (TypeCheckOutcome.FAILED, False, 1),
         (True, True, 0),
         (2, False, 2),
         (False, False, 1),

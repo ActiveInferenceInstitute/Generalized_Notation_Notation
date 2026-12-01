@@ -9,7 +9,7 @@ from typing import Any, cast
 
 import pytest
 
-from gnn.type_checker.processor import GNNTypeChecker
+from gnn.type_checker.processor import GNNTypeChecker, TypeCheckOutcome
 
 
 class TestTypeCheckerOverall:
@@ -85,7 +85,7 @@ s[5,1]  # Duplicate!
         # Processor layer evaluates directories inherently through validate_gnn_files
         success = checker.validate_gnn_files(Path(safe_filesystem.temp_dir), out_dir)
 
-        assert success is True
+        assert success is TypeCheckOutcome.PASSED
         assert (out_dir / "type_check_results.json").exists()
 
     def test_check_nonexistent_file_returns_error(self) -> Any:

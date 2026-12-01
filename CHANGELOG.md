@@ -50,6 +50,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/) and [Semantic Ver
 - The type checker reports `[GNN-E002]` when an `InitialParameterization`
   value's shape contradicts its declared dimensions, in every mode; a strict
   Step 5 run fails on it. Every model under `input/gnn_files` passes.
+- `GNNTypeChecker.validate_gnn_files` returns `TypeCheckOutcome` (`PASSED`,
+  `WARNINGS`, `FAILED`, with `exit_code` 0, 2, 1) instead of `True` / `2` /
+  `False`. The outcome compares equal to the old value and has the same truth
+  value, so `== True`, `== 2` and `if result:` keep working; `is True` needs
+  `is TypeCheckOutcome.PASSED`. `coerce_step_exit_code` reads an outcome's
+  `exit_code`, and the MCP result adds an `outcome` key.
 
 ## [5.4.1] - 2026-12-01
 
