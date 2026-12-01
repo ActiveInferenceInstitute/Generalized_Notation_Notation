@@ -74,15 +74,21 @@ in `VALIDATOR_COMMANDS` (capability contracts, docs audit, and the
 Cross-cutting behaviour is implemented once and delegated to; these are the
 shared owners new code must reuse instead of re-implementing.
 
-- **Atomic writes** — `pipeline/_io.py` owns the mkstemp +
-  `os.replace` recipe as `atomic_write_text` / `atomic_write_bytes` (a unique
-  temporary file in the destination directory, then replace, so the rename
-  cannot cross a filesystem boundary). Stream manifests
+- **Atomic writes** — `gnn.utils.runtime_safety.atomic_files` owns the
+  mkstemp + `os.replace` recipe as `atomic_write_text` / `atomic_write_bytes`
+  (a unique temporary file in the destination directory, then replace, so the
+  rename cannot cross a filesystem boundary); `pipeline/_io.py` re-exports the
+  same functions. Stream manifests
   and traces (`durable_streams.py`), run-session checkpoints
   (`run_session.py`), the run-manifest index write (`run_manifest.py`), the
   history index (`hasher.index_run`), run-context snapshots
-  (`run_context.py`), and finalization (`finalization.py`) all delegate to it,
+  (`RunContext.write`), and finalization (`finalization.py`) all delegate to it,
   so the history index write is atomic too.
+- **Run context** — `RunContext`, `ModelRef` and `current_run_context()` live
+  in the standard-library leaf `gnn.utils.runtime_safety.run_context`, so
+  `gnn.utils` and the type checker read the invocation deadline without
+  importing this package; `run_context.py` re-exports them and owns
+  `build_run_context()`, `model_provenance()` and `selected_model_sources()`.
 - **Single version source** — `pipeline/_version.py` re-exports
   `gnn.__version__` and exists so leaf modules can read the version without an
   import cycle. `pipeline/__init__.py`, `execution.get_pipeline_info()`, and

@@ -43,8 +43,8 @@ def execute_command_streaming(
     """
     import time
 
-    from gnn.pipeline.run_context import current_run_context
     from gnn.utils.runtime_safety.process_budget import resolve_process_deadlines
+    from gnn.utils.runtime_safety.run_context import current_run_context
 
     process_env = os.environ.copy()
     if env:

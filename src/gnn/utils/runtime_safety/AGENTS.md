@@ -30,6 +30,15 @@ admission used by `gnn.utils.arguments` and `gnn.utils.config_io`; it imports
 only the standard library and `gnn.pipeline.admission` re-exports the same
 function, so `gnn.utils` never imports `gnn.pipeline` to admit a worker count.
 
+`atomic_files.py` (`atomic_write_text`, `atomic_write_bytes`) is the single
+atomic-write recipe and `run_context.py` (`RunContext`, `ModelRef`,
+`current_run_context`) is the invocation snapshot and its accessor. They import
+only the standard library and this package; `gnn.pipeline._io` and
+`gnn.pipeline.run_context` re-export the same objects, so the streaming worker
+supervisor and the framework probes honour the invocation deadline without
+importing `gnn.pipeline`. Tests that stub the accessor for those consumers patch
+`gnn.utils.runtime_safety.run_context.current_run_context`.
+
 `workspace_paths.py` owns the workspace path policy for the HTTP API and the
 MCP tools of `gnn.execute`, `gnn.setup` and `gnn.llm`. It imports only this
 package's `filesystem` leaf; `gnn.api.path_utils` re-exports it.
