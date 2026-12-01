@@ -7,15 +7,6 @@ Format follows [Keep a Changelog](https://keepachangelog.com/) and [Semantic Ver
 
 ## [Unreleased]
 
-- GNN 5.4.0 is archived on Zenodo as
-  [10.5281/zenodo.24701025](https://doi.org/10.5281/zenodo.24701025) under
-  Apache-2.0 and CC BY 4.0. The GitHub integration had rejected the release
-  because `CITATION.cff` lists two licenses; the new `.zenodo.json` gives the
-  integration one license and states the per-path licensing in its notes.
-- `gnn models` builds its registry in a fresh temporary directory per call.
-  It previously reused one fixed directory under the system temp path, so a
-  call also reported models registered by earlier calls on other directories,
-  and failed when another user owned that directory.
 - `python -m gnn.model_record FILE` (`gnn.model_record.read_model`) returns one
   deterministic `gnn-model-record/v1` document per model: the Markdown parser's
   view with verbatim declarations and extension sections, the extraction
@@ -45,6 +36,28 @@ Format follows [Keep a Changelog](https://keepachangelog.com/) and [Semantic Ver
   (`A={[[0.9, 0.1], [0.1, 0.9]]}`) as `gnn.extract` does. They parsed to an
   empty list without a warning, because rows the braced-matrix reader could not
   read were dropped; such a row now keeps the value as text.
+
+## [5.4.1] - 2026-12-01
+
+- GNN 5.4.0 is archived on Zenodo as
+  [10.5281/zenodo.24701025](https://doi.org/10.5281/zenodo.24701025) under
+  Apache-2.0 and CC BY 4.0. The GitHub integration had rejected the release
+  because `CITATION.cff` lists two licenses; the new `.zenodo.json` gives the
+  integration one license and states the per-path licensing in its notes.
+- `gnn models` builds its registry in a fresh temporary directory per call.
+  It previously reused one fixed directory under the system temp path, so a
+  call also reported models registered by earlier calls on other directories,
+  and failed when another user owned that directory.
+- The downstream registry records all 37 ordinary public consumers on 5.4.0,
+  and `docs/development/zenodo_5_4_0_source_archive.json` records the verified
+  5.4.0 source archive.
+- `.github/fep-lean-pair.json` moves from `fep_formal` `c7fb9084` to
+  `ac26c7352c7bfb3bc4d9d929cadd6e390aaf4b64`, the FEP_Formal 2.2.0 release
+  commit (fep_formal PRs #299 and #300). Its source pin seals GNN at the
+  5.4.1 candidate `3f507ea140987e07da39f7b25aef9d3d29d8423f`, and the six
+  `gnn.owners` digests match this release.
+  [Pair pin](.github/fep-lean-pair.json)
+- Software behavior is unchanged from 5.4.0 apart from the `gnn models` fix.
 
 ## [5.4.0] - 2026-11-30
 

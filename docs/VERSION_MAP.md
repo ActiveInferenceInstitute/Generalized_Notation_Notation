@@ -24,6 +24,7 @@ original source identity and limits. The manuscript authored epoch remains
 
 | Version | Date | Theme | Primary record |
 | --- | --- | --- | --- |
+| 5.4.1 | 2026-12-01 | `gnn models` builds its registry in a per-call temporary directory; `.zenodo.json` lets the Zenodo GitHub integration archive releases; downstream registry records all 37 public consumers on 5.4.0 | [CHANGELOG §5.4.1](../CHANGELOG.md#541---2026-12-01) |
 | 5.4.0 | 2026-11-30 | Relicensing: Apache-2.0 tooling with NOTICE, CC BY 4.0 specification and documentation, per-path REUSE licensing and third-party carve-outs | [CHANGELOG §5.4.0](../CHANGELOG.md#540---2026-11-30), [release record](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/releases/tag/v5.4.0) |
 | 5.3.0 | 2026-11-29 | Notation fidelity and source-bound scientific evidence, typed CLI and API responses, and release qualification | [CHANGELOG §5.3.0](../CHANGELOG.md#530---2026-11-29), [release record](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/releases/tag/v5.3.0) |
 | 5.2.1 | See release record | Python export round-trip fidelity and valid source literals | [CHANGELOG §5.2.1](../CHANGELOG.md#521---2026-11-28) |
