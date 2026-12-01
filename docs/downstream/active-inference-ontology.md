@@ -4,6 +4,19 @@ The repository supplies a [GNN vocabulary bridge](https://github.com/ActiveInfer
 and a [declared-label audit](https://github.com/ActiveInferenceInstitute/Active_Inference_Ontology/blob/de0b739d3d58d6ab953d2cd580bb8cd6d7586f8f/GNN/declared-labels.json).
 This bridge checks vocabulary provenance for ontology annotations.
 
+The [pin on `main`](https://github.com/ActiveInferenceInstitute/Active_Inference_Ontology/blob/ba7a34d5bf16fb834dc00dabd38716ad24121b99/.github/gnn-pin.json)
+read on 2026-12-01 records `v5.4.0` at `e2bba8ae2bb5c656558a59cfa5927229f3f4e436`.
+The [ontology workflow](https://github.com/ActiveInferenceInstitute/Active_Inference_Ontology/blob/ba7a34d5bf16fb834dc00dabd38716ad24121b99/.github/workflows/ontology.yml)
+has a dedicated `gnn-conformance` job. GNN's own [ontology source pin](../../src/gnn/ontology/ontology-pin.json)
+separately records the ontology content it consumes.
+[Active_Inference_Ontology #30](https://github.com/ActiveInferenceInstitute/Active_Inference_Ontology/pull/30)
+records the adoption, its manuscript re-render and its local conformance run. The
+earlier [#28](https://github.com/ActiveInferenceInstitute/Active_Inference_Ontology/pull/28)
+changed manuscript render inputs without a re-render and was reverted by
+[#29](https://github.com/ActiveInferenceInstitute/Active_Inference_Ontology/pull/29).
+
+Earlier v5.3.0 observation.
+
 The [pin on `main`](https://github.com/ActiveInferenceInstitute/Active_Inference_Ontology/blob/4642210536aeb6e31696ab1fd0c5ea6e61296f82/.github/gnn-pin.json)
 read on 2026-11-29 records `v5.3.0` at `8db7dab691a9707854f7aa9622b3e2c269383332`.
 The [ontology workflow](https://github.com/ActiveInferenceInstitute/Active_Inference_Ontology/blob/4642210536aeb6e31696ab1fd0c5ea6e61296f82/.github/workflows/ontology.yml)
