@@ -509,6 +509,23 @@ def test_render_package_and_inventory_load_no_renderer(module: str) -> None:
     assert loaded_after_import([module], RENDER_STACK_PREFIXES) == []
 
 
+def test_capability_leaf_loads_no_numpy_renderer_or_parser() -> None:
+    """Building the capability document stays on stdlib-only leaves."""
+    loaded = loaded_after_import(
+        ["gnn.capabilities"],
+        HEAVY_PREFIXES
+        + RENDER_STACK_PREFIXES
+        + ("gnn.parsers", "yaml", "defusedxml", "pydantic", "psutil", "jsonschema"),
+        then=(
+            "from gnn.capabilities import admissible_frameworks, capabilities\n"
+            "document = capabilities()\n"
+            "assert document['schema'] == 'gnn-capabilities/v1'\n"
+            "assert admissible_frameworks('factored,continuous') == ('jax',)\n"
+        ),
+    )
+    assert loaded == []
+
+
 def test_lazy_render_exports_resolve_to_their_owners() -> None:
     """Every ``gnn.render`` export and submodule attribute still resolves."""
     import gnn.render as render

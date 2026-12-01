@@ -59,6 +59,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/) and [Semantic Ver
   pipeline's dependencies, and tests validate a real run's documents.
   `from gnn.pipeline import *` works again (`resolve_step_numbers` was listed
   in `__all__` but not defined at the root).
+- `gnn capabilities [--kinds K,...] [--json]` and `python -m gnn.capabilities`
+  print one `gnn-capabilities/v1` document: parse and serialize formats,
+  model kinds, every render framework with its declared capabilities,
+  options and admitted model kinds, the extension-section registry and the
+  versions of GNN's published documents.
+  `gnn.capabilities.admissible_frameworks(kinds)` decides kind-level backend
+  admission from the framework registry, and a test checks it against the
+  render gate and renderers over the corpus. The module loads no renderer,
+  parser or NumPy. The extraction payload version is the public constant
+  `gnn.extract.pomdp_state.EXTRACTION_SCHEMA_VERSION`.
 
 ## [5.4.1] - 2026-12-01
 

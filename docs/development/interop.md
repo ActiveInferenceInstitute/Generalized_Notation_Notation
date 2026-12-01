@@ -47,6 +47,10 @@ A consumer that reads individual models out of process can request one
 `gnn-model-record/v1` record per file (`python -m gnn.model_record FILE`): the
 parser view, extraction, model kinds and both gates in one deterministic
 document. See [model records](interop_api.md#model-records-and-model-kinds).
+`python -m gnn.capabilities` (or `gnn capabilities --json`) reports the formats,
+frameworks, model kinds each framework admits, extension sections and contract
+versions of the installation; see
+[capability manifest](interop_api.md#capability-manifest).
 
 The estate-wide view is [the downstream registry](../downstream/README.md) and
 its machine-readable mirror

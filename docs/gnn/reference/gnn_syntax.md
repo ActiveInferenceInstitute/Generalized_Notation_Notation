@@ -75,7 +75,8 @@ the registry in a reviewed change; `registration_problems` states the rules
 (plain identifier, not a contract name, not already owned, non-empty owner and
 purpose). A private section that becomes registered is renamed once to its
 registered name. The grammar production is `extension_section` in
-[ebnf.ebnf](../../../src/gnn/grammars/ebnf.ebnf).
+[ebnf.ebnf](../../../src/gnn/grammars/ebnf.ebnf), and `gnn capabilities --json`
+lists the registered sections.
 
 For native simulation, supply the concrete parameters required by the chosen
 execution contract. Include `ActInfOntologyAnnotation` when you want downstream
