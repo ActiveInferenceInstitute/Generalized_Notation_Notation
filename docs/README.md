@@ -172,3 +172,4 @@ When moving source packages, regenerate the
 ## Manuscript
 
 - [Manuscript sources and rendering](manuscript/README.md)
+- [Published manuscript PDF and checksums](../README.md#release-artifacts-and-citation)

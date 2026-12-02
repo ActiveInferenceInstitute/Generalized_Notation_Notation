@@ -17,14 +17,15 @@ describes the bounded minor/medium campaign. Its [GitHub release](https://github
 records exact tag/source/check/artifact identities; version metadata alone does
 not establish acceptance. Native coverage, ordinary installation and manuscript/
 companion custody remain distinct source-bound records.
-The previous published **4.0.1** release and its
+The historical **4.0.1** release and its
 [publication receipt](development/gnn_4_0_1_post_publication.json) retain their
-original source identity and limits. The manuscript authored epoch remains
-2026-10-02. [TO-DO.md](../TO-DO.md) contains remaining work.
+original source identity and limits. The version dates below follow the
+[changelog](../CHANGELOG.md). GitHub release records give publication times.
+[TO-DO.md](../TO-DO.md) contains remaining work.
 
 | Version | Date | Theme | Primary record |
 | --- | --- | --- | --- |
-| 5.4.1 | 2026-12-01 | `gnn models` builds its registry in a per-call temporary directory; `.zenodo.json` lets the Zenodo GitHub integration archive releases; downstream registry records all 37 public consumers on 5.4.0 | [CHANGELOG §5.4.1](../CHANGELOG.md#541---2026-12-01) |
+| 5.4.1 | 2026-12-01 | Per-call registry isolation for `gnn models`, refreshed FEP source pairing and a version-specific Zenodo source archive | [CHANGELOG §5.4.1](../CHANGELOG.md#541---2026-12-01), [GitHub release](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/releases/tag/v5.4.1), [source DOI](https://doi.org/10.5281/zenodo.24747746) |
 | 5.4.0 | 2026-11-30 | Relicensing: Apache-2.0 tooling with NOTICE, CC BY 4.0 specification and documentation, per-path REUSE licensing and third-party carve-outs | [CHANGELOG §5.4.0](../CHANGELOG.md#540---2026-11-30), [release record](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/releases/tag/v5.4.0) |
 | 5.3.0 | 2026-11-29 | Notation fidelity and source-bound scientific evidence, typed CLI and API responses, and release qualification | [CHANGELOG §5.3.0](../CHANGELOG.md#530---2026-11-29), [release record](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/releases/tag/v5.3.0) |
 | 5.2.1 | See release record | Python export round-trip fidelity and valid source literals | [CHANGELOG §5.2.1](../CHANGELOG.md#521---2026-11-28) |
