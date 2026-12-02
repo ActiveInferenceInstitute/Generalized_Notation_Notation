@@ -241,12 +241,14 @@ def test_lightweight_variable_boundaries_preserve_unicode_and_multiline_matches(
         "Δ\n [first,\n second]\nΓ \n : \n Real\nπ = 3.14;\nΓ[2]\n",
         "not_a_variable" * 750 + "! name=one; value: int\narray[unterminated",
         "__123\u00a0:\u2003 int\n9_array\u2028[one,[two]]\n__123\u2009=\u3000 4;\nδ_7[[]]\n",
+        "outer = inside: Type\nleft: consumed: Type\nlist[inner[2]]\nblock = taken = 1; next = 2\n",
     ],
     ids=[
         "long-word",
         "unicode-multiline",
         "unclosed-array",
         "unicode-space-digits-nested",
+        "same-kind-overlap-and-cross-kind-values",
     ],
 )
 def test_lightweight_variable_extraction_matches_legacy_oracle(content: str) -> None:
