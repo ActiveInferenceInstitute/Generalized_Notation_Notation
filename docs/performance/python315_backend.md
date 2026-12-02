@@ -66,7 +66,10 @@ backtracking cannot add a valid match. [Possessive quantifiers are supported
 since Python 3.11](https://docs.python.org/3.11/library/re.html#regular-expression-syntax),
 the producer's declared compatibility floor. Corpus output digests and explicit
 Unicode, multiline, whitespace, digit/underscore and nested-bracket controls
-compare this optimization with the original extraction behavior.
+compare this optimization with the original extraction behavior. A shared scan
+locates names and delimiters. Each declaration kind validates its own values
+and retains its original non-overlapping matches. Result order remains type
+annotations, assignments, then array declarations, with duplicates removed.
 
 Omitting `--workers` preserves serial processing. An explicit count from 1 to
 256 selects processes unless `--executor thread` is supplied; one effective
@@ -127,6 +130,17 @@ volatile timestamps. The new selection/failure fields are additive. These are
 local lightweight processing measurements, not whole-pipeline, framework,
 GPU or scientific-inference speed claims. Raw baseline/after samples and exact
 working-source hashes are retained with the task's performance evidence.
+
+### 2026-12-02 Linux declaration scan
+
+CPython 3.15.2 on Linux x86-64 processed all 39 authored models (3,222,504
+bytes) with identical normalized results. Three alternating runs per version,
+each with one warmup and seven timings, reduced median CPU time from 0.42801 s
+at `26317f1c3` to 0.19820 s after the shared scan (2.16×). Median wall time went
+from 0.54937 s to 0.27400 s (2.01×) with both versions pinned to the same core.
+Separate deterministic traces and two-second CPU samples identified variable
+extraction as the main cost. The measurements cover serial headless parsing
+and validation.
 
 ### 2026-10-23 source-bound follow-up
 
