@@ -191,7 +191,7 @@
       "source_tier": "generated_metric",
       "stale": false,
       "tolerance": 0.0,
-      "value": "1453755"
+      "value": "1453747"
     },
     {
       "active": true,
@@ -215,7 +215,7 @@
       "source_tier": "generated_metric",
       "stale": false,
       "tolerance": 0.0,
-      "value": "302100"
+      "value": "302048"
     },
     {
       "active": true,
@@ -227,7 +227,7 @@
       "source_tier": "generated_metric",
       "stale": false,
       "tolerance": 0.0,
-      "value": "3021"
+      "value": "3020.48"
     },
     {
       "active": true,
@@ -263,7 +263,7 @@
       "source_tier": "generated_metric",
       "stale": false,
       "tolerance": 0.0,
-      "value": "453219"
+      "value": "453213"
     },
     {
       "active": true,
@@ -275,7 +275,7 @@
       "source_tier": "generated_metric",
       "stale": false,
       "tolerance": 0.0,
-      "value": "4532.19"
+      "value": "4532.13"
     },
     {
       "active": true,
@@ -287,7 +287,7 @@
       "source_tier": "generated_metric",
       "stale": false,
       "tolerance": 0.0,
-      "value": "439414"
+      "value": "439364"
     },
     {
       "active": true,
@@ -299,7 +299,7 @@
       "source_tier": "generated_metric",
       "stale": false,
       "tolerance": 0.0,
-      "value": "4394.14"
+      "value": "4393.64"
     },
     {
       "active": true,
@@ -311,7 +311,7 @@
       "source_tier": "generated_metric",
       "stale": false,
       "tolerance": 0.0,
-      "value": "334571"
+      "value": "334545"
     },
     {
       "active": true,
@@ -323,7 +323,7 @@
       "source_tier": "generated_metric",
       "stale": false,
       "tolerance": 0.0,
-      "value": "3345.71"
+      "value": "3345.45"
     },
     {
       "active": true,
@@ -335,7 +335,7 @@
       "source_tier": "generated_metric",
       "stale": false,
       "tolerance": 0.0,
-      "value": "55740"
+      "value": "55864"
     },
     {
       "active": true,
@@ -347,7 +347,7 @@
       "source_tier": "generated_metric",
       "stale": false,
       "tolerance": 0.0,
-      "value": "557.4"
+      "value": "558.64"
     },
     {
       "active": true,
@@ -815,7 +815,7 @@
       "source_tier": "generated_metric",
       "stale": false,
       "tolerance": 0.0,
-      "value": "12277"
+      "value": "12278"
     },
     {
       "active": true,
@@ -827,7 +827,7 @@
       "source_tier": "generated_metric",
       "stale": false,
       "tolerance": 0.0,
-      "value": "122.77"
+      "value": "122.78"
     },
     {
       "active": true,
@@ -887,7 +887,7 @@
       "source_tier": "generated_metric",
       "stale": false,
       "tolerance": 0.0,
-      "value": "11"
+      "value": "12"
     },
     {
       "active": true,
@@ -899,7 +899,7 @@
       "source_tier": "generated_metric",
       "stale": false,
       "tolerance": 0.0,
-      "value": "0.11"
+      "value": "0.12"
     },
     {
       "active": true,
@@ -1624,266 +1624,50 @@
     {
       "active": true,
       "checked_at": "2026-11-27T05:07:15Z",
-      "kind": "section",
-      "source": "docs/manuscript/S01_source_surface.md",
-      "source_field": "",
-      "source_path": "docs/manuscript/S01_source_surface.md",
-      "source_tier": "artifact",
-      "stale": false,
-      "tolerance": 0.0,
-      "value": "sec:source_surface"
-    },
-    {
-      "active": true,
-      "checked_at": "2026-11-27T05:07:15Z",
-      "kind": "section",
+      "kind": "figure",
       "source": "docs/manuscript/SYNTAX.md",
       "source_field": "",
       "source_path": "docs/manuscript/SYNTAX.md",
       "source_tier": "artifact",
       "stale": false,
       "tolerance": 0.0,
-      "value": "sec:source_surface"
+      "value": "fig:pipeline"
     },
     {
       "active": true,
       "checked_at": "2026-11-27T05:07:15Z",
-      "kind": "section",
-      "source": "docs/manuscript/03_methods.md",
-      "source_field": "",
-      "source_path": "docs/manuscript/03_methods.md",
-      "source_tier": "artifact",
-      "stale": false,
-      "tolerance": 0.0,
-      "value": "sec:methods"
-    },
-    {
-      "active": true,
-      "checked_at": "2026-11-27T05:07:15Z",
-      "kind": "section",
-      "source": "docs/manuscript/SYNTAX.md",
-      "source_field": "",
-      "source_path": "docs/manuscript/SYNTAX.md",
-      "source_tier": "artifact",
-      "stale": false,
-      "tolerance": 0.0,
-      "value": "sec:methods"
-    },
-    {
-      "active": true,
-      "checked_at": "2026-11-27T05:07:15Z",
-      "kind": "section",
-      "source": "docs/manuscript/99_references.md",
-      "source_field": "",
-      "source_path": "docs/manuscript/99_references.md",
-      "source_tier": "artifact",
-      "stale": false,
-      "tolerance": 0.0,
-      "value": "sec:references"
-    },
-    {
-      "active": true,
-      "checked_at": "2026-11-27T05:07:15Z",
-      "kind": "section",
-      "source": "docs/manuscript/SYNTAX.md",
-      "source_field": "",
-      "source_path": "docs/manuscript/SYNTAX.md",
-      "source_tier": "artifact",
-      "stale": false,
-      "tolerance": 0.0,
-      "value": "sec:references"
-    },
-    {
-      "active": true,
-      "checked_at": "2026-11-27T05:07:15Z",
-      "kind": "section",
-      "source": "docs/manuscript/06_limitations_and_next_steps.md",
-      "source_field": "",
-      "source_path": "docs/manuscript/06_limitations_and_next_steps.md",
-      "source_tier": "artifact",
-      "stale": false,
-      "tolerance": 0.0,
-      "value": "sec:limitations_next_steps"
-    },
-    {
-      "active": true,
-      "checked_at": "2026-11-27T05:07:15Z",
-      "kind": "section",
-      "source": "docs/manuscript/SYNTAX.md",
-      "source_field": "",
-      "source_path": "docs/manuscript/SYNTAX.md",
-      "source_tier": "artifact",
-      "stale": false,
-      "tolerance": 0.0,
-      "value": "sec:limitations_next_steps"
-    },
-    {
-      "active": true,
-      "checked_at": "2026-11-27T05:07:15Z",
-      "kind": "section",
-      "source": "docs/manuscript/00_abstract.md",
-      "source_field": "",
-      "source_path": "docs/manuscript/00_abstract.md",
-      "source_tier": "artifact",
-      "stale": false,
-      "tolerance": 0.0,
-      "value": "sec:abstract"
-    },
-    {
-      "active": true,
-      "checked_at": "2026-11-27T05:07:15Z",
-      "kind": "section",
-      "source": "docs/manuscript/SYNTAX.md",
-      "source_field": "",
-      "source_path": "docs/manuscript/SYNTAX.md",
-      "source_tier": "artifact",
-      "stale": false,
-      "tolerance": 0.0,
-      "value": "sec:abstract"
-    },
-    {
-      "active": true,
-      "checked_at": "2026-11-27T05:07:15Z",
-      "kind": "section",
-      "source": "docs/manuscript/05_reproducibility.md",
-      "source_field": "",
-      "source_path": "docs/manuscript/05_reproducibility.md",
-      "source_tier": "artifact",
-      "stale": false,
-      "tolerance": 0.0,
-      "value": "sec:reproducibility"
-    },
-    {
-      "active": true,
-      "checked_at": "2026-11-27T05:07:15Z",
-      "kind": "section",
-      "source": "docs/manuscript/SYNTAX.md",
-      "source_field": "",
-      "source_path": "docs/manuscript/SYNTAX.md",
-      "source_tier": "artifact",
-      "stale": false,
-      "tolerance": 0.0,
-      "value": "sec:reproducibility"
-    },
-    {
-      "active": true,
-      "checked_at": "2026-11-27T05:07:15Z",
-      "kind": "section",
+      "kind": "figure",
       "source": "docs/manuscript/02_system_context.md",
       "source_field": "",
       "source_path": "docs/manuscript/02_system_context.md",
       "source_tier": "artifact",
       "stale": false,
       "tolerance": 0.0,
-      "value": "sec:system_context"
+      "value": "fig:pipeline"
     },
     {
       "active": true,
       "checked_at": "2026-11-27T05:07:15Z",
-      "kind": "section",
-      "source": "docs/manuscript/SYNTAX.md",
-      "source_field": "",
-      "source_path": "docs/manuscript/SYNTAX.md",
-      "source_tier": "artifact",
-      "stale": false,
-      "tolerance": 0.0,
-      "value": "sec:system_context"
-    },
-    {
-      "active": true,
-      "checked_at": "2026-11-27T05:07:15Z",
-      "kind": "section",
-      "source": "docs/manuscript/02_system_context.md",
-      "source_field": "",
-      "source_path": "docs/manuscript/02_system_context.md",
-      "source_tier": "artifact",
-      "stale": false,
-      "tolerance": 0.0,
-      "value": "sec:model_kinds"
-    },
-    {
-      "active": true,
-      "checked_at": "2026-11-27T05:07:15Z",
-      "kind": "section",
-      "source": "docs/manuscript/02_system_context.md",
-      "source_field": "",
-      "source_path": "docs/manuscript/02_system_context.md",
-      "source_tier": "artifact",
-      "stale": false,
-      "tolerance": 0.0,
-      "value": "sec:structural_variants"
-    },
-    {
-      "active": true,
-      "checked_at": "2026-11-27T05:07:15Z",
-      "kind": "section",
-      "source": "docs/manuscript/01_introduction.md",
-      "source_field": "",
-      "source_path": "docs/manuscript/01_introduction.md",
-      "source_tier": "artifact",
-      "stale": false,
-      "tolerance": 0.0,
-      "value": "sec:introduction"
-    },
-    {
-      "active": true,
-      "checked_at": "2026-11-27T05:07:15Z",
-      "kind": "section",
-      "source": "docs/manuscript/SYNTAX.md",
-      "source_field": "",
-      "source_path": "docs/manuscript/SYNTAX.md",
-      "source_tier": "artifact",
-      "stale": false,
-      "tolerance": 0.0,
-      "value": "sec:introduction"
-    },
-    {
-      "active": true,
-      "checked_at": "2026-11-27T05:07:15Z",
-      "kind": "section",
+      "kind": "figure",
       "source": "docs/manuscript/04_artifacts_and_evidence.md",
       "source_field": "",
       "source_path": "docs/manuscript/04_artifacts_and_evidence.md",
       "source_tier": "artifact",
       "stale": false,
       "tolerance": 0.0,
-      "value": "sec:artifacts_evidence"
+      "value": "fig:family_matrix"
     },
     {
       "active": true,
       "checked_at": "2026-11-27T05:07:15Z",
-      "kind": "section",
-      "source": "docs/manuscript/SYNTAX.md",
+      "kind": "figure",
+      "source": "docs/manuscript/04_artifacts_and_evidence.md",
       "source_field": "",
-      "source_path": "docs/manuscript/SYNTAX.md",
+      "source_path": "docs/manuscript/04_artifacts_and_evidence.md",
       "source_tier": "artifact",
       "stale": false,
       "tolerance": 0.0,
-      "value": "sec:artifacts_evidence"
-    },
-    {
-      "active": true,
-      "checked_at": "2026-11-27T05:07:15Z",
-      "kind": "section",
-      "source": "docs/manuscript/SYNTAX.md",
-      "source_field": "",
-      "source_path": "docs/manuscript/SYNTAX.md",
-      "source_tier": "artifact",
-      "stale": false,
-      "tolerance": 0.0,
-      "value": "sec:symbols_glossary"
-    },
-    {
-      "active": true,
-      "checked_at": "2026-11-27T05:07:15Z",
-      "kind": "section",
-      "source": "docs/manuscript/98_symbols_glossary.md",
-      "source_field": "",
-      "source_path": "docs/manuscript/98_symbols_glossary.md",
-      "source_tier": "artifact",
-      "stale": false,
-      "tolerance": 0.0,
-      "value": "sec:symbols_glossary"
+      "value": "fig:repo_metrics"
     },
     {
       "active": true,
@@ -1913,42 +1697,6 @@
       "active": true,
       "checked_at": "2026-11-27T05:07:15Z",
       "kind": "figure",
-      "source": "docs/manuscript/00_abstract.md",
-      "source_field": "",
-      "source_path": "docs/manuscript/00_abstract.md",
-      "source_tier": "artifact",
-      "stale": false,
-      "tolerance": 0.0,
-      "value": "fig:graphical_abstract"
-    },
-    {
-      "active": true,
-      "checked_at": "2026-11-27T05:07:15Z",
-      "kind": "figure",
-      "source": "docs/manuscript/02_system_context.md",
-      "source_field": "",
-      "source_path": "docs/manuscript/02_system_context.md",
-      "source_tier": "artifact",
-      "stale": false,
-      "tolerance": 0.0,
-      "value": "fig:pipeline"
-    },
-    {
-      "active": true,
-      "checked_at": "2026-11-27T05:07:15Z",
-      "kind": "figure",
-      "source": "docs/manuscript/SYNTAX.md",
-      "source_field": "",
-      "source_path": "docs/manuscript/SYNTAX.md",
-      "source_tier": "artifact",
-      "stale": false,
-      "tolerance": 0.0,
-      "value": "fig:pipeline"
-    },
-    {
-      "active": true,
-      "checked_at": "2026-11-27T05:07:15Z",
-      "kind": "figure",
       "source": "docs/manuscript/02_system_context.md",
       "source_field": "",
       "source_path": "docs/manuscript/02_system_context.md",
@@ -1961,25 +1709,13 @@
       "active": true,
       "checked_at": "2026-11-27T05:07:15Z",
       "kind": "figure",
-      "source": "docs/manuscript/04_artifacts_and_evidence.md",
+      "source": "docs/manuscript/00_abstract.md",
       "source_field": "",
-      "source_path": "docs/manuscript/04_artifacts_and_evidence.md",
+      "source_path": "docs/manuscript/00_abstract.md",
       "source_tier": "artifact",
       "stale": false,
       "tolerance": 0.0,
-      "value": "fig:family_matrix"
-    },
-    {
-      "active": true,
-      "checked_at": "2026-11-27T05:07:15Z",
-      "kind": "figure",
-      "source": "docs/manuscript/04_artifacts_and_evidence.md",
-      "source_field": "",
-      "source_path": "docs/manuscript/04_artifacts_and_evidence.md",
-      "source_tier": "artifact",
-      "stale": false,
-      "tolerance": 0.0,
-      "value": "fig:repo_metrics"
+      "value": "fig:graphical_abstract"
     },
     {
       "active": true,
@@ -2064,6 +1800,270 @@
       "stale": false,
       "tolerance": 0.0,
       "value": "fig:gnn_triple_play"
+    },
+    {
+      "active": true,
+      "checked_at": "2026-11-27T05:07:15Z",
+      "kind": "section",
+      "source": "docs/manuscript/SYNTAX.md",
+      "source_field": "",
+      "source_path": "docs/manuscript/SYNTAX.md",
+      "source_tier": "artifact",
+      "stale": false,
+      "tolerance": 0.0,
+      "value": "sec:abstract"
+    },
+    {
+      "active": true,
+      "checked_at": "2026-11-27T05:07:15Z",
+      "kind": "section",
+      "source": "docs/manuscript/00_abstract.md",
+      "source_field": "",
+      "source_path": "docs/manuscript/00_abstract.md",
+      "source_tier": "artifact",
+      "stale": false,
+      "tolerance": 0.0,
+      "value": "sec:abstract"
+    },
+    {
+      "active": true,
+      "checked_at": "2026-11-27T05:07:15Z",
+      "kind": "section",
+      "source": "docs/manuscript/SYNTAX.md",
+      "source_field": "",
+      "source_path": "docs/manuscript/SYNTAX.md",
+      "source_tier": "artifact",
+      "stale": false,
+      "tolerance": 0.0,
+      "value": "sec:introduction"
+    },
+    {
+      "active": true,
+      "checked_at": "2026-11-27T05:07:15Z",
+      "kind": "section",
+      "source": "docs/manuscript/01_introduction.md",
+      "source_field": "",
+      "source_path": "docs/manuscript/01_introduction.md",
+      "source_tier": "artifact",
+      "stale": false,
+      "tolerance": 0.0,
+      "value": "sec:introduction"
+    },
+    {
+      "active": true,
+      "checked_at": "2026-11-27T05:07:15Z",
+      "kind": "section",
+      "source": "docs/manuscript/SYNTAX.md",
+      "source_field": "",
+      "source_path": "docs/manuscript/SYNTAX.md",
+      "source_tier": "artifact",
+      "stale": false,
+      "tolerance": 0.0,
+      "value": "sec:system_context"
+    },
+    {
+      "active": true,
+      "checked_at": "2026-11-27T05:07:15Z",
+      "kind": "section",
+      "source": "docs/manuscript/02_system_context.md",
+      "source_field": "",
+      "source_path": "docs/manuscript/02_system_context.md",
+      "source_tier": "artifact",
+      "stale": false,
+      "tolerance": 0.0,
+      "value": "sec:system_context"
+    },
+    {
+      "active": true,
+      "checked_at": "2026-11-27T05:07:15Z",
+      "kind": "section",
+      "source": "docs/manuscript/SYNTAX.md",
+      "source_field": "",
+      "source_path": "docs/manuscript/SYNTAX.md",
+      "source_tier": "artifact",
+      "stale": false,
+      "tolerance": 0.0,
+      "value": "sec:methods"
+    },
+    {
+      "active": true,
+      "checked_at": "2026-11-27T05:07:15Z",
+      "kind": "section",
+      "source": "docs/manuscript/03_methods.md",
+      "source_field": "",
+      "source_path": "docs/manuscript/03_methods.md",
+      "source_tier": "artifact",
+      "stale": false,
+      "tolerance": 0.0,
+      "value": "sec:methods"
+    },
+    {
+      "active": true,
+      "checked_at": "2026-11-27T05:07:15Z",
+      "kind": "section",
+      "source": "docs/manuscript/SYNTAX.md",
+      "source_field": "",
+      "source_path": "docs/manuscript/SYNTAX.md",
+      "source_tier": "artifact",
+      "stale": false,
+      "tolerance": 0.0,
+      "value": "sec:artifacts_evidence"
+    },
+    {
+      "active": true,
+      "checked_at": "2026-11-27T05:07:15Z",
+      "kind": "section",
+      "source": "docs/manuscript/04_artifacts_and_evidence.md",
+      "source_field": "",
+      "source_path": "docs/manuscript/04_artifacts_and_evidence.md",
+      "source_tier": "artifact",
+      "stale": false,
+      "tolerance": 0.0,
+      "value": "sec:artifacts_evidence"
+    },
+    {
+      "active": true,
+      "checked_at": "2026-11-27T05:07:15Z",
+      "kind": "section",
+      "source": "docs/manuscript/SYNTAX.md",
+      "source_field": "",
+      "source_path": "docs/manuscript/SYNTAX.md",
+      "source_tier": "artifact",
+      "stale": false,
+      "tolerance": 0.0,
+      "value": "sec:reproducibility"
+    },
+    {
+      "active": true,
+      "checked_at": "2026-11-27T05:07:15Z",
+      "kind": "section",
+      "source": "docs/manuscript/05_reproducibility.md",
+      "source_field": "",
+      "source_path": "docs/manuscript/05_reproducibility.md",
+      "source_tier": "artifact",
+      "stale": false,
+      "tolerance": 0.0,
+      "value": "sec:reproducibility"
+    },
+    {
+      "active": true,
+      "checked_at": "2026-11-27T05:07:15Z",
+      "kind": "section",
+      "source": "docs/manuscript/SYNTAX.md",
+      "source_field": "",
+      "source_path": "docs/manuscript/SYNTAX.md",
+      "source_tier": "artifact",
+      "stale": false,
+      "tolerance": 0.0,
+      "value": "sec:limitations_next_steps"
+    },
+    {
+      "active": true,
+      "checked_at": "2026-11-27T05:07:15Z",
+      "kind": "section",
+      "source": "docs/manuscript/06_limitations_and_next_steps.md",
+      "source_field": "",
+      "source_path": "docs/manuscript/06_limitations_and_next_steps.md",
+      "source_tier": "artifact",
+      "stale": false,
+      "tolerance": 0.0,
+      "value": "sec:limitations_next_steps"
+    },
+    {
+      "active": true,
+      "checked_at": "2026-11-27T05:07:15Z",
+      "kind": "section",
+      "source": "docs/manuscript/SYNTAX.md",
+      "source_field": "",
+      "source_path": "docs/manuscript/SYNTAX.md",
+      "source_tier": "artifact",
+      "stale": false,
+      "tolerance": 0.0,
+      "value": "sec:source_surface"
+    },
+    {
+      "active": true,
+      "checked_at": "2026-11-27T05:07:15Z",
+      "kind": "section",
+      "source": "docs/manuscript/S01_source_surface.md",
+      "source_field": "",
+      "source_path": "docs/manuscript/S01_source_surface.md",
+      "source_tier": "artifact",
+      "stale": false,
+      "tolerance": 0.0,
+      "value": "sec:source_surface"
+    },
+    {
+      "active": true,
+      "checked_at": "2026-11-27T05:07:15Z",
+      "kind": "section",
+      "source": "docs/manuscript/SYNTAX.md",
+      "source_field": "",
+      "source_path": "docs/manuscript/SYNTAX.md",
+      "source_tier": "artifact",
+      "stale": false,
+      "tolerance": 0.0,
+      "value": "sec:symbols_glossary"
+    },
+    {
+      "active": true,
+      "checked_at": "2026-11-27T05:07:15Z",
+      "kind": "section",
+      "source": "docs/manuscript/98_symbols_glossary.md",
+      "source_field": "",
+      "source_path": "docs/manuscript/98_symbols_glossary.md",
+      "source_tier": "artifact",
+      "stale": false,
+      "tolerance": 0.0,
+      "value": "sec:symbols_glossary"
+    },
+    {
+      "active": true,
+      "checked_at": "2026-11-27T05:07:15Z",
+      "kind": "section",
+      "source": "docs/manuscript/SYNTAX.md",
+      "source_field": "",
+      "source_path": "docs/manuscript/SYNTAX.md",
+      "source_tier": "artifact",
+      "stale": false,
+      "tolerance": 0.0,
+      "value": "sec:references"
+    },
+    {
+      "active": true,
+      "checked_at": "2026-11-27T05:07:15Z",
+      "kind": "section",
+      "source": "docs/manuscript/99_references.md",
+      "source_field": "",
+      "source_path": "docs/manuscript/99_references.md",
+      "source_tier": "artifact",
+      "stale": false,
+      "tolerance": 0.0,
+      "value": "sec:references"
+    },
+    {
+      "active": true,
+      "checked_at": "2026-11-27T05:07:15Z",
+      "kind": "section",
+      "source": "docs/manuscript/02_system_context.md",
+      "source_field": "",
+      "source_path": "docs/manuscript/02_system_context.md",
+      "source_tier": "artifact",
+      "stale": false,
+      "tolerance": 0.0,
+      "value": "sec:model_kinds"
+    },
+    {
+      "active": true,
+      "checked_at": "2026-11-27T05:07:15Z",
+      "kind": "section",
+      "source": "docs/manuscript/02_system_context.md",
+      "source_field": "",
+      "source_path": "docs/manuscript/02_system_context.md",
+      "source_tier": "artifact",
+      "stale": false,
+      "tolerance": 0.0,
+      "value": "sec:structural_variants"
     },
     {
       "active": true,

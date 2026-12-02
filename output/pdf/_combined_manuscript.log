@@ -1,4 +1,4 @@
-This is XeTeX, Version 3.141592653-2.6-0.999995 (TeX Live 2023/Debian) (preloaded format=xelatex 2026.11.30)  1 DEC 2026 15:02
+This is XeTeX, Version 3.141592653-2.6-0.999995 (TeX Live 2023/Debian) (preloaded format=xelatex 2026.12.2)  2 DEC 2026 11:30
 entering extended mode
  %&-line parsing enabled.
 **_combined_manuscript.tex
@@ -1084,10 +1084,10 @@ L3 programming layer <2024-01-22>
  ***********
  )
 Here is how much of TeX's memory you used:
- 24484 strings out of 476904
- 447394 string characters out of 5806010
+ 24484 strings out of 476878
+ 447394 string characters out of 5805249
  1946627 words of memory out of 5000000
- 46051 multiletter control sequences out of 15000+600000
+ 46073 multiletter control sequences out of 15000+600000
  561681 words of font info for 78 fonts, out of 8000000 for 9000
  14 hyphenation exceptions out of 8191
  90i,11n,120p,1734b,568s stack positions out of 10000i,1000n,20000p,200000b,200000s
