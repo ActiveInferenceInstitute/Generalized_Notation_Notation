@@ -9,8 +9,10 @@ The registry contains 43 repositories. The 2026-12-01 origin check of the
 previous registry found all 37 ordinary public repositories declaring
 [GNN 5.4.0](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/releases/tag/v5.4.0)
 at `e2bba8ae2bb5c656558a59cfa5927229f3f4e436`.
-Four requested archive targets and the private Active_Cardference row retain
-their earlier records. FEP_Formal has a separately reviewed content-hash pair.
+The registry includes 38 active public repositories, four archived public
+repositories, and the private Active_Cardference repository. The archived rows
+retain their historical v5.1.0 pins and conformance references. FEP_Formal has
+a separately reviewed content-hash pair.
 The online check compares the recorded GNN revision and verifies each declared
 SHA-256 against the upstream Git file at that revision. The JSON mirror names
 each pin. The December 2 targeted refresh records the AILM and Start pins to
@@ -33,7 +35,7 @@ The [released source manifest](https://raw.githubusercontent.com/ActiveInference
 | [fundamentals](fundamentals.md) | Python companion to *Fundamentals of Active Inference* (Namjoshi, MIT Press 2026) | `specs/weather_pomdp.gnn.md` | `v5.4.0` · `e2bba8ae` in [`specs/gnn-pin.json`](https://github.com/ActiveInferenceInstitute/fundamentals/blob/56970f816fb3e6ee97d4deae94f0d8d6ee7a9c9b/specs/gnn-pin.json) | CI job `gnn-conformance`; `tests/test_gnn_spec.py` | `reference`, `source_pin`, `conformance` <!-- evidence_categories: reference, source_pin, conformance --> |
 | [cognitive](cognitive.md) | Discrete and continuous active inference package plus a knowledge vault | `specs/discrete_variational.gnn.md` | `v5.4.0` · `e2bba8ae` in [`specs/gnn-pin.json`](https://github.com/ActiveInferenceInstitute/cognitive/blob/54b9d64659d46d016df95eef384c8dc9625d8e53/specs/gnn-pin.json) | CI job `gnn-conformance`; `code/tests/test_gnn_conformance.py` | `reference`, `source_pin`, `conformance` <!-- evidence_categories: reference, source_pin, conformance --> |
 | [ActiveBlockference](active-blockference.md) | CPU-oriented active inference for radCAD/cadCAD grid simulations | `specs/gridworld_3x3.gnn.md` | `v5.4.0` · `e2bba8ae` in [`specs/gnn-pin.json`](https://github.com/ActiveInferenceInstitute/ActiveBlockference/blob/20b1bdb8d8754c35ba615d2b9406ac9486cfb185/specs/gnn-pin.json) | CI job `gnn-conformance`; `tests/test_gnn_spec.py` | `reference`, `source_pin`, `conformance` <!-- evidence_categories: reference, source_pin, conformance --> |
-| [GEN24](gen24.md) | Synthetic domain material generation; GNN enters through the NHIM module | `NHIM/nhim_inquiry_agent.gnn.md` | `v5.1.0` · `75c834bd` in `NHIM/gnn-pin.json` | CI job `gnn-conformance` (`gnn conformance (pinned)`) fetches the pin and validates the spec; `scripts/validate_gnn_spec.py` | `reference`, `source_pin`, `conformance` <!-- evidence_categories: reference, source_pin, conformance --> |
+| [GEN24](gen24.md) | Archived public repository for synthetic domain material generation. GNN enters through the NHIM module. | `NHIM/nhim_inquiry_agent.gnn.md` | `v5.1.0` · `75c834bd` in `NHIM/gnn-pin.json` | CI job `gnn-conformance` (`gnn conformance (pinned)`) fetches the pin and validates the spec; `scripts/validate_gnn_spec.py` | `reference`, `source_pin`, `conformance` <!-- evidence_categories: reference, source_pin, conformance --> |
 | [CEREBRUM](cerebrum.md) | Case-enabled reasoning engine with Bayesian representations | `models/case_conditioned_active_inference.gnn.md` | `v5.4.0` · `e2bba8ae` in [`.github/gnn-pin.json`](https://github.com/ActiveInferenceInstitute/CEREBRUM/blob/c61ef33a0881b886220e49110dd673a046541539/.github/gnn-pin.json) | CI job `gnn-conformance` (`gnn conformance (pinned)`); `tests/core/test_gnn_spec.py` | `reference`, `source_pin`, `conformance` <!-- evidence_categories: reference, source_pin, conformance --> |
 | [Biofirm](biofirm.md) | Ecological control and bioregion decision analysis with a pymdp controller | `models/biofirm_ecosystem_variable.gnn.md` | `v5.4.0` · `e2bba8ae` in [`.github/gnn-pin.json`](https://github.com/ActiveInferenceInstitute/Biofirm/blob/3bb0ed142971eaa34f74ffdd9ad8be1dfc6c9e21/.github/gnn-pin.json) | CI job `gnn-conformance` (`gnn conformance (pinned)`); `tests/test_gnn.py` | `reference`, `source_pin`, `conformance` <!-- evidence_categories: reference, source_pin, conformance --> |
 | [Active_InferAnts](active-inferants.md) | Multi-language active inference framework (ant-colony multi-agent simulation) | `gnn/gaussian_agent.gnn.md` | `v5.4.0` · `e2bba8ae` in [`gnn/upstream.json`](https://github.com/ActiveInferenceInstitute/Active_InferAnts/blob/2a60e2f97c32c85a0310cd1db3e1a53753ba7be7/gnn/upstream.json) | CI job `gnn-conformance` (`gnn conformance (pinned)`); `tests/test_gnn_conformance.py` | `reference`, `source_pin`, `conformance` <!-- evidence_categories: reference, source_pin, conformance --> |
@@ -167,15 +169,15 @@ test gates and both GNN arms. [Pin file](https://github.com/ActiveInferenceInsti
 | [ATLAS](https://github.com/ActiveInferenceInstitute/ATLAS) | `.github/workflows/gate.yml` at [a0abb07](https://github.com/ActiveInferenceInstitute/ATLAS/blob/a0abb07826d7d694a16d3ee87f4a93b65db1fa11/.github/workflows/gate.yml) | `reference`, `source_pin`, `conformance`, `installed_import`, `cli_invocation` <!-- evidence_categories: reference, source_pin, conformance, installed_import, cli_invocation --> |
 | [ActiveInferenceJournal](https://github.com/ActiveInferenceInstitute/ActiveInferenceJournal) | `.github/workflows/gnn-conformance.yml` at [6bb7a85](https://github.com/ActiveInferenceInstitute/ActiveInferenceJournal/blob/6bb7a859de4c867884d27783bc1e0d41837e7bed/.github/workflows/gnn-conformance.yml) | `reference`, `source_pin`, `conformance`, `cli_invocation`, `installed_import` <!-- evidence_categories: reference, source_pin, conformance, cli_invocation, installed_import --> |
 | [Garden-of-Iris](https://github.com/ActiveInferenceInstitute/Garden-of-Iris) | `.github/workflows/ci.yml` | `reference`, `source_pin`, `conformance` <!-- evidence_categories: reference, source_pin, conformance --> |
-| [ISSS](https://github.com/ActiveInferenceInstitute/ISSS) | `.github/workflows/ci.yml` | `reference`, `source_pin`, `conformance` <!-- evidence_categories: reference, source_pin, conformance --> |
+| [ISSS](https://github.com/ActiveInferenceInstitute/ISSS) | Archived. Historical workflow `.github/workflows/ci.yml` | `reference`, `source_pin`, `conformance` <!-- evidence_categories: reference, source_pin, conformance --> |
 | [Journal_Utilities](https://github.com/ActiveInferenceInstitute/Journal_Utilities) | `.github/workflows/test.yml` | `reference`, `source_pin`, `conformance` <!-- evidence_categories: reference, source_pin, conformance --> |
 | [Knowledge-Engineering](https://github.com/ActiveInferenceInstitute/Knowledge-Engineering) | `.github/workflows/ci.yml` | `reference`, `source_pin`, `conformance` <!-- evidence_categories: reference, source_pin, conformance --> |
 | [NoOrg](https://github.com/ActiveInferenceInstitute/NoOrg) | `.github/workflows/ci.yml` | `reference`, `source_pin`, `conformance` <!-- evidence_categories: reference, source_pin, conformance --> |
 | [Parr_et_al_2022_ActInf_Textbook](https://github.com/ActiveInferenceInstitute/Parr_et_al_2022_ActInf_Textbook) | `.github/workflows/ci.yml` | `reference`, `source_pin`, `conformance` <!-- evidence_categories: reference, source_pin, conformance --> |
-| [Research-Discovery-Engine](https://github.com/ActiveInferenceInstitute/Research-Discovery-Engine) | `.github/workflows/ci.yml` | `reference`, `source_pin`, `conformance` <!-- evidence_categories: reference, source_pin, conformance --> |
+| [Research-Discovery-Engine](https://github.com/ActiveInferenceInstitute/Research-Discovery-Engine) | Archived. Historical workflow `.github/workflows/ci.yml` | `reference`, `source_pin`, `conformance` <!-- evidence_categories: reference, source_pin, conformance --> |
 | [Start](https://github.com/ActiveInferenceInstitute/Start) | `.github/workflows/ci.yml` at [`884971b`](https://github.com/ActiveInferenceInstitute/Start/blob/884971b74f83964777c11ff4e93e5e421533727b/.github/workflows/ci.yml) | `reference`, `source_pin`, `conformance` <!-- evidence_categories: reference, source_pin, conformance --> |
 | [Symposium](https://github.com/ActiveInferenceInstitute/Symposium) | `.github/workflows/ci.yml` | `reference`, `source_pin`, `conformance` <!-- evidence_categories: reference, source_pin, conformance --> |
-| [gen25](https://github.com/ActiveInferenceInstitute/gen25) | `.github/workflows/docs.yml` | `reference`, `source_pin`, `conformance` <!-- evidence_categories: reference, source_pin, conformance --> |
+| [gen25](https://github.com/ActiveInferenceInstitute/gen25) | Archived. Historical workflow `.github/workflows/docs.yml` | `reference`, `source_pin`, `conformance` <!-- evidence_categories: reference, source_pin, conformance --> |
 | [institute_website](https://github.com/ActiveInferenceInstitute/institute_website) | `.github/workflows/ci.yml` | `reference`, `source_pin`, `conformance` <!-- evidence_categories: reference, source_pin, conformance --> |
 
 ## Revisions recorded in the repository's own contract
@@ -216,7 +218,9 @@ active_inference_battleship in
 with its publication evidence renewed in
 [Battleship #35](https://github.com/ActiveInferenceInstitute/active_inference_battleship/pull/35).
 
-The four archive requests remain open and those repositories remain public.
+GitHub confirmed on 2026-12-02 that Research-Discovery-Engine, GEN24, gen25,
+and ISSS are archived and publicly readable. Their links below document the
+original archive requests.
 [Research-Discovery-Engine #101](https://github.com/ActiveInferenceInstitute/Research-Discovery-Engine/issues/101),
 [GEN24 #24](https://github.com/ActiveInferenceInstitute/GEN24/issues/24),
 [gen25 #16](https://github.com/ActiveInferenceInstitute/gen25/issues/16),

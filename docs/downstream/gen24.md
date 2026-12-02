@@ -3,6 +3,9 @@
 **Repository**: [`ActiveInferenceInstitute/GEN24`](https://github.com/ActiveInferenceInstitute/GEN24)
 · **Default branch**: `main` · **Verified**: 2026-11-02 from origin `main` with read-only GitHub API calls; job evidence re-read 2026-11-06 and 2026-11-11.
 
+GitHub confirmed the public archive status on 2026-12-02. The evidence
+below records the repository’s historical GNN integration.
+
 ## What it models
 
 An exploratory institute repository for generating and transforming synthetic
