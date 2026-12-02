@@ -191,7 +191,7 @@
       "source_tier": "generated_metric",
       "stale": false,
       "tolerance": 0.0,
-      "value": "1454062"
+      "value": "1454087"
     },
     {
       "active": true,
@@ -203,7 +203,7 @@
       "source_tier": "generated_metric",
       "stale": false,
       "tolerance": 0.0,
-      "value": "14540.6"
+      "value": "14540.9"
     },
     {
       "active": true,
@@ -215,7 +215,7 @@
       "source_tier": "generated_metric",
       "stale": false,
       "tolerance": 0.0,
-      "value": "301991"
+      "value": "301989"
     },
     {
       "active": true,
@@ -227,7 +227,7 @@
       "source_tier": "generated_metric",
       "stale": false,
       "tolerance": 0.0,
-      "value": "3019.91"
+      "value": "3019.89"
     },
     {
       "active": true,
@@ -263,7 +263,7 @@
       "source_tier": "generated_metric",
       "stale": false,
       "tolerance": 0.0,
-      "value": "453213"
+      "value": "453216"
     },
     {
       "active": true,
@@ -275,7 +275,7 @@
       "source_tier": "generated_metric",
       "stale": false,
       "tolerance": 0.0,
-      "value": "4532.13"
+      "value": "4532.16"
     },
     {
       "active": true,
@@ -287,7 +287,7 @@
       "source_tier": "generated_metric",
       "stale": false,
       "tolerance": 0.0,
-      "value": "439364"
+      "value": "439365"
     },
     {
       "active": true,
@@ -299,7 +299,7 @@
       "source_tier": "generated_metric",
       "stale": false,
       "tolerance": 0.0,
-      "value": "4393.64"
+      "value": "4393.65"
     },
     {
       "active": true,
@@ -311,7 +311,7 @@
       "source_tier": "generated_metric",
       "stale": false,
       "tolerance": 0.0,
-      "value": "334879"
+      "value": "334896"
     },
     {
       "active": true,
@@ -323,7 +323,7 @@
       "source_tier": "generated_metric",
       "stale": false,
       "tolerance": 0.0,
-      "value": "3348.79"
+      "value": "3348.96"
     },
     {
       "active": true,
@@ -335,7 +335,7 @@
       "source_tier": "generated_metric",
       "stale": false,
       "tolerance": 0.0,
-      "value": "55544"
+      "value": "55740"
     },
     {
       "active": true,
@@ -347,7 +347,7 @@
       "source_tier": "generated_metric",
       "stale": false,
       "tolerance": 0.0,
-      "value": "555.44"
+      "value": "557.4"
     },
     {
       "active": true,

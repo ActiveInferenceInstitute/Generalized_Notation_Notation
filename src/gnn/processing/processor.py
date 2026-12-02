@@ -13,6 +13,13 @@ from typing import Any, Dict, List, Optional, Union
 
 from gnn.processing.discovery import is_model_source_path
 
+_VARIABLE_PREFIX = re.compile(r"(?<!\w)(\w++)\s*([:=\[])")
+_VARIABLE_VALUES = {
+    ":": re.compile(r"\s*\w+"),
+    "=": re.compile(r"\s*[^;\n]+"),
+    "[": re.compile(r"[^\]]+\]"),
+}
+
 
 def _process_single_gnn_file(file_path: Path) -> Dict[str, Any]:
     """Process single gnn file."""
@@ -218,27 +225,23 @@ def _extract_variables_lightweight(content: str) -> List[str]:
     Returns:
         List of unique variable names found in the content.
     """
-    variables: list[Any] = []
-    seen: set[str] = set()
+    # Share the name-and-delimiter scan while retaining the original priority.
+    # Each declaration kind consumes its own values. Only later declarations
+    # of the same kind are skipped when they start inside a consumed value.
+    variables: dict[str, dict[str, None]] = {
+        delimiter: {} for delimiter in _VARIABLE_VALUES
+    }
+    consumed_until = dict.fromkeys(_VARIABLE_VALUES, 0)
+    for prefix in _VARIABLE_PREFIX.finditer(content):
+        delimiter = prefix.group(2)
+        if prefix.start() < consumed_until[delimiter]:
+            continue
+        value = _VARIABLE_VALUES[delimiter].match(content, prefix.end())
+        if value is not None:
+            variables[delimiter][prefix.group(1)] = None
+            consumed_until[delimiter] = value.end()
 
-    # Names start at a word boundary and consume a complete word. Delimiters
-    # cannot be word characters, so suffix retries and name backtracking add no
-    # matches. Possessive quantifiers are available on every supported Python.
-    var_patterns: list[Any] = [
-        r"(?<!\w)(\w++)\s*:\s*(\w+)",  # name: type
-        r"(?<!\w)(\w++)\s*=\s*([^;\n]+)",  # name = value
-        r"(?<!\w)(\w++)\s*\[([^\]]+)\]",  # name[dimensions]
-    ]
-
-    for pattern in var_patterns:
-        matches = re.finditer(pattern, content)
-        for match in matches:
-            var_name = match.group(1)
-            if var_name not in seen:
-                seen.add(var_name)
-                variables.append(var_name)
-
-    return variables
+    return list(dict.fromkeys(name for names in variables.values() for name in names))
 
 
 def discover_gnn_files(
