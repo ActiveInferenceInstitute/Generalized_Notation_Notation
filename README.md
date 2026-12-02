@@ -300,7 +300,7 @@ profile. The macOS probe reached h5py's source build and required a native HDF5
 installation.
 
 The scientific stack admits JAX 0.12. Every supported Python resolves one
-split: JAX 0.12.0.1, PyMDP 1.0.5 and Flax 0.12.12. PyMDP 1.0.5 carries no
+split: JAX 0.12.1, PyMDP 1.0.5 and Flax 0.12.12. PyMDP 1.0.5 carries no
 JAX upper bound, so its requirement needs no split. ActiveInference.jl retains its
 Distributions ceiling because DistributionsAD's extension fails with the newer
 `@check_args` API; its committed Project documents that exception. RxInfer
