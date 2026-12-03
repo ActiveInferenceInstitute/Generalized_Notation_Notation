@@ -819,7 +819,7 @@ separately so that the boundary between hand-written source and
 reproducible output stays explicit.</p>
 <p>The <code>src/</code> tree is the executable core of GNN. It is
 organized into 45 Python packages spanning 823 source files and roughly
-247414 lines of code. Alongside these packages sit the 25 top-level step
+247425 lines of code. Alongside these packages sit the 25 top-level step
 modules (0–24) that implement the numbered pipeline as thin
 orchestrators delegating into the packages, each module owning one stage
 of the progression from a parsed GNN text model through visualization,
@@ -897,7 +897,7 @@ with the installed parser. Step By Step pins a Git revision in
 <code>pyproject.toml</code> and runs <code>gnn validate --strict</code>
 on its authored models through its locked local gate.
 <code>docs/downstream/importers.json</code> registers 43 importers, of
-which 28 pin the v5.4.0 release by tag and commit.
+which 24 pin the v5.4.0 release by tag and commit.
 <code>scripts/check_importer_registry.py</code> checks the registry
 against its prose form and this repository’s tags without network
 access. The <code>--online</code> mode compares each public row with the

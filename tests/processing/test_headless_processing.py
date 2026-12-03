@@ -242,6 +242,8 @@ def test_lightweight_variable_boundaries_preserve_unicode_and_multiline_matches(
         "not_a_variable" * 750 + "! name=one; value: int\narray[unterminated",
         "__123\u00a0:\u2003 int\n9_array\u2028[one,[two]]\n__123\u2009=\u3000 4;\nδ_7[[]]\n",
         "outer = inside: Type\nleft: consumed: Type\nlist[inner[2]]\nblock = taken = 1; next = 2\n",
+        "a\u0301=1; 𐐀_²\u001c:\u202f١x\n"
+        "begin=\vafter\nnext[inside: 名]\nconsume \n = nested = 1;\n",
     ],
     ids=[
         "long-word",
@@ -249,6 +251,7 @@ def test_lightweight_variable_boundaries_preserve_unicode_and_multiline_matches(
         "unclosed-array",
         "unicode-space-digits-nested",
         "same-kind-overlap-and-cross-kind-values",
+        "unicode-word-and-space-boundaries",
     ],
 )
 def test_lightweight_variable_extraction_matches_legacy_oracle(content: str) -> None:
@@ -265,3 +268,13 @@ def test_lightweight_variable_extraction_matches_legacy_oracle(content: str) -> 
         )
     )
     assert parse_gnn_file("inline.md", content=content)["variables"] == expected
+
+
+def test_lightweight_variable_extraction_with_long_numeric_array() -> None:
+    payload = "1.25e-12, -2.5e+09, 3.75, " * 100_000
+    content = f"Δ[\n{payload}\n]\nlabel: type\nweight = 4;\n"
+    assert parse_gnn_file("inline.md", content=content)["variables"] == [
+        "label",
+        "weight",
+        "Δ",
+    ]
