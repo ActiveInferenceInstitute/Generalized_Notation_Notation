@@ -20,6 +20,7 @@ import logging
 from pathlib import Path
 from typing import Any, Callable, Optional, Union, cast
 
+from gnn import _create_default_round_trip_tester
 from gnn.schema_validator.round_trip_checks import RoundTripChecksMixin
 from gnn.schema_validator.semantic_checks import SemanticChecksMixin
 from gnn.schema_validator.structural_checks import StructuralChecksMixin
@@ -58,12 +59,10 @@ class GNNValidator(
         ``schema_path`` is retained for cross-format callers that bind a
         validator to a specific schema file; it is not parsed at init.
 
-        ``round_trip_tester_factory`` builds the tester that round-trip
-        validation runs. The layer that owns the tester injects it (pass
-        ``gnn.testing.create_round_trip_tester``), so this package never
-        imports ``gnn.testing``. It is called here, under the same failure
-        handling as before; with ``enable_round_trip_testing`` and no factory,
-        round-trip testing is unavailable and stays off with a warning.
+        With ``enable_round_trip_testing``, the package root supplies the
+        default tester. Pass ``round_trip_tester_factory`` to supply a
+        different factory. Either factory runs inside the same initialization
+        error handling. Ordinary construction leaves the tester unloaded.
         """
         if schema_path is None:
             schema_path = Path(__file__).parent.parent / "schemas/json.json"
@@ -87,14 +86,9 @@ class GNNValidator(
             except ImportError:
                 self.cross_validator = None
 
-        # Initialize the injected round-trip tester if enabled
-        if self.enable_round_trip_testing and round_trip_tester_factory is None:
-            logger.warning(
-                "Could not initialize round-trip tester: no round_trip_tester_factory "
-                "was supplied (pass gnn.testing.create_round_trip_tester)"
-            )
-            self.enable_round_trip_testing = False
-        elif self.enable_round_trip_testing and round_trip_tester_factory is not None:
+        if self.enable_round_trip_testing:
+            if round_trip_tester_factory is None:
+                round_trip_tester_factory = _create_default_round_trip_tester
             try:
                 self.round_trip_tester = round_trip_tester_factory()
                 logger.info("Round-trip testing enabled for comprehensive validation")

@@ -59,12 +59,12 @@ type_checker/
 
 ## Directory outcome
 
-`GNNTypeChecker.validate_gnn_files` returns `TypeCheckOutcome`
-(`checking/outcome.py`): `PASSED` (exit 0), `WARNINGS` (exit 2: invalid files
-or no files) or `FAILED` (exit 1: a processing exception or a strict-mode
-`[GNN-E002]` error). The enum compares equal to the former `True` / `2` /
-`False` sentinel and has the same truth value; `from_sentinel` classifies an
-untyped value strictly (only `True` passes).
+`GNNTypeChecker.validate_gnn_files` returns literal `True`, integer `2`,
+or literal `False`. The typed method `validate_gnn_files_outcome` reports
+`PASSED` (exit 0), `WARNINGS` (exit 2 for invalid files or no files) or
+`FAILED` (exit 1 for a processing exception or a strict-mode `[GNN-E002]`
+error). `TypeCheckOutcome.from_sentinel` requires literal `True` for an
+untyped clean result.
 
 ## Output
 

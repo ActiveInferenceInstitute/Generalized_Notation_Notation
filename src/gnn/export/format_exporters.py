@@ -6,12 +6,13 @@ GNN Markdown section reader and the ``(ok, message)`` export entry points.
 ``targets``, ``initialparameterization``). The ``export_to_*`` functions here
 keep this module's call convention, returning ``(ok, message)``, and write
 through the single export writer family in :mod:`export.formatters`, which
-reads this dictionary shape. GEXF and GraphML no longer need NetworkX; the
-JSON adjacency list still does.
+reads this dictionary shape. GEXF and GraphML use NetworkX when available to
+retain the source graph and its attributes. The JSON adjacency list requires it.
 """
 
 import logging
 import re
+from functools import partial
 from pathlib import Path
 from typing import Any, Callable, Dict, List, Optional, Tuple, Union
 
@@ -270,8 +271,9 @@ def export_to_json_gnn(
 def export_to_xml_gnn(
     gnn_model: Dict[str, Any], output_file_path: Union[str, Path]
 ) -> Tuple[bool, str]:
-    """Write the GNN model's sections, variables and connections as XML."""
-    return _report(formatters.export_to_xml_gnn, "XML", gnn_model, output_file_path)
+    """Write the full model dictionary beneath the sanitized model name."""
+    writer = partial(formatters.export_to_xml_gnn, recursive_model=True)
+    return _report(writer, "XML", gnn_model, output_file_path)
 
 
 def export_to_python_pickle(
@@ -287,14 +289,16 @@ def export_to_gexf(
     gnn_model: Dict[str, Any], output_file_path: Union[str, Path]
 ) -> Tuple[bool, str]:
     """Write the GNN model graph as GEXF."""
-    return _report(formatters.export_to_gexf, "GEXF", gnn_model, output_file_path)
+    writer = partial(formatters.export_to_gexf, preserve_source_graph=True)
+    return _report(writer, "GEXF", gnn_model, output_file_path)
 
 
 def export_to_graphml(
     gnn_model: Dict[str, Any], output_file_path: Union[str, Path]
 ) -> Tuple[bool, str]:
     """Write the GNN model graph as GraphML."""
-    return _report(formatters.export_to_graphml, "GraphML", gnn_model, output_file_path)
+    writer = partial(formatters.export_to_graphml, preserve_source_graph=True)
+    return _report(writer, "GraphML", gnn_model, output_file_path)
 
 
 def export_to_json_adjacency_list(

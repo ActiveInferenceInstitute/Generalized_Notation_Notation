@@ -15,6 +15,7 @@ import pickle  # nosec B403 - writes a test fixture
 from pathlib import Path
 from typing import Any
 
+import networkx as nx
 import pytest
 from defusedxml import ElementTree
 
@@ -42,16 +43,102 @@ ENTRY_POINTS = [
 def test_entry_points_write_through_the_writer_family(
     name: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    calls: list[Path] = []
+    calls: list[tuple[Path, dict[str, bool]]] = []
 
-    def writer(model: dict[str, Any], path: Path) -> bool:
-        calls.append(path)
+    def writer(_model: dict[str, Any], path: Path, **profile: bool) -> bool:
+        calls.append((path, profile))
         return False
 
     monkeypatch.setattr(formatters, name, writer)
     ok, message = getattr(format_exporters, name)({"name": "M"}, str(tmp_path / "x"))
-    assert (ok, calls) == (False, [tmp_path / "x"])
+    profiles = {
+        "export_to_xml_gnn": {"recursive_model": True},
+        "export_to_gexf": {"preserve_source_graph": True},
+        "export_to_graphml": {"preserve_source_graph": True},
+    }
+    assert (ok, calls) == (False, [(tmp_path / "x", profiles.get(name, {}))])
     assert "Failed" in message
+
+
+@pytest.mark.parametrize("kind", ["graphml", "gexf", "adjacency"])
+def test_markdown_graph_exports_preserve_source_identifiers_and_attributes(
+    kind: str, tmp_path: Path
+) -> None:
+    node_attrs = {"label": "Prior & state", "original_id": "s", "dimensions": "2"}
+    edge_attrs = {"operator": "->", "weight": 0.75, "relation": "likelihood"}
+    model = {
+        "name": "Authored model",
+        "statespaceblock": [{"id": "prior", **node_attrs}, {"id": "observation"}],
+        "connections": [
+            {
+                "sources": ["prior", "implicit"],
+                "targets": ["observation"],
+                "operator": "->",
+                "attributes": {"weight": 0.75, "relation": "likelihood"},
+            }
+        ],
+    }
+    path = tmp_path / f"model.{kind}"
+    writer, reader = {
+        "graphml": (format_exporters.export_to_graphml, nx.read_graphml),
+        "gexf": (format_exporters.export_to_gexf, nx.read_gexf),
+        "adjacency": (
+            format_exporters.export_to_json_adjacency_list,
+            lambda file: nx.adjacency_graph(
+                json.loads(file.read_text(encoding="utf-8"))
+            ),
+        ),
+    }[kind]
+    ok, message = writer(model, path)
+    assert ok, message
+    graph = reader(path)
+    assert graph.is_directed()
+    assert set(graph.nodes) == {"prior", "observation", "implicit"}
+    assert dict(graph.nodes["prior"]) == node_attrs
+    assert graph.nodes["implicit"]["label"] == "implicit"
+    assert set(graph.edges) == {("prior", "observation"), ("implicit", "observation")}
+    for attrs in (graph.edges[edge] for edge in graph.edges):
+        assert {key: attrs[key] for key in edge_attrs} == edge_attrs
+
+
+def test_markdown_xml_preserves_recursive_model_and_separate_step7_schema(
+    tmp_path: Path,
+) -> None:
+    model = {
+        "name": "9 Demo <Model>",
+        "raw_sections": {"ModelName": "Demo"},
+        "initialparameterization": {"D": [0.65, 0.35]},
+        "extra": {"space key": ["first", "second"]},
+    }
+    direct = tmp_path / "direct.xml"
+    success, message = format_exporters.export_to_xml_gnn(model, direct)
+    assert success, message
+    root = ElementTree.parse(direct).getroot()
+    assert root.tag == "_9_Demo__Model_"
+    assert [
+        item.text for item in root.findall("./initialparameterization/D/D_item")
+    ] == ["0.65", "0.35"]
+    assert [item.text for item in root.findall("./extra/space_key/space_key_item")] == [
+        "first",
+        "second",
+    ]
+
+    pipeline = tmp_path / "pipeline.xml"
+    assert formatters.export_to_xml_gnn(model, pipeline)
+    root = ElementTree.parse(pipeline).getroot()
+    assert root.tag == "gnn_model"
+    assert root.findtext("./sections/section/line") == "Demo"
+
+
+def test_markdown_graph_fallback_keeps_ids_without_networkx(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(formatters, "HAS_NETWORKX", False)
+    model = {"statespaceblock": [{"id": "authored"}]}
+    out = tmp_path / "model.graphml"
+    ok, message = format_exporters.export_to_graphml(model, out)
+    assert ok, message
+    assert set(nx.read_graphml(out)) == {"authored"}
 
 
 def test_section_dictionary_reaches_every_graph_writer(tmp_path: Path) -> None:

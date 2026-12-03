@@ -57,7 +57,7 @@ def _type_check_dispatch(
     """Dispatch to GNNTypeChecker with the run's model selection injected."""
     return (
         GNNTypeChecker()
-        .validate_gnn_files(
+        .validate_gnn_files_outcome(
             target_dir,
             output_dir,
             cancel_token=cancel_token,
