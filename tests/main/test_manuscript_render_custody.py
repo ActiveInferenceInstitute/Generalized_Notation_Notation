@@ -36,7 +36,12 @@ from gnn.manuscript.render_custody import (
 
 pytestmark = pytest.mark.unit
 
-_MANIFEST_REL_PARTS = ("output", "data", "manuscript_render_manifest.json")
+_MANIFEST_REL_PARTS = (
+    "docs",
+    "releases",
+    "receipts",
+    "manuscript_render_manifest.json",
+)
 
 
 def _manifest_path(project_root: Path) -> Path:
@@ -74,6 +79,33 @@ def test_load_render_manifest_roundtrip_at_documented_path(tmp_path: Path) -> No
     path.write_text(json.dumps(manifest), encoding="utf-8")
     assert manifest_path(tmp_path) == path
     assert load_render_manifest(tmp_path) == manifest
+
+
+def test_load_render_manifest_reads_historical_checkout(tmp_path: Path) -> None:
+    historical = tmp_path / "output/data/manuscript_render_manifest.json"
+    historical.parent.mkdir(parents=True)
+    historical.write_text(
+        '{"manifest_version": "gnn_render_manifest_v1"}', encoding="utf-8"
+    )
+    assert manifest_path(tmp_path) == historical
+    assert load_render_manifest(tmp_path) == {
+        "manifest_version": "gnn_render_manifest_v1"
+    }
+
+
+def test_current_manifest_takes_precedence_over_historical_checkout(
+    tmp_path: Path,
+) -> None:
+    historical = tmp_path / "output/data/manuscript_render_manifest.json"
+    historical.parent.mkdir(parents=True)
+    historical.write_text('{"counts_describe_commit": "old"}', encoding="utf-8")
+    current = _manifest_path(tmp_path)
+    current.write_text('{"counts_describe_commit": "new"}', encoding="utf-8")
+    assert manifest_path(tmp_path) == current
+    assert load_render_manifest(tmp_path) == {"counts_describe_commit": "new"}
+    current.write_text("{malformed", encoding="utf-8")
+    with pytest.raises(RuntimeError, match="docs/releases/receipts/.*unreadable"):
+        load_render_manifest(tmp_path)
 
 
 def test_strip_volatile_tokens_drops_only_the_commit_token() -> None:

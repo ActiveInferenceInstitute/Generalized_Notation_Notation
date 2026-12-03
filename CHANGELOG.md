@@ -7,6 +7,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/) and [Semantic Ver
 
 ## [Unreleased]
 
+## [6.0.0] - 2026-12-03
+
+The release changes the automatic Python pickle filename extension and the
+default emission of generated serialization timestamps. See
+[the migration guide](docs/releases/migrating_to_6_0.md) for exact paths and
+opt-in timestamp settings.
+
 - The reader core (`gnn.utils`, `gnn.parsers`, `gnn.schemas`, `gnn.schema`,
   `gnn.extract`, `gnn.types`, `gnn.type_checker`, `gnn.schema_validator`,
   `gnn.model_record`, `gnn.importers`, `gnn.frameworks`, `gnn.ontology`) no
@@ -32,6 +39,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/) and [Semantic Ver
 - `GNNValidator(enable_round_trip_testing=True)` uses the default tester
   through the package root. Callers can override it with
   `round_trip_tester_factory`.
+- Compatibility GraphML, GEXF and adjacency exports retain source node
+  identities. They preserve typed graph attributes when NetworkX is available.
+  Compatibility XML preserves the full recursive model dictionary. Step 7
+  continues to use its structured formats.
 - `python -m gnn.model_record FILE` (`gnn.model_record.read_model`) returns one
   deterministic `gnn-model-record/v1` document per model: the Markdown parser's
   view with verbatim declarations and extension sections, the extraction
@@ -173,6 +184,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/) and [Semantic Ver
   refused and requires the corpus's model records to equal the full
   installation's. The interoperability guide documents the `--no-deps`
   install and proposes a reader distribution; `pyproject.toml` is unchanged.
+
+- The lightweight delimiter scan preserves the normalized output across 39 models.
+  The pinned-core CPython 3.14.10 Linux benchmark recorded a 2.54x median speedup.
+  [Benchmark](docs/performance/python315_backend.md#2026-12-03-linux-delimiter-scan)
+- The syntax guide and registered formats preserve ordinary `BoundaryAnnotation`
+  and private `X-NEST-BoundaryAnnotation` bodies independently.
+  [Syntax guide](docs/gnn/reference/gnn_syntax.md)
+- The downstream registry records accepted v5.4.1 evidence for
+  ActiveInferenceCategoryTheory, Knowledge-Engineering, Garden-of-Iris, AEOS,
+  and institute_website. [Downstream registry](docs/downstream/README.md)
 
 ## [5.4.1] - 2026-12-01
 

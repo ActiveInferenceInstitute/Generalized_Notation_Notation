@@ -912,9 +912,9 @@ figures:</p>
 class="sourceCode bash"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run <span class="at">--frozen</span> <span class="at">--no-sync</span> python scripts/z_verify_fresh_render.py <span class="at">--committed-only</span></span>
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run <span class="at">--frozen</span> <span class="at">--no-sync</span> python <span class="at">-m</span> scripts.manuscript_build_figures</span></code></pre></div>
 <p>Use the template revision declared in
-<code>output/data/manuscript_render_manifest.json</code> to reproduce
-the publication. From a separate checkout of the template containing
-this repository as a real directory at
+<code>docs/releases/receipts/manuscript_render_manifest.json</code> to
+reproduce the publication. From a separate checkout of the template
+containing this repository as a real directory at
 <code>projects/active/GeneralizedNotationNotation</code>, export the
 measured template revision and build epoch and render the PDF, HTML, and
 slide decks:</p>
@@ -954,8 +954,8 @@ failing the build.</p>
 <p>Because the variables file is regenerated before rendering, the
 counts in the rendered PDF track the repository state at the commit
 recorded in <code>output/data/manuscript_variables.json</code>
-(e26b54501): a code change that alters, for example, the test inventory
-(737 test files, 7728 test functions) propagates into the prose on the
+(d3618d49b): a code change that alters, for example, the test inventory
+(737 test files, 7731 test functions) propagates into the prose on the
 next regeneration without any manual editing.</p>
 <h2 data-number="6.4" id="reproducibility-contract"><span
 class="header-section-number">6.4</span> Reproducibility Contract</h2>

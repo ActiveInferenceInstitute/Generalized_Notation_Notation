@@ -145,7 +145,7 @@ jobs:
           git rev-parse HEAD > "$receipts/gnn-revision.txt"
           printf '%s\n' '${{ steps.render.outcome }}' > "$receipts/render-outcome.txt"
           printf '%s\n' '${{ steps.validate.outcome }}' > "$receipts/validation-outcome.txt"
-          git show HEAD:output/data/manuscript_render_manifest.json > "$receipts/committed-custody-manifest.json"
+          git show HEAD:docs/releases/receipts/manuscript_render_manifest.json > "$receipts/committed-custody-manifest.json"
           if [ '${{ steps.render.outcome }}' != skipped ]; then
             mkdir -p "$receipts/render-output"
             for directory in data figures manuscript pdf reports slides web; do
