@@ -5,6 +5,15 @@ and the [model-mapping template](https://github.com/ActiveInferenceInstitute/Act
 support active inference and category theory course materials. The learner
 model is the input to the owned parser gate. The template is an authoring aid.
 
+The [pin on `main`](https://github.com/ActiveInferenceInstitute/ActiveInferenceCategoryTheory/blob/3a795b88de6e8251d05d675decf1dbd24636c710/.github/gnn-pin.json)
+read on 2026-12-03 records `v5.4.1` at `1b21e17a2f0b70857d8dfbdd65ee5fe7f015ae91`.
+The [docs workflow](https://github.com/ActiveInferenceInstitute/ActiveInferenceCategoryTheory/blob/3a795b88de6e8251d05d675decf1dbd24636c710/.github/workflows/docs.yml)
+defines the combined `gate` job. Local qualification checked the documentation,
+passed all 30 authored gate tests, and returned a strict learner-model verdict.
+[Adoption PR #27](https://github.com/ActiveInferenceInstitute/ActiveInferenceCategoryTheory/pull/27)
+
+Earlier v5.4.0 observation.
+
 The [pin on `main`](https://github.com/ActiveInferenceInstitute/ActiveInferenceCategoryTheory/blob/605c07d19296dd27a24ef8874b6cf1c9c6fc17ab/.github/gnn-pin.json)
 read on 2026-11-30 records `v5.4.0` at `e2bba8ae2bb5c656558a59cfa5927229f3f4e436`.
 The [docs workflow](https://github.com/ActiveInferenceInstitute/ActiveInferenceCategoryTheory/blob/605c07d19296dd27a24ef8874b6cf1c9c6fc17ab/.github/workflows/docs.yml)
