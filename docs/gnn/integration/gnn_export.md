@@ -165,7 +165,7 @@ generated graph identifiers.
 
 Automatic Python pickle filenames end in `.pickle`. A caller that still
 needs a binary `.pkl` filename can supply that path to
-`export_to_python_pickle` explicitly. Legacy binary `.pkl` exports remain
+`export_to_python_pickle` explicitly. Binary `.pkl` exports remain
 readable, and Apple PKL text keeps its own parser.
 
 ## Semantic Preservation
