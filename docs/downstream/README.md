@@ -20,7 +20,7 @@ each pin. The December 2 origin checks confirmed GNN v5.4.1 for AILM, Start, `co
 `Step_By_Step_Active_Inference`, `Active_InferAnts`, CEREBRUM, `pymcp`,
 `fundamentals`, and `ants`.
 The December 3 origin checks also confirmed `ActiveInferenceCategoryTheory` and
-`Knowledge-Engineering`, and `Garden-of-Iris`.
+`Knowledge-Engineering`, `Garden-of-Iris`, and `AEOS`.
 
 The [released source manifest](https://raw.githubusercontent.com/ActiveInferenceInstitute/Generalized_Notation_Notation/e0ea668cb11c2d941675c24f2c91a91368258901/v5.4.0-source-manifest.json) is also retained
 [in this repository](../../interop/v5.4.0-source-manifest.json) with SHA-256
@@ -169,7 +169,7 @@ test gates and both GNN arms. [Pin file](https://github.com/ActiveInferenceInsti
 
 | Repository | Workflow carrying the job | Evidence categories |
 | --- | --- | --- |
-| [AEOS](https://github.com/ActiveInferenceInstitute/AEOS) | `.github/workflows/aeos.yml` | `reference`, `source_pin`, `conformance` <!-- evidence_categories: reference, source_pin, conformance --> |
+| [AEOS](https://github.com/ActiveInferenceInstitute/AEOS) | [`.github/workflows/aeos.yml`](https://github.com/ActiveInferenceInstitute/AEOS/blob/1ab534980f98806c9490fc64b22aded8d06951f4/.github/workflows/aeos.yml). The [v5.4.1 pin](https://github.com/ActiveInferenceInstitute/AEOS/blob/1ab534980f98806c9490fc64b22aded8d06951f4/.github/gnn-pin.json) and [conformance pointer](https://github.com/ActiveInferenceInstitute/AEOS/blob/1ab534980f98806c9490fc64b22aded8d06951f4/.github/GNN.md) were qualified in [PR #24](https://github.com/ActiveInferenceInstitute/AEOS/pull/24). | `reference`, `source_pin`, `conformance` <!-- evidence_categories: reference, source_pin, conformance --> |
 | [ATLAS](https://github.com/ActiveInferenceInstitute/ATLAS) | `.github/workflows/gate.yml` at [a0abb07](https://github.com/ActiveInferenceInstitute/ATLAS/blob/a0abb07826d7d694a16d3ee87f4a93b65db1fa11/.github/workflows/gate.yml) | `reference`, `source_pin`, `conformance`, `installed_import`, `cli_invocation` <!-- evidence_categories: reference, source_pin, conformance, installed_import, cli_invocation --> |
 | [ActiveInferenceJournal](https://github.com/ActiveInferenceInstitute/ActiveInferenceJournal) | `.github/workflows/gnn-conformance.yml` at [6bb7a85](https://github.com/ActiveInferenceInstitute/ActiveInferenceJournal/blob/6bb7a859de4c867884d27783bc1e0d41837e7bed/.github/workflows/gnn-conformance.yml) | `reference`, `source_pin`, `conformance`, `cli_invocation`, `installed_import` <!-- evidence_categories: reference, source_pin, conformance, cli_invocation, installed_import --> |
 | [Garden-of-Iris](https://github.com/ActiveInferenceInstitute/Garden-of-Iris) | [`.github/workflows/ci.yml`](https://github.com/ActiveInferenceInstitute/Garden-of-Iris/blob/994b834f8ebafa7c75eb79d93e6d51f0d7abbeb8/.github/workflows/ci.yml). The [v5.4.1 pin](https://github.com/ActiveInferenceInstitute/Garden-of-Iris/blob/994b834f8ebafa7c75eb79d93e6d51f0d7abbeb8/.github/gnn-pin.json) and [conformance pointer](https://github.com/ActiveInferenceInstitute/Garden-of-Iris/blob/994b834f8ebafa7c75eb79d93e6d51f0d7abbeb8/.github/GNN.md) were qualified in [PR #33](https://github.com/ActiveInferenceInstitute/Garden-of-Iris/pull/33). | `reference`, `source_pin`, `conformance` <!-- evidence_categories: reference, source_pin, conformance --> |
