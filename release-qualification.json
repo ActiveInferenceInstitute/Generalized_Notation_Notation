@@ -1,0 +1,313 @@
+{
+  "checks": {
+    "downstream_contracts": {
+      "method": "reviewed-retained",
+      "receipt_sha256": "15871e8e446f97a56dd085767ba0659c4ad546c117a4506c50d56c43ecd69027",
+      "scope": "The authored strict offline importer registry passed with zero findings across 43 declared repositories. Official-origin re-observation returned failed (exit 1) across 42 public entries: 41 matched, 1 drift, 0 unavailable. The fep_formal observation was drift. Exact FEP paired runtime and retained Lean are a separate required release check.",
+      "status": "passed"
+    },
+    "fep_pair": {
+      "method": "reviewed-retained",
+      "paired_runtime": {
+        "3.12": {
+          "negative_controls_passed": 58,
+          "python": "3.12.15",
+          "runtime_controls_sha256": "7e50457493ebbf0b27a32eeead4261c8d20bb4adafb5a2044c4fd22fa779b510",
+          "stages": {
+            "continuous": "038bab391c3699759ec75d42a2ff3e8f8c88afdc0803d0ecb72bfeb83b5b4b43",
+            "final": "627a444f09f78248497156aff60a25ff2dddb630c59dff1a744376335c329997",
+            "finite": "57d7ba0c41f0affca58b2dcce8b0997ebc814a2ca4ca271e23744f78246015ea",
+            "installed": "17e2c1575fbe5e6f82cb70bff6cc7275e4012fc632ea78eb95098f5a0d6f36bc",
+            "status": "94e726b20f21fbdd4a74886e8b4a166f495651f3bc8ea3285814f4ccb9f91d8c"
+          },
+          "uv": "uv 0.13.7 (x86_64-unknown-linux-gnu)"
+        },
+        "3.14": {
+          "negative_controls_passed": 58,
+          "python": "3.14.10",
+          "runtime_controls_sha256": "ffcb50d6d2802dcb40e45a3206588253121c19d050d19c26138aa332864a0ee7",
+          "stages": {
+            "continuous": "2218fbe7d3c4f6559b6ae9b3fc8b8efad3eeecfccb8d95e37cbd8a294c1a8e0b",
+            "final": "6126d4e31b8d0a524c66b1af617fa5767a6e3b9b38bdb7dd6ac50671cc8c509a",
+            "finite": "6b04c0bd0f88b555c2a01677d5eabd131c54715827ec5be68e3996b485445c31",
+            "installed": "fb7d7504069a6eb74868fd506f62243131bfbf042cad3a521c88743b9c6a8f84",
+            "q7-source": "3241fe14ad57007ddc092d611d0f93181f1d3d9b28d23754fa40ed1285a3c080",
+            "status": "2a0b33db9cdc7517f0e0ee468b479c8e8a3742a25ca466bb5d6e55fa47e04d91"
+          },
+          "uv": "uv 0.13.7 (x86_64-unknown-linux-gnu)"
+        }
+      },
+      "receipt_sha256": "36125fb61b4adf60b33713f14fb292974e6b1de28655e1bcf962376117f92338",
+      "retained_native": {
+        "generated_runner_execution_verified": false,
+        "independent_recheck_sha256": "8a06b68c106fed4b468a8b80234206a3f25dcc4633127d942502cba34510c632",
+        "receipt_bearing_fep_candidate": "dec972a0912ed4b1a9ac57c9d1be9fced6ea54a7",
+        "receipt_sha256": "e32324b67f185747b664bd930098933204995d9a2ac6ae73e5b46976185ec964",
+        "status": "passed"
+      },
+      "revision": "1ee5fbc59301923a93833e5a056a158b6c7d4438",
+      "status": "passed"
+    },
+    "manuscript": {
+      "custody": {
+        "log_sha256": "f3d2a26359820c5216bcf91a1b8c60eae3cbcba779abe5775ed71bb0c56b2c6b",
+        "method": "direct",
+        "receipt_sha256": "24eef31dba5326feb915b0e0fe6f076d21902ffb05845c139aedc449ca3415ae",
+        "runtime": {
+          "executable": "/dev/shm/gnn-450-final-gate.KZ4L21aZ/source/.venv/bin/python",
+          "python": "CPython 3.14.10",
+          "python_sha256": "32b6777d62aba66726091c65e4a4631073a49b069e4267cc83d4a5df14009f91",
+          "uv": "uv 0.13.6 (x86_64-unknown-linux-gnu)",
+          "uv_sha256": "23803452c0fbe125033054cd9ff245f1d649fb65b4b73f68429f4abda432436d"
+        },
+        "seconds": 0.58,
+        "status": "passed"
+      },
+      "rerender": {
+        "method": "reviewed-retained",
+        "receipt_sha256": "1dfab0e575f9ff4128a88fe43f4f32f2f293f6da313a823cd91203b7a9b9ca29",
+        "scope": "Independent original d3618d49b manuscript producer replay with its exact pinned Template. All published PDF, HTML and slide bytes and 13 manuscript render inputs reproduced. Verified 44 unchanged committed artifact hashes, 51 fresh Template entries, and final f93 committed custody. The additional f93 fresh-render canary validated its outputs but changed pagination from 34 to 33 after substituting its new source stamp and failed the authored XeTeX log comparison. The pass covers the frozen 34-page publication.",
+        "status": "passed"
+      },
+      "status": "passed"
+    },
+    "native_backends": {
+      "method": "reviewed-retained",
+      "receipt_sha256": "396aa3e7136964c21b4033b516cd47ab3c22c613b79247bbf5ada9730420cd89",
+      "scope": "Linux x86_64 CPython 3.14.10 with local CPU runtime. Steps 3 and 11 on the two input/gnn_files/basics models rendered 18 model/framework cells. A separate Steps 3, 11 and 12 run attempted and successfully executed all eight selected scripts in pymdp, JAX, NumPyro and DisCoPy with zero failures or skips. The GNN command reported exit 2 for its internal subprocess sandbox notice; all three stages and all eight scripts returned zero inside the supervised COW run. PyTorch, RxInfer, Stan, bnlearn and ActiveInference.jl were rendered only. The authored lightweight parse and validate profile completed three timing samples and a cProfile trace. Other backends, platforms, accelerators and Python runtimes were outside this check.",
+      "status": "passed"
+    },
+    "release_preflight": {
+      "log_sha256": "3e772f595b64872d5ccfb66ab5d294c032897c19035c86ebcd89f33abb6f24a6",
+      "method": "direct",
+      "receipt_sha256": "01e750736a2eef057e352a6a2c6d2cec5e65652232a1c462b95365beaae5ed52",
+      "runtime": {
+        "executable": "/dev/shm/gnn-450-final-gate.KZ4L21aZ/source/.venv/bin/python",
+        "python": "CPython 3.14.10",
+        "python_sha256": "32b6777d62aba66726091c65e4a4631073a49b069e4267cc83d4a5df14009f91",
+        "uv": "uv 0.13.6 (x86_64-unknown-linux-gnu)",
+        "uv_sha256": "23803452c0fbe125033054cd9ff245f1d649fb65b4b73f68429f4abda432436d"
+      },
+      "seconds": 87.789,
+      "status": "passed"
+    },
+    "repository_gates": {
+      "log_sha256": "eee2f990dafbcb1b8cc42af2992587b4bccb145f8cc4e54fc80d85f52552b974",
+      "method": "direct",
+      "receipt_sha256": "e44ab64a18ccc4db9bc3cabc5eaa59c590a9691b521597f9e9b2178fc11b6fc5",
+      "runtime": {
+        "executable": "/dev/shm/gnn-450-final-gate.KZ4L21aZ/source/.venv/bin/python",
+        "python": "CPython 3.14.10",
+        "python_sha256": "32b6777d62aba66726091c65e4a4631073a49b069e4267cc83d4a5df14009f91",
+        "uv": "uv 0.13.6 (x86_64-unknown-linux-gnu)",
+        "uv_sha256": "23803452c0fbe125033054cd9ff245f1d649fb65b4b73f68429f4abda432436d"
+      },
+      "seconds": 1755.465,
+      "status": "passed"
+    }
+  },
+  "direct_qualification_sha256": "c0d5b110803a9a5b591665950019042b5bea8bbb1cfc1c5805230eebfaa12dc7",
+  "distribution": {
+    "artifacts_sha256": {
+      "rebuilt_wheel": "54dd67a4fe648f6d706c8e269aba1119e096eee34c0740c00c3d81eab87e31c8",
+      "sdist": "d925b5da27f387b5e82754610df0cce579f424c78da8aabfdbac6947255695b4",
+      "wheel": "54dd67a4fe648f6d706c8e269aba1119e096eee34c0740c00c3d81eab87e31c8"
+    },
+    "metadata": {
+      "Name": [
+        "generalized-notation-notation"
+      ],
+      "Provides-Extra": [
+        "all",
+        "api",
+        "audio",
+        "bnlearn",
+        "cpomdp",
+        "dev",
+        "geo-infer",
+        "graphs",
+        "gui",
+        "lsp",
+        "ml-ai",
+        "ngclearn",
+        "research",
+        "scaling",
+        "stan",
+        "thrml",
+        "torch",
+        "torchlens"
+      ],
+      "Requires-Dist": [
+        "aiohttp>=3.14.4",
+        "bleach>=6.4.0; extra == 'all'",
+        "bleach>=6.4.0; extra == 'research'",
+        "bnlearn>=0.14.0; extra == 'all'",
+        "bnlearn>=0.14.0; extra == 'bnlearn'",
+        "cmdstanpy>=1.2; extra == 'all'",
+        "cmdstanpy>=1.2; extra == 'dev'",
+        "cmdstanpy>=1.2; extra == 'stan'",
+        "cpomdp==0.5.1; extra == 'all'",
+        "cpomdp==0.5.1; extra == 'cpomdp'",
+        "cython>=3.0.0; extra == 'all'",
+        "cython>=3.0.0; extra == 'research'",
+        "dask>=2023.0.0; extra == 'all'",
+        "dask>=2023.0.0; extra == 'scaling'",
+        "defusedxml>=0.7.1",
+        "discopy>=1.1.0",
+        "distributed>=2023.0.0; extra == 'all'",
+        "distributed>=2023.0.0; extra == 'scaling'",
+        "equinox>=0.11.0",
+        "fastapi>=0.100.0; extra == 'all'",
+        "fastapi>=0.100.0; extra == 'api'",
+        "flax>=0.12.9",
+        "gradio>=6.32.0; extra == 'all'",
+        "gradio>=6.32.0; extra == 'gui'",
+        "graphviz>=0.20.0; extra == 'all'",
+        "graphviz>=0.20.0; extra == 'graphs'",
+        "h3<5,>=4.5.0; extra == 'all'",
+        "h3<5,>=4.5.0; extra == 'geo-infer'",
+        "h5py>=3.8.0",
+        "httpx>=0.27.0",
+        "inferactively-pymdp>=1.0.5",
+        "jax[cpu]<0.13,>=0.7.0",
+        "jaxlib<0.13,>=0.7.0",
+        "jsonschema>=4.18.0",
+        "jupyter-server>=2.20.0; extra == 'all'",
+        "jupyter-server>=2.20.0; extra == 'research'",
+        "jupyterlab>=4.6.4; extra == 'all'",
+        "jupyterlab>=4.6.4; extra == 'research'",
+        "librosa>=0.10.0; extra == 'all'",
+        "librosa>=0.10.0; extra == 'audio'",
+        "lsprotocol>=2023.0.0; extra == 'all'",
+        "lsprotocol>=2023.0.0; extra == 'lsp'",
+        "matplotlib>=3.9.0",
+        "msgpack>=1.2.1",
+        "multimethod>=1.11",
+        "networkx>=3.6.1",
+        "ngclearn>=3.2.2; extra == 'all'",
+        "ngclearn>=3.2.2; extra == 'ngclearn'",
+        "ngcsimlib>=3.1.1; extra == 'all'",
+        "ngcsimlib>=3.1.1; extra == 'ngclearn'",
+        "numba>=0.57.0; extra == 'all'",
+        "numba>=0.57.0; extra == 'research'",
+        "numpy>=2.0",
+        "numpyro>=0.22",
+        "ollama>=0.1.0",
+        "openai>=2.0",
+        "optax>=0.1.0",
+        "packaging>=24.0",
+        "pandas>=2.0",
+        "pedalboard>=0.7.0; extra == 'all'",
+        "pedalboard>=0.7.0; extra == 'audio'",
+        "pillow>=13.0.0",
+        "plotly>=6.7.0",
+        "psutil>=5.8.0",
+        "pydantic>=2.0",
+        "pygls>=1.3.1; extra == 'all'",
+        "pygls>=1.3.1; extra == 'lsp'",
+        "pygments>=2.20.0",
+        "python-dotenv>=1.0.0",
+        "pyyaml>=6.0",
+        "ray>=2.0.0; extra == 'all'",
+        "ray>=2.0.0; extra == 'scaling'",
+        "rich>=13.0.0",
+        "scikit-learn>=1.0.0; extra == 'all'",
+        "scikit-learn>=1.0.0; extra == 'ml-ai'",
+        "scipy>=1.17.1; extra == 'all'",
+        "scipy>=1.17.1; extra == 'ml-ai'",
+        "seaborn>=0.12.0",
+        "setuptools>=83.0.0; extra == 'all'",
+        "setuptools>=83.0.0; extra == 'research'",
+        "soundfile>=0.12.0; extra == 'all'",
+        "soundfile>=0.12.0; extra == 'audio'",
+        "starlette>=1.0.1; extra == 'all'",
+        "starlette>=1.0.1; extra == 'api'",
+        "sympy>=1.12.0; extra == 'all'",
+        "sympy>=1.12.0; extra == 'research'",
+        "thrml==0.1.4; extra == 'all'",
+        "thrml==0.1.4; extra == 'thrml'",
+        "torch>=2.13.0; extra == 'all'",
+        "torch>=2.13.0; extra == 'torch'",
+        "torch>=2.13.0; extra == 'torchlens'",
+        "torchlens<4,>=3.0.2; extra == 'all'",
+        "torchlens<4,>=3.0.2; extra == 'torchlens'",
+        "transformers>=5.10.0; extra == 'all'",
+        "transformers>=5.10.0; extra == 'ml-ai'",
+        "uvicorn[standard]>=0.23.0; extra == 'all'",
+        "uvicorn[standard]>=0.23.0; extra == 'api'",
+        "watchdog>=4.0; extra == 'all'",
+        "watchdog>=4.0; extra == 'gui'",
+        "websockets>=16.0; extra == 'all'",
+        "websockets>=16.0; extra == 'gui'"
+      ],
+      "Requires-Python": [
+        "<3.15,>=3.12"
+      ],
+      "Version": [
+        "6.0.0"
+      ]
+    },
+    "pep561_marker": "gnn/py.typed",
+    "wheel_members_verified": 1292
+  },
+  "installed": {
+    "sdist": {
+      "architecture": "x86_64",
+      "artifact_sha256": "d925b5da27f387b5e82754610df0cce579f424c78da8aabfdbac6947255695b4",
+      "complete_acceptance": true,
+      "gnn_version": "6.0.0",
+      "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+      "profile": "base-wheel",
+      "python": "3.14.10 (main, Nov 11 2026, 00:18:44) [Clang 23.1.3 ]",
+      "receipt_sha256": "39a00fc8436f4744bb7685867aa777831fe7ebe593c982121f55dd7ec33ed2e6"
+    },
+    "wheel": {
+      "architecture": "x86_64",
+      "artifact_sha256": "54dd67a4fe648f6d706c8e269aba1119e096eee34c0740c00c3d81eab87e31c8",
+      "complete_acceptance": true,
+      "gnn_version": "6.0.0",
+      "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+      "profile": "base-wheel",
+      "python": "3.14.10 (main, Nov 11 2026, 00:18:44) [Clang 23.1.3 ]",
+      "receipt_sha256": "745bf23686876421ffee3a88966bd83392b0af634b7440f57d298ac292f8fcc9"
+    }
+  },
+  "installed_runtime_profiles": {
+    "3.14": {
+      "installed": {
+        "sdist": {
+          "architecture": "x86_64",
+          "artifact_sha256": "d925b5da27f387b5e82754610df0cce579f424c78da8aabfdbac6947255695b4",
+          "complete_acceptance": true,
+          "gnn_version": "6.0.0",
+          "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+          "profile": "base-wheel",
+          "python": "3.14.10 (main, Nov 11 2026, 00:18:44) [Clang 23.1.3 ]",
+          "receipt_sha256": "39a00fc8436f4744bb7685867aa777831fe7ebe593c982121f55dd7ec33ed2e6"
+        },
+        "wheel": {
+          "architecture": "x86_64",
+          "artifact_sha256": "54dd67a4fe648f6d706c8e269aba1119e096eee34c0740c00c3d81eab87e31c8",
+          "complete_acceptance": true,
+          "gnn_version": "6.0.0",
+          "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+          "profile": "base-wheel",
+          "python": "3.14.10 (main, Nov 11 2026, 00:18:44) [Clang 23.1.3 ]",
+          "receipt_sha256": "745bf23686876421ffee3a88966bd83392b0af634b7440f57d298ac292f8fcc9"
+        }
+      }
+    }
+  },
+  "qualified_revision": "f93d21c4dff4bd4d13c2f44eec6ffefa8c2d2f54",
+  "release_revision": "574a43ed25670d52e1e6c0a8418ab25cb2f47041",
+  "schema": "gnn-release-qualification/v1",
+  "scope": "Exact accepted source, authored direct checks and isolated base installation profiles.",
+  "source_tree": "8002c19e6672d933bc0dd0cedc7ea41077b86c10",
+  "unmeasured": [
+    "Installed distribution checks for CPython 3.12 and 3.13, macOS, Windows, and non-x86_64 architectures.",
+    "Ordinary package-index resolver installations and the hosted installed-platform workflow.",
+    "Installed GUI and API extras, the extended scientific stack profile, and installed native THRML witnesses.",
+    "Native execution of PyTorch, RxInfer, Stan, bnlearn and ActiveInference.jl, which were rendered only."
+  ],
+  "version": "6.0.0"
+}
