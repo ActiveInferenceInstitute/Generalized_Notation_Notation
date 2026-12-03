@@ -67,7 +67,7 @@ uv run --frozen --no-sync python scripts/z_verify_fresh_render.py --committed-on
 uv run --frozen --no-sync python -m scripts.manuscript_build_figures
 ```
 
-Use the template revision declared in `output/data/manuscript_render_manifest.json` to reproduce the publication. From a separate checkout of the template containing this repository as a real directory at `projects/active/GeneralizedNotationNotation`, export the measured template revision and build epoch and render the PDF, HTML, and slide decks:
+Use the template revision declared in `docs/releases/receipts/manuscript_render_manifest.json` to reproduce the publication. From a separate checkout of the template containing this repository as a real directory at `projects/active/GeneralizedNotationNotation`, export the measured template revision and build epoch and render the PDF, HTML, and slide decks:
 
 ```bash
 export GNN_TEMPLATE_REVISION="$(git rev-parse HEAD)"

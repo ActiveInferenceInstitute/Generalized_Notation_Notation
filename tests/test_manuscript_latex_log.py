@@ -12,7 +12,7 @@ Both artifacts these tests read are tracked, so they are asserted present rather
 than skipped over; ``.gitignore`` carries a named exception for the log.
 
 *Which render* they came from is pinned separately, by the render custody
-manifest (``output/data/manuscript_render_manifest.json``): the committed
+manifest (``docs/releases/receipts/manuscript_render_manifest.json``): the committed
 ``.log``/``.tex``/``.md``, the hydrated sections under ``output/manuscript/``,
 and the token map must be artifacts of one render invocation, not three
 renders passing together. ``record_render_manifest`` writes that manifest as
@@ -49,6 +49,7 @@ from gnn.manuscript.render_custody import (  # noqa: E402
     TEMPLATE_REVISION_ENV,
     custody_issues,
     hydration_issues,
+    manifest_path,
     mask_log_timestamp,
     prepare_render_artifacts,
     publication_validation_issues,
@@ -346,12 +347,27 @@ def test_recording_requires_valid_template_evidence(
     tmp_path: Path, rel: str, match: str
 ) -> None:
     root = _custody_fixture(tmp_path)
-    manifest = root / "output/data/manuscript_render_manifest.json"
+    manifest = manifest_path(root)
     committed = manifest.read_bytes()
     (root / "output/reports" / rel).write_text("{}", encoding="utf-8")
     with pytest.raises(RuntimeError, match=match):
         record_render_manifest(root)
     assert manifest.read_bytes() == committed
+
+
+def test_recording_keeps_the_historical_receipt_intact(tmp_path: Path) -> None:
+    root = _custody_fixture(tmp_path)
+    current = manifest_path(root)
+    historical = root / "output/data/manuscript_render_manifest.json"
+    current.rename(historical)
+    original = historical.read_bytes()
+    assert custody_issues(root) == []
+
+    record_render_manifest(root)
+
+    assert manifest_path(root) == current
+    assert custody_issues(root) == []
+    assert historical.read_bytes() == original
 
 
 def test_prepare_sanitizes_evidence_before_recording(tmp_path: Path) -> None:
@@ -491,7 +507,7 @@ def test_fresh_comparison_checks_the_raw_record_against_git(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     root = _custody_fixture(tmp_path)
-    manifest = root / "output/data/manuscript_render_manifest.json"
+    manifest = manifest_path(root)
     recorded = json.loads(manifest.read_text(encoding="utf-8"))
     rel = "output/pdf/_combined_manuscript.tex"
     recorded["render_artifacts_sha256"][rel] = "0" * 64

@@ -38,6 +38,10 @@ Where a native receipt was produced from a separate source checkpoint, verify th
 declared owner files and artifact hashes against the candidate. Preserve the
 original producer commit and receipt bytes.
 
+GNN records the [manuscript custody manifest](receipts/manuscript_render_manifest.json)
+after Template Stage 04. Commit it alongside the rendered publication and
+the native evidence files under `output/`.
+
 Verify the reciprocal FEP commit, the strict bridge and the native Q7 evidence
 under [the paired source contract](../development/fep_lean_paired_revision.md).
 The archived 4.2.1 and 4.3.0 [fixed-baseline policy](../development/fep_lean_paired_revision.md#fixed-baseline-for-gnn-421)

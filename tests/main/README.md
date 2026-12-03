@@ -18,7 +18,7 @@ owned by the main-suite fleet worker.
 - `test_manuscript_render_custody.py`: fail-closed reader contracts for
   `gnn.manuscript.render_custody` — `load_render_manifest` raises with the
   regen command for missing manifests and rejects corrupt/non-object JSON;
-  the manifest lives at `output/data/manuscript_render_manifest.json`;
+  the manifest lives at `docs/releases/receipts/manuscript_render_manifest.json`;
   `strip_volatile_tokens` drops only `GNN_GIT_COMMIT` from the checksum
   input.
 - `test_manuscript_variables.py`: producer-drift regression suite for

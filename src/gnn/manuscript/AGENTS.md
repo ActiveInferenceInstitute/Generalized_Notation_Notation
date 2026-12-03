@@ -30,7 +30,7 @@ token checker).
 6. `token_checksum()` — integrity checksum over the emitted map.
 7. `record_render_manifest()` / `custody_issues()` / `verify_fresh_render()`
    — render custody (`render_custody.py`): digest the committed render
-   artifacts + hydrated inputs into `output/data/manuscript_render_manifest.json`
+   artifacts + hydrated inputs into `docs/releases/receipts/manuscript_render_manifest.json`
    after a render, audit the committed chain against it, and classify a
    fresh render against the committed manifest: `[FAIL]` = a compared
    artifact disagrees with the chain (stale for HEAD, or the same prose
