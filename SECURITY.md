@@ -2,7 +2,7 @@
 
 > **📋 Document Metadata**  
 > **Type**: Security Policy | **Audience**: All Users | **Complexity**: Intermediate  
-> **Last Updated**: 2026-10-23 | **Status**: Maintained\
+> **Last Updated**: 2026-12-03 | **Status**: Maintained\
 > **Cross-References**: [Comprehensive Security Guide](docs/security/README.md) | [Deployment Security](docs/deployment/README.md) | [MCP Security](docs/mcp/README.md)
 
 ## 🔒 Comprehensive Security Framework
@@ -27,16 +27,16 @@ fsspec 2026.6.0, JupyterLab 4.6.4, multidict 6.9.1, Tornado 6.5.9 and virtualenv
 constraints enforce transitive security floors in the repository workflow;
 ordinary pip does not consume `[tool.uv]` constraints. The direct JupyterLab
 optional/dev floor is also raised. No new optional package becomes a core
-dependency. Provider states now confirm all twelve dependency alerts and four
-GUI complexity alerts fixed, without dismissals. GitHub reports zero open
-Dependabot and CodeQL alerts at the receipt epoch. Secret scanning is disabled.
-This does not establish universal deployed-service security.
+dependency. The 2026-10-07 receipt records all twelve dependency alerts and four GUI
+complexity alerts as fixed, with zero open Dependabot and CodeQL alerts at
+that checkpoint. It also records secret scanning as disabled. The receipt
+qualifies the recorded source and checks.
 
 As of 2026-11-02 the `virtualenv` floor has moved to `>=21.14.13` for
-GHSA-cx6f-vjhg-g3cc / CVE-2026-115586 (see [CHANGELOG.md](CHANGELOG.md)
-§Unreleased → Security floors). GitHub re-evaluated the advisory the same day
-and marks it fixed; the repository reports zero open Dependabot alerts. The
-twelve-finding statement above remains the 2026-10-07 record.
+GHSA-cx6f-vjhg-g3cc / CVE-2026-115586. GitHub re-evaluated the advisory on
+2026-11-02 and reported it fixed, with zero open Dependabot alerts at that
+checkpoint. The twelve-finding statement above records 2026-10-07.
+[Changelog](CHANGELOG.md)
 
 ## Supported Versions
 
@@ -44,9 +44,9 @@ We are committed to ensuring the security of the GeneralizedNotationNotation (GN
 
 | Version | Supported | Security Coverage |
 | ------- | ------------------ | ----------------- |
-| 6.0.0 | Exact release gates required | Existing dependency floors and source-bound release verification. See the [6.0 migration guide](docs/releases/migrating_to_6_0.md). |
-| 5.4.1 | Published 5.4 patch | Same dependency floors as 5.4.0; `gnn models` registry isolation fix and Zenodo integration metadata |
-| 5.4.0 | Current minor series | Same code and dependency floors as 5.3.0; licensing metadata only |
+| 6.0.0 | Current published release | Existing dependency floors and source-bound release verification. See the [6.0 migration guide](docs/releases/migrating_to_6_0.md). |
+| 5.4.1 | Previous published patch | Same dependency floors as 5.4.0; `gnn models` registry isolation fix and Zenodo integration metadata |
+| 5.4.0 | Previous published minor series | Same code and dependency floors as 5.3.0; licensing metadata only |
 | 5.3.0 | Previous minor series | Existing dependency floors, explicit structured-input admission and source-bound release verification |
 | 5.2.1 | Previous patch series | Existing dependency floors, bounded receipt admission, read-only importer checks, and owned process cleanup |
 | 5.2.0 | Previous published release | Existing dependency floors, bounded receipt admission, read-only importer checks, and owned process cleanup |
@@ -84,7 +84,7 @@ We are committed to ensuring the security of the GeneralizedNotationNotation (GN
 | 2026-05-07 | CVE-2026-25990 | Pillow | Verified locked at 12.2.0 (PSD out-of-bounds write fix; patched in 12.1.1) |
 | 2026-05-07 | CVE-2026-22815 | aiohttp | Verified locked at 3.13.5; tightened floor to ≥ 3.13.4 (header/trailer DoS) |
 | 2026-05-07 | CVE-2026-21441 | urllib3 | Verified locked at 2.6.3 (decompression bomb bypass fix) |
-| 2026-05-07 | CVE-2026-24049 | setuptools/wheel | Accepted risk — `wheel.unpack` path traversal not reachable in GNN workflows (see below) |
+| 2026-05-07 | CVE-2026-24049 | setuptools/wheel | Historical build-tool scope decision. The current artifact check appears below. |
 | 2026-06-24 | GHSA-6v7p-g79w-8964 | msgpack | Upgraded 1.1.2 → 1.2.1 (Unpacker reuse out-of-bounds read/crash fix) |
 | 2026-06-24 | GHSA-vmhf-c436-hxj4 | jupyterlab | Upgraded 4.5.8 → 4.6.0 (extension manager stored XSS fix; patched in 4.5.9) |
 | 2026-06-24 | GHSA-fcw5-x6j4-ccmp, CVE-2026-44727 | jupyter-server | Upgraded 2.19.0 → 2.20.0 (`Nbconvert*Handler` sandbox CSP fix) |
@@ -92,11 +92,11 @@ We are committed to ensuring the security of the GeneralizedNotationNotation (GN
 | 2026-09-07 | (floors, not CVEs) | numpy, pandas, openai, pytest, mypy | Raised declared floors toward the locked generation (numpy ≥ 2.1.0, pandas ≥ 2.0, openai ≥ 1.0, pytest ≥ 8.0, mypy ≥ 1.0); `uv lock` re-resolved with zero pin changes. Closes the stale-floor drift documented in `CHANGELOG.md` [Unreleased]. |
 | 2026-10-06 | [GHSA-gh4c-6fx4-qh6g](https://github.com/advisories/GHSA-gh4c-6fx4-qh6g) | urllib3 | Raised the transitive security floor and lock from 2.7.0 to 2.8.0; fixes a loop when decoding a chunked Deflate response with trailing bytes. All other package pins remain unchanged. |
 
-> **ℹ️ Known Accepted Risks**: The following vulnerabilities are documented and accepted:
->
-> - **CVE-2024-39236** (gradio): Disputed — self-attack scenario only.
-> - **CVE-2026-24049** (setuptools / bundled wheel): Path traversal in `wheel.unpack()`. `setuptools` 81.0.0 vendors wheel code that may be affected. Mitigation: GNN never calls `wheel unpack` or processes untrusted `.whl` archives at runtime; this is a build-tool-only surface. Monitor for a setuptools release that bundles `wheel >= 0.46.2`.
-> - ~~**CVE-2022-42969** / **PYSEC-2022-42969** (`py` 1.11.0)~~: Resolved — `py` package is no longer present in the dependency graph (removed from `uv.lock` as of 2026-05-07).
+### Historical advisory dispositions
+
+- **CVE-2024-39236** described Gradio 4.36.1 and was withdrawn on 2025-10-17. The current lock uses Gradio 6.32.0. [Global advisory](https://github.com/advisories/GHSA-9v2f-6vcg-3hgv)
+- **CVE-2026-24049** affected wheel versions 0.40.0 through 0.46.1. The SHA-256-verified setuptools 84.2.1 wheel selected by the current lock carries wheel 0.46.3 in its vendored module and metadata. [Global advisory](https://github.com/advisories/GHSA-8rrh-rw8j-w5fx)
+- **CVE-2022-42969** / **PYSEC-2022-42969** affected `py` 1.11.0. The affected package was removed from the lock on 2026-05-07.
 
 ## Recent Internal Security Remediation
 
@@ -109,14 +109,19 @@ We are committed to ensuring the security of the GeneralizedNotationNotation (GN
 
 - **Dependabot**: Version updates are configured in [`.github/dependabot.yml`](.github/dependabot.yml) (Python/`uv.lock` and GitHub Actions). Review alerts under **GitHub → Security → Dependabot**.
 - **PRs**: [`.github/workflows/dependency-review.yml`](.github/workflows/dependency-review.yml) runs on pull requests to `main`.
-- **Local check** (core runtime graph, no project package, no hashes):
+- **Local checks**: The workflow scans separate frozen exports for the core runtime and optional extras. Keep the lock hashes and use CPython 3.14, as in the maintained workflow. Each command scans the requirements applicable to the selected interpreter and platform.
 
   ```bash
-  uv export --frozen --no-dev --no-hashes --no-emit-project -o /tmp/requirements-audit.txt
-  uv tool run pip-audit -r /tmp/requirements-audit.txt
+  uv export --frozen --no-dev --no-emit-project -o /tmp/requirements-audit.txt
+  uv tool run --python 3.14 pip-audit -r /tmp/requirements-audit.txt \
+    --no-deps --disable-pip --require-hashes --vulnerability-service osv --desc on
+
+  uv export --frozen --all-extras --no-dev --no-emit-project -o /tmp/requirements-all-extras.txt
+  uv tool run --python 3.14 pip-audit -r /tmp/requirements-all-extras.txt \
+    --no-deps --disable-pip --require-hashes --vulnerability-service osv --desc on
   ```
 
-- **Scheduled visibility**: [`.github/workflows/supply-chain-audit.yml`](.github/workflows/supply-chain-audit.yml) runs `pip-audit` weekly (non-blocking).
+- **Hosted workflow**: The audit is configured for weekly runs, release tags, and manual dispatch. GitHub showed it as manually disabled on 2026-12-03. The local commands can run independently. [Supply chain audit workflow](.github/workflows/supply-chain-audit.yml)
 
 ## 🚨 Reporting Security Vulnerabilities
 
