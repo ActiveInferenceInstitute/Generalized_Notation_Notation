@@ -14,7 +14,8 @@ import pytest
 
 import gnn.grammars
 from gnn.parsers import GNNFormat, GNNParsingSystem, MarkdownGNNParser
-from gnn.parsers.system import SERIALIZER_REGISTRY
+from gnn.parsers.model_semantics import semantic_digest
+from gnn.parsers.system import PARSER_REGISTRY, SERIALIZER_REGISTRY
 from gnn.schemas import extension_registry as registry
 from gnn.schemas.extension_registry import ExtensionSection
 from gnn.schemas.section_contract import (
@@ -24,6 +25,11 @@ from gnn.schemas.section_contract import (
 )
 
 GRAMMARS = Path(gnn.grammars.__file__).parent
+
+BOUNDARY_EXTENSIONS = {
+    "BoundaryAnnotation": "An existing note with α and no structured fields.",
+    "X-NEST-BoundaryAnnotation": "An owner-defined note.\nReference grid: cell centres.",
+}
 
 SOURCE = """## GNNSection
 ActInfPOMDP
@@ -59,6 +65,9 @@ Private Extension Section
 ## Lab Notes
 unregistered free text
 """
+SOURCE += "".join(
+    f"\n## {name}\n{body}\n" for name, body in BOUNDARY_EXTENSIONS.items()
+)
 
 
 def test_every_registered_entry_meets_the_registration_rules() -> None:
@@ -165,6 +174,9 @@ def test_parser_keeps_extension_sections_verbatim(parsed_model) -> None:  # type
         "step: incubate\ntemperature: 37"
     )
     assert parsed_model.extensions["Lab Notes"] == "unregistered free text"
+    assert {
+        name: parsed_model.extensions[name] for name in BOUNDARY_EXTENSIONS
+    } == BOUNDARY_EXTENSIONS
     assert registry.classify_sections(parsed_model.raw_sections) == [
         {
             "name": "X-Acme-LabBinding",
@@ -173,7 +185,34 @@ def test_parser_keeps_extension_sections_verbatim(parsed_model) -> None:  # type
             "schema": None,
         },
         {"name": "Lab Notes", "class": "unregistered", "owner": None, "schema": None},
+        {
+            "name": "BoundaryAnnotation",
+            "class": "unregistered",
+            "owner": None,
+            "schema": None,
+        },
+        {
+            "name": "X-NEST-BoundaryAnnotation",
+            "class": "private",
+            "owner": "NEST",
+            "schema": None,
+        },
     ]
+    markdown = SERIALIZER_REGISTRY[GNNFormat.MARKDOWN]().serialize(parsed_model)
+    reopened = MarkdownGNNParser().parse_string(markdown)
+    assert reopened.success and reopened.model is not None, reopened.errors
+    assert reopened.model.extensions == parsed_model.extensions
+
+    original_digest = semantic_digest(parsed_model)
+    unchanged = MarkdownGNNParser().parse_string(SOURCE)
+    assert unchanged.success and unchanged.model is not None, unchanged.errors
+    assert semantic_digest(unchanged.model) == original_digest
+    for body in BOUNDARY_EXTENSIONS.values():
+        changed = MarkdownGNNParser().parse_string(
+            SOURCE.replace(body, f"{body} Updated.", 1)
+        )
+        assert changed.success and changed.model is not None, changed.errors
+        assert semantic_digest(changed.model) != original_digest
 
 
 @pytest.mark.parametrize(
@@ -186,11 +225,14 @@ def test_parser_keeps_extension_sections_verbatim(parsed_model) -> None:  # type
 )
 def test_private_section_survives_every_format(parsed_model, fmt: GNNFormat) -> None:  # type: ignore[no-untyped-def]
     system = GNNParsingSystem()
-    result = system.parse_string(system.serialize(parsed_model, fmt), fmt)
-    assert result.success, result.errors
-    assert (
-        result.model.extensions["X-Acme-LabBinding"]
-        == parsed_model.extensions["X-Acme-LabBinding"]
+    registered = system.parse_string(system.serialize(parsed_model, fmt), fmt)
+    direct = PARSER_REGISTRY[fmt]().parse_string(
+        SERIALIZER_REGISTRY[fmt]().serialize(parsed_model)
     )
-    markdown = system.serialize(result.model, GNNFormat.MARKDOWN)
-    assert "## X-Acme-LabBinding\nstep: incubate\ntemperature: 37" in markdown
+    for result in (registered, direct):
+        assert result.success and result.model is not None, result.errors
+        assert result.model.extensions == parsed_model.extensions
+        markdown = system.serialize(result.model, GNNFormat.MARKDOWN)
+        assert "## X-Acme-LabBinding\nstep: incubate\ntemperature: 37" in markdown
+        for name, body in BOUNDARY_EXTENSIONS.items():
+            assert f"## {name}\n{body}" in markdown
