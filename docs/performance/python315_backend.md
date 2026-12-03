@@ -58,18 +58,14 @@ input/source drift fail and retain a failed report with available samples.
 Bookends do not prove absence of hostile concurrent replacement or ABA edits.
 The input/repeat caps do not establish a hard wall-clock deadline.
 
-Variable extraction admits only a complete Unicode word before each declaration
-delimiter. A word-boundary guard avoids retrying every suffix of a long word;
-the possessive name quantifier avoids backtracking within that complete word.
-The following whitespace or delimiter cannot consume a word character, so that
-backtracking cannot add a valid match. [Possessive quantifiers are supported
-since Python 3.11](https://docs.python.org/3.11/library/re.html#regular-expression-syntax),
-the producer's declared compatibility floor. Corpus output digests and explicit
-Unicode, multiline, whitespace, digit/underscore and nested-bracket controls
-compare this optimization with the original extraction behavior. A shared scan
-locates names and delimiters. Each declaration kind validates its own values
-and retains its original non-overlapping matches. Result order remains type
-annotations, assignments, then array declarations, with duplicates removed.
+Variable extraction searches for declaration delimiters first. It reads the
+adjacent whitespace and complete Unicode word immediately before each delimiter.
+Python's `str.isspace()` and `str.isalnum()` plus underscores preserve the
+previous regular expression's Unicode whitespace and word classes. Finding
+delimiters first avoids inspecting each numeric word as a potential name.
+Each declaration kind still matches and consumes its own values. Results
+retain type annotations, assignments, then array declarations in order, with
+duplicates removed.
 
 Omitting `--workers` preserves serial processing. An explicit count from 1 to
 256 selects processes unless `--executor thread` is supplied; one effective
@@ -141,6 +137,24 @@ from 0.54937 s to 0.27400 s (2.01×) with both versions pinned to the same core.
 Separate deterministic traces and two-second CPU samples identified variable
 extraction as the main cost. The measurements cover serial headless parsing
 and validation.
+
+### 2026-12-03 Linux delimiter scan
+
+The same 39 authored models (3,222,504 bytes) produced identical normalized
+model results on the delimiter scan and the previous scanner at `9ff11491`.
+On one pinned Linux x86-64 core, seven alternating before/after pairs per
+interpreter each used one warmup, one serial timing and a separate trace.
+The table uses unprofiled wall timings.
+
+| Interpreter | Previous median wall | Delimiter scan median wall | Local speedup |
+| --- | ---: | ---: | ---: |
+| CPython 3.15.2 | 0.11218 s | 0.04535 s | 2.47× |
+| CPython 3.14.10 | 0.11464 s | 0.04517 s | 2.54× |
+
+The largest model contains 2,673,574 characters and 53 declaration delimiters.
+The timings cover serial lightweight parsing and validation of this corpus.
+Long words or whitespace immediately before a delimiter still need to be read,
+and incomplete values still use the existing value patterns.
 
 ### 2026-10-23 source-bound follow-up
 
