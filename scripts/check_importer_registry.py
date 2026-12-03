@@ -17,7 +17,7 @@ one artifact in two forms:
   specification, ``pin-only`` rows carry none). Rows may hold different
   releases: the registry records the release each member actually declares,
   not one estate-wide pin.
-- **Online (``--online``).** Resolves each public default branch to one commit,
+- **Online (``--online``).** Checks archive status and resolves each public default branch to one commit,
   compares the pin file at that commit with the registry, verifies content-hash
   owner bytes at the pinned upstream commit, checks the named workflow for the
   named job, and confirms the row's
@@ -137,6 +137,7 @@ _ROW_RE = re.compile(r"^\|\s*\[([^\]]+)\]\([^)]+\)")
 _ORIGIN_HEAD_QUERY = """query ($name: String!) {
   repository(owner: "ActiveInferenceInstitute", name: $name) {
     isPrivate
+    isArchived
     defaultBranchRef { target { oid } }
   }
 }"""
@@ -271,6 +272,12 @@ def check_schema(registry: Dict[str, Any], findings: Findings) -> None:
             findings,
             "row-visibility",
             f"{repo}: visibility {row.get('visibility')!r} not in {VISIBILITIES}",
+        )
+        _require(
+            isinstance(row.get("archived", False), bool),
+            findings,
+            "row-archived",
+            f"{repo}: archived must be a boolean when declared",
         )
         categories = row.get("evidence_categories")
         _require(
@@ -854,11 +861,22 @@ def check_online(
                 "-f",
                 f"name={repo}",
                 "--jq",
-                ".data.repository | select(.isPrivate == false) | .defaultBranchRef.target.oid // empty",
+                ".data.repository | select(.isPrivate == false) | "
+                "[.defaultBranchRef.target.oid, .isArchived] | @tsv",
             )
-            if head is None or not re.fullmatch(r"[0-9a-f]{40}", head.strip()):
-                raise GhError("public default-branch commit could not be verified")
-            revision = head.strip()
+            readback = re.fullmatch(
+                r"([0-9a-f]{40})\t(true|false)", (head or "").strip()
+            )
+            if readback is None:
+                raise GhError(
+                    "public default-branch commit and archive status could not be verified"
+                )
+            revision, archive_state = readback.groups()
+            if (archive_state == "true") != row.get("archived", False):
+                findings.error(
+                    "origin-archive-drift",
+                    f"{repo}: origin archived={archive_state}, registry archived={row.get('archived', False)}",
+                )
             _check_public_row_online(row, findings, revision)
         except GhError as exc:
             del findings.items[start:]
