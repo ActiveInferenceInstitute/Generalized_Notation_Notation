@@ -1,9 +1,4 @@
-"""``validate_gnn_files`` returns a typed outcome that still reads like its sentinel.
-
-Callers that compared the old ``True`` / ``2`` / ``False`` return value with
-``==`` or tested its truth keep working; the pipeline runner maps the outcome
-to the same exit codes.
-"""
+"""Verify the legacy sentinels and the additive typed directory outcomes."""
 
 from __future__ import annotations
 
@@ -58,9 +53,13 @@ def test_directory_run_returns_typed_outcomes(
         "gnn.type_checker.visualizer.generate_all_visualizations",
         lambda *_args, **_kwargs: [],
     )
-    empty = GNNTypeChecker().validate_gnn_files(tmp_path, tmp_path / "out")
-    assert empty is TypeCheckOutcome.WARNINGS
-    assert empty == 2
+    source = tmp_path / "source"
+    source.mkdir()
+    checker = GNNTypeChecker()
+    legacy = checker.validate_gnn_files(source, tmp_path / "legacy")
+    assert type(legacy) is int and legacy == 2
+    typed = checker.validate_gnn_files_outcome(source, tmp_path / "typed")
+    assert typed is TypeCheckOutcome.WARNINGS
 
 
 def test_step_dispatch_returns_the_exit_code(

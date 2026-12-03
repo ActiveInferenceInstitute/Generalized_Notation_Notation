@@ -1,10 +1,8 @@
 """Outcome judgement for the MCP ``validate_gnn_files`` surface.
 
-``GNNTypeChecker.validate_gnn_files`` returns a ``TypeCheckOutcome``:
-``PASSED`` (exit 0), ``WARNINGS`` (exit 2, SUCCESS_WITH_WARNINGS) or ``FAILED``
-(exit 1). The MCP tool also classifies an untyped ``True`` / ``2`` / ``False``
-strictly: only literal ``True`` is a pass, because ``False == 0`` is true in
-Python and a comparison against zero would turn a hard failure into success.
+The MCP tool classifies the public ``True``, ``2`` and ``False`` results.
+A numeric zero must carry failure because Python equates it with False.
+The typed outcome mapping is also covered.
 """
 
 from pathlib import Path

@@ -104,7 +104,7 @@ def test_injected_selection_is_validated_inside_a_run(
         calls.append((target_dir, step_number, tuple(extensions)))
         return [selected]
 
-    outcome = GNNTypeChecker().validate_gnn_files(
+    outcome = GNNTypeChecker().validate_gnn_files_outcome(
         tmp_path, tmp_path / "out", select_sources=select_sources
     )
     assert calls == [
