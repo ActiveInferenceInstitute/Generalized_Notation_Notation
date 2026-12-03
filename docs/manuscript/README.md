@@ -52,7 +52,7 @@ Published editions have a PDF fixed to their release version.
 The template's Stage 03 renders the PDF, HTML, and slides. Stage 04 validates
 those outputs and writes the publication evidence. Use a disposable template
 checkout at the revision declared in
-`output/data/manuscript_render_manifest.json`, with this repository as a real
+`docs/releases/receipts/manuscript_render_manifest.json`, with this repository as a real
 directory at `projects/active/GeneralizedNotationNotation`.
 
 The [run guide](../RUN_GUIDE.md#manuscript-rendering-and-custody) gives the exact

@@ -129,7 +129,7 @@ That composite action is not a claim about this repository's setup.
 Template Stage 03 renders the PDF, HTML, and slide decks. Stage 04 validates
 the publication and seals the template's evidence. The [custody workflow](../.github/workflows/custody-re-render.yml)
 checks for drift against the template default branch. For reproduction, use the
-revision recorded in `output/data/manuscript_render_manifest.json` at
+revision recorded in `docs/releases/receipts/manuscript_render_manifest.json` at
 `declared_environment.template_revision`.
 
 Prepare the GNN and template environments with their frozen locks. Use a
@@ -177,7 +177,9 @@ uv run --frozen --no-sync python scripts/check_hydrated_prose.py
 ```
 
 Commit the rendered publication and its hydrated inputs, generated figures,
-variables, and custody manifest together. Retain `output/reports/artifact_manifest.json`,
+variables, and `docs/releases/receipts/manuscript_render_manifest.json` together.
+The GNN custody manifest lives outside Template's output inventory and binds
+the completed validation reports. Retain `output/reports/artifact_manifest.json`,
 `validation_report.json`, `rendered_provenance.json`, and
 `manuscript_composition.json` under `output/reports/`, together with
 `output/web/_combined_manuscript.md`. This renewal leaves the previous evidence
