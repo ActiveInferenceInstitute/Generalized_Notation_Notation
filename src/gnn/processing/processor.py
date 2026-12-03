@@ -13,7 +13,7 @@ from typing import Any, Dict, List, Optional, Union
 
 from gnn.processing.discovery import is_model_source_path
 
-_VARIABLE_PREFIX = re.compile(r"(?<!\w)(\w++)\s*([:=\[])")
+_VARIABLE_DELIMITER = re.compile(r"[:=\[]")
 _VARIABLE_VALUES = {
     ":": re.compile(r"\s*\w+"),
     "=": re.compile(r"\s*[^;\n]+"),
@@ -225,20 +225,31 @@ def _extract_variables_lightweight(content: str) -> List[str]:
     Returns:
         List of unique variable names found in the content.
     """
-    # Share the name-and-delimiter scan while retaining the original priority.
-    # Each declaration kind consumes its own values. Only later declarations
-    # of the same kind are skipped when they start inside a consumed value.
+    # Find delimiters before examining names, since numeric payloads contain
+    # many words with no following declaration. A delimiter separates the
+    # adjacent whitespace and word spans of successive candidates.
     variables: dict[str, dict[str, None]] = {
         delimiter: {} for delimiter in _VARIABLE_VALUES
     }
     consumed_until = dict.fromkeys(_VARIABLE_VALUES, 0)
-    for prefix in _VARIABLE_PREFIX.finditer(content):
-        delimiter = prefix.group(2)
-        if prefix.start() < consumed_until[delimiter]:
+    for marker in _VARIABLE_DELIMITER.finditer(content):
+        delimiter = marker[0]
+        name_end = marker.start()
+        # Match the Unicode semantics of regex \s and \w.
+        while name_end > 0 and content[name_end - 1].isspace():
+            name_end -= 1
+        name_start = name_end
+        while name_start > 0:
+            char = content[name_start - 1]
+            if not (char.isalnum() or char == "_"):
+                break
+            name_start -= 1
+        # Each declaration kind consumes its own values.
+        if name_start == name_end or name_start < consumed_until[delimiter]:
             continue
-        value = _VARIABLE_VALUES[delimiter].match(content, prefix.end())
+        value = _VARIABLE_VALUES[delimiter].match(content, marker.end())
         if value is not None:
-            variables[delimiter][prefix.group(1)] = None
+            variables[delimiter][content[name_start:name_end]] = None
             consumed_until[delimiter] = value.end()
 
     return list(dict.fromkeys(name for names in variables.values() for name in names))
