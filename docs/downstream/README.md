@@ -20,7 +20,7 @@ each pin. The December 2 origin checks confirmed GNN v5.4.1 for AILM, Start, `co
 `Step_By_Step_Active_Inference`, `Active_InferAnts`, CEREBRUM, `pymcp`,
 `fundamentals`, and `ants`.
 The December 3 origin checks also confirmed `ActiveInferenceCategoryTheory` and
-`Knowledge-Engineering`, `Garden-of-Iris`, and `AEOS`.
+`Knowledge-Engineering`, `Garden-of-Iris`, `AEOS`, and `institute_website`.
 
 The [released source manifest](https://raw.githubusercontent.com/ActiveInferenceInstitute/Generalized_Notation_Notation/e0ea668cb11c2d941675c24f2c91a91368258901/v5.4.0-source-manifest.json) is also retained
 [in this repository](../../interop/v5.4.0-source-manifest.json) with SHA-256
@@ -183,7 +183,7 @@ test gates and both GNN arms. [Pin file](https://github.com/ActiveInferenceInsti
 | [Start](https://github.com/ActiveInferenceInstitute/Start) | `.github/workflows/ci.yml` at [`884971b`](https://github.com/ActiveInferenceInstitute/Start/blob/884971b74f83964777c11ff4e93e5e421533727b/.github/workflows/ci.yml) | `reference`, `source_pin`, `conformance` <!-- evidence_categories: reference, source_pin, conformance --> |
 | [Symposium](https://github.com/ActiveInferenceInstitute/Symposium) | `.github/workflows/ci.yml` | `reference`, `source_pin`, `conformance` <!-- evidence_categories: reference, source_pin, conformance --> |
 | [gen25](https://github.com/ActiveInferenceInstitute/gen25) | Archived. Historical workflow `.github/workflows/docs.yml` | `reference`, `source_pin`, `conformance` <!-- evidence_categories: reference, source_pin, conformance --> |
-| [institute_website](https://github.com/ActiveInferenceInstitute/institute_website) | `.github/workflows/ci.yml` | `reference`, `source_pin`, `conformance` <!-- evidence_categories: reference, source_pin, conformance --> |
+| [institute_website](https://github.com/ActiveInferenceInstitute/institute_website) | [`.github/workflows/ci.yml`](https://github.com/ActiveInferenceInstitute/institute_website/blob/f536a6fdcdcd0b6ca21e7c8bb09a7363a8ca5aaf/.github/workflows/ci.yml). The [v5.4.1 pin](https://github.com/ActiveInferenceInstitute/institute_website/blob/f536a6fdcdcd0b6ca21e7c8bb09a7363a8ca5aaf/.github/gnn-pin.json) and [conformance guide](https://github.com/ActiveInferenceInstitute/institute_website/blob/f536a6fdcdcd0b6ca21e7c8bb09a7363a8ca5aaf/.github/GNN.md) record the upstream static perception exemplar. The local GNN conformance, site build and full gates passed for [PR #56](https://github.com/ActiveInferenceInstitute/institute_website/pull/56). | `reference`, `source_pin`, `conformance` <!-- evidence_categories: reference, source_pin, conformance --> |
 
 ## Revisions recorded in the repository's own contract
 

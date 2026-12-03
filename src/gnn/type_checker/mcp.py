@@ -47,11 +47,8 @@ def validate_gnn_files_mcp(
             strict=strict,
             estimate_resources=estimate_resources,
         )
-        # ``validate_gnn_files`` returns a TypeCheckOutcome: PASSED (exit 0),
-        # WARNINGS (exit 2, SUCCESS_WITH_WARNINGS), FAILED (exit 1).
-        # ``from_sentinel`` also classifies an untyped True / 2 / False
-        # strictly, so ``False == 0`` can never read as a pass; the returned
-        # value is echoed on refusal so the refusal is diagnosable.
+        # Map the public True / 2 / False values to the three MCP outcomes.
+        # A clean pass requires literal True. The refusal echoes the result.
         result = TypeCheckOutcome.from_sentinel(returned)
         if result is TypeCheckOutcome.PASSED:
             outcome = "completed successfully"

@@ -21,6 +21,7 @@ The writers read either model shape the package produces:
 import json
 import logging
 import pickle  # nosec B403
+import re
 import xml.etree.ElementTree as ET  # nosec B405
 from collections.abc import Iterator
 from pathlib import Path
@@ -54,11 +55,16 @@ def _pretty_xml(root: ET.Element) -> str:
     return str(_xml_parseString(ET.tostring(root)).toprettyxml(indent="  "))  # nosec B318
 
 
-def _write_pretty_xml(root: ET.Element, output_file: Path) -> None:
+def _write_pretty_xml(
+    root: ET.Element, output_file: Path, *, declaration: bool = True
+) -> None:
     """Serialize ``root`` to a pretty-printed XML file at ``output_file``."""
-    xml_str = _pretty_xml(root)
-    with open(output_file, "w", encoding="utf-8") as f:
-        f.write(xml_str)
+    if declaration:
+        content = _pretty_xml(root)
+    else:
+        ET.indent(root, space="  ")
+        content = ET.tostring(root, encoding="unicode")
+    output_file.write_text(content, encoding="utf-8")
 
 
 def _dump_pickle(data: Any, output_file: Path) -> None:
@@ -67,7 +73,9 @@ def _dump_pickle(data: Any, output_file: Path) -> None:
         pickle.dump(data, f)  # nosec B301
 
 
-def _connection_pairs(parsed_content: Dict[str, Any]) -> Iterator[tuple[str, str]]:
+def _expanded_connections(
+    parsed_content: dict[str, Any],
+) -> Iterator[tuple[str, str, dict[str, Any]]]:
     """Expand single endpoints and structured GNN connection groups."""
     for connection in parsed_content.get("connections", []):
         sources = connection.get(
@@ -86,7 +94,12 @@ def _connection_pairs(parsed_content: Dict[str, Any]) -> Iterator[tuple[str, str
                     and isinstance(target, str)
                     and target
                 ):
-                    yield source, target
+                    yield source, target, connection
+
+
+def _connection_pairs(parsed_content: Dict[str, Any]) -> Iterator[tuple[str, str]]:
+    for source, target, _ in _expanded_connections(parsed_content):
+        yield source, target
 
 
 def _variable_entries(model_data: Dict[str, Any]) -> List[tuple[str, str]]:
@@ -129,7 +142,7 @@ def _section_lines(model_data: Dict[str, Any]) -> Dict[str, List[str]]:
 
 
 def _graph_structure(
-    parsed_content: Dict[str, Any],
+    parsed_content: Dict[str, Any], *, source_ids: bool = False
 ) -> tuple[Dict[str, str], list[tuple[str, str]]]:
     """Resolve connection names to emitted graph IDs in stable source order."""
     names = dict.fromkeys(name for name, _ in _variable_entries(parsed_content))
@@ -138,12 +151,69 @@ def _graph_structure(
         names.setdefault(source, None)
         names.setdefault(target, None)
     nodes = {
-        name: f"n{index}"
+        name: name if source_ids else f"n{index}"
         for index, name in enumerate(
             name for name in names if isinstance(name, str) and name
         )
     }
     return nodes, connections
+
+
+def _networkx_graph(model_data: dict[str, Any]) -> "nx.DiGraph":
+    """Build the attributed graph used by the documented Markdown writers."""
+    _configure_networkx()
+    graph = nx.DiGraph(name=model_data.get("name", "GNN_Model"))
+    for entry in model_data.get("variables", []):
+        if isinstance(entry, str) and entry:
+            graph.add_node(entry)
+        elif isinstance(entry, dict) and entry.get("name"):
+            attrs = {key: val for key, val in entry.items() if key != "name"}
+            graph.add_node(entry["name"], **attrs)
+    for entry in model_data.get("statespaceblock", []):
+        if isinstance(entry, dict) and "id" in entry:
+            graph.add_node(
+                entry["id"], **{key: val for key, val in entry.items() if key != "id"}
+            )
+    endpoints = {
+        "source",
+        "target",
+        "sources",
+        "targets",
+        "source_variables",
+        "target_variables",
+        "attributes",
+    }
+    for source, target, connection in _expanded_connections(model_data):
+        attrs = dict(connection.get("attributes") or {})
+        attrs.update(
+            {key: value for key, value in connection.items() if key not in endpoints}
+        )
+        if "sources" in connection or "targets" in connection:
+            attrs["operator"] = connection.get("operator", "-")
+        if not graph.has_node(source):
+            graph.add_node(source, label=source)
+        if not graph.has_node(target):
+            graph.add_node(target, label=target)
+        graph.add_edge(source, target, **attrs)
+    return graph
+
+
+def _xml_tag(value: str) -> str:
+    tag = re.sub(r"[^a-zA-Z0-9_.-]", "_", value)
+    return tag if tag and (tag[0].isalpha() or tag[0] == "_") else "_" + tag
+
+
+def _recursive_model_xml(tag: str, value: Any) -> ET.Element:
+    element = ET.Element(tag)
+    if isinstance(value, dict):
+        for key, child in value.items():
+            element.append(_recursive_model_xml(_xml_tag(str(key)), child))
+    elif isinstance(value, list):
+        for child in value:
+            element.append(_recursive_model_xml(f"{tag}_item", child))
+    else:
+        element.text = str(value)
+    return element
 
 
 def export_to_json(parsed_content: Dict[str, Any], output_file: Path) -> bool:
@@ -205,11 +275,20 @@ def export_to_xml(parsed_content: Dict[str, Any], output_file: Path) -> bool:
         return False
 
 
-def export_to_graphml(parsed_content: Dict[str, Any], output_file: Path) -> bool:
+def export_to_graphml(
+    parsed_content: Dict[str, Any],
+    output_file: Path,
+    *,
+    preserve_source_graph: bool = False,
+) -> bool:
     """Export parsed content to GraphML format."""
     try:
-        # Create GraphML structure
-        node_ids, connections = _graph_structure(parsed_content)
+        if preserve_source_graph and HAS_NETWORKX:
+            nx.write_graphml(_networkx_graph(parsed_content), output_file)
+            return True
+        node_ids, connections = _graph_structure(
+            parsed_content, source_ids=preserve_source_graph
+        )
         root = ET.Element("graphml")
         root.set("xmlns", "http://graphml.graphdrawing.org/xmlns")
 
@@ -257,11 +336,20 @@ def export_to_graphml(parsed_content: Dict[str, Any], output_file: Path) -> bool
         return False
 
 
-def export_to_gexf(parsed_content: Dict[str, Any], output_file: Path) -> bool:
+def export_to_gexf(
+    parsed_content: Dict[str, Any],
+    output_file: Path,
+    *,
+    preserve_source_graph: bool = False,
+) -> bool:
     """Export parsed content to GEXF format."""
     try:
-        # Create GEXF structure
-        node_ids, connections = _graph_structure(parsed_content)
+        if preserve_source_graph and HAS_NETWORKX:
+            nx.write_gexf(_networkx_graph(parsed_content), output_file)
+            return True
+        node_ids, connections = _graph_structure(
+            parsed_content, source_ids=preserve_source_graph
+        )
         root = ET.Element("gexf")
         root.set("xmlns", "http://www.gexf.net/1.2draft")
         root.set("version", "1.2")
@@ -326,9 +414,16 @@ def export_to_json_gnn(model_data: Dict[str, Any], output_file: Path) -> bool:
         return False
 
 
-def export_to_xml_gnn(model_data: Dict[str, Any], output_file: Path) -> bool:
+def export_to_xml_gnn(
+    model_data: Dict[str, Any], output_file: Path, *, recursive_model: bool = False
+) -> bool:
     """Export GNN model data to XML format."""
     try:
+        if recursive_model:
+            tag = _xml_tag(model_data.get("name", "gnn_model"))
+            root = _recursive_model_xml(tag, model_data)
+            _write_pretty_xml(root, output_file, declaration=False)
+            return True
         # Create root element
         root = ET.Element("gnn_model")
         root.set("version", "1.0")
@@ -477,12 +572,7 @@ def export_to_json_adjacency_list(
         logger.warning("export_to_json_adjacency_list requires NetworkX")
         return False
     try:
-        _configure_networkx()
-        node_ids, connections = _graph_structure(model_data)
-        graph = nx.DiGraph(name=model_data.get("name", "GNN_Model"))
-        graph.add_nodes_from(node_ids)
-        graph.add_edges_from(connections)
-        adjacency = nx.readwrite.json_graph.adjacency_data(graph)
+        adjacency = nx.readwrite.json_graph.adjacency_data(_networkx_graph(model_data))
         with open(output_file, "w", encoding="utf-8") as f:
             json.dump(adjacency, f, indent=2, ensure_ascii=False)
         return True

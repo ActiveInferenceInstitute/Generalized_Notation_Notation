@@ -11,9 +11,9 @@ Round-trip **scope** vs **enum size** is documented in **[../SPEC.md](../SPEC.md
 ## Key files
 
 - **`round_trip_tester.py`** — primary round-trip harness (`GNNRoundTripTester`); tune `FORMAT_TEST_CONFIG` in `round_trip_config.py`.
-- **`__init__.py`** — `create_round_trip_tester()`, the factory callers pass to
-  `GNNValidator(round_trip_tester_factory=...)`. `gnn.schema_validator` is in the
-  reader core and must not import this package; this package may import it.
+- **`__init__.py`** — `create_round_trip_tester()`, the factory the package root
+  uses for opt-in validator round trips. Callers can pass this same factory
+  explicitly through `round_trip_tester_factory`.
 - **`README_round_trip.md`** — methodology.
 - **`alignment_status.md`** — alignment snapshot (also references SPEC).
 
