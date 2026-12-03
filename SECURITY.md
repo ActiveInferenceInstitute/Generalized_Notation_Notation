@@ -44,7 +44,8 @@ We are committed to ensuring the security of the GeneralizedNotationNotation (GN
 
 | Version | Supported | Security Coverage |
 | ------- | ------------------ | ----------------- |
-| 5.4.1 | Candidate | Same dependency floors as 5.4.0; `gnn models` registry isolation fix and Zenodo integration metadata |
+| 6.0.0 | Exact release gates required | Existing dependency floors and source-bound release verification. See the [6.0 migration guide](docs/releases/migrating_to_6_0.md). |
+| 5.4.1 | Published 5.4 patch | Same dependency floors as 5.4.0; `gnn models` registry isolation fix and Zenodo integration metadata |
 | 5.4.0 | Current minor series | Same code and dependency floors as 5.3.0; licensing metadata only |
 | 5.3.0 | Previous minor series | Existing dependency floors, explicit structured-input admission and source-bound release verification |
 | 5.2.1 | Previous patch series | Existing dependency floors, bounded receipt admission, read-only importer checks, and owned process cleanup |

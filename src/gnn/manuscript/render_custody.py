@@ -9,8 +9,10 @@ no count moved (the same collectively-stale failure mode SC-3 fixed for the
 token map).
 
 The custody point is a small digest manifest,
-``output/data/manuscript_render_manifest.json``, recorded AFTER a render by
-``scripts/z_record_manuscript_render_manifest.py``:
+``docs/releases/receipts/manuscript_render_manifest.json``, recorded after
+Template validates the render by ``scripts/z_record_manuscript_render_manifest.py``.
+It lives outside Template's output inventory so it can bind that inventory
+without changing it.
 
 * ``variables_sha256`` — the commit-stable checksum of the committed token
   map the render substituted. The strict token gate already pins that map to
@@ -167,7 +169,9 @@ PERMITTED_RENDER_PROFILES: dict[str, dict[str, object]] = {
     },
 }
 
-_MANIFEST_REL = Path("output") / "data" / "manuscript_render_manifest.json"
+_MANIFEST_NAME = "manuscript_render_manifest.json"
+_MANIFEST_REL = Path("docs/releases/receipts") / _MANIFEST_NAME
+_HISTORICAL_MANIFEST_REL = Path("output/data") / _MANIFEST_NAME
 _VARIABLES_REL = Path("output") / "data" / "manuscript_variables.json"
 RENDER_INPUT_ROOT = Path("output") / "manuscript"
 _RECEIPT_REL = Path("output") / "data" / "manuscript_variables_receipt.json"
@@ -181,7 +185,8 @@ _VERBATIM_AUX = ("config.yaml", "preamble.md")
 HYDRATION_FIX = (
     "rerun the full SC-22 ritual (python -m scripts.manuscript_build_figures, "
     "then the template's stage_03_render, evidence preparation, stage_04_validate, then "
-    f"{RECORD_COMMAND}) and commit output/ — regenerating the token map and "
+    f"{RECORD_COMMAND}) and commit output/ with the custody receipt at "
+    f"{_MANIFEST_REL.as_posix()} — regenerating the token map and "
     "re-recording the manifest alone refreshes neither the hydrated prose "
     "nor the PDF evidence"
 )
@@ -237,24 +242,29 @@ def strip_volatile_tokens(variables: dict[str, str]) -> dict[str, str]:
     return {k: v for k, v in variables.items() if k != "GNN_GIT_COMMIT"}
 
 
-def manifest_path(project_root: Path) -> Path:
-    return project_root / _MANIFEST_REL
+def manifest_path(project_root: Path, *, for_write: bool = False) -> Path:
+    """Resolve the custody receipt, including the published historical location."""
+    path = project_root / _MANIFEST_REL
+    if for_write or path.exists() or path.is_symlink():
+        return path
+    historical = project_root / _HISTORICAL_MANIFEST_REL
+    return historical if historical.is_file() else path
 
 
 def load_render_manifest(project_root: Path) -> dict:
     """Read the custody manifest, or raise with the regen instruction."""
     path = manifest_path(project_root)
+    relative = path.relative_to(project_root).as_posix()
     if not path.is_file():
         raise RuntimeError(
-            f"{_MANIFEST_REL.as_posix()} is missing — record it after a "
-            f"render with: {RECORD_COMMAND}"
+            f"{relative} is missing — record it after a render with: {RECORD_COMMAND}"
         )
     try:
         manifest = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError) as exc:
-        raise RuntimeError(f"{_MANIFEST_REL.as_posix()} is unreadable: {exc}") from exc
+        raise RuntimeError(f"{relative} is unreadable: {exc}") from exc
     if not isinstance(manifest, dict):
-        raise RuntimeError(f"{_MANIFEST_REL.as_posix()} is not a JSON object")
+        raise RuntimeError(f"{relative} is not a JSON object")
     return manifest
 
 
@@ -380,7 +390,7 @@ def record_render_manifest(project_root: Path) -> dict:
             for rel in _render_inputs(project_root)
         },
     }
-    path = manifest_path(project_root)
+    path = manifest_path(project_root, for_write=True)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(
         json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8"
