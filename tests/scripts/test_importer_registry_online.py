@@ -164,7 +164,9 @@ def _registry(*rows: Dict[str, Any]) -> Dict[str, Any]:
     return {"schema": "gnn-importer-registry/v1", "importers": list(rows)}
 
 
-def _stub(monkeypatch, contents: Dict[str, str]) -> List[str]:
+def _stub(
+    monkeypatch, contents: Dict[str, str], *, archived: bool = False
+) -> List[str]:
     """Install a ``gh`` stub; return the list it records requested URLs in."""
     seen: List[str] = []
 
@@ -174,7 +176,7 @@ def _stub(monkeypatch, contents: Dict[str, str]) -> List[str]:
         if args[:2] == ("api", "graphql"):
             assert "select(.isPrivate == false)" in args[-1]
             seen.append(f"graphql:{args[5]}")
-            return f"{ORIGIN_HEAD}\n"
+            return f"{ORIGIN_HEAD}\t{json.dumps(archived)}\n"
         url = args[1]
         seen.append(url)
         if url in contents:
@@ -186,6 +188,37 @@ def _stub(monkeypatch, contents: Dict[str, str]) -> List[str]:
 
     monkeypatch.setattr(check_importer_registry, "_gh", _gh)
     return seen
+
+
+@pytest.mark.parametrize(
+    ("declared", "observed", "expected"),
+    [
+        (None, False, "matched"),
+        (True, True, "matched"),
+        (None, True, "drift"),
+        (True, False, "drift"),
+    ],
+)
+def test_online_checks_public_archive_status(monkeypatch, declared, observed, expected):
+    row = _row("Alpha", conformance=False)
+    if declared is not None:
+        row["archived"] = declared
+    _stub(monkeypatch, {".github/gnn-pin.json": PIN_BODY}, archived=observed)
+    findings = check_importer_registry.Findings()
+    observations = check_importer_registry.check_online(_registry(row), findings)
+    assert observations[0]["state"] == expected
+    codes = [finding["code"] for finding in findings.items]
+    assert codes == (["origin-archive-drift"] if expected == "drift" else [])
+
+
+def test_offline_rejects_a_non_boolean_archive_marker():
+    row = _row("Alpha")
+    row.update(archived="true", evidence_categories=["source_pin"])
+    registry = _registry(row)
+    registry["upstream"] = {"tag": "v5.0.3", "commit": COMMIT}
+    findings = check_importer_registry.Findings()
+    check_importer_registry.check_schema(registry, findings)
+    assert [finding["code"] for finding in findings.items] == ["row-archived"]
 
 
 def test_online_reports_a_missing_pointer(monkeypatch) -> None:
@@ -343,7 +376,7 @@ def test_online_degrades_a_transient_failure_to_a_warning(monkeypatch) -> None:
         if args[:2] == ("auth", "status"):
             return "logged in"
         if args[:2] == ("api", "graphql"):
-            return f"{ORIGIN_HEAD}\n" if "name=Alpha" in args else ""
+            return f"{ORIGIN_HEAD}\tfalse\n" if "name=Alpha" in args else ""
         contents_calls.append(args[1])
         raise check_importer_registry.GhError("HTTP 502 from api.github.com")
 
@@ -431,7 +464,7 @@ def test_incomplete_observation_discards_partial_drift(monkeypatch):
         if args[:2] == ("auth", "status"):
             return "ok"
         if args[:2] == ("api", "graphql"):
-            return ORIGIN_HEAD
+            return f"{ORIGIN_HEAD}\tfalse"
         if "gnn-pin.json" in args[1]:
             return '{"commit": "wrong", "tag": "wrong"}'
         raise check_importer_registry.GhError("unavailable", "permission")

@@ -88,8 +88,8 @@ registry checker.
 
 ## Members
 
-Every member runs the same command. The `gate` column is the member's own front
-door, which the arm is added to; it is never replaced by this contract.
+Each importer reaches the shared GNN reader through its own gate. The
+reader column names the entry point or the trust bootstrap that launches it.
 
 <!-- gnn-fep-members:start -->
 | Repository | Role | Gate | Docs index | Manuscript producer | GNN pin | Reader arm |
@@ -97,8 +97,8 @@ door, which the arm is added to; it is never replaced by this contract.
 | [Generalized_Notation_Notation](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation) | upstream | `./run.sh gates` | `docs/README.md` and `docs/INDEX.md` | `scripts/z_generate_manuscript_variables.py` | none: this repository is the upstream | `python -m pytest tests/gnn/test_importers.py` + `scripts/check_importer_registry.py` (upstream: no importer check) |
 | [fep_formal](https://github.com/ActiveInferenceInstitute/fep_formal) | importer | `bash scripts/gate.sh gnn` | `docs/README.md` | none | `specs/gnn-bridge-w2-source-custody/source-pin.json`, party `gnn` | `python -m gnn.importers check --repo .` |
 | [pymdp](https://github.com/ActiveInferenceInstitute/pymdp) | importer | `./gate.sh gnn` | none | none | `.github/gnn-pin.json` | `python -m gnn.importers check --repo .` |
-| [pymcp](https://github.com/ActiveInferenceInstitute/pymcp) | importer | `./run.sh all` | `docs/README.md` and `docs/documentation-index.md` | none | `.github/gnn-pin.json` | `python -m gnn.importers check --repo .` |
-| [Active_InferAnts](https://github.com/ActiveInferenceInstitute/Active_InferAnts) | importer | `./run.sh gate` | `docs/README.md` and `docs/documentation-index.md` | none | `gnn/upstream.json` | `python -m gnn.importers check --repo .` |
+| [pymcp](https://github.com/ActiveInferenceInstitute/pymcp) | importer | `./run.sh all` | `docs/README.md` and `docs/documentation-index.md` | none | `.github/gnn-pin.json` | Shared reader via the v5.4.1 release bootstrap |
+| [Active_InferAnts](https://github.com/ActiveInferenceInstitute/Active_InferAnts) | importer | `./run.sh gate` | `docs/README.md` and `docs/documentation-index.md` | none | `gnn/upstream.json` | Shared reader via the v5.4.1 release bootstrap |
 | [ants](https://github.com/ActiveInferenceInstitute/ants) | importer | `python scripts/gate.py all` | `docs/README.md` and `docs/documentation-index.md` | none | `gnn/upstream.json` | `python -m gnn.importers check --repo .` |
 | [ActInf_RxInfer](https://github.com/ActiveInferenceInstitute/ActInf_RxInfer) | importer | `./run.sh all` | `docs/README.md` and `docs/documentation-index.md` | none | `specs/gnn-pin.json` | `python -m gnn.importers check --repo .` |
 | [ActiveBlockference](https://github.com/ActiveInferenceInstitute/ActiveBlockference) | importer | `uv run python scripts/release_check.py --arm all` | `docs/README.md` and `docs/documentation-index.md` | `scripts/manuscript_variables.py` | `specs/gnn-pin.json` | `python -m gnn.importers check --repo .` |
@@ -118,11 +118,12 @@ door, which the arm is added to; it is never replaced by this contract.
 | [Active_Inference_Ontology](https://github.com/ActiveInferenceInstitute/Active_Inference_Ontology) | importer | `./run.sh all` | `docs/README.md` and `docs/documentation-index.md` | none | `.github/gnn-pin.json` | `python -m gnn.importers check --repo .` |
 <!-- gnn-fep-members:end -->
 
-One member has a gate in a language that cannot import the reader:
-`active_inference_battleship`. It is recorded in the JSON with `install`
-`wrapper`, the `wrapper` file and a `reason`; every other member installs
-nothing and calls the reader directly. `pymdp` calls it from `./gate.sh gnn`,
-which materializes the pinned parser tree and runs the shared module there.
+The JSON records the Bun gate's Python adapter for
+`active_inference_battleship` as a wrapper. Other importers use the shared
+Python reader. For example, `pymdp` builds its pinned parser environment
+in `./gate.sh gnn` and calls the reader there. Importers using the v5.4.1
+release bootstrap verify independently published digests for the bootstrap
+and source manifest before it checks the pinned source and runs the reader.
 
 ## Why the canonical form is a direct call, not a vendored copy
 
