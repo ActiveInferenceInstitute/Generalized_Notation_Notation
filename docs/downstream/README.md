@@ -88,8 +88,9 @@ committed GNN specification or a pin in a dependency declaration; the fourteen
 in the baseline section carry a pin file and a conformance job but no
 specification; the five in the contract section record the revision in their own
 contract. Repositories that only mention GNN in passing are not listed, and
-`Working_Groups` and `aii-org` carry no GNN artifact; `Active_Inference_Un0` and
-`Bots` are empty.
+`Working_Groups` and `aii-org` carry no GNN artifact. The initialized
+`Active_Inference_Un0` and `Bots` repositories have `docs/manuscript/` trees
+and carry no registered GNN model or pin.
 
 ## Refresh contract
 
