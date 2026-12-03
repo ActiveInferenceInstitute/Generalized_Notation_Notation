@@ -19,7 +19,8 @@ SHA-256 against the upstream Git file at that revision. The JSON mirror names
 each pin. The December 2 origin checks confirmed GNN v5.4.1 for AILM, Start, `courses`,
 `Step_By_Step_Active_Inference`, `Active_InferAnts`, CEREBRUM, `pymcp`,
 `fundamentals`, and `ants`.
-The 2026-12-03 origin check also confirmed `ActiveInferenceCategoryTheory`.
+The December 3 origin checks also confirmed `ActiveInferenceCategoryTheory` and
+`Knowledge-Engineering`.
 
 The [released source manifest](https://raw.githubusercontent.com/ActiveInferenceInstitute/Generalized_Notation_Notation/e0ea668cb11c2d941675c24f2c91a91368258901/v5.4.0-source-manifest.json) is also retained
 [in this repository](../../interop/v5.4.0-source-manifest.json) with SHA-256
@@ -174,7 +175,7 @@ test gates and both GNN arms. [Pin file](https://github.com/ActiveInferenceInsti
 | [Garden-of-Iris](https://github.com/ActiveInferenceInstitute/Garden-of-Iris) | `.github/workflows/ci.yml` | `reference`, `source_pin`, `conformance` <!-- evidence_categories: reference, source_pin, conformance --> |
 | [ISSS](https://github.com/ActiveInferenceInstitute/ISSS) | Archived. Historical workflow `.github/workflows/ci.yml` | `reference`, `source_pin`, `conformance` <!-- evidence_categories: reference, source_pin, conformance --> |
 | [Journal_Utilities](https://github.com/ActiveInferenceInstitute/Journal_Utilities) | `.github/workflows/test.yml` | `reference`, `source_pin`, `conformance` <!-- evidence_categories: reference, source_pin, conformance --> |
-| [Knowledge-Engineering](https://github.com/ActiveInferenceInstitute/Knowledge-Engineering) | `.github/workflows/ci.yml` | `reference`, `source_pin`, `conformance` <!-- evidence_categories: reference, source_pin, conformance --> |
+| [Knowledge-Engineering](https://github.com/ActiveInferenceInstitute/Knowledge-Engineering) | [`.github/workflows/ci.yml`](https://github.com/ActiveInferenceInstitute/Knowledge-Engineering/blob/580ea9b1459240f5fbfb6868b3d44a1bacc36084/.github/workflows/ci.yml). The current [pin](https://github.com/ActiveInferenceInstitute/Knowledge-Engineering/blob/580ea9b1459240f5fbfb6868b3d44a1bacc36084/.github/gnn-pin.json) records `v5.4.1` at `1b21e17`. Both source and installed Full gate modes passed the released exemplar and Publishing checks. [Adoption PR #28](https://github.com/ActiveInferenceInstitute/Knowledge-Engineering/pull/28) | `reference`, `source_pin`, `conformance` <!-- evidence_categories: reference, source_pin, conformance --> |
 | [NoOrg](https://github.com/ActiveInferenceInstitute/NoOrg) | `.github/workflows/ci.yml` | `reference`, `source_pin`, `conformance` <!-- evidence_categories: reference, source_pin, conformance --> |
 | [Parr_et_al_2022_ActInf_Textbook](https://github.com/ActiveInferenceInstitute/Parr_et_al_2022_ActInf_Textbook) | `.github/workflows/ci.yml` | `reference`, `source_pin`, `conformance` <!-- evidence_categories: reference, source_pin, conformance --> |
 | [Research-Discovery-Engine](https://github.com/ActiveInferenceInstitute/Research-Discovery-Engine) | Archived. Historical workflow `.github/workflows/ci.yml` | `reference`, `source_pin`, `conformance` <!-- evidence_categories: reference, source_pin, conformance --> |
