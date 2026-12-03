@@ -67,7 +67,7 @@ uv run --frozen --no-sync python scripts/z_verify_fresh_render.py --committed-on
 uv run --frozen --no-sync python -m scripts.manuscript_build_figures
 ```
 
-Use the template revision declared in `output/data/manuscript_render_manifest.json` to reproduce the publication. From a separate checkout of the template containing this repository as a real directory at `projects/active/GeneralizedNotationNotation`, export the measured template revision and build epoch and render the PDF, HTML, and slide decks:
+Use the template revision declared in `docs/releases/receipts/manuscript_render_manifest.json` to reproduce the publication. From a separate checkout of the template containing this repository as a real directory at `projects/active/GeneralizedNotationNotation`, export the measured template revision and build epoch and render the PDF, HTML, and slide decks:
 
 ```bash
 export GNN_TEMPLATE_REVISION="$(git rev-parse HEAD)"
@@ -107,7 +107,7 @@ Commit the manifest with the new publication and Stage 04 evidence. The schedule
 
 The render needs a LaTeX installation providing the packages listed in `docs/manuscript/preamble.md` plus `seqsplit`; the template guards `seqsplit` with `\IfFileExists`, so a missing copy degrades rather than failing the build.
 
-Because the variables file is regenerated before rendering, the counts in the rendered PDF track the repository state at the commit recorded in `output/data/manuscript_variables.json` (e26b54501): a code change that alters, for example, the test inventory (737 test files, 7728 test functions) propagates into the prose on the next regeneration without any manual editing.
+Because the variables file is regenerated before rendering, the counts in the rendered PDF track the repository state at the commit recorded in `output/data/manuscript_variables.json` (d3618d49b): a code change that alters, for example, the test inventory (737 test files, 7731 test functions) propagates into the prose on the next regeneration without any manual editing.
 
 ## Reproducibility Contract
 
