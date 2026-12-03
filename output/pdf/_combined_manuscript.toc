@@ -37,14 +37,14 @@
 \contentsline {subsection}{\numberline {6.2}Validation Gates}{23}{subsection.6.2}%
 \contentsline {subsection}{\numberline {6.3}Manuscript Reproducibility}{24}{subsection.6.3}%
 \contentsline {subsection}{\numberline {6.4}Reproducibility Contract}{24}{subsection.6.4}%
-\contentsline {section}{\numberline {7}Limitations and Next Steps}{25}{section.7}%
-\contentsline {subsection}{\numberline {7.1}Current Limitations}{25}{subsection.7.1}%
-\contentsline {subsection}{\numberline {7.2}Next Steps}{25}{subsection.7.2}%
-\contentsline {section}{\numberline {8}Supplemental Source Surface}{27}{section.8}%
-\contentsline {subsection}{\numberline {8.1}Package Boundaries and Downstream Importers}{27}{subsection.8.1}%
-\contentsline {subsection}{\numberline {8.2}Authored Source Versus Generated Output}{27}{subsection.8.2}%
-\contentsline {section}{\numberline {9}Symbols and Glossary}{29}{section.9}%
-\contentsline {subsection}{\numberline {9.1}Language Constructs}{29}{subsection.9.1}%
-\contentsline {subsection}{\numberline {9.2}Symbols by Model Kind}{30}{subsection.9.2}%
-\contentsline {subsection}{\numberline {9.3}Ontology Bindings and Implementations}{31}{subsection.9.3}%
-\contentsline {section}{\numberline {10}References}{32}{section.10}%
+\contentsline {section}{\numberline {7}Limitations and Next Steps}{26}{section.7}%
+\contentsline {subsection}{\numberline {7.1}Current Limitations}{26}{subsection.7.1}%
+\contentsline {subsection}{\numberline {7.2}Next Steps}{26}{subsection.7.2}%
+\contentsline {section}{\numberline {8}Supplemental Source Surface}{28}{section.8}%
+\contentsline {subsection}{\numberline {8.1}Package Boundaries and Downstream Importers}{28}{subsection.8.1}%
+\contentsline {subsection}{\numberline {8.2}Authored Source Versus Generated Output}{28}{subsection.8.2}%
+\contentsline {section}{\numberline {9}Symbols and Glossary}{30}{section.9}%
+\contentsline {subsection}{\numberline {9.1}Language Constructs}{30}{subsection.9.1}%
+\contentsline {subsection}{\numberline {9.2}Symbols by Model Kind}{31}{subsection.9.2}%
+\contentsline {subsection}{\numberline {9.3}Ontology Bindings and Implementations}{32}{subsection.9.3}%
+\contentsline {section}{\numberline {10}References}{33}{section.10}%

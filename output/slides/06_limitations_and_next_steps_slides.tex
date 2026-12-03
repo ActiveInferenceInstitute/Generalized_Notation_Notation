@@ -253,7 +253,7 @@
 
 \begin{frame}[fragile,allowframebreaks]{Current Limitations}
 \protect\phantomsection\label{current-limitations}
-GNN 5.4.1 is a working system with deliberately scoped boundaries, and
+GNN 6.0.0 is a working system with deliberately scoped boundaries, and
 it is worth stating those boundaries plainly rather than implying
 broader completeness than the artifacts support. The reliability gates
 that underpin our confidence in the system --- the semantic-fidelity
@@ -370,7 +370,7 @@ should hold in mind when interpreting any single end-to-end run.
 \begin{frame}[allowframebreaks]{Next Steps}
 \protect\phantomsection\label{next-steps}
 The roadmap is concrete and staged. The current software version is GNN
-5.4.1. It builds on the three safe-by-design orchestration contracts
+6.0.0. It builds on the three safe-by-design orchestration contracts
 introduced in GNN 3.0.0, which generate and validate data only, with no
 live infrastructure mutation. The first is \emph{durable observation
 streams}: file- and array-backed stream manifests (content-checksummed)
@@ -393,35 +393,34 @@ run-manifest paths, and three new Model Context Protocol tools expose
 them. The unifying discipline across all three is that orchestration
 becomes more capable only as fast as it becomes more inspectable.
 
-The next major release pushes toward bounded autonomy, and it is gated
-behind the 3.0.0 orchestration work for good reason. The intent is to
-promote today's proposal-only candidate-scoring machinery --- which
-already ranks candidate patches using the existing validators,
-model-family ledgers, and interpretability reports --- toward
-\emph{reviewed self-editing of GNN files}. Crucially, the design keeps a
-human in the loop: edits are proposed and applied only after explicit
-user approval, with no automatic source mutation, and the autonomy is
+The roadmap for bounded autonomy builds on the 3.0.0 orchestration work
+and its review gates. The intent is to promote today's proposal-only
+candidate-scoring machinery --- which already ranks candidate patches
+using the existing validators, model-family ledgers, and
+interpretability reports --- toward \emph{reviewed self-editing of GNN
+files}. Crucially, the design keeps a human in the loop: edits are
+proposed and applied only after explicit user approval, with no
+automatic source mutation, and the autonomy is wrapped in policy,
 \end{frame}
 
 \begin{frame}[allowframebreaks]{Next Steps}
-wrapped in policy, rollback, and audit controls before any
-self-modifying or distributed action is permitted. This continues the
-same principle that governs the rest of the system, in the lineage of
-active-inference accounts of self-organizing systems that act to
-minimize free energy under explicit generative models (Friston 2010;
-Parr et al. 2022): an agent should expand its license to act only in
-proportion to the reviewability of what it does. The next-release items
-are not claimed as complete here; they are the recorded direction of
-travel, and each will be evidenced by its own gates when it lands, just
-as the 3.0.0 contracts are evidenced by theirs today. On the model-kind
-axis the same staging applies: extending native hierarchical rendering
-beyond the two-level strategies, broadening continuous reach across the
-remaining registered backends, and populating the reserved recursive
-corpus each arrive with their own gate evidence rather than by prose
+rollback, and audit controls before any self-modifying or distributed
+action is permitted. This continues the same principle that governs the
+rest of the system, in the lineage of active-inference accounts of
+self-organizing systems that act to minimize free energy under explicit
+generative models (Friston 2010; Parr et al. 2022): an agent should
+expand its license to act only in proportion to the reviewability of
+what it does. The next-release items are not claimed as complete here;
+they are the recorded direction of travel, and each will be evidenced by
+its own gates when it lands, just as the 3.0.0 contracts are evidenced
+by theirs today. On the model-kind axis the same staging applies:
+extending native hierarchical rendering beyond the two-level strategies,
+broadening continuous reach across the remaining registered backends,
+and populating the reserved recursive corpus each arrive with their own
 \end{frame}
 
 \begin{frame}[allowframebreaks]{Next Steps}
-assertion.
+gate evidence rather than by prose assertion.
 \end{frame}
 
 \end{document}
