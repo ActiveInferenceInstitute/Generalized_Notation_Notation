@@ -398,8 +398,8 @@
       "pin": {
         "kind": "file",
         "path": ".github/gnn-pin.json",
-        "tag": "v5.4.0",
-        "commit": "e2bba8ae2bb5c656558a59cfa5927229f3f4e436",
+        "tag": "v5.4.1",
+        "commit": "1b21e17a2f0b70857d8dfbdd65ee5fe7f015ae91",
         "schema": "gnn-importer-pin/v1"
       },
       "specs": {
