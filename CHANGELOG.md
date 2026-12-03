@@ -29,9 +29,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/) and [Semantic Ver
 - `GNNTypeChecker.validate_gnn_files` takes the run's model selection as an
   injected `select_sources` (Step 5 passes
   `gnn.pipeline.run_context.selected_model_sources`).
-- `GNNValidator` takes its round-trip tester as `round_trip_tester_factory`
-  (`gnn.testing.create_round_trip_tester`); with `enable_round_trip_testing`
-  and no factory it warns and keeps round-trip testing off.
+- `GNNValidator(enable_round_trip_testing=True)` uses the default tester
+  through the package root. Callers can override it with
+  `round_trip_tester_factory`.
 - `python -m gnn.model_record FILE` (`gnn.model_record.read_model`) returns one
   deterministic `gnn-model-record/v1` document per model: the Markdown parser's
   view with verbatim declarations and extension sections, the extraction
@@ -116,12 +116,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/) and [Semantic Ver
 - The type checker reports `[GNN-E002]` when an `InitialParameterization`
   value's shape contradicts its declared dimensions, in every mode; a strict
   Step 5 run fails on it. Every model under `input/gnn_files` passes.
-- `GNNTypeChecker.validate_gnn_files` returns `TypeCheckOutcome` (`PASSED`,
-  `WARNINGS`, `FAILED`, with `exit_code` 0, 2, 1) instead of `True` / `2` /
-  `False`. The outcome compares equal to the old value and has the same truth
-  value, so `== True`, `== 2` and `if result:` keep working; `is True` needs
-  `is TypeCheckOutcome.PASSED`. `coerce_step_exit_code` reads an outcome's
-  `exit_code`, and the MCP result adds an `outcome` key.
+- `GNNTypeChecker.validate_gnn_files_outcome` adds a typed directory
+  result with `PASSED`, `WARNINGS` and `FAILED` and exit codes 0, 2 and 1.
+  `validate_gnn_files` returns literal `True`, `2` or `False`. Step 5 uses the
+  typed result and the MCP response adds an `outcome` key.
 - One section contract: `gnn.schemas.section_contract` defines the parse level
   (`PARSE_REQUIRED_SECTIONS`, five sections, `GNN-E001`) next to the
   compliance level (`COMPLIANCE_REQUIRED_SECTIONS`, the nine sections the

@@ -358,7 +358,7 @@ def test_validate_gnn_files_estimate_resources_writes_reports(
     success = GNNTypeChecker().validate_gnn_files(
         tmp_path, out, estimate_resources=True
     )
-    assert success is TypeCheckOutcome.PASSED
+    assert success is True
     assert (out / "type_check_results.json").exists()
     assert (out / "type_check_summary.json").exists()
     assert (out / "type_check_summary.md").exists()
@@ -386,7 +386,7 @@ def test_validate_gnn_files_writes_summary_json_envelope(
         (parallel_source / name).write_text(_VALID_MINIMAL, encoding="utf-8")
     parallel_out = tmp_path / "parallel"
     assert (
-        GNNTypeChecker().validate_gnn_files(
+        GNNTypeChecker().validate_gnn_files_outcome(
             parallel_source, parallel_out, file_workers=2
         )
         is TypeCheckOutcome.PASSED
@@ -426,8 +426,7 @@ def test_validate_single_gnn_file_never_raises_on_content_error(
     )
     out = tmp_path / "out"
     success = GNNTypeChecker().validate_gnn_files(tmp_path, out)
-    assert success is TypeCheckOutcome.WARNINGS
-    assert success == 2
+    assert type(success) is int and success == 2
 
 
 def test_validate_gnn_files_no_files_is_warning_exit_2(tmp_path: Path) -> None:
@@ -436,8 +435,7 @@ def test_validate_gnn_files_no_files_is_warning_exit_2(tmp_path: Path) -> None:
     render step. See docs/gnn/testing/SPEC.md."""
     out = tmp_path / "out"
     success = GNNTypeChecker().validate_gnn_files(tmp_path, out)
-    assert success is TypeCheckOutcome.WARNINGS
-    assert success == 2
+    assert type(success) is int and success == 2
     # Artifacts still land so downstream consumers find a summary.
     receipt = json.loads((out / "type_check_results.json").read_text())
     assert receipt["processed_files"] == 0

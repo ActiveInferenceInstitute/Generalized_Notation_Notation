@@ -12,17 +12,19 @@ from gnn.utils import log_step_error, log_step_start, log_step_success, log_step
 
 # The Markdown section reader and the single export writer family
 try:
-    from .format_exporters import _gnn_model_to_dict
-    from .formatters import (
-        HAS_NETWORKX,
+    from .format_exporters import (
+        _gnn_model_to_dict,
         export_to_gexf,
         export_to_graphml,
+        export_to_xml_gnn,
+    )
+    from .formatters import (
+        HAS_NETWORKX,
         export_to_json_adjacency_list,
         export_to_json_gnn,
         export_to_plaintext_dsl,
         export_to_plaintext_summary,
         export_to_python_pickle,
-        export_to_xml_gnn,
     )
 
     FORMAT_EXPORTERS_LOADED = True

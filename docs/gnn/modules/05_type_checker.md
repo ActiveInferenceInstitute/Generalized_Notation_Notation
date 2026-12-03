@@ -97,23 +97,16 @@ warning-level outcome — some files are invalid, or no GNN files were found
 (per the Phase 1.1 widened contract: "nothing to do" is
 `SUCCESS_WITH_WARNINGS`, matching Steps 12/16 and the render step).
 
-`GNNTypeChecker.validate_gnn_files` returns a `TypeCheckOutcome`
-(`src/gnn/type_checker/checking/outcome.py`): `PASSED`, `WARNINGS` or `FAILED`,
-with `exit_code` `0` / `2` / `1`. It replaces the untyped `True` / `2` / `False`
-return value and still compares equal to it (`outcome == 2`, `outcome == False`)
-and tests the same way (`bool(outcome)` is false only for `FAILED`); an
-identity test such as `outcome is True` now needs
-`outcome is TypeCheckOutcome.PASSED` or `outcome.succeeded`. Step 5 returns
-`outcome.exit_code`, and the shared exit-code coercion also accepts the outcome
-itself.
+`GNNTypeChecker.validate_gnn_files` returns literal `True` for clean success,
+integer `2` for warnings, or literal `False` for a hard failure. For a typed
+result, use `validate_gnn_files_outcome`. Its `TypeCheckOutcome` members are
+`PASSED`, `WARNINGS` and `FAILED`, with exit codes 0, 2 and 1. Step 5
+uses the typed method and returns its `exit_code`.
 
-The MCP surface (`type_checker/mcp.py:validate_gnn_files_mcp`) reports the same
-three outcomes but never flattens them: `success` is `True` only for `PASSED`
-(an untyped value counts only when it is literal `True`), `exit_code` is `0` /
-`2` / `1`, `outcome` names the result, and the message names the refusal
-(`failed (checker returned <TypeCheckOutcome.FAILED: 'failed'>)`). A run with
-invalid files — or with no files at all — is therefore reported as a warning,
-never as success.
+The MCP surface (`type_checker/mcp.py:validate_gnn_files_mcp`) reports the
+verdict in `outcome` and `exit_code`. The `success` field is true for a clean
+result. An empty directory returns a warning, as does a directory with
+recoverable validation errors.
 
 ## Resource Estimation Outputs
 

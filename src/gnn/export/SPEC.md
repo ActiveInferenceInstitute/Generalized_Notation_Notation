@@ -9,7 +9,7 @@ Multi-format export generation from parsed GNN models. Pipeline Step 7.
 The export module uses a layered design:
 
 - **`processor.py`** — Orchestrates multi-file and multi-format export workflows (`process_export`, `generate_exports`, `export_single_gnn_file`, `export_model`, `export_gnn_model`). Includes a built-in GNN content parser (`parse_gnn_content`) and `_gnn_model_to_dict`.
-- **`formatters.py`** — The single export writer family. Each writer takes a data dict and an output `Path` and returns `bool` for success; failures are logged. Writers read the Step 7 dictionary from `parse_gnn_content` and the Markdown section dictionary from `format_exporters._gnn_model_to_dict`. Only `export_to_json_adjacency_list` needs NetworkX.
+- **`formatters.py`** — The single export writer family. Each writer takes a data dict and an output `Path` and returns `bool` for success; failures are logged. Writers read the Step 7 dictionary from `parse_gnn_content` and the Markdown section dictionary from `format_exporters._gnn_model_to_dict`. The adjacency writer requires NetworkX. The compatibility graph writers use it for attributed graphs.
 - **`format_exporters.py`** — The Markdown section reader `_gnn_model_to_dict` and the `export_to_*` entry points with the `(ok, message)` call convention, which write through `formatters`. It holds no writer implementations.
 - **`utils.py`** — Module introspection (`get_module_info`, `get_supported_formats`).
 - **`mcp.py`** — Model Context Protocol tool registrations.
@@ -29,7 +29,8 @@ The export module uses a layered design:
 Pickle output uses `.pickle`. `.pkl` is the extension of Apple's PKL language,
 which GNN also parses and serializes (`GNNFormat.PKL`). Export validation still
 reads a `.pkl` file recorded in an export manifest as a pickle, and the parsers
-route a `.pkl` file whose bytes are a binary pickle to `GNNFormat.PICKLE`.
+route a `.pkl` file whose bytes are a binary pickle to `GNNFormat.PICKLE`. The
+explicit `export_to_python_pickle` writer accepts either filename.
 
 ## Key Exports
 
