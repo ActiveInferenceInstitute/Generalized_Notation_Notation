@@ -29,9 +29,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/) and [Semantic Ver
 - `GNNTypeChecker.validate_gnn_files` takes the run's model selection as an
   injected `select_sources` (Step 5 passes
   `gnn.pipeline.run_context.selected_model_sources`).
-- `GNNValidator` takes its round-trip tester as `round_trip_tester_factory`
-  (`gnn.testing.create_round_trip_tester`); with `enable_round_trip_testing`
-  and no factory it warns and keeps round-trip testing off.
+- `GNNValidator(enable_round_trip_testing=True)` uses the default tester
+  through the package root. Callers can override it with
+  `round_trip_tester_factory`.
 - `python -m gnn.model_record FILE` (`gnn.model_record.read_model`) returns one
   deterministic `gnn-model-record/v1` document per model: the Markdown parser's
   view with verbatim declarations and extension sections, the extraction
