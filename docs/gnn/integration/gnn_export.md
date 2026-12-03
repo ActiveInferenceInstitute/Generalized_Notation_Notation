@@ -156,6 +156,18 @@ export_to_python_pickle(gnn_model, "output/exports/model.pickle")  # .pkl is App
 export_to_plaintext_summary(gnn_model, "output/exports/model_summary.txt")
 ```
 
+These `(ok, message)` writers preserve the Markdown section reader's graph
+identifiers and attributes when NetworkX is available. GraphML and GEXF can
+still write the topology with source identifiers without NetworkX. The XML
+writer serializes the full dictionary beneath a sanitized model name. The
+Step 7 format registry continues to use its structured `gnn_model` XML and
+generated graph identifiers.
+
+Automatic Python pickle filenames end in `.pickle`. A caller that still
+needs a binary `.pkl` filename can supply that path to
+`export_to_python_pickle` explicitly. Binary `.pkl` exports remain
+readable, and Apple PKL text keeps its own parser.
+
 ## Semantic Preservation
 
 Export maintains model semantics across formats:

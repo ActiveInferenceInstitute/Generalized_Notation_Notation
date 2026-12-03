@@ -237,16 +237,15 @@ class TestRoundTripTesterInjection:
         assert validator.enable_round_trip_testing is True
         assert isinstance(validator.round_trip_tester, GNNRoundTripTester)
 
-    def test_missing_factory_leaves_round_trip_testing_off(
-        self, caplog: pytest.LogCaptureFixture
-    ) -> None:
-        with caplog.at_level("WARNING", logger="gnn.schema_validator.validator"):
-            validator = GNNValidator(
-                enable_round_trip_testing=True, enable_cross_validation=False
-            )
+    def test_opt_in_without_factory_uses_default_tester(self) -> None:
+        validator = GNNValidator(
+            enable_round_trip_testing=True, enable_cross_validation=False
+        )
 
-        assert validator.enable_round_trip_testing is False
-        assert "round_trip_tester_factory" in caplog.text
+        from gnn.testing.round_trip_tester import GNNRoundTripTester
+
+        assert validator.enable_round_trip_testing is True
+        assert isinstance(validator.round_trip_tester, GNNRoundTripTester)
 
     def test_failing_factory_leaves_round_trip_testing_off(self) -> None:
         def unavailable() -> object:

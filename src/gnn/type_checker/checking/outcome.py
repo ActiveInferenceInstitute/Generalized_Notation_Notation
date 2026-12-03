@@ -1,17 +1,10 @@
 """Typed outcome of a directory type-check run.
 
-:meth:`GNNTypeChecker.validate_gnn_files` returns a :class:`TypeCheckOutcome`.
-It used to return the bare pipeline sentinel ``True`` / ``2`` / ``False``; the
-enum keeps comparing and testing like that sentinel so existing callers keep
-working:
-
-- ``outcome == True``, ``outcome == 2`` and ``outcome == False`` compare the
-  sentinel (``bool(outcome)`` is false only for :attr:`FAILED`, as ``2`` was
-  truthy), and ``hash(outcome)`` equals ``hash(outcome.sentinel)``;
-- ``outcome is True`` no longer holds: compare with
-  ``outcome is TypeCheckOutcome.PASSED`` or use :attr:`succeeded`.
-
-Pipeline code passes :attr:`exit_code` to the step runner.
+:meth:`GNNTypeChecker.validate_gnn_files_outcome` returns the enum and the
+pipeline uses its :attr:`exit_code`. The public
+:meth:`GNNTypeChecker.validate_gnn_files` returns :attr:`sentinel` as literal
+``True``, ``2``, or ``False``. Typed callers can check :attr:`succeeded` or compare
+against the enum members.
 """
 
 from __future__ import annotations
@@ -38,7 +31,7 @@ class TypeCheckOutcome(Enum):
 
     @property
     def sentinel(self) -> bool | int:
-        """The untyped return value this outcome replaces: True, 2 or False."""
+        """The public directory check's return value: True, 2 or False."""
         return _SENTINELS[self.value]
 
     @classmethod

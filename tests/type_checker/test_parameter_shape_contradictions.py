@@ -100,7 +100,7 @@ def test_strict_directory_run_fails_on_a_shape_contradiction(
     strict = GNNTypeChecker().validate_gnn_files(
         source, tmp_path / "strict", strict=True
     )
-    assert not strict
+    assert strict is False
 
 
 def _runnable_models() -> list[Path]:
