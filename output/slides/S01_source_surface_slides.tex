@@ -260,7 +260,7 @@ separately so that the boundary between hand-written source and
 reproducible output stays explicit.
 
 The \texttt{src/} tree is the executable core of GNN. It is organized
-into 45 Python packages spanning 823 source files and roughly 247425
+into 45 Python packages spanning 823 source files and roughly 247533
 lines of code. Alongside these packages sit the 25 top-level step
 modules (0--24) that implement the numbered pipeline as thin
 orchestrators delegating into the packages, each module owning one stage
@@ -354,7 +354,7 @@ pin records and validates the member's specifications with the installed
 parser. Step By Step pins a Git revision in \texttt{pyproject.toml} and
 runs \texttt{gnn\ validate\ -\/-strict} on its authored models through
 its locked local gate. \breaktt{docs/downstream/importers.json} registers
-43 importers, of which 24 pin the v5.4.0 release by tag and commit.
+43 importers, of which 23 pin the v5.4.0 release by tag and commit.
 \breaktt{scripts/check\_importer\_registry.py} checks the registry
 against its prose form and this repository's tags without network
 access. The \texttt{-\/-online} mode compares each public row with the
