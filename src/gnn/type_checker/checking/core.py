@@ -159,9 +159,10 @@ class GNNTypeChecker:
       re-keys the same verdict as ``is_valid``; renderers accept either.
     - :meth:`check_file` returns the CLI 4-tuple
       ``(valid, errors, warnings, result_dict)`` derived from the dict.
-    - :meth:`validate_gnn_files` returns a :class:`TypeCheckOutcome`
-      (``PASSED`` exit 0, ``WARNINGS`` exit 2, ``FAILED`` exit 1) that still
-      compares equal to the former ``True`` / ``2`` / ``False`` sentinel.
+    - :meth:`validate_gnn_files` returns the public ``True`` / ``2`` /
+      ``False`` sentinel.
+    - :meth:`validate_gnn_files_outcome` returns the typed outcome with exit
+      codes 0, 2, and 1, respectively.
     """
 
     def __init__(self, strict_mode: bool = False) -> None:
@@ -250,8 +251,28 @@ class GNNTypeChecker:
         *,
         select_sources: Optional[SourceSelection] = None,
         **kwargs: Any,
+    ) -> bool | int:
+        """Validate a directory and return literal True, 2 (warnings), or False."""
+        return self.validate_gnn_files_outcome(
+            target_dir,
+            output_dir,
+            verbose=verbose,
+            cancel_token=cancel_token,
+            select_sources=select_sources,
+            **kwargs,
+        ).sentinel
+
+    def validate_gnn_files_outcome(
+        self,
+        target_dir: Path,
+        output_dir: Path,
+        verbose: bool = False,
+        cancel_token: Any = None,
+        *,
+        select_sources: Optional[SourceSelection] = None,
+        **kwargs: Any,
     ) -> TypeCheckOutcome:
-        """Validate every GNN file in a directory.
+        """Validate every GNN file in a directory and return a typed outcome.
 
         Args:
             target_dir: Directory containing GNN files to validate.
