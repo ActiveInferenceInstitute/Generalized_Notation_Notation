@@ -16,6 +16,10 @@ benchmarking.
 
 ## Pinned GNN revision
 
+Origin `main` at [`82b14af2`](https://github.com/ActiveInferenceInstitute/Active_InferAnts/blob/82b14af275947aabac55029b2a72f381dd1346c7/gnn/upstream.json) declares `v5.4.1` at `1b21e17a2f0b70857d8dfbdd65ee5fe7f015ae91`. The project’s `./run.sh gnn` arm checks the model with the released bootstrap. [Adoption and local conformance PR #60](https://github.com/ActiveInferenceInstitute/Active_InferAnts/pull/60) records the exact tested candidate.
+
+Earlier v5.4.0 observation.
+
 Origin `main` at [`2a60e2f9`](https://github.com/ActiveInferenceInstitute/Active_InferAnts/blob/2a60e2f97c32c85a0310cd1db3e1a53753ba7be7/gnn/upstream.json)
 declares `v5.4.0` at `e2bba8ae2bb5c656558a59cfa5927229f3f4e436` in `gnn/upstream.json`
 (observed 2026-11-30).

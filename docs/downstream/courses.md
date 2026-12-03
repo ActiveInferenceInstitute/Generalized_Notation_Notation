@@ -5,6 +5,10 @@ teaches the notation using a lab and maintained model examples. Its
 [model guide](https://github.com/ActiveInferenceInstitute/courses/blob/289a8cdd39853f5f650d19541bda71775f5b6f21/course_development/gnn/01_gnn_syntax/models/README.md)
 records the provenance of the exemplars.
 
+The [pin qualified in PR #50](https://github.com/ActiveInferenceInstitute/courses/blob/129fc665c8e3418aaef0ab50c85b29520f1b56c7/.github/gnn-pin.json) records `v5.4.1` at `1b21e17a2f0b70857d8dfbdd65ee5fe7f015ae91`. The [adoption PR](https://github.com/ActiveInferenceInstitute/courses/pull/50) records the local GNN conformance checks.
+
+Earlier v5.4.0 observation.
+
 The [pin on `main`](https://github.com/ActiveInferenceInstitute/courses/blob/4bf57868b53c0c5aded8a94e980814cad79661f5/.github/gnn-pin.json)
 read on 2026-11-30 records `v5.4.0` at `e2bba8ae2bb5c656558a59cfa5927229f3f4e436`.
 The [CI workflow](https://github.com/ActiveInferenceInstitute/courses/blob/4bf57868b53c0c5aded8a94e980814cad79661f5/.github/workflows/ci.yml)
