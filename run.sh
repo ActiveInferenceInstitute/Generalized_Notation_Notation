@@ -30,8 +30,11 @@ cd "$(dirname "$0")"
 # and the CI gate are the same evidence class: a fixed hash seed keeps dict and
 # set iteration order stable, which JSON outputs and test order can observe,
 # and `src` on the path matches the editable-package layout CI imports from.
+# The entry is absolute: a child process that a test starts in another working
+# directory must still import this checkout's `gnn`, not whichever checkout an
+# editable install or a relative `src` would resolve to from there.
 export PYTHONHASHSEED=0
-export PYTHONPATH="src${PYTHONPATH:+:$PYTHONPATH}"
+export PYTHONPATH="$(pwd -P)/src${PYTHONPATH:+:$PYTHONPATH}"
 
 need_uv() {
     command -v uv >/dev/null || {
