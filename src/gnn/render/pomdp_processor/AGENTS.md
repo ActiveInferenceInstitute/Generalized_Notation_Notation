@@ -12,7 +12,7 @@
 
 **Version**: [pyproject.toml](../../../../pyproject.toml) (canonical)
 
-**Last Updated**: 2026-09-28
+**Last Updated**: 2026-12-06
 
 ## File Structure
 
@@ -90,6 +90,20 @@ canonicalizes time-indexed B_t to that order (`_canonical.py`) and
 (`_canonical.py`) builds the strict canonical A/B/C/D/E contract used by
 renderers, delegating to `build_canonical_pomdp_spec` when pre-canonical
 matrices are absent (`_canonical.py`).
+
+Factored composition (`_compose_factored_pomdp`) builds the joint space from
+the state factors and observation modalities, leaving out next-state and
+next-observation aliases (`role == "bookkeeping"`). `_match_descriptor_index`
+binds each `A_*`/`C_*` matrix to one modality and each `B_*`/`D_*` matrix to
+one factor. Candidates must have the required size. A declared connection
+(`A_qc>o_qc`) decides first, then a descriptor named exactly by the key suffix,
+then the descriptor bound to the sibling matrix with that suffix (`C_qc`
+follows `A_qc`, `D_f1` follows `B_f1`), then the earlier substring and size
+fallbacks. `_match_state_indices_for_matrix` binds an `A_*` matrix's state
+axes to its connected parents when their sizes match, in declaration order or
+else in the written order. Ambiguous bindings raise and name the missing
+connection. The THRML factor composer passes the spec's connections to the
+same binding.
 
 ## Public Surface (facade contract)
 
@@ -207,7 +221,7 @@ uv run --extra dev python -m pytest \
 
 ---
 
-**Last Updated**: 2026-09-28
+**Last Updated**: 2026-12-06
 **Maintainer**: GNN Pipeline Team
 **Status**: ✅ Production Ready
 **Version**: [pyproject.toml](../../../../pyproject.toml) (canonical)
