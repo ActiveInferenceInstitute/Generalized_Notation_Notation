@@ -3,7 +3,7 @@
 Verifies recursive discovery in ``gnn.render.processor``:
 
 1. ``process_render(..., recursive=True)`` walks every nested model folder.
-   All 39 model sources receive current receipts: 30 render and nine unsupported
+   All 40 model sources receive current receipts: 30 render and ten unsupported
    model contracts receive explicit receipts. Private malformed fixtures retain
    strict scientific rejection coverage. Documentation is excluded.
 2. Passing ``recursive=False`` via kwargs reverts to a top-level-only glob, so
@@ -24,7 +24,7 @@ from gnn.render.processor import process_render
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 EXEMPLAR_DIR = REPO_ROOT / "input" / "gnn_files"
-EXPECTED_EXEMPLAR_COUNT = 39
+EXPECTED_EXEMPLAR_COUNT = 40
 EXPECTED_UNSUPPORTED_SOURCES = {
     "discrete/deep_planning_horizon.md": "unsupported-planning",
     "hierarchical/hierarchical_pomdp.md": "unsupported-execution-contract",
@@ -35,6 +35,7 @@ EXPECTED_UNSUPPORTED_SOURCES = {
     "continuous/factored_continuous_lgssm.md": "unsupported-factored-continuous",
     "discrete/time_varying_dynamics.md": "unsupported-nonstationary",
     "discrete/regime_switched_dynamics.md": "unsupported-nonstationary",
+    "structured/factored_multimodality.md": "unsupported-rxinfer",
 }
 EXPECTED_RENDERED_COUNT = EXPECTED_EXEMPLAR_COUNT - len(EXPECTED_UNSUPPORTED_SOURCES)
 

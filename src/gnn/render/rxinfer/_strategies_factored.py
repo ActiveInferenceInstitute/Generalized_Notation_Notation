@@ -37,8 +37,11 @@ def _generate_factored_code(
     if num_modalities != 2:
         problems.append(f"num_modalities is {num_modalities}, native path requires 2")
     if problems:
+        # A typed refusal: this frame's native factored model is the
+        # two-factor, two-modality layout above. Other factored layouts render
+        # on the frames that compose them; RxInfer never flattens them.
         raise ValueError(
-            f"factored model {model_name} cannot render natively: "
+            f"unsupported-rxinfer: factored model {model_name} cannot render natively: "
             + "; ".join(problems)
             + ". The joint composition is not a fallback for this kind — a "
             "factored model without per-factor matrices is a contract "

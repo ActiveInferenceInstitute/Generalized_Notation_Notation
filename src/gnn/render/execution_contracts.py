@@ -42,6 +42,7 @@ REFUSAL_CLASSES = (
     "nonstationary",
     "planning",
     "pomdp-extraction",
+    "rxinfer",
     "thrml",
 )
 

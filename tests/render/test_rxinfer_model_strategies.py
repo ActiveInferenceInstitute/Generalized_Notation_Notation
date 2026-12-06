@@ -43,7 +43,7 @@ from gnn.render.rxinfer.rxinfer_renderer import render_gnn_to_rxinfer
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 GNN_FILES = PROJECT_ROOT / "input" / "gnn_files"
 
-EXEMPLAR_COUNT = 39
+EXEMPLAR_COUNT = 40
 # The intended kind for every non-flat exemplar; everything else is FLAT.
 EXPECTED_NON_FLAT = {
     "continuous/continuous_navigation.md": ModelKind.CONTINUOUS,
@@ -65,6 +65,7 @@ EXPECTED_NON_FLAT = {
     "multiagent/multi_agent_coordination_acceptance.md": ModelKind.MULTI_AGENT,
     "multiagent/stigmergic_swarm.md": ModelKind.MULTI_AGENT,
     "structured/factorized_posterior.md": ModelKind.FACTORED,
+    "structured/factored_multimodality.md": ModelKind.FACTORED,
 }
 
 
@@ -184,6 +185,7 @@ class TestExemplarKindTaxonomy:
                 "continuous/factored_continuous_lgssm.md": ("unsupported-composition"),
                 "discrete/time_varying_dynamics.md": ("unsupported-nonstationary"),
                 "discrete/regime_switched_dynamics.md": ("unsupported-nonstationary"),
+                "structured/factored_multimodality.md": "unsupported-rxinfer",
             }
             if rel in receipted:
                 success, message, _warnings = render_gnn_to_rxinfer(spec, script)
@@ -200,7 +202,7 @@ class TestExemplarKindTaxonomy:
                 outcomes["rendered"].add(rel)
         assert not failures, "render failures:\n" + "\n".join(failures)
         assert len(outcomes["rendered"]) == 30
-        assert len(outcomes["unsupported"]) == 9
+        assert len(outcomes["unsupported"]) == 10
         assert set.union(*outcomes.values()) == {
             str(path.relative_to(GNN_FILES)) for path in _exemplar_files()
         }

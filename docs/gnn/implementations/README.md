@@ -22,6 +22,7 @@ these capabilities. Its maintained default set excludes experimental
 | Source contract | Backend boundary |
 |---|---|
 | Categorical | PyMDP, RxInfer.jl, ActiveInference.jl, JAX, DisCoPy, PyTorch, NumPyro, Stan and bnlearn accept categorical state space. Each backend has its own composition and inference limits. |
+| Factored categorical state with several modalities | PyMDP, ActiveInference.jl, JAX, DisCoPy, PyTorch, NumPyro, Stan and THRML render the [factored inspection exemplar](../../../input/gnn_files/structured/factored_multimodality.md) through the shared joint composition. Each `A_*`/`C_*` matrix binds to its modality and each `B_*`/`D_*` matrix to its factor through the declared connections, then exact names. RxInfer.jl refuses layouts other than its native two-factor, two-modality model with `unsupported-rxinfer`; bnlearn refuses component matrices with `unsupported-bnlearn`. |
 | Single linear-Gaussian block | JAX, RxInfer.jl, PyTorch, NumPyro, Stan and ngc-learn admit the state space. Consult the backend guide for filtering, sampling, and controller semantics. |
 | Independent per-factor linear-Gaussian blocks | JAX admits the [factored exemplar](../../../input/gnn_files/continuous/factored_continuous_lgssm.md). |
 | Explicit independent linear-Gaussian agents | JAX and RxInfer admit the [independent-agent exemplar](../../../input/gnn_files/continuous/independent_gaussian_agents.md). A shared flat Gaussian block plus an agent count leaves the agent semantics unspecified and is refused. |

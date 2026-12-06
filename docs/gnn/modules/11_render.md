@@ -93,7 +93,7 @@ The canonical renderer (`rxinfer_renderer.py`) then dispatches to a per-kind str
 |---|---|---|
 | FLAT | `FlatStrategy` | `pomdp_model` — batch smoothing by default, or per-timestep filtering when `inference_mode: online` is declared in ModelParameters (or passed as a render option) |
 | HIERARCHICAL | `HierarchicalStrategy` | `hierarchical_pomdp_model` for two-level exemplars (context latent coupled into the fast prior via `A_level2`, mean-field constraints + initialization); 3+ declared levels render as the documented joint composition |
-| FACTORED | `FactoredStrategy` | `factored_pomdp_model` — native mean-field two-factor model with multi-parent likelihood (`DiscreteTransition(s1, A_m0, s2)`), per-factor posteriors |
+| FACTORED | `FactoredStrategy` | `factored_pomdp_model` — native mean-field two-factor model with multi-parent likelihood (`DiscreteTransition(s1, A_m0, s2)`), per-factor posteriors. Other factored layouts receive a typed `unsupported-rxinfer` refusal rather than a joint composition |
 | CONTINUOUS | `ContinuousStrategy` | `continuous_pomdp_model` — linear-Gaussian state space built from `F`/`H`/`Q`/`R` + Gaussian prior in InitialParameterization; beliefs are posterior means, VFE validation is sign-agnostic |
 | LEARNING | `LearningStrategy` | `learning_pomdp_model` — likelihood matrix `A` learned as a latent `DirichletCollection` from `dirichlet_A` pseudo-counts, jointly with states; reports learned-A mean and prior/posterior distance to the true A |
 | MULTI_AGENT | `MultiAgentStrategy` | joint composition with the true kind stamped in `runtime_metadata`; per-agent marginals are recovered downstream from the `state_factors` echo |

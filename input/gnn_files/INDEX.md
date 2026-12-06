@@ -37,6 +37,7 @@ contracts accordingly. Live per-backend counts come from the current run's
 | Non-stationary dynamics (`B_t` phases / regime switching) | `discrete/time_varying_dynamics.md`, `discrete/regime_switched_dynamics.md` |
 | Multi-agent & stigmergy (v3+ features) | `multiagent/stigmergic_swarm.md` |
 | Hierarchical / deep temporal models | `hierarchical/hierarchical_pomdp.md` |
+| Factored state with several observation modalities | `structured/factorized_posterior.md` → `structured/factored_multimodality.md` |
 | Parameter learning | `learning/dirichlet_likelihood_learning.md` |
 | Precision & curiosity mechanisms | `precision/precision_weighted.md`, `precision/curiosity_driven_agent.md` |
 | Causal models (bnlearn export) | `discrete/bnlearn_causal_model.md` |
@@ -104,6 +105,7 @@ contracts accordingly. Live per-backend counts come from the current run's
 
 ### structured/
 - [factorized_posterior.md](structured/factorized_posterior.md)
+- [factored_multimodality.md](structured/factored_multimodality.md) — two equal-sized state factors and three equal-sized modalities (`o_qc`, `o_gauge`, `o_trip`) whose likelihoods read different factor subsets; the declared connections bind each matrix. PyMDP, ActiveInference.jl, JAX, DisCoPy, PyTorch, NumPyro, Stan and THRML render it; RxInfer.jl (`unsupported-rxinfer`, native two-modality layout only) and bnlearn (`unsupported-bnlearn`) refuse it
 
 ## Running an example
 
