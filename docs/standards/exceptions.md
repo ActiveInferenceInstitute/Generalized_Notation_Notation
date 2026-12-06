@@ -7,7 +7,7 @@
   the [repository TO-DO](../../TO-DO.md) M-03 row: 304+ files carry broad
   handlers; spot-checked sites log and emit structured receipts) plus the
   file:line exemplars below, all re-verified in this tree at authoring time.
-- **Baseline:** 1144 occurrences under `src/gnn/`
+- **Baseline:** 1131 occurrences under `src/gnn/`
   (counted by
   [`scripts/check_gnn_doc_patterns.py`](../../scripts/check_gnn_doc_patterns.py)
   `EXCEPT_EXCEPTION_BASELINE`). Historical: 1183 at the wave-6 base;
@@ -50,6 +50,10 @@
   forced cleanup `RuntimeError` are exercised by the adapter's own test file,
   so the set is measured, not guessed; logging and the structured result are
   unchanged.
+
+  2026-12-06: re-measured at 1131 in this tree; later changes had narrowed or
+  removed 13 handlers without moving the gate, so the baseline is tightened to
+  the measured count and the reduction cannot be spent without a decision note.
 
 ## Purpose
 

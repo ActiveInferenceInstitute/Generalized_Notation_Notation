@@ -18,3 +18,10 @@ factor. For example, the
 [factorized posterior model](structured/factorized_posterior.md) stores
 `B_f0[action, previous_state, next_state]`. Factored rendering warns when an
 undeclared tensor has more than one stochastic reading.
+
+Factored rendering binds each `A_*`/`C_*` matrix to one observation modality
+and each `B_*`/`D_*` matrix to one state factor. A declared connection such
+as `A_qc>o_qc` or `s_f0>A_qc` decides first, then a modality or factor named
+by the matrix suffix. Connect each likelihood to its parent factors when
+several factors or modalities share a size, as the
+[factored inspection model](structured/factored_multimodality.md) does.

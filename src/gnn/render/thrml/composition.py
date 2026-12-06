@@ -230,12 +230,20 @@ def _compose_factors(
 
     structured = spec.get("structured_pomdp") or {}
     params = spec.get("model_parameters") or {}
-    factors = structured.get("state_factors") or params.get("state_factors") or []
-    modalities = (
-        structured.get("observation_modalities")
+    # Next-state/next-observation aliases (``s_prime``, ``o_prime``) are not
+    # factors of the joint space the shared composer builds.
+    factors = [
+        item
+        for item in structured.get("state_factors") or params.get("state_factors") or []
+        if item.get("role") != "bookkeeping"
+    ]
+    modalities = [
+        item
+        for item in structured.get("observation_modalities")
         or params.get("observation_modalities")
         or []
-    )
+        if item.get("role") != "bookkeeping"
+    ]
     controls = structured.get("control_factors") or params.get("control_factors") or []
     if not factors or not modalities:
         raise UnsupportedTHRMLModel(
@@ -316,6 +324,13 @@ def _compose_factors(
         control_factors=deepcopy(controls),
         matrices=deepcopy(matrices),
         model_parameters=deepcopy(params),
+        # The declared wiring binds each A_*/C_* to its modality and each
+        # B_*/D_* to its factor when names alone are ambiguous.
+        connections=[
+            (str(edge["source"]), str(edge["relation"]), str(edge["target"]))
+            for edge in spec.get("connections") or []
+            if isinstance(edge, dict) and {"source", "relation", "target"} <= set(edge)
+        ],
         model_name=spec.get("model_name", "GNN model"),
         gnn_section=spec.get("gnn_section"),
         num_timesteps=schedule["num_timesteps"],

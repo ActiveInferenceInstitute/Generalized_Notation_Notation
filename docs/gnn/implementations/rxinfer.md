@@ -30,7 +30,7 @@ never free-text scanning of the source.
 |---|---|---|
 | `FLAT` | `FlatStrategy` | `pomdp_model` — batch smoothing by default, or per-timestep filtering in [online mode](#online-mode) |
 | `HIERARCHICAL` | `HierarchicalStrategy` | `hierarchical_pomdp_model` — native two-level; the context latent enters the fast-state prior through the column-normalized `A_level2` (the model's `A_ctx` argument). Mean-field constraints *and* marginal initialization are both required on RxInfer 6.1.0. Three or more declared levels render as the documented joint composition |
-| `FACTORED` | `FactoredStrategy` | `factored_pomdp_model` — native mean-field two-factor model with a multi-parent likelihood, `DiscreteTransition(s1, A_m0, s2)` |
+| `FACTORED` | `FactoredStrategy` | `factored_pomdp_model` — native mean-field two-factor model with a multi-parent likelihood, `DiscreteTransition(s1, A_m0, s2)`. Other factored layouts receive a typed `unsupported-rxinfer` refusal rather than a joint composition |
 | `CONTINUOUS` | `ContinuousStrategy` | `continuous_pomdp_model` — native linear-Gaussian state space from `F`/`H`/`Q`/`R` plus `prior_mean`/`prior_cov`. Beliefs are posterior *means* alongside `posterior_cov`, and VFE validation is sign-agnostic because a Gaussian Bethe free energy is routinely negative |
 | `LEARNING` | `LearningStrategy` | `learning_pomdp_model` — `A` is learned jointly with the states as `DirichletCollection(dirichlet_A)`; `a_learning_improved` is a hard validation gate |
 | `MULTI_AGENT` | `MultiAgentStrategy` | joint composition stamping the true kind. There is no native multi-agent `@model`; per-agent marginals are recovered downstream by `compute_per_factor_beliefs()` from the `state_factors` echo |
