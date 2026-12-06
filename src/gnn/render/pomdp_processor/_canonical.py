@@ -3,7 +3,8 @@
 
 import itertools
 import logging
-from typing import TYPE_CHECKING, Any, Dict, List, Optional
+import re
+from typing import TYPE_CHECKING, Any, Dict, List, Optional, Sequence
 
 import numpy as np
 
@@ -23,6 +24,56 @@ if TYPE_CHECKING:
     from gnn.extract.pomdp_extractor import POMDPStateSpace
 
 logger = logging.getLogger(__name__)
+
+#: Relation tokens of a ``## Connections`` line, longest first.
+_CONNECTION_RELATION = re.compile(r"\s*(?:->|>|-|\|)\s*")
+_CONNECTION_NAME = re.compile(r"[A-Za-z_\u03c0][A-Za-z0-9_\u03c0]*")
+
+
+def _connection_neighbours(connections: Any) -> Dict[str, List[str]]:
+    """Map each name in ``## Connections`` to the names it is connected to.
+
+    Connections are ``(source, relation, target)`` triples or the
+    ``{"source", "relation", "target"}`` records of a rendered spec. A line
+    may chain groups (``(s_f0) -> (A_m0) -> (o_m0)``); each adjacent pair of
+    groups connects every name of one group with every name of the other.
+    Neighbours keep their written order, which for ``(s_f0, s_f1)>A_m0`` is
+    the parent order.
+    """
+    neighbours: Dict[str, List[str]] = {}
+    for connection in connections or []:
+        if isinstance(connection, dict):
+            source, target = connection.get("source"), connection.get("target")
+        elif isinstance(connection, (list, tuple)) and len(connection) >= 3:
+            source, target = connection[0], connection[2]
+        else:
+            continue
+        if source is None or target is None:
+            continue
+        groups = [str(source), *_CONNECTION_RELATION.split(str(target))]
+        names = [_CONNECTION_NAME.findall(group) for group in groups]
+        for left, right in zip(names, names[1:]):
+            for side, others in ((left, right), (right, left)):
+                for name in side:
+                    bucket = neighbours.setdefault(name, [])
+                    bucket.extend(other for other in others if other not in bucket)
+    return neighbours
+
+
+def _descriptor_size(descriptor: Dict[str, Any]) -> int:
+    return int(descriptor.get("size") or -1)
+
+
+def _key_suffix(matrix_key: str) -> str:
+    return (
+        matrix_key.split("_", 1)[1].lower() if "_" in matrix_key else matrix_key.lower()
+    )
+
+
+def _descriptor_aliases(descriptor: Dict[str, Any]) -> set[str]:
+    """A descriptor's full name and, for ``o_qc``/``s_f0``, the part after the role prefix."""
+    name = str(descriptor.get("name", "")).lower()
+    return {name, name.split("_", 1)[1]} if "_" in name else {name}
 
 
 class _CanonicalSpecMixin(_POMDPProcessorSupportMixin):
@@ -139,18 +190,29 @@ class _CanonicalSpecMixin(_POMDPProcessorSupportMixin):
     def _compose_factored_pomdp(
         self, pomdp_space: "POMDPStateSpace"
     ) -> tuple[Dict[str, Any], Dict[str, Dict[str, Any]]]:
-        """Compose factored POMDP matrices into a joint PyMDP model without dropping factors."""
+        """Compose factored POMDP matrices into a joint PyMDP model without dropping factors.
+
+        Each ``A_*``/``C_*`` matrix binds to one observation modality and each
+        ``B_*``/``D_*`` matrix to one state factor through
+        :meth:`_match_descriptor_index`; an ``A_*`` matrix binds its state axes
+        through :meth:`_match_state_indices_for_matrix`. Next-state and
+        next-observation aliases (``role == "bookkeeping"``, such as
+        ``o_prime``) are not factors of the joint space.
+        """
         matrices = getattr(pomdp_space, "matrices", None) or {}
         state_factors = [
             factor
             for factor in (getattr(pomdp_space, "state_factors", None) or [])
-            if factor.get("size")
+            if factor.get("size") and factor.get("role") != "bookkeeping"
         ]
         obs_modalities = [
             modality
             for modality in (getattr(pomdp_space, "observation_modalities", None) or [])
-            if modality.get("size")
+            if modality.get("size") and modality.get("role") != "bookkeeping"
         ]
+        neighbours = _connection_neighbours(getattr(pomdp_space, "connections", None))
+        likelihood_modalities: Dict[str, int] = {}
+        transition_factors: Dict[str, int] = {}
 
         if not state_factors:
             raise ValueError("Factored POMDP is missing state factor metadata")
@@ -221,10 +283,11 @@ class _CanonicalSpecMixin(_POMDPProcessorSupportMixin):
                 source_shape
             )
             obs_index = self._match_descriptor_index(
-                key, obs_modalities, source_shape[0]
+                key, obs_modalities, source_shape[0], linked=neighbours.get(key, ())
             )
+            likelihood_modalities[_key_suffix(key)] = obs_index
             state_indices = self._match_state_indices_for_matrix(
-                key, state_factors, source_shape[1:]
+                key, state_factors, source_shape[1:], linked=neighbours.get(key, ())
             )
             for obs_flat, obs_tuple in enumerate(obs_tuples):
                 for state_flat, state_tuple in enumerate(state_tuples):
@@ -236,7 +299,10 @@ class _CanonicalSpecMixin(_POMDPProcessorSupportMixin):
         B_joint = np.ones((num_states, num_states, num_actions), dtype=np.float64)
         component_b_provenance: dict[str, Any] = {}
         for key, factor_actions in zip(b_keys, factor_action_counts):
-            factor_index = self._match_descriptor_index(key, state_factors)
+            factor_index = self._match_descriptor_index(
+                key, state_factors, linked=neighbours.get(key, ())
+            )
+            transition_factors[_key_suffix(key)] = factor_index
             factor_size = state_sizes[factor_index]
             tensor, transition_provenance = (
                 self._canonicalise_factored_B_with_provenance(
@@ -301,7 +367,11 @@ class _CanonicalSpecMixin(_POMDPProcessorSupportMixin):
             for key in c_keys:
                 vector = np.asarray(matrices[key], dtype=np.float64).flatten()
                 obs_index = self._match_descriptor_index(
-                    key, obs_modalities, vector.shape[0]
+                    key,
+                    obs_modalities,
+                    vector.shape[0],
+                    linked=neighbours.get(key, ()),
+                    sibling=likelihood_modalities.get(_key_suffix(key)),
                 )
                 for obs_flat, obs_tuple in enumerate(obs_tuples):
                     C_joint[obs_flat] += float(vector[obs_tuple[obs_index]])
@@ -314,7 +384,11 @@ class _CanonicalSpecMixin(_POMDPProcessorSupportMixin):
         for key in d_keys:
             vector = _normalise_prob_vector(np.asarray(matrices[key], dtype=np.float64))
             factor_index = self._match_descriptor_index(
-                key, state_factors, vector.shape[0]
+                key,
+                state_factors,
+                vector.shape[0],
+                linked=neighbours.get(key, ()),
+                sibling=transition_factors.get(_key_suffix(key)),
             )
             for state_flat, state_tuple in enumerate(state_tuples):
                 D_joint[state_flat] *= float(vector[state_tuple[factor_index]])
@@ -465,34 +539,72 @@ class _CanonicalSpecMixin(_POMDPProcessorSupportMixin):
         matrix_key: str,
         descriptors: List[Dict[str, Any]],
         required_size: Optional[int] = None,
+        *,
+        linked: Sequence[str] = (),
+        sibling: Optional[int] = None,
     ) -> int:
-        """Handle match descriptor index for internal callers."""
-        suffix = (
-            matrix_key.split("_", 1)[1].lower()
-            if "_" in matrix_key
-            else matrix_key.lower()
+        """Bind a per-modality or per-factor matrix to one descriptor.
+
+        Candidates of the wrong size (when ``required_size`` is given) are
+        ignored throughout. The first rule that selects exactly one
+        descriptor decides:
+
+        1. the descriptors ``matrix_key`` is connected to in ``## Connections``
+           (``A_qc>o_quality``);
+        2. the descriptor the key suffix names exactly (``A_qc`` and
+           ``o_qc``; ``D_f1`` and ``s_f1``);
+        3. ``sibling``, the descriptor already bound to the matrix sharing
+           the suffix (``C_qc`` follows ``A_qc``, ``D_f1`` follows ``B_f1``);
+        4. a descriptor whose name contains the suffix, then the only
+           descriptor of the required size, then the only descriptor.
+
+        Anything else is ambiguous and raises ``ValueError``.
+        """
+
+        def sized(indices: Sequence[int]) -> List[int]:
+            unique = list(dict.fromkeys(indices))
+            if required_size is None:
+                return unique
+            return [
+                index
+                for index in unique
+                if _descriptor_size(descriptors[index]) == int(required_size)
+            ]
+
+        positions = {
+            str(descriptor.get("name", "")): index
+            for index, descriptor in enumerate(descriptors)
+        }
+        connected = sized([positions[name] for name in linked if name in positions])
+        if len(connected) == 1:
+            return connected[0]
+        suffix = _key_suffix(matrix_key)
+        exact = sized(
+            [
+                index
+                for index, descriptor in enumerate(descriptors)
+                if suffix in _descriptor_aliases(descriptor)
+            ]
         )
+        if len(exact) == 1:
+            return exact[0]
+        if sibling is not None and sized([sibling]) == [sibling]:
+            return sibling
         matches = [
             index
             for index, descriptor in enumerate(descriptors)
             if suffix in str(descriptor.get("name", "")).lower()
         ]
         if required_size is not None:
-            matches = [
-                index
-                for index in matches
-                if int(descriptors[index].get("size") or -1) == int(required_size)
-            ] or [
-                index
-                for index, descriptor in enumerate(descriptors)
-                if int(descriptor.get("size") or -1) == int(required_size)
-            ]
+            matches = sized(matches) or sized(range(len(descriptors)))
         if len(matches) == 1:
             return matches[0]
         if not matches and len(descriptors) == 1:
             return 0
         raise ValueError(
-            f"Could not map {matrix_key} to descriptors {[d.get('name') for d in descriptors]}"
+            f"Could not map {matrix_key} to descriptors {[d.get('name') for d in descriptors]}; "
+            f"connect {matrix_key} to exactly one of them in ## Connections "
+            "or name it after one"
         )
 
     def _match_state_indices_for_matrix(
@@ -500,12 +612,32 @@ class _CanonicalSpecMixin(_POMDPProcessorSupportMixin):
         matrix_key: str,
         state_factors: List[Dict[str, Any]],
         matrix_state_shape: tuple[int, ...],
+        *,
+        linked: Sequence[str] = (),
     ) -> List[int]:
-        """Handle match state indices for matrix for internal callers."""
+        """Bind each state axis of a likelihood matrix to one state factor.
+
+        When the state factors ``matrix_key`` is connected to have exactly the
+        matrix's state-axis sizes, they bind those axes: first in the factors'
+        declaration order, else in the written connection order. Otherwise a
+        single axis binds through :meth:`_match_descriptor_index` and several
+        axes bind, in order, to the first unused factor of each size.
+        """
+        positions = {
+            str(factor.get("name", "")): index
+            for index, factor in enumerate(state_factors)
+        }
+        parents = list(
+            dict.fromkeys(positions[name] for name in linked if name in positions)
+        )
+        sizes = [int(size) for size in matrix_state_shape]
+        for order in (sorted(parents), parents):
+            if order and [_descriptor_size(state_factors[i]) for i in order] == sizes:
+                return order
         if len(matrix_state_shape) == 1:
             return [
                 self._match_descriptor_index(
-                    matrix_key, state_factors, matrix_state_shape[0]
+                    matrix_key, state_factors, matrix_state_shape[0], linked=linked
                 )
             ]
         indices: List[int] = []

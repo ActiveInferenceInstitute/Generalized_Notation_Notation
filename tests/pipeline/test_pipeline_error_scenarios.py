@@ -113,6 +113,13 @@ class TestFileOperationErrorScenarios:
 
         Processing must either raise ``PermissionError`` (graceful refusal) or
         complete without writing into the read-only directory.
+
+        A process that holds ``CAP_DAC_OVERRIDE`` (root in a container) is not
+        bound by the directory mode, so the directory is writable for it. The
+        probe below observes that directly instead of inferring it from the
+        user id. In that case the documented behavior of an ordinary writable
+        output directory applies: one complete results document that matches
+        the returned result, and no unfinished temporary file.
         """
         readonly_dir = temp_directories["temp_dir"] / "readonly"
         readonly_dir.mkdir()
@@ -120,23 +127,38 @@ class TestFileOperationErrorScenarios:
         try:
             from gnn import process_gnn_directory
 
+            probe = readonly_dir / ".write-permission-probe"
+            try:
+                probe.write_bytes(b"")
+            except PermissionError:
+                mode_enforced = True
+            else:
+                mode_enforced = False
+                probe.unlink()
+
             try:
                 result = process_gnn_directory(
                     temp_directories["input_dir"],
                     output_dir=readonly_dir,
                 )
             except PermissionError:
+                assert mode_enforced, (
+                    "a writable output directory refused the results document"
+                )
                 return  # graceful refusal is an acceptable outcome
             assert isinstance(result, dict)
             assert "status" in result
-            assert list(readonly_dir.iterdir()) == [], (
-                "read-only output directory received writes"
-            )
+            if mode_enforced:
+                assert list(readonly_dir.iterdir()) == [], (
+                    "read-only output directory received writes"
+                )
+            else:
+                results_path = readonly_dir / "gnn_processing_results.json"
+                assert sorted(readonly_dir.iterdir()) == [results_path]
+                assert result["status"] != "ERROR", result
+                assert json.loads(results_path.read_text(encoding="utf-8")) == result
         finally:
-            try:
-                readonly_dir.chmod(0o755)
-            except Exception:
-                pass
+            readonly_dir.chmod(0o755)
 
     @pytest.mark.unit
     def test_corrupted_gnn_file_handling(self, temp_directories: Any) -> Any:
