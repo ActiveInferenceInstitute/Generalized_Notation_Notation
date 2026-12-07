@@ -2,13 +2,8 @@
 """
 Shared matrix utilities for GNN renderers.
 
-Provides common matrix operations used by all framework renderers:
-- Column normalization (stochastic matrix enforcement)
-- ABCD shape validation for POMDP models
-
-Addresses improvement items:
-  P-1: Matrix normalization extracted from PyMDP renderer
-  P-4: ABCD shape validation before simulation
+Provides ABCD shape validation for POMDP models (improvement item P-4).
+Column normalization lives in ``gnn.render.pomdp_contract.normalise_matrix_columns``.
 """
 
 import logging
@@ -17,26 +12,6 @@ from typing import Any, Tuple
 import numpy as np
 
 logger = logging.getLogger(__name__)
-
-
-def normalize_columns(matrix: np.ndarray) -> np.ndarray:
-    """Normalize matrix columns to sum to 1 (stochastic matrix).
-
-    Each column is divided by its sum. Zero-sum columns are left unchanged.
-
-    Args:
-        matrix: 2D numpy array to normalize.
-
-    Returns:
-        Column-normalized copy of the matrix.
-    """
-    if matrix.ndim != 2:
-        return matrix
-    result = matrix.copy().astype(float)
-    col_sums = result.sum(axis=0)
-    nonzero = col_sums > 0
-    result[:, nonzero] = result[:, nonzero] / col_sums[nonzero]
-    return result
 
 
 def validate_abcd_shapes(
