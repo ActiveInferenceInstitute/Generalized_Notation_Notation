@@ -100,7 +100,11 @@ class SemanticChecksMixin:
                 var = parsed.variables[param_name]
 
                 # Validate matrix dimensions match variable dimensions
-                if isinstance(param_value, list) and isinstance(param_value[0], list):
+                if (
+                    isinstance(param_value, list)
+                    and param_value
+                    and isinstance(param_value[0], list)
+                ):
                     # Matrix parameter
                     matrix_rows = len(param_value)
                     matrix_cols = len(param_value[0]) if param_value else 0
