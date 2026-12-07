@@ -116,37 +116,50 @@ class SemanticChecksMixin:
                                 f"don't match variable definition {expected_dims}"
                             )
 
-                # Check for stochasticity in probability matrices
-                if param_name.startswith(("A_", "B_", "D_")) and isinstance(
-                    param_value, list
-                ):
-                    if not self._check_stochasticity(param_value):
-                        result.warnings.append(
-                            f"Matrix {param_name} may not be properly stochastic (rows should sum to 1)"
-                        )
+        self._check_probability_tensors(parsed, result)
 
-    def _check_stochasticity(self, matrix_data: Any, tolerance: float = 1e-6) -> bool:
-        """Check if matrix rows sum to 1 (stochastic constraint)."""
-        try:
-            if isinstance(matrix_data, list) and matrix_data:
-                if isinstance(matrix_data[0], (list, tuple)):
-                    # 2D matrix
-                    for row in matrix_data:
-                        if isinstance(row, (list, tuple)):
-                            row_sum = sum(
-                                float(x) for x in row if isinstance(x, (int, float))
-                            )
-                            if abs(row_sum - 1.0) > tolerance:
-                                return False
-                    return True
-                else:
-                    # 1D vector
-                    total_sum = sum(
-                        float(x) for x in matrix_data if isinstance(x, (int, float))
-                    )
-                    return abs(total_sum - 1.0) <= tolerance
-        except (TypeError, ValueError):
-            logger.debug(
-                "Could not verify stochastic matrix normalization, assuming valid"
-            )
-        return True  # Conservative: assume valid if can't check
+    def _check_probability_tensors(
+        self, parsed: ParsedGNN, result: ValidationResult
+    ) -> None:
+        """Warn about A/B/D tensors that are not normalized on their probability axis.
+
+        Delegates to :func:`gnn.extract.pomdp_stochastic.stochastic_diagnostics`,
+        the shared contract: ``A`` sums to 1 over its leading observation axis
+        (columns), ``B`` over its next-state axis, ``D`` over its single axis.
+        Tensors whose values were not parsed as numbers are skipped here; the
+        dimension check above already reports them.
+        """
+        from gnn.extract.pomdp_state import POMDPStateSpace
+        from gnn.extract.pomdp_stochastic import (
+            PROBABILITY_CODE,
+            stochastic_diagnostics,
+        )
+
+        tensors = {
+            name: value
+            for name, value in parsed.parameters.items()
+            if name in parsed.variables
+            and name[:1] in {"A", "B", "D"}
+            and (len(name) == 1 or name[1] == "_")
+            and isinstance(value, (list, tuple))
+            and _all_numbers(value)
+        }
+        if not tensors:
+            return
+        space = POMDPStateSpace(
+            num_states=0, num_observations=0, num_actions=0, matrices=tensors
+        )
+        for diagnostic in stochastic_diagnostics(space):
+            if diagnostic.code == PROBABILITY_CODE:
+                detail = diagnostic.message.removeprefix(f"{diagnostic.tensor}: ")
+                result.warnings.append(
+                    f"Matrix {diagnostic.tensor} may not be properly stochastic: "
+                    f"{detail}"
+                )
+
+
+def _all_numbers(value: Any) -> bool:
+    """True when every leaf of a nested list/tuple is a real (non-bool) number."""
+    if isinstance(value, (list, tuple)):
+        return bool(value) and all(_all_numbers(item) for item in value)
+    return isinstance(value, (int, float)) and not isinstance(value, bool)
