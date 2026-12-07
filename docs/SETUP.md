@@ -155,7 +155,12 @@ The declared groups are visible in `pyproject.toml`:
 | `scaling` | Dask, Distributed, and Ray |
 | `stan` | cmdstanpy driver for rendered Stan programs (needs a local CmdStan toolchain) |
 | `torch` | PyTorch backend |
+| `torchlens` | PyTorch plus TorchLens for opt-in op-level capture (`GNN_TORCHLENS_CAPTURE=1`) |
 | `bnlearn` | bnlearn runtime for rendered `.py`/`.R` Bayesian network programs |
+| `cpomdp` | Experimental continuous POMDP backend (`cpomdp`, exact pin) |
+| `thrml` | Experimental categorical sampling backend (`thrml`, exact pin) |
+| `ngclearn` | Experimental neural simulation (`ngclearn`, `ngcsimlib`) |
+| `lsp` | `pygls` and `lsprotocol` for the language server |
 | `geo-infer` | H3 geospatial indexing used by GEO_INFER integration surfaces |
 | `all` | The optional groups above combined as a manually maintained extra |
 
