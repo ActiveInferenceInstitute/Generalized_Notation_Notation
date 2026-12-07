@@ -21,6 +21,11 @@ Both are listed in the pin file's `spec_files`.
 
 ## Pinned GNN revision
 
+Origin `main` at [`df7d9d9d`](https://github.com/ActiveInferenceInstitute/active_fractal_rabbit/blob/df7d9d9da1f38e4d937c0b881f2a1297314c1684/.github/gnn-pin.json)
+declares `v6.0.0` at `574a43ed25670d52e1e6c0a8418ab25cb2f47041` (observed 2026-12-06).
+
+Earlier observation.
+
 Origin `main` at [`d9803066`](https://github.com/ActiveInferenceInstitute/active_fractal_rabbit/blob/d9803066bb25aefca83251664891560556285eb5/.github/gnn-pin.json)
 declares `v5.4.0` at `e2bba8ae2bb5c656558a59cfa5927229f3f4e436` in `.github/gnn-pin.json`
 (observed 2026-11-30).
