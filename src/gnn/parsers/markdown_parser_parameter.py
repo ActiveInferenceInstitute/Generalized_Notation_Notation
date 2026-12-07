@@ -120,6 +120,10 @@ class ParameterParsingMixin:
                     # ``{(a,b)}`` is a vector; both parse to the same list
                     # here, so record the spelling for the serializer.
                     metadata["markdown_trailing_comma"] = True
+            if value_str.startswith("[") and isinstance(value, list):
+                # ``[1, 2]`` and a bare ``1,2`` read back differently (list vs
+                # tuple); record the bracket spelling for the serializer.
+                metadata["markdown_bracket_list"] = True
             return Parameter(
                 name=name, value=value, description=comment, metadata=metadata
             )

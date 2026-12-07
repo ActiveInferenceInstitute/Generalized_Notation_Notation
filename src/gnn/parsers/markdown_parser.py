@@ -387,10 +387,25 @@ class MarkdownGNNParser(ParameterParsingMixin, BaseGNNParser):
             "int": DataType.INTEGER,
             "float": DataType.FLOAT,
             "real": DataType.FLOAT,
+            "double": DataType.FLOAT,
+            "float32": DataType.FLOAT,
+            "float64": DataType.FLOAT,
             "complex": DataType.COMPLEX,
+            "discrete": DataType.CATEGORICAL,
+            "boolean": DataType.BINARY,
+            "int32": DataType.INTEGER,
+            "int64": DataType.INTEGER,
         }
 
-        return cast("DataType", type_map.get(type_str, DataType.CATEGORICAL))
+        data_type = type_map.get(type_str)
+        if data_type is None:
+            # Existing policy (pinned by the saved-datatype tests): an unknown
+            # name is stored as categorical, but no longer silently.
+            logger.warning(
+                "Unknown variable type '%s'; treating it as categorical", type_str
+            )
+            data_type = DataType.CATEGORICAL
+        return cast("DataType", data_type)
 
     def _parse_connections(self, content: str, model: GNNInternalRepresentation) -> Any:
         """Parse the Connections section."""
