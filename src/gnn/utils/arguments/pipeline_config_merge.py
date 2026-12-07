@@ -36,8 +36,10 @@ def apply_input_config_defaults(
     uv_sync = uv_block.get("sync") or {}
     pipe_cfg = full_config.get("pipeline") or {}
 
-    from gnn.pipeline.admission import validate_boolean
-    from gnn.utils.runtime_safety.worker_admission import validate_worker_count
+    from gnn.utils.runtime_safety.worker_admission import (
+        validate_boolean,
+        validate_worker_count,
+    )
 
     for name in ("file_workers", "step_workers"):
         if not hasattr(parsed, name) and name in pipe_cfg:
