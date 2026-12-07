@@ -56,7 +56,12 @@ def _parameter_line(parameter: Parameter, *, model_option: bool) -> str:
         ):
             literal = value
         elif (
+            # A bare ``1,2`` reads back as a tuple, so a list authored as
+            # ``[1, 2]`` keeps its brackets. Lists without that spelling
+            # (e.g. from JSON/YAML/XML, which have no tuples) stay bare, as
+            # an authored ``0,0,1`` must survive interchange conversion.
             isinstance(value, (list, tuple))
+            and parameter.metadata.get("markdown_bracket_list") is not True
             and len(value) > 1
             and all(type(item) in (int, float) for item in value)
         ):
