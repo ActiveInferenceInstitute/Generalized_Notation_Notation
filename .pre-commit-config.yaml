@@ -4,16 +4,20 @@
 # See: https://pre-commit.com
 
 repos:
-  # ── Ruff: lint + format (matches pyproject.toml [tool.ruff]) ──
-  - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: v0.17.4
+  # ── Ruff: lint + format with the locked ruff from uv.lock ──
+  # Local hooks run the same ruff binary as `./run.sh lint`, so a hook rev can
+  # never drift from the version CI formats with (tests/test_precommit_config.py).
+  - repo: local
     hooks:
       - id: ruff
         name: ruff lint
-        args: [--fix, --exit-non-zero-on-fix]
+        entry: uv run --frozen --no-sync ruff check --fix --exit-non-zero-on-fix
+        language: system
         types_or: [python, pyi]
       - id: ruff-format
         name: ruff format
+        entry: uv run --frozen --no-sync ruff format
+        language: system
         types_or: [python, pyi]
 
   # ── General file hygiene ──
