@@ -21,6 +21,12 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
+from gnn.parsers.line_grammar import (
+    parse_connection_line,
+    parse_variable_head,
+    strip_line_comment,
+)
+
 # ── Section + token patterns ────────────────────────────────────────────────
 
 _STATE_SECTION_RE = re.compile(
@@ -55,6 +61,10 @@ def parse_state_components(content: str) -> list[str]:
             line = line.strip()
             if not line or line.startswith("#"):
                 continue
+            head = parse_variable_head(strip_line_comment(line))
+            if head is not None:
+                components.append(head[0])
+                continue
             match = _VAR_DECL_RE.match(line)
             if match:
                 components.append(match.group(1))
@@ -73,6 +83,16 @@ def parse_connections(content: str) -> list[tuple[str, str, str]]:
         for line in section.strip().split("\n"):
             line = line.strip()
             if not line or line.startswith("#"):
+                continue
+            # The shared grammar (gnn.parsers.line_grammar) reads primed
+            # names and expands grouped endpoints into one triple per edge;
+            # other lines (e.g. the ``<`` reverse operator) keep the regex.
+            parsed = parse_connection_line(strip_line_comment(line))
+            if parsed is not None:
+                connections.extend(
+                    (source, parsed.operator, target)
+                    for source, target in parsed.edges()
+                )
                 continue
             match = _CONNECTION_RE.match(line)
             if match:
