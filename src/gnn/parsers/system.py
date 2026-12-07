@@ -424,24 +424,20 @@ class GNNParsingSystem:
         Returns:
             Detected format
         """
-        # Simple heuristics for format detection
-        if content.startswith("<?xml"):
-            return GNNFormat.XML
-        elif content.startswith("{") or content.startswith("["):
-            return GNNFormat.JSON
-        elif "---" in content[:100]:
+        # Delegate to the shared structural detector. The former substring
+        # heuristics sent GNN Markdown that merely mentioned "syntax",
+        # "grammar" or "theorem" to the BNF/Lean parsers.
+        from .unified_parser import detect_gnn_format_from_content
+
+        detected = detect_gnn_format_from_content(content)
+        if (
+            detected is GNNFormat.MARKDOWN
+            and content.lstrip().startswith("---")
+            and "\n## " not in content
+        ):
+            # A YAML document (leading ``---``) with no Markdown sections.
             return GNNFormat.YAML
-        elif "syntax" in content.lower() or "grammar" in content.lower():
-            return GNNFormat.BNF
-        elif "theorem" in content.lower() or "lemma" in content.lower():
-            return GNNFormat.LEAN
-        elif "import" in content.lower() and "scala" in content.lower():
-            return GNNFormat.SCALA
-        elif "import" in content.lower() and "python" in content.lower():
-            return GNNFormat.PYTHON
-        else:
-            # Default to markdown for unknown formats
-            return GNNFormat.MARKDOWN
+        return detected
 
     def get_supported_formats(self) -> List[GNNFormat]:
         """Get list of supported formats that can be parsed and serialized."""
