@@ -13,10 +13,14 @@ Provides:
 """
 
 import logging
-import re
 from typing import Any, Dict, List, Optional, Tuple
 
 from gnn.parsers.common import split_variable_bracket_fields
+from gnn.parsers.line_grammar import (
+    parse_connection_line,
+    parse_variable_head,
+    strip_line_comment,
+)
 from gnn.schemas.section_contract import (
     PARSE_REQUIRED_SECTIONS,
     SectionLevel,
@@ -32,26 +36,8 @@ logger = logging.getLogger(__name__)
 
 # ─── Connection Parsing ─────────────────────────────────────────────────────────
 
-# Connection line grammar (docs/gnn/reference/gnn_syntax.md):
-#   endpoint  := NAME | "(" NAME ("," NAME)* ")"
-#   connection := endpoint OP endpoint [":" label]   (spaces allowed, "# ..." comment)
-# NAME is a Unicode identifier that may contain ' and + (s', s_t+1, γ);
-# OP is ">" / "->" / "→" (directed) or "-" (undirected). A grouped endpoint
-# expands to one edge per (source, target) pair.
-_NAME = r"(?:[^\W\d]|')[\w'+]*"
-_ENDPOINT = rf"(?:{_NAME}|\(\s*{_NAME}(?:\s*,\s*{_NAME})*\s*,?\s*\))"
-_CONNECTION_RE = re.compile(
-    rf"^(?P<source>{_ENDPOINT})\s*"
-    r"(?P<op>->|→|>|-)\s*"
-    rf"(?P<target>{_ENDPOINT})"
-    r"(?:\s*:\s*(?P<label>[\w]+))?$"
-)
-_NAME_RE = re.compile(_NAME)
-
-
-def _endpoint_names(endpoint: str) -> List[str]:
-    """Variable names of one connection endpoint (single name or group)."""
-    return _NAME_RE.findall(endpoint)
+# Connection, variable and comment rules live in gnn.parsers.line_grammar,
+# shared with MarkdownGNNParser (core-041).
 
 
 def parse_connections(
@@ -90,26 +76,24 @@ def parse_connections(
         if not line or line.startswith("#"):
             continue
 
-        if "#" in line:
-            line = line[: line.index("#")].strip()
-            if not line:
-                continue
+        line = strip_line_comment(line)
+        if not line:
+            continue
 
-        m = _CONNECTION_RE.match(line)
-        if m:
-            sources = _endpoint_names(m.group("source"))
-            targets = _endpoint_names(m.group("target"))
-            for source in sources:
-                for target in targets:
-                    connections.append(
-                        GNNConnectionEdge(
-                            source=source,
-                            target=target,
-                            directed=(m.group("op") != "-"),
-                            label=m.group("label"),
-                            line=line_no,
-                        )
+        parsed = parse_connection_line(line)
+        if parsed:
+            sources = list(parsed.sources)
+            targets = list(parsed.targets)
+            for source, target in parsed.edges():
+                connections.append(
+                    GNNConnectionEdge(
+                        source=source,
+                        target=target,
+                        directed=parsed.directed,
+                        label=parsed.label,
+                        line=line_no,
                     )
+                )
 
             # Cross-validate against declared variables
             if known_variables is not None:
@@ -138,12 +122,6 @@ def parse_connections(
 
 
 # ─── Variable Parsing (enhanced) ────────────────────────────────────────────────
-
-_VAR_RE = re.compile(
-    # Unicode identifiers (ω, β, γ, s_f0, s') — same rule as MarkdownGNNParser.
-    r"^(?P<name>(?:[^\W\d]|')[\w'+]*)"
-    r"\[(?P<dims>[^\]]+)\]"
-)
 
 
 def parse_state_space(
@@ -175,14 +153,11 @@ def parse_state_space(
         if not line or line.startswith("#"):
             continue
 
-        # Strip inline comment
-        if "#" in line:
-            line = line[: line.index("#")].strip()
-
+        line = strip_line_comment(line)
         if not line:
             continue
-        m = _VAR_RE.match(line)
-        if not m:
+        head = parse_variable_head(line)
+        if head is None:
             errors.append(
                 GNNParseError(
                     code="GNN-E005",
@@ -194,8 +169,8 @@ def parse_state_space(
             )
             continue
 
-        name = m.group("name")
-        dims, attributes = split_variable_bracket_fields(m.group("dims"))
+        name, bracket_body = head
+        dims, attributes = split_variable_bracket_fields(bracket_body)
 
         if name in seen_names:
             errors.append(

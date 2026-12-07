@@ -8,10 +8,10 @@ declared shapes, not scientific probability normalization.
 """
 
 import logging
-import re
 from collections.abc import Sequence
 from typing import Any, List, Optional
 
+from gnn.parsers.line_grammar import parse_assignment_head, strip_line_comment
 from gnn.schemas.matrix_literal import (
     declared_shape_agrees,
     format_shape,
@@ -22,16 +22,6 @@ from gnn.schemas.matrix_literal import (
 from .types import GNNParseError, GNNVariable
 
 logger = logging.getLogger(__name__)
-
-
-_PARAM_ASSIGN_RE = re.compile(r"^(?P<name>(?:[^\W\d]|')[\w']*)\s*=\s*(?P<value>.*)$")
-
-
-def _strip_parameter_comment(line: str) -> str:
-    """Remove a GNN inline comment from one parameterization line."""
-    if "#" not in line:
-        return line.strip()
-    return line[: line.index("#")].strip()
 
 
 def _parse_parameter_value(
@@ -172,14 +162,14 @@ def validate_matrix_dimensions(
         if not line or line.startswith("#"):
             continue
 
-        value_line = _strip_parameter_comment(line)
+        value_line = strip_line_comment(line)
         if not value_line:
             continue
 
         if (
             current_var is not None
             and not any(value_lines)
-            and _PARAM_ASSIGN_RE.match(value_line)
+            and parse_assignment_head(value_line) is not None
         ):
             # ``A=`` with nothing after it before the next assignment.
             errors.extend(
@@ -199,11 +189,11 @@ def validate_matrix_dimensions(
             value_lines.append(value_line)
             brace_depth += value_line.count("{") - value_line.count("}")
         else:
-            assign_match = _PARAM_ASSIGN_RE.match(value_line)
-            if not assign_match:
+            assign_head = parse_assignment_head(value_line)
+            if assign_head is None:
                 continue
-            current_var = assign_match.group("name")
-            assignment_value = assign_match.group("value").strip()
+            current_var, assignment_value = assign_head
+            assignment_value = assignment_value.strip()
             value_lines = [assignment_value]
             brace_depth = assignment_value.count("{") - assignment_value.count("}")
 
