@@ -2,7 +2,10 @@
 
 `generalized-notation-notation` is the installed distribution. Its version, Python
 floor and console script are declared in [pyproject.toml](../../pyproject.toml)
-(Python `>=3.12,<3.15`, and `gnn = gnn.cli:main`). To install the exact v5.4.0
+(Python `>=3.12,<3.15`, and `gnn = gnn.cli:main`). The current release is
+[v6.0.0](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/releases/tag/v6.0.0)
+(`574a43ed25670d52e1e6c0a8418ab25cb2f47041`); consumers moving from 5.x read
+[Migrating to 6.0](../releases/migrating_to_6_0.md). To install a released
 wheel and verify its download digest without cloning the repository, follow the
 [wheel setup](../SETUP.md#start-with-the-released-wheel). Use installed package
 metadata to read the release version. The current source also exposes it through
@@ -22,8 +25,8 @@ file and keeps `*.gnn.md` specifications. The installed distribution ships the
 reader for both, so a consumer checks its own checkout with GNN's own code:
 
 ```bash
-python -m gnn.importers check --repo . --expected-tag v5.4.0 \
-  --expected-commit e2bba8ae2bb5c656558a59cfa5927229f3f4e436 --json
+python -m gnn.importers check --repo . --expected-tag v6.0.0 \
+  --expected-commit 574a43ed25670d52e1e6c0a8418ab25cb2f47041 --json
 ```
 
 It normalizes the pin shapes in use (`commit`/`revision`, `tag`/`release`, the
@@ -67,8 +70,10 @@ The standalone [bootstrap](../../interop/gnn_bootstrap.py),
 [v5.1.0 source manifest](../../interop/v5.1.0-source-manifest.json),
 [v5.2.0 source manifest](../../interop/v5.2.0-source-manifest.json),
 [v5.2.1 source manifest](../../interop/v5.2.1-source-manifest.json),
-[v5.3.0 source manifest](../../interop/v5.3.0-source-manifest.json) and
-[v5.4.0 source manifest](../../interop/v5.4.0-source-manifest.json) are
+[v5.3.0 source manifest](../../interop/v5.3.0-source-manifest.json),
+[v5.4.0 source manifest](../../interop/v5.4.0-source-manifest.json),
+[v5.4.1 source manifest](../../interop/v5.4.1-source-manifest.json) and
+[v6.0.0 source manifest](../../interop/v6.0.0-source-manifest.json) are
 consumer source-guard resources, not a replacement for the canonical installed
 `gnn.importers` module. The manifests retain their originally qualified bytes;
 the current bootstrap strictly parses GitHub origins. Use a qualified immutable
@@ -83,6 +88,8 @@ source commit, never a moving branch or invented release asset.
 | `interop/v5.2.1-source-manifest.json` | `bbe4899b6c89b89bdb1f2be13c1200cca896c3dec3daaeff908709996f52ff9a` |
 | `interop/v5.3.0-source-manifest.json` | `d988e5828d013dcb29b38abacca62e3a15228d4fcb259fda92d82db4b0e34f37` |
 | `interop/v5.4.0-source-manifest.json` | `aa843ab98c383d08788c7372bc5fc50131c32d2ba58964154ace656489eee193` |
+| `interop/v5.4.1-source-manifest.json` | `6b6063e2e97df281ea19c7027921f1cead905ce18bd5ba6fc8ef32e3c8276a0f` |
+| `interop/v6.0.0-source-manifest.json` | `2913aceadb5d3396b718cef1f4185bd9e0eff4fd85c141167a4ec3cfbc1e5d03` |
 
 Bare `org/repo` identities are valid pin metadata, not installed VCS URLs.
 Installed origin records must name an exact GitHub HTTP(S), Git SSH or SCP
@@ -105,6 +112,13 @@ binds 1,256 package files at `8db7dab691a9707854f7aa9622b3e2c269383332`.
 The [released v5.4.0 manifest](https://raw.githubusercontent.com/ActiveInferenceInstitute/Generalized_Notation_Notation/e0ea668cb11c2d941675c24f2c91a91368258901/v5.4.0-source-manifest.json)
 binds 1,256 package files at `e2bba8ae2bb5c656558a59cfa5927229f3f4e436`; it differs from v5.3.0 only in
 `src/gnn/__init__.py` and `src/gnn/gui/oxdraw/README.md`.
+The [released v5.4.1 manifest](https://raw.githubusercontent.com/ActiveInferenceInstitute/Generalized_Notation_Notation/2d8e29898f45cfbea367eb347f7f4a059b439b19/v5.4.1-source-manifest.json)
+binds 1,256 package files at `1b21e17a2f0b70857d8dfbdd65ee5fe7f015ae91`; it differs from v5.4.0 only in
+`src/gnn/__init__.py` and `src/gnn/cli/handlers_library.py`.
+The [released v6.0.0 manifest](https://raw.githubusercontent.com/ActiveInferenceInstitute/Generalized_Notation_Notation/e9fc507386259a6d04f45ae0e1e5991d0b0cec28/v6.0.0-source-manifest.json)
+binds 1,281 package files at `574a43ed25670d52e1e6c0a8418ab25cb2f47041`.
+The copies in `interop/` are byte-identical to the files published on the
+`release-assets/<tag>` tags.
 Select the manifest matching the consumer's original pin; in particular, the
 v5.1.0 manifest does not admit a v5.0.3 consumer. Use the qualified manifest and the consumer's declared pin to check the
 installation.
@@ -161,7 +175,19 @@ The canonical pin reader also refuses duplicate identity keys, conflicting
 aliases and unsafe or symlinked specification paths. An explicit empty
 `spec_files` list remains authoritative; only an absent declaration enables
 discovery. Neither these checks nor registry declarations establish scientific
-semantics or current hosted success.
+semantics or current hosted success. A repository that keeps deliberately
+invalid models (negative fixtures or mutation tests) next to its conforming
+specifications declares `spec_files`; otherwise discovery validates the
+fixtures as if they were models.
+
+### Conformance job
+
+The organization's reusable workflow
+[`gnn-conformance.yml`](https://github.com/ActiveInferenceInstitute/.github/blob/main/.github/workflows/gnn-conformance.yml)
+installs an exact GNN commit in an isolated runtime and publishes the
+`gnn conformance (pinned)` context. Call it with the 40-hex `revision` and
+`tag` from the repository's pin and its `conformance-command`, instead of
+maintaining a copy of the job.
 
 ## Ownership boundaries
 
