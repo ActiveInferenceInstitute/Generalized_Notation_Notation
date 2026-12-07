@@ -191,6 +191,21 @@ installs an exact GNN commit in an isolated runtime and publishes the
 `tag` from the repository's pin and its `conformance-command`, instead of
 maintaining a copy of the job.
 
+### Downstream canary before a release
+
+GNN's own corpus does not use every notation form downstream repositories use.
+Before tagging a release, run `scripts/downstream_canary.py` (its module
+docstring and `-h` give the arguments). It takes a directory of downstream
+checkouts (`<repo>` or `PUBLIC/<repo>`), the `src/` tree of the last release
+(for example from `git archive v6.0.0 src`) and the candidate `src/` tree.
+For every active registry row it runs `gnn.importers check --typecheck --json`
+with each tree and lists the findings that appear or disappear (diagnostic
+code and specification path; message wording is ignored). Nothing is fetched,
+and the pin is not compared against a release, so the diff shows behaviour
+changes only. Every new error needs a decision before release: a fix, or a
+documented change plus a request to the affected repository. In strict mode
+the script exits 1 when a repository gains an error.
+
 ## Ownership boundaries
 
 GNN declares its own typed models, artifacts and identifiers. It does not copy
