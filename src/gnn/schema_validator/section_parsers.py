@@ -305,9 +305,20 @@ class SectionParsersMixin:
         if value_str.startswith("{") and value_str.endswith("}"):
             inner = value_str[1:-1].strip()
 
-            # Check for matrix structure with nested tuples
+            # Nested tuples are a matrix or tensor: read them with the shared
+            # GNN literal parser (the one parameter_shape_errors uses), so
+            # ``{((1.0, -0.4))}`` is ``[[1.0, -0.4]]`` rather than strings.
+            # Non-numeric literals fall back to the tuple splitter below.
             if inner.startswith("(") and inner.count("(") > 1:
-                return self._parse_nested_matrix(inner)
+                from gnn.schemas.matrix_literal import (
+                    MatrixLiteralError,
+                    parse_matrix_literal,
+                )
+
+                try:
+                    return parse_matrix_literal(value_str)
+                except MatrixLiteralError:
+                    return self._parse_nested_matrix(inner)
             else:
                 return self._parse_tuple(inner)
 
