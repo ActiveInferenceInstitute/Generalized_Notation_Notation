@@ -1,7 +1,7 @@
 # Active_Cardference
 
 **Repository**: [`ActiveInferenceInstitute/Active_Cardference`](https://github.com/ActiveInferenceInstitute/Active_Cardference)
-· **Default branch**: `main` · **Verified**: 2026-11-02 from origin `main` with read-only GitHub API calls; job evidence re-read 2026-11-06 and 2026-11-11; pin and workflow re-read 2026-11-16 at `5ead0056`.
+· **Default branch**: `main` · **Verified**: 2026-12-06 (pin); 2026-11-02 from origin `main` with read-only GitHub API calls; job evidence re-read 2026-11-06 and 2026-11-11; pin and workflow re-read 2026-11-16 at `5ead0056`.
 
 ## What it models
 
@@ -17,7 +17,11 @@ repository is the project home; `gnn-cards` is the installable distribution and
 
 ## Pinned GNN revision
 
-`specs/gnn-pin.json` (schema `gnn-importer-pin/v1`) records tag `v5.1.0`,
+Origin `main` at [`dd15f41c`](https://github.com/ActiveInferenceInstitute/Active_Cardference/blob/dd15f41c39a48b4f7980b6791f7bb0abf2dd7883/specs/gnn-pin.json)
+declares `v5.4.0` at `e2bba8ae2bb5c656558a59cfa5927229f3f4e436` (observed 2026-12-06;
+the repository is now public).
+
+Earlier observation: `specs/gnn-pin.json` (schema `gnn-importer-pin/v1`) records tag `v5.1.0`,
 commit `75c834bd8519dc7b5adc4d24f16bf393cfd1ecdf`, `recorded` 2026-11-12
 (adopted in Active_Cardference #73), and SHA-256 digests of five pinned parser files
 (`src/gnn/__init__.py`, `src/gnn/parsers/__init__.py`,
