@@ -12,13 +12,18 @@ from gnn.utils.logging_utils import setup_step_logging
 
 logger = setup_step_logging("verify_pipeline")
 
+# Step scripts (``N_name.py``) and step packages live in ``src/gnn``, one
+# level above this module; the test harness is the repository's ``tests``.
+GNN_PACKAGE_DIR = Path(__file__).resolve().parent.parent
+REPO_TESTS_DIR = GNN_PACKAGE_DIR.parent.parent / "tests"
+
 
 def verify_pipeline_discovery() -> Dict[str, Any]:
     """Verify pipeline step discovery."""
     try:
         from gnn.pipeline.discovery import get_pipeline_scripts
 
-        scripts = get_pipeline_scripts(Path(__file__).parent)
+        scripts = get_pipeline_scripts(GNN_PACKAGE_DIR)
 
         expected_steps = list(range(25))  # 0-24
         found_steps: list[int] = []
@@ -48,9 +53,9 @@ def verify_module_imports() -> Dict[str, Any]:
         "pipeline",
         "type_checker",
         "export",
-        "tests",
+        "testing",
         "setup",
-        "gnn",
+        "parsers",
         "model_registry",
         "validation",
         "visualization",
@@ -77,7 +82,7 @@ def verify_module_imports() -> Dict[str, Any]:
 
     for module_name in modules_to_test:
         try:
-            __import__(module_name)
+            __import__(f"gnn.{module_name}")
             results[module_name] = True
         except ImportError as e:
             results[module_name] = False
@@ -151,7 +156,7 @@ def verify_step_files() -> Dict[str, Any]:
     missing_files: list[Any] = []
 
     for filename in expected_files:
-        file_path = Path(__file__).parent / filename
+        file_path = GNN_PACKAGE_DIR / filename
         if file_path.exists():
             existing_files.append(filename)
         else:
@@ -169,13 +174,13 @@ def verify_step_files() -> Dict[str, Any]:
 
 def verify_mcp_integration() -> Dict[str, Any]:
     """Verify MCP integration files."""
-    modules_with_mcp: list[Any] = ["tests", "type_checker", "export", "setup"]
+    modules_with_mcp: list[Any] = ["type_checker", "export", "setup", "validation"]
 
     results: dict[Any, Any] = {}
     missing_mcp: list[Any] = []
 
     for module_name in modules_with_mcp:
-        mcp_file = Path(__file__).parent / module_name / "mcp.py"
+        mcp_file = GNN_PACKAGE_DIR / module_name / "mcp.py"
         if mcp_file.exists():
             results[module_name] = True
         else:
@@ -193,22 +198,26 @@ def verify_mcp_integration() -> Dict[str, Any]:
 
 
 def verify_test_modules() -> Dict[str, Any]:
-    """Verify test modules."""
-    expected_test_files: list[Any] = [
-        "__init__.py",
-        "unit_tests.py",
-        "integration_tests.py",
-        "performance_tests.py",
-        "coverage_tests.py",
-        "mcp.py",
-    ]
+    """Verify the test harness that step 2 (``2_tests.py``) runs.
 
-    test_dir = Path(__file__).parent / "tests"
+    Step 2 imports ``run_tests`` from the repository's top-level ``tests``
+    package. An installed wheel ships no ``tests`` directory, so the check
+    is skipped (and passes) there.
+    """
+    expected_test_files: list[Any] = ["__init__.py", "conftest.py", "runner.py"]
+
+    if not REPO_TESTS_DIR.is_dir():
+        return {
+            "success": True,
+            "skipped": True,
+            "reason": f"no test directory at {REPO_TESTS_DIR}",
+        }
+
     existing_files: list[Any] = []
     missing_files: list[Any] = []
 
     for filename in expected_test_files:
-        file_path = test_dir / filename
+        file_path = REPO_TESTS_DIR / filename
         if file_path.exists():
             existing_files.append(filename)
         else:
