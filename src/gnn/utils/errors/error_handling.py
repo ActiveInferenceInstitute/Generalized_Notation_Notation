@@ -7,11 +7,11 @@ for the GNN processing pipeline. It implements standardized error patterns acros
 24 pipeline steps with configurable retry strategies and detailed diagnostics.
 """
 
-import hashlib
 import json
 import logging
 import time
 import traceback
+import uuid
 from contextlib import contextmanager
 from dataclasses import dataclass, field
 from enum import Enum
@@ -439,12 +439,12 @@ def pipeline_exit_code(overall_status: str) -> int:
 
 
 def generate_correlation_id(prefix: str = "gnn") -> str:
-    """Generate a unique correlation ID for error tracking."""
-    timestamp = str(int(time.time()))
-    random_suffix = hashlib.md5(
-        f"{prefix}{timestamp}".encode(), usedforsecurity=False
-    ).hexdigest()[:6]
-    return f"{prefix}_{timestamp}_{random_suffix}"
+    """Generate a unique correlation ID for error tracking.
+
+    Format: ``<prefix>_<unix seconds>_<8 random hex digits>``. The suffix is
+    random (``uuid4``), so IDs created within the same second still differ.
+    """
+    return f"{prefix}_{int(time.time())}_{uuid.uuid4().hex[:8]}"
 
 
 # Convenience functions for common error patterns
