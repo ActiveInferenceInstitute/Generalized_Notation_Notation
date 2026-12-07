@@ -137,6 +137,20 @@ def _matrix_to_julia(matrix_data: Any) -> str:
     return str(matrix_data)
 
 
+def _spec_pomdp_matrices(model_data: Dict) -> Dict[str, Any]:
+    """POMDP matrices a canonical spec carries (A/B/C/D), if any."""
+    initial = model_data.get("initialparameterization")
+    structured = model_data.get("structured_pomdp")
+    matrices = structured.get("matrices") if isinstance(structured, dict) else None
+    merged: Dict[str, Any] = {}
+    for source in (initial, matrices):
+        if isinstance(source, dict):
+            merged.update(
+                {k: v for k, v in source.items() if k in ("A", "B", "C", "D")}
+            )
+    return merged
+
+
 def generate_pymdp_code(
     model_data: Dict, output_path: Optional[Union[str, Path]] = None
 ) -> str:
@@ -148,6 +162,28 @@ def generate_pymdp_code(
         raise ValueError(reason)
     if _validate_or_return_empty(model_data, "generate_pymdp_code") is None:
         return ""
+    spec_matrices = _spec_pomdp_matrices(model_data)
+    if spec_matrices:
+        # The spec carries its own matrices: render them with the pymdp
+        # 1.0.0 renderer instead of the legacy template's demo values.
+        missing = [name for name in ("A", "B", "D") if name not in spec_matrices]
+        if missing:
+            raise ValueError(
+                "generate_pymdp_code: specification is missing POMDP "
+                f"matrices {', '.join(missing)}"
+            )
+        from gnn.render.pymdp.pymdp_renderer import PyMDPRenderer
+
+        code = PyMDPRenderer({"mode": "standalone"})._generate_code(
+            dict(model_data), str(model_data.get("model_name", "GNN Model"))
+        )
+        if output_path:
+            Path(output_path).write_text(code, encoding="utf-8")
+        return code
+    logger.warning(
+        "generate_pymdp_code: specification has no initialparameterization "
+        "matrices; emitting the legacy demonstration template"
+    )
     try:
         # Import the template
         from .pymdp_template import PYMDP_DOCSTRING, PYMDP_TEMPLATE
