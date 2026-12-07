@@ -96,6 +96,19 @@ class PreflightReport:
         return "\n".join(lines)
 
 
+#: Config keys read as on/off flags by ``apply_input_config_defaults``.
+_BOOLEAN_CONFIG_KEYS: tuple[tuple[tuple[str, ...], str], ...] = (
+    (("setup",), "dev"),
+    (("setup",), "install_all_extras"),
+    (("setup",), "recreate_venv"),
+    (("uv", "sync"), "dev"),
+    (("uv",), "recreate_uv_env"),
+    (("pipeline",), "fast_only"),
+    (("pipeline",), "comprehensive"),
+    (("pipeline",), "comprehensive_tests"),
+)
+
+
 def validate_config(config_path: Optional[Path] = None) -> PreflightReport:
     """
     Validate pipeline config file.
@@ -194,6 +207,22 @@ def validate_config(config_path: Optional[Path] = None) -> PreflightReport:
                     )
                 else:
                     report.add_pass(f"pipeline.{name}: {pipeline_section[name]}")
+    for section_path, key in _BOOLEAN_CONFIG_KEYS:
+        section: Any = config
+        for part in section_path:
+            section = section.get(part) if isinstance(section, dict) else None
+        if not isinstance(section, dict) or key not in section:
+            continue
+        value = section[key]
+        dotted = ".".join((*section_path, key))
+        if value is None or isinstance(value, bool):
+            continue
+        report.add_issue(
+            "config",
+            "error",
+            f"Invalid {dotted}: {value!r} must be a YAML boolean",
+            fix=f"Use an unquoted true or false for {dotted}",
+        )
     if isinstance(pipeline_section, dict) and "skip_steps" in pipeline_section:
         from gnn.pipeline.pipeline_container_plan import read_skip_steps
 

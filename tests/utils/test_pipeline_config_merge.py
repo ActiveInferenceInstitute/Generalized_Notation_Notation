@@ -223,3 +223,39 @@ def test_install_uv_dependencies_sync_flags(
     )
     assert ("--all-extras" in sync_cmd) is expect_all_extras
     assert ("--extra" in sync_cmd and "dev" in sync_cmd) is expect_extra_dev
+
+
+@pytest.mark.parametrize(
+    ("section", "key"),
+    [
+        ("pipeline", "fast_only"),
+        ("pipeline", "comprehensive"),
+        ("setup", "dev"),
+        ("setup", "install_all_extras"),
+        ("setup", "recreate_venv"),
+    ],
+)
+@pytest.mark.parametrize("raw", ["false", "no", 0, "true"])
+def test_yaml_flags_reject_non_boolean_values(section: str, key: str, raw: Any) -> None:
+    """``bool("false")`` is True; a quoted or numeric flag must be refused."""
+    args = PipelineArguments()
+    full: dict[str, Any] = {section: {key: raw}}
+    with pytest.raises(ValueError, match=key):
+        apply_input_config_defaults(args, full, argparse.Namespace())
+
+
+def test_preflight_reports_non_boolean_config_flags(tmp_path: Any) -> None:
+    from gnn.pipeline import preflight
+
+    path = tmp_path / "config.yaml"
+    path.write_text(
+        "pipeline:\n  fast_only: 'false'\n  comprehensive: true\n"
+        "setup:\n  dev: 'no'\nuv:\n  sync:\n    dev: false\n",
+        encoding="utf-8",
+    )
+    report = preflight.validate_config(path)
+    errors = [i.message for i in report.issues if i.severity == "error"]
+    assert any("pipeline.fast_only" in message for message in errors)
+    assert any("setup.dev" in message for message in errors)
+    assert not any("comprehensive" in message for message in errors)
+    assert not any("uv.sync.dev" in message for message in errors)
