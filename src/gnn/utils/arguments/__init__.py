@@ -14,7 +14,7 @@ Leaf inventory:
 - arg_definitions: ``ArgumentDefinition`` and the argument contract table
 - pipeline_arguments: ``PipelineArguments`` + ontology-term file constant
 - step_config: declarative ``StepConfiguration``
-- arg_parsing: ``ArgumentParser``/``StepAwareArgumentParser`` and the parse
+- arg_parsing: ``ArgumentParser`` and the parse
   helpers (``parse_arguments``, ``build_step_command_args``, ...)
 - path_conversion: path/argument normalization and configuration validation
 - pipeline_config_merge: ``apply_input_config_defaults`` (YAML defaults)
@@ -29,7 +29,6 @@ from gnn.utils.arguments.arg_definitions import ArgumentDefinition
 from gnn.utils.arguments.arg_parsing import (
     ArgumentParser,
     PipelineStepInfo,
-    StepAwareArgumentParser,
     audit_step_contracts,
     build_step_command_args,
     fallback_default_for,
@@ -57,7 +56,6 @@ __all__: list[str] = [
     "DEFAULT_ONTOLOGY_TERMS_FILE",
     "PipelineArguments",
     "PipelineStepInfo",
-    "StepAwareArgumentParser",
     "StepConfiguration",
     "apply_input_config_defaults",
     "audit_step_contracts",
