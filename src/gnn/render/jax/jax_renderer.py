@@ -30,6 +30,8 @@ def _render_to_path(
     """Shared scaffold: generate code, mkdir, write, return (success, msg, paths)."""
     try:
         code = generator_fn(gnn_spec, options)
+        # A generator that emits unparseable Python must not report success.
+        compile(code, str(output_path), "exec")
         output_path.parent.mkdir(parents=True, exist_ok=True)
         with open(output_path, "w", encoding="utf-8") as f:
             f.write(code)
