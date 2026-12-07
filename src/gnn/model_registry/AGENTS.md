@@ -50,7 +50,7 @@
 - `output_dir` (Path): Output directory for registry
 - `**kwargs`: Additional options
 
-**Returns**: Dictionary with `processed_files`, `successful_registrations`, `registry_path`, and `total_models` counts
+**Returns**: Dictionary with `success` (true only when every file registered), `exit_code` (0 all registered, 2 some failed, 1 none registered), `processed_files`, `successful_registrations`, `failed_registrations`, `registry_path`, `total_models` and `matching_models`. Step 4 exits with `exit_code`.
 
 **Example**:
 
