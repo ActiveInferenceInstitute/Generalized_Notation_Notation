@@ -19,7 +19,7 @@ from gnn.render.multi_agent_common import (
     detect_env_coupling,
     has_native_multi_agent_structure,
 )
-from gnn.render.naming import julia_string_literal
+from gnn.render.naming import julia_matrix_literal, julia_string_literal
 from gnn.render.pomdp_contract import build_canonical_pomdp_spec
 
 
@@ -983,12 +983,6 @@ def _multi_agent_model_info(gnn_spec: Dict[str, Any]) -> Dict[str, Any]:
         "state_factors": model_params.get("state_factors", []),
         "spec_json": json.dumps(gnn_spec, sort_keys=True),
     }
-
-
-def julia_matrix_literal(rows: List[List[float]]) -> str:
-    """Format a list-of-rows as a Julia matrix literal ``[r11 r12 ...; ...]``."""
-    parts = [" ".join(repr(float(x)) for x in row) for row in rows]
-    return "[" + "; ".join(parts) + "]"
 
 
 def _generate_stigmergic_activeinference_script(model_info: Dict[str, Any]) -> str:
