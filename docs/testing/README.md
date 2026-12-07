@@ -63,7 +63,7 @@ uv run --frozen --no-sync python -m pytest tests/ --collect-only -q
 
 ## Markers and optional tests
 
-[pyproject.toml](../../pyproject.toml) owns declared markers, including ordinary,
+[pytest.ini](../../pytest.ini) owns declared markers, including ordinary,
 pipeline, MCP, Ollama, environment-heavy and native toolchain classifications.
 Use marker expressions from the matching workflow; unregistered markers fail
 collection under strict marker checking.
