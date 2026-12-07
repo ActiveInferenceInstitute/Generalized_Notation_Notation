@@ -476,11 +476,21 @@ def process_model_registry(
     # Save registry
     registry.save()
 
-    # Create summary
+    # Create summary. A file that could not be registered makes the step
+    # report it: exit 2 when other models registered, 1 when none did.
+    failed_registrations = processed_files - successful_registrations
+    if failed_registrations == 0:
+        exit_code = 0
+    elif successful_registrations > 0:
+        exit_code = 2
+    else:
+        exit_code = 1
     results: dict[str, Any] = {
-        "success": True,
+        "success": failed_registrations == 0,
+        "exit_code": exit_code,
         "processed_files": processed_files,
         "successful_registrations": successful_registrations,
+        "failed_registrations": failed_registrations,
         "registry_path": str(registry_path),
         "total_models": len(registry.models),
         "matching_models": matching_models,
