@@ -618,8 +618,11 @@ class _CanonicalSpecMixin(_POMDPProcessorSupportMixin):
         """Bind each state axis of a likelihood matrix to one state factor.
 
         When the state factors ``matrix_key`` is connected to have exactly the
-        matrix's state-axis sizes, they bind those axes: first in the factors'
-        declaration order, else in the written connection order. Otherwise a
+        matrix's state-axis sizes, they bind those axes in the written
+        connection order (``(s_f1, s_f0) > A`` binds axis 1 to ``s_f1``),
+        else in the factors' declaration order. The written order wins even
+        when equal factor sizes would make both fit, so the binding does not
+        depend on whether the sizes happen to be equal. Otherwise a
         single axis binds through :meth:`_match_descriptor_index` and several
         axes bind, in order, to the first unused factor of each size.
         """
@@ -631,7 +634,7 @@ class _CanonicalSpecMixin(_POMDPProcessorSupportMixin):
             dict.fromkeys(positions[name] for name in linked if name in positions)
         )
         sizes = [int(size) for size in matrix_state_shape]
-        for order in (sorted(parents), parents):
+        for order in (parents, sorted(parents)):
             if order and [_descriptor_size(state_factors[i]) for i in order] == sizes:
                 return order
         if len(matrix_state_shape) == 1:
