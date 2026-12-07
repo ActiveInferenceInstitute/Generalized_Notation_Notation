@@ -18,6 +18,10 @@ import numpy as np
 from numpy.typing import NDArray
 
 SCHEMA = "gnn-independent-numerical-witness-v1"
+#: Witness inputs must be exactly normalized (an independent numerical
+#: witness, not a model check), so this is deliberately far stricter than the
+#: 1e-6 model tolerance (``extract.pomdp_axes.DEFAULT_ATOL``).
+_WITNESS_EXACT_ATOL = 1e-14
 FINITE_AXES = {
     "A": ["observation", "state"],
     "B": ["next_state", "previous_state", "action"],
@@ -213,7 +217,7 @@ def read_source(source: bytes) -> dict[str, Any]:
             raise ValueError("finite path/action budget exceeded")
         for key, values in (("A", a), ("B", b), ("D", d)):
             if np.any(values < 0) or not np.allclose(
-                values.sum(axis=0), 1, rtol=0, atol=1e-14
+                values.sum(axis=0), 1, rtol=0, atol=_WITNESS_EXACT_ATOL
             ):
                 raise ValueError(f"{key}: normalized probabilities required")
         equations = (
