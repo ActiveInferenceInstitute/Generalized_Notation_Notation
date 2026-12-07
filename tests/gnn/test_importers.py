@@ -26,6 +26,7 @@ from gnn.importers import (
     PIN_SCHEMA,
     PinError,
     check_importer,
+    declared_spec_version,
     discover_specs,
     find_pin,
     main,
@@ -719,3 +720,41 @@ def test_registry_child_verdict_must_match_its_error_findings(
         ],
     }
     assert registry_script._valid_local_reader_report(report, returncode) is valid
+
+
+@pytest.mark.parametrize(
+    ("declared", "expected"),
+    [
+        ("GNN v1", []),
+        ("GNN v1.0", []),
+        ("GNN v1.1 dynamic", []),
+        ("GNN v2.0.0", ["spec-version-unknown"]),
+    ],
+)
+def test_unknown_spec_version_is_a_warning(
+    tmp_path: Path, declared: str, expected: list[str]
+) -> None:
+    """A declared spec version GNN does not define warns but never fails."""
+    _write_pin(tmp_path, _canonical_pin())
+    _write_spec(
+        tmp_path,
+        VALID_SPEC.replace(
+            "## GNNVersionAndFlags\nGNN v1\n", f"## GNNVersionAndFlags\n{declared}\n"
+        ),
+    )
+    report = check_importer(tmp_path, expected_commit=COMMIT)
+    assert report["ok"] is True
+    assert [f["code"] for f in report["findings"]] == expected
+    if expected:
+        assert report["findings"][0]["level"] == "warning"
+        assert "GNN v2.0.0" in report["findings"][0]["message"]
+
+
+def test_declared_spec_version_reads_the_first_section_line() -> None:
+    assert declared_spec_version(VALID_SPEC) == "1"
+    assert (
+        declared_spec_version("## GNNVersionAndFlags\n# note\n\nGNN v1.1 flags\n")
+        == "1.1"
+    )
+    assert declared_spec_version("## GNNVersionAndFlags\n## ModelName\nx\n") is None
+    assert declared_spec_version("## ModelName\nx\n") is None
