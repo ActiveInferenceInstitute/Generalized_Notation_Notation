@@ -62,7 +62,7 @@ supported uv-only Gradio/Pillow override. Native GUI callbacks use Python 3.12â€
 ```bash
 git clone https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation.git
 cd Generalized_Notation_Notation
-git checkout v5.4.0
+git checkout v6.0.0
 uv sync --frozen --python 3.14
 ```
 
@@ -314,8 +314,8 @@ workflow. The [module documentation index](../docs/gnn/modules/README.md) and
 
 ## Release artifacts and citation
 
-The [v5.4.0 release](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/releases/tag/v5.4.0) links
-to the [immutable distribution bundle](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/tree/e0ea668cb11c2d941675c24f2c91a91368258901).
+The [v6.0.0 release](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/releases/tag/v6.0.0) links
+to the [immutable distribution bundle](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/tree/e9fc507386259a6d04f45ae0e1e5991d0b0cec28).
 It includes the wheel, source distribution, manuscript, source manifest,
 importer bootstrap, qualification record and checksums. The
 [changelog](../CHANGELOG.md) describes each release's changes.
