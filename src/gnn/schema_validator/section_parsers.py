@@ -10,6 +10,11 @@ import logging
 import re
 from typing import Any, Dict, List, Optional, Tuple, Union, cast
 
+from gnn.parsers.line_grammar import (
+    parse_connection_line,
+    parse_variable_head,
+    strip_line_comment,
+)
 from gnn.types import GNNConnection, GNNVariable, ParsedGNN
 
 logger = logging.getLogger(__name__)
@@ -143,11 +148,20 @@ class SectionParsersMixin:
                 continue
 
             match = self.VARIABLE_PATTERN.match(line)
-            if match:
-                name = match.group(1)
-                dims_str = match.group(3)
-                data_type = match.group(4)
-                description = match.group(5)
+            head = None if match else parse_variable_head(strip_line_comment(line))
+            if match or head:
+                if match:
+                    name = match.group(1)
+                    dims_str = match.group(3)
+                    data_type = match.group(4)
+                    description = match.group(5)
+                else:
+                    # Names the legacy pattern misses (``s'[2]``) are read
+                    # with the shared grammar (gnn.parsers.line_grammar).
+                    assert head is not None
+                    name, dims_str = head
+                    data_type = None
+                    description = line.split("#", 1)[1].strip() if "#" in line else None
 
                 # Parse dimensions
                 dimensions: list[Any] = []
@@ -185,22 +199,36 @@ class SectionParsersMixin:
             if not line or self.COMMENT_PATTERN.match(line):
                 continue
 
-            match = self.CONNECTION_PATTERN.match(line)
-            if match:
-                source_str = match.group(1).strip()
-                symbol = match.group(2)
-                target_str = match.group(3).strip()
-                description = match.group(4)
+            parsed_line = parse_connection_line(strip_line_comment(line))
+            match = None if parsed_line else self.CONNECTION_PATTERN.match(line)
+            if parsed_line or match:
+                source: Union[str, List[str]]
+                target: Union[str, List[str]]
+                if parsed_line:
+                    # Grammatical lines go through the shared grammar
+                    # (gnn.parsers.line_grammar); a group stays a list.
+                    sources, targets = parsed_line.sources, parsed_line.targets
+                    source = list(sources) if len(sources) > 1 else sources[0]
+                    target = list(targets) if len(targets) > 1 else targets[0]
+                    symbol = parsed_line.operator
+                    label = parsed_line.label
+                    description = line.split("#", 1)[1].strip() if "#" in line else None
+                else:
+                    assert match is not None
+                    source_str = match.group(1).strip()
+                    symbol = match.group(2)
+                    target_str = match.group(3).strip()
+                    description = match.group(4)
 
-                # A v1.1 edge may carry an annotation after the target
-                # (``A>B:label``). The syntax requires parsers to accept and
-                # preserve it, so it is split off here and kept in metadata;
-                # the structural checks compare the bare variable name.
-                target_str, label = _split_edge_annotation(target_str)
+                    # A v1.1 edge may carry an annotation after the target
+                    # (``A>B:label``). The syntax requires parsers to accept
+                    # and preserve it, so it is split off here and kept in
+                    # metadata; the structural checks compare the bare name.
+                    target_str, label = _split_edge_annotation(target_str)
 
-                # Parse variable groups
-                source = self._parse_variable_group(source_str)
-                target = self._parse_variable_group(target_str)
+                    # Parse variable groups
+                    source = self._parse_variable_group(source_str)
+                    target = self._parse_variable_group(target_str)
 
                 # Determine connection type
                 connection_type = self._get_connection_type(symbol)
