@@ -12,6 +12,7 @@ import logging
 import time
 import traceback
 import uuid
+from collections.abc import Mapping
 from contextlib import contextmanager
 from dataclasses import dataclass, field
 from enum import Enum
@@ -394,19 +395,38 @@ def coerce_step_exit_code(
     """Coerce a processor return value to the canonical pipeline exit code.
 
     Contract: ``bool`` maps to exit codes (``True`` -> 0, ``False`` -> 1),
-    ``int`` passes through, a typed outcome with an integer ``exit_code``
-    attribute (such as ``gnn.type_checker.TypeCheckOutcome``) uses that code,
-    and all other values are coerced by truthiness. Integer ``2`` is the
-    warning/skipped continuation path.
+    ``int`` passes through when it is a valid process exit status (0-255;
+    anything else would wrap, e.g. 256 -> 0 and -1 -> 255, so it is a
+    failure, 1), a typed outcome with an integer ``exit_code`` attribute
+    (such as ``gnn.type_checker.TypeCheckOutcome``) uses that code, and a
+    mapping uses its integer ``"exit_code"`` key or, failing that, its
+    ``"success"`` key (``True`` -> 0, anything else -> 1). All other values
+    are coerced by truthiness. Integer ``2`` is the warning/skipped
+    continuation path.
     """
     if isinstance(result, bool):
         return ExitCode.SUCCESS if result else ExitCode.ERROR
+
+    if isinstance(result, Mapping):
+        mapped_code = result.get("exit_code")
+        if type(mapped_code) is int:
+            result = mapped_code
+        elif "success" in result:
+            return ExitCode.SUCCESS if result["success"] is True else ExitCode.ERROR
 
     outcome_code = getattr(result, "exit_code", None)
     if not isinstance(result, int) and type(outcome_code) is int:
         result = outcome_code
 
     if isinstance(result, int):
+        if not 0 <= result <= 255:
+            message = (
+                f"{step_name} returned exit code {result}, outside the 0-255 "
+                "process exit range; treating it as a failure"
+            )
+            if logger is not None:
+                logger.error(message)
+            return ExitCode.ERROR
         if result == ExitCode.SUCCESS_WITH_WARNINGS:
             message = f"{step_name} completed with warnings (exit 2)"
             if warning_callback is not None:
