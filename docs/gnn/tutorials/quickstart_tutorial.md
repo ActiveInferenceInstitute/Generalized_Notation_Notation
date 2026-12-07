@@ -260,13 +260,13 @@ uv run --frozen --no-sync python src/gnn/main.py --only-steps "3,5,11,12" --targ
 
 # Every step writes under the --output-dir you passed, so with
 # --output-dir output/my_first_model/ this run creates:
-# - output/my_first_model/03_gnn_output/       (parsed model)
+# - output/my_first_model/3_gnn_output/        (parsed model)
 # - output/my_first_model/11_render_output/   (executable code per framework)
 # - output/my_first_model/12_execute_output/  (simulation results)
 #
 # Visualization and export are steps 8 and 7 — add them to --only-steps
-# to also get output/my_first_model/08_visualization_output/ and
-# output/my_first_model/07_export_output/.
+# to also get output/my_first_model/8_visualization_output/ and
+# output/my_first_model/7_export_output/.
 ```
 
 Inspect the run summary and per-model execution results. Exit 0 is success, exit

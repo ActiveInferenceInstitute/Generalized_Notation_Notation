@@ -108,8 +108,8 @@ include:
 ```text
 output/quickstart/
 ├── 00_pipeline_summary/
-├── 03_gnn_output/
-├── 05_type_checker_output/
+├── 3_gnn_output/
+├── 5_type_checker_output/
 ├── 11_render_output/
 └── 12_execute_output/
 ```
