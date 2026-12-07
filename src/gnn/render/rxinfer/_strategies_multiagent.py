@@ -40,7 +40,7 @@ from gnn.render.multi_agent_common import (
     has_env_conditioned_action_selection,
     validate_native_agent_groups,
 )
-from gnn.render.naming import julia_string_literal
+from gnn.render.naming import julia_matrix_literal, julia_string_literal
 
 __all__ = ["_generate_stigmergic_code"]
 
@@ -55,12 +55,6 @@ def _ordered_agent_groups(
         return int(digits) if digits else 0
 
     return [agents[name] for name in sorted(agents, key=index_of)]
-
-
-def julia_matrix_literal(rows: List[List[float]]) -> str:
-    """Format a list-of-rows as a Julia matrix literal ``[r11 r12 ...; ...]``."""
-    parts = [" ".join(repr(float(x)) for x in row) for row in rows]
-    return "[" + "; ".join(parts) + "]"
 
 
 def _generate_stigmergic_code(

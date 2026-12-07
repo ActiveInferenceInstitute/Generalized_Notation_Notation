@@ -13,6 +13,7 @@ import json
 import os
 import re
 import tempfile
+from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
@@ -54,6 +55,17 @@ def julia_string_literal(value: Any) -> str:
     return json.dumps(str(value)).replace("$", r"\$")
 
 
+def julia_matrix_literal(rows: Sequence[Sequence[float]]) -> str:
+    """Format a list of rows as a Julia matrix literal ``[r11 r12 ...; ...]``.
+
+    Each value goes through ``repr(float(x))`` so the literal is always a
+    Float64 matrix and never interpolates arbitrary text into the script.
+    Shared by the ActiveInference.jl and RxInfer.jl multi-agent renderers.
+    """
+    parts = [" ".join(repr(float(x)) for x in row) for row in rows]
+    return "[" + "; ".join(parts) + "]"
+
+
 def atomic_write_text(path: Path | str, content: str) -> Path:
     """Write *content* to *path* atomically.
 
@@ -79,4 +91,10 @@ def atomic_write_text(path: Path | str, content: str) -> Path:
     return destination
 
 
-__all__ = ["MAX_STEM_LENGTH", "atomic_write_text", "safe_output_stem"]
+__all__ = [
+    "MAX_STEM_LENGTH",
+    "atomic_write_text",
+    "julia_matrix_literal",
+    "julia_string_literal",
+    "safe_output_stem",
+]
