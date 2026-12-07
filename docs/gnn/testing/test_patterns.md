@@ -2,19 +2,22 @@
 
 Real conventions drawn from `tests/conftest.py`, `tests/runner.py`, and test files.
 
-**Last Updated**: 2026-08-07
+The binding rules are [.agent_rules/testing.md](../../../.agent_rules/testing.md)
+and [tests/AGENTS.md](../../../tests/AGENTS.md); this page illustrates them.
 
 ## Real-Implementation Policy
 
-Every test file follows a strict **real-implementation** policy, described in
-`TEST_SUITE_SUMMARY.md`:
+- ✅ Import the installed `gnn.*` package and call public entry points.
+- ✅ Use real authored models, temporary output roots and observable artifacts.
+- ✅ Check what users depend on: malformed input fails with a useful diagnosis,
+  requested backends are rendered, empty selections write nothing.
+- ❌ Do not substitute the behavior under test (for example by patching the
+  dependency whose absence or failure you claim to handle).
+- ❌ Do not skip missing required imports or catch a whole test body as a skip.
 
-- ❌ No standard testing substitution libraries (like patching)
-- ❌ No monkeypatching of functions or classes
-- ✅ Real code paths executed in every test
-- ✅ Real data — representative GNN files from `tests/test_data/`
-- ✅ Real dependencies — an unavailable surface fails loudly, it is never substituted
-- ✅ File-based assertions on real output artifacts
+pytest's `monkeypatch` fixture is used throughout the suite for process
+boundaries — environment variables, `sys.argv`, working directory and the
+paths a script reads — so that a test can point real code at a temporary tree.
 
 ## The Zero-Skip Contract
 
@@ -31,25 +34,28 @@ The rationale is that a skipped test reports green while verifying nothing, so a
 dependency silently becomes a coverage hole. The default suite must **fail explicitly**
 instead of hiding an unavailable surface.
 
-Exactly one escape hatch exists: `DEFAULT_SKIP_ALLOWLIST`, a set of relative paths in the
-same module that are exempt from the scan. It currently covers the Ollama LLM tests and
-the Julia-dependent cross-framework and RxInfer visualization-log tests — surfaces that
-genuinely require software outside the Python environment. Adding a file to that set is a
-deliberate, reviewable edit to the contract, which is the point: the exemption list is
-data in version control rather than a decorator scattered through the suite.
+Tests that need software outside the Python environment declare it with a
+registered `needs_*` marker (`needs_julia`, `needs_cmdstan`, `needs_torch`, …).
+`tests/conftest.py` resolves each marker through the cached probes in
+[`tests/helpers/toolchain_probes.py`](../../../tests/helpers/toolchain_probes.py),
+adds a skip with the probe's reason when the toolchain is absent, and tags every
+such test `toolchain`, which the default selection excludes. The file-level
+escape hatch `DEFAULT_SKIP_ALLOWLIST` in the same contract module is currently
+empty; adding a file to it is a deliberate, reviewable edit.
 
 ```python
 # ✅ CORRECT — exercise the real surface and assert on real state
 def test_audio_backend():
-    from audio import check_audio_backends
+    from gnn.audio import check_audio_backends
 
-    result = check_audio_backends()
-    assert isinstance(result, dict)
-    assert "available" in result  # may report "unavailable" — that is a valid answer
+    backends = check_audio_backends()
+    assert "numpy" in backends
+    # each backend may report available=False; that is a valid answer
+    assert all("available" in status for status in backends.values())
 
 
 # ❌ WRONG — substitute the dependency
-@patch("audio.backends.soundfile", None)
+@patch("gnn.audio.check_audio_backends", return_value={})
 def test_audio_backend_missing(): ...
 
 
@@ -58,36 +64,25 @@ def test_audio_backend_optional():
     backends = pytest.importorskip("audio.backends")
 ```
 
-## Pytest Markers (20 defined in conftest.py)
+## Pytest Markers
 
-| Marker | Description |
-|--------|-------------|
-| `unit` | Unit tests for individual components |
-| `integration` | Integration tests for component interactions |
-| `performance` | Performance and resource usage tests |
-| `slow` | Tests taking significant time |
-| `fast` | Quick tests for rapid feedback |
-| `destructive` | May modify system state |
-| `external` | Requires external dependencies |
-| `core` | Core module tests |
-| `pipeline` | Pipeline infrastructure tests |
-| `recovery` | Pipeline recovery tests |
-| `utilities` | Utility function tests |
-| `environment` | Environment validation tests |
-| `render` | Rendering and code generation tests |
-| `export` | Export functionality tests |
-| `parsers` | Parser and format tests |
-| `main_orchestrator` | Main orchestrator tests |
-| `type_checking` | Type checking tests |
-| `mcp` | Model Context Protocol tests |
-| `sapf` | SAPF audio generation tests |
-| `visualization` | Visualization tests |
+[`pytest.ini`](../../../pytest.ini) is the single registry (`--strict-markers`
+rejects anything else). It defines two kinds:
+
+| Kind | Markers |
+|------|---------|
+| Selection | `fast`, `slow`, `unit`, `integration`, `performance`, `core`, `recovery`, `main_orchestrator`, `jax_stack`, `uv`, `pipeline`, `mcp`, `ollama`, `env_heavy`, `toolchain` |
+| Toolchain (`needs_*`) | `needs_julia`, `needs_julia_env`, `needs_torch`, `needs_torchlens`, `needs_lean`, `needs_lean_export`, `needs_cmdstan`, `needs_stanc`, `needs_pkl`, `needs_sklearn`, `needs_distributed`, `needs_cpomdp`, `needs_h3`, `needs_bnlearn`, `needs_thrml`, `needs_ray`, `needs_d2`, `needs_d2_cli`, `needs_pymdp`, `needs_ollama`, `needs_nonroot`, `needs_posix`, `needs_python315` |
+
+The default unit selection is
+`-m "not pipeline and not mcp and not ollama and not env_heavy and not toolchain"`
+(see [run.sh](../../../run.sh)).
 
 ```bash
 # Selective execution by marker
-uv run --extra dev python -m pytest tests/ -m fast -q
-uv run --extra dev python -m pytest tests/ -m "not slow" -q
-uv run --extra dev python -m pytest tests/ -m "integration and not slow" -q
+uv run --frozen --no-sync python -m pytest tests/ -m fast -q
+uv run --frozen --no-sync python -m pytest tests/ -m "not slow and not toolchain" -q
+uv run --frozen --no-sync python -m pytest tests/render -m needs_julia -q -rs
 ```
 
 ## Fixture Convention (conftest.py)
@@ -101,7 +96,6 @@ the fixture file without disturbing the repository.
 |---------|-------|-------------|
 | `tmp_path` | function | Built-in pytest temp directory |
 | `_auto_seed_rng` | function (autouse) | Seeds NumPy to 0 before every test, so runs are deterministic |
-| `test_config` | session | Session-wide config dict (`test_mode`, `safe_mode`, `temp_dir`, limits) |
 | `project_root` / `src_dir` / `test_dir` | session | Repository location anchors |
 | `safe_filesystem` | function | Sandboxed filesystem helper with a `create_file()` API |
 | `isolated_temp_dir` | function | Standalone temp directory |
@@ -138,22 +132,25 @@ the same 2048 MB default and is the knob to change per run.
 ### Parametrize for matrix coverage
 
 ```python
-@pytest.mark.parametrize("export_format", ["json", "xml", "graphml", "gexf", "pickle"])
-def test_export_format(export_format, tmp_path, sample_gnn_file):
-    result = process_export(sample_gnn_file, tmp_path, format=export_format)
-    assert result["success"] is True, f"process_export failed for {export_format}"
-    assert (tmp_path / f"model.{export_format}").exists()
+# small_spec(T) builds a 2-state POMDP spec dict with num_timesteps=T
+# (see tests/render/test_render_pytorch_renderer.py for a complete one).
+@pytest.mark.parametrize("timesteps", [1, 7, 50])
+def test_pytorch_render_keeps_horizon(timesteps, tmp_path):
+    out = tmp_path / "model_pytorch.py"
+    ok, message, _ = render_gnn_to_pytorch(small_spec(timesteps), out)
+    assert ok, message
+    assert f"T = {timesteps}" in out.read_text(), f"horizon lost for T={timesteps}"
 ```
 
 ### Descriptive assertions with context
 
 ```python
 # ✅ Good — fails with enough context to diagnose
-result = process_validation(gnn_dir, output_dir, logger)
+result = process_validation(gnn_dir, output_dir, verbose=True)
 assert result is True, f"process_validation returned {result!r} — check {output_dir}"
 
 # ❌ Bad — silent failure
-assert process_validation(gnn_dir, output_dir, logger)
+assert process_validation(gnn_dir, output_dir)
 ```
 
 ### Optional dependency handling
@@ -163,15 +160,17 @@ of the surface that does not need the optional package. Rendering is pure code
 generation, so a PyTorch renderer test never needs `torch` to be installed:
 
 ```python
-def test_torch_rendering():
+def test_torch_rendering(tmp_path):
     # Rendering emits source text; it does not import torch.
-    rendered = render_gnn_to_pytorch(sample_content)
-    assert "import torch" in rendered
+    out = tmp_path / "model_pytorch.py"
+    ok, message, _ = render_gnn_to_pytorch(small_spec(7), out)
+    assert ok, message
+    assert "import torch" in out.read_text()
 ```
 
 When a test genuinely cannot run without software outside the Python environment (a Julia
-toolchain, a running Ollama server), the file belongs in `DEFAULT_SKIP_ALLOWLIST` in
-`tests/test_zero_skip_contracts.py` rather than carrying a skip decorator.
+toolchain, a running Ollama server), mark it with the matching `needs_*` marker rather
+than a skip decorator.
 
 ## File Naming Conventions
 
@@ -231,6 +230,7 @@ uv run --extra dev python -m pytest tests/ \
 
 - [testing/README.md](README.md) — test suite overview + category table
 - [testing/mcp_audit.md](mcp_audit.md) — MCP audit anatomy
-- [`tests/TEST_SUITE_SUMMARY.md`](../../../tests/TEST_SUITE_SUMMARY.md) — canonical reference
-- [`tests/conftest.py`](../../../tests/conftest.py) — all fixtures and markers
+- [`tests/README.md`](../../../tests/README.md) — test infrastructure and layout
+- [`tests/conftest.py`](../../../tests/conftest.py) — shared fixtures and `needs_*` resolution
+- [`pytest.ini`](../../../pytest.ini) — registered markers and default options
 - [`tests/test_zero_skip_contracts.py`](../../../tests/test_zero_skip_contracts.py) — the zero-skip contract and `DEFAULT_SKIP_ALLOWLIST`
