@@ -17,6 +17,11 @@ specification; the pin file declares the claim boundary
 
 ## Pinned GNN revision
 
+The [pin on `main`](https://github.com/ActiveInferenceInstitute/CEREBRUM/blob/5736c86e952d76b254c1a7ea43b30a0891069049/.github/gnn-pin.json)
+read on 2026-12-07 records `v6.0.0` at `574a43ed25670d52e1e6c0a8418ab25cb2f47041`.
+
+Earlier v5.4.1 observation.
+
 Origin `main` at [`52e3a133`](https://github.com/ActiveInferenceInstitute/CEREBRUM/blob/52e3a133a161f566cadfad149daa0f75f6f21f37/.github/gnn-pin.json) declares `v5.4.1` at `1b21e17a2f0b70857d8dfbdd65ee5fe7f015ae91`. [Adoption and local conformance PR #40](https://github.com/ActiveInferenceInstitute/CEREBRUM/pull/40) records the exact tested candidate.
 
 Earlier v5.4.0 observation.

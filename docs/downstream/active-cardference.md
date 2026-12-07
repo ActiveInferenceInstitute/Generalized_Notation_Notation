@@ -17,6 +17,11 @@ repository is the project home; `gnn-cards` is the installable distribution and
 
 ## Pinned GNN revision
 
+The [pin on `main`](https://github.com/ActiveInferenceInstitute/Active_Cardference/blob/6a8b520974dbb695df58f5ca75f55511f64a2748/specs/gnn-pin.json)
+read on 2026-12-07 records `v6.0.0` at `574a43ed25670d52e1e6c0a8418ab25cb2f47041`.
+
+Earlier v5.4.0 observation.
+
 Origin `main` at [`dd15f41c`](https://github.com/ActiveInferenceInstitute/Active_Cardference/blob/dd15f41c39a48b4f7980b6791f7bb0abf2dd7883/specs/gnn-pin.json)
 declares `v5.4.0` at `e2bba8ae2bb5c656558a59cfa5927229f3f4e436` (observed 2026-12-06;
 the repository is now public).

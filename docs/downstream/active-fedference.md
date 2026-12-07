@@ -5,6 +5,11 @@ models. The [sentinel model](https://github.com/ActiveInferenceInstitute/Active_
 is its single standard GNN specification. The moving-observer, hierarchy,
 hybrid-tracking and FedGVI-sites documents use Fedference's extension format.
 
+The [pin on `main`](https://github.com/ActiveInferenceInstitute/Active_Fedference/blob/b8ab4ccf16ea27136283493db51262756a32aac0/.github/gnn-pin.json)
+read on 2026-12-07 records `v6.0.0` at `574a43ed25670d52e1e6c0a8418ab25cb2f47041`.
+
+Earlier v5.4.0 observation.
+
 The [importer pin on `main`](https://github.com/ActiveInferenceInstitute/Active_Fedference/blob/735048dbca908a2ecb74b29c4163929f0e08b935/.github/gnn-pin.json)
 read on 2026-11-30 records `v5.4.0` at `e2bba8ae2bb5c656558a59cfa5927229f3f4e436`.
 The [`gnn-shard` workflow job](https://github.com/ActiveInferenceInstitute/Active_Fedference/blob/735048dbca908a2ecb74b29c4163929f0e08b935/.github/workflows/ci.yml)
