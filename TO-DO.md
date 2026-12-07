@@ -1,6 +1,6 @@
 # TO-DO — GNN next steps
 
-Updated for the GNN 5.4.0 release.
+Updated for the GNN 6.0.0 release.
 Current software version is owned by [pyproject.toml](pyproject.toml).
 [GitHub release records](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/releases)
 own exact tags, accepted sources, checks and public artifacts. Version metadata
@@ -82,6 +82,16 @@ labels, 15 resolve and 49 remain `candidate_only` alignments. `import gnn` and
 
 See the [current published source release](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/releases/latest)
 for the latest accepted tag and assets.
+
+[GNN 6.0.0](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/releases/tag/v6.0.0) tags source
+`574a43ed25670d52e1e6c0a8418ab25cb2f47041`. Automatic binary exports now use
+`.pickle` and generated timestamps are omitted by default; see the
+[migration guide](docs/releases/migrating_to_6_0.md). The
+[qualification record](https://raw.githubusercontent.com/ActiveInferenceInstitute/Generalized_Notation_Notation/e9fc507386259a6d04f45ae0e1e5991d0b0cec28/release-qualification.json)
+reports 10,378 passing repository tests with 78.88% coverage, a wheel rebuilt
+byte for byte from the source distribution, and fresh Linux x86-64 base
+installations on CPython 3.14.10. The files are served from delivery commit
+`e9fc507386259a6d04f45ae0e1e5991d0b0cec28`.
 
 [GNN 5.4.0](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/releases/tag/v5.4.0) tags source
 `e2bba8ae2bb5c656558a59cfa5927229f3f4e436`; it relicenses the tooling under Apache-2.0 and the specification and

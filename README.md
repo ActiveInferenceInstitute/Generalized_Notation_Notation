@@ -251,12 +251,12 @@ Commands below run from the repository root and reuse the frozen environment.
 
 ### Direct Installation
 
-Use the version tag in the [release record](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/releases/latest). This example installs `v5.4.1` from its frozen lock.
+Use the version tag in the [release record](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/releases/latest). This example installs `v6.0.0` from its frozen lock.
 
 ```bash
 git clone https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation.git
 cd Generalized_Notation_Notation
-git checkout v5.4.1
+git checkout v6.0.0
 uv sync --frozen --python 3.14
 uv run --frozen --no-sync gnn --help
 ```
@@ -419,11 +419,13 @@ their documented producer and re-pin procedures.
 
 The [release index](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/releases) lists each accepted version and its verified distribution files.
 
-[GNN 5.4.1](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/releases/tag/v5.4.1)
-records the software tag at `1b21e17a` and links to the verified wheel, source
+[GNN 6.0.0](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/releases/tag/v6.0.0)
+records the software tag at `574a43ed` and links to the verified wheel, source
 distribution, source manifest, importer bootstrap, manuscript PDF,
 qualification record and checksums in the
-[immutable distribution bundle](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/tree/2d8e29898f45cfbea367eb347f7f4a059b439b19).
+[immutable distribution bundle](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/tree/e9fc507386259a6d04f45ae0e1e5991d0b0cec28).
+Its [migration guide](docs/releases/migrating_to_6_0.md) lists the changed
+pickle extension and timestamp defaults.
 The [downstream registry](docs/downstream/README.md) records each member's pin
 and conformance evidence.
 [The version map](docs/VERSION_MAP.md) records the history of earlier

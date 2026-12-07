@@ -15,7 +15,7 @@
 git clone https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation.git
 cd Generalized_Notation_Notation
 # Select the published release for a versioned install.
-git checkout v5.4.0
+git checkout v6.0.0
 
 uv sync --frozen --python 3.14
 uv run --frozen --no-sync gnn health
