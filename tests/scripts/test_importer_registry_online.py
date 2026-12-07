@@ -23,7 +23,7 @@ import json
 import subprocess
 import sys
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 
 import pytest
 
@@ -350,14 +350,42 @@ def test_online_checks_pins_without_a_conformance_job(
         assert observations[0]["state"] == "drift"
 
 
-def test_online_skips_a_private_row(monkeypatch) -> None:
-    seen = _stub(monkeypatch, {})
+def _visibility_stub(monkeypatch, answer: Optional[str]) -> List[Tuple[str, ...]]:
+    """Install a ``gh`` stub that answers only the visibility probe."""
+    calls: List[Tuple[str, ...]] = []
+
+    def _gh(*args: str) -> Optional[str]:
+        if args[:2] == ("auth", "status"):
+            return "logged in"
+        calls.append(args)
+        assert args[:2] == ("api", "graphql")
+        assert args[-1] == ".data.repository.isPrivate"
+        return answer
+
+    monkeypatch.setattr(check_importer_registry, "_gh", _gh)
+    return calls
+
+
+@pytest.mark.parametrize("answer", ["true\n", None, "null\n"])
+def test_online_reads_only_visibility_for_a_private_row(monkeypatch, answer) -> None:
+    calls = _visibility_stub(monkeypatch, answer)
+    findings = check_importer_registry.Findings()
+    observations = check_importer_registry.check_online(
+        _registry(_row("Alpha", visibility="private")), findings
+    )
+    assert len(calls) == 1 and "name=Alpha" in calls[0]
+    assert observations == []
+    assert findings.items == []
+
+
+def test_online_reports_a_private_row_that_became_public(monkeypatch) -> None:
+    _visibility_stub(monkeypatch, "false\n")
     findings = check_importer_registry.Findings()
     check_importer_registry.check_online(
         _registry(_row("Alpha", visibility="private")), findings
     )
-    assert seen == []
-    assert findings.items == []
+    assert [item["code"] for item in findings.items] == ["origin-visibility-drift"]
+    assert findings.items[0]["level"] == "error"
 
 
 def test_online_is_unavailable_without_gh(monkeypatch) -> None:

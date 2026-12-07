@@ -843,6 +843,9 @@ def check_online(
             and isinstance(row.get("repo"), str)
         ]
     for row in registry.get("importers") or []:
+        if isinstance(row, dict) and row.get("visibility") == "private":
+            _check_private_row_visibility(row, findings)
+            continue
         if not isinstance(row, dict) or row.get("visibility") != "public":
             continue
         repo = row.get("repo")
@@ -889,6 +892,35 @@ def check_online(
             {"repo": repo, "revision": revision, "state": state, "reason": reason}
         )
     return observations
+
+
+def _check_private_row_visibility(row: Dict[str, Any], findings: Findings) -> None:
+    """Report a ``private`` row whose repository is public at origin.
+
+    Only the visibility flag is read; a private repository's contents never
+    are. An unreadable answer (no access, transport failure) is not drift.
+    """
+    repo = row.get("repo")
+    if not isinstance(repo, str) or not re.fullmatch(r"[A-Za-z0-9_.-]+", repo):
+        return
+    try:
+        answer = _gh(
+            "api",
+            "graphql",
+            "-f",
+            f"query={_ORIGIN_HEAD_QUERY}",
+            "-f",
+            f"name={repo}",
+            "--jq",
+            ".data.repository.isPrivate",
+        )
+    except GhError:
+        return
+    if (answer or "").strip() == "false":
+        findings.error(
+            "origin-visibility-drift",
+            f"{repo}: registry visibility 'private' but origin is public",
+        )
 
 
 def _unique_json_members(pairs: List[tuple[str, Any]]) -> Dict[str, Any]:

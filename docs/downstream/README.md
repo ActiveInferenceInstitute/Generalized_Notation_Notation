@@ -117,7 +117,9 @@ repository's current state. Currency stays report-only: the same script with
 `--online` resolves each public repository's default branch once and reads its
 pin, workflow and `.github/GNN.md` pointer from that commit. With `--json`,
 `observations` records each checked repository's revision and whether the read
-matched the registry, found drift or was unavailable. This report supports
+matched the registry, found drift or was unavailable. Rows recorded as private
+are probed for their visibility flag only; a private row whose repository is
+now public is reported as `origin-visibility-drift`. This report supports
 release preparation and stays outside the blocking gate.
 
 A consumer with a JSON importer pin can check its own checkout against the
