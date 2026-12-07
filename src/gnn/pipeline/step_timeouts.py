@@ -22,6 +22,7 @@ Environment overrides:
 
 import logging
 import os
+from collections.abc import Mapping
 from typing import Any, cast
 
 from gnn.pipeline.step_registry import STEPS
@@ -57,10 +58,10 @@ STEP_TIMEOUTS: dict[str, Any] = {
     "10_ontology.py": 180,  # measured 0.7 s
     "11_render.py": 600,  # raised from 300: measured 153.4 s was 51% of the old budget
     "12_execute.py": 7200,  # every model executed across all frameworks; measured 1381.5 s
-    # Fallback only: with a run context, summary_wiring replaces step 13's
-    # budget with `llm.timeout_seconds` else 600 s per selected model (22800 s
-    # for the 38-model corpus), and run_context.py does the same for the total
-    # deadline. This value applies when no run context exists.
+    # Fallback only: with a run context, resolve_step_timeout() gives step 13
+    # GNN_STEP_TIMEOUT_13, else `llm.timeout_seconds`, else 600 s per selected
+    # model (22800 s for the 38-model corpus), for both the run deadline and
+    # dispatch. This value applies when no run context exists.
     "13_llm.py": 900,
     "14_ml_integration.py": 180,  # measured 0.4 s
     "15_audio.py": 600,  # measured 5.1 s with no audio backend; synthesis is backend-bound
@@ -146,6 +147,40 @@ def get_step_timeout(script_name: str, comprehensive: bool = False) -> int:
             )
         return _scale_timeout(cast("int", value))
     return _scale_timeout(cast("int", timeout_config))
+
+
+def resolve_step_timeout(
+    script_name: str,
+    *,
+    comprehensive: bool = False,
+    input_config: Mapping[str, Any] | None = None,
+    llm_model_count: int = 0,
+) -> float:
+    """Resolve a step's budget the same way for the run deadline and dispatch.
+
+    Without *input_config* (no run context) this is :func:`get_step_timeout`.
+    With it, step 13 uses ``GNN_STEP_TIMEOUT_13`` when set, else
+    ``llm.timeout_seconds`` when configured, else 600 s per model selected
+    for step 13 (at least one). ``run_context.build_run_context`` sums these
+    values into the run-wide deadline and ``summary_wiring`` dispatches each
+    step with the same value, so a configured step budget is never silently
+    clamped by a smaller run total.
+    """
+    if (
+        input_config is not None
+        and script_name.startswith("13_")
+        and not os.environ.get("GNN_STEP_TIMEOUT_13")
+    ):
+        llm_config = input_config.get("llm") or {}
+        configured = (
+            llm_config.get("timeout_seconds")
+            if isinstance(llm_config, Mapping)
+            else None
+        )
+        if configured is not None:
+            return float(configured)
+        return float(600 * max(1, llm_model_count))
+    return float(get_step_timeout(script_name, comprehensive=comprehensive))
 
 
 def _scale_timeout(seconds: int) -> int:
