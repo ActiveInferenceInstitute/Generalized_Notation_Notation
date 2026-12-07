@@ -60,6 +60,7 @@ class MarkdownGNNParser(ParameterParsingMixin, BaseGNNParser):
     def __init__(self) -> None:
         """Initialize the instance."""
         super().__init__()
+        self._repeated_sections: Dict[str, int] = {}
         self.section_parsers = {
             "GNNSection": self._parse_gnn_section,
             "GNNVersionAndFlags": self._parse_version_section,
@@ -114,8 +115,30 @@ class MarkdownGNNParser(ParameterParsingMixin, BaseGNNParser):
             # Create result container
             result = ParseResult(model=self.create_empty_model())
 
+            from gnn.parsers.model_blocks import split_models
+
+            blocks = split_models(content)
+            if len(blocks) > 1:
+                # One parse result holds one model: parse the first block and
+                # say so, instead of letting later models overwrite it.
+                warning = (
+                    f"Multi-model file: {len(blocks)} models separated by '---'; "
+                    "parsed model 1 only (use gnn.multimodel.parse_multimodel "
+                    "for all models)"
+                )
+                result.add_warning(warning)
+                logger.warning(warning)
+                content = blocks[0]
+
             # Split content into sections
             sections = self._split_into_sections(content)
+            for heading, count in self._repeated_sections.items():
+                warning = (
+                    f"Section '## {heading}' appears {count} times; "
+                    "their contents were merged"
+                )
+                result.add_warning(warning)
+                logger.warning(warning)
 
             # If no headers/sections found, treat as invalid
             if not sections:
@@ -162,8 +185,22 @@ class MarkdownGNNParser(ParameterParsingMixin, BaseGNNParser):
     def _split_into_sections(self, content: str) -> Dict[str, str]:
         """Split content into named sections based on ## headers."""
         sections: dict[Any, Any] = {}
+        counts: dict[str, int] = {}
         current_section = None
         current_content: list[Any] = []
+
+        def save() -> None:
+            body = "\n".join(current_content).strip()
+            counts[current_section] = counts.get(current_section, 0) + 1
+            if current_section in sections:
+                # A repeated heading continues the section instead of
+                # replacing what came before it.
+                previous = sections[current_section]
+                sections[current_section] = (
+                    f"{previous}\n{body}".strip() if previous else body
+                )
+            else:
+                sections[current_section] = body
 
         lines = content.split("\n")
 
@@ -174,7 +211,7 @@ class MarkdownGNNParser(ParameterParsingMixin, BaseGNNParser):
             if line.strip().startswith("## "):
                 # Save previous section
                 if current_section:
-                    sections[current_section] = "\n".join(current_content).strip()
+                    save()
 
                 # Start new section
                 current_section = line.strip()[3:].strip()
@@ -185,8 +222,11 @@ class MarkdownGNNParser(ParameterParsingMixin, BaseGNNParser):
 
         # Save last section
         if current_section:
-            sections[current_section] = "\n".join(current_content).strip()
+            save()
 
+        self._repeated_sections = {
+            name: count for name, count in counts.items() if count > 1
+        }
         return sections
 
     def _resolve_section_heading(self, heading: str) -> tuple[str, Optional[str]]:
@@ -618,9 +658,9 @@ class MarkdownGNNParser(ParameterParsingMixin, BaseGNNParser):
                     except ValueError:
                         # A symbolic step (``StepSize=dt``) is kept verbatim
                         # instead of discarding the whole Time section.
-                        time_spec.metadata.setdefault(
-                            "source_declarations", []
-                        ).append(line)
+                        time_spec.metadata.setdefault("source_declarations", []).append(
+                            line
+                        )
                 else:
                     time_spec.metadata.setdefault("source_declarations", []).append(
                         line

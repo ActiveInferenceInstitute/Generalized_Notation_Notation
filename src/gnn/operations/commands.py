@@ -89,6 +89,38 @@ def run_validation_checks(content: str, file_name: str) -> ValidationOutcome:
     → semantic validation, with ``GNN-SEMANTIC`` findings deduplicated against
     earlier errors by message. Section compliance is reported alongside.
     """
+    from gnn.parsers.model_blocks import split_models
+
+    blocks = split_models(content)
+    if len(blocks) > 1:
+        # A ``---``-separated multi-model file (spec section 6): check each
+        # model on its own instead of merging them, which reported false
+        # duplicate-declaration errors.
+        outcomes = [
+            run_validation_checks(block, f"{file_name}#model{index}")
+            for index, block in enumerate(blocks, start=1)
+        ]
+        from gnn.schemas.section_contract import check_section_compliance as _sc
+
+        semantic_parts = [outcome.semantic for outcome in outcomes]
+        return ValidationOutcome(
+            errors=[e for outcome in outcomes for e in outcome.errors],
+            variables=[v for outcome in outcomes for v in outcome.variables],
+            connections=[c for outcome in outcomes for c in outcome.connections],
+            semantic={
+                **semantic_parts[0],
+                "valid": all(part.get("valid", False) for part in semantic_parts),
+                "errors": [
+                    m for part in semantic_parts for m in part.get("errors", [])
+                ],
+                "warnings": [
+                    m for part in semantic_parts for m in part.get("warnings", [])
+                ],
+                "models": semantic_parts,
+            },
+            compliance=_sc(blocks[0]),
+        )
+
     from gnn.schema import (
         GNNParseError,
         parse_connections,

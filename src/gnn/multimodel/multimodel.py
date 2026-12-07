@@ -8,53 +8,14 @@ Provides:
 """
 
 import logging
-import re
 from typing import Any, Dict, List, Optional
 
 logger = logging.getLogger(__name__)
 
-# Horizontal rule separator between models (must be on its own line)
-_MODEL_SEPARATOR = re.compile(r"^\s*---+\s*$", re.MULTILINE)
-
-
-def split_models(content: str) -> List[str]:
-    """
-    Split a GNN file into individual model blocks.
-
-    Models are separated by `---` horizontal rules. The first block
-    may contain YAML front-matter (handled separately by frontmatter.py).
-
-    If there's only one model (no separators beyond optional front-matter),
-    returns a single-element list.
-
-    Args:
-        content: Full file content.
-
-    Returns:
-        List of model content strings.
-    """
-    # Strip optional front-matter first
-    stripped = content
-    try:
-        from gnn.parsers.frontmatter import has_frontmatter, parse_frontmatter
-
-        if has_frontmatter(content):
-            _, stripped = parse_frontmatter(content)
-    except ImportError as e:
-        logger.debug("Frontmatter module not available: %s", e)
-
-    # Split on horizontal rules
-    blocks = _MODEL_SEPARATOR.split(stripped)
-
-    # Filter empty blocks
-    models = [b.strip() for b in blocks if b.strip()]
-
-    if len(models) > 1:
-        logger.info(f"📄 Multi-model file: {len(models)} models found")
-    else:
-        logger.debug("Single-model file")
-
-    return models
+# The splitter lives with the parsers (which also need it) and is
+# re-exported here under its historical names.
+from gnn.parsers.model_blocks import _MODEL_SEPARATOR as _MODEL_SEPARATOR
+from gnn.parsers.model_blocks import split_models as split_models
 
 
 def parse_multimodel(
