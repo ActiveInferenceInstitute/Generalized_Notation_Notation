@@ -296,6 +296,19 @@ class ParameterParsingMixin:
 
         return rows
 
+    @staticmethod
+    def _row_tokens_ok(tokens: list[str]) -> bool:
+        """Reject unquoted row tokens that contain whitespace.
+
+        ``(0.5 0.5)`` is a missing comma, not a one-element text row; quoted
+        strings (``"left door"``) keep their spaces.
+        """
+        for token in tokens:
+            quoted = len(token) >= 2 and token[0] == token[-1] and token[0] in "\"'"
+            if not quoted and any(char.isspace() for char in token):
+                return False
+        return True
+
     def _parse_matrix_row(self, row: str) -> Any:
         """Parse a single matrix row, handling both simple and nested tuple formats."""
         row = row.strip()
@@ -307,12 +320,10 @@ class ParameterParsingMixin:
             and not self._has_nested_tuples(row)
         ):
             inner_row = row[1:-1]
-            row_values = [
-                self._parse_single_value(x.strip())
-                for x in inner_row.split(",")
-                if x.strip()
-            ]
-            return row_values
+            tokens = [x.strip() for x in inner_row.split(",") if x.strip()]
+            if not self._row_tokens_ok(tokens):
+                return None
+            return [self._parse_single_value(token) for token in tokens]
 
         # Nested tuples: ( (1.0,0.0,0.0), (0.0,1.0,0.0), (0.0,0.0,1.0) )
         elif self._has_nested_tuples(row):
@@ -325,12 +336,10 @@ class ParameterParsingMixin:
             row_values = []
             for tuple_str in tuples:
                 tuple_str = tuple_str.strip("()")
-                tuple_values = [
-                    self._parse_single_value(x.strip())
-                    for x in tuple_str.split(",")
-                    if x.strip()
-                ]
-                row_values.append(tuple_values)
+                tokens = [x.strip() for x in tuple_str.split(",") if x.strip()]
+                if not self._row_tokens_ok(tokens):
+                    return None
+                row_values.append([self._parse_single_value(token) for token in tokens])
 
             return row_values
 
