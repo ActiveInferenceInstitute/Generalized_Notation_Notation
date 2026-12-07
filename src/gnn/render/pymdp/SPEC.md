@@ -38,8 +38,10 @@ pymdp/
 - Both runner modes serialize authored model names and annotations in the module
   docstring and executable text slots. Quotes, backslashes, newlines, Unicode and
   braces remain data. Default `output/pymdp_simulations/<model_name>` path values
-  and the pipeline `PYMDP_OUTPUT_DIR` override retain their existing behavior;
-  this serialization does not change filesystem name selection or model execution.
+  keep the authored name except that `/` becomes `_` and an empty, `.` or `..`
+  name becomes `GNN_Model`, so the default path stays inside
+  `output/pymdp_simulations/`; the pipeline `PYMDP_OUTPUT_DIR` override is unchanged.
+  This serialization does not otherwise change filesystem name selection or model execution.
 - The JSON-clean specification must contain finite numeric values, including
   metadata. NaN and either infinity refuse both runner modes before creating or
   replacing source; strings containing those words retain their authored text.
