@@ -202,3 +202,80 @@ def test_mcp_single_file_valid_spec(tmp_path: Path) -> None:
     result = validate_single_gnn_file_mcp(str(path))
     assert result["success"] is True
     assert result["validation_result"]["valid"] is True
+
+
+@pytest.mark.parametrize("raw", ["0", "false", "no", ""])
+def test_cli_allow_any_output_dir_env_is_parsed_strictly(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, raw: str
+) -> None:
+    """``=0``/``=false`` must not enable the test/dev output-dir override."""
+    from gnn.type_checker.cli import main
+
+    spec = tmp_path / "probe.gnn"
+    spec.write_text(_STATIC, encoding="utf-8")
+    monkeypatch.setenv("GNN_TYPE_CHECKER_ALLOW_ANY_OUTPUT_DIR", raw)
+    assert main([str(spec), "--output-dir", str(tmp_path / "elsewhere")]) == 1
+
+
+def test_cli_empty_directory_warns_instead_of_crashing(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """No files is a warning (exit 2), not a ZeroDivisionError."""
+    from gnn.type_checker.cli import main
+
+    empty = tmp_path / "empty"
+    empty.mkdir()
+    monkeypatch.setenv("GNN_TYPE_CHECKER_ALLOW_ANY_OUTPUT_DIR", "1")
+    assert main([str(empty), "--output-dir", str(tmp_path / "type_check")]) == 2
+
+
+def test_summary_markdown_report_handles_no_files() -> None:
+    from gnn.type_checker.output_utils import summary_markdown_report
+
+    assert "Success Rate**: 0.0%" in summary_markdown_report({})
+
+
+def test_cli_recursive_flag_controls_directory_discovery(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from gnn.type_checker.cli import main
+
+    nested = tmp_path / "models" / "sub"
+    nested.mkdir(parents=True)
+    (nested / "probe.gnn").write_text(_STATIC, encoding="utf-8")
+    monkeypatch.setenv("GNN_TYPE_CHECKER_ALLOW_ANY_OUTPUT_DIR", "1")
+    monkeypatch.setenv("MPLBACKEND", "Agg")
+
+    flat_out = tmp_path / "flat" / "type_check"
+    assert main([str(tmp_path / "models"), "--output-dir", str(flat_out)]) == 2
+
+    deep_out = tmp_path / "deep" / "type_check"
+    args = [str(tmp_path / "models"), "--output-dir", str(deep_out), "--recursive"]
+    assert main(args) == 0
+    assert (deep_out / "reports" / "probe_type_check.md").exists()
+
+
+def test_cli_direct_run_log_format_is_valid(tmp_path: Path) -> None:
+    """``python -m gnn.type_checker.cli`` must not emit logging-format errors."""
+    import subprocess
+    import sys
+
+    spec = tmp_path / "probe.gnn"
+    spec.write_text(_STATIC, encoding="utf-8")
+    result = subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "gnn.type_checker.cli",
+            str(spec),
+            "--output-dir",
+            str(tmp_path / "type_check"),
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
+        env={**__import__("os").environ, "MPLBACKEND": "Agg"},
+    )
+    assert result.returncode == 0, result.stderr
+    assert "Logging error" not in result.stderr
+    assert "Type Checker CLI starting" in result.stdout

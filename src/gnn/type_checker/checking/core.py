@@ -224,21 +224,25 @@ class GNNTypeChecker:
         output_path.parent.mkdir(parents=True, exist_ok=True)
         output_path.write_text(json.dumps(results, indent=2), encoding="utf-8")
 
-    def _discover_gnn_files(self, target_dir: Path) -> list[Path]:
+    def _discover_gnn_files(
+        self, target_dir: Path, recursive: bool = True
+    ) -> list[Path]:
         """Discover GNN specs across every registered non-binary extension.
 
         The parser stack registers more than just ``.md`` (notably ``.gnn``);
         a directory holding only a non-markdown spec must still be found.
         Binary pickle specs are excluded — they are not type-checked. Sorted
-        for deterministic, reproducible discovery.
+        for deterministic, reproducible discovery. ``recursive=False`` limits
+        discovery to *target_dir* itself.
         """
         from gnn.parsers.common import get_supported_gnn_extensions
         from gnn.utils.model_sources import is_model_source_path
 
+        walk = target_dir.rglob if recursive else target_dir.glob
         return sorted(
             path
             for ext in get_supported_gnn_extensions(include_binary_pickle=False)
-            for path in target_dir.rglob(f"*{ext}")
+            for path in walk(f"*{ext}")
             if is_model_source_path(path)
         )
 
