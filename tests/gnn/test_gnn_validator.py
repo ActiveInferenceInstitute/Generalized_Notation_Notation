@@ -43,32 +43,68 @@ def _write_doc(tmp_path: Path, content: str, name: str = "model.md") -> Path:
     return target
 
 
-class TestCheckStochasticity:
-    def setup_method(self) -> None:
-        self.validator = GNNValidator()
+_PROBABILITY_DOC = """## GNNVersionAndFlags
+GNN v1
 
-    def test_2d_stochastic_matrix_is_valid(self) -> None:
-        assert self.validator._check_stochasticity([[0.5, 0.5], [0.25, 0.75]]) is True
+## ModelName
+Probe
 
-    def test_2d_non_stochastic_row_is_rejected(self) -> None:
-        assert self.validator._check_stochasticity([[0.5, 0.6], [0.5, 0.5]]) is False
+## StateSpaceBlock
+s_f0[2,1,type=float]
+{declarations}
 
-    def test_1d_vector_branches(self) -> None:
-        assert self.validator._check_stochasticity([0.3, 0.7]) is True
-        assert self.validator._check_stochasticity([0.3, 0.8]) is False
+## Connections
+s_f0>A_m0
 
-    def test_uncheckable_input_is_conservatively_valid(self) -> None:
-        # Empty and non-numeric inputs cannot be checked; the contract is to
-        # assume valid rather than fail the model.
-        # Empty and None inputs cannot be checked; the contract is to
-        # assume valid rather than fail the model. A non-empty non-numeric
-        # 1D vector sums to 0 (not 1), so it is genuinely rejected.
-        assert self.validator._check_stochasticity([]) is True
-        assert self.validator._check_stochasticity(["a", "b"]) is False
-        assert self.validator._check_stochasticity(None) is True
+## InitialParameterization
+{values}
+"""
 
-    def test_tolerance_accepts_near_stochastic(self) -> None:
-        assert self.validator._check_stochasticity([[0.5, 0.5000005]]) is True
+
+def _stochastic_warnings(tmp_path: Path, declarations: str, values: str) -> list[str]:
+    path = _write_doc(
+        tmp_path,
+        _PROBABILITY_DOC.format(declarations=declarations, values=values),
+    )
+    result = GNNValidator().validate_file(path)
+    return [w for w in result.warnings if "properly stochastic" in w]
+
+
+class TestProbabilityTensors:
+    """A sums to 1 over observations (columns), B over next states, D overall."""
+
+    def test_column_stochastic_likelihood_is_accepted(self, tmp_path: Path) -> None:
+        warnings = _stochastic_warnings(
+            tmp_path, "A_m0[3,2,type=float]", "A_m0={(0.8,0.1),(0.1,0.1),(0.1,0.8)}"
+        )
+        assert warnings == []
+
+    def test_unnormalized_likelihood_column_is_reported(self, tmp_path: Path) -> None:
+        warnings = _stochastic_warnings(
+            tmp_path, "A_m0[2,3,type=float]", "A_m0={(0.5,0.5,0.0),(0.2,0.3,0.5)}"
+        )
+        assert len(warnings) == 1
+        assert warnings[0].startswith("Matrix A_m0 may not be properly stochastic:")
+
+    def test_canonical_transition_tensor_is_accepted(self, tmp_path: Path) -> None:
+        warnings = _stochastic_warnings(
+            tmp_path,
+            "B_f0[2,2,2,type=float]",
+            "B_f0={((1.0,0.0),(0.0,1.0)),((0.0,1.0),(1.0,0.0))}",
+        )
+        assert warnings == []
+
+    def test_prior_vector_must_sum_to_one(self, tmp_path: Path) -> None:
+        ok = _stochastic_warnings(tmp_path, "D_f0[2,type=float]", "D_f0={(0.3,0.7)}")
+        bad = _stochastic_warnings(tmp_path, "D_f0[2,type=float]", "D_f0={(0.3,0.8)}")
+        assert ok == []
+        assert len(bad) == 1
+
+    def test_tolerance_accepts_near_stochastic(self, tmp_path: Path) -> None:
+        warnings = _stochastic_warnings(
+            tmp_path, "D_f0[2,type=float]", "D_f0={(0.5,0.5000005)}"
+        )
+        assert warnings == []
 
 
 class TestLevelRank:
