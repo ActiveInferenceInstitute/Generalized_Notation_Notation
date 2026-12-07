@@ -32,13 +32,26 @@ logger = logging.getLogger(__name__)
 
 # ─── Connection Parsing ─────────────────────────────────────────────────────────
 
-# Matches: A>B, A-B, A>B:label, A-B:label (names may contain '+', e.g. s_t+1)
+# Connection line grammar (docs/gnn/reference/gnn_syntax.md):
+#   endpoint  := NAME | "(" NAME ("," NAME)* ")"
+#   connection := endpoint OP endpoint [":" label]   (spaces allowed, "# ..." comment)
+# NAME is a Unicode identifier that may contain ' and + (s', s_t+1, γ);
+# OP is ">" / "->" / "→" (directed) or "-" (undirected). A grouped endpoint
+# expands to one edge per (source, target) pair.
+_NAME = r"(?:[^\W\d]|')[\w'+]*"
+_ENDPOINT = rf"(?:{_NAME}|\(\s*{_NAME}(?:\s*,\s*{_NAME})*\s*,?\s*\))"
 _CONNECTION_RE = re.compile(
-    r"^(?P<source>[A-Za-z_π'][A-Za-z0-9_π'+]*)"
-    r"(?P<op>[>\-])"
-    r"(?P<target>[A-Za-z_π'][A-Za-z0-9_π'+]*)"
-    r"(?::(?P<label>[A-Za-z0-9_]+))?$"
+    rf"^(?P<source>{_ENDPOINT})\s*"
+    r"(?P<op>->|→|>|-)\s*"
+    rf"(?P<target>{_ENDPOINT})"
+    r"(?:\s*:\s*(?P<label>[\w]+))?$"
 )
+_NAME_RE = re.compile(_NAME)
+
+
+def _endpoint_names(endpoint: str) -> List[str]:
+    """Variable names of one connection endpoint (single name or group)."""
+    return _NAME_RE.findall(endpoint)
 
 
 def parse_connections(
@@ -77,39 +90,40 @@ def parse_connections(
         if not line or line.startswith("#"):
             continue
 
+        if "#" in line:
+            line = line[: line.index("#")].strip()
+            if not line:
+                continue
+
         m = _CONNECTION_RE.match(line)
         if m:
-            conn = GNNConnectionEdge(
-                source=m.group("source"),
-                target=m.group("target"),
-                directed=(m.group("op") == ">"),
-                label=m.group("label"),
-                line=line_no,
-            )
-            connections.append(conn)
+            sources = _endpoint_names(m.group("source"))
+            targets = _endpoint_names(m.group("target"))
+            for source in sources:
+                for target in targets:
+                    connections.append(
+                        GNNConnectionEdge(
+                            source=source,
+                            target=target,
+                            directed=(m.group("op") != "-"),
+                            label=m.group("label"),
+                            line=line_no,
+                        )
+                    )
 
             # Cross-validate against declared variables
             if known_variables is not None:
-                if conn.source not in known_variables:
-                    errors.append(
-                        GNNParseError(
-                            code="GNN-W002",
-                            message=f"Connection references undeclared variable '{conn.source}'",
-                            line=line_no,
-                            file=file_path,
-                            severity="warning",
+                for name in dict.fromkeys([*sources, *targets]):
+                    if name not in known_variables:
+                        errors.append(
+                            GNNParseError(
+                                code="GNN-W002",
+                                message=f"Connection references undeclared variable '{name}'",
+                                line=line_no,
+                                file=file_path,
+                                severity="warning",
+                            )
                         )
-                    )
-                if conn.target not in known_variables:
-                    errors.append(
-                        GNNParseError(
-                            code="GNN-W002",
-                            message=f"Connection references undeclared variable '{conn.target}'",
-                            line=line_no,
-                            file=file_path,
-                            severity="warning",
-                        )
-                    )
         else:
             errors.append(
                 GNNParseError(
