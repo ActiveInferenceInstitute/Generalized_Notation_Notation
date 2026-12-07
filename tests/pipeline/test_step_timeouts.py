@@ -94,6 +94,25 @@ def test_invalid_env_value_falls_back_to_config(
     assert get_step_timeout("3_gnn.py") == 300
 
 
+@pytest.mark.parametrize("raw", ["0", "-10", "1.5"])
+def test_non_positive_or_fractional_env_value_falls_back_to_config(
+    monkeypatch: pytest.MonkeyPatch, raw: str
+) -> None:
+    """A zero or negative override would time the step out immediately."""
+    monkeypatch.delenv("GNN_STEP_TIMEOUT_SCALE", raising=False)
+    monkeypatch.setenv("GNN_STEP_TIMEOUT_3", raw)
+    assert get_step_timeout("3_gnn.py") == 300
+
+
+def test_invalid_env_value_is_reported_as_warning(
+    monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    monkeypatch.setenv("GNN_STEP_TIMEOUT_3", "-10")
+    with caplog.at_level("WARNING", logger="gnn.pipeline.step_timeouts"):
+        get_step_timeout("3_gnn.py")
+    assert "GNN_STEP_TIMEOUT_3" in caplog.text
+
+
 def test_every_registered_step_declares_a_timeout() -> None:
     # The guard that makes "no entry" a failure rather than a default: a step
     # added to the registry without a measured budget cannot ship silently.

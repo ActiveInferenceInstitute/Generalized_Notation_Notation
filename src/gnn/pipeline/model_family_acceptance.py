@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import logging
 import os
 import re
 import shutil
@@ -17,6 +18,8 @@ from gnn.analysis.interpretability import (
     build_family_interpretability_summary,
     render_family_interpretability_markdown,
 )
+
+logger = logging.getLogger(__name__)
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
 DEFAULT_EVIDENCE_STEPS = "3,5,6,11,12,15,16,23"
@@ -60,9 +63,38 @@ DEFAULT_ACCEPTANCE_PROFILE = {
 # --strict) once the pipeline reaches its heavier execute/analyse stages, so the
 # default is sized generously for a single-family run while remaining bounded.
 # Override with GNN_MODEL_FAMILY_TIMEOUT_SECONDS for very heavy families.
-DEFAULT_FAMILY_TIMEOUT_SECONDS = int(
-    os.environ.get("GNN_MODEL_FAMILY_TIMEOUT_SECONDS", "600")
-)
+_FALLBACK_FAMILY_TIMEOUT_SECONDS = 600
+_FAMILY_TIMEOUT_ENV = "GNN_MODEL_FAMILY_TIMEOUT_SECONDS"
+
+
+def family_timeout_seconds() -> int:
+    """Return the per-family subprocess timeout, read from the environment now.
+
+    ``GNN_MODEL_FAMILY_TIMEOUT_SECONDS`` must be a positive integer. Any other
+    value is reported and the 600s default applies, so a typo neither breaks
+    every importer of this module nor makes each family time out at once.
+    """
+    raw = os.environ.get(_FAMILY_TIMEOUT_ENV)
+    if raw is None or not raw.strip():
+        return _FALLBACK_FAMILY_TIMEOUT_SECONDS
+    try:
+        value = int(raw)
+    except ValueError:
+        value = 0
+    if value > 0:
+        return value
+    logger.warning(
+        "Ignoring %s=%r: expected a positive integer; using %ss",
+        _FAMILY_TIMEOUT_ENV,
+        raw,
+        _FALLBACK_FAMILY_TIMEOUT_SECONDS,
+    )
+    return _FALLBACK_FAMILY_TIMEOUT_SECONDS
+
+
+# Import-time snapshot kept for existing importers; call sites read
+# family_timeout_seconds() so the value in effect at run time applies.
+DEFAULT_FAMILY_TIMEOUT_SECONDS = family_timeout_seconds()
 
 
 @dataclass(frozen=True)
@@ -370,6 +402,7 @@ def _pipeline_command(
 
 
 def _subprocess_runner(command: Sequence[str]) -> subprocess.CompletedProcess[str]:
+    timeout_seconds = family_timeout_seconds()
     try:
         return subprocess.run(
             list(command),
@@ -377,7 +410,7 @@ def _subprocess_runner(command: Sequence[str]) -> subprocess.CompletedProcess[st
             text=True,
             capture_output=True,
             check=False,
-            timeout=DEFAULT_FAMILY_TIMEOUT_SECONDS,
+            timeout=timeout_seconds,
         )
     except subprocess.TimeoutExpired as exc:
         return subprocess.CompletedProcess(
@@ -386,7 +419,7 @@ def _subprocess_runner(command: Sequence[str]) -> subprocess.CompletedProcess[st
             stdout=_coerce_timeout_output(exc.stdout),
             stderr=(
                 _coerce_timeout_output(exc.stderr)
-                + f"\nTimed out after {DEFAULT_FAMILY_TIMEOUT_SECONDS}s"
+                + f"\nTimed out after {timeout_seconds}s"
             ).strip(),
         )
 

@@ -34,9 +34,9 @@ from gnn import __version__
 from gnn.pipeline.hasher import runtime_config_identity
 from gnn.pipeline.model_family_acceptance import (
     DEFAULT_EVIDENCE_STEPS,
-    DEFAULT_FAMILY_TIMEOUT_SECONDS,
     ModelFamily,
     Runner,
+    family_timeout_seconds,
     load_model_family_manifest,
     run_model_family_acceptance,
     select_model_families,
@@ -97,7 +97,7 @@ def _family_identity(
         "acceptance_profile": family.acceptance_profile,
         "strict": strict,
         "steps": DEFAULT_EVIDENCE_STEPS,
-        "timeout_seconds": DEFAULT_FAMILY_TIMEOUT_SECONDS,
+        "timeout_seconds": family_timeout_seconds(),
         "runtime_config": runtime_config_identity(),
         "gnn_version": __version__,
         "output_directory": str(output_dir.resolve()),
