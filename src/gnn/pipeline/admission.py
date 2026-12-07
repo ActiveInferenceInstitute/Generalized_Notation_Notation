@@ -6,9 +6,12 @@ from typing import Any
 
 from gnn.pipeline.step_registry import STEPS
 
-# Worker-limit admission lives in a standard-library leaf so ``gnn.utils``
+# Worker-limit and boolean-flag admission live in a standard-library leaf so ``gnn.utils``
 # can admit configuration values without importing ``gnn.pipeline``; this
 # module re-exports the same function object.
+from gnn.utils.runtime_safety.worker_admission import (
+    validate_boolean as validate_boolean,
+)
 from gnn.utils.runtime_safety.worker_admission import (
     validate_worker_count as validate_worker_count,
 )
@@ -70,10 +73,3 @@ def validate_steps(
             f"{field_name} resolved to no executable steps; omit it to run all"
         )
     return sorted(result)
-
-
-def validate_boolean(value: Any, *, field_name: str) -> bool:
-    """Reject implicit coercion of strings, numbers and containers into flags."""
-    if not isinstance(value, bool):
-        raise ValueError(f"{field_name} must be a boolean")
-    return value
