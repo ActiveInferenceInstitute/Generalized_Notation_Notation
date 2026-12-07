@@ -16,11 +16,13 @@ Complements `tests/` which holds the actual test suite.
 - Zero-skip contract: `tests/test_zero_skip_contracts.py` scans every
   `test_*.py` under `tests/` and fails on any `pytest.skip(`,
   `pytest.importorskip(`, `pytest.xfail(`, `@pytest.mark.skip`,
-  `@pytest.mark.skipif`, or `@pytest.mark.xfail` token. The sole exemption is
-  `DEFAULT_SKIP_ALLOWLIST` in that same module, which lists the files needing
-  software outside the Python environment (the Ollama LLM tests, and the
-  Julia-dependent cross-framework and RxInfer visualization-log tests).
-  Widening that set is a reviewable edit to the contract itself.
+  `@pytest.mark.skipif`, or `@pytest.mark.xfail` token. Tests that need
+  software outside the Python environment declare a registered `needs_*`
+  marker; `tests/conftest.py` resolves it through
+  `tests/helpers/toolchain_probes.py`, skips with the probe's reason when the
+  toolchain is absent, and tags the test `toolchain` (excluded from the default
+  selection). The file-level `DEFAULT_SKIP_ALLOWLIST` in the contract module is
+  empty; widening it is a reviewable edit to the contract itself.
 - Test naming: `tests/test_{module}_*.py`
 - Expected outcome for the default suite is zero failures. Consult the current
   run output for pass counts rather than a number recorded here.
@@ -61,11 +63,14 @@ Per-framework trajectory assertions live in `tests/execute/`.
 
 ## Running
 ```bash
-uv sync --extra dev
-uv run --extra dev python -m pytest tests/ -q --tb=no \
-  --ignore=tests/llm/test_llm_ollama.py \
-  --ignore=tests/llm/test_llm_ollama_integration.py
+uv sync --frozen --extra dev
+./run.sh test        # parallel default selection, same as CI
+# or, single process:
+uv run --frozen --no-sync python -m pytest tests/ -q --tb=short \
+  -m "not pipeline and not mcp and not ollama and not env_heavy and not toolchain"
 ```
+
+Ollama tests carry the `ollama` marker and are excluded by that selection.
 
 ## Status
 Maintained. Every contract change (e.g., the Phase 1.1 exit-code-2 widening)

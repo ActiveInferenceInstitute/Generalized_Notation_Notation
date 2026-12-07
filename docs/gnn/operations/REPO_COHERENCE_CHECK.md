@@ -723,20 +723,22 @@ graph TD
 
 ### 5.1 Real-Implementation Policy Compliance
 
-**Requirement**: All tests must execute real code paths and real methods. No substitution frameworks.
+**Requirement**: Tests exercise the behavior under test through real code
+paths. The binding rules are [.agent_rules/testing.md](../../../.agent_rules/testing.md)
+and [tests/AGENTS.md](../../../tests/AGENTS.md); [test patterns](../testing/test_patterns.md)
+illustrates them.
 
-#### P5.1 Performance validation checklist
+#### P5.1 Testing checklist
 
-- [ ] **No unittest.patch**: No `patch` imports or usage
-- [ ] **No Monkeypatching**: No monkeypatching of functions or classes
-- [ ] **Real Code Paths**: Tests execute actual code paths
+- [ ] **No substituted behavior**: the dependency whose behavior a test claims
+  is not patched out; pytest's `monkeypatch` is used only for process
+  boundaries (environment variables, `sys.argv`, paths a script reads)
+- [ ] **Real Code Paths**: Tests execute actual code paths through public `gnn.*` entry points
 - [ ] **Real Data**: Tests use real, representative data
-- [ ] **Real Dependencies**: Tests use real dependencies (skip if unavailable)
+- [ ] **No skips in test files**: `tests/test_zero_skip_contracts.py` rejects
+  skip/xfail tokens; external toolchains are declared with registered `needs_*`
+  markers and resolved by `tests/helpers/toolchain_probes.py`
 - [ ] **File-Based Assertions**: Tests assert on real file outputs
-
-#### Known Issues
-
-**Current Status**: All strict real-implementation policies are enforced. Previous tests using `patch` have been refactored or removed.
 
 **Policy**: Tests must execute real code paths and real methods. No substitution frameworks are allowed.
 
