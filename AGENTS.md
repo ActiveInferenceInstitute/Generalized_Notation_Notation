@@ -117,7 +117,7 @@ graph TB
 
 **Module Implementation** (`src/gnn/<module>/`):
 
-- Contains all domain logic in `processor.py` and subdirectories
+- Contains the domain logic, usually in `processor.py` or a `processor/` package (as in `render/` and `execute/`), plus subdirectories
 - Provides public API via `__init__.py` exports
 - Implements explicit error handling, skip statuses, and dependency diagnostics
 - Registers MCP tools in `mcp.py`
@@ -130,7 +130,7 @@ src/gnn/
 ├── render/                   # Module implementation
 │   ├── __init__.py          # Public API exports
 │   ├── AGENTS.md            # This documentation
-│   ├── processor.py         # Core logic
+│   ├── processor/           # Core logic (package; most modules use processor.py)
 │   ├── pymdp/               # Framework-specific code
 │   ├── rxinfer/
 │   └── mcp.py               # MCP tool registration
