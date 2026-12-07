@@ -13,7 +13,6 @@ import platform
 import sys
 import threading
 import time
-import uuid
 from contextlib import contextmanager
 from dataclasses import dataclass, field
 from datetime import datetime
@@ -117,7 +116,9 @@ class StructuredLogger:
 
     def _generate_correlation_id(self) -> str:
         """Generate a unique correlation ID."""
-        return f"gnn_{int(time.time())}_{uuid.uuid4().hex[:8]}"
+        from gnn.utils.errors.error_handling import generate_correlation_id
+
+        return generate_correlation_id()
 
     def _setup_base_logger(self) -> Any:
         """Setup the base logger with appropriate formatting."""
