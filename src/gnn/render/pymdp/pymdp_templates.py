@@ -396,6 +396,19 @@ def _flag(label: str, value: Any) -> str:
     return "Present" if value is not None and value != "None" else "Missing"
 
 
+def _default_output_path(model_name: Any) -> str:
+    """Return the default ``output/pymdp_simulations/<name>`` path for a model.
+
+    The authored name is kept as written (spaces, Unicode, quotes) except
+    that ``/`` becomes ``_`` and an empty, ``.`` or ``..`` name becomes
+    ``GNN_Model``, so the default path cannot leave ``pymdp_simulations/``.
+    """
+    name = str(model_name).replace("/", "_")
+    if name.strip() in {"", ".", ".."}:
+        name = "GNN_Model"
+    return f"output/pymdp_simulations/{name}"
+
+
 def generate_pipeline_runner_script(ctx: Dict[str, Any]) -> str:
     """Render the pipeline runner template with the given GNN context."""
     context = dict(ctx)
@@ -409,9 +422,7 @@ def generate_pipeline_runner_script(ctx: Dict[str, Any]) -> str:
     context["module_docstring_literal"] = repr(
         _PIPELINE_RUNNER_DOCSTRING.format(**context)
     )
-    context["output_path_literal"] = repr(
-        f"output/pymdp_simulations/{ctx['model_name']}"
-    )
+    context["output_path_literal"] = repr(_default_output_path(ctx["model_name"]))
     context["rollout_message_literal"] = repr(
         f"Running pymdp 1.0.0 rollout for {ctx['model_display_name']}"
     )
@@ -424,9 +435,7 @@ def generate_standalone_runner_script(ctx: Dict[str, Any]) -> str:
     context["module_docstring_literal"] = repr(
         _STANDALONE_RUNNER_DOCSTRING.format(**context)
     )
-    context["output_path_literal"] = repr(
-        f"output/pymdp_simulations/{ctx['model_name']}"
-    )
+    context["output_path_literal"] = repr(_default_output_path(ctx["model_name"]))
     context["model_display_name_literal"] = repr(str(ctx["model_display_name"]))
     return _STANDALONE_RUNNER_TEMPLATE.format(**context)
 
