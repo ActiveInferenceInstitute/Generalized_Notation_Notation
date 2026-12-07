@@ -142,8 +142,10 @@ def _resolve_dimensions(
             if referenced is None:
                 _append_once(
                     diagnostics,
-                    f"Variable '{variable.name}' has unresolved dimension '{token}'; "
-                    "using 1 for estimation",
+                    f"Variable '{variable.name}' has unresolved dimension '{token}': "
+                    f"no variable named '{token}' is declared in StateSpaceBlock. "
+                    f"Declare it (e.g. {token}[3]) or use a number; "
+                    "resource estimates count it as 1",
                 )
                 resolved.append(1)
                 continue
@@ -160,8 +162,9 @@ def _resolve_dimensions(
         if dimension <= 0:
             _append_once(
                 diagnostics,
-                f"Variable '{variable.name}' has non-positive dimension {dimension}; "
-                "using 1 for estimation",
+                f"Variable '{variable.name}' has non-positive dimension {dimension}: "
+                "dimensions must be positive integers; resource estimates count "
+                "it as 1",
             )
             resolved.append(1)
         else:
