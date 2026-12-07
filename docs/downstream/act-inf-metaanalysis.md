@@ -5,6 +5,11 @@ describe the models used to represent the project's FEP universality,
 predictive coding and language hypotheses. The repository's conformance arm
 names the three Markdown files explicitly.
 
+The [pin on `main`](https://github.com/ActiveInferenceInstitute/act_inf_metaanalysis/blob/b17888061b7156fb6136a1c609e4e6133a0f3a4b/.github/gnn-pin.json)
+read on 2026-12-07 records `v6.0.0` at `574a43ed25670d52e1e6c0a8418ab25cb2f47041`.
+
+Earlier v5.4.0 observation.
+
 The [pin on `main`](https://github.com/ActiveInferenceInstitute/act_inf_metaanalysis/blob/37ea71ffa67f573964847859c1098a436b11310c/.github/gnn-pin.json)
 read on 2026-11-30 records `v5.4.0` at `e2bba8ae2bb5c656558a59cfa5927229f3f4e436`.
 The [combined CI workflow](https://github.com/ActiveInferenceInstitute/act_inf_metaanalysis/blob/37ea71ffa67f573964847859c1098a436b11310c/.github/workflows/ci.yml)
