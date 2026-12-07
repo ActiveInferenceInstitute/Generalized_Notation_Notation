@@ -175,7 +175,7 @@ src/gnn/render/
 ├── pomdp_contract.py              # Canonical POMDP matrix contract
 ├── pomdp_processor.py             # POMDP state space injection into renderers
 ├── pomdp_math.py                  # Factored-POMDP math helpers
-├── matrix_utils.py                # Shared matrix normalization/validation
+├── matrix_utils.py                # Shared ABCD shape validation
 ├── multi_agent_common.py          # Shared multi-agent detection helpers
 ├── continuous_common.py           # Model-kind routing and script literals; re-exports gnn.extract.continuous_spec
 ├── continuous_script.py           # Continuous (LGSSM) script generation
