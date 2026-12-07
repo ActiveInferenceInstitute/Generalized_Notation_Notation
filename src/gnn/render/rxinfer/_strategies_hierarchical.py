@@ -7,6 +7,8 @@ import base64
 import json
 from typing import Any, Dict
 
+from gnn.render.naming import julia_string_literal
+
 
 def _generate_two_level_code(
     gnn_spec: Dict[str, Any], model_name: str, kind_value: str
@@ -40,11 +42,11 @@ def _generate_two_level_code(
     inference_iterations = int(model_params.get("inference_iterations", 20))
     spec_json = json.dumps(gnn_spec, sort_keys=True)
     spec_json_b64 = base64.b64encode(spec_json.encode("utf-8")).decode("ascii")
-    model_name_literal = json.dumps(str(model_display_name))
+    model_name_literal = julia_string_literal(model_display_name)
 
     code = f'''#!/usr/bin/env julia
 # RxInfer.jl two-level hierarchical POMDP simulation — genuine @model + infer()
-# Generated from GNN Model: {model_display_name}
+# Generated from GNN Model: {json.dumps(str(model_display_name))}
 #
 # Structure (matches the GNN file's declared semantics):
 #   z (slow context, {num_slow} states) --A_level2--> fast-state prior

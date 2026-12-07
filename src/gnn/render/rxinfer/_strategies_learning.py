@@ -7,6 +7,8 @@ import base64
 import json
 from typing import Any, Dict
 
+from gnn.render.naming import julia_string_literal
+
 _REQUIRED_KEYS = ("dirichlet_A", "A", "B", "C", "D")
 
 
@@ -38,11 +40,11 @@ def _generate_learning_code(
     )
     spec_json = json.dumps(gnn_spec, sort_keys=True)
     spec_json_b64 = base64.b64encode(spec_json.encode("utf-8")).decode("ascii")
-    model_name_literal = json.dumps(str(model_display_name))
+    model_name_literal = julia_string_literal(model_display_name)
 
     code = f'''#!/usr/bin/env julia
 # RxInfer.jl Dirichlet likelihood-learning POMDP — genuine @model + infer()
-# Generated from GNN Model: {model_display_name}
+# Generated from GNN Model: {json.dumps(str(model_display_name))}
 #
 # Same state chain as the flat POMDP, but the likelihood A is a LATENT
 # DirichletCollection instead of a fixed constant. dirichlet_A holds the

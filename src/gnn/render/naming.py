@@ -9,6 +9,7 @@ used by framework renderers (previously inlined per renderer).
 
 from __future__ import annotations
 
+import json
 import os
 import re
 import tempfile
@@ -39,6 +40,18 @@ def safe_output_stem(value: Any, fallback: str = "model") -> str:
     if not stem:
         return fallback
     return stem[:MAX_STEM_LENGTH]
+
+
+def julia_string_literal(value: Any) -> str:
+    """Return *value* as a double-quoted Julia string literal.
+
+    JSON string escaping covers quotes, backslashes and control characters
+    (so a newline cannot start a new source line). Julia additionally
+    interpolates ``$name`` and ``$(expr)`` inside double-quoted strings, so
+    ``$`` is escaped too; without that a model name could run code when the
+    generated script is executed.
+    """
+    return json.dumps(str(value)).replace("$", r"\$")
 
 
 def atomic_write_text(path: Path | str, content: str) -> Path:
