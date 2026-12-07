@@ -28,7 +28,7 @@ From `src/gnn/render/numpyro/__init__.py`:
 
 - matrix extraction from common internal `gnn_spec` shapes (`stateSpace.parameters`, `initialparameterization`, `parameters`)
 - shape sanity checks via `render.matrix_utils.validate_abcd_shapes`
-- normalization via `render.matrix_utils.normalize_columns`
+- normalization via `render.pomdp_contract.normalise_matrix_columns` (through `render.spec_matrices.extract_abcd_matrices`)
 - standalone script generation (includes dependency checks and clear install hints)
 
 The generated script writes `simulation_results.json` under `NUMPYRO_OUTPUT_DIR` (default: current directory).
