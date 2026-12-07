@@ -29,8 +29,6 @@ If a function is not exported there, it should not be documented as public API.
 - `pymdp_templates.py`
   - `generate_pipeline_runner_script(ctx)` — pipeline runner
   - `generate_standalone_runner_script(ctx)` — standalone runner
-  - Helper functions (`generate_file_header`, `generate_example_usage_template`)
-    emit pymdp 1.0.0 JAX-first code.
 
 ## Data Flow
 
