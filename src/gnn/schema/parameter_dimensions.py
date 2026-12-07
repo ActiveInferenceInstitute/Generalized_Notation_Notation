@@ -92,12 +92,20 @@ def _validate_parameter_assignment(
     try:
         parsed_value = _parse_parameter_value(raw_value, expected_shape)
     except (SyntaxError, ValueError, TypeError) as e:
-        logger.debug(
-            "Could not parse parameterization for '%s', skipping shape check: %s",
-            variable_name,
-            e,
-        )
-        return []
+        # A declared numeric variable whose literal cannot be read has no
+        # checkable shape: report it instead of skipping the check.
+        return [
+            GNNParseError(
+                code="GNN-E002",
+                message=(
+                    f"Matrix '{variable_name}': declared shape "
+                    f"{format_shape(expected_shape)} but the parameterization "
+                    f"could not be parsed: {e}"
+                ),
+                line=end_line,
+                file=file_path,
+            )
+        ]
 
     actual_shape, ragged = _parameter_shape(parsed_value)
     if not ragged and declared_shape_agrees(actual_shape, expected_shape):
@@ -168,6 +176,25 @@ def validate_matrix_dimensions(
         if not value_line:
             continue
 
+        if (
+            current_var is not None
+            and not any(value_lines)
+            and _PARAM_ASSIGN_RE.match(value_line)
+        ):
+            # ``A=`` with nothing after it before the next assignment.
+            errors.extend(
+                _validate_parameter_assignment(
+                    variable_name=current_var,
+                    raw_value="",
+                    end_line=line_no - 1,
+                    var_map=var_map,
+                    file_path=file_path,
+                )
+            )
+            current_var = None
+            value_lines = []
+            brace_depth = 0
+
         if current_var is not None:
             value_lines.append(value_line)
             brace_depth += value_line.count("{") - value_line.count("}")
@@ -180,7 +207,9 @@ def validate_matrix_dimensions(
             value_lines = [assignment_value]
             brace_depth = assignment_value.count("{") - assignment_value.count("}")
 
-        if current_var is not None and brace_depth <= 0:
+        # ``A=`` with the literal on the following lines: keep collecting
+        # until a value arrives and its braces balance.
+        if current_var is not None and brace_depth <= 0 and any(value_lines):
             errors.extend(
                 _validate_parameter_assignment(
                     variable_name=current_var,
