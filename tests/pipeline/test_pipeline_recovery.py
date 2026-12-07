@@ -284,3 +284,12 @@ class TestErrorReportingRecovery:
 
 if __name__ == "__main__":
     pytest.main([__file__, "-v", "--tb=short"])
+
+
+def test_missing_target_directory_is_reported_as_failed(tmp_path: Any) -> None:
+    from gnn.processing.core_processor import process_gnn_directory
+
+    result = process_gnn_directory(tmp_path / "does_not_exist")
+    assert result["status"] == "FAILED"
+    assert result["processed_files"] == []
+    assert "not found" in result["error"]

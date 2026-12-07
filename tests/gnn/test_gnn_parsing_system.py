@@ -308,3 +308,29 @@ class TestGNNParserValidationResultAPI:
         bad = GNNParserValidationResult(success=False)
         assert bad.is_valid is False
         assert bad.success is False
+
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+@pytest.mark.parametrize(
+    "rel",
+    ["discrete/bnlearn_causal_model.md", "hierarchical/temporal_hierarchy.md"],
+)
+def test_gnn_markdown_mentioning_grammar_words_is_markdown(rel: str) -> None:
+    """Prose words like "syntax"/"theorem" must not route GNN Markdown elsewhere."""
+    content = (ROOT / "input" / "gnn_files" / rel).read_text(encoding="utf-8")
+    ps = GNNParsingSystem(strict_validation=False)
+    assert ps._detect_format_from_content(content) == GNNFormat.MARKDOWN
+
+
+def test_visualization_extractor_reads_blocks_without_a_format_hint() -> None:
+    from gnn.advanced_visualization.data_extractor import VisualizationDataExtractor
+
+    path = ROOT / "input" / "gnn_files" / "discrete" / "bnlearn_causal_model.md"
+    data = VisualizationDataExtractor().extract_from_content(
+        path.read_text(encoding="utf-8")
+    )
+    assert data["success"]
+    assert data["total_blocks"] > 0
+    assert data["total_connections"] > 0
