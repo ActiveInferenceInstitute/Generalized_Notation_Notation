@@ -38,7 +38,7 @@ The supported package range is CPython 3.12–3.14. Use Python 3.14 for the
 
 ```bash
 uv sync --frozen --python 3.14
-uv run --frozen --no-sync gnn doctor
+uv run --frozen --no-sync gnn health
 ```
 
 **🔧 Pipeline Failures**
