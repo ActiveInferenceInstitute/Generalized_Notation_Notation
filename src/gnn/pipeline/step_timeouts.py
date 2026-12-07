@@ -120,9 +120,21 @@ def get_step_timeout(script_name: str, comprehensive: bool = False) -> int:
     env_val = os.environ.get(env_key)
     if env_val:
         try:
-            return int(env_val)
-        except ValueError as e:
-            logger.debug("Invalid timeout value in %s: %s", env_key, e)
+            override = int(env_val)
+        except ValueError:
+            logger.warning(
+                "Ignoring %s=%r: expected a positive integer number of seconds",
+                env_key,
+                env_val,
+            )
+        else:
+            if override > 0:
+                return override
+            logger.warning(
+                "Ignoring %s=%r: a timeout must be a positive number of seconds",
+                env_key,
+                env_val,
+            )
 
     if isinstance(timeout_config, dict):
         variant = "comprehensive" if comprehensive else "default"
