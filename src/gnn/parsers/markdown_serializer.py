@@ -157,7 +157,6 @@ class MarkdownSerializer(BaseGNNSerializer):
                 _described(
                     f"{mapping.variable_name} = {mapping.ontology_term}",
                     mapping.description,
-                    "###",
                 )
                 for mapping in model.ontology_mappings
             ],

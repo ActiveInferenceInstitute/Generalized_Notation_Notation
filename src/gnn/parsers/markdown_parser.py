@@ -613,7 +613,14 @@ class MarkdownGNNParser(ParameterParsingMixin, BaseGNNParser):
                     except ValueError:
                         time_spec.horizon = value
                 elif key == "stepsize" and separator:
-                    time_spec.step_size = float(value)
+                    try:
+                        time_spec.step_size = float(value)
+                    except ValueError:
+                        # A symbolic step (``StepSize=dt``) is kept verbatim
+                        # instead of discarding the whole Time section.
+                        time_spec.metadata.setdefault(
+                            "source_declarations", []
+                        ).append(line)
                 else:
                     time_spec.metadata.setdefault("source_declarations", []).append(
                         line
@@ -635,12 +642,11 @@ class MarkdownGNNParser(ParameterParsingMixin, BaseGNNParser):
     def _parse_ontology_mapping(self, line: str) -> Optional[OntologyMapping]:
         """Parse a single ontology mapping line."""
         try:
-            # Extract comment
-            comment = None
-            if "###" in line:
-                line, comment = line.split("###", 1)
-                comment = comment.strip()
-                line = line.strip()
+            # ``#`` is the parser-wide inline-comment delimiter; the former
+            # ``###`` marker is still accepted (its extra ``#`` are dropped).
+            line, raw_comment = self._split_inline_comment(line)
+            comment = raw_comment.lstrip("#").strip() if raw_comment else None
+            comment = comment or None
 
             # Split by '='
             if "=" not in line:
