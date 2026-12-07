@@ -1,15 +1,15 @@
 {
   "schema": "gnn-importer-registry/v1",
-  "observed": "2026-12-02",
+  "observed": "2026-12-06",
   "upstream": {
     "repository": "ActiveInferenceInstitute/Generalized_Notation_Notation",
-    "tag": "v5.4.0",
-    "commit": "e2bba8ae2bb5c656558a59cfa5927229f3f4e436",
-    "release_url": "https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/releases/tag/v5.4.0",
+    "tag": "v6.0.0",
+    "commit": "574a43ed25670d52e1e6c0a8418ab25cb2f47041",
+    "release_url": "https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/releases/tag/v6.0.0",
     "source_manifest": {
-      "path": "interop/v5.4.0-source-manifest.json",
-      "url": "https://raw.githubusercontent.com/ActiveInferenceInstitute/Generalized_Notation_Notation/e0ea668cb11c2d941675c24f2c91a91368258901/v5.4.0-source-manifest.json",
-      "sha256": "aa843ab98c383d08788c7372bc5fc50131c32d2ba58964154ace656489eee193"
+      "path": "interop/v6.0.0-source-manifest.json",
+      "url": "https://raw.githubusercontent.com/ActiveInferenceInstitute/Generalized_Notation_Notation/e9fc507386259a6d04f45ae0e1e5991d0b0cec28/v6.0.0-source-manifest.json",
+      "sha256": "2913aceadb5d3396b718cef1f4185bd9e0eff4fd85c141167a4ec3cfbc1e5d03"
     }
   },
   "importers": [
@@ -65,13 +65,13 @@
     },
     {
       "repo": "Active_Cardference",
-      "visibility": "private",
+      "visibility": "public",
       "kind": "spec",
       "pin": {
         "kind": "file",
         "path": "specs/gnn-pin.json",
-        "tag": "v5.1.0",
-        "commit": "75c834bd8519dc7b5adc4d24f16bf393cfd1ecdf",
+        "tag": "v5.4.0",
+        "commit": "e2bba8ae2bb5c656558a59cfa5927229f3f4e436",
         "schema": "gnn-importer-pin/v1"
       },
       "specs": {
@@ -121,8 +121,8 @@
       "pin": {
         "kind": "file",
         "path": ".github/gnn-pin.json",
-        "tag": "v5.4.0",
-        "commit": "e2bba8ae2bb5c656558a59cfa5927229f3f4e436",
+        "tag": "v6.0.0",
+        "commit": "574a43ed25670d52e1e6c0a8418ab25cb2f47041",
         "schema": "gnn-importer-pin/v1"
       },
       "specs": {
@@ -196,8 +196,8 @@
       "pin": {
         "kind": "file",
         "path": "gnn/upstream.json",
-        "tag": "v5.4.1",
-        "commit": "1b21e17a2f0b70857d8dfbdd65ee5fe7f015ae91",
+        "tag": "v6.0.0",
+        "commit": "574a43ed25670d52e1e6c0a8418ab25cb2f47041",
         "schema": "gnn-importer-pin/v1"
       },
       "specs": {
@@ -246,8 +246,8 @@
       "pin": {
         "kind": "file",
         "path": "models/gnn-pin.json",
-        "tag": "v5.4.0",
-        "commit": "e2bba8ae2bb5c656558a59cfa5927229f3f4e436",
+        "tag": "v6.0.0",
+        "commit": "574a43ed25670d52e1e6c0a8418ab25cb2f47041",
         "schema": "gnn-importer-pin/v1"
       },
       "specs": {
@@ -321,8 +321,8 @@
       "pin": {
         "kind": "file",
         "path": ".github/gnn-pin.json",
-        "tag": "v5.4.1",
-        "commit": "1b21e17a2f0b70857d8dfbdd65ee5fe7f015ae91",
+        "tag": "v6.0.0",
+        "commit": "574a43ed25670d52e1e6c0a8418ab25cb2f47041",
         "schema": "gnn-importer-pin/v1"
       },
       "specs": {
@@ -603,7 +603,7 @@
         "kind": "content-hash",
         "path": "specs/gnn-bridge-w2-source-custody/source-pin.json",
         "tag": null,
-        "commit": "cf1258068671f232bac4b072b61df14e78ce6e24",
+        "commit": "034c41ba4347bda17a7908d5b7870559f9ce6772",
         "schema": null,
         "party": "gnn"
       },
@@ -832,8 +832,8 @@
       "pin": {
         "kind": "file",
         "path": ".github/gnn-pin.json",
-        "tag": "v5.4.1",
-        "commit": "1b21e17a2f0b70857d8dfbdd65ee5fe7f015ae91",
+        "tag": "v6.0.0",
+        "commit": "574a43ed25670d52e1e6c0a8418ab25cb2f47041",
         "schema": "gnn-importer-pin/v1"
       },
       "specs": {
@@ -957,8 +957,8 @@
       "pin": {
         "kind": "file",
         "path": ".github/gnn-pin.json",
-        "tag": "v5.4.1",
-        "commit": "1b21e17a2f0b70857d8dfbdd65ee5fe7f015ae91",
+        "tag": "v6.0.0",
+        "commit": "574a43ed25670d52e1e6c0a8418ab25cb2f47041",
         "schema": "gnn-importer-pin/v1"
       },
       "specs": {

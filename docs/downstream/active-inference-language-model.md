@@ -20,6 +20,11 @@ run. GNN is the notation for the model ladder.
 
 ## Pinned GNN revision
 
+Origin `main` at [`78c88086`](https://github.com/ActiveInferenceInstitute/active_inference_language_model/blob/78c880867e20b538e0fedfa2394d434a8a6242a9/gnn/upstream.json)
+declares `v6.0.0` at `574a43ed25670d52e1e6c0a8418ab25cb2f47041` (observed 2026-12-06).
+
+Earlier observation.
+
 The [AILM pin at `6ec3ac7b`](https://github.com/ActiveInferenceInstitute/active_inference_language_model/blob/6ec3ac7bc15a56f05506e28630bbebc9610df696/gnn/upstream.json)
 declares `v5.4.1` at `1b21e17a2f0b70857d8dfbdd65ee5fe7f015ae91` (December 2, 2026).
 The locked local GNN profile verified the released source, checked all 25

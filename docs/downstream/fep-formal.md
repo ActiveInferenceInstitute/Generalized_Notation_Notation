@@ -31,8 +31,10 @@ The bridge source pin records a separately qualified content-hash pair.
 - `specs/gnn-bridge-w1-bridge-operations/syntax-pin.json` records SHA-256
   hashes for GNN's `docs/gnn/gnn_syntax.md` and
   `src/gnn/pipeline/step_registry.py`.
-- [`specs/gnn-bridge-w2-source-custody/source-pin.json`](https://github.com/ActiveInferenceInstitute/fep_formal/blob/55db6400dd3c9b47d342c416960773b185e70373/specs/gnn-bridge-w2-source-custody/source-pin.json)
-  binds GNN producer `cf1258068671f232bac4b072b61df14e78ce6e24` and the six owner files
+- [`specs/gnn-bridge-w2-source-custody/source-pin.json`](https://github.com/ActiveInferenceInstitute/fep_formal/blob/df800b541483e3fc8d9d65564679a32cfa5e8279/specs/gnn-bridge-w2-source-custody/source-pin.json)
+  on origin `main` (observed 2026-12-06) binds GNN producer
+  `034c41ba4347bda17a7908d5b7870559f9ce6772` (the GNN 6.0.0 release-source commit);
+  the earlier pair at `55db6400` bound `cf1258068671f232bac4b072b61df14e78ce6e24`. Both bind the six owner files
   (`pyproject.toml`, `uv.lock`, `src/gnn/main.py`,
   `docs/gnn/gnn_syntax.md`, `src/gnn/pipeline/step_registry.py`, and
   `docs/other/fep_lean/bridge-contract.md`). The companion source
@@ -44,8 +46,8 @@ All six owner hashes match the recorded GNN producer. The
 [paired custody procedure](../development/fep_lean_paired_revision.md) governs
 qualification after an owner file changes.
 
-The registry's published baseline is [GNN v5.4.0](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/releases/tag/v5.4.0)
-at `e2bba8ae2bb5c656558a59cfa5927229f3f4e436`.
+The registry's published baseline is [GNN v6.0.0](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/releases/tag/v6.0.0)
+at `574a43ed25670d52e1e6c0a8418ab25cb2f47041`.
 The earlier 5.4.0 pair retains its evidence in
 [FEP PR #295](https://github.com/ActiveInferenceInstitute/fep_formal/pull/295)
 and [FEP PR #297](https://github.com/ActiveInferenceInstitute/fep_formal/pull/297).
