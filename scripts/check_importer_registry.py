@@ -49,7 +49,17 @@ import re
 import subprocess
 import sys
 from pathlib import Path
-from typing import Any, Dict, List, Literal, Optional, Sequence, Set, TypedDict
+from typing import (
+    Any,
+    Dict,
+    List,
+    Literal,
+    Optional,
+    Sequence,
+    Set,
+    TypedDict,
+    TypeGuard,
+)
 
 ROOT = Path(__file__).resolve().parents[1]
 REGISTRY = ROOT / "docs" / "downstream" / "importers.json"
@@ -182,7 +192,7 @@ def _require(condition: bool, findings: Findings, code: str, message: str) -> No
         findings.error(code, message)
 
 
-def _is_release_tag(tag: object) -> bool:
+def _is_release_tag(tag: object) -> TypeGuard[str]:
     return isinstance(tag, str) and bool(
         re.fullmatch(r"v[0-9]+\.[0-9]+\.[0-9]+(?:[-.][A-Za-z0-9]+)*", tag)
     )
@@ -1024,7 +1034,7 @@ def _check_public_row_online(
     row: Dict[str, Any], findings: Findings, revision: str
 ) -> None:
     """Compare one public row's pin, conformance job and pointer with origin."""
-    repo, pin = row.get("repo"), row.get("pin")
+    repo, pin = str(row.get("repo")), row.get("pin")
     full = f"ActiveInferenceInstitute/{repo}"
     if isinstance(pin, dict) and pin.get("path"):
         raw = _gh(

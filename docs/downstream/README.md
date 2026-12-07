@@ -5,7 +5,7 @@ revision they pin, and where their conformance evidence lives. Each model or
 bridge entry links to an evidence page. The pin-only entries link to their
 own repositories and conformance definitions.
 
-The registry contains 43 repositories: 39 active public repositories and four
+The registry contains 44 repositories: 40 active public repositories and four
 archived public repositories. The archived rows retain their historical v5.1.0
 pins and conformance references; their JSON entries set `archived` to `true`.
 FEP_Formal has a separately reviewed content-hash pair.
@@ -34,6 +34,7 @@ The [released source manifest](https://raw.githubusercontent.com/ActiveInference
 | [policy_entanglement](policy-entanglement.md) | Mean-field deformation framework for multi-stream policy ensembles | `gnn/bernoulli_toy.gnn.md`, `gnn/k_stream_ensemble.gnn.md`, `gnn/production_ensemble.gnn.md` | `v5.4.0` · `e2bba8ae` in [`gnn/upstream.json`](https://github.com/ActiveInferenceInstitute/policy_entanglement/blob/a2caed56ae627886204f46021ffb75fcb3253252/gnn/upstream.json) | `tests/test_gnn_validation.py`, `tests/test_gnn_upstream_conformance.py`; CI job `gnn-conformance` (`gnn conformance (pinned)`) | `reference`, `source_pin`, `conformance` <!-- evidence_categories: reference, source_pin, conformance --> |
 | [active_fractal_rabbit](active-fractal-rabbit.md) | Closed-loop active inference over synthetic waypoint data (claim boundary: synthetic-only) | `models/single_factor_reference.gnn.md`, `models/factorial_latent_mode.gnn.md` | `v6.0.0` · `574a43ed` in [`.github/gnn-pin.json`](https://github.com/ActiveInferenceInstitute/active_fractal_rabbit/blob/df7d9d9da1f38e4d937c0b881f2a1297314c1684/.github/gnn-pin.json) | CI job `gnn-conformance` invokes `./run.sh gnn`, which runs the shared reader and `tests/test_gnn_spec.py` | `reference`, `source_pin`, `conformance` <!-- evidence_categories: reference, source_pin, conformance --> |
 | [Active_Cardference](active-cardference.md) | Deck-generic card-game engine with GNN-specified active inference agents | `specs/kuhn_aif_p1.gnn.md` | `v5.4.0` · `e2bba8ae` in [`specs/gnn-pin.json`](https://github.com/ActiveInferenceInstitute/Active_Cardference/blob/dd15f41c39a48b4f7980b6791f7bb0abf2dd7883/specs/gnn-pin.json) | CI job `test` (`gnn conformance (pinned)`), step "GNN conformance against the pinned parser" (`./run.sh gnn`); `scripts/validate_gnn_spec.py` | `reference`, `source_pin`, `conformance` <!-- evidence_categories: reference, source_pin, conformance --> |
+| [Active_Chessference](active-chessference.md) | Chess and chess-variant agents as GNN generative models (*Chess as Generative Models*) | 14 specifications listed in `spec_files`, e.g. `src/gnn_chess/models/hexapawn_m0_white.gnn.md` | `v5.4.0` · `e2bba8ae` in [`.github/gnn-pin.json`](https://github.com/ActiveInferenceInstitute/Active_Chessference/blob/32cdc5e31945893924a0994487a45f8511f63ddf/.github/gnn-pin.json) | CI job `gnn-conformance` (`gnn conformance (pinned)`) runs `./run.sh gnn` (arm defined in `scripts/gate.py`) | `reference`, `source_pin`, `conformance` <!-- evidence_categories: reference, source_pin, conformance --> |
 | [fep_formal](fep-formal.md) | Lean 4 catalog of FEP, active inference and Bayesian mechanics theorems | Bridge contract `docs/design/gnn-bridge/bridge-contract.md`; Lean `lean/FepSketches/gnn_document.lean` | Content hashes in `specs/gnn-bridge-w1-bridge-operations/syntax-pin.json` and `specs/gnn-bridge-w2-source-custody/source-pin.json`, with six GNN owner files at `034c41ba` | `scripts/gate.sh gnn`, `tests/test_gnn_bridge_operations.py`, and the locally compiled Q7 receipt in [FEP PR #302](https://github.com/ActiveInferenceInstitute/fep_formal/pull/302); hosted `source-pair-qualification.yml` is dispatch-only | `reference`, `source_pin`, `conformance` <!-- evidence_categories: reference, source_pin, conformance --> |
 | [fundamentals](fundamentals.md) | Python companion to *Fundamentals of Active Inference* (Namjoshi, MIT Press 2026) | `specs/weather_pomdp.gnn.md` | `v5.4.1` · `1b21e17` in [`specs/gnn-pin.json`](https://github.com/ActiveInferenceInstitute/fundamentals/blob/fb20a2ffc4f82fd8f52ca40429b101a9b63d0db8/specs/gnn-pin.json) | CI job `gnn-conformance`; `tests/test_gnn_spec.py` | `reference`, `source_pin`, `conformance` <!-- evidence_categories: reference, source_pin, conformance --> |
 | [cognitive](cognitive.md) | Discrete and continuous active inference package plus a knowledge vault | `specs/discrete_variational.gnn.md` | `v5.4.0` · `e2bba8ae` in [`specs/gnn-pin.json`](https://github.com/ActiveInferenceInstitute/cognitive/blob/54b9d64659d46d016df95eef384c8dc9625d8e53/specs/gnn-pin.json) | CI job `gnn-conformance`; `code/tests/test_gnn_conformance.py` | `reference`, `source_pin`, `conformance` <!-- evidence_categories: reference, source_pin, conformance --> |
@@ -86,7 +87,12 @@ origin directly. The twenty-three repositories in the table are the ones with a
 committed GNN specification or a pin in a dependency declaration; the fourteen
 in the baseline section carry a pin file and a conformance job but no
 specification; the five in the contract section record the revision in their own
-contract. Repositories that only mention GNN in passing are not listed, and
+contract. [FEP_Evolution](https://github.com/ActiveInferenceInstitute/FEP_Evolution)
+applies GNN through per-file SHA-256 custody in `config/upstream_sources.json`
+at an untagged `main` commit (`a8ab38787d4e87797eb4bea107721a9d3e21747b`, observed
+2026-12-06) and checks GNN out in CI, without a pin file the shared reader can
+read or a `.github/GNN.md` pointer; it is not yet a registry row.
+Repositories that only mention GNN in passing are not listed, and
 `Working_Groups` and `aii-org` carry no GNN artifact. The initialized
 `Active_Inference_Un0` and `Bots` repositories have `docs/manuscript/` trees
 and carry no registered GNN model or pin.

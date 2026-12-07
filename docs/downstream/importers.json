@@ -89,6 +89,31 @@
       ]
     },
     {
+      "repo": "Active_Chessference",
+      "visibility": "public",
+      "kind": "spec",
+      "pin": {
+        "kind": "file",
+        "path": ".github/gnn-pin.json",
+        "tag": "v5.4.0",
+        "commit": "e2bba8ae2bb5c656558a59cfa5927229f3f4e436",
+        "schema": "gnn-importer-pin/v1"
+      },
+      "specs": {
+        "count": 14
+      },
+      "conformance": {
+        "workflow": ".github/workflows/ci.yml",
+        "job": "gnn-conformance",
+        "name": "gnn conformance (pinned)"
+      },
+      "evidence_categories": [
+        "reference",
+        "source_pin",
+        "conformance"
+      ]
+    },
+    {
       "repo": "Active_Fedference",
       "visibility": "public",
       "kind": "spec",
