@@ -77,7 +77,7 @@ Open a [GitHub Discussion](https://github.com/ActiveInferenceInstitute/Generaliz
 
 All pipeline modules follow the **thin orchestrator pattern**:
 - **Numbered scripts** (`src/gnn/N_*.py`): Handle CLI args, logging, and delegation only (<150 lines)
-- **Module directories** (`src/gnn/<module>/`): Contain all domain logic in `processor.py`, public API in `__init__.py`
+- **Module directories** (`src/gnn/<module>/`): Contain the domain logic, usually in `processor.py` or a `processor/` package, with the public API in `__init__.py`
 
 ### Code Standards
 
@@ -88,15 +88,19 @@ All pipeline modules follow the **thin orchestrator pattern**:
 
 ### Module Structure
 
-Every module must include:
+A pipeline step module usually has this layout:
 
 ```text
 src/gnn/<module>/
   __init__.py      # Public API
-  processor.py     # Core logic
+  processor.py     # Core logic (a processor/ package in render/ and execute/)
   AGENTS.md        # Module documentation
   mcp.py           # MCP tool registration (if applicable)
 ```
+
+Some steps keep their entry point elsewhere: `validation/` exports
+`process_validation` from `__init__.py` and `model_registry/` from
+`registry.py`. Read the module's `AGENTS.md` before adding files.
 
 ### Testing
 
