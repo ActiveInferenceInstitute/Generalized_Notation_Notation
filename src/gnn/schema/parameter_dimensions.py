@@ -24,9 +24,7 @@ from .types import GNNParseError, GNNVariable
 logger = logging.getLogger(__name__)
 
 
-_PARAM_ASSIGN_RE = re.compile(
-    r"^(?P<name>[A-Za-z_π'][A-Za-z0-9_π']*)\s*=\s*(?P<value>.*)$"
-)
+_PARAM_ASSIGN_RE = re.compile(r"^(?P<name>(?:[^\W\d]|')[\w']*)\s*=\s*(?P<value>.*)$")
 
 
 def _strip_parameter_comment(line: str) -> str:
