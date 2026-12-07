@@ -38,6 +38,7 @@ from .common import (
     parse_dimensions,
     split_variable_bracket_fields,
 )
+from .line_grammar import parse_connection_line, parse_variable_head
 from .markdown_parser_parameter import ParameterParsingMixin
 
 logger = logging.getLogger(__name__)
@@ -186,21 +187,19 @@ class MarkdownGNNParser(ParameterParsingMixin, BaseGNNParser):
         """Split content into named sections based on ## headers."""
         sections: dict[Any, Any] = {}
         counts: dict[str, int] = {}
-        current_section = None
+        current_section: Optional[str] = None
         current_content: list[Any] = []
 
-        def save() -> None:
+        def save(name: str) -> None:
             body = "\n".join(current_content).strip()
-            counts[current_section] = counts.get(current_section, 0) + 1
-            if current_section in sections:
+            counts[name] = counts.get(name, 0) + 1
+            if name in sections:
                 # A repeated heading continues the section instead of
                 # replacing what came before it.
-                previous = sections[current_section]
-                sections[current_section] = (
-                    f"{previous}\n{body}".strip() if previous else body
-                )
+                previous = sections[name]
+                sections[name] = f"{previous}\n{body}".strip() if previous else body
             else:
-                sections[current_section] = body
+                sections[name] = body
 
         lines = content.split("\n")
 
@@ -211,7 +210,7 @@ class MarkdownGNNParser(ParameterParsingMixin, BaseGNNParser):
             if line.strip().startswith("## "):
                 # Save previous section
                 if current_section:
-                    save()
+                    save(current_section)
 
                 # Start new section
                 current_section = line.strip()[3:].strip()
@@ -222,7 +221,7 @@ class MarkdownGNNParser(ParameterParsingMixin, BaseGNNParser):
 
         # Save last section
         if current_section:
-            save()
+            save(current_section)
 
         self._repeated_sections = {
             name: count for name, count in counts.items() if count > 1
@@ -328,16 +327,19 @@ class MarkdownGNNParser(ParameterParsingMixin, BaseGNNParser):
                 comment = comment.strip()
                 line = line.strip()
 
-            # Parse variable pattern: name[dimensions,type=datatype]
-            bracket_start = line.find("[")
-            bracket_end = line.find("]")
-            if bracket_start == -1 or bracket_end == -1:
-                return None
-
-            name = line[:bracket_start].strip()
-            dimension_tokens, attributes = split_variable_bracket_fields(
-                line[bracket_start + 1 : bracket_end]
-            )
+            # Parse variable pattern: name[dimensions,type=datatype]; the
+            # shared grammar first, then the lenient split for other names.
+            head = parse_variable_head(line)
+            if head is not None:
+                name, bracket_body = head
+            else:
+                bracket_start = line.find("[")
+                bracket_end = line.find("]")
+                if bracket_start == -1 or bracket_end == -1:
+                    return None
+                name = line[:bracket_start].strip()
+                bracket_body = line[bracket_start + 1 : bracket_end]
+            dimension_tokens, attributes = split_variable_bracket_fields(bracket_body)
             type_spec = attributes.pop("type", None)
             dimensions = parse_dimensions("[" + ",".join(dimension_tokens) + "]")
             references = [
@@ -433,6 +435,24 @@ class MarkdownGNNParser(ParameterParsingMixin, BaseGNNParser):
                 line, comment = line.split("#", 1)
                 comment = comment.strip()
                 line = line.strip()
+
+            # Lines in the shared grammar (docs/gnn/gnn_syntax.md) are read by
+            # gnn.parsers.line_grammar, the rule schema/parser.py also uses.
+            # Anything else (``<->``, ``|``, names outside the identifier
+            # rule) keeps the lenient reading below.
+            parsed = parse_connection_line(line)
+            if parsed is not None:
+                return Connection(
+                    source_variables=[
+                        normalize_variable_name(name) for name in parsed.sources
+                    ],
+                    target_variables=[
+                        normalize_variable_name(name) for name in parsed.targets
+                    ],
+                    connection_type=parse_connection_operator(parsed.operator),
+                    annotation=parsed.label,
+                    description=comment,
+                )
 
             operator = _CONNECTION_OPERATOR.search(line)
             if operator is None:

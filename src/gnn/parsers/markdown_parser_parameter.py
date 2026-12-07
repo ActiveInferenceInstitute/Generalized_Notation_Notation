@@ -12,6 +12,7 @@ import re
 from collections.abc import Sequence
 from typing import Any, Optional
 
+from gnn.parsers.line_grammar import split_inline_comment
 from gnn.schemas.matrix_literal import MatrixLiteralError, parse_matrix_literal
 from gnn.utils.runtime_safety.safe_eval import MATRIX_MAX_LEN, safe_literal_eval
 
@@ -47,42 +48,11 @@ class ParameterParsingMixin:
 
     @staticmethod
     def _split_inline_comment(line: str) -> tuple[str, Optional[str]]:
-        """Split a line at its first ``#`` comment delimiter outside any
-        bracket or quote region.
+        """Split a value at its first ``#`` outside brackets or quotes.
 
-        The rest of the parser treats ``#`` (not ``###``) as the inline-comment
-        delimiter, so parameter values must agree. Scanning brackets and quotes
-        keeps ``#`` inside a ``{...}`` matrix row, a ``[...]`` list, a
-        ``(...)`` tuple, or a quoted string intact while still stripping a
-        trailing ``# comment`` after balanced constructs.
-
-        Returns:
-            (code_without_comment, comment_or_None)
+        Delegates to :func:`gnn.parsers.line_grammar.split_inline_comment`.
         """
-        depth = 0
-        quote: Optional[str] = None
-        i = 0
-        n = len(line)
-        while i < n:
-            ch = line[i]
-            if quote is not None:
-                if ch == quote:
-                    quote = None
-                elif ch == "\\":
-                    i += 2
-                    continue
-                i += 1
-                continue
-            if ch in ("'", '"'):
-                quote = ch
-            elif ch in "([{":
-                depth += 1
-            elif ch in ")]}":
-                depth = max(0, depth - 1)
-            elif ch == "#" and depth == 0:
-                return line[:i].strip(), line[i + 1 :].strip()
-            i += 1
-        return line.strip(), None
+        return split_inline_comment(line)
 
     def _parse_parameter_assignment(
         self,
