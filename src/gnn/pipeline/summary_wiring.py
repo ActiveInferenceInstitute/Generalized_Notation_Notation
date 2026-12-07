@@ -1009,7 +1009,7 @@ def execute_pipeline_step(
         if run_id is not None:
             _env["GNN_RUN_ID"] = run_id
         _env.setdefault("PYTHONUNBUFFERED", "1")
-        comprehensive_requested = any("--comprehensive" in str(arg) for arg in sys.argv)
+        comprehensive_requested = bool(getattr(args, "comprehensive", False))
         step_timeout_seconds: float = get_step_timeout(
             script_name, comprehensive=comprehensive_requested
         )

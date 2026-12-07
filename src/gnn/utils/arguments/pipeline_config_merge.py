@@ -24,6 +24,9 @@ def apply_input_config_defaults(
     set the corresponding option (namespace attribute missing).
 
     Precedence: explicit CLI > YAML > dataclass defaults (already on ``args``).
+
+    Boolean options must be YAML booleans: a quoted ``"false"`` raises
+    ``ValueError`` instead of being read as true by ``bool()``.
     """
     if not full_config or parsed is None:
         return
@@ -33,6 +36,7 @@ def apply_input_config_defaults(
     uv_sync = uv_block.get("sync") or {}
     pipe_cfg = full_config.get("pipeline") or {}
 
+    from gnn.pipeline.admission import validate_boolean
     from gnn.utils.runtime_safety.worker_admission import validate_worker_count
 
     for name in ("file_workers", "step_workers"):
@@ -50,27 +54,35 @@ def apply_input_config_defaults(
         if cfg_dev is None:
             cfg_dev = uv_sync.get("dev")
         if cfg_dev is not None:
-            args.dev = bool(cfg_dev)
+            args.dev = validate_boolean(cfg_dev, field_name="setup.dev")
 
     if not hasattr(parsed, "install_all_extras"):
         iae = setup_cfg.get("install_all_extras")
         if iae is not None:
-            args.install_all_extras = bool(iae)
+            args.install_all_extras = validate_boolean(
+                iae, field_name="setup.install_all_extras"
+            )
 
     if not hasattr(parsed, "recreate_venv"):
         rv = setup_cfg.get("recreate_venv")
         if rv is None:
             rv = uv_block.get("recreate_uv_env")
         if rv is not None:
-            args.recreate_venv = bool(rv)
+            args.recreate_venv = validate_boolean(rv, field_name="setup.recreate_venv")
 
     if not hasattr(parsed, "fast_only"):
         fo = pipe_cfg.get("fast_only")
-        args.fast_only = True if fo is None else bool(fo)
+        args.fast_only = (
+            True
+            if fo is None
+            else validate_boolean(fo, field_name="pipeline.fast_only")
+        )
 
     if not hasattr(parsed, "comprehensive"):
         comp = pipe_cfg.get("comprehensive")
         if comp is None:
             comp = pipe_cfg.get("comprehensive_tests")
         if comp is not None:
-            args.comprehensive = bool(comp)
+            args.comprehensive = validate_boolean(
+                comp, field_name="pipeline.comprehensive"
+            )

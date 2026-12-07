@@ -199,3 +199,37 @@ class TestInProcessExecutorEnvOverrides:
         assert timed["exit_code"] == -1
         assert timed["force_killed"] is False
         assert "TIMEOUT" in timed["stderr"]
+
+
+@pytest.mark.parametrize(
+    ("comprehensive", "argv", "expected"),
+    [
+        # main(argv=[...]), API and config callers never touch sys.argv.
+        (True, ["gnn"], True),
+        # A token that merely contains the flag text must not turn it on.
+        (False, ["gnn", "--output-dir", "out--comprehensive"], False),
+    ],
+)
+def test_in_process_budget_uses_parsed_comprehensive_flag(
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+    comprehensive: bool,
+    argv: list[str],
+    expected: bool,
+) -> None:
+    seen: list[bool] = []
+
+    def recording_timeout(script_name: str, comprehensive: bool = False) -> int:
+        seen.append(comprehensive)
+        return 30
+
+    monkeypatch.setattr(step_executor, "get_step_timeout", recording_timeout)
+    monkeypatch.setattr(
+        step_executor, "resolve_step_function", lambda name: lambda **kw: True
+    )
+    monkeypatch.setattr("sys.argv", argv)
+    args = _pipeline_args(tmp_path)
+    args.comprehensive = comprehensive
+    receipt = execute_step_in_process("3_gnn.py", args, LOGGER)
+    assert receipt["exit_code"] == 0
+    assert seen == [expected]

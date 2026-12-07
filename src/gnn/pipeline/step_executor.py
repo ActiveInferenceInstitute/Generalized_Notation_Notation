@@ -685,7 +685,7 @@ def execute_step_in_process(
         # Same budget knob as the subprocess tier (summary_wiring): the per-step
         # STEP_TIMEOUTS value with the GNN_STEP_TIMEOUT_{N} /
         # GNN_STEP_TIMEOUT_SCALE env overrides.
-        comprehensive_requested = any("--comprehensive" in str(arg) for arg in sys.argv)
+        comprehensive_requested = bool(getattr(args, "comprehensive", False))
         timeout_seconds = get_step_timeout(
             script_name, comprehensive=comprehensive_requested
         )
