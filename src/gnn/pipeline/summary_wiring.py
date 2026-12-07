@@ -1040,14 +1040,14 @@ def execute_pipeline_step(
                     "stdout": "No selected model sources; no work dispatched",
                 }
         if context is not None:
-            if step_num == 13 and not os.environ.get("GNN_STEP_TIMEOUT_13"):
-                configured_llm_timeout = context.input_config.get("llm", {}).get(
-                    "timeout_seconds"
-                )
-                step_timeout_seconds = (
-                    float(configured_llm_timeout)
-                    if configured_llm_timeout is not None
-                    else 600 * max(1, len(context.selected_models(13)))
+            if step_num == 13:
+                from gnn.pipeline.step_timeouts import resolve_step_timeout
+
+                step_timeout_seconds = resolve_step_timeout(
+                    script_name,
+                    comprehensive=comprehensive_requested,
+                    input_config=context.input_config,
+                    llm_model_count=len(context.selected_models(13)),
                 )
             step_timeout_seconds = context.bounded_timeout(step_timeout_seconds)
             if step_timeout_seconds <= 0:
