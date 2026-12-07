@@ -225,6 +225,17 @@ class _CanonicalSpecMixin(_POMDPProcessorSupportMixin):
         obs_tuples = list(itertools.product(*[range(size) for size in obs_sizes]))
         num_states = len(state_tuples)
         num_obs = len(obs_tuples)
+        # Per-factor coordinate columns of every flat joint index, in the same
+        # C order as ``state_tuples``/``obs_tuples``. The joint tensors below
+        # are filled with numpy fancy indexing instead of per-element Python
+        # loops (core-038); each element gets the same float64 products in the
+        # same key order, so results are bit-identical.
+        state_coords = np.array(state_tuples, dtype=np.intp).reshape(
+            num_states, len(state_sizes)
+        )
+        obs_coords = np.array(obs_tuples, dtype=np.intp).reshape(
+            num_obs, len(obs_sizes)
+        )
 
         a_keys = sorted(key for key in matrices if key.startswith("A_"))
         b_keys = sorted(key for key in matrices if key.startswith("B_"))
@@ -289,11 +300,11 @@ class _CanonicalSpecMixin(_POMDPProcessorSupportMixin):
             state_indices = self._match_state_indices_for_matrix(
                 key, state_factors, source_shape[1:], linked=neighbours.get(key, ())
             )
-            for obs_flat, obs_tuple in enumerate(obs_tuples):
-                for state_flat, state_tuple in enumerate(state_tuples):
-                    matrix_index: list[Any] = [obs_tuple[obs_index]]
-                    matrix_index.extend(state_tuple[index] for index in state_indices)
-                    A_joint[obs_flat, state_flat] *= float(matrix[tuple(matrix_index)])
+            matrix_index: list[Any] = [obs_coords[:, obs_index][:, None]]
+            matrix_index.extend(
+                state_coords[:, index][None, :] for index in state_indices
+            )
+            A_joint *= matrix[tuple(matrix_index)]
         A_joint = _normalise_columns(A_joint, allow_weights=True)
 
         B_joint = np.ones((num_states, num_states, num_actions), dtype=np.float64)
@@ -348,15 +359,10 @@ class _CanonicalSpecMixin(_POMDPProcessorSupportMixin):
                     )
                 else:
                     source_action = action if tensor.shape[2] > 1 else 0
-                for prev_flat, prev_tuple in enumerate(state_tuples):
-                    for next_flat, next_tuple in enumerate(state_tuples):
-                        B_joint[next_flat, prev_flat, action] *= float(
-                            tensor[
-                                next_tuple[factor_index],
-                                prev_tuple[factor_index],
-                                source_action,
-                            ]
-                        )
+                factor_coords = state_coords[:, factor_index]
+                B_joint[:, :, action] *= np.asarray(tensor, dtype=np.float64)[
+                    factor_coords[:, None], factor_coords[None, :], source_action
+                ]
         for action in range(num_actions):
             B_joint[:, :, action] = _normalise_columns(
                 B_joint[:, :, action], allow_weights=True
@@ -373,8 +379,7 @@ class _CanonicalSpecMixin(_POMDPProcessorSupportMixin):
                     linked=neighbours.get(key, ()),
                     sibling=likelihood_modalities.get(_key_suffix(key)),
                 )
-                for obs_flat, obs_tuple in enumerate(obs_tuples):
-                    C_joint[obs_flat] += float(vector[obs_tuple[obs_index]])
+                C_joint += vector[obs_coords[:, obs_index]]
         elif getattr(pomdp_space, "passive_model", False):
             C_joint = np.zeros(num_obs, dtype=np.float64)
         else:
@@ -390,8 +395,7 @@ class _CanonicalSpecMixin(_POMDPProcessorSupportMixin):
                 linked=neighbours.get(key, ()),
                 sibling=transition_factors.get(_key_suffix(key)),
             )
-            for state_flat, state_tuple in enumerate(state_tuples):
-                D_joint[state_flat] *= float(vector[state_tuple[factor_index]])
+            D_joint *= vector[state_coords[:, factor_index]]
         D_joint = _normalise_prob_vector(D_joint, allow_weights=True)
 
         provenance: dict[str, Any] = {
