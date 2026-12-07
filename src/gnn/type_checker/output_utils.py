@@ -183,7 +183,8 @@ def summary_markdown_report(all_results: Dict[str, Dict[str, Any]]) -> str:
     lines.append(f"- **Total Files**: {total_files}")
     lines.append(f"- **Valid Files**: {valid_files}")
     lines.append(f"- **Invalid Files**: {invalid_files}")
-    lines.append(f"- **Success Rate**: {(valid_files / total_files * 100):.1f}%\n")
+    success_rate = (valid_files / total_files * 100) if total_files else 0.0
+    lines.append(f"- **Success Rate**: {success_rate:.1f}%\n")
 
     # Complexity statistics
     complexities = [

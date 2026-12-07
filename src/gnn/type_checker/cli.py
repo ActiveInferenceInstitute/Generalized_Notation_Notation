@@ -85,15 +85,13 @@ def main(cmd_args: Any = None) -> Any:
     actual_output_dir = Path(parsed_args.output_dir).resolve()
 
     # --- Enforce output directory policy ---
-    allow_any_output_dir = bool(
-        os.environ.get("GNN_TYPE_CHECKER_ALLOW_ANY_OUTPUT_DIR", False)
-    )
-    forbidden_dirs: list[Any] = ["output", "output/artifacts"]
+    allow_any_output_dir = os.environ.get(
+        "GNN_TYPE_CHECKER_ALLOW_ANY_OUTPUT_DIR", ""
+    ).strip().lower() in {"1", "true", "yes", "on"}
     if not allow_any_output_dir:
-        # Only allow output dirs ending with 'type_check' (case-insensitive)
-        if str(actual_output_dir).rstrip("/\\").lower() in [
-            str(Path(d)).lower() for d in forbidden_dirs
-        ] or not actual_output_dir.name.lower().endswith("type_check"):
+        # Only allow output dirs ending with 'type_check' (case-insensitive);
+        # this also excludes the shared ``output``/``output/artifacts`` roots.
+        if not actual_output_dir.name.lower().endswith("type_check"):
             print(
                 f"\n[ERROR] Type checker outputs must go under a subdirectory named 'type_check'.\n"
                 f"You provided: {actual_output_dir}\n"
@@ -146,7 +144,20 @@ def main(cmd_args: Any = None) -> Any:
             # holding only a .gnn spec is still checked.
             results = {}
             details_dict = {}
-            for file_path in checker._discover_gnn_files(input_path_obj):
+            discovered = checker._discover_gnn_files(
+                input_path_obj, recursive=parsed_args.recursive
+            )
+            if not discovered:
+                logger.warning(
+                    f"No GNN files found in {input_path_obj}"
+                    + (
+                        ""
+                        if parsed_args.recursive
+                        else " (use --recursive for subdirectories)"
+                    )
+                )
+                return 2
+            for file_path in discovered:
                 is_valid, errors, warnings, details = checker.check_file(str(file_path))
                 results[str(file_path)] = {
                     "is_valid": is_valid,
@@ -355,7 +366,8 @@ if __name__ == "__main__":
         # A more advanced direct run might parse a --verbose here too.
         logging.basicConfig(
             level=logging.INFO,
-            format="%Y-%m-%d %H:%M:%S - %(name)s - %(levelname)s - %(message)s",
+            format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
+            datefmt="%Y-%m-%d %H:%M:%S",
             stream=sys.stdout,
         )
         logger.info("CLI executed directly: Basic logging configured to INFO level.")
