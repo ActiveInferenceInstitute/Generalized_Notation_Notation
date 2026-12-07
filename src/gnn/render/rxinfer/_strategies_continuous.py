@@ -7,6 +7,8 @@ import base64
 import json
 from typing import Any, Dict
 
+from gnn.render.naming import julia_string_literal
+
 _REQUIRED_KEYS = ("F", "H", "Q", "R", "prior_mean", "prior_cov")
 
 
@@ -47,7 +49,7 @@ def _generate_continuous_code(
     )
     spec_json = json.dumps(gnn_spec, sort_keys=True)
     spec_json_b64 = base64.b64encode(spec_json.encode("utf-8")).decode("ascii")
-    model_name_literal = json.dumps(str(model_display_name)).replace("$", r"\$")
+    model_name_literal = julia_string_literal(model_display_name)
 
     code = f'''#!/usr/bin/env julia
 # RxInfer.jl linear-Gaussian state-space simulation — genuine @model + infer()

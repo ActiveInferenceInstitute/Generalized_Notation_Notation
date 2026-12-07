@@ -7,6 +7,8 @@ import base64
 import json
 from typing import Any, Dict
 
+from gnn.render.naming import julia_string_literal
+
 _REQUIRED_MATRICES = ("A_m0", "A_m1", "B_f0", "B_f1", "D_f0", "D_f1")
 
 
@@ -71,11 +73,11 @@ def _generate_factored_code(
     )
     spec_json = json.dumps(gnn_spec, sort_keys=True)
     spec_json_b64 = base64.b64encode(spec_json.encode("utf-8")).decode("ascii")
-    model_name_literal = json.dumps(str(model_display_name))
+    model_name_literal = julia_string_literal(model_display_name)
 
     code = f'''#!/usr/bin/env julia
 # RxInfer.jl two-factor mean-field POMDP simulation — genuine @model + infer()
-# Generated from GNN Model: {model_display_name}
+# Generated from GNN Model: {json.dumps(str(model_display_name))}
 #
 # Structure (matches the GNN file's declared semantics):
 #   s1[t] — state factor 0 "{factor0}" ({n_f0} states), action-driven over B_f0
@@ -123,11 +125,11 @@ const ACTION_PRECISION = {action_precision}
 const INFERENCE_ITERATIONS = {inference_iterations}
 const B_TENSOR_ORDER = "next_state_previous_state_action"
 const MODEL_KIND = "{kind_value}"
-const FACTOR0_NAME = {json.dumps(factor0)}
-const FACTOR1_NAME = {json.dumps(factor1)}
-const MODALITY0_NAME = {json.dumps(modality0)}
-const MODALITY1_NAME = {json.dumps(modality1)}
-const CONTROL0_NAME = {json.dumps(control0)}
+const FACTOR0_NAME = {julia_string_literal(factor0)}
+const FACTOR1_NAME = {julia_string_literal(factor1)}
+const MODALITY0_NAME = {julia_string_literal(modality0)}
+const MODALITY1_NAME = {julia_string_literal(modality1)}
+const CONTROL0_NAME = {julia_string_literal(control0)}
 const GNN_SPEC_JSON_B64 = "{spec_json_b64}"
 const GNN_SPEC = JSON.parse(String(base64decode(GNN_SPEC_JSON_B64)))
 
