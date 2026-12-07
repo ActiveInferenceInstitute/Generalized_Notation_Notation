@@ -75,9 +75,11 @@ __all__ = [
     "PIN_SCHEMA",
     "POINTER_PATH",
     "ImporterPin",
+    "SUPPORTED_SPEC_VERSIONS",
     "PinError",
     "check_importer",
     "check_pointer",
+    "declared_spec_version",
     "discover_specs",
     "find_pin",
     "importer_variables",
@@ -111,6 +113,14 @@ PIN_CANDIDATES: Tuple[str, ...] = (
 #: revision and the job from one file instead of reconstructing them from a
 #: workflow definition.
 POINTER_PATH = ".github/GNN.md"
+
+#: Specification versions ``## GNNVersionAndFlags`` may declare, as the syntax
+#: reference lists them (``docs/gnn/gnn_syntax.md``). Any other declared
+#: version is reported as a ``spec-version-unknown`` warning.
+SUPPORTED_SPEC_VERSIONS = frozenset({"1", "1.0", "1.1"})
+
+_VERSION_SECTION = re.compile(r"^##[ \t]+GNNVersionAndFlags[ \t]*$", re.MULTILINE)
+_DECLARED_VERSION = re.compile(r"GNN\s+v(\d+(?:\.\d+)*)\b", re.IGNORECASE)
 
 #: Directories never searched for specifications.
 SKIP_DIRS = frozenset(
@@ -388,6 +398,26 @@ def discover_specs(repo_root: Path, pin: Optional[ImporterPin] = None) -> List[P
     if pin is not None and (pin.spec_files or "spec_files" in _pin_record(pin)):
         return [_contained_spec(repo_root, relative) for relative in pin.spec_files]
     return sorted(_walk_specs(repo_root))
+
+
+def declared_spec_version(text: str) -> Optional[str]:
+    """Return the version ``## GNNVersionAndFlags`` declares, if any.
+
+    The first non-blank, non-comment line of the section is read; it starts
+    with ``GNN v<version>`` and may carry flags after it.
+    """
+    section = _VERSION_SECTION.search(text)
+    if section is None:
+        return None
+    for line in text[section.end() :].splitlines():
+        line = line.strip()
+        if line.startswith("## "):
+            return None
+        if not line or line.startswith("#"):
+            continue
+        match = _DECLARED_VERSION.match(line)
+        return match.group(1) if match else None
+    return None
 
 
 def _validate_spec(path: Path) -> List[str]:
@@ -736,6 +766,22 @@ def check_importer(
                 {"level": "error", "code": "spec-path-unsafe", "message": str(exc)}
             )
             continue
+        try:
+            version = declared_spec_version(spec.read_text(encoding="utf-8"))
+        except (OSError, UnicodeDecodeError):
+            version = None
+        if version is not None and version not in SUPPORTED_SPEC_VERSIONS:
+            findings.append(
+                {
+                    "level": "warning",
+                    "code": "spec-version-unknown",
+                    "message": (
+                        f"{spec.relative_to(repo_root)}: GNNVersionAndFlags declares "
+                        f"GNN v{version}; supported: "
+                        + ", ".join(f"v{v}" for v in sorted(SUPPORTED_SPEC_VERSIONS))
+                    ),
+                }
+            )
         if errors:
             report["specs"]["invalid"].append(
                 {"file": str(spec.relative_to(repo_root)), "errors": errors}

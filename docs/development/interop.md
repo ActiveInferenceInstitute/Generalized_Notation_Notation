@@ -35,7 +35,9 @@ them, and validates each at the compliance level — the normative section
 contract, not just a parse. Findings carry stable codes (`pin-missing`,
 `pin-commit-mismatch`, `pin-tag-mismatch`, `spec-missing`, `spec-invalid`,
 `spec-typecheck-failed` with `--typecheck`,
-`pin-schema-unversioned`) and `--json` emits the whole report. The canonical pin
+`pin-schema-unversioned`, and the warning `spec-version-unknown` when
+`## GNNVersionAndFlags` declares a version other than `GNN v1`, `v1.0` or `v1.1`)
+and `--json` emits the whole report. The canonical pin
 schema is `gnn-importer-pin/v1`; pins written before the schema are read and reported, never
 rewritten.
 Add `--require-pointer` where the consumer declares a `.github/GNN.md` pointer.
