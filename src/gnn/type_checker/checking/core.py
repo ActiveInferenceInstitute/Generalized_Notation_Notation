@@ -603,14 +603,23 @@ class GNNTypeChecker:
                 )
                 validation_result["valid"] = False
 
-        consistency_check = check_type_consistency(found_types)
+        gnn_dims, dimension_diagnostics = extract_gnn_dimensions_with_diagnostics(
+            content
+        )
+        # The dimension extractor reports duplicates as GNN-E004 with a line
+        # number; report a duplicate here only when E004 did not cover it.
+        consistency_check = check_type_consistency(
+            [
+                type_info
+                for type_info in found_types
+                if f"Duplicate variable declaration: '{type_info['name']}'"
+                not in " ".join(dimension_diagnostics)
+            ]
+        )
         if not consistency_check["consistent"]:
             validation_result["errors"].append(consistency_check["message"])
             validation_result["valid"] = False
 
-        gnn_dims, dimension_diagnostics = extract_gnn_dimensions_with_diagnostics(
-            content
-        )
         if dimension_diagnostics:
             validation_result["errors"].extend(dimension_diagnostics)
             validation_result["valid"] = False
