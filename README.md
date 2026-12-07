@@ -70,8 +70,10 @@ Generalized_Notation_Notation/
 ├── input/gnn_files/          # Curated model sources
 ├── input/config.yaml        # Pipeline configuration
 ├── docs/                    # Language, backend and operator guides
+│   └── manuscript/          # Authored manuscript sources
 ├── scripts/                 # Audits, acceptance and publication tools
-├── manuscript/              # Authored manuscript sources
+├── interop/                 # Released source manifests and importer bootstrap
+├── examples/, bench/        # Generated bridge example; offline benchmark harness
 ├── output/                  # Tracked publication evidence and provenance
 ├── .github/                 # Automation and GitHub-facing documentation
 └── pyproject.toml, pytest.ini, uv.lock, uv.toml
