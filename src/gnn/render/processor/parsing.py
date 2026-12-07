@@ -240,6 +240,11 @@ def normalize_matrices(pomdp_space: Any, logger: logging.Logger) -> Any:
     """
     Normalize probability matrices in POMDP space.
 
+    Not used by the Step 11 render pipeline: renderers read
+    ``pomdp_space.matrices``, never ``A_matrix``/``B_matrix``. Kept as a
+    public helper. It assumes canonical ``B[next, prev, action]`` storage
+    and rescales an action-outer literal along the wrong axis.
+
     Ensures that:
     - A matrix (observation model): columns sum to 1 over the observation dimension
     - B matrix (transition model): columns sum to 1 over the next-state dimension (per action)

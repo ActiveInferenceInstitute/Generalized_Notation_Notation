@@ -356,7 +356,7 @@ process_render(
 
 Rendering is driven by:
 
-- extraction + normalization (`gnn.extract.pomdp_extractor`, `render.processor.normalize_matrices`)
+- extraction (`gnn.extract.pomdp_extractor`; renderers consume `pomdp_space.matrices` as extracted)
 - per-framework rendering (`render.pomdp_processor.POMDPRenderProcessor`)
 - structured summaries (`render_processing_summary.json` and per-framework README files)
 
