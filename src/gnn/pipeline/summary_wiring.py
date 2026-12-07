@@ -1897,3 +1897,44 @@ def _section_errors(
 # - get_current_memory_usage → utils/runtime_safety/resource_manager.py
 # - attempt_step_recovery and recovery functions → utils/errors/error_recovery.py
 # - generate_pipeline_health_report → utils/pipeline_orchestration/pipeline_monitor.py
+
+
+def _finish_autonomous_run(
+    args: PipelineArguments,
+    pipeline_summary: dict[str, Any],
+    report: dict[str, Any],
+    logger: logging.Logger,
+) -> int:
+    """Close an ``--autonomous`` run with a final status and summary.
+
+    The proposal loop runs no pipeline steps, so the summary is finalized
+    here with SUCCESS (exit 0). Finding no candidates is recorded as a
+    summary warning but keeps SUCCESS and exit 0, as
+    tests/pipeline/test_run_identity.py pins. The final summary replaces the RUNNING snapshot in
+    ``pipeline_execution_summary.json``, ``current_summary.json`` and
+    ``preliminary_summary.json``.
+    """
+    from gnn.pipeline._io import atomic_write_text
+
+    candidate_count = int(report.get("candidate_count", 0) or 0)
+    logger.info(
+        "Autonomous proposal loop wrote %d candidate(s) under %s/autonomous",
+        candidate_count,
+        args.output_dir,
+    )
+    _finalize_pipeline_summary(pipeline_summary)
+    pipeline_summary["autonomous"] = {"candidate_count": candidate_count}
+    if candidate_count == 0:
+        pipeline_summary.setdefault("warnings", []).append(
+            "Autonomous proposal loop found no candidate models"
+        )
+        logger.warning("Autonomous proposal loop found no candidate models")
+    summary_path = _pipeline_summary_path(args.output_dir)
+    text = json.dumps(pipeline_summary, indent=4, default=str)
+    for path in (
+        summary_path,
+        summary_path.with_name("current_summary.json"),
+        summary_path.with_name("preliminary_summary.json"),
+    ):
+        atomic_write_text(path, text)
+    return _pipeline_exit_code(pipeline_summary["overall_status"])
