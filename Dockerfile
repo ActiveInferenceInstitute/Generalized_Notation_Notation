@@ -1,5 +1,5 @@
 # Dockerfile — linux/amd64 test image
-FROM --platform=$BUILDPLATFORM python:3.14-slim
+FROM python:3.14-slim
 
 ENV DEBIAN_FRONTEND=noninteractive
 
