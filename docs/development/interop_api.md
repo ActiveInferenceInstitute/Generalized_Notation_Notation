@@ -35,6 +35,17 @@ It prints `gnn.types.definitions`, the module that owns the dataclass.
 passes `success` explicitly. Importing it from `gnn.types` or `gnn.parsers.common`
 yields the same class, so neither surface can silently change the contract.
 
+### Symbols downstream repositories import
+
+Public Institute repositories also import a few dozen GNN symbols directly,
+most often `gnn.parsers.markdown_parser.MarkdownGNNParser`,
+`gnn.type_checker.GNNTypeChecker`, `gnn.parsers.basic.validate_gnn_syntax` and
+`gnn.importers.read_pin`.
+[`tests/gnn/test_downstream_api_surface.py`](../../tests/gnn/test_downstream_api_surface.py)
+lists each one with the repositories that use it and fails when a refactor
+removes or moves it. Keep a re-export at the old path, or record the move in
+the changelog and tell the listed repositories before removing the case.
+
 ## Validation depth
 
 `GNNParsingSystem.parse_file` and `GNNParsingSystem.parse_string` preserve the
