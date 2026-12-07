@@ -40,6 +40,7 @@ from gnn.render.multi_agent_common import (
     has_env_conditioned_action_selection,
     validate_native_agent_groups,
 )
+from gnn.render.naming import julia_string_literal
 
 __all__ = ["_generate_stigmergic_code"]
 
@@ -136,7 +137,7 @@ def _generate_stigmergic_code(
     }
     spec_json = json.dumps(embedded_spec, sort_keys=True)
     spec_json_b64 = base64.b64encode(spec_json.encode("utf-8")).decode("ascii")
-    model_name_literal = json.dumps(str(model_display_name)).replace("$", r"\$")
+    model_name_literal = julia_string_literal(model_display_name)
     agent_names_literal = json.dumps(agent_names)
 
     # Per-agent matrix literals (JSON object syntax is valid Julia for
