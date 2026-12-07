@@ -14,6 +14,7 @@ import pytest
 
 from gnn.pipeline.model_family_acceptance import (
     DEFAULT_FAMILY_TIMEOUT_SECONDS,
+    family_timeout_seconds,
     load_model_family_manifest,
     run_model_family_acceptance,
 )
@@ -48,6 +49,44 @@ def test_family_acceptance_default_timeout_covers_cross_framework_run() -> None:
     # The modern cross-framework acceptance exercises render + execute + analyse,
     # which the historical 180s default could not contain.
     assert DEFAULT_FAMILY_TIMEOUT_SECONDS > 180
+
+
+@pytest.mark.parametrize("raw", ["abc", "0", "-5", "1.5", " "])
+def test_family_timeout_rejects_invalid_env_values(
+    monkeypatch: pytest.MonkeyPatch, raw: str
+) -> None:
+    """An invalid override falls back to 600s instead of failing or timing out."""
+    monkeypatch.setenv("GNN_MODEL_FAMILY_TIMEOUT_SECONDS", raw)
+    assert family_timeout_seconds() == 600
+
+
+def test_family_timeout_reads_positive_override_at_call_time(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("GNN_MODEL_FAMILY_TIMEOUT_SECONDS", "1800")
+    assert family_timeout_seconds() == 1800
+
+
+def test_invalid_family_timeout_env_does_not_break_import() -> None:
+    """A typo in the env var must not make every importer raise ValueError."""
+    import os
+    import sys
+
+    env = {**os.environ, "GNN_MODEL_FAMILY_TIMEOUT_SECONDS": "abc"}
+    result = subprocess.run(
+        [
+            sys.executable,
+            "-c",
+            "import gnn.pipeline.model_family_acceptance as m;"
+            "print(m.DEFAULT_FAMILY_TIMEOUT_SECONDS)",
+        ],
+        env=env,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert result.returncode == 0, result.stderr
+    assert result.stdout.strip() == "600"
 
 
 def test_family_acceptance_default_timeout_is_env_overridable(
