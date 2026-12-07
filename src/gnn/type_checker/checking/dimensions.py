@@ -12,7 +12,7 @@ import logging
 import re
 from dataclasses import dataclass
 from math import prod
-from typing import Any, Dict
+from typing import Any, Dict, Optional
 
 _logger = logging.getLogger(__name__)
 
@@ -488,6 +488,61 @@ def extract_b_matrix_evidence(content: str) -> Dict[str, Any]:
     return evidence
 
 
+_ACTION_VARIABLE_NAMES = ("u", "π", "pi", "U")
+
+
+def _declared_action_sizes(dims: Dict[str, list[int]]) -> set[int]:
+    """Sizes of declared control/action variables (``u``, ``π``/``pi``)."""
+    return {dims[name][0] for name in _ACTION_VARIABLE_NAMES if dims.get(name)}
+
+
+def _likelihood_axes(
+    a_dims: Optional[list[int]], s_count: Optional[int], action_sizes: set[int]
+) -> Optional[tuple[int, int]]:
+    """Return ``(observations, states)`` read from A's declared dimensions.
+
+    Canonical ``A[obs, states, ...]`` wins whenever it matches the hidden
+    state count. A rank-3 ``A[action, obs, states]`` whose leading axis is a
+    declared action size and whose last axis matches the states is read
+    action-leading instead of being reported as a mismatch.
+    """
+    if a_dims is None or len(a_dims) < 2:
+        return None
+    canonical = (a_dims[0], a_dims[1])
+    if (
+        len(a_dims) == 3
+        and s_count is not None
+        and a_dims[1] != s_count
+        and a_dims[0] in action_sizes
+        and a_dims[2] == s_count
+    ):
+        return (a_dims[1], a_dims[2])
+    return canonical
+
+
+def _transition_axes(
+    b_dims: Optional[list[int]], action_sizes: set[int]
+) -> Optional[tuple[int, int]]:
+    """Return ``(next_states, prev_states)`` read from B's declared dimensions.
+
+    Canonical ``B[next, prev, actions]`` unless its first two axes differ while
+    a rank-3 ``B[action, next, prev]`` (leading axis a declared action size,
+    last two equal) fits.
+    """
+    if b_dims is None or len(b_dims) < 1:
+        return None
+    if len(b_dims) == 1:
+        return (b_dims[0], b_dims[0])
+    if (
+        len(b_dims) == 3
+        and b_dims[0] != b_dims[1]
+        and b_dims[0] in action_sizes
+        and b_dims[1] == b_dims[2]
+    ):
+        return (b_dims[1], b_dims[2])
+    return (b_dims[0], b_dims[1])
+
+
 def validate_dimension_compatibility(
     variables: Dict[str, Any],
     *,
@@ -526,22 +581,30 @@ def validate_dimension_compatibility(
         if isinstance(spec, (list, tuple)) and all(isinstance(d, int) for d in spec):
             dims[name] = list(spec)
 
+    # Axis readings. The canonical layout is A[obs, states, ...] and
+    # B[next, prev, actions]. A model may instead put a declared control axis
+    # first (A[action, obs, states], B[action, next, prev]); that reading is
+    # used only when the canonical one fails and the action-leading one fits.
+    action_sizes = _declared_action_sizes(dims)
+    s_count = dims["s"][0] if "s" in dims and dims["s"] else None
+    a_axes = _likelihood_axes(dims.get("A"), s_count, action_sizes)
+    b_axes = _transition_axes(dims.get("B"), action_sizes)
+
     # Check A-s compatibility: A[obs, states], s[states, 1]
-    if "A" in dims and "s" in dims:
+    if a_axes is not None and s_count is not None:
         a_dims = dims["A"]
-        s_dims = dims["s"]
-        if len(a_dims) >= 2 and len(s_dims) >= 1:
-            if a_dims[1] != s_dims[0]:
-                issues.append(
-                    f"Dimension mismatch: A[{a_dims[0]},{a_dims[1]}] column count ({a_dims[1]}) "
-                    f"!= s[{s_dims[0]},...] row count ({s_dims[0]}). "
-                    f"A's columns must equal the number of hidden states."
-                )
+        a_obs, a_states = a_axes
+        if a_states != s_count:
+            issues.append(
+                f"Dimension mismatch: A[{a_dims[0]},{a_dims[1]}] column count ({a_dims[1]}) "
+                f"!= s[{s_count},...] row count ({s_count}). "
+                f"A's columns must equal the number of hidden states."
+            )
 
     # Check B symmetry: B[states, states, actions] -- first two dims must match
-    if "B" in dims:
+    if b_axes is not None:
         b_dims = dims["B"]
-        if len(b_dims) >= 2 and b_dims[0] != b_dims[1]:
+        if b_axes[0] != b_axes[1]:
             issues.append(
                 f"Transition matrix B[{','.join(str(d) for d in b_dims)}]: "
                 f"first two dimensions must match (got {b_dims[0]} != {b_dims[1]}). "
@@ -549,24 +612,20 @@ def validate_dimension_compatibility(
             )
 
     # Check A-B state dimension consistency
-    if "A" in dims and "B" in dims:
-        a_dims = dims["A"]
-        b_dims = dims["B"]
-        if len(a_dims) >= 2 and len(b_dims) >= 1:
-            if a_dims[1] != b_dims[0]:
-                issues.append(
-                    f"State dimension mismatch between A and B: "
-                    f"A has {a_dims[1]} hidden states, B has {b_dims[0]} states. "
-                    f"Must be equal."
-                )
+    if a_axes is not None and b_axes is not None:
+        if a_axes[1] != b_axes[0]:
+            issues.append(
+                f"State dimension mismatch between A and B: "
+                f"A has {a_axes[1]} hidden states, B has {b_axes[0]} states. "
+                f"Must be equal."
+            )
 
     # Check C-A observation compatibility
-    if "C" in dims and "A" in dims:
+    if "C" in dims and dims.get("A"):
         c_dims = dims["C"]
-        a_dims = dims["A"]
-        if len(c_dims) >= 1 and len(a_dims) >= 1:
+        if len(c_dims) >= 1:
             c_obs = c_dims[0]
-            a_obs = a_dims[0]
+            a_obs = a_axes[0] if a_axes is not None else dims["A"][0]
             if c_obs != a_obs:
                 issues.append(
                     f"Preference vector C[{c_obs}] length != A observation dimension A[{a_obs},...]. "
