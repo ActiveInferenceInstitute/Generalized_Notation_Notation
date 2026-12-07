@@ -325,32 +325,19 @@ uv run --extra dev python -m pytest tests/
 
 ### Can I use GNN with Docker?
 
-**Yes! Docker setup:**
+Yes. Build the repository's [`Dockerfile`](../../Dockerfile): it installs the
+pinned uv, syncs the frozen `dev` environment into `/opt/venv`, and runs as a
+non-root user (UID 1000) from `/workspace`. Its default command runs the
+ordinary unit-test selection.
 
-```dockerfile
-# Dockerfile example
-FROM python:3.14-slim
-
-WORKDIR /app
-COPY . /app
-
-RUN uv sync --frozen
-CMD ["uv", "run", "python", "src/gnn/main.py", "--help"]
+```bash
+docker build -t gnn:local .
 ```
 
-**Docker Compose for development:**
-
-```yaml
-version: '3.8'
-services:
-  gnn:
-    build: .
-    volumes:
-      - .:/app
-      - ./output:/app/output
-    environment:
-      - PYTHONPATH=/app/src
-```
+The [container deployment example](../deployment/README.md#container-deployment)
+shows how to run a pipeline in that image with the input mounted read-only
+and a writable output directory. The image is a test image; qualify it
+separately before relying on it for other workloads.
 
 ---
 
