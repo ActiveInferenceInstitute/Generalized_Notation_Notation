@@ -147,6 +147,7 @@ from gnn.pipeline.summary_wiring import (  # noqa: E402
     _consolidated_step_selected,
     _fail_pipeline_startup,
     _finalize_pipeline_summary,
+    _finish_autonomous_run,
     _handle_pipeline_failure,
     _log_pipeline_step_start,
     _pipeline_exit_code,
@@ -1093,13 +1094,11 @@ def _run_pipeline(
     if getattr(args, "autonomous", False):
         from gnn.pipeline.autonomous import run_autonomous_proposal_loop
 
-        report = run_autonomous_proposal_loop(args.target_dir, args.output_dir)
-        logger.info(
-            "Autonomous proposal loop wrote %d candidate(s) under %s/autonomous",
-            report.get("candidate_count", 0),
-            args.output_dir,
-        )
-        return 0
+        try:
+            report = run_autonomous_proposal_loop(args.target_dir, args.output_dir)
+        except Exception as error:
+            return _handle_pipeline_failure(error, args, pipeline_summary, logger)
+        return _finish_autonomous_run(args, pipeline_summary, report, logger)
 
     reused_steps = set(pipeline_summary.get("resume", {}).get("reused_steps", ()))
     progress_tracker: Optional[PipelineProgressTracker] = None
