@@ -8,11 +8,18 @@ regenerates it byte-identically.
 
 ## Usage
 
+Run it in the repository's committed RxInfer environment
+(`src/gnn/execute/rxinfer/`; instantiate it once):
+
 ```bash
-julia --project=examples/rxinfer examples/rxinfer/asia_model.jl \
+julia --project=src/gnn/execute/rxinfer -e 'using Pkg; Pkg.instantiate()'
+julia --project=src/gnn/execute/rxinfer examples/rxinfer/asia_model.jl \
     examples/rxinfer/asia_graphspec.json [--evidence key=state ...] \
     [--out FILE] [--learn]
 ```
+
+`examples/rxinfer/` has no `Project.toml`, so `--project=examples/rxinfer`
+starts an empty environment and fails at `using RxInfer`.
 
 `--evidence` accepts raw GraphSpec variable keys (e.g. `xray=true`);
 posteriors print in topological order and `--out` writes a
@@ -34,10 +41,19 @@ posteriors print in topological order and `--out` writes a
 
 ## Julia environment
 
-RxInfer was installed into a project-local depot (`examples/rxinfer/`) —
-RxInfer 5.5.2 via `Pkg.add`, as pinned by the task contract. The smoke below
-was additionally cross-checked against the repo's committed RxInfer 5.5.0
-environment (`src/gnn/execute/rxinfer/`).
+Use the committed environment in `src/gnn/execute/rxinfer/`
+(`Project.toml` and `Manifest.toml`; RxInfer 6.1.0 at the time of writing).
+The 2026-09-22 smoke below ran on RxInfer 5.5.2, installed into an
+uncommitted local depot, and on the committed environment as it was then
+(RxInfer 5.5.0).
+
+Re-run on 2026-12-06 with the committed RxInfer 6.1.0 environment:
+
+- Single-parent inference is exact: the two-node `P(a | b=true)` case below
+  prints `a: false=0.692308  true=0.307692` and writes the `--out` sidecar.
+- The full 8-node Asia net (`asia_model.jl` with `asia_graphspec.json`, no
+  evidence) still stops in `check_and_reset_updated!`, the same
+  not-updated failure as on 5.5.x.
 
 ## Smoke status (2026-09-22, real runs)
 
@@ -150,15 +166,15 @@ regenerates it byte-identically. Landing vehicle for the bridge: [PR
 **3. Infer.**
 
 ```bash
-julia --project=examples/rxinfer examples/rxinfer/asia_model.jl \
+julia --project=src/gnn/execute/rxinfer examples/rxinfer/asia_model.jl \
     examples/rxinfer/asia_graphspec.json \
     [--evidence key=state ...] [--out FILE] [--learn]
 ```
 
 Single-parent structures run end-to-end with exact posteriors on RxInfer
-5.5.0 and 5.5.2; nets combining multi-parent `DiscreteTransition` nodes
-with the observation-interface layer stall inside RxInfer 5.5.x's VMP
-scheduler — see [Smoke status](#smoke-status-2026-09-22-real-runs) above
+5.5.0, 5.5.2 and 6.1.0; nets combining multi-parent `DiscreteTransition`
+nodes with the observation-interface layer stall inside RxInfer's VMP
+scheduler (5.5.x and 6.1.0) — see [Smoke status](#smoke-status-2026-09-22-real-runs) above
 for the verified matrix.
 
 **4. Feed back.** `--out FILE` writes the `dafjev.bayesnet-posteriors/1`
