@@ -126,7 +126,8 @@ def parse_connections(
 # ─── Variable Parsing (enhanced) ────────────────────────────────────────────────
 
 _VAR_RE = re.compile(
-    r"^(?P<name>[A-Za-z_π'][A-Za-z0-9_π'+]*)"
+    # Unicode identifiers (ω, β, γ, s_f0, s') — same rule as MarkdownGNNParser.
+    r"^(?P<name>(?:[^\W\d]|')[\w'+]*)"
     r"\[(?P<dims>[^\]]+)\]"
 )
 
@@ -164,8 +165,19 @@ def parse_state_space(
         if "#" in line:
             line = line[: line.index("#")].strip()
 
+        if not line:
+            continue
         m = _VAR_RE.match(line)
         if not m:
+            errors.append(
+                GNNParseError(
+                    code="GNN-E005",
+                    message=f"Unparseable variable declaration: '{line}' "
+                    "(expected name[dims,type=...])",
+                    line=line_no,
+                    file=file_path,
+                )
+            )
             continue
 
         name = m.group("name")
