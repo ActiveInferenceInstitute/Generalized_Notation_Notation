@@ -20,7 +20,6 @@ from gnn.render.execution_contracts import (
 )
 from gnn.render.processor.parsing import (
     _render_succeeded,
-    normalize_matrices,
     validate_pomdp_for_rendering,
 )
 from gnn.render.processor.receipts import (
@@ -266,9 +265,6 @@ def process_render(
                             f"POMDP validation failed for {gnn_file.name}: {validation_errors}; "
                             "continuing because strict_validation=False"
                         )
-
-                    # Normalize matrices
-                    pomdp_space = normalize_matrices(pomdp_space, logger)
 
                     # Create file-specific output directory
                     file_output_dir = output_dir / gnn_file.stem
