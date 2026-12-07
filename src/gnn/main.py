@@ -1064,6 +1064,7 @@ def _run_pipeline(
             pipeline_summary["identity_config"]["input_config"],
             frameworks=str(getattr(args, "frameworks", "all")).split(","),
             recursive=bool(getattr(args, "recursive", True)),
+            comprehensive=bool(getattr(args, "comprehensive", False)),
         )
         pipeline_summary["model_selection"] = [
             model.__dict__ for model in context.models if model.steps

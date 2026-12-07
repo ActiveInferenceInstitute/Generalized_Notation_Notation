@@ -50,6 +50,7 @@ def build_run_context(
     *,
     frameworks: Iterable[str] = (),
     recursive: bool = True,
+    comprehensive: bool = False,
 ) -> RunContext:
     """Resolve source discovery and matrix selection once at invocation startup."""
     from gnn.parsers.common import get_supported_gnn_extensions
@@ -141,15 +142,21 @@ def build_run_context(
             )
         )
     if timeout is None:
-        from gnn.pipeline.step_timeouts import get_step_timeout
+        from gnn.pipeline.step_timeouts import resolve_step_timeout
 
+        # Same resolution as dispatch (summary_wiring), so a step's configured
+        # budget (GNN_STEP_TIMEOUT_{N}, llm.timeout_seconds, comprehensive)
+        # is not clamped by a run total computed from different numbers.
+        llm_models = sum(13 in model.steps for model in models)
         budgets = {
-            int(step.script_stem.split("_")[0]): get_step_timeout(
-                f"{step.script_stem}.py"
+            int(step.script_stem.split("_")[0]): resolve_step_timeout(
+                f"{step.script_stem}.py",
+                comprehensive=comprehensive,
+                input_config=config,
+                llm_model_count=llm_models,
             )
             for step in STEPS
         }
-        budgets[13] = 600 * max(1, sum(13 in model.steps for model in models))
         deadline = started + sum(budgets[step] for step in steps)
     return RunContext(
         run_id,
