@@ -33,13 +33,18 @@ This module is stdlib-only at import time.
 import math
 import re
 from dataclasses import dataclass
-from itertools import product
 from typing import Any, Dict, Iterator, List, Optional, Sequence, Tuple
 
-from .pomdp_axes import b_permutation, b_shape_orders, declared_b_order, parse_b_order
+from .pomdp_axes import (
+    DEFAULT_ATOL,
+    b_permutation,
+    b_shape_orders,
+    declared_b_order,
+    parse_b_order,
+)
+from .pomdp_axes import worst_axis_sum as _worst_axis_sum
 from .pomdp_state import POMDPStateSpace, _shape_of
 
-DEFAULT_ATOL = 1e-6
 DIMENSION_CODE = "GNN-E002"
 PROBABILITY_CODE = "GNN-E007"
 _PHASE_TRANSITION = re.compile(r"^B_(?:t|regime)(?:\d*|_\w+)$", re.IGNORECASE)
@@ -106,27 +111,6 @@ def _is_rectangular(value: Any, shape: Sequence[int]) -> bool:
     if not isinstance(value, (list, tuple)) or len(value) != shape[0]:
         return False
     return all(_is_rectangular(item, shape[1:]) for item in value)
-
-
-def _at(value: Any, index: Tuple[int, ...]) -> float:
-    for position in index:
-        value = value[position]
-    return float(value)
-
-
-def _worst_axis_sum(
-    value: Any, shape: Sequence[int], axis: int, atol: float
-) -> Optional[Tuple[Tuple[int, ...], float]]:
-    """First conditioning index whose sum over ``axis`` is not 1 within atol."""
-    others = [range(size) for position, size in enumerate(shape) if position != axis]
-    for rest in product(*others):
-        total = 0.0
-        for k in range(shape[axis]):
-            index = rest[:axis] + (k,) + rest[axis:]
-            total += _at(value, index)
-        if abs(total - 1.0) > atol:
-            return tuple(rest), total
-    return None
 
 
 def _b_next_axes(key: str, shape: Sequence[int], space: POMDPStateSpace) -> List[int]:

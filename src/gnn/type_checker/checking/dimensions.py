@@ -296,6 +296,19 @@ def _all_close_one(sums: list[float]) -> bool:
     return all(abs(total - 1.0) <= STOCHASTICITY_TOLERANCE for total in sums)
 
 
+def slice_margins_stochastic(matrix: list[list[float]]) -> tuple[bool, bool]:
+    """Return ``(rows_sum_to_one, columns_sum_to_one)`` for one 2-D slice.
+
+    The single per-slice margin test shared by ``_b_orientation_verdict``
+    and ``gnn.validation.orientation`` (both at ``STOCHASTICITY_TOLERANCE``).
+    """
+    row_sums = [sum(row) for row in matrix]
+    col_sums = [
+        sum(matrix[i][j] for i in range(len(matrix))) for j in range(len(matrix[0]))
+    ]
+    return _all_close_one(row_sums), _all_close_one(col_sums)
+
+
 def _b_orientation_verdict(values: Any) -> str:
     """Classify nested B values by stochasticity of their per-action slices.
 
@@ -352,14 +365,9 @@ def _b_orientation_verdict(values: Any) -> str:
     row_stochastic = True
     column_stochastic = True
     for matrix in matrices:
-        row_sums = [sum(row) for row in matrix]
-        col_sums = [
-            sum(matrix[i][j] for i in range(len(matrix))) for j in range(len(matrix[0]))
-        ]
-        if not _all_close_one(row_sums):
-            row_stochastic = False
-        if not _all_close_one(col_sums):
-            column_stochastic = False
+        rows_ok, columns_ok = slice_margins_stochastic(matrix)
+        row_stochastic = row_stochastic and rows_ok
+        column_stochastic = column_stochastic and columns_ok
     if row_stochastic and column_stochastic:
         return "doubly"
     if column_stochastic:

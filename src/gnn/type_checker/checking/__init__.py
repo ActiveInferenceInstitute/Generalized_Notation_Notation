@@ -16,6 +16,7 @@ from .dimensions import (
     numeric_matrix,
     parameter_shape_errors,
     parse_state_variables,
+    slice_margins_stochastic,
     validate_dimension_compatibility,
 )
 from .outcome import TypeCheckOutcome
@@ -65,6 +66,7 @@ __all__: list[Any] = [
     "parse_resource_connections",
     "parse_state_variables",
     "section_presence",
+    "slice_margins_stochastic",
     "summarize_type_check_results",
     "validate_dimension_compatibility",
     "validate_type",

@@ -115,24 +115,50 @@ def b_shape_orders(
     return orders
 
 
+#: Shared probability-mass tolerance for the extract-side checks
+#: (``pomdp_stochastic`` and ``stochastic_b_orders``). The type checker's
+#: ``STOCHASTICITY_TOLERANCE`` has the same value (pinned by a test).
+DEFAULT_ATOL = 1e-6
+
+
+def _at(value: Any, index: tuple[int, ...]) -> float:
+    for position in index:
+        value = value[position]
+    return float(value)
+
+
+def worst_axis_sum(
+    value: Any, shape: Sequence[int], axis: int, atol: float = DEFAULT_ATOL
+) -> tuple[tuple[int, ...], float] | None:
+    """First conditioning index whose sum over ``axis`` is not 1 within ``atol``.
+
+    Returns ``(index_of_other_axes, total)`` for the first failing fibre, or
+    ``None`` when every fibre sums to 1. A NaN total counts as failing.
+    """
+    others = [range(size) for position, size in enumerate(shape) if position != axis]
+    for rest in product(*others):
+        total = 0.0
+        for k in range(shape[axis]):
+            index = rest[:axis] + (k,) + rest[axis:]
+            total += _at(value, index)
+        if not abs(total - 1.0) <= atol:
+            return tuple(rest), total
+    return None
+
+
 def stochastic_b_orders(
-    value: Any, shape: Sequence[int], orders: Sequence[str], *, atol: float = 1e-6
+    value: Any,
+    shape: Sequence[int],
+    orders: Sequence[str],
+    *,
+    atol: float = DEFAULT_ATOL,
 ) -> list[str]:
     """Return candidate orders with unit mass over their next-state axis."""
-    result = []
-    for order in orders:
-        axis = b_permutation(order)[0]
-        other = [range(size) for i, size in enumerate(shape) if i != axis]
-        for rest in product(*other):
-            total = 0.0
-            for k in range(shape[axis]):
-                index = rest[:axis] + (k,) + rest[axis:]
-                total += float(value[index[0]][index[1]][index[2]])
-            if not abs(total - 1.0) <= atol:
-                break
-        else:
-            result.append(order)
-    return result
+    return [
+        order
+        for order in orders
+        if worst_axis_sum(value, shape, b_permutation(order)[0], atol) is None
+    ]
 
 
 def resolve_b_order(

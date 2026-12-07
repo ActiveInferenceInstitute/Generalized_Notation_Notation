@@ -31,10 +31,10 @@ from pathlib import Path
 from typing import Any, TypeAlias
 
 from gnn.type_checker.checking import (
-    STOCHASTICITY_TOLERANCE,
     extract_b_matrix_evidence,
     extract_gnn_dimensions,
     numeric_matrix,
+    slice_margins_stochastic,
 )
 
 from .structure import clamp01, display_file_name, extract_content_from_dict
@@ -78,16 +78,7 @@ def _nested_shape(values: Any) -> list[int]:
 
 def _classify_slice(matrix: Matrix) -> str:
     """Classify one 2-D slice by its row/column margins against 1.0."""
-    row_sums = [sum(row) for row in matrix]
-    col_sums = [
-        sum(matrix[i][j] for i in range(len(matrix))) for j in range(len(matrix[0]))
-    ]
-
-    def close_to_one(sums: list[float]) -> bool:
-        return all(abs(total - 1.0) <= STOCHASTICITY_TOLERANCE for total in sums)
-
-    row_ok = close_to_one(row_sums)
-    col_ok = close_to_one(col_sums)
+    row_ok, col_ok = slice_margins_stochastic(matrix)
     if row_ok and col_ok:
         return _PER_SLICE_BOTH
     if col_ok:
