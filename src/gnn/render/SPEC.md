@@ -28,8 +28,12 @@ from gnn.render import process_render, JAXRenderer
 
 The authoritative export surface is `src/gnn/render/__init__.py`.
 
-The separately exported `generate_pymdp_code` generator retains its
-existing algorithms and sanitized artifact prefixes. Its model/source display
+The separately exported `generate_pymdp_code` generator renders a spec that
+carries POMDP matrices (`initialparameterization` or
+`structured_pomdp.matrices`) with the standalone pymdp 1.0.0 renderer, and
+raises `ValueError` when A, B or D is missing. Only a spec without matrices
+gets the legacy demonstration template, which retains its existing algorithms
+and sanitized artifact prefixes. Its model/source display
 text is serialized as Python literals in documentation, metadata and report
 slots. This is source-generation compatibility, not execution readiness or
 scientific equivalence with the canonical PyMDP 1.0 runner.
