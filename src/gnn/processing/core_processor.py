@@ -282,6 +282,18 @@ def process_gnn_directory(
     Executes discovery and validation phases and writes minimal results when output_dir is provided.
     """
     logger = logging.getLogger("gnn.processing.core_processor.wrapper")
+    if not Path(target_dir).is_dir():
+        # Nothing to process: neither the full nor the lightweight path can
+        # succeed, so do not report the empty fallback scan as SUCCESS.
+        missing: dict[str, Any] = {
+            "status": "FAILED",
+            "error": f"Target directory not found: {target_dir}",
+            "files": [],
+            "processed_files": [],
+            "valid_files": [],
+            "processing_mode": "none",
+        }
+        return missing
     context = ProcessingContext(
         target_dir=Path(target_dir),
         output_dir=Path(output_dir) if output_dir else Path.cwd(),
