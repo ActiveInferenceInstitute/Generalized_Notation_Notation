@@ -877,15 +877,28 @@ def _validated_jax_matrices(gnn_spec: Dict[str, Any]) -> Dict[str, np.ndarray]:
     return matrices
 
 
+# Characters that would end or alter a string literal, docstring or f-string
+# placeholder in generated Python: quotes, backslash, braces and control
+# characters (newline included).
+_UNSAFE_LABEL_CHARS = re.compile(r"[\"'\\{}\x00-\x1f\x7f]+")
+
+
 def _jax_model_name(gnn_spec: Dict[str, Any], fallback: str) -> str:
-    """Return a safe Python-facing model label from canonical or earlier keys."""
+    """Return a safe Python-facing model label from canonical or earlier keys.
+
+    The label is interpolated into string literals, docstrings and f-strings
+    of the generated program, so spaces and every character that could close
+    or alter those literals become ``_``. Other punctuation and Unicode
+    letters are kept.
+    """
     value = (
         gnn_spec.get("model_name")
         or gnn_spec.get("ModelName")
         or gnn_spec.get("name")
         or fallback
     )
-    return str(value).replace(" ", "_")
+    label = _UNSAFE_LABEL_CHARS.sub("_", str(value).replace(" ", "_"))
+    return label or fallback
 
 
 def _create_improved_default_matrix(

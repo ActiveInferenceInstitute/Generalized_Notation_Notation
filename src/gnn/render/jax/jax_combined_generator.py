@@ -5,6 +5,7 @@ Combined hierarchical/multi-agent/continuous JAX script generation for GNN Step 
 Extracted from ``render.jax.jax_renderer``.
 """
 
+import re
 from typing import (
     Any,
     Dict,
@@ -12,6 +13,14 @@ from typing import (
 )
 
 from .jax_spec_extract import _jax_model_name
+
+
+def _model_class_prefix(model_name: str) -> str:
+    """Return *model_name* if it is a Python identifier, else a sanitized one."""
+    if model_name.isidentifier():
+        return model_name
+    prefix = re.sub(r"\W+", "_", model_name).strip("_") or "Model"
+    return f"Model_{prefix}" if prefix[0].isdigit() else prefix
 
 
 def _generate_jax_combined_code(
@@ -51,6 +60,7 @@ Uses advanced JAX features including distributed computing and mixed precision.
 @Web: https://flax.readthedocs.io
 """
 
+import re
 import jax
 import jax.numpy as jnp
 import flax.linen as nn
@@ -59,7 +69,7 @@ from jax import jit, vmap, pmap
 from typing import Dict, Any, Optional, Tuple, List
 import optax
 
-class __GNN_MODEL_NAME__Combined(nn.Module):
+class __GNN_MODEL_CLASS__Combined(nn.Module):
     """
     Combined JAX model supporting hierarchical, multi-agent, and continuous extensions.
     """
@@ -232,6 +242,8 @@ class __GNN_MODEL_NAME__Combined(nn.Module):
 if __name__ == "__main__":
     print(f"Combined model __GNN_MODEL_NAME__ created successfully!")
     print("This model supports hierarchical, multi-agent, and continuous extensions.")
-'''.replace("__GNN_MODEL_NAME__", model_name)
+'''.replace("__GNN_MODEL_CLASS__", _model_class_prefix(model_name)).replace(
+        "__GNN_MODEL_NAME__", model_name
+    )
 
     return code
