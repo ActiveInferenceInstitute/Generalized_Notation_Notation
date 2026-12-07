@@ -311,6 +311,29 @@ def _b_orientation_verdict(values: Any) -> str:
         and isinstance(values[0][0], list)
     ):
         raw_slices: list[Any] = list(values)
+        first = values[0]
+        if len(values) == len(first) and all(
+            isinstance(row, list) and len(row) != len(first) for row in first
+        ):
+            # Outer elements are not square, so they cannot be per-action
+            # transition slices: read the literal action-innermost, slice
+            # ``a`` = ``values[:, :, a]`` (canonical ``[S, S, A]`` nesting).
+            width = len(first[0])
+            if all(
+                isinstance(row, list) and len(row) == width
+                for block in values
+                if isinstance(block, list)
+                for row in block
+            ) and all(
+                isinstance(block, list) and len(block) == len(first) for block in values
+            ):
+                raw_slices = [
+                    [
+                        [values[n][p][a] for p in range(len(first))]
+                        for n in range(len(values))
+                    ]
+                    for a in range(width)
+                ]
     elif isinstance(values, list) and values and isinstance(values[0], list):
         raw_slices = [values]
     else:

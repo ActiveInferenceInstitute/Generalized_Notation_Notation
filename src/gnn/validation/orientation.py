@@ -136,8 +136,12 @@ def _candidate_readings(values: Any, shape: list[int]) -> dict[str, list[Matrix]
     if len(shape) != 3:
         return {}
     readings: dict[str, list[Matrix]] = {}
+    # A transition slice maps a state factor onto itself, so it is square:
+    # the inner reading needs shape[0] == shape[1] and the outer reading
+    # needs shape[1] == shape[2]. Without this, a ``[S, S, A]`` literal
+    # with S != A would also be read action-outer as S slices of S x A.
     inner: MatrixStack = []
-    for a in range(shape[2]):
+    for a in range(shape[2] if shape[0] == shape[1] else 0):
         rows = [[values[n][p][a] for p in range(shape[1])] for n in range(shape[0])]
         matrix = numeric_matrix(rows)
         if matrix is None:
@@ -147,7 +151,7 @@ def _candidate_readings(values: Any, shape: list[int]) -> dict[str, list[Matrix]
     if inner:
         readings[_AXIS_INNER] = inner
     outer: MatrixStack = []
-    for element in values:
+    for element in values if shape[1] == shape[2] else []:
         matrix = numeric_matrix(element)
         if matrix is None:
             outer = []
@@ -178,8 +182,8 @@ def transpose_b_to_canonical(values: list[Any], action_axis: str | None) -> list
     if action_axis == _AXIS_INNER and len(shape) == 3:
         # (prev, next, action) -> (next, prev, action)
         return [
-            [[values[p][n][a] for p in range(shape[0])] for n in range(shape[1])]
-            for a in range(shape[2])
+            [[values[p][n][a] for a in range(shape[2])] for p in range(shape[0])]
+            for n in range(shape[1])
         ]
     if len(shape) == 2:
         # rows <-> columns
