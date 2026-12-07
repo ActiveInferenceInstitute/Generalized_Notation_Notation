@@ -241,6 +241,19 @@ def validate_config(config_path: Optional[Path] = None) -> PreflightReport:
     return report
 
 
+# Step 12 backends that are core ``[project].dependencies``: missing is an error.
+STEP12_REQUIRED_BACKENDS: tuple[tuple[str, str], ...] = (
+    ("jax", "jax"),
+    ("jaxlib", "jaxlib"),
+    ("numpyro", "numpyro"),
+    ("discopy", "discopy"),
+)
+# Step 12 backends shipped only in optional extras: (module, package, extra).
+STEP12_OPTIONAL_BACKENDS: tuple[tuple[str, str, str], ...] = (
+    ("torch", "torch", "torch"),
+)
+
+
 def check_environment() -> PreflightReport:
     """
     Check that required tools and dependencies are available.
@@ -290,13 +303,7 @@ def check_environment() -> PreflightReport:
             )
 
     # Step 12 execution stack (core ``pyproject.toml`` dependencies)
-    for mod, label in [
-        ("jax", "jax"),
-        ("jaxlib", "jaxlib"),
-        ("torch", "torch"),
-        ("numpyro", "numpyro"),
-        ("discopy", "discopy"),
-    ]:
+    for mod, label in STEP12_REQUIRED_BACKENDS:
         module, error = _import_dependency(mod)
         if module is not None:
             ver = getattr(module, "__version__", "?")
@@ -315,6 +322,27 @@ def check_environment() -> PreflightReport:
                 f"Package import failed: {label} (step 12 backend): {error}",
                 fix="uv sync --reinstall-package "
                 f"{label} or adjust compatible dependency versions",
+            )
+
+    # Step 12 backends shipped in optional extras (absent on a default install)
+    for mod, label, extra in STEP12_OPTIONAL_BACKENDS:
+        module, error = _import_dependency(mod)
+        if module is not None:
+            ver = getattr(module, "__version__", "?")
+            report.add_pass(f"Optional: {label} {ver} (step 12 backend)")
+        elif error == "missing":
+            report.add_issue(
+                "dependency",
+                "info",
+                f"Optional package: {label} (step 12 backend, `{extra}` extra)",
+                fix=f"uv sync --extra {extra}",
+            )
+        else:
+            report.add_issue(
+                "dependency",
+                "warning",
+                f"Optional package import failed: {label} (step 12 backend): {error}",
+                fix=f"uv sync --extra {extra} --reinstall-package {label}",
             )
 
     # Optional packages
