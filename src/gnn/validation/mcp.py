@@ -111,7 +111,14 @@ def validate_gnn_file_mcp(
             errors.append("File is empty")
 
         # GNN syntax checks
-        connections = [l for l in lines if "->" in l or "<->" in l]
+        # Count edges from the ``## Connections`` section with the shared
+        # parser: GNN uses ``>``, ``-``, ``<`` and grouped endpoints, so
+        # scanning every line for ``->`` missed canonical models entirely.
+        from gnn.type_checker.checking.sections import parse_resource_connections
+
+        connections, _connection_diagnostics = parse_resource_connections(
+            content, set()
+        )
         variables = [
             l for l in lines if "[" in l and "]" in l and not l.strip().startswith("#")
         ]
