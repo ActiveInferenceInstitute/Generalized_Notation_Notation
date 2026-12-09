@@ -6,7 +6,7 @@ execution. Each category has its own timeout, max failures, parallel
 execution settings, and list of test files.
 
 The category system is the routing table used by ``_ModularTestRunner``
-(``test_runner_modular.py``): one entry per test group, each naming the
+(``runner_modular.py``): one entry per test group, each naming the
 test files that belong to it (relative to ``tests/``).
 
 SC-40: the curated lists below cover only a curated subset of the tree,
@@ -414,7 +414,6 @@ MODULAR_TEST_CATEGORIES: Dict[str, TestCategory] = {
             "infrastructure/test_coverage_overall.py",
             "test_fast_suite.py",
             "test_performance_overall.py",
-            "test_runner_helper.py",
             "test_unit_overall.py",
             "utils/test_new_utils.py",
         ],

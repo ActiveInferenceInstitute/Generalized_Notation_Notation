@@ -7,8 +7,8 @@ from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
 
-from tests import test_runner_helper, test_runner_modes
-from tests.test_runner_modular import _isolated_pipeline_output_dir
+from tests import runner_helper, test_runner_modes
+from tests.runner_modular import _isolated_pipeline_output_dir
 
 
 def test_runner_helper_default_output_dir_honors_pipeline_env(
@@ -17,7 +17,7 @@ def test_runner_helper_default_output_dir_honors_pipeline_env(
     """Nested test helpers should not fall back to tracked ``output/``."""
     monkeypatch.setenv("GNN_PIPELINE_TEST_OUTPUT_DIR", "/tmp/gnn-isolated-output")
 
-    assert test_runner_helper._default_output_dir() == "/tmp/gnn-isolated-output"
+    assert runner_helper._default_output_dir() == "/tmp/gnn-isolated-output"
 
 
 def test_fast_pipeline_tests_pass_isolated_output_env(
@@ -67,10 +67,8 @@ def test_predefined_helper_uses_existing_step2_script(
         captured.update(kwargs)
         return SimpleNamespace(returncode=0)
 
-    monkeypatch.setattr(test_runner_helper.subprocess, "run", capture_run)
-    assert test_runner_helper.run_test_configuration(
-        "minimal", output_dir=str(tmp_path)
-    )
+    monkeypatch.setattr(runner_helper.subprocess, "run", capture_run)
+    assert runner_helper.run_test_configuration("minimal", output_dir=str(tmp_path))
     script = Path(captured["cmd"][1])
     assert script == Path(__file__).resolve().parents[1] / "src" / "gnn" / "2_tests.py"
     assert script.is_file()
@@ -90,7 +88,7 @@ def test_custom_helper_applies_controls_and_preserves_failure(
         return {"success": False}
 
     monkeypatch.setattr(PublicTestRunner, "run_tests", capture_tests)
-    assert not test_runner_helper.run_custom_tests(
+    assert not runner_helper.run_custom_tests(
         markers="unit",
         timeout=7,
         output_dir=str(tmp_path),
@@ -100,7 +98,7 @@ def test_custom_helper_applies_controls_and_preserves_failure(
     assert captured["options"]["parallel"] is False
     assert captured["paths"] == [Path(__file__).resolve().parent]
     captured.clear()
-    assert not test_runner_helper.run_custom_tests(markers="unit", timeout=-1)
+    assert not runner_helper.run_custom_tests(markers="unit", timeout=-1)
     assert not captured
 
 
@@ -108,7 +106,7 @@ def test_helper_bootstrap_resolves_source_package_without_pythonpath() -> None:
     import subprocess
     import sys
 
-    helper = Path(__file__).resolve().parent / "test_runner_helper.py"
+    helper = Path(__file__).resolve().parent / "runner_helper.py"
     package = helper.parent.parent / "src" / "gnn" / "__init__.py"
     code = (
         f"import runpy; runpy.run_path({str(helper)!r}); import gnn; "

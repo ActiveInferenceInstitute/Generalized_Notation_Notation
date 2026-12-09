@@ -7,10 +7,10 @@ in the GNN pipeline. It supports all the staging options and provides quick acce
 to common test scenarios.
 
 Usage:
-    python tests/test_runner_helper.py --help
-    python tests/test_runner_helper.py fast
-    python tests/test_runner_helper.py full
-    python tests/test_runner_helper.py debug
+    python -m tests.runner_helper --help
+    python -m tests.runner_helper fast
+    python -m tests.runner_helper full
+    python -m tests.runner_helper debug
 """
 
 import argparse
@@ -163,9 +163,9 @@ def list_configurations() -> None:
         print(f"  {name:<12} - {description}")
     print()
     print("Usage examples:")
-    print("  python tests/test_runner_helper.py fast")
-    print("  python tests/test_runner_helper.py full --verbose")
-    print("  python tests/test_runner_helper.py debug --target-dir custom/path")
+    print("  python -m tests.runner_helper fast")
+    print("  python -m tests.runner_helper full --verbose")
+    print("  python -m tests.runner_helper debug --target-dir custom/path")
 
 
 def run_custom_tests(

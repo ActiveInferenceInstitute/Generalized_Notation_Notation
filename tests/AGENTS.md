@@ -100,7 +100,7 @@ success = run_tests(
 #### `create_test_runner(args, logger) -> ModularTestRunner`
 **Description**: Factory that returns a `ModularTestRunner` for category-based test execution.
 
-**Defined in**: [`test_runner_modular.py`](test_runner_modular.py). The package [`__init__.py`](__init__.py) imports it from there separately from `runner.run_tests` (which lives in [`runner.py`](runner.py)); a single combined import would fail because `create_test_runner` is not defined on `runner`.
+**Defined in**: [`runner_modular.py`](runner_modular.py). The package [`__init__.py`](__init__.py) imports it from there separately from `runner.run_tests` (which lives in [`runner.py`](runner.py)); a single combined import would fail because `create_test_runner` is not defined on `runner`.
 
 **Parameters**:
 - `args`: Parsed arguments (e.g. from the pipeline CLI)
@@ -426,7 +426,7 @@ flowchart TD
 **runner.py** (Routing + Re-exports):
 - Provides `run_tests()` — the mode-routing entry point (fast / comprehensive / reliable)
 - Re-exports the canonical `TestRunner` from `infrastructure/test_runner.py`
-- Re-exports the execution modes from `test_runner_modes.py` and `create_test_runner` from `test_runner_modular.py`
+- Re-exports the execution modes from `test_runner_modes.py` and `create_test_runner` from `runner_modular.py`
 
 **`gnn.utils.testing` package** (Shared Utilities):
 - Provides test fixtures and helper functions (`testing/` concern package: constants, environment, fixtures, reports, runner)

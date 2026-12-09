@@ -154,4 +154,4 @@ from .test_runner_modes import (
     run_fast_reliable_tests,
 )
 
-# Re-export from test_runner_modular sub-module.
+# Re-export from runner_modular sub-module.

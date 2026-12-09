@@ -78,7 +78,7 @@ from gnn.utils.testing import (
 )
 
 from .runner import run_tests
-from .test_runner_modular import create_test_runner
+from .runner_modular import create_test_runner
 
 # Export public interface
 __all__: list[Any] = [
