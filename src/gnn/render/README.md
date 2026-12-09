@@ -187,8 +187,7 @@ src/gnn/render/
 ├── pymdp/                         # PyMDP code generation
 │   ├── __init__.py               # PyMDP module initialization
 │   ├── pymdp_renderer.py         # PyMDP renderer
-│   ├── pymdp_templates.py        # PyMDP code templates
-│   └── pymdp_utils.py            # PyMDP utilities
+│   └── pymdp_templates.py        # PyMDP code templates
 ├── rxinfer/                       # RxInfer.jl code generation
 │   ├── __init__.py               # RxInfer module initialization
 │   ├── rxinfer_renderer.py       # Canonical renderer — genuine @model + infer()
