@@ -153,6 +153,9 @@ def _row(
                 "workflow": ".github/workflows/ci.yml",
                 "job": "gnn-conformance",
                 "name": "gnn conformance (pinned)",
+                "local_arm": (
+                    "python -m gnn.importers check --repo . --require-pointer"
+                ),
             }
             if conformance
             else None
