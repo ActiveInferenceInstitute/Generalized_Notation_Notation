@@ -108,7 +108,6 @@ Open integration work uses the [canonical backlog](../TO-DO.md).
 - [Quick reference guide](QUICK_REFERENCE.md)
 - [Pipeline template assessment](TEMPLATE_ASSESSMENT.md)
 - [Single-sentence overview](single_sentence_overview.md)
-- [uv 0.12.0 compatibility audit](uv_0.12.0_compatibility_audit.md)
 
 ## GNN topic indexes
 

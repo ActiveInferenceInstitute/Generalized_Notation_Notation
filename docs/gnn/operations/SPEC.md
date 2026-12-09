@@ -10,7 +10,6 @@ MCP tools surface pipeline capabilities.
 |------|---------|
 | `gnn_tools.md` | Operator-facing tool index (subset of the live MCP registry — census in `src/gnn/mcp/audit_report.json` — plus pipeline scripts) |
 | `gnn_troubleshooting.md` | Common failure modes + remediation |
-| `REPO_COHERENCE_CHECK.md` | Cross-module consistency audit procedure |
 | `resource_metrics.md` | Resource estimation from Step 5 type checker |
 | `improvement_analysis.md` | Longitudinal pipeline improvement tracker |
 

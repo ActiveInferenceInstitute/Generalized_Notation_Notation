@@ -102,7 +102,7 @@ the per-kind rendering strategies are documented in
 **Quality and Improvement:**
 
 - [Improvement Analysis](operations/improvement_analysis.md) - Pipeline improvement opportunities
-- [REPO Coherence Check](operations/REPO_COHERENCE_CHECK.md) - Quality standards and validation
+- [Documentation audit tooling](../development/README.md#documentation-audit-tooling) - Link, anchor and terminology checks
 
 ## 📊 Complete Module Registry
 
@@ -191,7 +191,7 @@ the per-kind rendering strategies are documented in
 2. [Architecture Reference](reference/architecture_reference.md)
 3. [GNN Standards](reference/gnn_standards.md)
 4. [Improvement Analysis](operations/improvement_analysis.md)
-5. [REPO Coherence Check](operations/REPO_COHERENCE_CHECK.md)
+5. [Contributor handoff](../development/contributor_handoff.md)
 
 ## 🛠️ Additional Resources
 
@@ -256,7 +256,6 @@ All GNN documentation follows these principles:
 - [Improvement Analysis](operations/improvement_analysis.md)
 - [Ontology System](advanced/ontology_system.md)
 - [Quickstart Tutorial](tutorials/quickstart_tutorial.md)
-- [REPO Coherence Check](operations/REPO_COHERENCE_CHECK.md)
 - [Resource Metrics](operations/resource_metrics.md)
 - [Technical Reference](reference/technical_reference.md)
 

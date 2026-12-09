@@ -11,7 +11,6 @@
 - [GNN Tools and Resources](gnn_tools.md)
 - [GNN Pipeline Improvement Analysis](improvement_analysis.md)
 - [GNN Resource Metrics](resource_metrics.md)
-- [GNN Repo Coherence Check](REPO_COHERENCE_CHECK.md)
 - [GNN Troubleshooting Guide](gnn_troubleshooting.md)
 
 
