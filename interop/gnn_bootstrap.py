@@ -71,7 +71,6 @@ import importlib.util
 import json
 import os
 import re
-from urllib.parse import urlsplit
 import stat
 import sys
 from collections.abc import Iterator, Mapping
@@ -79,6 +78,7 @@ from contextlib import contextmanager
 from dataclasses import dataclass, field
 from pathlib import Path, PurePosixPath
 from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple, Union
+from urllib.parse import urlsplit
 
 __all__ = [
     "IMPORTER_VARIABLES_SCHEMA",

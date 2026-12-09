@@ -38,7 +38,7 @@ test matrix.
 | [DOCS.md](DOCS.md) | Narrative system overview with diagrams |
 | [SPEC.md](SPEC.md) | Repository-level specification |
 | [Interoperability guide](docs/development/interop.md) | Typed contracts, API envelopes, benchmark results, provenance, and gaps |
-| [SETUP_GUIDE.md](SETUP_GUIDE.md) | Installation and environment troubleshooting |
+| [docs/SETUP.md](docs/SETUP.md) | Installation and environment troubleshooting |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | Contribution workflow |
 | [TO-DO.md](TO-DO.md) | Canonical backlog and remaining workstreams |
 | [CHANGELOG.md](CHANGELOG.md) | Release history |

@@ -65,7 +65,7 @@ ROOT = Path(__file__).resolve().parents[1]
 REGISTRY = ROOT / "docs" / "downstream" / "importers.json"
 PROSE = ROOT / "docs" / "downstream" / "README.md"
 BOOTSTRAP = ROOT / "interop" / "gnn_bootstrap.py"
-BOOTSTRAP_SHA256 = "e04e9114c860a622f26ee8d323ac44b77c6484f5a29bdc7654fb298a9b58c3b2"
+BOOTSTRAP_SHA256 = "0f3b31109801c3decf3fd3c5803743cececaf0b1bdfd8c0f47d8211edad9d0f9"
 UPSTREAM_REPOSITORY = "ActiveInferenceInstitute/Generalized_Notation_Notation"
 SOURCE_MANIFEST_SCHEMA = "gnn-importer-source/v1"
 

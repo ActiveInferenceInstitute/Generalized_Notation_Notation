@@ -16,7 +16,7 @@ uv run --frozen --no-sync gnn mcp list
 | --- | --- |
 | Core import fails | Confirm locked environment/runtime and preserve traceback; required failures are not optional skips. |
 | Optional backend unavailable | Read structured readiness, provision its declared extra/toolchain and verify admitted models. |
-| Julia unavailable | Use committed projects from [setup](../SETUP_GUIDE.md); distinguish launcher, import and probe failures. |
+| Julia unavailable | Use committed projects from [setup](../docs/SETUP.md); distinguish launcher, import and probe failures. |
 | Provider unavailable | Verify the selected provider/model/configuration and preserve refusal or unfinished work. |
 | Model/artifact counts differ | Inspect frozen selection and current-run indexes; old directories cannot establish new evidence. |
 | Timeout/cancellation | Inspect all preparation, execution, stream and cleanup phases against the shared deadline. |
