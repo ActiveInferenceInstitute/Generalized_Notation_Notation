@@ -12,7 +12,7 @@ Hosted Actions is billing-locked for this estate; the evidence below is local.
 | --- | --- | --- |
 | `./run.sh sync` | Frozen development environment | Ordinary test and docs setup |
 | `./run.sh lint` | Ruff format check and lint | `ci.yml`: `quality` / `quality (3.12)` |
-| `./run.sh type` | Mypy on `src/gnn` and the release gate | `ci.yml`: `quality` |
+| `./run.sh type` | Mypy on `src/gnn`, `tests/helpers` and the release gate | `ci.yml`: `quality` |
 | `./run.sh test` | Default parallel pytest selection, without coverage instrumentation | Developer arm; same selection as CI coverage |
 | `./run.sh coverage` | Same selection, with the existing coverage floor | `ci.yml`: `test`, `pytest312` / `pytest (3.12)` |
 | `./run.sh docs` | Relative links/anchors, terminology, doc patterns, documentation and capability contracts; offline importer registry consistency | `docs-audit.yml`: `markdown-audit` |

@@ -11,7 +11,7 @@
 #              job plus the unit-suite selection and coverage floor from `test`.
 #   sync       uv sync --frozen --extra dev
 #   lint       ruff format --check + ruff check (src, scripts, tests, docs)
-#   type       mypy src/gnn and the release-gate script
+#   type       mypy src/gnn, tests/helpers and the release-gate script
 #   test       pytest with the repository's default selection
 #   coverage   pytest with the coverage report and the configured floor
 #   docs       documentation, terminology and capability-contract audits
@@ -71,7 +71,7 @@ gate_lint() {
 
 gate_type() {
     sync_env
-    uv run --frozen --no-sync mypy src/gnn .github/release_gate.py --show-error-codes
+    uv run --frozen --no-sync mypy src/gnn tests/helpers .github/release_gate.py --show-error-codes
 }
 
 gate_test() {
