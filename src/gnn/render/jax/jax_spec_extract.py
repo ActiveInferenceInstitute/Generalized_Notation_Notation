@@ -878,7 +878,7 @@ def _validated_jax_matrices(gnn_spec: Dict[str, Any]) -> Dict[str, np.ndarray]:
 
 
 # Characters that would end or alter a string literal, docstring or f-string
-# placeholder in generated Python: quotes, backslash, braces and control
+# replacement field in generated Python: quotes, backslash, braces and control
 # characters (newline included).
 _UNSAFE_LABEL_CHARS = re.compile(r"[\"'\\{}\x00-\x1f\x7f]+")
 

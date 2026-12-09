@@ -55,6 +55,13 @@
   removed 13 handlers without moving the gate, so the baseline is tightened to
   the measured count and the reduction cannot be spent without a decision note.
 
+  2026-12-08: held at 1131. #539 added one top-level failure boundary
+  (`src/gnn/main.py`, the `--autonomous` proposal loop, which reports any
+  failure through `_handle_pipeline_failure`); it is offset by narrowing the
+  content sniff in `src/gnn/parsers/unified_parser.py`
+  (`_detect_format_from_content` -> `OSError`: the file is read with
+  `errors="ignore"`, so only the open/read can fail).
+
 ## Purpose
 
 This standard codifies how the pipeline handles failures it does not type
