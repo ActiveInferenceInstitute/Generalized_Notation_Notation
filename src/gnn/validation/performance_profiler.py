@@ -33,14 +33,9 @@ class PerformanceProfiler:
         Returns:
             Performance profile with metrics and warnings
         """
-        # Extract model structure
-        state_blocks = re.findall(r"StateSpaceBlock\s*\{([^}]*)\}", content)
-        connections = re.findall(r"Connection\s*\{([^}]*)\}", content)
-
-        # Extract dimensions and other properties
-        block_dims = self._extract_block_dimensions(state_blocks)
-        block_types = self._extract_block_types(state_blocks)
-        connection_types = self._extract_connection_types(connections)
+        # Model structure comes from the canonical markdown parser: each declared
+        # variable is a block, each connection line one connection (core-054).
+        block_dims, block_types, connection_types = self._markdown_structure(content)
 
         # Calculate metrics
         metrics = self._calculate_metrics(block_dims, block_types, connection_types)
@@ -50,55 +45,36 @@ class PerformanceProfiler:
 
         return {"metrics": metrics, "warnings": warnings}
 
-    def _extract_block_dimensions(
-        self, state_blocks: list[str]
-    ) -> dict[str, list[int]]:
-        """Extract dimensions from state blocks."""
-        block_dims: dict[Any, Any] = {}
+    @staticmethod
+    def _markdown_structure(
+        content: str,
+    ) -> tuple[dict[str, list[int]], dict[str, str], list[str]]:
+        """Return block dimensions, block types and connection types.
 
-        for block in state_blocks:
-            name_match = re.search(r"Name:\s*([^\n]+)", block)
-            dim_match = re.search(r"Dimensions:\s*([^\n]+)", block)
+        Text without ``## `` GNN sections has no structure (empty results).
+        Symbolic dimensions the parser could not resolve to positive integers
+        are left out of a block's dimensions.
+        """
+        if not re.search(r"(?m)^##\s", content):
+            return {}, {}, []
+        from gnn.parsers.markdown_parser import MarkdownGNNParser
 
-            if name_match and dim_match:
-                name = name_match.group(1).strip()
-                try:
-                    dims = [
-                        int(d.strip()) for d in dim_match.group(1).strip().split(",")
-                    ]
-                    block_dims[name] = dims
-                except ValueError:
-                    logger.debug("Skipping invalid dimensions for '%s'", name)
-
-        return block_dims
-
-    def _extract_block_types(self, state_blocks: list[str]) -> dict[str, str]:
-        """Extract block types from state blocks."""
-        block_types: dict[Any, Any] = {}
-
-        for block in state_blocks:
-            name_match = re.search(r"Name:\s*([^\n]+)", block)
-            type_match = re.search(r"Type:\s*([^\n]+)", block)
-
-            if name_match:
-                name = name_match.group(1).strip()
-                block_type = type_match.group(1).strip() if type_match else "Generic"
-                block_types[name] = block_type
-
-        return block_types
-
-    def _extract_connection_types(self, connections: list[str]) -> list[str]:
-        """Extract connection types from connections."""
-        connection_types: list[Any] = []
-
-        for conn in connections:
-            type_match = re.search(r"Type:\s*([^\n]+)", conn)
-            if type_match:
-                connection_types.append(type_match.group(1).strip())
-            else:
-                connection_types.append("Generic")
-
-        return connection_types
+        model = MarkdownGNNParser().parse_string(content).model
+        block_dims: dict[str, list[int]] = {}
+        block_types: dict[str, str] = {}
+        for variable in model.variables:
+            block_dims[variable.name] = [
+                int(dimension)
+                for dimension in variable.dimensions
+                if isinstance(dimension, int) and dimension > 0
+            ]
+            data_type = getattr(variable.data_type, "value", variable.data_type)
+            block_types[variable.name] = str(data_type)
+        connection_types = [
+            str(getattr(connection.connection_type, "value", "Generic"))
+            for connection in model.connections
+        ]
+        return block_dims, block_types, connection_types
 
     def _calculate_metrics(
         self,
