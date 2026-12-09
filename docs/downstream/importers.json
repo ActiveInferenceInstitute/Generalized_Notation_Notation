@@ -1,6 +1,6 @@
 {
   "schema": "gnn-importer-registry/v1",
-  "observed": "2026-12-07",
+  "observed": "2026-12-09",
   "upstream": {
     "repository": "ActiveInferenceInstitute/Generalized_Notation_Notation",
     "tag": "v6.0.0",
@@ -177,8 +177,8 @@
       "pin": {
         "kind": "file",
         "path": "gnn/upstream.json",
-        "tag": "v5.4.1",
-        "commit": "1b21e17a2f0b70857d8dfbdd65ee5fe7f015ae91",
+        "tag": "v6.0.0",
+        "commit": "574a43ed25670d52e1e6c0a8418ab25cb2f47041",
         "schema": "gnn-importer-pin/v1"
       },
       "specs": {
@@ -203,8 +203,8 @@
       "pin": {
         "kind": "file",
         "path": "models/gnn.pin.json",
-        "tag": "v5.4.0",
-        "commit": "e2bba8ae2bb5c656558a59cfa5927229f3f4e436",
+        "tag": "v6.0.0",
+        "commit": "574a43ed25670d52e1e6c0a8418ab25cb2f47041",
         "schema": "gnn-importer-pin/v1"
       },
       "specs": {
@@ -465,8 +465,8 @@
       "pin": {
         "kind": "file",
         "path": "gnn/upstream.json",
-        "tag": "v5.4.1",
-        "commit": "1b21e17a2f0b70857d8dfbdd65ee5fe7f015ae91",
+        "tag": "v6.0.0",
+        "commit": "574a43ed25670d52e1e6c0a8418ab25cb2f47041",
         "schema": "gnn-importer-pin/v1"
       },
       "specs": {
@@ -491,8 +491,8 @@
       "pin": {
         "kind": "file",
         "path": ".github/gnn-pin.json",
-        "tag": "v5.4.0",
-        "commit": "e2bba8ae2bb5c656558a59cfa5927229f3f4e436",
+        "tag": "v6.0.0",
+        "commit": "574a43ed25670d52e1e6c0a8418ab25cb2f47041",
         "schema": "gnn-importer-pin/v1"
       },
       "specs": {
@@ -571,8 +571,8 @@
       "pin": {
         "kind": "file",
         "path": ".github/gnn-pin.json",
-        "tag": "v5.4.0",
-        "commit": "e2bba8ae2bb5c656558a59cfa5927229f3f4e436",
+        "tag": "v6.0.0",
+        "commit": "574a43ed25670d52e1e6c0a8418ab25cb2f47041",
         "schema": "gnn-importer-pin/v1"
       },
       "specs": {
@@ -652,7 +652,7 @@
         "kind": "content-hash",
         "path": "specs/gnn-bridge-w2-source-custody/source-pin.json",
         "tag": null,
-        "commit": "034c41ba4347bda17a7908d5b7870559f9ce6772",
+        "commit": "75d38fc78cda06c8e72966c15b4fc99b4e8df291",
         "schema": null,
         "party": "gnn"
       },
@@ -664,6 +664,33 @@
         "job": "gnn-conformance",
         "name": "gnn conformance (pinned)",
         "local_arm": "bash scripts/gate.sh gnn"
+      },
+      "evidence_categories": [
+        "reference",
+        "source_pin",
+        "conformance"
+      ]
+    },
+    {
+      "repo": "FEP_Evolution",
+      "visibility": "public",
+      "kind": "contract",
+      "pin": {
+        "kind": "content-hash",
+        "path": "config/upstream_sources.json",
+        "tag": "v6.0.0",
+        "commit": "574a43ed25670d52e1e6c0a8418ab25cb2f47041",
+        "schema": null,
+        "party": "gnn"
+      },
+      "specs": {
+        "count": 0
+      },
+      "conformance": {
+        "workflow": ".github/workflows/ci.yml",
+        "job": "numerical",
+        "name": "numerical GNN verification (pinned)",
+        "local_arm": "GNN_ROOT=<gnn-checkout> PYTHONPATH=src MPLBACKEND=Agg uv run --frozen --no-sync python -m scripts.verify numerical"
       },
       "evidence_categories": [
         "reference",
@@ -730,8 +757,8 @@
       "pin": {
         "kind": "file",
         "path": "NHIM/gnn-pin.json",
-        "tag": "v5.1.0",
-        "commit": "75c834bd8519dc7b5adc4d24f16bf393cfd1ecdf",
+        "tag": "v6.0.0",
+        "commit": "574a43ed25670d52e1e6c0a8418ab25cb2f47041",
         "schema": "gnn-importer-pin/v1"
       },
       "specs": {
@@ -942,8 +969,8 @@
       "pin": {
         "kind": "file",
         "path": "gnn/upstream.json",
-        "tag": "v5.4.0",
-        "commit": "e2bba8ae2bb5c656558a59cfa5927229f3f4e436",
+        "tag": "v6.0.0",
+        "commit": "574a43ed25670d52e1e6c0a8418ab25cb2f47041",
         "schema": "gnn-importer-pin/v1"
       },
       "specs": {
@@ -994,8 +1021,8 @@
       "pin": {
         "kind": "file",
         "path": "gnn/upstream.json",
-        "tag": "v5.4.0",
-        "commit": "e2bba8ae2bb5c656558a59cfa5927229f3f4e436",
+        "tag": "v6.0.0",
+        "commit": "574a43ed25670d52e1e6c0a8418ab25cb2f47041",
         "schema": "gnn-importer-pin/v1"
       },
       "specs": {
@@ -1046,8 +1073,8 @@
       "pin": {
         "kind": "file",
         "path": ".github/gnn-pin.json",
-        "tag": "v5.4.0",
-        "commit": "e2bba8ae2bb5c656558a59cfa5927229f3f4e436",
+        "tag": "v6.0.0",
+        "commit": "574a43ed25670d52e1e6c0a8418ab25cb2f47041",
         "schema": "gnn-importer-pin/v1"
       },
       "specs": {
@@ -1153,8 +1180,8 @@
       "pin": {
         "kind": "file",
         "path": ".github/gnn-pin.json",
-        "tag": "v5.4.0",
-        "commit": "e2bba8ae2bb5c656558a59cfa5927229f3f4e436",
+        "tag": "v6.0.0",
+        "commit": "574a43ed25670d52e1e6c0a8418ab25cb2f47041",
         "schema": "gnn-importer-pin/v1"
       },
       "specs": {

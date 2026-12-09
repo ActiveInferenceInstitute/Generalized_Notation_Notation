@@ -1,7 +1,7 @@
 # fep_formal
 
 **Repository**: [`ActiveInferenceInstitute/fep_formal`](https://github.com/ActiveInferenceInstitute/fep_formal)
-· **Default branch**: `main` · **Source pin checked**: 2026-12-02.
+· **Default branch**: `main` · **Source pin checked**: 2026-12-09.
 
 ## What it models
 
@@ -13,8 +13,8 @@ documents rather than a corpus of generative models.
 ## GNN specification
 
 - The current FEP_Formal documentation routes the bridge through
-  [Integrations](https://github.com/ActiveInferenceInstitute/fep_formal/blob/55db6400dd3c9b47d342c416960773b185e70373/docs/integrations/README.md)
-  and the [GNN bridge program](https://github.com/ActiveInferenceInstitute/fep_formal/blob/55db6400dd3c9b47d342c416960773b185e70373/docs/design/gnn-bridge/README.md).
+  [Integrations](https://github.com/ActiveInferenceInstitute/fep_formal/blob/8f60e65d2aa18e6f45e78204b12242ff023167ad/docs/integrations/README.md)
+  and the [GNN bridge program](https://github.com/ActiveInferenceInstitute/fep_formal/blob/8f60e65d2aa18e6f45e78204b12242ff023167ad/docs/design/gnn-bridge/README.md).
 - Bridge contract: `docs/design/gnn-bridge/bridge-contract.md`; design notes
   `docs/design/gnn-bridge/direction-1-lean-to-gnn.md` and
   `direction-2-gnn-to-lean.md`.
@@ -31,18 +31,21 @@ The bridge source pin records a separately qualified content-hash pair.
 - `specs/gnn-bridge-w1-bridge-operations/syntax-pin.json` records SHA-256
   hashes for GNN's `docs/gnn/gnn_syntax.md` and
   `src/gnn/pipeline/step_registry.py`.
-- [`specs/gnn-bridge-w2-source-custody/source-pin.json`](https://github.com/ActiveInferenceInstitute/fep_formal/blob/df800b541483e3fc8d9d65564679a32cfa5e8279/specs/gnn-bridge-w2-source-custody/source-pin.json)
-  on origin `main` (observed 2026-12-06) binds GNN producer
-  `034c41ba4347bda17a7908d5b7870559f9ce6772` (the GNN 6.0.0 release-source commit);
-  the earlier pair at `55db6400` bound `cf1258068671f232bac4b072b61df14e78ce6e24`. Both bind the six owner files
+- [`specs/gnn-bridge-w2-source-custody/source-pin.json`](https://github.com/ActiveInferenceInstitute/fep_formal/blob/8f60e65d2aa18e6f45e78204b12242ff023167ad/specs/gnn-bridge-w2-source-custody/source-pin.json)
+  on origin `main` (observed 2026-12-09) binds GNN main
+  `75d38fc78cda06c8e72966c15b4fc99b4e8df291`, after GNN #575 moved the bound
+  `docs/gnn/gnn_syntax.md` surface. The earlier pair at `e931968` bound
+  `e365e166cedb1ee57025331fd3c3e21f5d8bcf78`; before that, the GNN 6.0.0
+  source pin bound `034c41ba4347bda17a7908d5b7870559f9ce6772`. All bind the six
+  owner files
   (`pyproject.toml`, `uv.lock`, `src/gnn/main.py`,
   `docs/gnn/gnn_syntax.md`, `src/gnn/pipeline/step_registry.py`, and
   `docs/other/fep_lean/bridge-contract.md`). The companion source
-  `fep_lean` is separately bound at `acf97ceafb2e627ff5fdb5d477c50a68256c23b0`.
+  `fep_lean` is separately bound at `e93196848646bb9106e6f31c067dc70f2121e93f`.
 
 The [reciprocal GNN pin](../../.github/fep-lean-pair.json) names FEP_Formal
-`55db6400dd3c9b47d342c416960773b185e70373`, the merge of [FEP PR #302](https://github.com/ActiveInferenceInstitute/fep_formal/pull/302).
-All six owner hashes match the recorded GNN producer. The
+`8f60e65d2aa18e6f45e78204b12242ff023167ad`, the merge of [FEP PR #315](https://github.com/ActiveInferenceInstitute/fep_formal/pull/315).
+All six owner hashes match the recorded GNN producer `75d38fc78cda06c8e72966c15b4fc99b4e8df291`. The
 [paired custody procedure](../development/fep_lean_paired_revision.md) governs
 qualification after an owner file changes.
 
@@ -76,8 +79,8 @@ admission continues to follow the `verify-document` bridge contract. [FEP_Formal
 
 ## Conformance and validation evidence
 
-- [FEP PR #302](https://github.com/ActiveInferenceInstitute/fep_formal/pull/302) records the current pair's Q7 render and
-  Lean 4.36.0 compilation of 12 theorem signatures. Its [native receipt](https://github.com/ActiveInferenceInstitute/fep_formal/blob/55db6400dd3c9b47d342c416960773b185e70373/specs/gnn-bridge-q7-continuous-ou-proof/native_receipt_20261202_fep3ab998c_gnncf12580.json)
+- [FEP PR #315](https://github.com/ActiveInferenceInstitute/fep_formal/pull/315) records the current pair's Q7 render and
+  Lean 4.36.0 compilation of 26 FEP modules and 12 theorem signatures. Its [native receipt](https://github.com/ActiveInferenceInstitute/fep_formal/blob/8f60e65d2aa18e6f45e78204b12242ff023167ad/specs/gnn-bridge-q7-continuous-ou-proof/native_receipt_20261209_fepe931968_gnn75d38fc.json)
   covers static binary64 coefficient approximation and real-arithmetic
   prediction bounds. It records no runtime execution verification.
 - [FEP PR #299](https://github.com/ActiveInferenceInstitute/fep_formal/pull/299)
