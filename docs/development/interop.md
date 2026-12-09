@@ -196,12 +196,26 @@ fixtures as if they were models.
 
 ### Conformance job
 
+GitHub Actions is disabled org-wide, so hosted conformance jobs do not run and
+a hosted job is not current evidence. The evidence for an adoption is a local
+run on the exact commit against the repository's own checkout:
+
+```bash
+python -m gnn.importers check --repo <repo> --expected-tag <tag> \
+  --expected-commit <sha> --require-pointer
+```
+
+Add `--typecheck` when the registry row's `kind` is `spec`. Record the command
+and its result in the adoption PR. A row's `conformance.local_arm` names the
+local gate that already runs this check; rows without one use the canonical
+reader command above.
+
 The organization's reusable workflow
 [`gnn-conformance.yml`](https://github.com/ActiveInferenceInstitute/.github/blob/main/.github/workflows/gnn-conformance.yml)
-installs an exact GNN commit in an isolated runtime and publishes the
-`gnn conformance (pinned)` context. Call it with the 40-hex `revision` and
-`tag` from the repository's pin and its `conformance-command`, instead of
-maintaining a copy of the job.
+stays the documented path for when Actions returns: it installs an exact GNN
+commit in an isolated runtime and publishes the `gnn conformance (pinned)`
+context. Call it with the 40-hex `revision` and `tag` from the repository's pin
+and its `conformance-command`, instead of maintaining a copy of the job.
 
 ### Downstream canary before a release
 
