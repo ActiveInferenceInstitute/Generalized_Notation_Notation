@@ -307,6 +307,17 @@ def check_schema(registry: Dict[str, Any], findings: Findings) -> None:
             "row-spec-count",
             f"{repo}: specs.count must be a non-negative integer",
         )
+        conformance = row.get("conformance")
+        if not row.get("archived", False):
+            _require(
+                isinstance(conformance, dict)
+                and isinstance(conformance.get("local_arm"), str)
+                and bool(conformance["local_arm"].strip()),
+                findings,
+                "conformance-local-arm",
+                f"{repo}: an active row must record conformance.local_arm, "
+                "the local command that runs its GNN conformance",
+            )
         pin = row.get("pin")
         if pin is None:
             _require(

@@ -30,7 +30,8 @@
       "conformance": {
         "workflow": ".github/workflows/ci.yml",
         "job": "gate",
-        "name": "gate (lint, types, docs, gnn, tests)"
+        "name": "gate (lint, types, docs, gnn, tests)",
+        "local_arm": "./run.sh gnn"
       },
       "evidence_categories": [
         "reference",
@@ -55,7 +56,8 @@
       "conformance": {
         "workflow": ".github/workflows/ci.yml",
         "job": "gnn-conformance",
-        "name": "gnn conformance (pinned)"
+        "name": "gnn conformance (pinned)",
+        "local_arm": "./run.sh gnn"
       },
       "evidence_categories": [
         "reference",
@@ -80,7 +82,8 @@
       "conformance": {
         "workflow": ".github/workflows/ci.yml",
         "job": "test",
-        "name": "gnn conformance (pinned)"
+        "name": "gnn conformance (pinned)",
+        "local_arm": "./run.sh gnn"
       },
       "evidence_categories": [
         "reference",
@@ -105,7 +108,8 @@
       "conformance": {
         "workflow": ".github/workflows/ci.yml",
         "job": "gnn-conformance",
-        "name": "gnn conformance (pinned)"
+        "name": "gnn conformance (pinned)",
+        "local_arm": "./run.sh gnn"
       },
       "evidence_categories": [
         "reference",
@@ -130,7 +134,8 @@
       "conformance": {
         "workflow": ".github/workflows/ci.yml",
         "job": "gnn-shard",
-        "name": "gnn conformance (pinned)"
+        "name": "gnn conformance (pinned)",
+        "local_arm": "python scripts/gate.py gnn"
       },
       "evidence_categories": [
         "reference",
@@ -156,7 +161,8 @@
       "conformance": {
         "workflow": ".github/workflows/ci.yml",
         "job": "gnn-conformance",
-        "name": "gnn conformance (pinned)"
+        "name": "gnn conformance (pinned)",
+        "local_arm": "./run.sh gnn"
       },
       "evidence_categories": [
         "reference",
@@ -181,7 +187,8 @@
       "conformance": {
         "workflow": ".github/workflows/ci.yml",
         "job": "gnn-conformance",
-        "name": "gnn conformance (pinned)"
+        "name": "gnn conformance (pinned)",
+        "local_arm": "./run.sh gnn"
       },
       "evidence_categories": [
         "reference",
@@ -206,7 +213,8 @@
       "conformance": {
         "workflow": ".github/workflows/ci.yml",
         "job": "model-check",
-        "name": "gnn conformance (pinned)"
+        "name": "gnn conformance (pinned)",
+        "local_arm": "bun run model:check"
       },
       "evidence_categories": [
         "reference",
@@ -231,7 +239,8 @@
       "conformance": {
         "workflow": ".github/workflows/ci.yml",
         "job": "gnn-interop",
-        "name": "gnn conformance (pinned)"
+        "name": "gnn conformance (pinned)",
+        "local_arm": "python -m gnn.importers check --repo . --expected-tag v6.0.0 --expected-commit 574a43ed25670d52e1e6c0a8418ab25cb2f47041 --require-pointer --typecheck"
       },
       "evidence_categories": [
         "reference",
@@ -256,7 +265,8 @@
       "conformance": {
         "workflow": ".github/workflows/ontology.yml",
         "job": "gnn-conformance",
-        "name": "gnn conformance (pinned)"
+        "name": "gnn conformance (pinned)",
+        "local_arm": "./run.sh gnn"
       },
       "evidence_categories": [
         "reference",
@@ -281,7 +291,8 @@
       "conformance": {
         "workflow": ".github/workflows/ci.yml",
         "job": "gnn-conformance",
-        "name": "gnn conformance (pinned)"
+        "name": "gnn conformance (pinned)",
+        "local_arm": "./run.sh gnn"
       },
       "evidence_categories": [
         "reference",
@@ -306,7 +317,8 @@
       "conformance": {
         "workflow": ".github/workflows/gates.yml",
         "job": "gnn-conformance",
-        "name": "gnn conformance (pinned)"
+        "name": "gnn conformance (pinned)",
+        "local_arm": "./gates.sh gnn"
       },
       "evidence_categories": [
         "reference",
@@ -331,7 +343,8 @@
       "conformance": {
         "workflow": ".github/workflows/ci.yml",
         "job": "gnn-conformance",
-        "name": "gnn conformance (pinned)"
+        "name": "gnn conformance (pinned)",
+        "local_arm": "uv run python scripts/release_check.py --arm gnn"
       },
       "evidence_categories": [
         "reference",
@@ -356,7 +369,8 @@
       "conformance": {
         "workflow": ".github/workflows/docs.yml",
         "job": "gate",
-        "name": "docs gate"
+        "name": "docs gate",
+        "local_arm": "./run.sh gnn"
       },
       "evidence_categories": [
         "reference",
@@ -381,7 +395,8 @@
       "conformance": {
         "workflow": ".github/workflows/ci.yml",
         "job": "gate",
-        "name": "gates (julia 1.13, python 3.12)"
+        "name": "gates (julia 1.13, python 3.12)",
+        "local_arm": "./run.sh gnn"
       },
       "evidence_categories": [
         "reference",
@@ -406,7 +421,8 @@
       "conformance": {
         "workflow": ".github/workflows/gnn-conformance.yml",
         "job": "gnn-conformance",
-        "name": "gnn conformance (pinned)"
+        "name": "gnn conformance (pinned)",
+        "local_arm": "./run.sh gnn"
       },
       "evidence_categories": [
         "reference",
@@ -433,7 +449,8 @@
       "conformance": {
         "workflow": ".github/workflows/aeos.yml",
         "job": "gnn-conformance",
-        "name": "gnn conformance (pinned)"
+        "name": "gnn conformance (pinned)",
+        "local_arm": "./run.sh gnn"
       },
       "evidence_categories": [
         "reference",
@@ -458,7 +475,8 @@
       "conformance": {
         "workflow": ".github/workflows/ci.yml",
         "job": "gnn-conformance",
-        "name": "gnn conformance (pinned)"
+        "name": "gnn conformance (pinned)",
+        "local_arm": "uv run python scripts/gate.py gnn"
       },
       "evidence_categories": [
         "reference",
@@ -483,7 +501,8 @@
       "conformance": {
         "workflow": ".github/workflows/gate.yml",
         "job": "gnn-conformance",
-        "name": "gnn conformance (pinned)"
+        "name": "gnn conformance (pinned)",
+        "local_arm": "./gate gnn"
       },
       "evidence_categories": [
         "reference",
@@ -510,7 +529,8 @@
       "conformance": {
         "workflow": ".github/workflows/ci.yml",
         "job": "gnn-conformance",
-        "name": "gnn conformance (pinned)"
+        "name": "gnn conformance (pinned)",
+        "local_arm": "./run.sh gnn"
       },
       "evidence_categories": [
         "reference",
@@ -535,7 +555,8 @@
       "conformance": {
         "workflow": ".github/workflows/ci.yml",
         "job": "gnn-conformance",
-        "name": "gnn conformance (pinned)"
+        "name": "gnn conformance (pinned)",
+        "local_arm": "./run.sh gnn"
       },
       "evidence_categories": [
         "reference",
@@ -560,7 +581,8 @@
       "conformance": {
         "workflow": ".github/workflows/ci.yml",
         "job": "gnn-conformance",
-        "name": "gnn conformance (pinned)"
+        "name": "gnn conformance (pinned)",
+        "local_arm": "python run_gate.py gnn"
       },
       "evidence_categories": [
         "reference",
@@ -587,7 +609,8 @@
       "conformance": {
         "workflow": ".github/workflows/quality.yml",
         "job": "gnn-conformance",
-        "name": "gnn conformance (pinned)"
+        "name": "gnn conformance (pinned)",
+        "local_arm": "./run.sh gnn"
       },
       "evidence_categories": [
         "reference",
@@ -612,7 +635,8 @@
       "conformance": {
         "workflow": ".github/workflows/ci.yml",
         "job": "gnn-conformance",
-        "name": "gnn conformance (pinned)"
+        "name": "gnn conformance (pinned)",
+        "local_arm": "./run.sh gnn"
       },
       "evidence_categories": [
         "reference",
@@ -638,7 +662,8 @@
       "conformance": {
         "workflow": ".github/workflows/ci.yml",
         "job": "gnn-conformance",
-        "name": "gnn conformance (pinned)"
+        "name": "gnn conformance (pinned)",
+        "local_arm": "bash scripts/gate.sh gnn"
       },
       "evidence_categories": [
         "reference",
@@ -663,7 +688,8 @@
       "conformance": {
         "workflow": ".github/workflows/ci.yml",
         "job": "gnn-conformance",
-        "name": "gnn conformance (pinned)"
+        "name": "gnn conformance (pinned)",
+        "local_arm": "./gate.sh gnn"
       },
       "evidence_categories": [
         "reference",
@@ -688,7 +714,8 @@
       "conformance": {
         "workflow": ".github/workflows/ci.yml",
         "job": "gnn-conformance",
-        "name": "gnn conformance (pinned)"
+        "name": "gnn conformance (pinned)",
+        "local_arm": "python scripts/gate.py gnn"
       },
       "evidence_categories": [
         "reference",
@@ -713,7 +740,8 @@
       "conformance": {
         "workflow": ".github/workflows/ci.yml",
         "job": "gnn-conformance",
-        "name": "gnn conformance (pinned)"
+        "name": "gnn conformance (pinned)",
+        "local_arm": "./run.sh gnn"
       },
       "evidence_categories": [
         "reference",
@@ -739,7 +767,8 @@
       "conformance": {
         "workflow": ".github/workflows/docs.yml",
         "job": "gnn-conformance",
-        "name": "gnn conformance (pinned)"
+        "name": "gnn conformance (pinned)",
+        "local_arm": "./run.sh gnn"
       },
       "evidence_categories": [
         "reference",
@@ -765,7 +794,8 @@
       "conformance": {
         "workflow": ".github/workflows/gnn-interchange.yml",
         "job": "interchange",
-        "name": "${{ matrix.python == '3.12' && 'gnn conformance (pinned)' || format('gnn interchange ({0})', matrix.python) }}"
+        "name": "${{ matrix.python == '3.12' && 'gnn conformance (pinned)' || format('gnn interchange ({0})', matrix.python) }}",
+        "local_arm": "uv run --frozen python scripts/gate.py gnn"
       },
       "evidence_categories": [
         "reference",
@@ -791,7 +821,8 @@
       "conformance": {
         "workflow": ".github/workflows/ci.yml",
         "job": "gnn-conformance",
-        "name": "gnn conformance (pinned)"
+        "name": "gnn conformance (pinned)",
+        "local_arm": "./run.sh gnn"
       },
       "evidence_categories": [
         "reference",
@@ -816,7 +847,8 @@
       "conformance": {
         "workflow": ".github/workflows/ci.yml",
         "job": "gnn-conformance",
-        "name": "gnn conformance (pinned)"
+        "name": "gnn conformance (pinned)",
+        "local_arm": "./run.sh gnn"
       },
       "evidence_categories": [
         "reference",
@@ -842,7 +874,8 @@
       "conformance": {
         "workflow": ".github/workflows/test.yml",
         "job": "gnn-conformance",
-        "name": "gnn conformance (pinned)"
+        "name": "gnn conformance (pinned)",
+        "local_arm": "uv run python run.py gate gnn"
       },
       "evidence_categories": [
         "reference",
@@ -867,7 +900,8 @@
       "conformance": {
         "workflow": ".github/workflows/ci.yml",
         "job": "gnn-conformance",
-        "name": "gnn conformance (pinned)"
+        "name": "gnn conformance (pinned)",
+        "local_arm": "python .github/scripts/gate.py gnn"
       },
       "evidence_categories": [
         "reference",
@@ -892,7 +926,8 @@
       "conformance": {
         "workflow": ".github/workflows/ci.yml",
         "job": "gnn-conformance",
-        "name": "gnn conformance (pinned)"
+        "name": "gnn conformance (pinned)",
+        "local_arm": "./run.sh gnn"
       },
       "evidence_categories": [
         "reference",
@@ -917,7 +952,8 @@
       "conformance": {
         "workflow": ".github/workflows/ci.yml",
         "job": "release-gate",
-        "name": "gnn conformance (pinned)"
+        "name": "gnn conformance (pinned)",
+        "local_arm": "uv run --extra dev python scripts/gate.py gnn"
       },
       "evidence_categories": [
         "reference",
@@ -942,7 +978,8 @@
       "conformance": {
         "workflow": ".github/workflows/ci.yml",
         "job": "gnn-conformance",
-        "name": "gnn conformance (pinned)"
+        "name": "gnn conformance (pinned)",
+        "local_arm": "./run.sh gnn"
       },
       "evidence_categories": [
         "reference",
@@ -967,7 +1004,8 @@
       "conformance": {
         "workflow": ".github/workflows/ci.yml",
         "job": "gnn-conformance",
-        "name": "gnn conformance (pinned)"
+        "name": "gnn conformance (pinned)",
+        "local_arm": "make gnn"
       },
       "evidence_categories": [
         "reference",
@@ -992,7 +1030,8 @@
       "conformance": {
         "workflow": ".github/workflows/ci.yml",
         "job": "gnn-conformance",
-        "name": "gnn conformance (pinned)"
+        "name": "gnn conformance (pinned)",
+        "local_arm": "./run.sh gnn"
       },
       "evidence_categories": [
         "reference",
@@ -1044,7 +1083,8 @@
       "conformance": {
         "workflow": ".github/workflows/ci.yml",
         "job": "gnn-conformance",
-        "name": "gnn conformance (pinned)"
+        "name": "gnn conformance (pinned)",
+        "local_arm": "./run.sh gnn"
       },
       "evidence_categories": [
         "reference",
@@ -1070,7 +1110,8 @@
       "conformance": {
         "workflow": ".github/workflows/ci.yml",
         "job": "gnn-conformance",
-        "name": "gnn conformance (pinned)"
+        "name": "gnn conformance (pinned)",
+        "local_arm": "uv run start-gate gnn"
       },
       "evidence_categories": [
         "reference",
@@ -1122,7 +1163,8 @@
       "conformance": {
         "workflow": ".github/workflows/ci.yml",
         "job": "gnn-conformance",
-        "name": "gnn conformance (pinned)"
+        "name": "gnn conformance (pinned)",
+        "local_arm": "./gate.sh gnn"
       },
       "evidence_categories": [
         "reference",
