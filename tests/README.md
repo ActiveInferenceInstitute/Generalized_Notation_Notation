@@ -27,7 +27,7 @@ pass does not replace those profiles or establish repository-wide coverage.
 | [runner.py](runner.py) | `run_tests` routing and canonical runner re-export |
 | [infrastructure/](infrastructure/) | Pytest subprocess runner, reports and resource monitoring |
 | [test_runner_modes.py](test_runner_modes.py) | Fast, comprehensive and reliable execution modes |
-| [test_runner_modular.py](test_runner_modular.py) | Category execution and runner factory |
+| [runner_modular.py](runner_modular.py) | Category execution and runner factory |
 | [categories.py](categories.py) | Live typed category/file routing; `missing_category_files()` detects drift |
 | [conftest.py](conftest.py) | Shared pytest configuration and fixtures |
 | [helpers/](helpers/) | Reusable model fixtures, import helpers and rendering utilities |
