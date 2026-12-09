@@ -17,6 +17,12 @@ default:
 test:
     uv run pytest tests/ -q --tb=short -m "not pipeline and not mcp and not ollama and not env_heavy and not toolchain"
 
+# Opt-in quick run: the default selection minus @pytest.mark.slow. It is a
+# local convenience, not a substitute for `just test`; `just test`,
+# `./run.sh test` and `./run.sh gates` still run every slow test.
+test-quick:
+    uv run pytest tests/ -q --tb=short -m "not pipeline and not mcp and not ollama and not env_heavy and not toolchain and not slow"
+
 # Run fast test suite, stop at first failure
 test-stopfast:
     uv run pytest tests/ -q --tb=short -x -m "not pipeline and not mcp and not ollama and not env_heavy and not toolchain"

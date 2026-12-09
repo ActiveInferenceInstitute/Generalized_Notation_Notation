@@ -17,7 +17,7 @@ PyTorch, bnlearn and other optional backends need their declared extras. Stan us
 its cmdstanpy driver plus CmdStan; bnlearn uses the Python package or Rscript plus
 R's bnlearn package for `.R` files. Missing runtimes produce skipped/unavailable
 outcomes. Julia targets require their committed project environments. See the
-[setup guide](../../SETUP_GUIDE.md) for installation and
+[setup guide](../../docs/SETUP.md) for installation and
 [runtime exceptions](../../README.md#runtime-defaults-and-required-profiles)
 for the locked Python/Gradio/Pillow compatibility profiles.
 

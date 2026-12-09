@@ -10,7 +10,7 @@ from types import ModuleType
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
-CANDIDATE_SHA256 = "e04e9114c860a622f26ee8d323ac44b77c6484f5a29bdc7654fb298a9b58c3b2"
+CANDIDATE_SHA256 = "0f3b31109801c3decf3fd3c5803743cececaf0b1bdfd8c0f47d8211edad9d0f9"
 CASES = json.loads(Path(__file__).with_name("bootstrap_origin_cases.json").read_text())
 
 

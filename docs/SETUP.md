@@ -66,13 +66,31 @@ Inspect the summary and step outcomes rather than discarding a nonzero status.
 The checked-in `input/config.yaml` is loaded automatically by `src/gnn/main.py`; see the
 [configuration guide](configuration/README.md) for its supported sections.
 
+## Running the pipeline
+
+Run the full pipeline, a step selection, or one step directly. Every form writes
+under `--target-dir`; use an explicit output directory for diagnostics.
+
+```bash
+# Full pipeline.
+uv run python src/gnn/main.py --target-dir input/gnn_files --verbose
+
+# Parsing, rendering and execution only.
+uv run python src/gnn/main.py --only-steps "3,11,12" --verbose
+
+# A single step module.
+uv run python src/gnn/3_gnn.py --target-dir input/gnn_files --verbose
+```
+
 ## Requirements
 
-- Python `>=3.12,<3.15` is the declared package range. See the current
+- Python `>=3.12,<3.15` is the declared package range; use Python 3.14 for the
+  default profile. See the current
   [CI workflow](../.github/workflows/ci.yml) for tested interpreter splits;
   a compatible dependency install does not establish every native backend's
   readiness on that interpreter or OS.
-- `uv >=0.13.6,<0.14` is the declared tool range. CI pins 0.13.6.
+- `uv >=0.13.6,<0.14` is the declared tool range. CI pins 0.13.6. See the
+  [uv installation guide](https://docs.astral.sh/uv/getting-started/installation/).
 - Installed-wheel acceptance covers declared Linux, macOS and Windows lanes; see
   the [platform guide](development/installed_platform_acceptance.md) for exact
   interpreter/OS scope. Optional Julia, GUI, audio and Graphviz paths need their
@@ -110,6 +128,22 @@ uv sync --frozen --python 3.14
 uv sync --frozen --all-extras --python 3.12
 ```
 
+A plain `uv sync` includes:
+
+- Language and data support: Pydantic, JSON Schema, Rich, Packaging, msgpack,
+  defusedxml and Pygments.
+- Scientific stack: NumPy, Matplotlib, Pillow, NetworkX, PyYAML, psutil, httpx
+  and aiohttp.
+- Active Inference: `inferactively-pymdp` (the JAX-first rewrite), Equinox and
+  multimethod.
+- Step 12 Python backends: `jax[cpu]`, `jaxlib`, Flax, Optax, NumPyro and
+  DisCoPy.
+- LLM (Step 13+): `openai`, the `ollama` client and `python-dotenv` are core
+  dependencies, so no extra is required for the local or cloud LLM path.
+- Development tooling from the default PEP 735 `dev` group: pytest, Ruff, mypy,
+  documentation and profiling tools. Use `--no-dev` for runtime only; the
+  separate `--extra dev` adds CmdStanPy.
+
 The GUI and all-extras profiles declare Gradio 6.32.0 or newer and resolve
 with the Pillow 13 minimum using the ordinary resolver. Use the frozen
 commands above for lock-based reproduction and see the
@@ -139,6 +173,21 @@ uv run python src/gnn/1_setup.py --recreate-uv-env --dev
 
 The main pipeline also accepts `--recreate-uv-env`.
 
+## Verification
+
+After installation, check the core Python, Active Inference and visualization
+imports in the project environment:
+
+```bash
+uv run python -c "from pymdp.agent import Agent; print('PyMDP OK')"
+uv run python -c "import jax.numpy as jnp; print('JAX OK')"
+uv run python -c "import plotly.express as px; print('Plotly OK')"
+```
+
+A passing import proves the packages resolve. It does not prove native backend
+execution; use `gnn health`, the execution summary and the
+[platform guide](development/installed_platform_acceptance.md) for readiness.
+
 ## Dependency groups
 
 The declared groups are visible in `pyproject.toml`:
@@ -146,12 +195,12 @@ The declared groups are visible in `pyproject.toml`:
 | Group | Intended surface |
 |---|---|
 | `dev` | CmdStanPy extra. The separate default `dev` dependency group supplies test, lint, typing, and docs tools. |
-| `api` | FastAPI and Uvicorn |
+| `api` | Starlette, FastAPI and Uvicorn |
 | `audio` | Librosa, SoundFile, and Pedalboard |
-| `gui` | Gradio. Use Python 3.12 for interactive callbacks. |
+| `gui` | Gradio, Watchdog and WebSockets. Use Python 3.12 for interactive callbacks. |
 | `graphs` | Python Graphviz bindings |
 | `ml-ai` | SciPy, scikit-learn, and Transformers |
-| `research` | Jupyter, SymPy, Numba, and research utilities |
+| `research` | Jupyter, SymPy, Numba, Cython, Setuptools, Bleach and research utilities |
 | `scaling` | Dask, Distributed, and Ray |
 | `stan` | cmdstanpy driver for rendered Stan programs (needs a local CmdStan toolchain) |
 | `torch` | PyTorch backend |
@@ -165,7 +214,166 @@ The declared groups are visible in `pyproject.toml`:
 | `all` | The optional groups above combined as a manually maintained extra |
 
 Install a group directly with `uv sync --frozen --extra GROUP`; use `--all-extras` for all
-optional groups.
+optional groups. The per-group subsections below give each group's packages and
+intended surface; the installer command above covers every one of them.
+
+### `dev`: Development profile
+
+- **Packages**: the default PEP 735 `dev` dependency group supplies pytest,
+  pytest-cov, pytest-xdist, Ruff, mypy, Bandit, Sphinx, JupyterLab and profiling
+  tools. Ruff supplies the formatter, import and lint roles; Black, isort,
+  Flake8 and Pylint are not separate declared tooling dependencies. The separate
+  `dev` extra is `cmdstanpy>=1.2`, mirroring the `stan` driver extra.
+- **Use case**: development, testing, linting, typing and documentation builds.
+- **Installation**: `uv sync` includes the default tooling group;
+  `uv sync --extra dev` also includes CmdStanPy. Use `uv sync --no-dev` for
+  runtime dependencies without the default development group.
+
+### `api`: REST API server
+
+- **Packages**: `starlette>=1.0.1`, `fastapi>=0.100.0`, `uvicorn[standard]>=0.23.0`.
+- **Use case**: running the GNN REST API server (`src/gnn/api/`).
+
+### `ml-ai`: Machine learning
+
+- **Packages**: `transformers>=5.10.0`, `scipy>=1.17.1`, `scikit-learn>=1.0.0`.
+- **Use case**: deep learning and scientific computing beyond the core Step 12
+  backends. PyTorch ships in its own `torch` group, not here.
+
+### `audio`: Audio processing and sonification
+
+- **Packages**: `librosa>=0.10.0`, `soundfile>=0.12.0`, `pedalboard>=0.7.0`.
+- **Use case**: audio analysis and sonification of model dynamics (Step 15).
+
+### `gui`: Interactive GUI
+
+- **Packages**: `watchdog>=4.0`, `websockets>=16.0`, `gradio>=6.32.0`.
+- **Use case**: GUI interfaces for model construction (Step 22).
+- **Installation**: `uv sync --frozen --extra gui --python 3.12` uses the
+  committed lock. Ordinary `pip install '.[gui]'` resolves Gradio 6.32.0 or
+  newer with Pillow 13 or newer. See the
+  [runtime profiles](../README.md#runtime-defaults-and-required-profiles).
+
+### `graphs`: Graphviz bindings
+
+- **Packages**: `graphviz>=0.20.0`.
+- **Use case**: system Graphviz graph layouts (Steps 8-9).
+
+### `research`: Research and notebooks
+
+- **Packages**: `setuptools>=83.0.0`, `bleach>=6.4.0`, `jupyterlab>=4.6.4`,
+  `jupyter-server>=2.20.0`, `sympy>=1.12.0`, `numba>=0.57.0`, `cython>=3.0.0`.
+- **Use case**: notebook-based research workflows for non-developer users. The
+  Jupyter entries intentionally duplicate `dev` group entries: this group targets
+  end users who do not install the development group.
+
+### `scaling`: Distributed execution
+
+- **Packages**: `dask>=2023.0.0`, `distributed>=2023.0.0`, `ray>=2.0.0`.
+- **Use case**: distributed execution of parameter sweeps
+  (`execute/distributed.py`).
+
+### `stan`: Stan backend executor
+
+- **Packages**: `cmdstanpy>=1.2`.
+- **Use case**: Step 12 execution of the Stan programs rendered by Step 11 (HMM
+  forward-algorithm models and continuous linear-Gaussian models).
+- **Toolchain**: install CmdStan once after the extra:
+  `uv run python -c "import cmdstanpy; cmdstanpy.install_cmdstan()"` (needs a
+  C++ compiler and `make`). Without a toolchain Step 12 reports Stan scripts as
+  `skipped`, never as failed.
+
+### `torch`: PyTorch backend
+
+- **Packages**: `torch>=2.13.0`. That floor resolves GHSA-rrmf-rvhw-rf47, the
+  advisory that previously kept torch out of the default lock.
+- **Use case**: Step 11 rendering and Step 12 execution of the PyTorch backend
+  (discrete tensor POMDPs and native continuous linear-Gaussian models).
+  Rendering is codegen-only and Step 12 skips the backend gracefully when the
+  package is absent.
+
+### `torchlens`: TorchLens capture for the PyTorch backend
+
+- **Packages**: `torch>=2.13.0` and `torchlens>=3.0.2,<4`.
+- **Use case**: opt-in op-level capture in the supervised Step 12 PyTorch child
+  when `GNN_TORCHLENS_CAPTURE=1`; the pipeline parent never imports it.
+
+### `bnlearn`: Bayesian networks
+
+- **Packages**: `bnlearn>=0.14.0` plus its resolved dependencies (`pgmpy`
+  arrives transitively with its own floors).
+- **Use case**: native Bayesian-network programs generated by the bnlearn
+  backend. Rendered `.R` programs need Rscript and R's bnlearn package; rendered
+  `.py` programs need the Python extra.
+
+### `cpomdp`: Experimental continuous POMDP
+
+- **Packages**: `cpomdp==0.5.1`.
+- **Use case**: experimental continuous-POMDP backend; install the extra and
+  then select the model's backend explicitly. Installing the extra is separate
+  from qualifying a particular continuous model.
+
+### `thrml`: Experimental categorical sampling
+
+- **Packages**: `thrml==0.1.4`.
+- **Use case**: experimental CPU/JAX Gibbs sampling backend; no hardware
+  execution claim. Select it explicitly per model.
+
+### `ngclearn`: Experimental neural simulation
+
+- **Packages**: `ngclearn>=3.2.2`, `ngcsimlib>=3.1.1` (Python >=3.12, the
+  package floor).
+- **Use case**: continuous linear-Gaussian LGSSM render and Step 12 execution
+  via `src/gnn/execute/ngclearn/`. ngc-learn has a continuous-only contract; as
+  a non-default extra its absence is reported by the shared availability probe.
+
+### `lsp`: Language server
+
+- **Packages**: `pygls>=1.3.1`, `lsprotocol>=2023.0.0`.
+- **Use case**: the [GNN language server](../src/gnn/lsp/README.md).
+
+### `geo-infer`: Geospatial indexing
+
+- **Packages**: `h3>=4.5.0,<5` in the declared 4.x range.
+- **Use case**: H3 geospatial indexing used by GEO_INFER integration surfaces.
+
+### `all`: Everything
+
+- **Packages**: the union of every group above, with `cpomdp==0.5.1` and
+  `thrml==0.1.4` at their exact pins.
+- **Maintenance**: this list duplicates packages from the named groups by hand;
+  when a package is added to a named group, add it here too.
+
+> **Core vs optional**: `inferactively-pymdp`, `jax[cpu]`, `jaxlib`, `flax`,
+> `optax`, `numpyro`, and `discopy` are **core** dependencies installed by a
+> plain `uv sync` — no extra is required for the Step 12 Python backends.
+> Julia backends (RxInfer.jl, ActiveInference.jl) additionally require a local
+> Julia installation (the current qualified profile uses Julia 1.13.2 and
+> RxInfer 6.1.0). Their project environments are committed
+> under `src/gnn/execute/rxinfer/` and `src/gnn/execute/activeinference_jl/`; run
+> `julia --project=<dir> -e 'using Pkg; Pkg.instantiate()'` once per project.
+> `activeinference_jl/Project.toml` pins `Distributions < 0.25.126` because
+> DistributionsAD 0.6.58 does not precompile against newer releases.
+
+### Exact pins and resolved versions
+
+Versions are pinned in `uv.lock`; `pyproject.toml` declares the floor
+constraints. Notable floors:
+
+- Python `>=3.12,<3.15`.
+- `inferactively-pymdp>=1.0.5` on every supported Python (the JAX-first
+  rewrite; 1.0.5 lifts the `jax<0.11.1` cap that split 1.0.4/1.0.3 by
+  interpreter).
+- `jax[cpu]>=0.7.0,<0.13`, `jaxlib>=0.7.0,<0.13`, `flax>=0.12.9`,
+  `optax>=0.1.0`, `numpyro>=0.22` (0.22 carries the jax 0.11 compatibility
+  fix), `discopy>=1.1.0`.
+- `pillow>=13.0.0` and `aiohttp>=3.14.4` carry the current image-decoder and
+  HTTP advisories' fixes.
+- `numpy>=2.0`, `matplotlib>=3.9.0`, `networkx>=3.6.1`, `pyyaml>=6.0`.
+
+Run `uv lock --check` and `uv sync --frozen` for the authoritative resolved
+set. See `[project.optional-dependencies]` in `pyproject.toml` for the complete
+optional-extra registry.
 
 ## Framework Selection Strategies
 
@@ -258,14 +466,44 @@ commit secrets.
 
 ## Troubleshooting setup
 
+- If `psutil` (or another core package) is missing, run the setup step:
+  `uv run python src/gnn/1_setup.py --verbose`, or re-run `uv sync --frozen`.
+- If pip reports an `externally-managed-environment` error, use the project
+  environment instead of the system Python:
+  `uv sync --frozen` then `uv run --frozen --no-sync python --version`.
 - If imports fail after changing extras, run `uv sync --extra dev` again and inspect
   `uv run gnn health`.
+- If PyMDP imports fail, remember the distribution is named `inferactively-pymdp`
+  while its Python module is `pymdp`. Restore the frozen version split before
+  diagnosing native dependencies:
+  `uv sync --frozen` then
+  `uv run --frozen --no-sync python -c "import pymdp; print(pymdp.__file__)"`.
+- If JAX does not use a GPU, note that the frozen default is a CPU profile. GPU
+  execution requires a separately selected and qualified JAX/CUDA profile,
+  matching hardware and native drivers; a successful CPU installation does not
+  establish GPU readiness. Keep such experiments separate from the frozen release
+  environment.
 - If Julia packages are not found, instantiate the matching committed environment
   with `--project` as shown above.
 - If the type checker finds no models, pass a directory containing `.md` files via
   `--target-dir`; a single file path is not a directory discovery target.
 - If a framework is unavailable, read the execution summary's skipped status before
   treating it as a pipeline failure.
+
+## References
+
+- [UV documentation](https://docs.astral.sh/uv/)
+- [PyMDP repository](https://github.com/infer-actively/pymdp)
+- [JAX documentation](https://jax.readthedocs.io/)
+- [Architecture](../ARCHITECTURE.md) and [repository README](../README.md)
+- [Dependency inventory](dependencies/OPTIONAL_DEPENDENCIES.md)
+- [Troubleshooting](troubleshooting/README.md)
+
+**Status**: maintained for Linux and macOS. The pipeline version is the one in
+`pyproject.toml`; the command of record and the latest dated receipt live in the
+[repository README](../README.md). Julia RxInfer execution uses the committed
+`Project.toml` under `src/gnn/execute/rxinfer/`; local Ollama tests remain an
+explicit opt-in surface.
 
 ## Related documentation
 

@@ -49,7 +49,7 @@ the model contract; the illustration contains no measured results.*
 
 | Goal | Start here |
 | --- | --- |
-| Run your first model | [Quick start](#quick-start), [full quickstart](docs/quickstart.md), [setup guide](SETUP_GUIDE.md) |
+| Run your first model | [Quick start](#quick-start), [full quickstart](docs/quickstart.md), [setup guide](docs/SETUP.md) |
 | Write GNN | [Language hub](docs/gnn/language/README.md), [syntax reference](docs/gnn/reference/gnn_syntax.md) |
 | Choose an example | [Exemplar index](input/gnn_files/INDEX.md), [model-family manifest](input/model_family_manifest.json) |
 | Find a file or a canonical home | [Repository index](INDEX.md), [documentation index](docs/INDEX.md) |
@@ -265,7 +265,7 @@ uv run --frozen --no-sync gnn --help
 
 For development, stay on `main` instead of checking out the release tag and install the tools with
 `uv sync --frozen --extra dev --python 3.14`. Add only the extras required by your
-backend; see [SETUP_GUIDE.md](SETUP_GUIDE.md) for Julia, Stan, GUI and other profiles.
+backend; see [docs/SETUP.md](docs/SETUP.md) for Julia, Stan, GUI and other profiles.
 The tagged source is available through GitHub. The [Zenodo archive table](#zenodo-archives)
 identifies the separate software versions archived there.
 

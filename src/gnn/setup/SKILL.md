@@ -89,7 +89,7 @@ This module registers tools with the GNN MCP server (see `mcp.py`):
 - [AGENTS.md](AGENTS.md) — Module documentation
 - [README.md](README.md) — Usage guide
 - [SPEC.md](SPEC.md) — Module specification
-- [../../../SETUP_GUIDE.md](../../../SETUP_GUIDE.md) — Full setup guide
+- [docs/SETUP.md](../../../docs/SETUP.md) — Full setup guide
 - [../../../pyproject.toml](../../../pyproject.toml) — Dependency definitions
 
 

@@ -10,7 +10,8 @@
 #              v3 orchestration acceptance gate. Mirrors the ci.yml `quality`
 #              job plus the unit-suite selection and coverage floor from `test`.
 #   sync       uv sync --frozen --extra dev
-#   lint       ruff format --check + ruff check (src, scripts, tests, docs)
+#   lint       ruff check (src/gnn, scripts, tests, docs, interop) + ruff
+#              format --check (src, scripts, tests, docs)
 #   type       mypy src/gnn, tests/helpers and the release-gate script
 #   test       pytest with the repository's default selection
 #   coverage   pytest with the coverage report and the configured floor
@@ -66,7 +67,10 @@ PYTEST_PARALLEL=(-n auto --dist worksteal)
 gate_lint() {
     sync_env
     uv run --frozen --no-sync ruff format --check src scripts tests docs
-    uv run --frozen --no-sync ruff check src/gnn scripts tests docs
+    # `interop/gnn_bootstrap.py` is the reviewed pre-import bootstrap whose bytes
+    # consumers hash, so it is lint-checked but never reformatted here; the
+    # import block must stay sorted (I001).
+    uv run --frozen --no-sync ruff check src/gnn scripts tests docs interop
 }
 
 gate_type() {

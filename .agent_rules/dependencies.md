@@ -15,7 +15,7 @@ generators alone do not establish native backend execution.
 
 Install a requested extra explicitly, such as `uv sync --frozen --extra torch`
 for PyTorch. Julia and CmdStan require native toolchain provisioning; Julia
-adapters use committed projects. See [setup](../SETUP_GUIDE.md). Installing an
+adapters use committed projects. See [setup](../docs/SETUP.md). Installing an
 extra does not select an experimental backend.
 
 Use [framework metadata](../src/gnn/frameworks.py),
