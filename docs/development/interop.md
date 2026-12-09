@@ -30,7 +30,7 @@ python -m gnn.importers check --repo . --expected-tag v6.0.0 \
 ```
 
 It normalizes the pin shapes in use (`commit`/`revision`, `tag`/`release`, the
-four file locations), reads the specifications the pin declares or discovers
+pin-file locations), reads the specifications the pin declares or discovers
 them, and validates each at the compliance level — the normative section
 contract, not just a parse. Findings carry stable codes (`pin-missing`,
 `pin-commit-mismatch`, `pin-tag-mismatch`, `spec-missing`, `spec-invalid`,
@@ -40,6 +40,18 @@ contract, not just a parse. Findings carry stable codes (`pin-missing`,
 and `--json` emits the whole report. The canonical pin
 schema is `gnn-importer-pin/v1`; pins written before the schema are read and reported, never
 rewritten.
+
+A repository without a pin file may pin GNN as a package dependency instead: a
+`[tool.uv.sources]` or Poetry git table with `rev = "<40-character commit>"`, or a
+PEP 508 `name @ git+https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation@<commit>`
+requirement in `pyproject.toml`. The report then names `pyproject.toml` with
+`kind: "dependency"`. A dependency records a revision, not a release, so an expected
+tag is satisfied only when the expected commit is also given and matches. A GNN
+source with only a branch or tag is `pin-unreadable`, and a short revision is
+`pin-commit-shape`. A pin file still takes precedence; a dependency that names a
+different commit is `pin-conflict`. Name the specifications with
+`[tool.gnn] spec_files = ["models/a.md"]` (same rules as a pin file's `spec_files`);
+without it the reader discovers `*.gnn.md`.
 Add `--require-pointer` where the consumer declares a `.github/GNN.md` pointer.
 Use `--workflow` and `--job` to verify its exact workflow path and job key
 against values you expect. A passing report checks declarations and model

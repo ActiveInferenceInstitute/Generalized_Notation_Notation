@@ -36,6 +36,14 @@ Two shapes need a hint from the caller:
   with per-file SHA-256 owners instead of a release tag. ``--pin`` names the
   file and ``--pin-party gnn`` names the sub-record; the reader normalizes it
   to the same :class:`ImporterPin`.
+* **A dependency pin.** A repository with no pin file may pin GNN as a
+  package dependency in ``pyproject.toml``: a ``[tool.uv.sources]`` or
+  ``[tool.poetry.dependencies]`` git table, or a PEP 508
+  ``name @ git+https://github.com/...@<commit>`` requirement. The reader
+  normalizes it to an :class:`ImporterPin` with ``kind == "dependency"`` and
+  no tag (a dependency records a revision, not a release); a pin file, when
+  one exists, still wins, and a dependency that disagrees with it is a
+  ``pin-conflict``.
 * **A differently directed pair pin.** The upstream GNN checkout pins its
   downstreams in ``.github/gnn-pair.json``; discovery would read that as a GNN
   pin and report a fork. ``--pin`` is how a caller with a non-conventional pin
@@ -65,6 +73,7 @@ import os
 import posixpath
 import re
 import sys
+import tomllib
 from dataclasses import dataclass, field
 from pathlib import Path, PurePosixPath
 from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
@@ -85,6 +94,7 @@ __all__ = [
     "importer_variables",
     "main",
     "normalize_repository",
+    "read_dependency_pin",
     "read_pin",
 ]
 
@@ -106,6 +116,15 @@ PIN_CANDIDATES: Tuple[str, ...] = (
     "models/gnn.pin.json",
     "NHIM/gnn-pin.json",
     ".github/gnn-pair.json",
+)
+
+#: Where a repository without a pin file may pin GNN as a package dependency.
+DEPENDENCY_PIN_PATH = "pyproject.toml"
+
+#: A PEP 508 direct reference to a git source: ``name @ git+<url>@<ref>``.
+_PEP508_GIT = re.compile(
+    r"^\s*(?P<name>[A-Za-z0-9][A-Za-z0-9._-]*)\s*(?:\[[^\]]*\])?\s*@\s*"
+    r"git\+(?P<url>[^\s;#]+)"
 )
 
 #: The human-readable pointer every importer publishes beside its pin. It
@@ -172,6 +191,9 @@ class ImporterPin:
     #: ``gnn`` in one file). ``None`` for the ordinary flat pin.
     party: Optional[str] = None
     raw: Dict[str, Any] = field(default_factory=dict)
+    #: ``"file"`` for a pin file, ``"dependency"`` for a ``pyproject.toml``
+    #: git dependency (see :func:`read_dependency_pin`).
+    kind: str = "file"
 
 
 def _normalize_repository(value: Any, *, allow_bare: bool) -> Optional[str]:
@@ -351,6 +373,151 @@ def read_pin(path: Path, *, party: Optional[str] = None) -> ImporterPin:
         spec_files=tuple(spec_files),
         party=party,
         raw=payload,
+    )
+
+
+def _git_source(
+    url: Any, ref: Any, where: str, path: Path
+) -> Optional[Tuple[str, str]]:
+    """Return ``(repository, rev)`` when a git source names the GNN upstream."""
+    repository = normalize_repository(url)
+    if repository != UPSTREAM_REPOSITORY:
+        return None
+    if not isinstance(ref, str) or not ref.strip():
+        raise PinError(
+            f"{path}: {where} names {UPSTREAM_REPOSITORY} without a commit rev "
+            "(a branch or tag can move; pin the 40-character commit)"
+        )
+    return repository, ref.strip()
+
+
+def _table_source(table: Any, where: str, path: Path) -> Optional[Tuple[str, str]]:
+    if not isinstance(table, dict) or "git" not in table:
+        return None
+    if table.get("rev") is None and (table.get("branch") or table.get("tag")):
+        return _git_source(table["git"], None, where, path)
+    return _git_source(table["git"], table.get("rev"), where, path)
+
+
+def _pep508_source(
+    requirement: Any, where: str, path: Path
+) -> Optional[Tuple[str, str]]:
+    if not isinstance(requirement, str):
+        return None
+    match = _PEP508_GIT.match(requirement)
+    if match is None:
+        return None
+    # The ref follows the last path segment: ``.../Repo.git@<ref>``.
+    head, slash, last = match.group("url").rpartition("/")
+    name, _, ref = last.partition("@")
+    return _git_source(head + slash + name, ref or None, where, path)
+
+
+def _toml_table(parent: Dict[str, Any], key: str) -> Dict[str, Any]:
+    value = parent.get(key)
+    return value if isinstance(value, dict) else {}
+
+
+def read_dependency_pin(path: Path) -> Optional[ImporterPin]:
+    """Read a GNN git dependency from ``pyproject.toml`` as an importer pin.
+
+    Looks in ``[tool.uv.sources]``, ``[tool.poetry.dependencies]`` (and Poetry
+    groups) and PEP 508 requirements in ``[project]`` dependencies, optional
+    dependencies and ``[dependency-groups]``. Returns ``None`` when no source
+    names the GNN upstream. An optional ``[tool.gnn] spec_files`` names the
+    specifications, with the same rules as a pin file's ``spec_files``.
+
+    Raises:
+        PinError: the file is not TOML, a GNN source records no ``rev``
+            (branch- or tag-only), or two sources record different revisions.
+    """
+    try:
+        payload = tomllib.loads(path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeError, tomllib.TOMLDecodeError) as exc:
+        raise PinError(f"{path}: not readable TOML ({exc})") from exc
+
+    found: List[Tuple[str, str, str]] = []
+
+    def add(source: Optional[Tuple[str, str]], where: str) -> None:
+        if source is not None:
+            found.append((where, source[0], source[1]))
+
+    tool = _toml_table(payload, "tool")
+    uv_sources = _toml_table(_toml_table(tool, "uv"), "sources")
+    if uv_sources:
+        for name, table in uv_sources.items():
+            entries = table if isinstance(table, list) else [table]
+            for entry in entries:
+                where = f"[tool.uv.sources] {name}"
+                add(_table_source(entry, where, path), where)
+    poetry = _toml_table(tool, "poetry")
+    poetry_tables = [("[tool.poetry.dependencies]", poetry.get("dependencies"))]
+    groups = poetry.get("group")
+    if isinstance(groups, dict):
+        for group, body in groups.items():
+            if isinstance(body, dict):
+                poetry_tables.append(
+                    (
+                        f"[tool.poetry.group.{group}.dependencies]",
+                        body.get("dependencies"),
+                    )
+                )
+    for label, table in poetry_tables:
+        if isinstance(table, dict):
+            for name, entry in table.items():
+                where = f"{label} {name}"
+                add(_table_source(entry, where, path), where)
+    project = _toml_table(payload, "project")
+    requirement_lists: List[Tuple[str, Any]] = [
+        ("[project] dependencies", project.get("dependencies"))
+    ]
+    optional = project.get("optional-dependencies")
+    if isinstance(optional, dict):
+        requirement_lists.extend(
+            (f"[project.optional-dependencies] {extra}", items)
+            for extra, items in optional.items()
+        )
+    dependency_groups = payload.get("dependency-groups")
+    if isinstance(dependency_groups, dict):
+        requirement_lists.extend(
+            (f"[dependency-groups] {group}", items)
+            for group, items in dependency_groups.items()
+        )
+    for where, items in requirement_lists:
+        if isinstance(items, list):
+            for item in items:
+                add(_pep508_source(item, where, path), where)
+
+    if not found:
+        return None
+    revisions = sorted({rev for _, _, rev in found})
+    if len(revisions) > 1:
+        raise PinError(
+            f"{path}: GNN dependency sources disagree: "
+            + "; ".join(f"{where} = {rev}" for where, _, rev in found)
+        )
+    raw: Dict[str, Any] = {"dependency_sources": [where for where, _, _ in found]}
+    gnn_table = _toml_table(tool, "gnn")
+    spec_files: List[str] = []
+    if "spec_files" in gnn_table:
+        declared = gnn_table["spec_files"]
+        if isinstance(declared, str):
+            declared = [declared]
+        if not isinstance(declared, list):
+            raise PinError(
+                f"{path}: [tool.gnn] spec_files must be a string or list of strings"
+            )
+        spec_files = [_relative_source_name(item) for item in declared]
+        if len(set(spec_files)) != len(spec_files):
+            raise PinError(f"{path}: [tool.gnn] spec_files contains duplicate paths")
+        raw["spec_files"] = spec_files
+    return ImporterPin(
+        path=path,
+        commit=revisions[0],
+        repository=found[0][1],
+        spec_files=tuple(spec_files),
+        raw=raw,
+        kind="dependency",
     )
 
 
@@ -591,6 +758,86 @@ def importer_variables(
     }
 
 
+def _record_pin(report: Dict[str, Any], pin: ImporterPin, repo_root: Path) -> None:
+    report["pin"] = {
+        "path": _relative(pin.path, repo_root),
+        "kind": pin.kind,
+        "party": pin.party,
+        "commit": pin.commit,
+        "tag": pin.tag,
+        "repository": pin.repository,
+        "schema": pin.schema,
+        "recorded": pin.recorded,
+        "spec_files": list(pin.spec_files),
+    }
+
+
+def _check_pin_identity(
+    pin: ImporterPin,
+    findings: List[Dict[str, str]],
+    expected_commit: Optional[str],
+    expected_tag: Optional[str],
+    expected_repository: Optional[str],
+) -> None:
+    """Compare a pin's revision, tag and repository with the expected ones.
+
+    A dependency pin records no tag; an expected tag is satisfied when the
+    expected commit is also given and matches (the caller binds the tag).
+    """
+    if not re.fullmatch(r"[0-9a-f]{40}", pin.commit):
+        findings.append(
+            {
+                "level": "error",
+                "code": "pin-commit-shape",
+                "message": f"pin records {pin.commit!r}, which is not a 40-character commit id",
+            }
+        )
+    if pin.kind == "file" and pin.schema != PIN_SCHEMA:
+        findings.append(
+            {
+                "level": "warning",
+                "code": "pin-schema-unversioned",
+                "message": f"pin declares schema {pin.schema!r}, not {PIN_SCHEMA!r}",
+            }
+        )
+    if expected_commit and pin.commit != expected_commit:
+        findings.append(
+            {
+                "level": "error",
+                "code": "pin-commit-mismatch",
+                "message": f"pin records {pin.commit}, expected {expected_commit}",
+            }
+        )
+    if (
+        expected_tag
+        and pin.tag != expected_tag
+        and not (
+            pin.kind == "dependency"
+            and pin.tag is None
+            and expected_commit
+            and pin.commit == expected_commit
+        )
+    ):
+        findings.append(
+            {
+                "level": "error",
+                "code": "pin-tag-mismatch",
+                "message": f"pin records tag {pin.tag!r}, expected {expected_tag!r}",
+            }
+        )
+    if expected_repository and pin.repository and pin.repository != expected_repository:
+        findings.append(
+            {
+                "level": "error",
+                "code": "pin-repository-mismatch",
+                "message": (
+                    f"pin names {pin.repository}, expected {expected_repository}; "
+                    "a pin that names a fork tracks code this distribution does not publish"
+                ),
+            }
+        )
+
+
 def check_importer(
     repo_root: Path,
     *,
@@ -650,9 +897,37 @@ def check_importer(
             )
             pin_file = None
     pin: Optional[ImporterPin] = None
-    if pin_file is None:
+    dependency_pin: Optional[ImporterPin] = None
+    dependency_failed = False
+    dependency_file = repo_root / DEPENDENCY_PIN_PATH
+    if pin_path is None and dependency_file.is_file():
+        try:
+            dependency_pin = read_dependency_pin(dependency_file)
+        except PinError as exc:
+            if pin_file is None:
+                dependency_failed = True
+                findings.append(
+                    {"level": "error", "code": "pin-unreadable", "message": str(exc)}
+                )
+            else:
+                findings.append(
+                    {
+                        "level": "warning",
+                        "code": "pin-dependency-unreadable",
+                        "message": str(exc),
+                    }
+                )
+    if pin_file is None and dependency_pin is not None:
+        pin = dependency_pin
+        _record_pin(report, pin, repo_root)
+        _check_pin_identity(
+            pin, findings, expected_commit, expected_tag, expected_repository
+        )
+    elif pin_file is None:
         if pin_path is not None:
             pass  # the absent declared pin is already the finding
+        elif dependency_failed:
+            pass  # the unreadable dependency pin is already the finding
         elif require_pin:
             findings.append(
                 {
@@ -660,7 +935,7 @@ def check_importer(
                     "code": "pin-missing",
                     "message": "no GNN pin file found (looked for "
                     + ", ".join(PIN_CANDIDATES)
-                    + ")",
+                    + f", and a GNN git dependency in {DEPENDENCY_PIN_PATH})",
                 }
             )
         else:
@@ -679,63 +954,21 @@ def check_importer(
                 {"level": "error", "code": "pin-unreadable", "message": str(exc)}
             )
         else:
-            report["pin"] = {
-                "path": _relative(pin.path, repo_root),
-                "party": pin.party,
-                "commit": pin.commit,
-                "tag": pin.tag,
-                "repository": pin.repository,
-                "schema": pin.schema,
-                "recorded": pin.recorded,
-                "spec_files": list(pin.spec_files),
-            }
-            if not re.fullmatch(r"[0-9a-f]{40}", pin.commit):
+            _record_pin(report, pin, repo_root)
+            if dependency_pin is not None and dependency_pin.commit != pin.commit:
                 findings.append(
                     {
                         "level": "error",
-                        "code": "pin-commit-shape",
-                        "message": f"pin records {pin.commit!r}, which is not a 40-character commit id",
-                    }
-                )
-            if pin.schema != PIN_SCHEMA:
-                findings.append(
-                    {
-                        "level": "warning",
-                        "code": "pin-schema-unversioned",
-                        "message": f"pin declares schema {pin.schema!r}, not {PIN_SCHEMA!r}",
-                    }
-                )
-            if expected_commit and pin.commit != expected_commit:
-                findings.append(
-                    {
-                        "level": "error",
-                        "code": "pin-commit-mismatch",
-                        "message": f"pin records {pin.commit}, expected {expected_commit}",
-                    }
-                )
-            if expected_tag and pin.tag != expected_tag:
-                findings.append(
-                    {
-                        "level": "error",
-                        "code": "pin-tag-mismatch",
-                        "message": f"pin records tag {pin.tag!r}, expected {expected_tag!r}",
-                    }
-                )
-            if (
-                expected_repository
-                and pin.repository
-                and pin.repository != expected_repository
-            ):
-                findings.append(
-                    {
-                        "level": "error",
-                        "code": "pin-repository-mismatch",
+                        "code": "pin-conflict",
                         "message": (
-                            f"pin names {pin.repository}, expected {expected_repository}; "
-                            "a pin that names a fork tracks code this distribution does not publish"
+                            f"{_relative(pin.path, repo_root)} records {pin.commit}, but "
+                            f"{DEPENDENCY_PIN_PATH} depends on GNN at {dependency_pin.commit}"
                         ),
                     }
                 )
+            _check_pin_identity(
+                pin, findings, expected_commit, expected_tag, expected_repository
+            )
 
     try:
         specs = discover_specs(repo_root, pin)
