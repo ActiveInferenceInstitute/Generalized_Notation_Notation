@@ -44,7 +44,7 @@ src/gnn/validation/
 ├── SPEC.md                        # Module specification
 ├── consistency_checker.py         # Consistency checking (naming, style, structure, references)
 ├── semantic_validator.py          # Semantic validation (structure, state space, connections, math)
-├── simple.py                      # Deprecated (warns on import): dependency-free basic validator
+├── simple.py                      # Removal scheduled (warns on import): dependency-free basic validator
 ├── orientation.py                 # B-tensor orientation diagnostic (canonical vs textbook POMDP)
 ├── performance_profiler.py        # Performance profiling (complexity, memory, parallelization)
 ├── structure.py                   # Shared helpers (content extraction, cycle detection, score clamping)

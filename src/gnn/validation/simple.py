@@ -6,7 +6,7 @@ This module provides a simplified validator for GNN files without relying on
 complex dependencies or circular imports. It's designed to be used as a recovery
 when the full validation system encounters issues.
 
-Deprecated (core-021): nothing in the pipeline uses it; ``gnn.validation``
+Scheduled for removal (core-021): nothing in the pipeline uses it; ``gnn.validation``
 (``validate_content``, ``process_validation``) and ``gnn.schema_validator`` are the
 maintained validators. Importing it warns and it will be removed in the next
 minor release.
@@ -20,7 +20,7 @@ from typing import Any, Dict, cast
 logger = logging.getLogger(__name__)
 
 warnings.warn(
-    f"{__name__} is deprecated and will be removed in the next minor release; "
+    f"{__name__} is scheduled for removal in the next minor release; "
     "use gnn.validation.validate_content or gnn.schema_validator",
     DeprecationWarning,
     stacklevel=2,
