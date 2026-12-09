@@ -28,27 +28,15 @@ class _ConnectionReference:
 class _ModelStructure:
     """Normalized subset required for consistency checks."""
 
-    kind: Literal["raw", "markdown", "structured", "empty"]
+    kind: Literal["markdown", "structured", "empty"]
     block_names: list[str] = field(default_factory=list)
     connections: list[_ConnectionReference] = field(default_factory=list)
     diagnostics: list[str] = field(default_factory=list)
-    state_blocks: list[str] = field(default_factory=list)
-    connection_blocks: list[str] = field(default_factory=list)
 
 
 def _append_once(items: list[str], message: str) -> None:
     if message not in items:
         items.append(message)
-
-
-def _extract_field(block: str, field_name: str) -> str | None:
-    """Extract one raw block field from inline or multiline syntax."""
-    match = re.search(
-        rf"\b{re.escape(field_name)}\s*:\s*(.+?)"
-        r"(?=\s+[A-Za-z][A-Za-z0-9_]*\s*:|\n|$)",
-        block,
-    )
-    return match.group(1).strip() if match else None
 
 
 def _section_lines(content: str, section_name: str) -> list[tuple[int, str]]:
@@ -144,36 +132,9 @@ def _parse_markdown_structure(content: str) -> _ModelStructure:
     )
 
 
-def _parse_raw_structure(content: str) -> _ModelStructure:
-    state_blocks = re.findall(r"StateSpaceBlock\s*\{([^}]*)\}", content)
-    connection_blocks = re.findall(r"Connection\s*\{([^}]*)\}", content)
-    block_names = [
-        name
-        for block in state_blocks
-        if (name := _extract_field(block, "Name")) is not None
-    ]
-    connections = [
-        _ConnectionReference(
-            index=index,
-            source=_extract_field(block, "From"),
-            target=_extract_field(block, "To"),
-        )
-        for index, block in enumerate(connection_blocks)
-    ]
-    return _ModelStructure(
-        kind="raw",
-        block_names=block_names,
-        connections=connections,
-        state_blocks=state_blocks,
-        connection_blocks=connection_blocks,
-    )
-
-
 def _parse_content_structure(content: str) -> _ModelStructure:
     if re.search(r"(?m)^##\s+StateSpaceBlock\s*$", content):
         return _parse_markdown_structure(content)
-    if re.search(r"\b(?:StateSpaceBlock|Connection)\s*\{", content):
-        return _parse_raw_structure(content)
     return _ModelStructure(kind="empty")
 
 
@@ -364,170 +325,42 @@ class ConsistencyChecker:
                 f"Duplicate block names found: {', '.join(duplicate_names)}"
             )
 
-        if structure.kind != "raw":
-            return {
-                "is_consistent": not warnings,
-                "warnings": warnings,
-                "dominant_style": None,
-                "mixed_styles": False,
-                "duplicate_names": duplicate_names,
-                "non_descriptive_names": [],
-            }
-
-        camel_case = sum(
-            1 for name in block_names if name and name[0].islower() and "_" not in name
-        )
-        snake_case = sum(1 for name in block_names if "_" in name)
-        pascal_case = sum(
-            1 for name in block_names if name and name[0].isupper() and "_" not in name
-        )
-        naming_styles = {
-            "camelCase": camel_case,
-            "snake_case": snake_case,
-            "PascalCase": pascal_case,
-        }
-        populated_styles = [
-            style for style, count in naming_styles.items() if count > 0
-        ]
-        mixed_styles = len(populated_styles) > 1
-        if mixed_styles:
-            warnings.append(
-                f"Inconsistent naming conventions: mix of {', '.join(populated_styles)}"
-            )
-
-        non_descriptive_names = [name for name in block_names if len(name) < 3]
-        if non_descriptive_names:
-            warnings.append(
-                f"Non-descriptive block names found: {', '.join(non_descriptive_names)}"
-            )
-        dominant_style = (
-            max(naming_styles, key=lambda style: naming_styles[style])
-            if block_names
-            else None
-        )
         return {
             "is_consistent": not warnings,
             "warnings": warnings,
-            "dominant_style": dominant_style,
-            "mixed_styles": mixed_styles,
+            "dominant_style": None,
+            "mixed_styles": False,
             "duplicate_names": duplicate_names,
-            "non_descriptive_names": non_descriptive_names,
+            "non_descriptive_names": [],
         }
 
     def _check_style_consistency(
         self, content: str, structure: _ModelStructure
     ) -> dict[str, Any]:
-        if structure.kind != "raw":
-            return {
-                "is_consistent": True,
-                "warnings": [],
-                "indentation_patterns": 0,
-                "block_format_styles": [],
-                "field_order_consistency": True,
-            }
-
-        indentation_patterns = {
-            len(line) - len(line.lstrip(" "))
-            for line in content.splitlines()
-            if line.strip() and line.startswith(" ")
-        }
-        warnings: list[str] = []
-        if len(indentation_patterns) > 2:
-            warnings.append(
-                f"Inconsistent indentation patterns: {len(indentation_patterns)} different patterns detected"
-            )
-
-        block_formats: set[str] = set()
-        field_orders: list[tuple[str, ...]] = []
-        for block in structure.state_blocks:
-            fields = re.findall(r"([A-Za-z]+):", block)
-            if fields:
-                block_formats.add(
-                    "inline" if "\n" not in block.strip() else "multiline"
-                )
-                field_orders.append(tuple(fields))
-        if len(block_formats) > 1:
-            warnings.append(
-                "Inconsistent block formatting: mix of inline and multiline formats"
-            )
-        unique_orders = set(field_orders)
-        if len(unique_orders) > 1:
-            warnings.append("Inconsistent field ordering across blocks")
         return {
-            "is_consistent": not warnings,
-            "warnings": warnings,
-            "indentation_patterns": len(indentation_patterns),
-            "block_format_styles": sorted(block_formats),
-            "field_order_consistency": len(unique_orders) <= 1,
+            "is_consistent": True,
+            "warnings": [],
+            "indentation_patterns": 0,
+            "block_format_styles": [],
+            "field_order_consistency": True,
         }
 
     def _check_structural_integrity(
         self, content: str, structure: _ModelStructure
     ) -> dict[str, Any]:
-        if structure.kind != "raw":
-            structural_warnings = list(structure.diagnostics)
-            if not structure.block_names:
-                _append_once(
-                    structural_warnings, "No valid StateSpaceBlock declarations found"
-                )
-            return {
-                "is_consistent": not structural_warnings,
-                "warnings": structural_warnings,
-                "balanced_braces": True,
-                "empty_blocks": 0,
-                "empty_connections": 0,
-                "missing_state_fields": [],
-                "missing_connection_fields": [],
-            }
-
-        warnings: list[str] = []
-        open_braces = content.count("{")
-        close_braces = content.count("}")
-        if open_braces != close_braces:
-            warnings.append(
-                f"Unbalanced braces: {open_braces} opening vs {close_braces} closing"
+        structural_warnings = list(structure.diagnostics)
+        if not structure.block_names:
+            _append_once(
+                structural_warnings, "No valid StateSpaceBlock declarations found"
             )
-        empty_blocks = sum(1 for block in structure.state_blocks if not block.strip())
-        empty_connections = sum(
-            1 for connection in structure.connection_blocks if not connection.strip()
-        )
-        if empty_blocks:
-            warnings.append(f"Empty StateSpaceBlock definitions found: {empty_blocks}")
-        if empty_connections:
-            warnings.append(f"Empty Connection definitions found: {empty_connections}")
-
-        missing_state_fields = [
-            (index, field_name)
-            for index, block in enumerate(structure.state_blocks)
-            for field_name in ("Name", "Dimensions")
-            if _extract_field(block, field_name) is None
-        ]
-        missing_connection_fields = [
-            (index, field_name)
-            for index, block in enumerate(structure.connection_blocks)
-            for field_name in ("From", "To")
-            if _extract_field(block, field_name) is None
-        ]
-        if missing_state_fields:
-            details = ", ".join(
-                f"Block {index} missing {field_name}"
-                for index, field_name in missing_state_fields
-            )
-            warnings.append(f"Missing required fields in StateSpaceBlocks: {details}")
-        if missing_connection_fields:
-            details = ", ".join(
-                f"Connection {index} missing {field_name}"
-                for index, field_name in missing_connection_fields
-            )
-            warnings.append(f"Missing required fields in Connections: {details}")
         return {
-            "is_consistent": not warnings,
-            "warnings": warnings,
-            "balanced_braces": open_braces == close_braces,
-            "empty_blocks": empty_blocks,
-            "empty_connections": empty_connections,
-            "missing_state_fields": missing_state_fields,
-            "missing_connection_fields": missing_connection_fields,
+            "is_consistent": not structural_warnings,
+            "warnings": structural_warnings,
+            "balanced_braces": True,
+            "empty_blocks": 0,
+            "empty_connections": 0,
+            "missing_state_fields": [],
+            "missing_connection_fields": [],
         }
 
     def _check_reference_consistency(

@@ -7,6 +7,7 @@ This folder contains module-focused tests for semantic validation and consistenc
 ## Test Files
 
 - `test_consistency_contract.py` — canonical consistency behavior and best-effort receipts.
+- `test_consistency_brace_text.py` — core-053: text in the retired `StateSpaceBlock { ... }` syntax is checked like any text without GNN sections.
 - `test_reliability_validation.py` — current-run validation verdicts and replay-safe receipts.
 - `test_validation_overall.py` — module-level aggregate contract for the validation folder.
 - `test_validation_public_api.py` — public API surface: `get_module_info`, `FEATURES`, `__version__`, `SemanticValidator`/`ConsistencyChecker`/`PerformanceProfiler` edge cases, and `process_validation`.

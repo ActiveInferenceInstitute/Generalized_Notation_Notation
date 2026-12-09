@@ -220,9 +220,10 @@ Checks naming conventions, style consistency, structural integrity, and referenc
 
 **Checks Performed:**
 
-- `_check_naming_conventions` — camelCase vs snake_case mix, duplicates, short names
-- `_check_style_consistency` — indentation patterns, block formatting, field ordering
-- `_check_structural_integrity` — balanced braces, empty blocks, required fields
+- `_check_naming_conventions` — duplicate variable names
+- `_check_style_consistency` — kept for the result shape; always consistent (its checks read the retired
+  `StateSpaceBlock { ... }` brace syntax, removed with core-021/core-053)
+- `_check_structural_integrity` — parser diagnostics; no declared variables
 - `_check_reference_consistency` — invalid refs, isolated blocks, circular dependencies
 
 #### `check_consistency(model_data) -> Dict[str, Any]`
