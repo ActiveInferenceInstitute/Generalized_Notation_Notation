@@ -42,7 +42,7 @@ and the [package metadata](../pyproject.toml).
 
 | Your goal | Best starting point |
 | --- | --- |
-| Run a first model | [Quick start below](#quick-start), then the [setup guide](../SETUP_GUIDE.md) |
+| Run a first model | [Quick start below](#quick-start), then the [setup guide](../docs/SETUP.md) |
 | Write or understand GNN | [Language hub](../docs/gnn/language/README.md), [syntax reference](../docs/gnn/reference/gnn_syntax.md), [examples tutorial](../docs/gnn/tutorials/gnn_examples_doc.md) |
 | Choose a scientific example | [Exemplar index](../input/gnn_files/INDEX.md) and [model-family manifest](../input/model_family_manifest.json) |
 | Integrate a backend or interface | [Backend guide](../docs/gnn/integration/framework_integration_guide.md), [architecture](../ARCHITECTURE.md), [interface map](#interfaces) |
@@ -102,7 +102,7 @@ views. This selected workflow does not run native inference. To simulate a model
 install its backend and follow that backend's admitted model examples below.
 
 For simulation, use the [full quick-start guide](../docs/quickstart.md) and
-[backend setup](../SETUP_GUIDE.md). The full workflow can include native
+[backend setup](../docs/SETUP.md). The full workflow can include native
 frameworks, Julia/Stan toolchains, GUI/audio and configured LLM providers;
 provision those dependencies and resource budgets for the steps you select.
 Configuration starts in [input/config.yaml](../input/config.yaml). LLM work
@@ -242,7 +242,7 @@ Native sample witnesses support the reported empirical marginals; convergence,
 exact inference and hardware execution require separate evidence.
 
 See the [implementation index](../docs/gnn/implementations/README.md) for complete
-adapter documentation and [setup guide](../SETUP_GUIDE.md) for optional extras
+adapter documentation and [setup guide](../docs/SETUP.md) for optional extras
 and Julia environments. [CatColab](../docs/gnn/implementations/catcolab.md) is
 covered in the related modeling documentation.
 
@@ -306,7 +306,7 @@ workflow. The [module documentation index](../docs/gnn/modules/README.md) and
 | [GNN documentation hub](../docs/gnn/README.md), [DOCS.md](../DOCS.md) | Language, pipeline and integration maps |
 | [Syntax](../docs/gnn/reference/gnn_syntax.md), [schema](../docs/gnn/reference/gnn_schema.md), [type system](../docs/gnn/reference/gnn_type_system.md) | Model authoring and interpretation |
 | [Architecture](../ARCHITECTURE.md), [SPEC.md](../SPEC.md) | Implementation boundaries and declared behavior |
-| [Setup](../SETUP_GUIDE.md), [operations](../docs/gnn/operations/gnn_tools.md), [troubleshooting](../docs/gnn/operations/gnn_troubleshooting.md) | Installation, commands and diagnosis |
+| [Setup](../docs/SETUP.md), [operations](../docs/gnn/operations/gnn_tools.md), [troubleshooting](../docs/gnn/operations/gnn_troubleshooting.md) | Installation, commands and diagnosis |
 | [Active Inference](../docs/active_inference/README.md), [cognitive models](../docs/cognitive_phenomena/README.md) | Scientific background and example domains |
 | [Testing guide](../docs/gnn/testing/README.md), [verification commands](../TO-DO.md#verification-and-execution-rules) | Acceptance and reproducibility |
 | [Durable runs](../docs/development/durable-runs.md), [orchestration contracts](../docs/pipeline/v3_orchestration.md) | Manifests, resumption and container plans |

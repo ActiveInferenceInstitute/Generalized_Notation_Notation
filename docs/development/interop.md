@@ -95,7 +95,7 @@ source commit, never a moving branch or invented release asset.
 
 | Resource | SHA-256 |
 | --- | --- |
-| `interop/gnn_bootstrap.py` | `e04e9114c860a622f26ee8d323ac44b77c6484f5a29bdc7654fb298a9b58c3b2` |
+| `interop/gnn_bootstrap.py` | `0f3b31109801c3decf3fd3c5803743cececaf0b1bdfd8c0f47d8211edad9d0f9` |
 | `interop/v5.0.3-source-manifest.json` | `17a35bb2114e76a38119128d290d12377cb641652d70788000482366dca0a14a` |
 | `interop/v5.1.0-source-manifest.json` | `43b33c0b2b40386afa3f306fec4cc13bc1fd7c3b570fbf11d5008bad5c8e6b51` |
 | `interop/v5.2.0-source-manifest.json` | `74fe9edcefe7ef4c6fcdd56934bbcf5230bfef7eeab747836a0a016e64a8659b` |

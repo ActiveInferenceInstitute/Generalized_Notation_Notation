@@ -7,7 +7,7 @@ Thank you for your interest in contributing to GNN! This project benefits from c
 ### Prerequisites
 
 - **Python 3.12–3.14** for the package. Use Python 3.14 for the default development profile.
-- **uv 0.13.6** to reproduce CI's package-manager version. See the [setup guide](SETUP_GUIDE.md) for installation.
+- **uv 0.13.6** to reproduce CI's package-manager version. See the [setup guide](docs/SETUP.md) for installation.
 - **Git** for version control
 - **just** for the recipe examples. The [manual commands](#ci-and-automation) use uv directly.
 
@@ -28,7 +28,7 @@ uv run --frozen --no-sync pre-commit install
 just test
 ```
 
-See [SETUP_GUIDE.md](SETUP_GUIDE.md) for detailed installation instructions including optional dependency groups.
+See [docs/SETUP.md](docs/SETUP.md) for detailed installation instructions including optional dependency groups.
 
 ## How to Contribute
 
@@ -108,6 +108,12 @@ Some steps keep their entry point elsewhere: `validation/` exports
 - Run module-specific tests: `uv run pytest tests/gnn/ -v`
 - Check coverage: `uv run pytest --cov=src/gnn --cov-report=term-missing`
 - Aim for >80% test coverage on new code
+- Optional local shortcut: `just test-quick` runs the default selection without
+  its 43 `@pytest.mark.slow` tests (79 are marked slow tree-wide; the rest
+  already fall outside the default markers). It is opt-in: `just test`,
+  `./run.sh test` and `./run.sh gates` still run every slow test. On the
+  2026-12-07 single-process baseline the slow share included 228 s for one
+  discrete-model end-to-end test and 14–48 s for each RxInfer analysis test.
 
 ### Documentation
 

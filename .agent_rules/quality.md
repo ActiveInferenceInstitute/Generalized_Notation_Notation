@@ -11,7 +11,7 @@ After a frozen development install, use actual gates:
 
 ```bash
 uv run --frozen --no-sync ruff format --check src scripts tests docs
-uv run --frozen --no-sync ruff check src/gnn scripts tests docs
+uv run --frozen --no-sync ruff check src/gnn scripts tests docs interop
 uv run --frozen --no-sync mypy src/gnn tests/helpers .github/release_gate.py --show-error-codes
 uv run --frozen --no-sync lint-imports
 uv run --frozen --no-sync python scripts/check_thin_orchestrators.py
