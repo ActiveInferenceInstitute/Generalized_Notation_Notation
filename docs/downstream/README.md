@@ -5,19 +5,20 @@ revision they pin, and where their conformance evidence lives. Each model or
 bridge entry links to an evidence page. The pin-only entries link to their
 own repositories and conformance definitions.
 
-The registry contains 44 repositories: 40 active public repositories and four
+The registry contains 45 repositories: 41 active public repositories and four
 archived public repositories. The archived rows retain their historical v5.1.0
 pins and conformance references; their JSON entries set `archived` to `true`.
-FEP_Formal has a separately reviewed content-hash pair.
+FEP_Formal and FEP_Evolution have separately reviewed content-hash pairs.
 
 The registry's upstream release is
 [GNN 6.0.0](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/releases/tag/v6.0.0)
 at `574a43ed25670d52e1e6c0a8418ab25cb2f47041`. Members record the release they
-actually declare. The 2026-12-07 origin check found 29 of the 40 active
+actually declare. The 2026-12-07 origin check found 29 of the then-40 active
 public rows declaring v6.0.0. Eight declare v5.4.0 (`Active_Chessference`,
 `active_inference_battleship`, `ATLAS`, `COGANT`, `on_policy_distillation`,
 `policy_entanglement`, `pymdp`, `Symposium`), two declare v5.4.1
-(`Active_InferAnts`, `ants`), and `fep_formal` binds content hashes. The online check compares the recorded GNN
+(`Active_InferAnts`, `ants`), and `fep_formal` binds content hashes.
+`FEP_Evolution` was added on 2026-12-09 with a v6.0.0 content-hash pin. The online check compares the recorded GNN
 revision and verifies each declared SHA-256 against the upstream Git file at that
 revision. The JSON mirror names each pin.
 
@@ -105,12 +106,11 @@ for the markers of GNN use (`.gnn.md` specification files, GNN pin files and
 origin directly. The twenty-three repositories in the table are the ones with a
 committed GNN specification or a pin in a dependency declaration; the fourteen
 in the baseline section carry a pin file and a conformance job but no
-specification; the five in the contract section record the revision in their own
+specification; the six contract rows record the revision in their own
 contract. [FEP_Evolution](https://github.com/ActiveInferenceInstitute/FEP_Evolution)
 applies GNN through per-file SHA-256 custody in `config/upstream_sources.json`
-at an untagged `main` commit (`a8ab38787d4e87797eb4bea107721a9d3e21747b`, observed
-2026-12-06) and checks GNN out in CI, without a pin file the shared reader can
-read or a `.github/GNN.md` pointer; it is not yet a registry row.
+at a v6.0.0 pin (`574a43ed25670d52e1e6c0a8418ab25cb2f47041`, observed
+2026-12-09) and checks GNN out in CI under `.github/GNN.md`.
 Repositories that only mention GNN in passing are not listed, and
 `Working_Groups` and `aii-org` carry no GNN artifact. The initialized
 `Active_Inference_Un0` and `Bots` repositories have `docs/manuscript/` trees
@@ -230,6 +230,7 @@ observations retain their historical scope.
 | [pymdp](pymdp.md) | Bridge code `pymdp/gnn.py`, `examples/gnn/publish_gnn_spec.py`, `test/test_gnn_bridge.py`, `docs-mkdocs/guides/gnn-interoperability.md` | Current pin `v5.4.0` · `e2bba8ae` in [`.github/gnn-pin.json`](https://github.com/ActiveInferenceInstitute/pymdp/blob/e484f7c0861545211a700797f18c18d925601bb4/.github/gnn-pin.json). Earlier observation: `.github/gnn-pin.json` (`v5.1.0` · `75c834bd`) and `.github/GNN.md`, which names the local `./gate.sh gnn` arm; `GNN_PINNED_RELEASE` and `GNN_PINNED_REVISION` in [`pymdp/gnn.py`](https://github.com/ActiveInferenceInstitute/pymdp/blob/master/pymdp/gnn.py) mirror the pin; the scaling-manifest verifier landed in PR #12 (default branch `master`) | `reference`, `source_pin`, `conformance`, `cli_invocation` <!-- evidence_categories: reference, source_pin, conformance, cli_invocation --> |
 | [Active_Inference_Ontology](active-inference-ontology.md) | Term export `GNN/act_inf_ontology_terms.json`, `GNN/README.md` | Current pin `v6.0.0` · `574a43ed` in [`.github/gnn-pin.json`](https://github.com/ActiveInferenceInstitute/Active_Inference_Ontology/blob/127a5c26b92026d6b7b661721ae0f752d051f7c9/.github/gnn-pin.json). Earlier observation: [`GNN/declared-labels.json`](https://github.com/ActiveInferenceInstitute/Active_Inference_Ontology/blob/main/GNN/declared-labels.json) records the audited GNN source at `v5.1.0` / `75c834bd` with its SHA-256. GNN separately pins the ontology repository at `ad808b12d51ec990227d52c528f62db36dfd54bc` (15 of 64 declared labels resolved) in `src/gnn/ontology/ontology-pin.json`; the repository also carries `.github/gnn-pin.json` (`v5.1.0`) and a `gnn conformance (pinned)` job (re-read 2026-11-12). | `reference`, `source_pin`, `conformance` <!-- evidence_categories: reference, source_pin, conformance --> |
 | [Step_By_Step_Active_Inference](https://github.com/ActiveInferenceInstitute/Step_By_Step_Active_Inference/blob/e375edb313421b544d6d980e0d9c5b7818b95cdc/docs/development/local-ci.md) | [17 tutorial models](https://github.com/ActiveInferenceInstitute/Step_By_Step_Active_Inference/tree/e375edb313421b544d6d980e0d9c5b7818b95cdc/models), including perception, policy precision, and group simulation | `v6.0.0` · `574a43ed` in [`pyproject.toml`](https://github.com/ActiveInferenceInstitute/Step_By_Step_Active_Inference/blob/91a6ae0ae4953f4955460a8be84d556090efdb34/pyproject.toml). The [local gate](https://github.com/ActiveInferenceInstitute/Step_By_Step_Active_Inference/blob/e375edb313421b544d6d980e0d9c5b7818b95cdc/scripts/local_ci.sh#L91-L95) runs `gnn validate --strict` on each `models/*.md`. | `reference`, `source_pin`, `conformance`, `cli_invocation` <!-- evidence_categories: reference, source_pin, conformance, cli_invocation --> |
+| [FEP_Evolution](fep-evolution.md) | Authored GNN models under `models/`, with integration notes in [`docs/reproduction/gnn-current-integration.md`](https://github.com/ActiveInferenceInstitute/FEP_Evolution/blob/0a82f52d6c15f4954868bcd6e9a801e03d46ed8d/docs/reproduction/gnn-current-integration.md) | Current pin `v6.0.0` · `574a43ed` in [`config/upstream_sources.json`](https://github.com/ActiveInferenceInstitute/FEP_Evolution/blob/0a82f52d6c15f4954868bcd6e9a801e03d46ed8d/config/upstream_sources.json), entry `gnn`, with per-file SHA-256 owner hashes | [`.github/GNN.md`](https://github.com/ActiveInferenceInstitute/FEP_Evolution/blob/0a82f52d6c15f4954868bcd6e9a801e03d46ed8d/.github/GNN.md); CI job `numerical` in [`.github/workflows/ci.yml`](https://github.com/ActiveInferenceInstitute/FEP_Evolution/blob/0a82f52d6c15f4954868bcd6e9a801e03d46ed8d/.github/workflows/ci.yml); local `GNN_ROOT=<gnn-checkout> PYTHONPATH=src MPLBACKEND=Agg uv run --frozen --no-sync python -m scripts.verify numerical` | `reference`, `source_pin`, `conformance` <!-- evidence_categories: reference, source_pin, conformance --> |
 
 ## Upgrade holds
 
