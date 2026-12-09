@@ -215,7 +215,7 @@ source = ["src/gnn"]
 omit = ["*/tests/*", "*/test_*", "*/__pycache__/*", "*/venv/*", "*/.venv/*"]
 
 [tool.coverage.report]
-fail_under = 60
+fail_under = 75
 ```
 
 Generate HTML report:
