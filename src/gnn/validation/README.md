@@ -195,7 +195,7 @@ CLI JSON and the validation MCP file tool expose this receipt under `semantic`. 
 
 #### `PerformanceProfiler()`
 
-Estimates computational complexity, memory usage, and parallelization potential from GNN content.
+Estimates computational complexity, memory usage, and parallelization potential from GNN content. The structure comes from the canonical markdown parser: each `StateSpaceBlock` variable is a block (its positive integer dimensions; its `type=` as the block type) and each `Connections` edge one connection. Text without `## ` sections has no structure.
 
 **Metrics Calculated:**
 
