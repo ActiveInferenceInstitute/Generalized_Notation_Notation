@@ -36,7 +36,7 @@ This backend is discrete-only: continuous (linear-Gaussian) models are reported 
 
 The ActiveInference.jl implementation consists of three interconnected layers:
 
-1. **Parameter Parsing**: `pomdp_processor.py` → `activeinference_renderer.py` (Translating GNN variable states into Julia matrix literals via `_matrix_to_julia()`)
+1. **Parameter Parsing**: `pomdp_processor.py` → `activeinference_renderer.py` (Translating GNN variable states into Julia matrix literals via `_matrix_to_julia()`, defined in `render/generators.py` and shared by both Julia paths)
 2. **Generative Loop Generation**: `generate_activeinference_script()` (Building the Julia script containing the AIF agent, the generative environment loop, and telemetry export)
 3. **Execution Context**: `activeinference_runner.py` (Spawning a Julia subprocess to execute the generated script)
 
@@ -351,7 +351,7 @@ julia --startup-file=no --project=src/gnn/execute/activeinference_jl \
 
 | Pipeline Stage | Module | Key Function |
 |---|---|---|
-| Matrix Conversion | [activeinference_renderer.py](../../../src/gnn/render/activeinference_jl/activeinference_renderer.py) | `_matrix_to_julia()` |
+| Matrix Conversion | [generators.py](../../../src/gnn/render/generators.py) | `_matrix_to_julia()` |
 | Model Extraction | [activeinference_renderer.py](../../../src/gnn/render/activeinference_jl/activeinference_renderer.py) | `extract_model_info()` |
 | Script Generation | [activeinference_renderer.py](../../../src/gnn/render/activeinference_jl/activeinference_renderer.py) | `generate_activeinference_script()` |
 | Env Setup | [activeinference_runner.py](../../../src/gnn/execute/activeinference_jl/activeinference_runner.py) | `setup_julia_environment()` |

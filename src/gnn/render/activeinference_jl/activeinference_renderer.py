@@ -14,6 +14,9 @@ from typing import Any, Dict, List, Optional, Tuple
 
 logger = logging.getLogger(__name__)
 
+# The shared Julia matrix-literal converter (raises on an unparseable string
+# literal instead of interpolating raw text); re-exported under its old name.
+from gnn.render.generators import _matrix_to_julia as _matrix_to_julia
 from gnn.render.multi_agent_common import (
     detect_env_conditioned,
     detect_env_coupling,
@@ -21,62 +24,6 @@ from gnn.render.multi_agent_common import (
 )
 from gnn.render.naming import julia_matrix_literal, julia_string_literal
 from gnn.render.pomdp_contract import build_canonical_pomdp_spec
-
-
-def _matrix_to_julia(matrix_data: Any) -> str:
-    """
-    Convert shared matrix data structures to Julia format.
-    Handles lists, tuples, and nested structures (matrices/tensors).
-    """
-    # Handle string input (if coming from string-based GNN spec)
-    if isinstance(matrix_data, str):
-        matrix_data = matrix_data.strip()
-        if matrix_data.startswith("[") or matrix_data.startswith("("):
-            try:
-                from gnn.utils.runtime_safety.safe_eval import (
-                    MATRIX_MAX_LEN,
-                    safe_literal_eval,
-                )
-
-                matrix_data = safe_literal_eval(matrix_data, max_len=MATRIX_MAX_LEN)
-            except (ValueError, SyntaxError) as e:
-                logger.debug("Leaving matrix string unparsed for Julia output: %s", e)
-
-    # Normalize tuple to list for unified handling
-    if isinstance(matrix_data, tuple):
-        matrix_data = list(matrix_data)
-
-    if isinstance(matrix_data, list):
-        if len(matrix_data) > 0 and isinstance(matrix_data[0], (list, tuple)):
-            if len(matrix_data[0]) > 0 and isinstance(matrix_data[0][0], (list, tuple)):
-                # 3D matrix (B matrix)
-                slices: list[Any] = []
-                for slice_data in matrix_data:
-                    rows: list[Any] = []
-                    for row in slice_data:
-                        if isinstance(row, (tuple, list)):
-                            row_values = " ".join(str(x) for x in row)
-                        else:
-                            row_values = str(row)
-                        rows.append(row_values)
-                    slice_matrix = "; ".join(rows)
-                    slices.append(f"[{slice_matrix}]")
-                return "cat(" + ", ".join(slices) + "; dims=3)"
-            else:
-                # 2D matrix (A matrix)
-                rows = []
-                for row in matrix_data:
-                    row_values = " ".join(str(x) for x in row)
-                    rows.append(row_values)
-                return "[" + "; ".join(rows) + "]"
-        else:
-            # 1D vector
-            return "[" + ", ".join(str(x) for x in matrix_data) + "]"
-
-    elif isinstance(matrix_data, tuple):
-        return "[" + ", ".join(str(x) for x in matrix_data) + "]"
-
-    return str(matrix_data)
 
 
 def render_gnn_to_activeinference_jl(
