@@ -7,6 +7,11 @@ Format follows [Keep a Changelog](https://keepachangelog.com/) and [Semantic Ver
 
 ## [Unreleased]
 
+- Symbolic parameterizations (`A=Identity[30]`, `B_transition=identity(3)`,
+  `A=Learned(generator=…, artifact=…)`, a bare matrix name) are valid GNN and
+  no longer fail with `GNN-E002`: the dimension check reports the
+  `GNN-W005` warning that the shape is not checked (core-102).
+
 ## [6.0.0] - 2026-12-03
 
 The release changes the automatic Python pickle filename extension and the

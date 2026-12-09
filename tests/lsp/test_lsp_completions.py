@@ -370,6 +370,22 @@ class TestPyglsDiagnostics:
         assert "ghost_param" in w003[0].message
         assert w003[0].range.start.line == 18
 
+    def test_symbolic_parameterization_published_as_warning(self) -> None:
+        if _assert_pygls_graceful_when_absent():
+            return
+        from lsprotocol.types import DiagnosticSeverity
+
+        text = VALID_MINIMAL_GNN.replace(
+            "s_f={(0.5, 0.5)}", "s_f=Identity[2]"
+        )
+        diagnostics = self._published(text)
+        w005 = [d for d in diagnostics if "GNN-W005" in d.message]
+        assert len(w005) == 1
+        assert w005[0].severity == DiagnosticSeverity.Warning
+        assert "s_f" in w005[0].message
+        assert w005[0].range.start.line == 20
+        assert not [d for d in diagnostics if "GNN-E002" in d.message]
+
     def test_publish_uses_pygls_2x_api_when_present(self) -> None:
         if _assert_pygls_graceful_when_absent():
             return
