@@ -51,8 +51,7 @@ flowchart TD
     GNN[GNN Files<br>*.md, *.json, *.yaml] --> EXTRACT[POMDP Extraction<br>extract_pomdp_from_file]
     EXTRACT -->|POMDP spec| VALIDATE[validate_pomdp_for_rendering<br>factors, modalities, controls]
     EXTRACT -->|Non-POMDP spec| BASIC[_process_single_gnn_file_basic<br>generic render path]
-    VALIDATE --> NORMALIZE[normalize_matrices<br>A/B/C/D provenance]
-    NORMALIZE --> RENDER[POMDPRenderProcessor<br>process_pomdp_for_all_frameworks]
+    VALIDATE --> RENDER[POMDPRenderProcessor<br>process_pomdp_for_all_frameworks]
     RENDER --> PYMDP[PyMDP .py]
     RENDER --> RXINFER[RxInfer .jl]
     RENDER --> ACTINF[ActiveInference.jl .jl]
@@ -74,11 +73,10 @@ The core function `process_render()` in `src/gnn/render/processor/pipeline.py` i
 
 1. **POMDP Extraction** — Extracts state factors, observation modalities, control factors, matrices (A, B, C, D/E), and matrix provenance from GNN files via `gnn.extract.pomdp_extractor.extract_pomdp_from_file()`
 2. **Validation** — `validate_pomdp_for_rendering()` checks that required dimensions and matrices are present for the requested framework
-3. **Matrix Normalization** — `normalize_matrices()` ensures:
-   - **A matrix** (observation model): columns sum to 1 over the observation dimension
-   - **B matrix** (transition model): columns sum to 1 over the next-state dimension, per action
-   - Handles 2D arrays, 3D arrays, and list-of-arrays (factorial) structures
-   - Zero-sum columns are replaced with uniform distributions
+3. **Matrix checks** — the framework renderers read the extracted matrices and check column
+   stochasticity through `gnn.render.pomdp_contract.normalise_matrix_columns()`: an A column or a
+   per-action B column must carry probability mass one (within the declared tolerance); a zero or
+   non-finite column is an error, not silently replaced
 
 ### `render_gnn_spec()` API
 

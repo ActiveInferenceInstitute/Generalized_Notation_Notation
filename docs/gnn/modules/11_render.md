@@ -254,17 +254,6 @@ The shared contract is `canonical_pomdp_v1`, with B stored as `(next_state, prev
 
 **Location**: `src/gnn/render/processor/parsing.py`
 
-#### `normalize_matrices(pomdp_space: Any, logger) -> Any`
-**Description**: Normalize POMDP matrices for consistent rendering.
-
-**Parameters**:
-- `pomdp_space` (Any): POMDP state space object
-- `logger`: Logger instance for logging
-
-**Returns**: `Any` - Normalized POMDP state space object
-
-**Location**: `src/gnn/render/processor/parsing.py`
-
 ---
 
 ## Dependencies

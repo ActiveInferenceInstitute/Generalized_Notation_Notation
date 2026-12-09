@@ -37,13 +37,11 @@ def _actinf_gnn_spec(timesteps: int = 12) -> dict:
 
     from gnn.extract.pomdp_extractor import extract_pomdp_from_file
     from gnn.render.pomdp_processor import POMDPRenderProcessor
-    from gnn.render.processor import normalize_matrices
 
     pomdp = extract_pomdp_from_file(ACTINF_POMDP_PATH, strict_validation=True)
     assert pomdp is not None, (
         "extract_pomdp_from_file returned None for actinf_pomdp_agent.md"
     )
-    pomdp = normalize_matrices(pomdp, logging.getLogger("test_pymdp_contracts"))
     proc = POMDPRenderProcessor(ACTINF_POMDP_PATH.parent)
     return proc._pomdp_to_gnn_spec(pomdp, timesteps=timesteps)
 

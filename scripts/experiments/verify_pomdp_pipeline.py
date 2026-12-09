@@ -434,34 +434,6 @@ def test_analyze_metrics() -> Any:
 
 
 # ─────────────────────────────────────────────────────────────────────────────
-# 4. NORMALIZATION
-# ─────────────────────────────────────────────────────────────────────────────
-
-
-def test_normalize_matrices() -> Any:
-    from gnn.extract.pomdp_extractor import POMDPStateSpace
-    from gnn.render.processor import normalize_matrices
-
-    A = np.array([[3.0, 1.0], [1.0, 3.0]])
-    B = np.ones((3, 3, 2))
-    pomdp = POMDPStateSpace(
-        num_states=3,
-        num_observations=2,
-        num_actions=2,
-        A_matrix=A.tolist(),
-        B_matrix=B.tolist(),
-    )
-    result = normalize_matrices(pomdp, logging.getLogger("test"))
-    # A columns should sum to 1
-    np.testing.assert_allclose(result.A_matrix.sum(axis=0), [1.0, 1.0], atol=1e-10)
-    # B columns should sum to 1 per action
-    for a in range(2):
-        np.testing.assert_allclose(
-            result.B_matrix[:, :, a].sum(axis=0), np.ones(3), atol=1e-10
-        )
-
-
-# ─────────────────────────────────────────────────────────────────────────────
 # 5. VISUALIZATION — Confirm creation without error
 # ─────────────────────────────────────────────────────────────────────────────
 
@@ -595,7 +567,6 @@ if __name__ == "__main__":
         ("3d. Expected free energy", test_efe),
         ("3e. Information gain", test_information_gain),
         ("3f. Full metrics analysis", test_analyze_metrics),
-        ("4a. normalize_matrices", test_normalize_matrices),
         ("5a. PyMDP visualizer", test_visualization_creation),
         ("5b. Post-simulation vizualizations", test_post_simulation_viz),
         ("6a. Full pipeline: render→execute→analyze", test_full_pipeline),
