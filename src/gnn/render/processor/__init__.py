@@ -56,7 +56,6 @@ from gnn.render.processor.parsing import (
     _rehydrate_file_backed_parse_summary,
     _render_succeeded,
     _safe_output_stem,
-    normalize_matrices,
     validate_pomdp_for_rendering,
 )
 from gnn.render.processor.pipeline import (

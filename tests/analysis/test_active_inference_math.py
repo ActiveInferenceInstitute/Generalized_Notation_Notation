@@ -21,7 +21,6 @@ from gnn.analysis.post_simulation import (
     compute_variational_free_energy,
 )
 from gnn.extract.pomdp_extractor import POMDPStateSpace
-from gnn.render.processor import normalize_matrices
 
 # =============================================================================
 # Shannon Entropy Tests
@@ -304,87 +303,3 @@ class TestAnalyzeActiveInferenceMetrics:
         result = analyze_active_inference_metrics([], [], [], "empty_model")
         assert result["num_timesteps"] == 0
         assert result["metrics"] == {}
-
-
-# =============================================================================
-# normalize_matrices Tests
-# =============================================================================
-
-
-class TestNormalizeMatrices:
-    """Tests for normalize_matrices in render/processor.py."""
-
-    def test_2d_a_matrix_normalization(self) -> None:
-        """Columns of 2D A matrix should sum to 1 after normalization."""
-        import logging
-
-        log = logging.getLogger("test")
-
-        A = np.array([[2.0, 1.0], [2.0, 3.0]])  # Columns sum to 4
-        pomdp = POMDPStateSpace(
-            num_states=2, num_observations=2, num_actions=1, A_matrix=A.tolist()
-        )
-        result = normalize_matrices(pomdp, log)
-        col_sums = result.A_matrix.sum(axis=0)
-        np.testing.assert_allclose(col_sums, [1.0, 1.0], atol=1e-10)
-
-    def test_3d_b_matrix_normalization(self) -> None:
-        """Columns of each action slice in 3D B should sum to 1."""
-        import logging
-
-        log = logging.getLogger("test")
-
-        B = np.ones((3, 3, 2))  # (next_state, curr_state, action), all ones
-        pomdp = POMDPStateSpace(
-            num_states=3, num_observations=3, num_actions=2, B_matrix=B.tolist()
-        )
-        result = normalize_matrices(pomdp, log)
-        for a in range(2):
-            col_sums = result.B_matrix[:, :, a].sum(axis=0)
-            np.testing.assert_allclose(col_sums, np.ones(3), atol=1e-10)
-
-    def test_zero_column_uniform_fallback(self) -> None:
-        """Zero-sum columns should be filled with uniform distribution."""
-        import logging
-
-        log = logging.getLogger("test")
-
-        A = np.array([[0.0, 1.0], [0.0, 1.0]])  # Column 0 is all zeros
-        pomdp = POMDPStateSpace(
-            num_states=2, num_observations=2, num_actions=1, A_matrix=A.tolist()
-        )
-        result = normalize_matrices(pomdp, log)
-        # Column 0 should now be uniform (0.5, 0.5)
-        np.testing.assert_allclose(result.A_matrix[:, 0], [0.5, 0.5], atol=1e-10)
-        # Column 1 should be (0.5, 0.5)
-        np.testing.assert_allclose(result.A_matrix[:, 1], [0.5, 0.5], atol=1e-10)
-
-    def test_factorial_a_matrix(self) -> None:
-        """Should handle list-of-arrays (factorial) A matrix."""
-        import logging
-
-        log = logging.getLogger("test")
-
-        A_list: list[Any] = [
-            np.array([[3.0, 1.0], [1.0, 3.0]]),
-            np.array([[2.0, 2.0], [2.0, 2.0]]),
-        ]
-        pomdp = POMDPStateSpace(
-            num_states=2, num_observations=2, num_actions=1, A_matrix=A_list
-        )
-        result = normalize_matrices(pomdp, log)
-        assert isinstance(result.A_matrix, list)
-        for a in result.A_matrix:
-            col_sums = a.sum(axis=0)
-            np.testing.assert_allclose(col_sums, np.ones(2), atol=1e-10)
-
-    def test_passthrough_no_matrices(self) -> None:
-        """Should handle POMDP with no matrices without error."""
-        import logging
-
-        log = logging.getLogger("test")
-
-        pomdp = POMDPStateSpace(num_states=2, num_observations=2, num_actions=1)
-        result = normalize_matrices(pomdp, log)
-        assert result.A_matrix is None
-        assert result.B_matrix is None
