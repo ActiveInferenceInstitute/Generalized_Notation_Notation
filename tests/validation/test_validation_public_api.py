@@ -50,12 +50,19 @@ class TestSemanticValidatorEdgeCases:
         from gnn.validation.semantic_validator import SemanticValidator
 
         content = """# Complete Model
-ModelName: Complete
-StateSpaceBlock { Name: s Dimensions: 2 }
-Connection { From: s To: o }
-Observation { Name: o }
-Transition { Name: B }
-Prior { Name: D }
+## ModelName
+Complete
+## StateSpaceBlock
+A[2,2,type=float]
+B[2,2,1,type=float]
+D[2,type=float]
+s[2,1,type=float]
+o[2,1,type=float]
+## Connections
+D>s
+s-A
+A-o
+s>B
 """
         validator = SemanticValidator(validation_level="strict")
         result = validator.validate(content)

@@ -3,7 +3,8 @@ Test Helpers Module
 
 Provides reusable, typed helpers for test execution:
 
-- ``script_loader``  — load standalone scripts by path (importlib boilerplate)
+- ``script_loader``  — load standalone scripts by path (importlib boilerplate);
+  ``import_deprecated`` for modules being retired
 - ``gnn_samples``    — canonical sample GNN markdown content
 - ``mcp_stubs``      — in-memory MCP registry test double (``MCPTools``)
 - ``mcp_census``     — exact MCP census pin (``EXPECTED_MCP_TOOLS`` / ``EXPECTED_MCP_MODULES``)
@@ -18,7 +19,7 @@ from .gnn_samples import SAMPLE_GNN_CONTENT, write_sample_gnn_markdown
 from .mcp_census import CENSUS_SOURCE, EXPECTED_MCP_MODULES, EXPECTED_MCP_TOOLS
 from .mcp_stubs import FakeMCPTime, MCPTools
 from .render_recovery import render_gnn_files
-from .script_loader import load_module_from_path
+from .script_loader import import_deprecated, load_module_from_path
 
 
 def get_test_data_dir() -> Path:
@@ -67,6 +68,7 @@ __all__: list[str] = [
     "MCPTools",
     "FakeMCPTime",
     "load_module_from_path",
+    "import_deprecated",
     "write_sample_gnn_markdown",
     "render_gnn_files",
     "get_test_data_dir",

@@ -12,10 +12,7 @@ from gnn.validation.mcp import validate_gnn_file_mcp
 CONTENT = """## ModelName
 M
 ## StateSpaceBlock
-StateSpaceBlock {
- Name: s
- Dimensions: 0
-}
+s[0]
 ## Connections
 """
 
