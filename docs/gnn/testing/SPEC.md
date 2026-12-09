@@ -5,11 +5,11 @@ Testing strategy, coverage expectations, and quality gates for GNN.
 Complements `tests/` which holds the actual test suite.
 
 ## Coverage Gates
-- Coverage threshold enforced via `fail_under = 60` in `pyproject.toml`
+- Coverage threshold enforced via `fail_under = 75` in `pyproject.toml`
   `[tool.coverage.report]`. The key must live in the *report* section:
   coverage.py ignores it under `[tool.coverage.run]`, so a placement there
   never failed a build. pytest-cov reads the configured floor on every
-  `--cov` run, so the CI test lane and `just test-cov` fail below 60%
+  `--cov` run, so the CI test lane and `just test-cov` fail below 75%
   instead of merely reporting the number.
 - Real-implementation policy: tests exercise real dependencies. A missing
   surface must fail loudly rather than be skipped or substituted.

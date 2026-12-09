@@ -3,7 +3,7 @@
 The [native coverage observer](../../scripts/run_comprehensive_native_coverage.py)
 produces a separate comprehensive report for each supported Python environment.
 The existing core CI selector, its report, all coverage source/omit/exclude rules,
-and the enforced core 60% floor remain unchanged. Comprehensive acceptance enforces an 80% floor plus the strict
+and the enforced core 75% floor remain unchanged. Comprehensive acceptance enforces an 80% floor plus the strict
 **>80%** integer comparison independently on Python 3.12, 3.13 and 3.14.
 The [hosted workflow](../../.github/workflows/comprehensive-native-coverage.yml)
 uses independent jobs, checking out each exact candidate revision; every event
@@ -193,7 +193,7 @@ matching completed lane receipts and
 `complete_requested_optional_native_selection: true`. All requested lanes
 must select real tests and finish without failures, errors or skips. The
 original full-source denominator, exclusions and per-lane deadline also apply
-to these optional lanes. The existing core 60% gate remains unchanged; the
+to these optional lanes. The existing core 75% gate remains unchanged; the
 comprehensive union's 80% floor and strict integer comparison are checked
 separately, rather than imposing that floor on each small optional lane.
 The observer's zero exit status certifies the selected run and its receipts;
