@@ -11,9 +11,7 @@ from pathlib import Path
 from typing import Any
 
 from .structure import (
-    DirectedEdge,
     clamp01,
-    cycle_nodes,
     display_file_name,
     extract_content_from_dict,
 )
@@ -48,8 +46,7 @@ class SemanticValidator:
         warnings: list[Any] = []
 
         # Canonical markdown and parsed-model receipts share the same reference
-        # checks. Documents using the earlier block-section syntax continue
-        # through the existing rule set.
+        # checks; the rule table below adds the level-gated content checks.
         if re.search(r"^\s*## ", content, re.MULTILINE):
             from gnn.parsers.markdown_parser import MarkdownGNNParser
 
@@ -113,29 +110,9 @@ class SemanticValidator:
                 "validator": self._validate_basic_structure,
             },
             {
-                "name": "state_space_definitions",
-                "level": 1,  # Basic
-                "validator": self._validate_state_space_definitions,
-            },
-            {
-                "name": "connection_integrity",
-                "level": 2,  # Standard
-                "validator": self._validate_connection_integrity,
-            },
-            {
-                "name": "mathematical_consistency",
-                "level": 2,  # Standard
-                "validator": self._validate_mathematical_consistency,
-            },
-            {
                 "name": "active_inference_principles",
                 "level": 3,  # Strict
                 "validator": self._validate_active_inference_principles,
-            },
-            {
-                "name": "causal_relationships",
-                "level": 3,  # Strict
-                "validator": self._validate_causal_relationships,
             },
             {
                 "name": "advanced_mathematical_properties",
@@ -160,218 +137,6 @@ class SemanticValidator:
             r"StateSpaceBlock", content
         ):
             warnings.append("Model has StateSpaceBlocks but no Connections")
-
-        # Check for proper block structure
-        state_blocks = re.findall(r"StateSpaceBlock\s*\{([^}]*)\}", content)
-        for i, block in enumerate(state_blocks):
-            if not block.strip():
-                errors.append(f"Empty StateSpaceBlock at index {i}")
-
-        return {"errors": errors, "warnings": warnings}
-
-    def _validate_state_space_definitions(self, content: str) -> dict[str, Any]:
-        """Validate state space definitions."""
-        errors: list[Any] = []
-        warnings: list[Any] = []
-
-        # Extract state blocks
-        state_blocks = re.findall(r"StateSpaceBlock\s*\{([^}]*)\}", content)
-
-        for i, block in enumerate(state_blocks):
-            # Check for required fields
-            if not re.search(r"Name:", block):
-                errors.append(f"StateSpaceBlock at index {i} missing Name field")
-
-            if not re.search(r"Dimensions:", block):
-                errors.append(f"StateSpaceBlock at index {i} missing Dimensions field")
-
-            # Check dimensions format
-            dim_match = re.search(r"Dimensions:\s*([^\n]+)", block)
-            if dim_match:
-                dims_str = dim_match.group(1).strip()
-                try:
-                    dims = [int(d.strip()) for d in dims_str.split(",")]
-                    if any(d <= 0 for d in dims):
-                        errors.append(
-                            f"StateSpaceBlock at index {i} has non-positive dimensions: {dims_str}"
-                        )
-                except ValueError:
-                    errors.append(
-                        f"StateSpaceBlock at index {i} has invalid dimensions format: {dims_str}"
-                    )
-
-        return {"errors": errors, "warnings": warnings}
-
-    def _validate_connection_integrity(self, content: str) -> dict[str, Any]:
-        """Validate connection integrity."""
-        errors: list[Any] = []
-        warnings: list[Any] = []
-
-        # Extract state blocks and connections
-        state_blocks = re.findall(r"StateSpaceBlock\s*\{([^}]*)\}", content)
-        connections = re.findall(r"Connection\s*\{([^}]*)\}", content)
-
-        # Extract block names
-        block_names: list[Any] = []
-        for block in state_blocks:
-            name_match = re.search(r"Name:\s*([^\n]+)", block)
-            if name_match:
-                block_names.append(name_match.group(1).strip())
-
-        # Check connections
-        for i, conn in enumerate(connections):
-            # Check for required fields
-            if not re.search(r"From:", conn):
-                errors.append(f"Connection at index {i} missing From field")
-
-            if not re.search(r"To:", conn):
-                errors.append(f"Connection at index {i} missing To field")
-
-            # Check if referenced blocks exist
-            from_match = re.search(r"From:\s*([^\n]+)", conn)
-            to_match = re.search(r"To:\s*([^\n]+)", conn)
-
-            if from_match and from_match.group(1).strip() not in block_names:
-                errors.append(
-                    f"Connection {i} references non-existent 'From' block: {from_match.group(1).strip()}"
-                )
-
-            if to_match and to_match.group(1).strip() not in block_names:
-                errors.append(
-                    f"Connection {i} references non-existent 'To' block: {to_match.group(1).strip()}"
-                )
-
-        # Check for isolated blocks
-        connected_blocks: set[Any] = set()
-        for conn in connections:
-            from_match = re.search(r"From:\s*([^\n]+)", conn)
-            to_match = re.search(r"To:\s*([^\n]+)", conn)
-
-            if from_match:
-                connected_blocks.add(from_match.group(1).strip())
-            if to_match:
-                connected_blocks.add(to_match.group(1).strip())
-
-        isolated_blocks = [name for name in block_names if name not in connected_blocks]
-        if isolated_blocks:
-            warnings.append(
-                f"Isolated blocks with no connections: {', '.join(isolated_blocks)}"
-            )
-
-        return {"errors": errors, "warnings": warnings}
-
-    def _validate_mathematical_consistency(self, content: str) -> dict[str, Any]:
-        """Validate mathematical consistency."""
-        errors: list[Any] = []
-        warnings: list[Any] = []
-
-        # Extract state blocks and connections
-        state_blocks = re.findall(r"StateSpaceBlock\s*\{([^}]*)\}", content)
-        connections = re.findall(r"Connection\s*\{([^}]*)\}", content)
-
-        # Extract block dimensions
-        block_dims: dict[Any, Any] = {}
-        for block in state_blocks:
-            name_match = re.search(r"Name:\s*([^\n]+)", block)
-            dim_match = re.search(r"Dimensions:\s*([^\n]+)", block)
-
-            if name_match and dim_match:
-                name = name_match.group(1).strip()
-                try:
-                    dims = [
-                        int(d.strip()) for d in dim_match.group(1).strip().split(",")
-                    ]
-                    block_dims[name] = dims
-                except ValueError:
-                    logger.debug(
-                        "Non-integer dimensions for '%s', skipping compatibility check",
-                        name,
-                    )
-
-        # Check connection dimension compatibility
-        for i, conn in enumerate(connections):
-            from_match = re.search(r"From:\s*([^\n]+)", conn)
-            to_match = re.search(r"To:\s*([^\n]+)", conn)
-            mapping_match = re.search(r"Mapping:\s*([^\n]+)", conn)
-
-            if from_match and to_match:
-                from_block = from_match.group(1).strip()
-                to_block = to_match.group(1).strip()
-
-                if from_block in block_dims and to_block in block_dims:
-                    from_dims = block_dims[from_block]
-                    to_dims = block_dims[to_block]
-
-                    # Check if mapping is specified
-                    if mapping_match:
-                        mapping = mapping_match.group(1).strip()
-                        # Validate mapping specification
-                        valid_mappings: list[Any] = [
-                            "identity",
-                            "transpose",
-                            "reshape",
-                            "broadcast",
-                            "reduce",
-                        ]
-                        mapping_lower = mapping.lower()
-
-                        if mapping_lower == "identity":
-                            # Identity mapping: dimensions must match exactly
-                            if from_dims != to_dims:
-                                errors.append(
-                                    f"Connection {i} uses 'identity' mapping but dimensions don't match: {from_dims} -> {to_dims}"
-                                )
-                        elif mapping_lower == "transpose":
-                            # Transpose mapping: must be 2D and dimensions reversed
-                            if len(from_dims) != 2 or len(to_dims) != 2:
-                                errors.append(
-                                    f"Connection {i} uses 'transpose' mapping on non-2D tensors"
-                                )
-                            elif from_dims != list(reversed(to_dims)):
-                                errors.append(
-                                    f"Connection {i} uses 'transpose' but dimensions are not reversed: {from_dims} -> {to_dims}"
-                                )
-                        elif mapping_lower == "reshape":
-                            # Reshape mapping: total elements must match
-                            from_total = 1
-                            to_total = 1
-                            for d in from_dims:
-                                from_total *= d
-                            for d in to_dims:
-                                to_total *= d
-                            if from_total != to_total:
-                                errors.append(
-                                    f"Connection {i} uses 'reshape' but total elements differ: {from_total} vs {to_total}"
-                                )
-                        elif mapping_lower == "broadcast":
-                            # Broadcast mapping: target dimensions must be >= source
-                            for j, (from_dim, to_dim) in enumerate(
-                                zip(from_dims, to_dims)
-                            ):
-                                if to_dim < from_dim:
-                                    warnings.append(
-                                        f"Connection {i} uses 'broadcast' but dimension {j} shrinks: {from_dim} -> {to_dim}"
-                                    )
-                        elif mapping_lower == "reduce":
-                            # Reduce mapping: source dimensions can be larger.
-                            continue
-                        elif mapping_lower not in valid_mappings:
-                            warnings.append(
-                                f"Connection {i} uses unknown mapping type: '{mapping}' (supported: {valid_mappings})"
-                            )
-                    else:
-                        # Default mapping: check if dimensions match
-                        if len(from_dims) != len(to_dims):
-                            warnings.append(
-                                f"Connection {i} between blocks with different dimension counts: {from_block}({len(from_dims)}) -> {to_block}({len(to_dims)})"
-                            )
-
-                        # Check if dimensions are compatible
-                        for j, (from_dim, to_dim) in enumerate(zip(from_dims, to_dims)):
-                            if from_dim != to_dim:
-                                warnings.append(
-                                    f"Connection {i} has mismatched dimensions at index {j}: {from_dim} -> {to_dim}"
-                                )
 
         return {"errors": errors, "warnings": warnings}
 
@@ -409,39 +174,6 @@ class SemanticValidator:
         if not has_free_energy:
             warnings.append(
                 "Active Inference model does not explicitly mention free energy minimization"
-            )
-
-        return {"errors": errors, "warnings": warnings}
-
-    def _validate_causal_relationships(self, content: str) -> dict[str, Any]:
-        """Validate causal relationships in the model."""
-        errors: list[Any] = []
-        warnings: list[Any] = []
-
-        # Extract connections
-        connections = re.findall(r"Connection\s*\{([^}]*)\}", content)
-
-        # Check for circular dependencies with exact cycle membership
-        endpoints: list[str] = []
-        seen_endpoints: set[str] = set()
-        edges: list[DirectedEdge] = []
-        for conn in connections:
-            from_match = re.search(r"From:\s*([^\n]+)", conn)
-            to_match = re.search(r"To:\s*([^\n]+)", conn)
-
-            if from_match and to_match:
-                from_block = from_match.group(1).strip()
-                to_block = to_match.group(1).strip()
-                for endpoint in (from_block, to_block):
-                    if endpoint not in seen_endpoints:
-                        seen_endpoints.add(endpoint)
-                        endpoints.append(endpoint)
-                edges.append(DirectedEdge(source=from_block, target=to_block))
-
-        cycles = cycle_nodes(endpoints, edges)
-        if cycles:
-            warnings.append(
-                f"Potential circular dependencies detected in blocks: {', '.join(cycles)}"
             )
 
         return {"errors": errors, "warnings": warnings}

@@ -2,12 +2,21 @@
 """
 Type checker analysis utilities for GNN models.
 
-These functions provide variable and connection analysis as well as
-computational complexity estimation. They are imported by the step orchestrator
-to keep the numbered script thin.
+Deprecated (core-021): nothing in the pipeline imports this module; the type
+checker uses ``gnn.type_checker.estimation`` and the parsed-model analysis in
+``gnn.type_checker.checking``. Importing it warns and it will be removed in the
+next minor release.
 """
 
+import warnings
 from typing import Any, Dict, List
+
+warnings.warn(
+    f"{__name__} is deprecated and will be removed in the next minor release; "
+    "use gnn.type_checker.estimation and gnn.type_checker.checking",
+    DeprecationWarning,
+    stacklevel=2,
+)
 
 
 def analyze_variable_types(variables: List[Dict[str, Any]]) -> Dict[str, Any]:

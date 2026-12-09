@@ -27,7 +27,6 @@ from .semantic_validator import (
     process_semantic_validation,
     validate_content,
 )
-from .simple import SimpleValidator
 from .workflow import StageServices, validate_directory
 
 
@@ -86,12 +85,24 @@ def process_validation(
     )
 
 
+def __getattr__(name: str) -> Any:
+    """Keep ``gnn.validation.SimpleValidator`` importable while it is deprecated.
+
+    It is no longer imported eagerly (or listed in ``__all__``), so only code that
+    asks for it imports ``gnn.validation.simple`` and sees its DeprecationWarning.
+    """
+    if name == "SimpleValidator":
+        from .simple import SimpleValidator
+
+        return SimpleValidator
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+
+
 # Re-export main classes and functions
 __all__: list[str] = [
     "__version__",
     "FEATURES",
     "SemanticValidator",
-    "SimpleValidator",
     "PerformanceProfiler",
     "check_b_orientation",
     "validate_content",
