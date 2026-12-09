@@ -156,7 +156,7 @@ class SectionParsersMixin:
                     data_type = match.group(4)
                     description = match.group(5)
                 else:
-                    # Names the legacy pattern misses (``s'[2]``) are read
+                    # Names the variable regex above misses (``s'[2]``) are read
                     # with the shared grammar (gnn.parsers.line_grammar).
                     assert head is not None
                     name, dims_str = head

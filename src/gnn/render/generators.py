@@ -165,7 +165,7 @@ def generate_pymdp_code(
     spec_matrices = _spec_pomdp_matrices(model_data)
     if spec_matrices:
         # The spec carries its own matrices: render them with the pymdp
-        # 1.0.0 renderer instead of the legacy template's demo values.
+        # 1.0.0 renderer instead of the built-in template's demo values.
         missing = [name for name in ("A", "B", "D") if name not in spec_matrices]
         if missing:
             raise ValueError(
@@ -182,7 +182,7 @@ def generate_pymdp_code(
         return code
     logger.warning(
         "generate_pymdp_code: specification has no initialparameterization "
-        "matrices; emitting the legacy demonstration template"
+        "matrices; emitting the built-in demonstration template"
     )
     try:
         # Import the template
