@@ -97,3 +97,13 @@ class TestMatrixToJulia:
         # The function attempts literal_eval for strings
         result = _matrix_to_julia(data)
         assert result == "[0.9 0.1; 0.1 0.9]"
+
+    def test_unparseable_string_raises(self) -> None:
+        """core-051: an unparseable literal is refused, never emitted as Julia source."""
+        import pytest
+
+        from gnn.render.generators import _matrix_to_julia as shared
+
+        assert _matrix_to_julia is shared
+        with pytest.raises(ValueError, match="could not be safely parsed"):
+            _matrix_to_julia("[[0.9, 0.1], [0.1")
