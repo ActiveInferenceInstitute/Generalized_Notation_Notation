@@ -26,8 +26,8 @@ type_checker/
 │   └── report_markdown.py   # Text reporting
 ├── processor.py             # Public checking facade
 ├── resource_estimator.py    # Resource estimator CLI facade
-├── estimation_strategies.py # Public strategy exports
-├── analysis_utils.py        # Variable/connection/complexity analysis helpers
+├── estimation_strategies.py # Deprecated re-export of estimation.strategies (warns on import)
+├── analysis_utils.py        # Deprecated (warns on import): variable/connection/complexity helpers
 ├── output_utils.py          # Per-file + cross-file report renderers
 ├── visualizer.py            # Mosaics, pies, radars, baseball cards
 ├── cli.py                   # `python -m type_checker.cli` entry point

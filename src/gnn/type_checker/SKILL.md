@@ -32,7 +32,7 @@ print(summarize_type_check_results({"validation_results": [result]}))
 
 ## Features
 - **Visual Synthesis**: Constructs isolated Model Baseball Cards tracking matrices, parameters, FLOPS and validity using Matplotlib abstractions directly embedded into the generated output markdown.
-- **Resource Analytics**: Estimates accurate floating point requirements linking straight into `estimation_strategies.py` natively.
+- **Resource Analytics**: Estimates accurate floating point requirements from `estimation/strategies.py`.
 - **Strict Parsing Evaluation**: Prevents ambiguous mathematical strings from triggering false type checks.
 
 

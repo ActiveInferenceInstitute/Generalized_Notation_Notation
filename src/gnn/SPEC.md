@@ -37,7 +37,7 @@ Do not assume the two lists stay identical: lightweight discovery favors typical
 | Types | `types.py` | Shared data classes (`ParsedGNN`, `ValidationResult`, etc.). **`GNNFormat` is defined in `parsers/common.py`** and re-exported from `types.py` for consumers that import domain types from one place. |
 | Parser | `parsers/basic.py` | GNN file parsing, format detection, validation entry point (structural/formal surface) |
 | Schema Validator | `schema_validator/` | Full `GNNParser` (`syntax.py`) with section-level parsing, `GNNValidator` (`validator.py`) for multi-level validation |
-| Simple Validator | `validation/simple.py` | Lightweight recovery validator without complex dependencies |
+| Simple Validator | `validation/simple.py` | Deprecated (warns on import; removal next minor release): lightweight validator without complex dependencies |
 | Processor | `processor.py` | Lightweight GNN directory processing and file discovery |
 | Core Processor | `core_processor.py` | Full pipeline orchestration with phased processing |
 | Processors | `mcp/processors.py` | Enhanced processing with round-trip and cross-format support |

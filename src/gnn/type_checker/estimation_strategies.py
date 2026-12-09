@@ -1,8 +1,12 @@
 """
 Pure computational strategies for estimating GNN resource requirements.
+
+Deprecated (core-021): a re-export shim of ``gnn.type_checker.estimation.strategies``.
+Importing it warns and it will be removed in the next minor release.
 """
 
 # Re-export from the estimation subpackage.
+import warnings
 from typing import Any
 
 from .estimation.strategies import (
@@ -16,6 +20,13 @@ from .estimation.strategies import (
     estimate_memory,
     estimate_model_overhead,
     estimate_storage,
+)
+
+warnings.warn(
+    f"{__name__} is deprecated and will be removed in the next minor release; "
+    "import from gnn.type_checker.estimation.strategies",
+    DeprecationWarning,
+    stacklevel=2,
 )
 
 __all__: list[Any] = [
