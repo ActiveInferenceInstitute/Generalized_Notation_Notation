@@ -201,3 +201,30 @@ def test_explicit_pin_path_ignores_the_dependency(tmp_path: Path) -> None:
     _pin_file(tmp_path, OTHER)
     report = check_importer(tmp_path, pin_path=Path(".github/gnn-pin.json"))
     assert "pin-conflict" not in {f["code"] for f in report["findings"]}
+
+
+def test_tool_gnn_spec_files_are_authoritative(tmp_path: Path) -> None:
+    body = UV_SOURCE + '\n[tool.gnn]\nspec_files = ["course/model.md"]\n'
+    _project(tmp_path, body)  # also writes models/m.gnn.md, which must be ignored
+    model = tmp_path / "course" / "model.md"
+    model.parent.mkdir()
+    model.write_text(SPEC, encoding="utf-8")
+    report = check_importer(tmp_path, expected_commit=COMMIT)
+    assert report["ok"], report["findings"]
+    assert report["specs"]["files"] == ["course/model.md"]
+    assert report["pin"]["spec_files"] == ["course/model.md"]
+
+
+def test_tool_gnn_empty_spec_files_disables_discovery(tmp_path: Path) -> None:
+    _project(tmp_path, UV_SOURCE + "\n[tool.gnn]\nspec_files = []\n")
+    report = check_importer(tmp_path)
+    assert report["specs"]["count"] == 0
+
+
+@pytest.mark.parametrize(
+    "declared", ['["../outside.md"]', '["/abs.md"]', "3", '["a.md", "a.md"]']
+)
+def test_tool_gnn_spec_files_unsafe_or_malformed(tmp_path: Path, declared: str) -> None:
+    _project(tmp_path, UV_SOURCE + f"\n[tool.gnn]\nspec_files = {declared}\n")
+    with pytest.raises(PinError):
+        read_dependency_pin(tmp_path / "pyproject.toml")

@@ -49,7 +49,9 @@ requirement in `pyproject.toml`. The report then names `pyproject.toml` with
 tag is satisfied only when the expected commit is also given and matches. A GNN
 source with only a branch or tag is `pin-unreadable`, and a short revision is
 `pin-commit-shape`. A pin file still takes precedence; a dependency that names a
-different commit is `pin-conflict`.
+different commit is `pin-conflict`. Name the specifications with
+`[tool.gnn] spec_files = ["models/a.md"]` (same rules as a pin file's `spec_files`);
+without it the reader discovers `*.gnn.md`.
 Add `--require-pointer` where the consumer declares a `.github/GNN.md` pointer.
 Use `--workflow` and `--job` to verify its exact workflow path and job key
 against values you expect. A passing report checks declarations and model

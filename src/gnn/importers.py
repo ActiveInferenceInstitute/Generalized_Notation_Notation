@@ -424,7 +424,8 @@ def read_dependency_pin(path: Path) -> Optional[ImporterPin]:
     Looks in ``[tool.uv.sources]``, ``[tool.poetry.dependencies]`` (and Poetry
     groups) and PEP 508 requirements in ``[project]`` dependencies, optional
     dependencies and ``[dependency-groups]``. Returns ``None`` when no source
-    names the GNN upstream.
+    names the GNN upstream. An optional ``[tool.gnn] spec_files`` names the
+    specifications, with the same rules as a pin file's ``spec_files``.
 
     Raises:
         PinError: the file is not TOML, a GNN source records no ``rev``
@@ -495,11 +496,27 @@ def read_dependency_pin(path: Path) -> Optional[ImporterPin]:
             f"{path}: GNN dependency sources disagree: "
             + "; ".join(f"{where} = {rev}" for where, _, rev in found)
         )
+    raw: Dict[str, Any] = {"dependency_sources": [where for where, _, _ in found]}
+    gnn_table = _toml_table(tool, "gnn")
+    spec_files: List[str] = []
+    if "spec_files" in gnn_table:
+        declared = gnn_table["spec_files"]
+        if isinstance(declared, str):
+            declared = [declared]
+        if not isinstance(declared, list):
+            raise PinError(
+                f"{path}: [tool.gnn] spec_files must be a string or list of strings"
+            )
+        spec_files = [_relative_source_name(item) for item in declared]
+        if len(set(spec_files)) != len(spec_files):
+            raise PinError(f"{path}: [tool.gnn] spec_files contains duplicate paths")
+        raw["spec_files"] = spec_files
     return ImporterPin(
         path=path,
         commit=revisions[0],
         repository=found[0][1],
-        raw={"dependency_sources": [where for where, _, _ in found]},
+        spec_files=tuple(spec_files),
+        raw=raw,
         kind="dependency",
     )
 
