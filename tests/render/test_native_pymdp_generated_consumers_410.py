@@ -338,7 +338,11 @@ def test_saved_pymdp_authored_display_text_is_literal_data_in_every_public_slot(
     generated_path = eval(
         compile(expression, str(path), "eval"), {"Path": Path, "os": os}
     )
-    assert generated_path == Path(f"output/pymdp_simulations/{spec['model_name']}")
+    # Path separators and ":" in the name become "_" (core-052).
+    expected_name = spec["model_name"]
+    for separator in ("/", "\\", ":"):
+        expected_name = expected_name.replace(separator, "_")
+    assert generated_path == Path(f"output/pymdp_simulations/{expected_name}")
     assert pickle.dumps(spec, protocol=5) == before
     assert not (tmp_path / "output").exists()
 

@@ -400,10 +400,14 @@ def _default_output_path(model_name: Any) -> str:
     """Return the default ``output/pymdp_simulations/<name>`` path for a model.
 
     The authored name is kept as written (spaces, Unicode, quotes) except
-    that ``/`` becomes ``_`` and an empty, ``.`` or ``..`` name becomes
-    ``GNN_Model``, so the default path cannot leave ``pymdp_simulations/``.
+    that the path separators ``/`` and ``\\`` and the Windows drive marker
+    ``:`` become ``_`` and an empty, ``.`` or ``..`` name becomes
+    ``GNN_Model``, so the default path cannot leave ``pymdp_simulations/`` on
+    any operating system.
     """
-    name = str(model_name).replace("/", "_")
+    name = str(model_name)
+    for separator in ("/", "\\", ":"):
+        name = name.replace(separator, "_")
     if name.strip() in {"", ".", ".."}:
         name = "GNN_Model"
     return f"output/pymdp_simulations/{name}"

@@ -1,10 +1,10 @@
-"""core-045: the default pymdp output path stays inside output/pymdp_simulations/."""
+"""core-045/core-052: the default pymdp output path stays inside output/pymdp_simulations/."""
 
 from __future__ import annotations
 
 import ast
 import os
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 
 import pytest
 
@@ -27,12 +27,20 @@ BASE = Path("output/pymdp_simulations")
         (".", "GNN_Model"),
         ("", "GNN_Model"),
         ("Asymmetric observations Ω", "Asymmetric observations Ω"),
+        ("..\\x", ".._x"),
+        ("C:\\x", "C__x"),
+        ("C:", "C_"),
+        ("\\\\server\\share", "__server_share"),
     ],
 )
 def test_default_output_path_cannot_leave_base(name: str, expected: str) -> None:
     path = Path(_default_output_path(name))
     assert path == BASE / expected
     assert path.parent == BASE
+    # core-052: the same string stays inside the base under Windows path rules.
+    windows = PureWindowsPath(_default_output_path(name))
+    assert windows.parent == PureWindowsPath(BASE)
+    assert not windows.drive
 
 
 @pytest.mark.parametrize("mode", ["pipeline", "standalone"])
