@@ -86,7 +86,7 @@ def process_validation(
 
 
 def __getattr__(name: str) -> Any:
-    """Keep ``gnn.validation.SimpleValidator`` importable while it is deprecated.
+    """Keep ``gnn.validation.SimpleValidator`` importable until its scheduled removal.
 
     It is no longer imported eagerly (or listed in ``__all__``), so only code that
     asks for it imports ``gnn.validation.simple`` and sees its DeprecationWarning.

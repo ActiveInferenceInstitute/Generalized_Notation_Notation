@@ -75,14 +75,14 @@ def import_deprecated(module_name: str) -> ModuleType:
 
     pytest.ini turns ``DeprecationWarning`` into an error. Modules being
     retired (core-021) warn with the message ``"<dotted module> is
-    deprecated"``; this ignores exactly that message for exactly that import,
+    scheduled for removal"``; this ignores exactly that message for exactly that import,
     so any other deprecated use still fails the suite. It works before and
     after the warning is added.
     """
     with warnings.catch_warnings():
         warnings.filterwarnings(
             "ignore",
-            message=re.escape(f"{module_name} is deprecated"),
+            message=re.escape(f"{module_name} is scheduled for removal"),
             category=DeprecationWarning,
         )
         return importlib.import_module(module_name)

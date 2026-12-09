@@ -69,4 +69,4 @@ python src/gnn/5_type_checker.py --estimate-resources
 
 ## Public Facades
 
-`processor.py` and `resource_estimator.py` expose current public imports (`estimation_strategies.py` is a deprecated re-export that warns on import) while delegating implementation to the `.checking` and `.estimation` subpackages. The package root (`__init__.py`) exports `GNNTypeChecker`, `estimate_file_resources`, `extract_gnn_dimensions`, `validate_dimension_compatibility`, `summarize_type_check_results`, and the `ValidationSummary` / `ResourceEstimate` TypedDicts.
+`processor.py` and `resource_estimator.py` expose current public imports (`estimation_strategies.py` is a re-export that warns on import and is scheduled for removal) while delegating implementation to the `.checking` and `.estimation` subpackages. The package root (`__init__.py`) exports `GNNTypeChecker`, `estimate_file_resources`, `extract_gnn_dimensions`, `validate_dimension_compatibility`, `summarize_type_check_results`, and the `ValidationSummary` / `ResourceEstimate` TypedDicts.
