@@ -25,7 +25,10 @@ uv run --frozen --no-sync gnn health
 
 `preflight` checks the repository configuration and available tools. `health` reports
 renderer and dependency availability; an unavailable optional backend is not the same
-as a successful execution.
+as a successful execution. `preflight` exits 0 when everything is available, 2 when
+only optional items are missing (for example the `torch` extra or the `ollama` tool),
+and 1 when a required check fails. `health` is informational: it exits 2 whenever
+something is missing or failing, and 1 only with `--strict`.
 
 ## 3. Validate a maintained model
 
