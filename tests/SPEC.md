@@ -9,7 +9,7 @@ duplicate their changing counts.
 
 ### Core Infrastructure
 - `runner.py` - `run_tests()` mode routing; re-exports the canonical `TestRunner` from `infrastructure/`
-- `test_runner_modular.py` - `_ModularTestRunner` (category execution) + `create_test_runner` factory
+- `runner_modular.py` - `_ModularTestRunner` (category execution) + `create_test_runner` factory
 - `test_runner_modes.py` - fast / comprehensive / reliable mode implementations
 - `categories.py` - typed `MODULAR_TEST_CATEGORIES` routing table (`TestCategory`) + `missing_category_files()` drift detector
 - `infrastructure/` - canonical `TestRunner`, config dataclasses, resource monitor, report generators, output parsers

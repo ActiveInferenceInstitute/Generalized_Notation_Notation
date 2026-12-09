@@ -210,7 +210,7 @@ def run_comprehensive_tests(
     """
     logger.info("Running comprehensive test suite (all categories)")
 
-    from .test_runner_modular import _ModularTestRunner
+    from .runner_modular import _ModularTestRunner
 
     class ComprehensiveArgs:
         def __init__(self, output_dir: Any, verbose: Any) -> None:

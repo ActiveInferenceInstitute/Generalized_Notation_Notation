@@ -21,7 +21,7 @@ from tests.categories import (
 )
 
 if TYPE_CHECKING:
-    from tests.test_runner_modular import _ModularTestRunner
+    from tests.runner_modular import _ModularTestRunner
 
 
 pytestmark = pytest.mark.fast
@@ -87,7 +87,7 @@ def test_missing_category_files_with_isolated_categories(
 
 def _make_runner() -> _ModularTestRunner:
     """Minimal _ModularTestRunner for warning-contract tests."""
-    from tests.test_runner_modular import _ModularTestRunner
+    from tests.runner_modular import _ModularTestRunner
 
     return _ModularTestRunner(
         SimpleNamespace(output_dir="unused"), logging.getLogger("contract-test")
@@ -110,7 +110,7 @@ def test_startup_drift_warning_reports_missing_entries(
     caplog: pytest.LogCaptureFixture, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """_warn_stale_category_files surfaces routing-table drift at startup."""
-    import tests.test_runner_modular as runner_mod
+    import tests.runner_modular as runner_mod
 
     monkeypatch.setattr(
         runner_mod,

@@ -100,7 +100,7 @@ success = run_tests(
 #### `create_test_runner(args, logger) -> ModularTestRunner`
 **Description**: Factory that returns a `_ModularTestRunner` for category-based test execution.
 
-**Defined in**: [`test_runner_modular.py`](../../../tests/test_runner_modular.py). The package [`__init__.py`](../../../tests/__init__.py) imports it from there separately from `runner.run_tests` (which lives in [`runner.py`](../../../tests/runner.py)); a single combined import would fail because `create_test_runner` is not defined on `runner`.
+**Defined in**: [`runner_modular.py`](../../../tests/runner_modular.py). The package [`__init__.py`](../../../tests/__init__.py) imports it from there separately from `runner.run_tests` (which lives in [`runner.py`](../../../tests/runner.py)); a single combined import would fail because `create_test_runner` is not defined on `runner`.
 
 **Parameters**:
 - `args`: Parsed arguments (e.g. from the pipeline CLI)
@@ -381,7 +381,7 @@ flowchart TD
     B -->|"comprehensive=True"| D["run_comprehensive_tests()"]
     B -->|"recovery"| E["run_fast_reliable_tests()"]
     
-    C --> F["_ModularTestRunner<br/>(test_runner_modular.py)"]
+    C --> F["_ModularTestRunner<br/>(runner_modular.py)"]
     D --> F
     E --> F
     
@@ -408,7 +408,7 @@ flowchart TD
 - **run_fast_pipeline_tests()**: Default mode - fast tests for quick pipeline validation
 - **run_comprehensive_tests()**: Comprehensive mode - all tests with full coverage
 - **run_fast_reliable_tests()**: Recovery mode - essential tests only
-- **_ModularTestRunner**: Category-based test execution with resource monitoring (defined in `test_runner_modular.py`, routed by the typed category table in `categories.py`)
+- **_ModularTestRunner**: Category-based test execution with resource monitoring (defined in `runner_modular.py`, routed by the typed category table in `categories.py`)
 - **TestRunner** (`infrastructure/test_runner.py`): Single-source pytest subprocess runner with thread-safe execution history; builds commands with `--log-cli-level=WARNING` and generates execution reports. Re-exported by `tests.runner`
 - **pytest**: Test framework for actual test discovery and execution
 
@@ -422,7 +422,7 @@ flowchart TD
 
 **runner.py** (Core Implementation):
 - Contains `run_tests()`, which routes the fast/comprehensive/reliable modes and applies the zero-tests-collected auto-fallback
-- Re-exports the mode functions from `test_runner_modes.py` and `create_test_runner` from `test_runner_modular.py`
+- Re-exports the mode functions from `test_runner_modes.py` and `create_test_runner` from `runner_modular.py`
 - Re-exports the canonical `TestRunner` and `check_test_dependencies` from `infrastructure/`
 - No execution logic of its own beyond routing and dependency checks
 
@@ -430,7 +430,7 @@ flowchart TD
 - Implements `run_fast_pipeline_tests()`, `run_comprehensive_tests()`, and `run_fast_reliable_tests()`
 - Composes reports from `infrastructure/` report generators
 
-**test_runner_modular.py** (Category Execution):
+**runner_modular.py** (Category Execution):
 - Implements `_ModularTestRunner` for category-based execution with resource monitoring, per-category timeouts, and fallback recovery
 - Provides the `create_test_runner()` factory
 
