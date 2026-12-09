@@ -10,8 +10,11 @@ not resolve).
 
 from __future__ import annotations
 
+import importlib
 import importlib.util
+import re
 import sys
+import warnings
 from pathlib import Path
 from types import ModuleType
 
@@ -65,3 +68,21 @@ def load_module_from_path(
 
 
 __all__ = ["load_module_from_path"]
+
+
+def import_deprecated(module_name: str) -> ModuleType:
+    """Import a module that is (or is about to be) deprecated, for its own tests.
+
+    pytest.ini turns ``DeprecationWarning`` into an error. Modules being
+    retired (core-021) warn with the message ``"<dotted module> is
+    deprecated"``; this ignores exactly that message for exactly that import,
+    so any other deprecated use still fails the suite. It works before and
+    after the warning is added.
+    """
+    with warnings.catch_warnings():
+        warnings.filterwarnings(
+            "ignore",
+            message=re.escape(f"{module_name} is deprecated"),
+            category=DeprecationWarning,
+        )
+        return importlib.import_module(module_name)

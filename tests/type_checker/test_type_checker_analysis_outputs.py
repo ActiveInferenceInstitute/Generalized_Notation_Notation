@@ -15,11 +15,12 @@ from typing import Any
 import pytest
 
 from gnn.type_checker import output_utils as ou
-from gnn.type_checker.analysis_utils import (
-    analyze_connections,
-    analyze_variable_types,
-    estimate_computational_complexity,
-)
+from tests.helpers import import_deprecated
+
+_analysis_utils = import_deprecated("gnn.type_checker.analysis_utils")
+analyze_connections = _analysis_utils.analyze_connections
+analyze_variable_types = _analysis_utils.analyze_variable_types
+estimate_computational_complexity = _analysis_utils.estimate_computational_complexity
 
 # --- analyze_variable_types --------------------------------------------------
 

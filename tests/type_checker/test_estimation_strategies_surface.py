@@ -9,8 +9,10 @@ from __future__ import annotations
 
 import inspect
 
-from gnn.type_checker import estimation_strategies
 from gnn.type_checker.estimation import strategies
+from tests.helpers import import_deprecated
+
+estimation_strategies = import_deprecated("gnn.type_checker.estimation_strategies")
 
 
 def test_advertised_names_match_subpackage_implementations() -> None:

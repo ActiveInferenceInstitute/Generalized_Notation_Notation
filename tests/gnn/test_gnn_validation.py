@@ -11,6 +11,8 @@ from typing import Any
 
 import pytest
 
+from tests.helpers import import_deprecated
+
 # Add src to path for imports
 sys.path.insert(0, str(Path(__file__).parent.parent.parent))
 
@@ -48,14 +50,14 @@ class TestGNNSimpleValidator:
     @pytest.mark.unit
     def test_simple_validator_imports(self) -> Any:
         """Test that simple validator can be imported."""
-        from gnn.validation import simple
+        simple = import_deprecated("gnn.validation.simple")
 
         assert hasattr(simple, "SimpleValidator")
 
     @pytest.mark.unit
     def test_simple_validator_instantiation(self) -> Any:
         """Test SimpleValidator instantiation."""
-        from gnn.validation import SimpleValidator
+        SimpleValidator = import_deprecated("gnn.validation.simple").SimpleValidator
 
         validator = SimpleValidator()
 
@@ -66,7 +68,7 @@ class TestGNNSimpleValidator:
     @pytest.mark.unit
     def test_simple_validation(self, sample_gnn_files: Any) -> Any:
         """Test simple validation functionality."""
-        from gnn.validation import SimpleValidator
+        SimpleValidator = import_deprecated("gnn.validation.simple").SimpleValidator
 
         validator = SimpleValidator()
 

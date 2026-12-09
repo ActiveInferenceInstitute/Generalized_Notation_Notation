@@ -20,22 +20,15 @@ class TestValidationOverall:
     def valid_gnn_content(self) -> str:
         return """
 # Valid Model
-ModelName: TestModel
+## ModelName
+TestModel
 
-StateSpaceBlock {
-    Name: block1
-    Dimensions: 1
-}
+## StateSpaceBlock
+s[2,type=float]
+o[2,type=float]
 
-StateSpaceBlock {
-    Name: block2
-    Dimensions: 1
-}
-
-Connection {
-    From: block1
-    To: block2
-}
+## Connections
+s>o
 """
 
     @pytest.fixture
