@@ -65,7 +65,7 @@ ROOT = Path(__file__).resolve().parents[1]
 REGISTRY = ROOT / "docs" / "downstream" / "importers.json"
 PROSE = ROOT / "docs" / "downstream" / "README.md"
 BOOTSTRAP = ROOT / "interop" / "gnn_bootstrap.py"
-BOOTSTRAP_SHA256 = "e04e9114c860a622f26ee8d323ac44b77c6484f5a29bdc7654fb298a9b58c3b2"
+BOOTSTRAP_SHA256 = "0f3b31109801c3decf3fd3c5803743cececaf0b1bdfd8c0f47d8211edad9d0f9"
 UPSTREAM_REPOSITORY = "ActiveInferenceInstitute/Generalized_Notation_Notation"
 SOURCE_MANIFEST_SCHEMA = "gnn-importer-source/v1"
 
@@ -307,6 +307,17 @@ def check_schema(registry: Dict[str, Any], findings: Findings) -> None:
             "row-spec-count",
             f"{repo}: specs.count must be a non-negative integer",
         )
+        conformance = row.get("conformance")
+        if not row.get("archived", False):
+            _require(
+                isinstance(conformance, dict)
+                and isinstance(conformance.get("local_arm"), str)
+                and bool(conformance["local_arm"].strip()),
+                findings,
+                "conformance-local-arm",
+                f"{repo}: an active row must record conformance.local_arm, "
+                "the local command that runs its GNN conformance",
+            )
         pin = row.get("pin")
         if pin is None:
             _require(

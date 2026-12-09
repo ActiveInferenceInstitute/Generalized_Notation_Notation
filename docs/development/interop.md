@@ -95,7 +95,7 @@ source commit, never a moving branch or invented release asset.
 
 | Resource | SHA-256 |
 | --- | --- |
-| `interop/gnn_bootstrap.py` | `e04e9114c860a622f26ee8d323ac44b77c6484f5a29bdc7654fb298a9b58c3b2` |
+| `interop/gnn_bootstrap.py` | `0f3b31109801c3decf3fd3c5803743cececaf0b1bdfd8c0f47d8211edad9d0f9` |
 | `interop/v5.0.3-source-manifest.json` | `17a35bb2114e76a38119128d290d12377cb641652d70788000482366dca0a14a` |
 | `interop/v5.1.0-source-manifest.json` | `43b33c0b2b40386afa3f306fec4cc13bc1fd7c3b570fbf11d5008bad5c8e6b51` |
 | `interop/v5.2.0-source-manifest.json` | `74fe9edcefe7ef4c6fcdd56934bbcf5230bfef7eeab747836a0a016e64a8659b` |
@@ -196,12 +196,26 @@ fixtures as if they were models.
 
 ### Conformance job
 
+GitHub Actions is disabled org-wide, so hosted conformance jobs do not run and
+a hosted job is not current evidence. The evidence for an adoption is a local
+run on the exact commit against the repository's own checkout:
+
+```bash
+python -m gnn.importers check --repo <repo> --expected-tag <tag> \
+  --expected-commit <sha> --require-pointer
+```
+
+Add `--typecheck` when the registry row's `kind` is `spec`. Record the command
+and its result in the adoption PR. A row's `conformance.local_arm` names the
+local gate that already runs this check; rows without one use the canonical
+reader command above.
+
 The organization's reusable workflow
 [`gnn-conformance.yml`](https://github.com/ActiveInferenceInstitute/.github/blob/main/.github/workflows/gnn-conformance.yml)
-installs an exact GNN commit in an isolated runtime and publishes the
-`gnn conformance (pinned)` context. Call it with the 40-hex `revision` and
-`tag` from the repository's pin and its `conformance-command`, instead of
-maintaining a copy of the job.
+stays the documented path for when Actions returns: it installs an exact GNN
+commit in an isolated runtime and publishes the `gnn conformance (pinned)`
+context. Call it with the 40-hex `revision` and `tag` from the repository's pin
+and its `conformance-command`, instead of maintaining a copy of the job.
 
 ### Downstream canary before a release
 

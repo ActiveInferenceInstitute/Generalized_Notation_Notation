@@ -11,6 +11,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/) and [Semantic Ver
   `A=Learned(generator=…, artifact=…)`, a bare matrix name) are valid GNN and
   no longer fail with `GNN-E002`: the dimension check reports the
   `GNN-W005` warning that the shape is not checked (core-102).
+- Removed the v2.0.0 `REPO_COHERENCE_CHECK.md` review prompt; the enforced
+  checks are `./run.sh gates` (see [.agent_rules/README.md](.agent_rules/README.md)
+  and the [contributor handoff](docs/development/contributor_handoff.md)) and the
+  docs audits (`docs/development/docs_audit.py --strict --check-anchors`).
+- Removed stale reports: `docs/uv_0.12.0_compatibility_audit.md` (superseded uv
+  0.12 pass) and `.agents/dispatch/` (old swarm dispatch containers); kept
+  `docs/gnn/operations/improvement_analysis.md` (read by
+  `scripts/check_capability_contracts.py`) and `docs/development/fleet-logs/`
+  (counted by `src/gnn/manuscript/variables.py`).
 
 ## [6.0.0] - 2026-12-03
 

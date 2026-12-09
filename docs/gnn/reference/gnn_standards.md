@@ -14,7 +14,7 @@ The GNN pipeline follows strict architectural patterns and standards:
 - **Module Architecture**: Each module follows consistent structure with public APIs
   - See: **[src/gnn/AGENTS.md](../../../src/gnn/AGENTS.md)** for complete module registry
 - **Testing Standards**: No substitutions, real data validation, >90% test coverage
-  - See: **[docs/gnn/operations/REPO_COHERENCE_CHECK.md](../operations/REPO_COHERENCE_CHECK.md)** for quality standards
+  - See: **[.agent_rules/README.md](../../../.agent_rules/README.md)** and the `./run.sh gates` arm for quality standards
 
 **Architecture Documentation:**
 

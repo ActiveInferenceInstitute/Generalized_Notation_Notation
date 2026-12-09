@@ -52,6 +52,25 @@ The [released source manifest](https://raw.githubusercontent.com/ActiveInference
 | [pymcp](pymcp.md) | Model Context Protocol and REST surface over PyMDP; GNN enters as a 3x3 gridworld reference test instance | `models/gridworld_3x3.gnn.md` | `v6.0.0` · `574a43ed` in [`.github/gnn-pin.json`](https://github.com/ActiveInferenceInstitute/pymcp/blob/a879a9f993938f1ebe2569fce5ab525dc0c86969/.github/gnn-pin.json) | CI job `gnn-conformance` publishes `gnn conformance (pinned)` and installs exactly the pinned revision before parsing the sketch; `.github/workflows/ci.yml` | `reference`, `source_pin`, `conformance` <!-- evidence_categories: reference, source_pin, conformance --> |
 | [Active_Fedference](active-fedference.md) | Robust federated active inference research project (FedGVI-style generalized variational inference, discrete-categorical) with a reproducible manuscript and evidence pipeline; one standard GNN model and four project extension documents | `src/fedference/models/sentinel.gnn.md`; the moving-observer, hierarchy, hybrid-tracking and FedGVI-sites documents are Fedference extension payloads (`*.fed.md`, `*.fed.ir.json`), not GNN specifications | `v6.0.0` · `574a43ed` in [`.github/gnn-pin.json`](https://github.com/ActiveInferenceInstitute/Active_Fedference/blob/b8ab4ccf16ea27136283493db51262756a32aac0/.github/gnn-pin.json) | CI job `gnn-shard` publishes `gnn conformance (pinned)` and qualifies the importer pin separately from the locked runtime revision (PR #35); `.github/workflows/ci.yml` | `reference`, `source_pin`, `conformance`, `cli_invocation` <!-- evidence_categories: reference, source_pin, conformance, cli_invocation --> |
 
+## Conformance evidence
+
+GitHub Actions is disabled org-wide, so the hosted `gnn conformance (pinned)`
+jobs recorded here do not run; a declared job or a green badge is not evidence.
+The evidence is a local run on the exact commit against the repository's own
+checkout:
+
+```bash
+python -m gnn.importers check --repo <repo> --expected-tag <tag> \
+  --expected-commit <sha> --require-pointer
+```
+
+Add `--typecheck` when the row's `kind` is `spec`, and record the command and
+its result in the adoption PR. Every active row's `conformance.local_arm` names
+the local gate that runs this check in that repository; a row without such a
+gate records the canonical reader command instead. The organization's reusable
+[`gnn-conformance.yml`](https://github.com/ActiveInferenceInstitute/.github/blob/main/.github/workflows/gnn-conformance.yml)
+remains the documented path for when Actions returns.
+
 ## How to read this registry
 
 - **Pinned GNN revision** names the GNN release tag and commit recorded in the

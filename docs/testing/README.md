@@ -45,6 +45,21 @@ profiles. Use the [workflow roster](../../.github/workflows/README.md) for their
 exact selections and runtimes. A raw full-suite invocation requires those
 prerequisites; skipping them locally does not qualify a release.
 
+### Opt-in quick selection
+
+`just test-quick` appends `and not slow` to the `just test` marker selection,
+so it deselects the 43 `@pytest.mark.slow` tests that the default selection
+still collects (79 tests are marked slow across the tree; the rest already fall
+outside the default markers). Collect-only: 10,726 items versus 10,769 for
+`just test` (1,250 versus 1,207 deselected of 11,976). It is a local
+convenience, not a substitute for the default suite: `just test`,
+`./run.sh test` and `./run.sh gates` are unchanged and still run every slow test.
+
+The 2026-12-07 single-process baseline shows what it saves:
+`tests/execute/test_discrete_models_pymdp.py::test_all_discrete_models_e2e`
+took 228 s, half of the execute chunk; the RxInfer gif/analyzer tests in
+`tests/analysis` took 14–48 s each, and the analysis chunk took 604 s in total.
+
 Useful focused commands:
 
 ```bash
