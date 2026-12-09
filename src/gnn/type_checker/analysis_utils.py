@@ -2,7 +2,7 @@
 """
 Type checker analysis utilities for GNN models.
 
-Deprecated (core-021): nothing in the pipeline imports this module; the type
+Scheduled for removal (core-021): nothing in the pipeline imports this module; the type
 checker uses ``gnn.type_checker.estimation`` and the parsed-model analysis in
 ``gnn.type_checker.checking``. Importing it warns and it will be removed in the
 next minor release.
@@ -12,7 +12,7 @@ import warnings
 from typing import Any, Dict, List
 
 warnings.warn(
-    f"{__name__} is deprecated and will be removed in the next minor release; "
+    f"{__name__} is scheduled for removal in the next minor release; "
     "use gnn.type_checker.estimation and gnn.type_checker.checking",
     DeprecationWarning,
     stacklevel=2,

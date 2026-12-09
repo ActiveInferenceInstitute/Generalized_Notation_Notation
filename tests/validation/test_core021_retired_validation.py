@@ -43,7 +43,9 @@ def _import_in_fresh_process(statement: str) -> subprocess.CompletedProcess[str]
 def test_deprecated_module_warns_on_import(module_name: str) -> None:
     result = _import_in_fresh_process(f"import {module_name}")
     assert result.returncode != 0
-    assert f"DeprecationWarning: {module_name} is deprecated" in result.stderr
+    assert (
+        f"DeprecationWarning: {module_name} is scheduled for removal" in result.stderr
+    )
 
 
 def test_validation_package_import_does_not_warn() -> None:
@@ -55,7 +57,7 @@ def test_validation_package_import_does_not_warn() -> None:
 
 def test_simple_validator_attribute_still_resolves_with_warning() -> None:
     result = _import_in_fresh_process("from gnn.validation import SimpleValidator")
-    assert "gnn.validation.simple is deprecated" in result.stderr
+    assert "gnn.validation.simple is scheduled for removal" in result.stderr
     ok = _import_in_fresh_process(
         "import warnings; warnings.simplefilter('ignore', DeprecationWarning); "
         "from gnn.validation import SimpleValidator; "

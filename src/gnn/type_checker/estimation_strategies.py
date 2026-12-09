@@ -1,7 +1,8 @@
 """
 Pure computational strategies for estimating GNN resource requirements.
 
-Deprecated (core-021): a re-export shim of ``gnn.type_checker.estimation.strategies``.
+Scheduled for removal (core-021): it only re-exports
+``gnn.type_checker.estimation.strategies``.
 Importing it warns and it will be removed in the next minor release.
 """
 
@@ -23,7 +24,7 @@ from .estimation.strategies import (
 )
 
 warnings.warn(
-    f"{__name__} is deprecated and will be removed in the next minor release; "
+    f"{__name__} is scheduled for removal in the next minor release; "
     "import from gnn.type_checker.estimation.strategies",
     DeprecationWarning,
     stacklevel=2,
