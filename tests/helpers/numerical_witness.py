@@ -12,7 +12,7 @@ import itertools
 import json
 import re
 from copy import deepcopy
-from typing import Any
+from typing import Any, NoReturn
 
 import numpy as np
 
@@ -25,15 +25,15 @@ GAUSSIAN_AXES = {"F": ["next_state", "previous_state"], "H": ["observation", "st
 
 
 def _json(text: str) -> Any:
-    def unique(pairs):
-        result = {}
+    def unique(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+        result: dict[str, Any] = {}
         for key, value in pairs:
             if key in result:
                 raise ValueError(f"duplicate JSON key: {key}")
             result[key] = value
         return result
 
-    def nonfinite(value):
+    def nonfinite(value: str) -> NoReturn:
         raise ValueError(f"nonfinite literal: {value}")
 
     return json.loads(text, object_pairs_hook=unique, parse_constant=nonfinite)
@@ -58,7 +58,7 @@ def _assignments(text: str, *, model_options: bool = False) -> dict[str, Any]:
 
 
 def _array(value: Any, name: str) -> np.ndarray:
-    def numeric(item):
+    def numeric(item: Any) -> bool:
         if isinstance(item, list):
             return bool(item) and all(numeric(child) for child in item)
         return type(item) in (int, float) and np.isfinite(item)
@@ -260,7 +260,7 @@ def enumerate_finite(
     ):
         raise ValueError("observation/action identity is out of range")
 
-    def prefix(length):
+    def prefix(length: int) -> np.ndarray:
         mass = np.zeros((length, n), dtype=np.float64)
         total = 0.0
         for path in itertools.product(range(n), repeat=length):
@@ -304,10 +304,10 @@ def condition_joint_gaussian(
     # Independent generative construction: x = L [x_0, epsilon_1, ...].
     loading = np.zeros((t * n, t * n))
     noise = np.zeros_like(loading)
-    means = []
+    mean_list = []
     for time in range(t):
         loading[time * n : (time + 1) * n, :n] = np.linalg.matrix_power(f, time)
-        means.append(np.linalg.matrix_power(f, time) @ mu)
+        mean_list.append(np.linalg.matrix_power(f, time) @ mu)
         noise[time * n : (time + 1) * n, time * n : (time + 1) * n] = (
             prior if time == 0 else q
         )
@@ -316,7 +316,7 @@ def condition_joint_gaussian(
                 time * n : (time + 1) * n, innovation * n : (innovation + 1) * n
             ] = np.linalg.matrix_power(f, time - innovation)
     covariance = loading @ noise @ loading.T
-    means = np.asarray(means)
+    means = np.asarray(mean_list)
     posterior_means, posterior_covariances = [], []
     for time in range(t):
         count = time + 1
