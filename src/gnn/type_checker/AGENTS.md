@@ -35,7 +35,7 @@ The Type Checker agent provides a rigorously unified structural mapping layer en
 - **Parameter Shape Contradictions**: an `InitialParameterization` value whose shape contradicts its declared dimensions is a `[GNN-E002]` error in every mode (`checking.dimensions.parameter_shape_errors`, read with the shared `gnn.schemas.matrix_literal` reader); a strict directory run fails on it.
 - **Resource Estimation Pass**: `validate_gnn_files(..., estimate_resources=True)` (the documented `--estimate-resources` Step 5 option) now runs the resource estimator and writes `resource_estimates/resource_data.json` + `resource_report.md`.
 - **Typed Validation Summary**: `summarize_type_check_results(results) -> ValidationSummary` aggregates a directory run into counts, complexity tiers, and totals; written to `type_check_summary.json` alongside the Markdown summary.
-- **Deep Analytics Proxy**: Evaluates computational limits intrinsically. Leverages advanced floating point operations mapping, RAM profiling, and dense dimensionality scaling metrics straight from `estimation_strategies.py`.
+- **Deep Analytics Proxy**: Evaluates computational limits intrinsically. Leverages advanced floating point operations mapping, RAM profiling, and dense dimensionality scaling metrics from `estimation/strategies.py`.
 - **Trading Card Embeds**: Deploys bespoke graphical generation. Extracts isolated mathematical contexts mapping validation validity, warnings, dimensions, and complexities into highly detailed trading-card style visual reports.
 - **Visual Dashboards**: Tracks aggregate data via holistic Pie charts and colored Mosaics identifying total stability of a complete pipeline run instantly.
 

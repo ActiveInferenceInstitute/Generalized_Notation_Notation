@@ -5,13 +5,26 @@ Simple GNN Validator Module
 This module provides a simplified validator for GNN files without relying on
 complex dependencies or circular imports. It's designed to be used as a recovery
 when the full validation system encounters issues.
+
+Deprecated (core-021): nothing in the pipeline uses it; ``gnn.validation``
+(``validate_content``, ``process_validation``) and ``gnn.schema_validator`` are the
+maintained validators. Importing it warns and it will be removed in the next
+minor release.
 """
 
 import logging
+import warnings
 from pathlib import Path
 from typing import Any, Dict, cast
 
 logger = logging.getLogger(__name__)
+
+warnings.warn(
+    f"{__name__} is deprecated and will be removed in the next minor release; "
+    "use gnn.validation.validate_content or gnn.schema_validator",
+    DeprecationWarning,
+    stacklevel=2,
+)
 
 
 class SimpleValidator:
@@ -23,7 +36,8 @@ class SimpleValidator:
 
     def __init__(self) -> None:
         """Initialize the instance."""
-        self.valid_extensions = [".md", ".json", ".xml", ".yaml", ".pkl", ".pickle"]
+        # Text formats only: pickles are binary and were misread as UTF-8 text.
+        self.valid_extensions = [".md", ".json", ".xml", ".yaml"]
 
     def validate_file(self, file_path: Path) -> Dict[str, Any]:
         """
@@ -96,8 +110,6 @@ class SimpleValidator:
             ".xml": "xml",
             ".yaml": "yaml",
             ".yml": "yaml",
-            ".pkl": "pkl",
-            ".pickle": "pickle",
         }
 
         return cast("str", format_map.get(ext, "unknown"))

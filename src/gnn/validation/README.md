@@ -44,7 +44,7 @@ src/gnn/validation/
 ├── SPEC.md                        # Module specification
 ├── consistency_checker.py         # Consistency checking (naming, style, structure, references)
 ├── semantic_validator.py          # Semantic validation (structure, state space, connections, math)
-├── simple.py                      # Dependency-free basic validator: marker/extension sniffing
+├── simple.py                      # Deprecated (warns on import): dependency-free basic validator
 ├── orientation.py                 # B-tensor orientation diagnostic (canonical vs textbook POMDP)
 ├── performance_profiler.py        # Performance profiling (complexity, memory, parallelization)
 ├── structure.py                   # Shared helpers (content extraction, cycle detection, score clamping)
@@ -171,16 +171,12 @@ directory; callers reusing that directory across independent runs must supply `r
 
 #### `SemanticValidator(validation_level: str = "standard")`
 
-Rule-based validator with 7 validation rules across 4 levels (basic, standard, strict, research).
+Rule-based validator: the parsed-markdown reference checks (declared, positive dimensions; at `standard` and above, connections must name declared variables) plus 3 content rules across 4 levels (basic, standard, strict, research).
 
 **Validation Rules:**
 
 - `_validate_basic_structure` (level 1) — ModelName, StateSpaceBlock presence
-- `_validate_state_space_definitions` (level 1) — dimension parsing
-- `_validate_connection_integrity` (level 2) — source/target refs
-- `_validate_mathematical_consistency` (level 2) — matrix dims, probability sums
 - `_validate_active_inference_principles` (level 3) — FEP terms
-- `_validate_causal_relationships` (level 3) — cycle detection with exact membership (Tarjan SCC)
 - `_validate_advanced_mathematical_properties` (level 4) — KL divergence
 
 #### `process_semantic_validation(model_data, **kwargs) -> Dict[str, Any]`

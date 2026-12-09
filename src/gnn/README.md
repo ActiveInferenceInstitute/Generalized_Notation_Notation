@@ -249,7 +249,7 @@ src/gnn/
 │
 ├── execute/                       # Step-12 executor framework: 10 families incl lean, bnlearn (execute/README.md)
 ├── render/                        # Step-11 renderers: 9 targets, all executed (render/README.md)
-├── validation/                    # Step-6 model validation; simple.py recovery validator
+├── validation/                    # Step-6 model validation; simple.py is deprecated
 ├── report/                        # Report generation; processing_report.py
 ├── pipeline/                      # Step orchestration, config, hashing, preflight
 ├── api/                           # FastAPI service (gnn serve)
