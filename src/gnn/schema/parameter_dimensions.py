@@ -6,12 +6,16 @@ the reader the Markdown parser and ``gnn.extract`` use, and compared with
 boundary preserves symbolic and action-major layout semantics; it validates
 declared shapes, not scientific probability normalization.
 """
-
 import logging
+import re
 from collections.abc import Sequence
 from typing import Any, List, Optional
 
-from gnn.parsers.line_grammar import parse_assignment_head, strip_line_comment
+from gnn.parsers.line_grammar import (
+    VARIABLE_NAME,
+    parse_assignment_head,
+    strip_line_comment,
+)
 from gnn.schemas.matrix_literal import (
     declared_shape_agrees,
     format_shape,
@@ -22,6 +26,20 @@ from gnn.schemas.matrix_literal import (
 from .types import GNNParseError, GNNVariable
 
 logger = logging.getLogger(__name__)
+
+# Symbolic parameterizations name a matrix, a generator, or a constructed
+# value instead of spelling out numbers: ``A``, ``Identity[30]``,
+# ``identity(3)``. Literal-looking text (a leading ``{``, ``[``, ``(``, digit
+# or sign) is still handed to the literal reader, so a malformed matrix stays
+# a GNN-E002 error.
+_SYMBOLIC_VALUE_RE = re.compile(
+    rf"{VARIABLE_NAME}(?:\s*(?:\[.*\]|\(.*\)))?", re.DOTALL
+)
+
+
+def _is_symbolic_parameterization(raw_value: str) -> bool:
+    """Return whether a parameterization names a symbol rather than a literal."""
+    return _SYMBOLIC_VALUE_RE.fullmatch(raw_value) is not None
 
 
 def _parse_parameter_value(
@@ -78,6 +96,21 @@ def _validate_parameter_assignment(
             decl.dimensions,
         )
         return []
+
+    stripped_value = raw_value.strip()
+    if _is_symbolic_parameterization(stripped_value):
+        return [
+            GNNParseError(
+                code="GNN-W005",
+                message=(
+                    f"Parameterization of '{variable_name}' is not a literal; "
+                    "shape not checked"
+                ),
+                line=end_line,
+                file=file_path,
+                severity="warning",
+            )
+        ]
 
     try:
         parsed_value = _parse_parameter_value(raw_value, expected_shape)

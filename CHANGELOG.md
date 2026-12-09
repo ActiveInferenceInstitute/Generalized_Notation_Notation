@@ -7,6 +7,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/) and [Semantic Ver
 
 ## [Unreleased]
 
+- Symbolic parameterizations (`A=Identity[30]`, `B_transition=identity(3)`,
+  `A=Learned(generator=…, artifact=…)`, a bare matrix name) are valid GNN and
+  no longer fail with `GNN-E002`: the dimension check reports the
+  `GNN-W005` warning that the shape is not checked (core-102).
 - Removed the v2.0.0 `REPO_COHERENCE_CHECK.md` review prompt; the enforced
   checks are `./run.sh gates` (see [.agent_rules/README.md](.agent_rules/README.md)
   and the [contributor handoff](docs/development/contributor_handoff.md)) and the

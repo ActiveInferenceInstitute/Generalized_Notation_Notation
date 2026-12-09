@@ -73,8 +73,13 @@ The type checker reports `GNN-E002` when an `InitialParameterization` value's
 shape contradicts its declared dimensions. It reads the value with the shared
 matrix-literal reader (`src/gnn/schemas/matrix_literal.py`) and runs the same
 check as `gnn validate`, so a declared vector written `{(a, b)}` agrees while a
-value with the wrong number of entries or axes is an error in every mode. The
-remaining codes come from the schema validator in
+value with the wrong number of entries or axes is an error in every mode.
+Symbolic parameterizations are valid and not shape-checked: a bare name
+(`A=RecognitionMatrix`), a named construct (`A=Identity[30]`,
+`B_transition=identity(3)`) or a generator call (`A=Learned(generator=…,
+artifact=…)`) is reported as the `GNN-W005` warning instead of `GNN-E002`, while
+literal-looking text that fails to parse stays an error. The remaining codes
+come from the schema validator in
 `src/gnn/schema/parser.py`; their normative meanings are in
 [gnn_syntax.md § 8 Error Taxonomy](../gnn_syntax.md) and are summarised here:
 
@@ -87,6 +92,7 @@ remaining codes come from the schema validator in
 | `GNN-W002` | `gnn/schema.py` | Connection references undeclared variable | warning |
 | `GNN-W003` | `gnn/schema.py` | Parameterization provided for undeclared variable | warning |
 | `GNN-W004` | `gnn/schema.py` (`gnn validate`, language servers) | Section the compliance level requires beyond the parse level is missing | warning |
+| `GNN-W005` | `gnn/schema.py` (`gnn validate`, language servers) | Symbolic parameterization (bare name, `NAME[...]` or `NAME(...)`); valid, shape not checked | warning |
 
 In `--strict` mode, B-orientation contradictions (`GNN-E002`) are promoted
 from warnings to errors, and any `GNN-E002` error (orientation or parameter

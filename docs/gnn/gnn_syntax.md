@@ -147,6 +147,15 @@ A={
 4. Matrix dimensions **must** match the variable declaration in `StateSpaceBlock`
    (validator emits `GNNParseError` on mismatch).
 
+Symbolic parameterizations are valid GNN: a value may name a matrix or a
+generator instead of spelling out numbers, for example `A=Identity[30]`,
+`B_transition=identity(3)`, `A=Learned(generator=g, artifact=a)`, or
+`A=RecognitionMatrix`. Such values satisfy the section, and the validator does
+not check their shape; it reports `GNN-W005` ("Parameterization of '<var>' is
+not a literal; shape not checked") instead. Text that looks like a literal — it
+begins with `{`, `[`, `(`, a digit or a sign — is still read as a literal, so a
+malformed matrix remains a `GNN-E002` error.
+
 ### Parameterization families
 
 These are common parameter families. A file may declare several families,
@@ -337,3 +346,4 @@ by Step 10. Note the conventional binding: `A` is the **likelihood**
 | `GNN-W001` | Variable declared but never used in connections (**planned, not yet enforced** — no emitting code in `src/gnn/schema/parser.py`) |
 | `GNN-W002` | Connection references undeclared variable |
 | `GNN-W003` | Parameterization provided for undeclared variable |
+| `GNN-W005` | Parameterization is symbolic (a bare name, `NAME[...]` or `NAME(...)`); shape not checked |

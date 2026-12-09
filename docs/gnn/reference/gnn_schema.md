@@ -318,6 +318,19 @@ enrichments exist for 10 → 13 (`ontology_results.json`), 12 → 15/17, and 11 
 
 ## Validation Schema
 
+### Parameterization Validation
+
+`InitialParameterization` values are read with the shared matrix-literal reader
+(`src/gnn/schemas/matrix_literal.py`) and compared with the declared shape.
+Symbolic values — a bare name, `NAME[...]` or `NAME(...)` — are valid and not
+shape-checked.
+
+| Code | Condition | Severity |
+|------|-----------|----------|
+| `GNN-E002` | Literal-looking value (starts with `{`, `[`, `(`, a digit or a sign) does not parse, or its shape contradicts the declaration | error |
+| `GNN-W003` | Parameterization provided for an undeclared variable | warning |
+| `GNN-W005` | Symbolic parameterization (bare name, `NAME[...]` or `NAME(...)`); shape not checked | warning |
+
 ### Variable Validation
 
 ```python
