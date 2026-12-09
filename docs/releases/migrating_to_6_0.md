@@ -1,6 +1,6 @@
 # Migrating from GNN 5.4.1 to 6.0
 
-GNN 6.0 changes two defaults for generated files. Update any consumer that constructs a pickle export path or requires timestamps in serialized data.
+GNN 6.0 changes two defaults for generated files and the shape of single-group parameter values. Update any consumer that constructs a pickle export path, requires timestamps in serialized data, or compares parsed parameter shapes.
 
 ## Read the recorded pickle export path
 
@@ -33,6 +33,20 @@ serialized = system.serialize(result.model, GNNFormat.JSON)
 ```
 
 Set `SOURCE_DATE_EPOCH` to a valid integer Unix timestamp when opting in and a fixed generation time is required. The setting controls generated values and preserves timestamps from the source document. A malformed `SOURCE_DATE_EPOCH` is rejected when timestamp generation uses it. [Serialization settings](../../src/gnn/parsers/README.md#reproducible-output)
+
+## Expect 1-D values from single-group parameter blocks
+
+An `InitialParameterization` value written as one brace group with one tuple now parses as a 1-D value. GNN 5.4.1 wrapped it in an extra outer list. Blocks with more than one tuple keep their shape.
+
+| Source line | 5.4.1 value | 6.0 value |
+|---|---|---|
+| `E1={(0.5, 0.5)}` | `[[0.5, 0.5]]` | `[0.5, 0.5]` |
+| `lam={(0.0)}` | `[[0.0]]` | `[0.0]` |
+| `M={(0.9, 0.1), (0.2, 0.8)}` | `[[0.9, 0.1], [0.2, 0.8]]` | `[[0.9, 0.1], [0.2, 0.8]]` |
+
+Braces that hold exactly one bracketed literal only delimit it. A `StateSpaceBlock` declaration settles the shape when it names one: a variable declared `R[1,2]` with `R={(0.3, 0.7)}` stays 1x2, and a declared vector stays a vector. For an undeclared value, a trailing comma keeps the outer axis: `U={(0.1, 0.9),}` reads as `[[0.1, 0.9]]`. The [matrix literal reader](../../src/gnn/schemas/matrix_literal.py) documents the grammar.
+
+Consumers that compare a parsed shape with a stored one (for example `(1, n)` digests or round-trip tests) should expect `(n,)` for these values. A consumer that must read files from both releases can drop a leading axis of size 1 before comparing.
 
 ## Existing validator and writer entry points
 
