@@ -147,7 +147,7 @@ same command instead of re-implementing the pin shape in TypeScript.
 `find_pin` treats `.github/gnn-pair.json` as a GNN pin, because for `GEO_INFER`
 it is one. This repository's `.github/gnn-pair.json` points the other way: it
 pins `GEO_INFER` at `bbb76020`, and `.github/fep-lean-pair.json` pins
-`fep_formal` at `1ee5fbc5`. Discovery would read either as a GNN pin and report a
+`fep_formal` at `8f60e65d`. Discovery would read either as a GNN pin and report a
 fork. That is why `check_importer` accepts `pin_path`, and why the upstream
 member records no pin: the arm is for importers, and the upstream's own pins are
 *dependencies it consumes*, not a claim about which GNN revision it is.
@@ -340,9 +340,11 @@ decide it:
 
 1. Its custody record is a content-addressed two-party pin, not a discovery
    target. `source-pin.json` has `schema_version: 1` and two sub-objects,
-   `fep_lean` and `gnn`; the `gnn` sub-object now names release `v5.1.0` at
-   commit `75c834bd8519dc7b5adc4d24f16bf393cfd1ecdf` with six SHA-256 owner
-   digests. The reader still takes `--pin-party gnn` because discovery cannot
+   `fep_lean` and `gnn`; the `gnn` sub-object names GNN main commit
+   `75d38fc78cda06c8e72966c15b4fc99b4e8df291` with six SHA-256 owner
+   digests, and the Q7 receipt
+   `native_receipt_20261209_fepe931968_gnn75d38fc.json` binds that pair. The
+   reader still takes `--pin-party gnn` because discovery cannot
    find a nested, differently named custody record — the two-argument
    bootstrap. It previously named `2778e65c` with no tag, which is why
    `pin-schema-unversioned` was the earlier finding.
@@ -351,7 +353,8 @@ decide it:
    `check_geo_notation_bridge.py --check`, `validate_retained.py` and
    `test_composition.py`; the only `*.gnn.md` it reads is the Cascadia fixture.
 3. The bridge is mirrored in both directions. This repository pins `fep_formal`
-   at `98d1eb0d` in `.github/fep-lean-pair.json` and names the bridge contract
+   at `8f60e65d2aa18e6f45e78204b12242ff023167ad` in
+   `.github/fep-lean-pair.json` and names the bridge contract
    among the files a paired revision re-drifts.
 
 So: one row, `pin.kind` `content-hash`, party `gnn`, and no `spec` kind. The
