@@ -375,9 +375,7 @@ class TestPyglsDiagnostics:
             return
         from lsprotocol.types import DiagnosticSeverity
 
-        text = VALID_MINIMAL_GNN.replace(
-            "s_f={(0.5, 0.5)}", "s_f=Identity[2]"
-        )
+        text = VALID_MINIMAL_GNN.replace("s_f={(0.5, 0.5)}", "s_f=Identity[2]")
         diagnostics = self._published(text)
         w005 = [d for d in diagnostics if "GNN-W005" in d.message]
         assert len(w005) == 1

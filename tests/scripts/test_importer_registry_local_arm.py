@@ -17,7 +17,9 @@ from typing import Any, Dict, List
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 _SCRIPT = REPO_ROOT / "scripts" / "check_importer_registry.py"
-_spec = importlib.util.spec_from_file_location("check_importer_registry_local_arm", _SCRIPT)
+_spec = importlib.util.spec_from_file_location(
+    "check_importer_registry_local_arm", _SCRIPT
+)
 assert _spec is not None and _spec.loader is not None
 registry_gate = importlib.util.module_from_spec(_spec)
 sys.modules.setdefault("check_importer_registry_local_arm", registry_gate)

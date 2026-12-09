@@ -6,6 +6,7 @@ the reader the Markdown parser and ``gnn.extract`` use, and compared with
 boundary preserves symbolic and action-major layout semantics; it validates
 declared shapes, not scientific probability normalization.
 """
+
 import logging
 import re
 from collections.abc import Sequence
@@ -32,9 +33,7 @@ logger = logging.getLogger(__name__)
 # ``identity(3)``. Literal-looking text (a leading ``{``, ``[``, ``(``, digit
 # or sign) is still handed to the literal reader, so a malformed matrix stays
 # a GNN-E002 error.
-_SYMBOLIC_VALUE_RE = re.compile(
-    rf"{VARIABLE_NAME}(?:\s*(?:\[.*\]|\(.*\)))?", re.DOTALL
-)
+_SYMBOLIC_VALUE_RE = re.compile(rf"{VARIABLE_NAME}(?:\s*(?:\[.*\]|\(.*\)))?", re.DOTALL)
 
 
 def _is_symbolic_parameterization(raw_value: str) -> bool:
