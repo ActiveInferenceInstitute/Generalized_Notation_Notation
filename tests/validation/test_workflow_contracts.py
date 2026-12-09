@@ -434,72 +434,24 @@ class TestProfilerErrorContract:
 
 
 class TestExactCycleDetection:
-    """Semantic validator reports exact cycle members, not cycle-reachers."""
+    """Cycle reports name exact cycle members, not nodes that only reach a cycle.
 
-    def test_cycle_warning_lists_only_cycle_members(self) -> None:
-        content = """ModelName: CycleModel
-StateSpaceBlock {
-    Name: a
-    Dimensions: 2
-}
-StateSpaceBlock {
-    Name: b
-    Dimensions: 2
-}
-StateSpaceBlock {
-    Name: c
-    Dimensions: 2
-}
-StateSpaceBlock {
-    Name: d
-    Dimensions: 2
-}
-Connection{
-    From: a
-    To: b
-}
-Connection{
-    From: b
-    To: c
-}
-Connection{
-    From: c
-    To: b
-}
-Connection{
-    From: d
-    To: a
-}
-"""
-        result = validation.SemanticValidator(validation_level="strict").validate(
-            content
-        )
-        cycle_warnings = [
-            w
-            for w in result["warnings"]
-            if "Potential circular dependencies detected" in w
-        ]
-        assert cycle_warnings == [
-            "Potential circular dependencies detected in blocks: b, c"
-        ]
+    The shared ``cycle_nodes`` helper owns this rule; the legacy brace-syntax
+    rule that used to wrap it is being retired (core-021).
+    """
 
-    def test_acyclic_models_produce_no_cycle_warning(self) -> None:
-        content = """ModelName: DagModel
-StateSpaceBlock {
-    Name: a
-    Dimensions: 2
-}
-StateSpaceBlock {
-    Name: b
-    Dimensions: 2
-}
-Connection{
-    From: a
-    To: b
-}
-"""
-        result = validation.SemanticValidator().validate(content)
-        assert not any("circular dependencies" in w for w in result["warnings"])
+    def test_cycle_lists_only_cycle_members(self) -> None:
+        edges = [
+            DirectedEdge(source="a", target="b"),
+            DirectedEdge(source="b", target="c"),
+            DirectedEdge(source="c", target="b"),
+            DirectedEdge(source="d", target="a"),
+        ]
+        assert cycle_nodes(["a", "b", "c", "d"], edges) == ["b", "c"]
+
+    def test_acyclic_graph_has_no_cycle_members(self) -> None:
+        edges = [DirectedEdge(source="a", target="b")]
+        assert cycle_nodes(["a", "b"], edges) == []
 
 
 class TestStructureHelpers:

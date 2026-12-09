@@ -8,9 +8,9 @@ re-adding an alias (with or without a warning) must fail here.
 
 from __future__ import annotations
 
-import importlib
-
 import pytest
+
+from tests.helpers import import_deprecated
 
 RETIRED_ALIASES: list[tuple[str, str]] = [
     # (owning module, retired name)
@@ -37,7 +37,7 @@ RETIRED_ALIASES: list[tuple[str, str]] = [
 @pytest.mark.parametrize(("module_name", "alias"), RETIRED_ALIASES)
 def test_retired_validate_gnn_aliases_are_gone(module_name: str, alias: str) -> None:
     """Importing or attribute-accessing a retired alias must fail."""
-    module = importlib.import_module(module_name)
+    module = import_deprecated(module_name)
     assert not hasattr(module, alias), (
         f"{module_name}.{alias} was retired in the v4.0.0 cycle but is present"
     )
