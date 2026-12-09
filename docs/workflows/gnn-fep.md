@@ -326,8 +326,8 @@ workflow and job its registry row records:
 
 At the time of that sweep, twenty of twenty-one importers satisfied the pin,
 revision, pointer and specification contract on their trees; `pymdp` was the
-one member without a pin file. It has since added `.github/gnn-pin.json` at
-`v5.1.0` / `75c834bd8519dc7b5adc4d24f16bf393cfd1ecdf` and `.github/GNN.md`, so
+one member without a pin file. It has since added `.github/gnn-pin.json`, now
+at `v6.0.0` / `574a43ed25670d52e1e6c0a8418ab25cb2f47041`, and `.github/GNN.md`, so
 the `pin-missing` result belongs to the earlier sweep and its registry row now
 records the pin. This says nothing about whether any member's own gate is green
 — that is a different run, and the table above records which of those were
