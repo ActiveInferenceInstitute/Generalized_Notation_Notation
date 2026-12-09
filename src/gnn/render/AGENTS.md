@@ -247,17 +247,6 @@ The shared contract is `canonical_pomdp_v1`; B is stored as `(next_state, previo
 
 **Location**: `src/gnn/render/processor/parsing.py`
 
-#### `normalize_matrices(pomdp_space: Any, logger) -> Any`
-**Description**: Normalize POMDP matrices for consistent rendering.
-
-**Parameters**:
-- `pomdp_space` (Any): POMDP state space object
-- `logger`: Logger instance for logging
-
-**Returns**: `Any` - Normalized POMDP state space object
-
-**Location**: `src/gnn/render/processor/parsing.py`
-
 ### `render_gnn_to_jax` and friends (JAX generator)
 
 **Module**: `src/gnn/render/jax/jax_renderer.py` (re-exported via `gnn.render.jax`). There is no `generate_jax_code` function in `generators.py` or anywhere in the codebase; the JAX entrypoints live in the `jax` submodule.
