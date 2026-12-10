@@ -14,6 +14,7 @@ name `fep_lean` also appears in retained source-pin keys and proof records.
 | Understand the interchange schema and model families | [Bridge contract mirror](bridge-contract.md) and [GNN syntax](../../gnn/gnn_syntax.md) |
 | Find the currently qualified pair and available evidence | [FEP_Formal in the downstream registry](../../downstream/fep-formal.md) |
 | Qualify a new pair or change a declared owner file | [Paired-revision procedure](../../development/fep_lean_paired_revision.md) |
+| Compute the Bayes risk of merging finite sensor outcomes | [GNN model and exact decision counts](../../../examples/finite_decisions/README.md) |
 | Use GNN's execution-only Lean adapter | [Execution guide](../../execution/README.md) and [Lean runner source](../../../src/gnn/execute/lean/lean_runner.py) |
 
 ## Check source custody
