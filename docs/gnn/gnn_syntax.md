@@ -82,7 +82,10 @@ NAME[dim₁, dim₂, …, key=value, …]   # optional comment
 ### Dimension rules
 
 - Comma-separated positive integers: `A[3,3]`.
-- A trailing key-value pair `type=<type>` is optional and defaults to `float`; allowed values: `float`, `int`, `bool`.
+- A trailing key-value pair `type=<type>` is optional and defaults to `float`.
+  Allowed values are `float`, `int`, and `bool`. An attribute can have only
+  one value per declaration. Both Markdown and schema readers report conflicting
+  attribute values as errors.
 - Dimensions may use named references: `A[num_obs, num_states]`.
 
 ### v1.1 Extensions — Default Values

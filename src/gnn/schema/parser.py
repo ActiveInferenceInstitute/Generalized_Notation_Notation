@@ -15,7 +15,7 @@ Provides:
 import logging
 from typing import Any, Dict, List, Optional, Tuple
 
-from gnn.parsers.common import split_variable_bracket_fields
+from gnn.parsers.common import ParseError, split_variable_bracket_fields
 from gnn.parsers.line_grammar import (
     parse_connection_line,
     parse_variable_head,
@@ -170,7 +170,18 @@ def parse_state_space(
             continue
 
         name, bracket_body = head
-        dims, attributes = split_variable_bracket_fields(bracket_body)
+        try:
+            dims, attributes = split_variable_bracket_fields(bracket_body)
+        except ParseError as error:
+            errors.append(
+                GNNParseError(
+                    code="GNN-E005",
+                    message=f"Invalid declaration for '{name}': {error}",
+                    line=line_no,
+                    file=file_path,
+                )
+            )
+            continue
 
         if name in seen_names:
             errors.append(

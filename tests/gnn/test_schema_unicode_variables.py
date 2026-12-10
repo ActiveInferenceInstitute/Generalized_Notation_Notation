@@ -49,6 +49,46 @@ def test_unparseable_declaration_is_reported() -> None:
 
 
 @pytest.mark.parametrize(
+    ("declaration", "key"),
+    [
+        ("q[1,type=int,type=float]", "type"),
+        ("q[1,default=ones,default=zeros]", "default"),
+    ],
+)
+def test_conflicting_variable_attributes_fail_both_readers(
+    declaration: str, key: str
+) -> None:
+    content = _model(declaration)
+    message = f"Conflicting values for variable attribute '{key}'"
+
+    variables, errors = parse_state_space(content, file_path="model.gnn.md")
+    assert variables == []
+    assert [(error.code, error.line, error.file) for error in errors] == [
+        ("GNN-E005", 5, "model.gnn.md")
+    ]
+    assert message in errors[0].message
+
+    result = MarkdownGNNParser().parse_string(content)
+    assert not result.success
+    assert any(message in error for error in result.errors)
+
+
+def test_matching_variable_attributes_keep_their_value() -> None:
+    content = _model("q[1,type=float, type = float,default=ones,default=ones]")
+    variables, errors = parse_state_space(content)
+    assert errors == []
+    assert [(variable.dtype, variable.default) for variable in variables] == [
+        ("float", "ones")
+    ]
+
+    result = MarkdownGNNParser().parse_string(content)
+    assert result.success, result.errors
+    assert [
+        (var.data_type.value, var.constraints) for var in result.model.variables
+    ] == [("float", {"default": "ones"})]
+
+
+@pytest.mark.parametrize(
     "relative",
     ["precision/precision_weighted.md", "precision/curiosity_driven_agent.md"],
 )
