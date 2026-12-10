@@ -65,19 +65,19 @@
       "consumed_tokens": {
         "GNN_BACKEND_COUNT": "12",
         "GNN_DOC_FILE_COUNT": "702",
-        "GNN_EXAMPLE_COUNT": "39",
+        "GNN_EXAMPLE_COUNT": "40",
         "GNN_EXECUTABLE_BACKEND_COUNT": "12",
         "GNN_FAMILY_COUNT": "9",
         "GNN_MCP_TOOL_COUNT": "165",
         "GNN_SRC_PACKAGE_COUNT": "45",
         "GNN_STEP_COUNT": "25",
-        "GNN_TEST_FILE_COUNT": "737",
+        "GNN_TEST_FILE_COUNT": "781",
         "GNN_VERSION": "6.0.0"
       },
       "filename": "gnn_repo_metrics.png",
       "generated_by": "scripts/manuscript_fig_repo_metrics.py",
       "label": "fig:repo_metrics",
-      "png_sha256": "bb04d6d3b133a992c56e62c604377af8f892cc4abf5c9b3b272b19e7a981b8d2",
+      "png_sha256": "7eca45ef470c2021cd90ede0d9f4e6216c8ef223b19d842af09c18a95ce4d7e2",
       "source_sha256": {}
     },
     {
