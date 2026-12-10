@@ -260,7 +260,7 @@ separately so that the boundary between hand-written source and
 reproducible output stays explicit.
 
 The \texttt{src/} tree is the executable core of GNN. It is organized
-into 45 Python packages spanning 823 source files and roughly 247543
+into 45 Python packages spanning 822 source files and roughly 246841
 lines of code. Alongside these packages sit the 25 top-level step
 modules (0--24) that implement the numbered pipeline as thin
 orchestrators delegating into the packages, each module owning one stage
@@ -275,15 +275,15 @@ source-bound command and result receipt.
 
 The \texttt{input/} tree holds the model corpora that exercise the
 pipeline. Its \texttt{gnn\_files/} subtree contains 12 corpus
-directories organized by model family, together totaling 39 example
-files --- 29 discrete-state specifications and 10 continuous
+directories organized by model family, together totaling 40 example
+files --- 30 discrete-state specifications and 10 continuous
 linear-Gaussian specifications, the partition the manuscript's
 model-kind accounting uses (sec.~3.2). The cold-start
 index \breaktt{input/gnn\_files/INDEX.md} catalogues every exemplar with
 its kind and task folder, and the \texttt{recursive/} directory is
 reserved for bounded \texttt{-\/-autonomous} proposal-loop runs, holding
 no committed models. Every model file under \texttt{input/} lives in
-that subtree, so the 39-file count covers the whole tree. A
+that subtree, so the 40-file count covers the whole tree. A
 \breaktt{model\_family\_manifest.json} enumerates the 9 registered
 families and their target directories. This manifest is the
 \end{frame}
@@ -354,7 +354,7 @@ pin records and validates the member's specifications with the installed
 parser. Step By Step pins a Git revision in \texttt{pyproject.toml} and
 runs \texttt{gnn\ validate\ -\/-strict} on its authored models through
 its locked local gate. \breaktt{docs/downstream/importers.json} registers
-43 importers, of which 23 pin the v5.4.0 release by tag and commit.
+45 importers, of which 40 pin the v6.0.0 release by tag and commit.
 \breaktt{scripts/check\_importer\_registry.py} checks the registry
 against its prose form and this repository's tags without network
 access. The \texttt{-\/-online} mode compares each public row with the
