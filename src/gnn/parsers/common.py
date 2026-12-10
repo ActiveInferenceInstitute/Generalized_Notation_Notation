@@ -1079,14 +1079,17 @@ def normalize_variable_name(name: str) -> str:
 
 
 def split_variable_bracket_fields(text: str) -> tuple[list[str], dict[str, str]]:
-    """Separate ordered dimension tokens from named bracket attributes."""
+    """Separate ordered dimensions from attributes and reject conflicting values."""
     dimensions = []
     attributes = {}
     for item in text.split(","):
         token = item.strip()
         key, separator, value = token.partition("=")
         if separator:
-            attributes[key.strip()] = value.strip()
+            key, value = key.strip(), value.strip()
+            if key in attributes and attributes[key] != value:
+                raise ParseError(f"Conflicting values for variable attribute '{key}'")
+            attributes[key] = value
         elif token:
             dimensions.append(token)
     return dimensions, attributes
