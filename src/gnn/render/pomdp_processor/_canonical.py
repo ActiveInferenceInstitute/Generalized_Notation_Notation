@@ -30,7 +30,7 @@ _CONNECTION_RELATION = re.compile(r"\s*(->|>|-|\|)\s*")
 _CONNECTION_NAME = re.compile(r"[A-Za-z_\u03c0][A-Za-z0-9_\u03c0]*")
 
 
-def _connection_neighbours(
+def _connection_index(
     connections: Any,
 ) -> tuple[dict[str, list[str]], dict[str, list[str]]]:
     """Index neighbours and directed parents in their written order.
@@ -219,7 +219,7 @@ class _CanonicalSpecMixin(_POMDPProcessorSupportMixin):
             for modality in (getattr(pomdp_space, "observation_modalities", None) or [])
             if modality.get("size") and modality.get("role") != "bookkeeping"
         ]
-        neighbours, parents = _connection_neighbours(
+        neighbours, parents = _connection_index(
             getattr(pomdp_space, "connections", None)
         )
         likelihood_modalities: Dict[str, int] = {}
@@ -230,7 +230,9 @@ class _CanonicalSpecMixin(_POMDPProcessorSupportMixin):
         if not obs_modalities:
             raise ValueError("Factored POMDP is missing observation modality metadata")
 
-        observation_names = {modality["name"] for modality in obs_modalities}
+        observation_names = {
+            str(modality["name"]) for modality in obs_modalities if modality.get("name")
+        }
         for matrix_key in matrices:
             if not matrix_key.startswith(("A_", "B_")):
                 continue
