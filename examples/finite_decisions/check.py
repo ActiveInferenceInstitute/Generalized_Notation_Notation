@@ -12,6 +12,7 @@ Copy of first report   3/16
 
 import argparse
 from collections.abc import Iterator, Sequence
+from dataclasses import dataclass
 from fractions import Fraction
 from math import comb, lcm, prod
 from pathlib import Path
@@ -102,12 +103,76 @@ def reported_channel(reporter, sensor):
     ]
 
 
-def main(rounds: int | None = None) -> None:
+@dataclass(frozen=True)
+class StoppingDecision:
+    """Optimal next action and future quantities conditional on a reachable history."""
+
+    action: str
+    error: Fraction
+    expected_reads: Fraction
+
+    def loss(self, price: Fraction) -> Fraction:
+        return self.error + price * self.expected_reads
+
+
+def stopping_policy(prior, channel, rounds: int, price: Fraction):
+    """Fit a finite-horizon stopping policy, keyed by the histogram of observed outcomes."""
+    if rounds < 0 or price < 0:
+        raise ValueError("rounds and price must be nonnegative")
+    k = len(channel)
+    columns = list(zip(*channel, strict=True))
+    policy = {}
+    for depth in range(rounds, -1, -1):
+        for counts, _ in count_vectors(depth, k):
+            masses = [
+                p * prod(a**n for a, n in zip(column, counts, strict=True))
+                for p, column in zip(prior, columns, strict=True)
+            ]
+            mass = sum(masses)
+            if not mass:
+                continue
+            guess = max(range(len(masses)), key=masses.__getitem__)
+            best = StoppingDecision(
+                f"guess {guess}", (mass - masses[guess]) / mass, Fraction(0)
+            )
+            if depth < rounds:
+                error, reads = Fraction(0), Fraction(1)
+                for i, row in enumerate(channel):
+                    chance = sum(w * a for w, a in zip(masses, row, strict=True)) / mass
+                    if chance:
+                        next_counts = counts[:i] + (counts[i] + 1,) + counts[i + 1 :]
+                        child = policy[next_counts]
+                        error += chance * child.error
+                        reads += chance * child.expected_reads
+                continuation = StoppingDecision("read", error, reads)
+                # Equal total loss permits stopping immediately.
+                if continuation.loss(price) < best.loss(price):
+                    best = continuation
+            policy[counts] = best
+    return policy
+
+
+def main(rounds: int | None = None, read_cost: Fraction | None = None) -> None:
     """Report the exact expected errors for fine, merged and paired observations."""
     prior, sensor, reporter = read_experiment()
     fine = [[p * mass for p, mass in zip(row, prior, strict=True)] for row in sensor]
     channel = reported_channel(reporter, sensor)
     merged = [[p * mass for p, mass in zip(row, prior, strict=True)] for row in channel]
+    if read_cost is not None:
+        if rounds is None:
+            raise ValueError("read cost requires a horizon")
+        policy = stopping_policy(prior, sensor, rounds, read_cost)
+        root = policy[(0,) * len(sensor)]
+        print(f"Next action: {root.action}")
+        print(f"Classification error: {root.error}")
+        print(f"Expected paid readings: {root.expected_reads}")
+        print(f"Minimum expected loss: {root.loss(read_cost)}")
+        if root.action == "read":
+            for i in range(len(sensor)):
+                state = tuple(int(j == i) for j in range(len(sensor)))
+                if state in policy:
+                    print(f"After reading {i}: {policy[state].action}")
+        return
     if rounds is not None:
         print(f"Readings: {rounds}")
         print(f"Independent fine:   {repeated_risk(prior, sensor, rounds)}")
@@ -135,7 +200,14 @@ if __name__ == "__main__":
     parser.add_argument(
         "--rounds", type=int, help="number of readings of the same hidden class"
     )
+    parser.add_argument(
+        "--read-cost",
+        type=Fraction,
+        help="price per optional reading when --rounds bounds the horizon",
+    )
     args = parser.parse_args()
     if args.rounds is not None and args.rounds < 0:
         parser.error("--rounds must be nonnegative")
-    main(args.rounds)
+    if args.read_cost is not None and (args.rounds is None or args.read_cost < 0):
+        parser.error("--read-cost must be nonnegative and requires --rounds")
+    main(args.rounds, args.read_cost)
