@@ -45,6 +45,65 @@ optimal error stays at **3/16**, or 24/128. With a fresh draw the error is
 law conditional on a shared class. Both experiments use the same prior
 and the same likelihood for each individual reading.
 
+## What happens after several readings?
+
+With $n$ fresh draws, the observation history has $3^n$ possible ordered
+outcomes. For a fixed hidden class, every ordering with counts
+$(c_0,c_1,c_2)$ has the same likelihood. There are
+$n!/(c_0!c_1!c_2!)$ such orderings. Multiply each class prior by
+$\prod_i A[i,s]^{c_i}$, subtract the largest joint mass from the sum over
+classes, and multiply the result by the number of orderings. Summing these
+errors needs only $(n+1)(n+2)/2$ count vectors. At eight readings this is
+45 rows for 6,561 ordered outcomes.
+
+| Readings | Fresh sensor readings | Fresh readings, each merged | First reading copied |
+| ---: | ---: | ---: | ---: |
+| 0 | 1/2 | 1/2 | 1/2 |
+| 1 | 3/16 | 1/4 | 3/16 |
+| 2 | 11/128 | 1/8 | 3/16 |
+| 3 | 45/1024 | 1/16 | 3/16 |
+| 4 | 191/8192 | 1/32 | 3/16 |
+| 8 | 47879/33554432 | 1/512 | 3/16 |
+
+![Exact error for zero through eight readings. Independent fine readings give the lowest error. Fresh merged reports halve their error with each observation. Copies retain error 3/16 after the first reading.](repeated-risk.svg)
+
+The merged sensor provides an independent check. Class 0 always emits
+merged report 0. Class 1 emits it half the time. The optimal rule guesses
+class 1 exactly when report 1 appears. Its only errors are class-1 cases
+with $n$ zeros, giving risk $2^{-(n+1)}$, including a permissible tie-break
+at $n=0$. Copying a single fine reading preserves its first decision at
+every positive horizon.
+
+## When should the classifier stop buying readings?
+
+Give the classifier at most two fresh readings. It can guess the class at
+any time. A wrong guess costs one unit and each purchased reading costs
+$c$. At the horizon it guesses the most probable class. At any earlier
+history it compares that immediate guessing error with $c$ plus the
+posterior-predictive average of the optimal future losses. Ties favor
+stopping. Histories with identical outcome counts have identical posterior
+probabilities and continuation values.
+
+After buying once, the value of a final reading depends on the first
+outcome. The table gives probabilities and errors conditional on that
+outcome. Since there is at most one reading left, the error reduction is
+also the break-even price.
+
+| First reading | Chance | Error if stopping | Error after a final reading | Break-even price |
+| ---: | ---: | ---: | ---: | ---: |
+| 0 | 7/16 | 1/7 | 1/14 | 1/14 |
+| 1 | 5/16 | 2/5 | 7/40 | 9/40 |
+| 2 | 1/4 | 0 | 0 | 0 |
+
+At $c=1/8$, the classifier buys the first reading and buys a second only
+after outcome 1. Its final error is 15/128 and it purchases $1+5/16=21/16$
+readings on average. Its total expected loss is **9/32**. Committing
+in advance to zero, one or two readings would cost 1/2, 5/16 or 43/128
+respectively. The ability to choose after seeing the reading accounts
+for the improvement. At $c=5/16$ immediate guessing is optimal.
+
+![Break-even prices for a second reading are 1/14, 9/40 and zero after outcomes 0, 1 and 2. Only outcome 1 justifies paying 1/8.](stopping-action.svg)
+
 ## Reproduce the calculations
 
 From the GNN checkout, run these commands in its installed environment.
@@ -52,8 +111,12 @@ From the GNN checkout, run these commands in its installed environment.
 ```bash
 uv run --frozen --no-sync gnn validate examples/finite_decisions/observation_reports.gnn.md --strict
 uv run --frozen --no-sync python examples/finite_decisions/check.py
+uv run --frozen --no-sync python examples/finite_decisions/check.py --rounds 8
+uv run --frozen --no-sync python examples/finite_decisions/check.py --rounds 2 --read-cost 1/8
 uv run --frozen --no-sync python -m doctest examples/finite_decisions/check.py
 uv run --frozen --no-sync pytest tests/gnn/test_repeated_decision_example.py -q
+uv run --frozen --no-sync python examples/finite_decisions/render_horizons.py examples/finite_decisions/repeated-risk.svg
+uv run --frozen --no-sync python examples/finite_decisions/render_horizons.py --stopping examples/finite_decisions/stopping-action.svg
 ```
 
 The checker reads the model with GNN's structured parser, computes both

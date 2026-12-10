@@ -59,6 +59,11 @@ P(s,i,j) = D[s] A[i,s] A[j,s]. For the copied report the joint mass is
 D[s] A[i,s] when j=i and zero otherwise. Summing over either reading
 recovers J for both experiments.
 
+For n fresh readings the shared class is drawn from D once. Conditional on
+that class the ordered history has likelihood equal to the product of its
+n entries from A. If each fresh reading is independently sent through K,
+use the same product with the single-reading likelihood K A.
+
 ## Time
 
 Static

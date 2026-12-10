@@ -43,6 +43,7 @@ Published editions have a PDF fixed to their release version.
 |---|---|
 | `src/` | Source directory to inspect before turning prose into claims. |
 | `input/` | Source directory to inspect before turning prose into claims. |
+| [Finite decision example](../../examples/finite_decisions/README.md) | An executable companion to the categorical likelihood in the system-context chapter. Follow the optimal class guess as observations are merged, repeated or purchased. |
 | `scripts/` | Source directory to inspect before turning prose into claims. |
 | `docs/` | Source directory to inspect before turning prose into claims. |
 | `output/` | Source directory to inspect before turning prose into claims. |

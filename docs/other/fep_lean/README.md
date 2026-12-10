@@ -15,6 +15,7 @@ name `fep_lean` also appears in retained source-pin keys and proof records.
 | Find the currently qualified pair and available evidence | [FEP_Formal in the downstream registry](../../downstream/fep-formal.md) |
 | Qualify a new pair or change a declared owner file | [Paired-revision procedure](../../development/fep_lean_paired_revision.md) |
 | Compute the Bayes risk of merging finite sensor outcomes | [GNN model and exact decision counts](../../../examples/finite_decisions/README.md) |
+| Compare fixed and adaptively purchased readings of the same hidden class | [Finite-horizon risk table](../../../examples/finite_decisions/README.md#what-happens-after-several-readings) and [worked stopping rule](../../../examples/finite_decisions/README.md#when-should-the-classifier-stop-buying-readings) |
 | Use GNN's execution-only Lean adapter | [Execution guide](../../execution/README.md) and [Lean runner source](../../../src/gnn/execute/lean/lean_runner.py) |
 
 ## Check source custody
