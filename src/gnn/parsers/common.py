@@ -1080,8 +1080,8 @@ def normalize_variable_name(name: str) -> str:
 
 def split_variable_bracket_fields(text: str) -> tuple[list[str], dict[str, str]]:
     """Separate ordered dimensions from attributes and reject conflicting values."""
-    dimensions = []
-    attributes = {}
+    dimensions: list[str] = []
+    attributes: dict[str, str] = {}
     for item in text.split(","):
         token = item.strip()
         key, separator, value = token.partition("=")
