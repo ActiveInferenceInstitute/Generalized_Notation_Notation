@@ -26,38 +26,47 @@ if TYPE_CHECKING:
 logger = logging.getLogger(__name__)
 
 #: Relation tokens of a ``## Connections`` line, longest first.
-_CONNECTION_RELATION = re.compile(r"\s*(?:->|>|-|\|)\s*")
+_CONNECTION_RELATION = re.compile(r"\s*(->|>|-|\|)\s*")
 _CONNECTION_NAME = re.compile(r"[A-Za-z_\u03c0][A-Za-z0-9_\u03c0]*")
 
 
-def _connection_neighbours(connections: Any) -> Dict[str, List[str]]:
-    """Map each name in ``## Connections`` to the names it is connected to.
+def _connection_index(
+    connections: Any,
+) -> tuple[dict[str, list[str]], dict[str, list[str]]]:
+    """Index neighbours and directed parents in their written order.
 
-    Connections are ``(source, relation, target)`` triples or the
-    ``{"source", "relation", "target"}`` records of a rendered spec. A line
-    may chain groups (``(s_f0) -> (A_m0) -> (o_m0)``); each adjacent pair of
-    groups connects every name of one group with every name of the other.
-    Neighbours keep their written order, which for ``(s_f0, s_f1)>A_m0`` is
-    the parent order.
+    Connections are ``(source, relation, target)`` triples or equivalent
+    rendered-spec records. Each adjacent pair of groups in a chain, such as
+    ``(s_f0) -> (A_m0) -> (o_m0)``, connects every name in one group with
+    every name in the other.
     """
-    neighbours: Dict[str, List[str]] = {}
+    neighbours: dict[str, list[str]] = {}
+    parents: dict[str, list[str]] = {}
     for connection in connections or []:
         if isinstance(connection, dict):
-            source, target = connection.get("source"), connection.get("target")
+            source = connection.get("source")
+            relation = connection.get("relation")
+            target = connection.get("target")
         elif isinstance(connection, (list, tuple)) and len(connection) >= 3:
-            source, target = connection[0], connection[2]
+            source, relation, target = connection[:3]
         else:
             continue
         if source is None or target is None:
             continue
-        groups = [str(source), *_CONNECTION_RELATION.split(str(target))]
+        segments = _CONNECTION_RELATION.split(str(target))
+        groups = [str(source), *segments[::2]]
+        relations = [relation, *segments[1::2]]
         names = [_CONNECTION_NAME.findall(group) for group in groups]
-        for left, right in zip(names, names[1:]):
+        for left, edge, right in zip(names, relations, names[1:]):
             for side, others in ((left, right), (right, left)):
                 for name in side:
                     bucket = neighbours.setdefault(name, [])
                     bucket.extend(other for other in others if other not in bucket)
-    return neighbours
+            if edge in (">", "->"):
+                for name in right:
+                    bucket = parents.setdefault(name, [])
+                    bucket.extend(other for other in left if other not in bucket)
+    return neighbours, parents
 
 
 def _descriptor_size(descriptor: Dict[str, Any]) -> int:
@@ -210,7 +219,9 @@ class _CanonicalSpecMixin(_POMDPProcessorSupportMixin):
             for modality in (getattr(pomdp_space, "observation_modalities", None) or [])
             if modality.get("size") and modality.get("role") != "bookkeeping"
         ]
-        neighbours = _connection_neighbours(getattr(pomdp_space, "connections", None))
+        neighbours, parents = _connection_index(
+            getattr(pomdp_space, "connections", None)
+        )
         likelihood_modalities: Dict[str, int] = {}
         transition_factors: Dict[str, int] = {}
 
@@ -218,6 +229,22 @@ class _CanonicalSpecMixin(_POMDPProcessorSupportMixin):
             raise ValueError("Factored POMDP is missing state factor metadata")
         if not obs_modalities:
             raise ValueError("Factored POMDP is missing observation modality metadata")
+
+        observation_names = {
+            str(modality["name"]) for modality in obs_modalities if modality.get("name")
+        }
+        for matrix_key in matrices:
+            if not matrix_key.startswith(("A_", "B_")):
+                continue
+            observed_parents = observation_names.intersection(
+                parents.get(matrix_key, ())
+            )
+            if observed_parents:
+                raise ValueError(
+                    "unsupported-composition: flat factored rendering cannot preserve "
+                    f"observed parents {', '.join(sorted(observed_parents))} of {matrix_key}; "
+                    "declare a supported structure-preserving execution_contract"
+                )
 
         state_sizes = [int(factor["size"]) for factor in state_factors]
         obs_sizes = [int(modality["size"]) for modality in obs_modalities]
