@@ -28,6 +28,12 @@ notation. The models the pipeline actually ships and exercises live in
 Point any pipeline command at a single category — `--target-dir input/gnn_files/basics`
 — to iterate quickly instead of processing the whole corpus.
 
+For an executable decision example, start with the three-outcome sensor in
+the [finite classification guide](../../../examples/finite_decisions/README.md).
+Its checker reads the GNN prior and likelihood, calculates the error after
+several fresh readings, and compares a final guess with paying for another
+observation. [Stopping rule and exact costs](../../../examples/finite_decisions/README.md#when-should-the-classifier-stop-buying-readings)
+
 ## Processing Examples with Pipeline
 
 Process the corpus through the selected stages. Check the
