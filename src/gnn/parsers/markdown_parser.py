@@ -157,6 +157,8 @@ class MarkdownGNNParser(ParameterParsingMixin, BaseGNNParser):
                     logger.warning(heading_warning)
                 try:
                     self._parse_section(canonical_name, section_content, result.model)
+                except ParseError as error:
+                    result.add_error(f"Error parsing section '{section_name}': {error}")
                 except Exception as e:
                     error_msg = f"Error parsing section '{section_name}': {e}"
                     result.add_warning(error_msg)
@@ -372,6 +374,8 @@ class MarkdownGNNParser(ParameterParsingMixin, BaseGNNParser):
                 constraints=constraints,
             )
 
+        except ParseError:
+            raise
         except Exception as e:
             logger.warning(f"Failed to parse variable definition '{line}': {e}")
             return None
