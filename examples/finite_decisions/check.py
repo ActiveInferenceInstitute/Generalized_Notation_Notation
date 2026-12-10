@@ -10,9 +10,10 @@ Independent given s    11/128
 Copy of first report   3/16
 """
 
-from collections.abc import Sequence
+import argparse
+from collections.abc import Iterator, Sequence
 from fractions import Fraction
-from math import lcm
+from math import comb, lcm, prod
 from pathlib import Path
 
 from gnn.parsers import parse_gnn_file_structured
@@ -64,17 +65,55 @@ def zero_one_risk(table):
     return sum(sum(row) - max(row) for row in table)
 
 
-def main() -> None:
-    """Report the exact expected errors for fine, merged and paired observations."""
-    prior, sensor, reporter = read_experiment()
-    fine = [[p * mass for p, mass in zip(row, prior, strict=True)] for row in sensor]
-    merged = [
+def count_vectors(total: int, outcomes: int) -> Iterator[tuple[tuple[int, ...], int]]:
+    """Yield outcome counts and the number of ordered histories with those counts."""
+    if outcomes == 1:
+        yield (total,), 1
+        return
+    for first in range(total + 1):
+        arrangements = comb(total, first)
+        for rest, ways in count_vectors(total - first, outcomes - 1):
+            yield (first, *rest), arrangements * ways
+
+
+def repeated_risk(prior, channel, rounds: int) -> Fraction:
+    """Exact MAP error of conditionally independent reports of one fixed class."""
+    if rounds < 0:
+        raise ValueError("rounds must be nonnegative")
+    columns = list(zip(*channel, strict=True))
+    error = Fraction(0)
+    for counts, ways in count_vectors(rounds, len(channel)):
+        masses = [
+            p * prod(a**k for a, k in zip(column, counts, strict=True))
+            for p, column in zip(prior, columns, strict=True)
+        ]
+        error += ways * (sum(masses) - max(masses))
+    return error
+
+
+def reported_channel(reporter, sensor):
+    """Conditional likelihood of a merged report after one draw."""
+    return [
         [
-            sum(k * mass for k, mass in zip(row, column, strict=True))
-            for column in zip(*fine, strict=True)
+            sum(k * a for k, a in zip(row, column, strict=True))
+            for column in zip(*sensor, strict=True)
         ]
         for row in reporter
     ]
+
+
+def main(rounds: int | None = None) -> None:
+    """Report the exact expected errors for fine, merged and paired observations."""
+    prior, sensor, reporter = read_experiment()
+    fine = [[p * mass for p, mass in zip(row, prior, strict=True)] for row in sensor]
+    channel = reported_channel(reporter, sensor)
+    merged = [[p * mass for p, mass in zip(row, prior, strict=True)] for row in channel]
+    if rounds is not None:
+        print(f"Readings: {rounds}")
+        print(f"Independent fine:   {repeated_risk(prior, sensor, rounds)}")
+        print(f"Independent merged: {repeated_risk(prior, channel, rounds)}")
+        print(f"Copy of first fine: {zero_one_risk(fine if rounds else [prior])}")
+        return
     tables = [("Fine", fine), ("Merged", merged), ("Erased", [prior])]
     tickets = lcm(*(p.denominator for _, table in tables for row in table for p in row))
 
@@ -90,4 +129,13 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    parser = argparse.ArgumentParser(
+        description="Compute exact risks for the finite GNN sensor."
+    )
+    parser.add_argument(
+        "--rounds", type=int, help="number of readings of the same hidden class"
+    )
+    args = parser.parse_args()
+    if args.rounds is not None and args.rounds < 0:
+        parser.error("--rounds must be nonnegative")
+    main(args.rounds)
