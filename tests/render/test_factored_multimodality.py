@@ -246,3 +246,30 @@ def test_chained_connections_and_bookkeeping_aliases(tmp_path: Path) -> None:
         + np.asarray(space.matrices["C_left"])[None, :]
     ).ravel()
     np.testing.assert_allclose(np.asarray(joint["C"]), expected_c, atol=1e-12)
+
+
+@pytest.mark.parametrize(
+    ("connection", "matrix_key"),
+    [
+        (("o_gauge", ">", "A_qc"), "A_qc"),
+        ({"source": "o_gauge", "relation": "->", "target": "B_f0"}, "B_f0"),
+        (("(s_f0)", "->", "(A_gauge) -> (o_gauge) -> (B_f0)"), "B_f0"),
+    ],
+)
+def test_flat_composition_refuses_observed_parent(
+    tmp_path: Path, pomdp: object, connection: object, matrix_key: str
+) -> None:
+    """An equal-width observed channel cannot stand in for a state or action."""
+    from copy import deepcopy
+
+    space = deepcopy(pomdp)
+    space.connections.append(connection)  # type: ignore[attr-defined]
+    # Both observed gauge and latent factors have cardinality 2 in this source.
+    # This tensor is shape-compatible with an extra latent or control axis.
+    matrix = np.asarray(space.matrices[matrix_key])  # type: ignore[attr-defined]
+    space.matrices[matrix_key] = np.stack((matrix, matrix[::-1]), axis=-1)  # type: ignore[attr-defined]
+    with pytest.raises(
+        ValueError,
+        match=rf"^unsupported-composition: .*observed parents o_gauge of {matrix_key};",
+    ):
+        POMDPRenderProcessor(tmp_path)._compose_factored_pomdp(space)  # type: ignore[arg-type]
