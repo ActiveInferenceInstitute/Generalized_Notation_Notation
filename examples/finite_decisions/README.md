@@ -19,12 +19,41 @@ column by its class prior gives the fine joint table. Left multiplication by
 second sensor outcome loses its class-1 guess. Under zero-one loss this
 raises Bayes risk by 1/16. Erasing every outcome raises it by a further 1/4.
 
+## When is the second reading informative?
+
+Keep the class fixed for both readings. A fresh draw uses the same sensor
+likelihood independently conditional on the class. For class `s` and
+ordered outcomes `i,j`, its joint probability is
+`D[s] A[i,s] A[j,s]`. A device that copies the first reading has joint
+probability `D[s] A[i,s]` on `i=j` and zero elsewhere. Summing over the
+second outcome gives the original single-reading table in both cases.
+
+The following entries are class-0 and class-1 joint counts per 128
+decisions when both readings are fresh. Summing the smaller count in
+each cell gives 11 errors. For instance, reading 1 alone favors class 1,
+but the pair (1,0) favors class 0 by twelve cases to three.
+
+| First reading | Second 0 | Second 1 | Second 2 |
+| --- | ---: | ---: | ---: |
+| 0 | (36, 1) | (12, 3) | (0, 4) |
+| 1 | (12, 3) | (4, 9) | (0, 12) |
+| 2 | (0, 4) | (0, 12) | (0, 16) |
+
+A copied reading only places the original counts on the diagonal. Its
+optimal error stays at **3/16**, or 24/128. With a fresh draw the error is
+**11/128**, a reduction of 13/128. The distinction comes from the joint
+law conditional on a shared class. Both experiments use the same prior
+and the same likelihood for each individual reading.
+
+## Reproduce the calculations
+
 From the GNN checkout, run these commands in its installed environment.
 
 ```bash
 uv run --frozen --no-sync gnn validate examples/finite_decisions/observation_reports.gnn.md --strict
 uv run --frozen --no-sync python examples/finite_decisions/check.py
 uv run --frozen --no-sync python -m doctest examples/finite_decisions/check.py
+uv run --frozen --no-sync pytest tests/gnn/test_repeated_decision_example.py -q
 ```
 
 The checker reads the model with GNN's structured parser, computes both

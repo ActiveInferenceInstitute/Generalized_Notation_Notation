@@ -5,6 +5,9 @@ Observation   Joint counts (outcome by class)   Bayes risk
 Fine          [[6, 1], [2, 3], [0, 4]]          3/16
 Merged        [[8, 4], [0, 4]]                  1/4
 Erased        [[8, 8]]                          1/2
+Pair of reports        Bayes risk
+Independent given s    11/128
+Copy of first report   3/16
 """
 
 from collections.abc import Sequence
@@ -21,8 +24,8 @@ def check_distribution(masses: Sequence[Fraction]) -> None:
         raise ValueError(f"Expected a probability distribution, got {masses}")
 
 
-def main() -> None:
-    """Read D, A and K from the model and report optimal zero-one loss."""
+def read_experiment():
+    """Read the prior and the two column-stochastic matrices from the GNN model."""
     path = Path(__file__).with_name("observation_reports.gnn.md")
     parsed = parse_gnn_file_structured(path)
     if not parsed.success or parsed.model is None:
@@ -37,6 +40,33 @@ def main() -> None:
     for channel in (sensor, reporter):
         for column in zip(*channel, strict=True):
             check_distribution(column)
+    return prior, sensor, reporter
+
+
+def paired_tables(prior, sensor):
+    """Return ordered-pair joint masses for fresh draws and for copying a draw.
+
+    Each row has one entry per hidden class. The flattened row index is
+    first * number_of_outcomes + second.
+    """
+    independent, copied = [], []
+    for first, a in enumerate(sensor):
+        for second, b in enumerate(sensor):
+            independent.append([p * x * y for p, x, y in zip(prior, a, b, strict=True)])
+            copied.append(
+                [p * x if first == second else 0 for p, x in zip(prior, a, strict=True)]
+            )
+    return independent, copied
+
+
+def zero_one_risk(table):
+    """Expected classification error for a best decision on each observable row."""
+    return sum(sum(row) - max(row) for row in table)
+
+
+def main() -> None:
+    """Report the exact expected errors for fine, merged and paired observations."""
+    prior, sensor, reporter = read_experiment()
     fine = [[p * mass for p, mass in zip(row, prior, strict=True)] for row in sensor]
     merged = [
         [
@@ -51,8 +81,12 @@ def main() -> None:
     print("Observation   Joint counts (outcome by class)   Bayes risk")
     for name, table in tables:
         counts = [[int(mass * tickets) for mass in row] for row in table]
-        mistakes = sum(sum(row) - max(row) for row in counts)
+        mistakes = zero_one_risk(counts)
         print(f"{name:14}{str(counts):34}{Fraction(mistakes, tickets)}")
+    independent, copied = paired_tables(prior, sensor)
+    print("Pair of reports        Bayes risk")
+    print(f"Independent given s    {zero_one_risk(independent)}")
+    print(f"Copy of first report   {zero_one_risk(copied)}")
 
 
 if __name__ == "__main__":
