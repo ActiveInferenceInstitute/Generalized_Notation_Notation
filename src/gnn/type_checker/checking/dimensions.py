@@ -407,7 +407,7 @@ def _b_orientation_verdict(values: Any) -> str:
 
 def _b_literal(lines: list[str], start: int) -> str:
     """Return the B assignment value up to its balanced closing delimiter."""
-    parts = []
+    parts: list[str] = []
     depth = 0
     for index in range(start, len(lines)):
         raw = lines[index]
