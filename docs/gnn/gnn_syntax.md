@@ -259,15 +259,19 @@ under `input/gnn_files/` (some store the action axis innermost, some
 outermost — the orientation contract is about the per-action slices, not
 where the action axis sits).
 
-Textbook POMDP literature frequently writes transition matrices the other
-way around: rows = previous state `s_t`, columns = next state `s_{t+1}`,
-each **row** summing to 1 (row-stochastic). A file imported in that
-layout is read *transposed* by every canonical consumer — each transition
-probability `P(next | prev)` is silently swapped for `P(prev | next)`,
-which changes the model's dynamics without any error.
+A model can declare its stored order in the `ModelParameters` section with
+`b_tensor_order: next_state_previous_state_action`,
+`b_tensor_order: action_next_state_previous_state`, or
+`b_tensor_order: action_previous_state_next_state`. For example, the last
+order describes textbook POMDP slices whose rows are previous states and
+whose columns are next states. Each row sums to one. Step 5 checks each
+distribution over the declared next-state axis. Step 6 records the declared
+order and reports invalid mass. The extractor maps each supported order
+to the canonical tensor.
 
-Step 6 (`src/gnn/6_validation.py`) therefore ships a default-on
-orientation diagnostic (module `gnn.validation.orientation`):
+For a model without a stored-order declaration, Step 6
+(`src/gnn/6_validation.py`) runs the orientation diagnostic in
+`gnn.validation.orientation`:
 
 | Per-action slices | Step 6 finding |
 |-------------------|----------------|
@@ -342,7 +346,7 @@ by Step 10. Note the conventional binding: `A` is the **likelihood**
 | `GNN-E004` | Duplicate variable declaration |
 | `GNN-E005` | Unparseable connection syntax |
 | `GNN-E006` | Unparseable POMDP parameter value (`src/gnn/extract`; recorded, never silently dropped) |
-| `GNN-E007` | Non-stochastic, negative or non-finite POMDP probability tensor (opt-in `strict_probabilities` / `--strict-probabilities` in `src/gnn/extract`; requires strict validation) |
+| `GNN-E007` | Non-stochastic, negative or non-finite POMDP probability tensor. Step 5 checks explicit transition tensor orders and promotes warnings to errors in strict mode. The extractor checks probability tensors with `strict_probabilities` / `--strict-probabilities` under strict validation. |
 
 | Warning Code | Meaning |
 |--------------|---------|
