@@ -2,7 +2,6 @@
 
 import hashlib
 import json
-import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -11,7 +10,6 @@ import pytest
 import yaml
 
 SCRIPT = Path(__file__).resolve().parents[2] / "scripts" / "research_paper.py"
-pytestmark = pytest.mark.skipif(not shutil.which("pandoc"), reason="requires Pandoc")
 
 
 @pytest.fixture
@@ -51,6 +49,7 @@ def cli(paper, *args):
     )
 
 
+@pytest.mark.needs_pandoc
 def test_check_records_sources_and_hydrates_variables(manuscript):
     result = cli(manuscript, "check")
     assert result.returncode == 0, result.stderr
@@ -69,10 +68,30 @@ def test_check_records_sources_and_hydrates_variables(manuscript):
     ("original", "replacement", "message"),
     [
         ("{{OBSERVATIONS}}", "{{MISSING}}", "No manuscript variable"),
-        ("[@bins]", "[@missing]", "Unresolved citations"),
-        ("figures/bins.svg", "figures/absent.svg", "Missing file"),
-        ("figures/bins.svg", "https://example.invalid/plot.png", "local file"),
-        ("figures/bins.svg", "../../counts.json", "outside"),
+        pytest.param(
+            "[@bins]",
+            "[@missing]",
+            "Unresolved citations",
+            marks=pytest.mark.needs_pandoc,
+        ),
+        pytest.param(
+            "figures/bins.svg",
+            "figures/absent.svg",
+            "Missing file",
+            marks=pytest.mark.needs_pandoc,
+        ),
+        pytest.param(
+            "figures/bins.svg",
+            "https://example.invalid/plot.png",
+            "local file",
+            marks=pytest.mark.needs_pandoc,
+        ),
+        pytest.param(
+            "figures/bins.svg",
+            "../../counts.json",
+            "outside",
+            marks=pytest.mark.needs_pandoc,
+        ),
     ],
 )
 def test_invalid_source_fails_before_render(manuscript, original, replacement, message):
@@ -83,6 +102,7 @@ def test_invalid_source_fails_before_render(manuscript, original, replacement, m
     assert message in result.stderr
 
 
+@pytest.mark.needs_pandoc
 def test_svg_must_include_its_own_image_resources(manuscript):
     (manuscript / "figures" / "bins.svg").write_text(
         '<svg xmlns="http://www.w3.org/2000/svg"><image href="missing.png"/></svg>'
@@ -95,10 +115,7 @@ def test_duplicate_section_number_fails(manuscript):
     assert "prefixes must be unique" in cli(manuscript, "check").stderr
 
 
-@pytest.mark.skipif(
-    not all(shutil.which(name) for name in ("xelatex", "inkscape", "pdftotext")),
-    reason="requires the Linux PDF toolchain",
-)
+@pytest.mark.needs_manuscript_pdf
 def test_build_offline_formats_and_leave_previous_build_on_failure(
     manuscript, tmp_path
 ):
