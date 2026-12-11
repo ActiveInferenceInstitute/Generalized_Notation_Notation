@@ -42,7 +42,7 @@
 \contentsline {subsection}{\numberline {7.2}Next Steps}{25}{subsection.7.2}%
 \contentsline {section}{\numberline {8}Supplemental Source Surface}{27}{section.8}%
 \contentsline {subsection}{\numberline {8.1}Package Boundaries and Downstream Importers}{27}{subsection.8.1}%
-\contentsline {subsection}{\numberline {8.2}Authored Source Versus Generated Output}{27}{subsection.8.2}%
+\contentsline {subsection}{\numberline {8.2}Authored Source Versus Generated Output}{28}{subsection.8.2}%
 \contentsline {section}{\numberline {9}Symbols and Glossary}{29}{section.9}%
 \contentsline {subsection}{\numberline {9.1}Language Constructs}{29}{subsection.9.1}%
 \contentsline {subsection}{\numberline {9.2}Symbols by Model Kind}{30}{subsection.9.2}%
