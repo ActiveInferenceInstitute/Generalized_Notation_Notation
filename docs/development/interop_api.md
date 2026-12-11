@@ -1,7 +1,7 @@
 # Typed models and API consumer contract
 
 The distribution is `generalized-notation-notation`; [pyproject.toml](../../pyproject.toml)
-is authoritative for its version (`5.4.0`), its Python floor (`>=3.12,<3.15`) and its
+is authoritative for its version, its Python floor (`>=3.12,<3.15`) and its
 only console script (`gnn = gnn.cli:main`). `gnn.__version__` mirrors the pyproject
 version, and `gnn.api.MODULE_VERSION` re-exports it. Other version strings in the tree
 — for example the LSP fallback's `serverInfo` block — are separate identities and do
@@ -88,6 +88,25 @@ errors, the model-kind set, the compliance gate (`validate_gnn_syntax`), the
 type checker, and ontology label resolution. `compliant` is true only when both
 gates pass. The record is deterministic for a given file and revision. The CLI
 prints the record and exits 0 for a compliant model, 1 otherwise.
+
+Use `gnn.model_record.model_record_schema()` to load the draft 2020-12
+[JSON Schema](../../src/gnn/schemas/model_record.schema.json) from a source
+checkout or installed wheel. Additional fields are allowed within v1.
+Run a consumer in a separate interpreter by reading the CLI's stdout, then
+validate the record, check `compliant`, and inspect the extraction diagnostics
+and matrix provenance needed for the intended computation. The CLI returns
+a separate `{"status":"error","error":{"type":...,"message":...}}` object for
+unreadable or non-UTF-8 input. The [worked examples](../../examples/model_records/README.md)
+show both kinds of exit 1 and a success. A source checkout can shadow an
+installed wheel. The reader reports a distribution commit only when the
+installed distribution owns the reader that ran.
+
+For typed consumers, `gnn.extract.pomdp_extractor` exports
+`extract_pomdp_from_file`, `extract_pomdp_from_content`, `POMDPStateSpace`,
+`canonicalize_pomdp`, and `declared_b_order`. The last function resolves a
+model parameter's declared transition order and returns an empty string when
+the declaration is absent. Axis-sensitive consumers must inspect extraction
+provenance before interpreting stored tensors.
 
 Model-kind classification lives in the stdlib-only leaf
 [`gnn.extract.model_kinds`](../../src/gnn/extract/model_kinds.py):

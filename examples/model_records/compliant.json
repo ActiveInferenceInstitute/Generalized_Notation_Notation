@@ -1,0 +1,1242 @@
+{
+  "compliance": {
+    "errors": [],
+    "valid": true
+  },
+  "compliant": true,
+  "extraction": {
+    "A_matrix": [
+      [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "B_matrix": [
+      [
+        [
+          0.9,
+          0.1,
+          0.0,
+          0.0
+        ],
+        [
+          0.1,
+          0.9,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.9,
+          0.1
+        ],
+        [
+          0.0,
+          0.0,
+          0.1,
+          0.9
+        ]
+      ],
+      [
+        [
+          0.1,
+          0.9,
+          0.0,
+          0.0
+        ],
+        [
+          0.9,
+          0.1,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.1,
+          0.9
+        ],
+        [
+          0.0,
+          0.0,
+          0.9,
+          0.1
+        ]
+      ],
+      [
+        [
+          0.0,
+          0.0,
+          0.9,
+          0.1
+        ],
+        [
+          0.0,
+          0.0,
+          0.1,
+          0.9
+        ],
+        [
+          0.9,
+          0.1,
+          0.0,
+          0.0
+        ],
+        [
+          0.1,
+          0.9,
+          0.0,
+          0.0
+        ]
+      ],
+      [
+        [
+          0.0,
+          0.0,
+          0.1,
+          0.9
+        ],
+        [
+          0.0,
+          0.0,
+          0.9,
+          0.1
+        ],
+        [
+          0.1,
+          0.9,
+          0.0,
+          0.0
+        ],
+        [
+          0.9,
+          0.1,
+          0.0,
+          0.0
+        ]
+      ]
+    ],
+    "C_vector": [
+      0.0,
+      0.0,
+      0.0,
+      3.0
+    ],
+    "D_vector": [
+      0.25,
+      0.25,
+      0.25,
+      0.25
+    ],
+    "E_vector": null,
+    "action_variables": [
+      {
+        "comment": "Policy (distribution over actions)",
+        "dimensions": [
+          4
+        ],
+        "name": "π",
+        "type": "float"
+      },
+      {
+        "comment": "Action taken",
+        "dimensions": [
+          1
+        ],
+        "name": "u",
+        "type": "float"
+      }
+    ],
+    "adapter_notes": [],
+    "connections": [
+      [
+        "D",
+        ">",
+        "s"
+      ],
+      [
+        "s",
+        "-",
+        "A"
+      ],
+      [
+        "s",
+        ">",
+        "s_prime"
+      ],
+      [
+        "A",
+        "-",
+        "o"
+      ],
+      [
+        "s",
+        "-",
+        "B"
+      ],
+      [
+        "C",
+        ">",
+        "G"
+      ],
+      [
+        "G",
+        ">",
+        "π"
+      ],
+      [
+        "π",
+        ">",
+        "u"
+      ],
+      [
+        "B",
+        ">",
+        "u"
+      ],
+      [
+        "u",
+        ">",
+        "s_prime"
+      ]
+    ],
+    "control_factors": [
+      {
+        "comment": "Policy (distribution over actions)",
+        "dimensions": [
+          4
+        ],
+        "index": 0,
+        "name": "π",
+        "role": "bookkeeping",
+        "size": 4,
+        "type": "float"
+      },
+      {
+        "comment": "Action taken",
+        "dimensions": [
+          1
+        ],
+        "index": 1,
+        "name": "u",
+        "role": "factor",
+        "size": 1,
+        "type": "float"
+      }
+    ],
+    "dimension_provenance": {
+      "num_actions": {
+        "source": "ModelParameters",
+        "value": 4
+      },
+      "num_observations": {
+        "source": "ModelParameters",
+        "value": 4
+      },
+      "num_states": {
+        "source": "ModelParameters",
+        "value": 4
+      },
+      "num_timesteps": {
+        "source": "ModelParameters",
+        "value": 25
+      }
+    },
+    "equations": "# Standard Active Inference update equations\n\n# State inference: qs = softmax(ln(A[o,:]) + ln(B[s_prev] @ pi))\n\n# Policy inference: G(pi) = sum_t EFE(pi,t)\n\n# Action selection: u ~ Categorical(softmax(-G))",
+    "extraction_schema_version": "1.0.0",
+    "gnn_section": "ActInfPOMDP",
+    "gnn_version": "6.0.0",
+    "initial_parameterization": {
+      "A": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "B": [
+        [
+          [
+            0.9,
+            0.1,
+            0.0,
+            0.0
+          ],
+          [
+            0.1,
+            0.9,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.9,
+            0.1
+          ],
+          [
+            0.0,
+            0.0,
+            0.1,
+            0.9
+          ]
+        ],
+        [
+          [
+            0.1,
+            0.9,
+            0.0,
+            0.0
+          ],
+          [
+            0.9,
+            0.1,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.1,
+            0.9
+          ],
+          [
+            0.0,
+            0.0,
+            0.9,
+            0.1
+          ]
+        ],
+        [
+          [
+            0.0,
+            0.0,
+            0.9,
+            0.1
+          ],
+          [
+            0.0,
+            0.0,
+            0.1,
+            0.9
+          ],
+          [
+            0.9,
+            0.1,
+            0.0,
+            0.0
+          ],
+          [
+            0.1,
+            0.9,
+            0.0,
+            0.0
+          ]
+        ],
+        [
+          [
+            0.0,
+            0.0,
+            0.1,
+            0.9
+          ],
+          [
+            0.0,
+            0.0,
+            0.9,
+            0.1
+          ],
+          [
+            0.1,
+            0.9,
+            0.0,
+            0.0
+          ],
+          [
+            0.9,
+            0.1,
+            0.0,
+            0.0
+          ]
+        ]
+      ],
+      "C": [
+        0.0,
+        0.0,
+        0.0,
+        3.0
+      ],
+      "D": [
+        0.25,
+        0.25,
+        0.25,
+        0.25
+      ]
+    },
+    "matrices": {
+      "A": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "B": [
+        [
+          [
+            0.9,
+            0.1,
+            0.0,
+            0.0
+          ],
+          [
+            0.1,
+            0.9,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.9,
+            0.1
+          ],
+          [
+            0.0,
+            0.0,
+            0.1,
+            0.9
+          ]
+        ],
+        [
+          [
+            0.1,
+            0.9,
+            0.0,
+            0.0
+          ],
+          [
+            0.9,
+            0.1,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.1,
+            0.9
+          ],
+          [
+            0.0,
+            0.0,
+            0.9,
+            0.1
+          ]
+        ],
+        [
+          [
+            0.0,
+            0.0,
+            0.9,
+            0.1
+          ],
+          [
+            0.0,
+            0.0,
+            0.1,
+            0.9
+          ],
+          [
+            0.9,
+            0.1,
+            0.0,
+            0.0
+          ],
+          [
+            0.1,
+            0.9,
+            0.0,
+            0.0
+          ]
+        ],
+        [
+          [
+            0.0,
+            0.0,
+            0.1,
+            0.9
+          ],
+          [
+            0.0,
+            0.0,
+            0.9,
+            0.1
+          ],
+          [
+            0.1,
+            0.9,
+            0.0,
+            0.0
+          ],
+          [
+            0.9,
+            0.1,
+            0.0,
+            0.0
+          ]
+        ]
+      ],
+      "C": [
+        0.0,
+        0.0,
+        0.0,
+        3.0
+      ],
+      "D": [
+        0.25,
+        0.25,
+        0.25,
+        0.25
+      ]
+    },
+    "matrix_provenance": {
+      "A": {
+        "derived": false,
+        "shape": [
+          4,
+          4
+        ],
+        "source": "InitialParameterization"
+      },
+      "B": {
+        "canonical_order": [
+          "next_state",
+          "previous_state",
+          "action"
+        ],
+        "claimed_slice_convention": "rows_next_columns_previous",
+        "contradiction": false,
+        "declared_order": [
+          "next_state",
+          "previous_state",
+          "action"
+        ],
+        "declared_order_explicit": true,
+        "derived": false,
+        "detected_order": null,
+        "reason": null,
+        "shape": [
+          4,
+          4,
+          4
+        ],
+        "source": "InitialParameterization"
+      },
+      "C": {
+        "derived": false,
+        "shape": [
+          4
+        ],
+        "source": "InitialParameterization"
+      },
+      "D": {
+        "derived": false,
+        "shape": [
+          4
+        ],
+        "source": "InitialParameterization"
+      }
+    },
+    "model_annotation": "This model describes a fully observable Markov Decision Process (MDP):\n- 4 hidden states representing grid positions (corners of a 2x2 grid).\n- Observations are identical to states (A = identity matrix).\n- 4 actions: stay, move-north, move-south, move-east.\n- Preferences strongly favor state/observation 3 (goal location).\n- Tests the degenerate POMDP case where partial observability is absent.",
+    "model_kind": "discrete",
+    "model_name": "Simple MDP Agent",
+    "model_parameters": {
+      "num_actions": 4,
+      "num_hidden_states": 4,
+      "num_obs": 4,
+      "num_timesteps": 25
+    },
+    "num_actions": 4,
+    "num_control_factors": 1,
+    "num_observation_modalities": 1,
+    "num_observations": 4,
+    "num_state_factors": 1,
+    "num_states": 4,
+    "num_timesteps": 25,
+    "observation_modalities": [
+      {
+        "comment": "Current observation (same as state in MDP)",
+        "dimensions": [
+          4,
+          1
+        ],
+        "index": 0,
+        "name": "o",
+        "role": "factor",
+        "size": 4,
+        "type": "float"
+      }
+    ],
+    "observation_variables": [
+      {
+        "comment": "Current observation (same as state in MDP)",
+        "dimensions": [
+          4,
+          1
+        ],
+        "name": "o",
+        "type": "float"
+      }
+    ],
+    "ontology_mapping": {
+      "A": "LikelihoodMatrix",
+      "B": "TransitionMatrix",
+      "C": "LogPreferenceVector",
+      "D": "PriorOverHiddenStates",
+      "G": "ExpectedFreeEnergy",
+      "o": "Observation",
+      "s": "HiddenState",
+      "s_prime": "NextHiddenState",
+      "t": "Time",
+      "u": "Action",
+      "π": "PolicyVector"
+    },
+    "passive_model": false,
+    "state_factors": [
+      {
+        "comment": "Current hidden state distribution",
+        "dimensions": [
+          4,
+          1
+        ],
+        "index": 0,
+        "name": "s",
+        "role": "factor",
+        "size": 4,
+        "type": "float"
+      },
+      {
+        "comment": "Next hidden state distribution",
+        "dimensions": [
+          4,
+          1
+        ],
+        "index": 1,
+        "name": "s_prime",
+        "role": "bookkeeping",
+        "size": 4,
+        "type": "float"
+      }
+    ],
+    "state_variables": [
+      {
+        "comment": "Current hidden state distribution",
+        "dimensions": [
+          4,
+          1
+        ],
+        "name": "s",
+        "type": "float"
+      },
+      {
+        "comment": "Next hidden state distribution",
+        "dimensions": [
+          4,
+          1
+        ],
+        "name": "s_prime",
+        "type": "float"
+      },
+      {
+        "comment": "Discrete time step",
+        "dimensions": [
+          1
+        ],
+        "name": "t",
+        "type": "float"
+      }
+    ],
+    "time": "Time=t\nDynamic\nDiscrete\nModelTimeHorizon=Unbounded"
+  },
+  "extraction_errors": [],
+  "gnn": {
+    "commit": null,
+    "version": "6.0.0"
+  },
+  "model": {
+    "annotation": "This model describes a fully observable Markov Decision Process (MDP):\n\n- 4 hidden states representing grid positions (corners of a 2x2 grid).\n- Observations are identical to states (A = identity matrix).\n- 4 actions: stay, move-north, move-south, move-east.\n- Preferences strongly favor state/observation 3 (goal location).\n- Tests the degenerate POMDP case where partial observability is absent.",
+    "connections": [
+      {
+        "sources": [
+          "D"
+        ],
+        "targets": [
+          "s"
+        ],
+        "type": "directed"
+      },
+      {
+        "sources": [
+          "s"
+        ],
+        "targets": [
+          "A"
+        ],
+        "type": "undirected"
+      },
+      {
+        "sources": [
+          "s"
+        ],
+        "targets": [
+          "s_prime"
+        ],
+        "type": "directed"
+      },
+      {
+        "sources": [
+          "A"
+        ],
+        "targets": [
+          "o"
+        ],
+        "type": "undirected"
+      },
+      {
+        "sources": [
+          "s"
+        ],
+        "targets": [
+          "B"
+        ],
+        "type": "undirected"
+      },
+      {
+        "sources": [
+          "C"
+        ],
+        "targets": [
+          "G"
+        ],
+        "type": "directed"
+      },
+      {
+        "sources": [
+          "G"
+        ],
+        "targets": [
+          "π"
+        ],
+        "type": "directed"
+      },
+      {
+        "sources": [
+          "π"
+        ],
+        "targets": [
+          "u"
+        ],
+        "type": "directed"
+      },
+      {
+        "sources": [
+          "B"
+        ],
+        "targets": [
+          "u"
+        ],
+        "type": "directed"
+      },
+      {
+        "sources": [
+          "u"
+        ],
+        "targets": [
+          "s_prime"
+        ],
+        "type": "directed"
+      }
+    ],
+    "gnn_section": "ActInfPOMDP",
+    "name": "Simple MDP Agent",
+    "ontology": {
+      "A": "LikelihoodMatrix",
+      "B": "TransitionMatrix",
+      "C": "LogPreferenceVector",
+      "D": "PriorOverHiddenStates",
+      "G": "ExpectedFreeEnergy",
+      "o": "Observation",
+      "s": "HiddenState",
+      "s_prime": "NextHiddenState",
+      "t": "Time",
+      "u": "Action",
+      "π": "PolicyVector"
+    },
+    "parameters": [
+      {
+        "name": "A",
+        "section": "InitialParameterization",
+        "value": [
+          [
+            1.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            1.0,
+            0.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            1.0,
+            0.0
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ]
+      },
+      {
+        "name": "B",
+        "section": "InitialParameterization",
+        "value": [
+          [
+            [
+              0.9,
+              0.1,
+              0.0,
+              0.0
+            ],
+            [
+              0.1,
+              0.9,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.9,
+              0.1
+            ],
+            [
+              0.0,
+              0.0,
+              0.1,
+              0.9
+            ]
+          ],
+          [
+            [
+              0.1,
+              0.9,
+              0.0,
+              0.0
+            ],
+            [
+              0.9,
+              0.1,
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0,
+              0.1,
+              0.9
+            ],
+            [
+              0.0,
+              0.0,
+              0.9,
+              0.1
+            ]
+          ],
+          [
+            [
+              0.0,
+              0.0,
+              0.9,
+              0.1
+            ],
+            [
+              0.0,
+              0.0,
+              0.1,
+              0.9
+            ],
+            [
+              0.9,
+              0.1,
+              0.0,
+              0.0
+            ],
+            [
+              0.1,
+              0.9,
+              0.0,
+              0.0
+            ]
+          ],
+          [
+            [
+              0.0,
+              0.0,
+              0.1,
+              0.9
+            ],
+            [
+              0.0,
+              0.0,
+              0.9,
+              0.1
+            ],
+            [
+              0.1,
+              0.9,
+              0.0,
+              0.0
+            ],
+            [
+              0.9,
+              0.1,
+              0.0,
+              0.0
+            ]
+          ]
+        ]
+      },
+      {
+        "name": "C",
+        "section": "InitialParameterization",
+        "value": [
+          0.0,
+          0.0,
+          0.0,
+          3.0
+        ]
+      },
+      {
+        "name": "D",
+        "section": "InitialParameterization",
+        "value": [
+          0.25,
+          0.25,
+          0.25,
+          0.25
+        ]
+      },
+      {
+        "name": "num_hidden_states",
+        "section": "ModelParameters",
+        "value": 4
+      },
+      {
+        "name": "num_obs",
+        "section": "ModelParameters",
+        "value": 4
+      },
+      {
+        "name": "num_actions",
+        "section": "ModelParameters",
+        "value": 4
+      },
+      {
+        "name": "num_timesteps",
+        "section": "ModelParameters",
+        "value": 25
+      }
+    ],
+    "section_order": [
+      "GNNSection",
+      "GNNVersionAndFlags",
+      "ModelName",
+      "ModelAnnotation",
+      "StateSpaceBlock",
+      "Connections",
+      "InitialParameterization",
+      "Equations",
+      "Time",
+      "ActInfOntologyAnnotation",
+      "ModelParameters",
+      "Footer",
+      "Signature"
+    ],
+    "sections": {
+      "Equations": "# Standard Active Inference update equations\n\n# State inference: qs = softmax(ln(A[o,:]) + ln(B[s_prev] @ pi))\n\n# Policy inference: G(pi) = sum_t EFE(pi,t)\n\n# Action selection: u ~ Categorical(softmax(-G))",
+      "Footer": "Simple MDP Agent v1 - GNN Representation.\nFully observable (identity A). Tests MDP as degenerate POMDP.",
+      "Signature": "Cryptographic signature goes here",
+      "Time": "Time=t\nDynamic\nDiscrete\nModelTimeHorizon=Unbounded"
+    },
+    "variables": [
+      {
+        "data_type": "float",
+        "declaration": "4,4,type=float",
+        "description": "Observation model: identity (fully observable)",
+        "dimensions": [
+          4,
+          4
+        ],
+        "name": "A",
+        "var_type": "likelihood_matrix"
+      },
+      {
+        "data_type": "float",
+        "declaration": "4,4,4,type=float",
+        "description": "State transitions given state and action",
+        "dimensions": [
+          4,
+          4,
+          4
+        ],
+        "name": "B",
+        "var_type": "transition_matrix"
+      },
+      {
+        "data_type": "float",
+        "declaration": "4,type=float",
+        "description": "Log-preferences over observations",
+        "dimensions": [
+          4
+        ],
+        "name": "C",
+        "var_type": "preference_vector"
+      },
+      {
+        "data_type": "float",
+        "declaration": "4,type=float",
+        "description": "Prior over initial hidden states",
+        "dimensions": [
+          4
+        ],
+        "name": "D",
+        "var_type": "prior_vector"
+      },
+      {
+        "data_type": "float",
+        "declaration": "4,1,type=float",
+        "description": "Current hidden state distribution",
+        "dimensions": [
+          4,
+          1
+        ],
+        "name": "s",
+        "var_type": "hidden_state"
+      },
+      {
+        "data_type": "float",
+        "declaration": "4,1,type=float",
+        "description": "Next hidden state distribution",
+        "dimensions": [
+          4,
+          1
+        ],
+        "name": "s_prime",
+        "var_type": "hidden_state"
+      },
+      {
+        "data_type": "integer",
+        "declaration": "4,1,type=int",
+        "description": "Current observation (same as state in MDP)",
+        "dimensions": [
+          4,
+          1
+        ],
+        "name": "o",
+        "var_type": "observation"
+      },
+      {
+        "data_type": "float",
+        "declaration": "4,type=float",
+        "description": "Policy (distribution over actions)",
+        "dimensions": [
+          4
+        ],
+        "name": "π",
+        "var_type": "policy"
+      },
+      {
+        "data_type": "integer",
+        "declaration": "1,type=int",
+        "description": "Action taken",
+        "dimensions": [
+          1
+        ],
+        "name": "u",
+        "var_type": "action"
+      },
+      {
+        "data_type": "float",
+        "declaration": "π,type=float",
+        "description": "Expected Free Energy (per policy)",
+        "dimensions": [
+          1
+        ],
+        "name": "G",
+        "var_type": "policy"
+      },
+      {
+        "data_type": "integer",
+        "declaration": "1,type=int",
+        "description": "Discrete time step",
+        "dimensions": [
+          1
+        ],
+        "name": "t",
+        "var_type": "hidden_state"
+      }
+    ],
+    "version_flags": "GNN v1"
+  },
+  "model_kinds": [
+    "flat"
+  ],
+  "model_kinds_error": null,
+  "ontology_resolution": {
+    "labels": {
+      "Action": {
+        "identifier": "term-action",
+        "ontology_term": "Action",
+        "status": "resolved"
+      },
+      "ExpectedFreeEnergy": {
+        "identifier": "term-expected-free-energy",
+        "ontology_term": "Expected Free Energy",
+        "status": "resolved"
+      },
+      "HiddenState": {
+        "identifier": "term-hidden-state",
+        "ontology_term": "Hidden State",
+        "status": "resolved"
+      },
+      "LikelihoodMatrix": {
+        "identifier": null,
+        "ontology_term": null,
+        "status": "unresolved"
+      },
+      "LogPreferenceVector": {
+        "identifier": null,
+        "ontology_term": null,
+        "status": "unresolved"
+      },
+      "NextHiddenState": {
+        "identifier": null,
+        "ontology_term": null,
+        "status": "unresolved"
+      },
+      "Observation": {
+        "identifier": "term-observation",
+        "ontology_term": "Observation",
+        "status": "resolved"
+      },
+      "PolicyVector": {
+        "identifier": null,
+        "ontology_term": null,
+        "status": "unresolved"
+      },
+      "PriorOverHiddenStates": {
+        "identifier": null,
+        "ontology_term": null,
+        "status": "unresolved"
+      },
+      "Time": {
+        "identifier": "term-time",
+        "ontology_term": "time",
+        "status": "resolved"
+      },
+      "TransitionMatrix": {
+        "identifier": "term-transition",
+        "ontology_term": "transition",
+        "status": "resolved"
+      }
+    },
+    "pin_commit": "ad808b12d51ec990227d52c528f62db36dfd54bc",
+    "problem": null,
+    "release": "v5",
+    "sha256": "a63f6ab25d8f3ba8fb7922913ad9a39e02949ba09329ff8113381bb35c57a2e0",
+    "verified": true
+  },
+  "parse": {
+    "errors": [],
+    "success": true,
+    "warnings": []
+  },
+  "schema": "gnn-model-record/v1",
+  "source": {
+    "bytes": 3532,
+    "name": "simple_mdp.md",
+    "sha256": "sha256:e0d5c9850aca787b8fd8345e0b6f095e625ec2e49fa189afe806e93c5b66dc26"
+  },
+  "typecheck": {
+    "errors": [],
+    "valid": true,
+    "warnings": []
+  }
+}

@@ -379,7 +379,7 @@ def _framework_entry(name: str) -> Dict[str, Any]:
 def _contracts() -> Dict[str, Any]:
     from gnn.extract.pomdp_state import EXTRACTION_SCHEMA_VERSION
     from gnn.importers import IMPORTER_VARIABLES_SCHEMA, PIN_SCHEMA
-    from gnn.model_record import RECORD_SCHEMA
+    from gnn.model_record import RECORD_SCHEMA, model_record_schema
     from gnn.pipeline.receipt_schemas import (
         MANIFEST_INDEX_SCHEMA_VERSION,
         READABLE_MANIFEST_INDEX_VERSIONS,
@@ -391,6 +391,7 @@ def _contracts() -> Dict[str, Any]:
     return {
         "capabilities": CAPABILITIES_SCHEMA,
         "model_record": RECORD_SCHEMA,
+        "model_record_schema_id": model_record_schema()["$id"],
         "extraction": EXTRACTION_SCHEMA_VERSION,
         "importer_pin": PIN_SCHEMA,
         "importer_variables": IMPORTER_VARIABLES_SCHEMA,

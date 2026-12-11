@@ -2,6 +2,7 @@
 
 Worked examples outside the pipeline input corpus.
 
+- Read a compliant model, a noncompliant model, and a missing input through the versioned JSON interface. [Model-record examples](model_records/README.md)
 - Compare fresh, merged and copied sensor readings, then decide when the reduction in classification error justifies buying another reading. [Finite classification decisions](finite_decisions/README.md) · [Optional-reading decision table](finite_decisions/README.md#when-should-the-classifier-stop-buying-readings)
 - [GraphSpec to RxInfer.jl](rxinfer/README.md) contains the generated Asia-network example checked by `tests/gnn/test_rxinfer_bridge.py`.
 

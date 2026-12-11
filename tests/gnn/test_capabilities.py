@@ -61,7 +61,10 @@ def test_document_is_deterministic_and_covers_every_inventory() -> None:
     assert document["model_kinds"]["values"] == [kind.value for kind in ModelKind]
     assert document["extension_sections"] == registry_document()
     contracts = document["contracts"]
+    from gnn.model_record import model_record_schema
+
     assert contracts["model_record"] == "gnn-model-record/v1"
+    assert contracts["model_record_schema_id"] == model_record_schema()["$id"]
     assert contracts["extraction"].startswith("1.")
     assert contracts["run_replay"] == "gnn.run_replay/v1"
     assert contracts["run_manifest_index"] == "3.2"
