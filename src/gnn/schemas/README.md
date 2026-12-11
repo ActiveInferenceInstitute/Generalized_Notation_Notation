@@ -14,6 +14,7 @@ Schema files defining the structural contracts for valid GNN models across multi
 | `pkl.pkl` | PKL | Textual Apple PKL DSL serialization reference |
 | `run_summary_identity.schema.json` | JSON Schema 2020-12 | Identity fields of a run's execution summary |
 | `run_manifest_index.schema.json` | JSON Schema 2020-12 | Run manifest index, schema version 3.2 |
+| [`model_record.schema.json`](model_record.schema.json) | JSON Schema 2020-12 | Readable `gnn-model-record/v1` output of `gnn.model_record.read_model` |
 | `run_replay.schema.json` | JSON Schema 2020-12 | `gnn.run_replay/v1` replay receipt |
 
 The three run receipt schemas are loaded by

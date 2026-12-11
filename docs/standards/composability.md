@@ -206,11 +206,10 @@ lists the supported entry points and verification scope.
    `GEO-INFER-TEST/validate_gnn_interchange.py` in the GEO_INFER checkout,
    driven GNN-side by `scripts/run_geo_interchange_checks.py`.
 2. **Runtime-bridge surface** — `gnn.extract.pomdp_extractor`
-   (`extract_pomdp_from_file` at
-   `src/gnn/extract/pomdp_extractor.py:1628`, content variant at `:1663`)
-   and `gnn.schema.parse_state_space` (`src/gnn/schema/parser.py:164`).
-   Consumers inject this checkout onto `sys.path` and import exactly these
-   symbols (FEP_Formal's `verify-document`).
+   exports file and content extraction, `POMDPStateSpace`, `canonicalize_pomdp`
+   and `declared_b_order`. The structural parser exports
+   `gnn.schema.parse_state_space`. The [consumer reference](../development/interop_api.md#model-records-and-model-kinds)
+   describes their role and the meaning of an absent axis declaration.
 3. **Syntax surface** — `docs/gnn/gnn_syntax.md` and
    `src/gnn/pipeline/step_registry.py`. Exactly these two files form the
    hand-maintained syntax pin that the bridge status check compares against
@@ -230,6 +229,12 @@ lists the supported entry points and verification scope.
    provides the parser entry point used by the language-model and Battleship
    consumers. Keep consumer models and parser behavior under the
    checkout or package revision they qualify.
+
+7. **Model inspection and discovery** — `gnn.model_record` emits a versioned
+   JSON record for one source. `gnn.capabilities` reports the installation's
+   supported contracts and kind-level admission. Follow the
+   [typed/API reference](../development/interop_api.md#model-records-and-model-kinds)
+   for schemas and the examples for compliant and unreadable inputs.
 
 ### Evidence-plane discipline
 

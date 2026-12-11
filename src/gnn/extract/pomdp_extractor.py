@@ -56,6 +56,7 @@ __all__ = [
     "POMDPExtractor",
     "POMDPStateSpace",
     "canonicalize_pomdp",
+    "declared_b_order",
     "extract_pomdp_from_content",
     "extract_pomdp_from_file",
 ]

@@ -47,10 +47,17 @@ import hashlib
 import json
 import sys
 from importlib import metadata
+from importlib.resources import files
 from pathlib import Path
 from typing import Any, Dict, List, Mapping, Optional, Sequence
 
-__all__ = ["RECORD_SCHEMA", "STRUCTURED_SECTIONS", "read_model", "main"]
+__all__ = [
+    "RECORD_SCHEMA",
+    "STRUCTURED_SECTIONS",
+    "model_record_schema",
+    "read_model",
+    "main",
+]
 
 RECORD_SCHEMA = "gnn-model-record/v1"
 DISTRIBUTION = "generalized-notation-notation"
@@ -73,24 +80,33 @@ STRUCTURED_SECTIONS = frozenset(
 )
 
 
+def model_record_schema() -> Dict[str, Any]:
+    """Load the packaged draft 2020-12 JSON Schema for a readable model record."""
+    resource = files("gnn.schemas").joinpath("model_record.schema.json")
+    schema: Dict[str, Any] = json.loads(resource.read_text(encoding="utf-8"))
+    return schema
+
+
 def gnn_identity() -> Dict[str, Optional[str]]:
     """Installed GNN version and, for a VCS install, its source commit."""
-    version: Optional[str] = None
-    commit: Optional[str] = None
+    import gnn
+
+    identity: Dict[str, Optional[str]] = {"version": gnn.__version__, "commit": None}
     try:
         dist = metadata.distribution(DISTRIBUTION)
-        version = dist.version
+    except metadata.PackageNotFoundError:
+        return identity
+    # A source checkout on PYTHONPATH may shadow another installed build.
+    # Only attribute its VCS identity when that distribution owns this reader.
+    installed_reader = Path(str(dist.locate_file("gnn/model_record.py"))).resolve()
+    if installed_reader == Path(__file__).resolve():
+        identity["version"] = dist.version
         raw = dist.read_text("direct_url.json")
         if raw:
-            vcs = json.loads(raw).get("vcs_info") or {}
-            commit = vcs.get("commit_id")
-    except metadata.PackageNotFoundError:
-        pass
-    if version is None:
-        import gnn
-
-        version = getattr(gnn, "__version__", None)
-    return {"version": version, "commit": commit}
+            identity["commit"] = (json.loads(raw).get("vcs_info") or {}).get(
+                "commit_id"
+            )
+    return identity
 
 
 def declaration_brackets(state_space_block: str, name: str) -> Optional[str]:
@@ -209,8 +225,8 @@ def _ontology_resolution(labels: Sequence[str]) -> Optional[Dict[str, Any]]:
 def read_model(path: str | Path) -> Dict[str, Any]:
     """Read one GNN Markdown model into a :data:`RECORD_SCHEMA` record.
 
-    Raises ``OSError`` when the file cannot be read; every other problem is
-    reported inside the record.
+    Raises ``OSError`` for an unreadable file and ``UnicodeDecodeError`` for invalid
+    UTF-8. Model validation problems are reported inside the record.
     """
     source = Path(path)
     data = source.read_bytes()

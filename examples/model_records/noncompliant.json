@@ -1,0 +1,152 @@
+{
+  "compliance": {
+    "errors": [
+      "Required section missing: Connections",
+      "Required section missing: Footer",
+      "Required section missing: GNNVersionAndFlags",
+      "Required section missing: InitialParameterization",
+      "Required section missing: ModelAnnotation",
+      "Required section missing: Time"
+    ],
+    "valid": false
+  },
+  "compliant": false,
+  "extraction": {
+    "A_matrix": null,
+    "B_matrix": null,
+    "C_vector": null,
+    "D_vector": null,
+    "E_vector": null,
+    "action_variables": [],
+    "adapter_notes": [],
+    "connections": [],
+    "control_factors": [],
+    "dimension_provenance": {
+      "num_actions": {
+        "source": "default",
+        "value": 3
+      },
+      "num_observations": {
+        "source": "default",
+        "value": 3
+      },
+      "num_states": {
+        "source": "variable_dimensions",
+        "value": 2
+      },
+      "num_timesteps": {
+        "source": "default",
+        "value": null
+      }
+    },
+    "equations": null,
+    "extraction_schema_version": "1.0.0",
+    "gnn_section": "ActInfPOMDP",
+    "gnn_version": "6.0.0",
+    "initial_parameterization": {},
+    "matrices": {},
+    "matrix_provenance": {},
+    "model_annotation": null,
+    "model_kind": "discrete",
+    "model_name": "Incomplete example",
+    "model_parameters": {},
+    "num_actions": 3,
+    "num_control_factors": 0,
+    "num_observation_modalities": 0,
+    "num_observations": 3,
+    "num_state_factors": 1,
+    "num_states": 2,
+    "num_timesteps": null,
+    "observation_modalities": [],
+    "observation_variables": [],
+    "ontology_mapping": {},
+    "passive_model": false,
+    "state_factors": [
+      {
+        "comment": null,
+        "dimensions": [
+          2,
+          1
+        ],
+        "index": 0,
+        "name": "s",
+        "role": "factor",
+        "size": 2,
+        "type": "float"
+      }
+    ],
+    "state_variables": [
+      {
+        "comment": null,
+        "dimensions": [
+          2,
+          1
+        ],
+        "name": "s",
+        "type": "float"
+      }
+    ],
+    "time": null
+  },
+  "extraction_errors": [],
+  "gnn": {
+    "commit": null,
+    "version": "6.0.0"
+  },
+  "model": {
+    "annotation": "",
+    "connections": [],
+    "gnn_section": "ActInfPOMDP",
+    "name": "Incomplete example",
+    "ontology": {},
+    "parameters": [],
+    "section_order": [
+      "GNNSection",
+      "ModelName",
+      "StateSpaceBlock"
+    ],
+    "sections": {},
+    "variables": [
+      {
+        "data_type": "float",
+        "declaration": "2,1,type=float",
+        "description": null,
+        "dimensions": [
+          2,
+          1
+        ],
+        "name": "s",
+        "var_type": "hidden_state"
+      }
+    ],
+    "version_flags": null
+  },
+  "model_kinds": [
+    "structural"
+  ],
+  "model_kinds_error": null,
+  "ontology_resolution": {
+    "labels": {},
+    "pin_commit": "ad808b12d51ec990227d52c528f62db36dfd54bc",
+    "problem": null,
+    "release": "v5",
+    "sha256": "a63f6ab25d8f3ba8fb7922913ad9a39e02949ba09329ff8113381bb35c57a2e0",
+    "verified": true
+  },
+  "parse": {
+    "errors": [],
+    "success": true,
+    "warnings": []
+  },
+  "schema": "gnn-model-record/v1",
+  "source": {
+    "bytes": 97,
+    "name": "incomplete.md",
+    "sha256": "sha256:bb4fa66f993841ed25eab7cacb9aaf12dbc62a698e4d1f04ba0139d401d5c927"
+  },
+  "typecheck": {
+    "errors": [],
+    "valid": true,
+    "warnings": []
+  }
+}

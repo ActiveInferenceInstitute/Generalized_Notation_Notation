@@ -1,0 +1,113 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/schemas/gnn-model-record-v1.json",
+  "title": "GNN model record (gnn-model-record/v1)",
+  "description": "Describes the reader output for a readable UTF-8 model, including noncompliant models. Consumers may ignore additional fields.",
+  "type": "object",
+  "required": ["schema", "gnn", "source", "parse", "model", "extraction", "extraction_errors", "model_kinds", "model_kinds_error", "compliance", "typecheck", "compliant", "ontology_resolution"],
+  "properties": {
+    "schema": {"const": "gnn-model-record/v1"},
+    "gnn": {
+      "type": "object",
+      "required": ["version", "commit"],
+      "properties": {"version": {"$ref": "#/$defs/textOrNull"}, "commit": {"$ref": "#/$defs/textOrNull"}}
+    },
+    "source": {
+      "type": "object",
+      "required": ["name", "bytes", "sha256"],
+      "properties": {
+        "name": {"type": "string", "minLength": 1},
+        "bytes": {"type": "integer", "minimum": 0},
+        "sha256": {"type": "string", "pattern": "^sha256:[a-f0-9]{64}$"}
+      }
+    },
+    "parse": {
+      "type": "object",
+      "required": ["success", "errors", "warnings"],
+      "properties": {"success": {"type": "boolean"}, "errors": {"$ref": "#/$defs/messages"}, "warnings": {"$ref": "#/$defs/messages"}}
+    },
+    "model": {
+      "type": ["object", "null"],
+      "required": ["name", "annotation", "gnn_section", "version_flags", "variables", "connections", "ontology", "parameters", "sections", "section_order"],
+      "properties": {
+        "name": {"$ref": "#/$defs/textOrNull"}, "annotation": {"$ref": "#/$defs/textOrNull"},
+        "gnn_section": {"$ref": "#/$defs/textOrNull"}, "version_flags": {"$ref": "#/$defs/textOrNull"},
+        "variables": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name", "var_type", "dimensions", "data_type", "description", "declaration"],
+            "properties": {
+              "name": {"type": "string"}, "var_type": {"$ref": "#/$defs/textOrNull"},
+              "dimensions": {"type": ["array", "null"]}, "data_type": {"$ref": "#/$defs/textOrNull"},
+              "description": {"$ref": "#/$defs/textOrNull"}, "declaration": {"$ref": "#/$defs/textOrNull"}
+            }
+          }
+        },
+        "connections": {
+          "type": "array",
+          "items": {
+            "type": "object", "required": ["sources", "targets", "type"],
+            "properties": {"sources": {"$ref": "#/$defs/messages"}, "targets": {"$ref": "#/$defs/messages"}, "type": {"$ref": "#/$defs/textOrNull"}}
+          }
+        },
+        "ontology": {"$ref": "#/$defs/textMap"},
+        "parameters": {
+          "type": "array",
+          "items": {
+            "type": "object", "required": ["name", "value", "section"],
+            "properties": {"name": {"type": "string"}, "section": {"$ref": "#/$defs/textOrNull"}}
+          }
+        },
+        "sections": {"$ref": "#/$defs/textMap"}, "section_order": {"$ref": "#/$defs/messages"}
+      }
+    },
+    "extraction": {
+      "type": ["object", "null"],
+      "description": "The versioned gnn.extract payload and its model-specific fields.",
+      "required": ["extraction_schema_version"],
+      "properties": {"extraction_schema_version": {"type": "string"}}
+    },
+    "extraction_errors": {"$ref": "#/$defs/messages"},
+    "model_kinds": {"type": ["array", "null"], "items": {"type": "string"}, "uniqueItems": true},
+    "model_kinds_error": {"$ref": "#/$defs/textOrNull"},
+    "compliance": {"$ref": "#/$defs/gate"},
+    "typecheck": {
+      "$ref": "#/$defs/gate", "required": ["warnings"],
+      "properties": {"warnings": {"$ref": "#/$defs/messages"}}
+    },
+    "compliant": {"type": "boolean"},
+    "ontology_resolution": {
+      "type": ["object", "null"],
+      "required": ["release", "sha256", "pin_commit", "verified", "problem", "labels"],
+      "properties": {
+        "release": {"$ref": "#/$defs/textOrNull"}, "sha256": {"$ref": "#/$defs/textOrNull"},
+        "pin_commit": {"$ref": "#/$defs/textOrNull"}, "verified": {"type": "boolean"}, "problem": {"$ref": "#/$defs/textOrNull"},
+        "labels": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object", "required": ["status", "identifier", "ontology_term"],
+            "properties": {"status": {"type": "string"}, "identifier": {"$ref": "#/$defs/textOrNull"}, "ontology_term": {"$ref": "#/$defs/textOrNull"}}
+          }
+        }
+      }
+    }
+  },
+  "if": {
+    "properties": {
+      "compliance": {"properties": {"valid": {"const": true}}},
+      "typecheck": {"properties": {"valid": {"const": true}}}
+    }
+  },
+  "then": {"properties": {"compliant": {"const": true}}},
+  "else": {"properties": {"compliant": {"const": false}}},
+  "$defs": {
+    "textOrNull": {"type": ["string", "null"]},
+    "textMap": {"type": "object", "additionalProperties": {"type": "string"}},
+    "messages": {"type": "array", "items": {"type": "string"}},
+    "gate": {
+      "type": "object", "required": ["valid", "errors"],
+      "properties": {"valid": {"type": "boolean"}, "errors": {"$ref": "#/$defs/messages"}}
+    }
+  }
+}

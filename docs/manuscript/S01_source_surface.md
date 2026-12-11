@@ -18,6 +18,18 @@ The {{GNN_SRC_PACKAGE_COUNT}} packages are not free to import one another. `pypr
 
 A repository that applies GNN records the upstream revision it consumes. The released reader `src/gnn/importers.py` handles supported JSON pin records and validates the member's specifications with the installed parser. Step By Step pins a Git revision in `pyproject.toml` and runs `gnn validate --strict` on its authored models through its locked local gate. `docs/downstream/importers.json` registers {{GNN_IMPORTER_COUNT}} importers, of which {{GNN_IMPORTER_RELEASE_PIN_COUNT}} pin the {{GNN_IMPORTER_RELEASE_TAG}} release by tag and commit. `scripts/check_importer_registry.py` checks the registry against its prose form and this repository's tags without network access. The `--online` mode compares each public row with the declaration on the member's default branch. Each member's own gate decides whether its specifications parse at the recorded revision.
 
+A downstream application can inspect a model before choosing a renderer.
+The model record (`gnn-model-record/v1`) binds the original source bytes to the
+parser view, extraction diagnostics, model kinds, section compliance and type
+checks. A consumer can validate the record against its packaged JSON Schema
+and verify the source digest independently. A readable but incomplete model
+retains its diagnostics and digest. A file that cannot be read yields a
+separate error response. The examples in `examples/model_records/` exercise
+these outcomes. A successful compliance check establishes that the two
+language gates passed. Interpreting a transition tensor also requires its
+axis provenance, and a numerical claim requires the source-bound comparisons
+described in the evidence chapter.
+
 ## Authored Source Versus Generated Output
 
 `src/`, `scripts/`, `input/`, and `docs/` are authored and reviewed. The `output/` tree holds generated artifacts and retained run evidence. Its `manuscript/` directory contains token-substituted copies of the authored `docs/manuscript/` sections. Regenerate build artifacts when their inputs change and retain the receipts that document historical outcomes. The commands in [@sec:reproducibility] reproduce per-stage artifacts, the token map and hydrated sections, the {{GNN_MANUSCRIPT_FIGURE_COUNT}} manuscript figures, and the template's PDF, HTML, slides, and validation reports. `scripts/check_manuscript_tokens.py` checks that derived quantities use tokens. The resulting {{GNN_TOKEN_COUNT}}-entry map is committed at `output/data/manuscript_variables.json`. The same gate cross-checks the citation keys in the prose against `docs/manuscript/references.bib`. This manuscript quotes no private or unpublished material.
