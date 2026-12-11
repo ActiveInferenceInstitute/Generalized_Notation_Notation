@@ -7,8 +7,15 @@ import json
 from pathlib import Path
 
 import pytest
+from jsonschema import Draft202012Validator
 
-from gnn.model_record import RECORD_SCHEMA, main, read_model
+from gnn.model_record import (
+    RECORD_SCHEMA,
+    gnn_identity,
+    main,
+    model_record_schema,
+    read_model,
+)
 
 REPO = Path(__file__).resolve().parents[2]
 ACTINF = REPO / "input" / "gnn_files" / "discrete" / "actinf_pomdp_agent.md"
@@ -103,3 +110,108 @@ def test_cli_reports_an_unreadable_file(
     payload = json.loads(capsys.readouterr().out)
     assert payload["status"] == "error"
     assert payload["error"]["type"] == "FileNotFoundError"
+
+
+@pytest.mark.parametrize(
+    ("source", "fixture", "expected_exit"),
+    [
+        ("input/gnn_files/discrete/simple_mdp.md", "compliant.json", 0),
+        ("examples/model_records/incomplete.md", "noncompliant.json", 1),
+    ],
+)
+def test_published_records_match_the_reader(
+    source: str, fixture: str, expected_exit: int, capsys: pytest.CaptureFixture[str]
+) -> None:
+    validator = Draft202012Validator(model_record_schema())
+    validator.check_schema(validator.schema)
+    assert main([str(REPO / source)]) == expected_exit
+    live = json.loads(capsys.readouterr().out)
+    published = json.loads((REPO / "examples/model_records" / fixture).read_text())
+    for record in (live, published):
+        validator.validate(record)
+    # Pins, ontology releases and software versions identify each producing
+    # environment. Compare the source-bound observations independently.
+    for field in (
+        "source",
+        "model",
+        "compliance",
+        "typecheck",
+        "compliant",
+        "model_kinds",
+    ):
+        assert live[field] == published[field]
+    assert (
+        live["extraction"]["matrix_provenance"]
+        == published["extraction"]["matrix_provenance"]
+    )
+
+
+def test_record_schema_detects_wrong_digest_missing_gate_and_inconsistent_verdict() -> (
+    None
+):
+    validator = Draft202012Validator(model_record_schema())
+    record = read_model(ACTINF)
+    validator.validate({**record, "future_optional_field": None})
+    assert not validator.is_valid({**record, "schema": "gnn-model-record/v2"})
+    assert not validator.is_valid(
+        {**record, "source": {**record["source"], "sha256": "ab"}}
+    )
+    assert not validator.is_valid({**record, "typecheck": {"valid": True}})
+    assert not validator.is_valid({**record, "compliant": False})
+
+
+def test_read_errors_are_separate_from_the_record_schema(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    validator = Draft202012Validator(model_record_schema())
+    missing = json.loads((REPO / "examples/model_records/unreadable.json").read_text())
+    assert not validator.is_valid(missing)
+    path = tmp_path / "invalid.md"
+    path.write_bytes(bytes([255]))
+    assert main([str(path)]) == 1
+    error = json.loads(capsys.readouterr().out)
+    assert error["status"] == missing["status"] == "error"
+    assert error["error"]["type"] == "UnicodeDecodeError"
+    assert not validator.is_valid(error)
+
+
+def test_shadowed_wheel_does_not_identify_a_source_reader(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from importlib.metadata import Distribution
+
+    import gnn
+
+    info = tmp_path / "generalized_notation_notation-0.0.1.dist-info"
+    info.mkdir()
+    (info / "METADATA").write_text(
+        "Name: generalized-notation-notation\nVersion: 0.0.1\n"
+    )
+    (info / "direct_url.json").write_text(
+        '{"vcs_info":{"commit_id":"different-build"}}'
+    )
+    monkeypatch.setattr(
+        "gnn.model_record.metadata.distribution", lambda _: Distribution.at(info)
+    )
+    assert gnn_identity() == {"version": gnn.__version__, "commit": None}
+
+
+def test_public_extractor_resolves_per_tensor_axis_declarations() -> None:
+    from gnn.extract import pomdp_extractor
+
+    assert "declared_b_order" in pomdp_extractor.__all__
+    parameters = {
+        "b_tensor_order": "action_next_previous",
+        "b_tensor_order_f1": "next_previous_action",
+    }
+    assert (
+        pomdp_extractor.declared_b_order(parameters)
+        == "action_next_state_previous_state"
+    )
+    assert (
+        pomdp_extractor.declared_b_order(parameters, name="B_f1")
+        == "next_state_previous_state_action"
+    )
+    assert pomdp_extractor.declared_b_order({}) == ""
+    with pytest.raises(ValueError, match="Unsupported declared B tensor order"):
+        pomdp_extractor.declared_b_order({"b_tensor_order": "unknown"})

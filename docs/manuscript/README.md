@@ -44,6 +44,7 @@ Published editions have a PDF fixed to their release version.
 | `src/` | Source directory to inspect before turning prose into claims. |
 | `input/` | Source directory to inspect before turning prose into claims. |
 | [Finite decision example](../../examples/finite_decisions/README.md) | An executable companion to the categorical likelihood in the system-context chapter. Follow the optimal class guess as observations are merged, repeated or purchased. |
+| [Model-record evidence](../../examples/model_records/README.md) | Compare source identity, validation findings and typed extraction for readable, incomplete and unreadable inputs. This executable companion follows the current checkout. The published artifacts above bind to their recorded revisions. |
 | `scripts/` | Source directory to inspect before turning prose into claims. |
 | `docs/` | Source directory to inspect before turning prose into claims. |
 | `output/` | Source directory to inspect before turning prose into claims. |
@@ -55,6 +56,9 @@ those outputs and writes the publication evidence. Use a disposable template
 checkout at the revision declared in
 `docs/releases/receipts/manuscript_render_manifest.json`, with this repository as a real
 directory at `projects/active/GeneralizedNotationNotation`.
+
+For research repositories that need a standalone PDF and offline HTML from a
+small Markdown manuscript, see the [research paper build guide](../development/research_papers.md).
 
 The [run guide](../RUN_GUIDE.md#manuscript-rendering-and-custody) gives the exact
 commands, environment settings, and artifacts to retain. Use its verification

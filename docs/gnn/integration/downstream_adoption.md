@@ -14,11 +14,14 @@ each consumer.
 
 ## 1  What a sibling repository may consume
 
-Everything in `src/gnn/` outside the five declared surfaces is private to this
-repository. The surfaces a sibling uses in practice are:
+The [consumer reference](../../development/interop_api.md) describes the
+supported interfaces and their output. Choose the surface by the evidence
+your application needs.
 
 | Need | Surface | Form |
 | --- | --- | --- |
+| Inspect source identity, model kinds, and validation findings | [Model record](../../development/interop_api.md#model-records-and-model-kinds) | `gnn.model_record.read_model` or JSON over stdout |
+| Select candidate renderers or discover contract versions | [Capability manifest](../../development/interop_api.md#capability-manifest) | `gnn.capabilities.capabilities` or JSON over stdout |
 | Parse a model into matrices | Runtime-bridge surface | `gnn.extract.pomdp_extractor.extract_pomdp_from_file`, `gnn.schema.parse_state_space` |
 | Parse a model into sections/variables | Parser entry point | `gnn.parsers.markdown_parser.MarkdownGNNParser` |
 | Exchange a model as data | Export surface | `gnn-geo-infer/1`, `gnn-geo-infer/2`, `gnn-geo-infer/factored/1`, Gaussian variants |
