@@ -30,12 +30,14 @@ from collections.abc import Mapping
 from pathlib import Path
 from typing import Any, TypeAlias
 
+from gnn.extract.pomdp_axes import CANONICAL, declared_b_order
 from gnn.type_checker.checking import (
     extract_b_matrix_evidence,
     extract_gnn_dimensions,
     numeric_matrix,
     slice_margins_stochastic,
 )
+from gnn.type_checker.checking.dimensions import declared_transition_issue
 
 from .structure import clamp01, display_file_name, extract_content_from_dict
 
@@ -222,9 +224,30 @@ def _state_size(dims: list[int], shape: list[int]) -> int | None:
     return None
 
 
-def _scan_tensor(values: Any, dims: list[int], *, transpose_b: bool) -> dict[str, Any]:
+def _scan_tensor(
+    values: Any, dims: list[int], *, order: str, transpose_b: bool
+) -> dict[str, Any]:
     """Classify one B tensor literal and optionally transpose it canonically."""
     shape = _nested_shape(values)
+    tensor: dict[str, Any] = {
+        "variable": "B",
+        "dims": dims or shape,
+        "action_axis": None,
+        "orientation": _NON_STOCHASTIC,
+        "flipped_slices": [],
+        "transposed": False,
+        "previous_orientation": None,
+        "canonical_after_transpose": None,
+    }
+    if order and len(dims) == 3:
+        tensor["declared_order"] = order
+        tensor["action_axis"] = _AXIS_INNER if order == CANONICAL else _AXIS_OUTER
+        issue = declared_transition_issue(values, dims, order)
+        if issue:
+            tensor["issue"] = issue
+        else:
+            tensor["orientation"] = _CANONICAL
+        return tensor
     readings = _candidate_readings(values, shape)
     slice_classes = {
         axis: [_classify_slice(matrix) for matrix in classes]
@@ -263,16 +286,9 @@ def _scan_tensor(values: Any, dims: list[int], *, transpose_b: bool) -> dict[str
         # A 2-D transition matrix has no action axis; orientation only.
         action_axis = None
 
-    tensor: dict[str, Any] = {
-        "variable": "B",
-        "dims": dims or shape,
-        "action_axis": action_axis,
-        "orientation": orientation,
-        "flipped_slices": flipped,
-        "transposed": False,
-        "previous_orientation": None,
-        "canonical_after_transpose": None,
-    }
+    tensor.update(
+        action_axis=action_axis, orientation=orientation, flipped_slices=flipped
+    )
 
     if transpose_b and orientation == _ROW_STOCHASTIC:
         transposed = transpose_b_to_canonical(values, action_axis)
@@ -299,13 +315,15 @@ def scan_b_orientation(content: str, *, transpose_b: bool = False) -> dict[str, 
     notes: list[str] = []
     tensors: list[dict[str, Any]] = []
     try:
-        evidence = extract_b_matrix_evidence(content)
+        dimensions = extract_gnn_dimensions(content)
+        dims = dimensions.get("B", [])
+        evidence = extract_b_matrix_evidence(content, declared_shape=dims)
         values = evidence.get("values")
         if values is not None:
-            dimensions = extract_gnn_dimensions(content)
-            dims_raw = dimensions.get("B")
-            dims = [int(d) for d in dims_raw] if isinstance(dims_raw, list) else []
-            tensor = _scan_tensor(values, dims, transpose_b=transpose_b)
+            order = declared_b_order(evidence["model_parameters"])
+            tensor = _scan_tensor(values, dims, order=order, transpose_b=transpose_b)
+            if "issue" in tensor:
+                warnings.append(tensor["issue"])
             tensors.append(tensor)
             var_dims = tensor["dims"]
             dims_text = ",".join(str(d) for d in var_dims)

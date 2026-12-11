@@ -20,8 +20,39 @@ if TYPE_CHECKING:
     import re
 
 
+def parse_model_parameters(content: str) -> Dict[str, Any]:
+    """Parse the ModelParameters section into typed scalar values."""
+    params: Dict[str, Any] = {}
+    for line in content.split("\n"):
+        line = line.strip()
+        if not line or line.startswith("#") or ":" not in line:
+            continue
+        key, value = line.split(":", 1)
+        clean_value = value.split("#", 1)[0].strip()
+        key = key.strip()
+        if not clean_value:
+            continue
+        try:
+            params[key] = int(clean_value)
+            continue
+        except ValueError:
+            pass
+        try:
+            params[key] = float(clean_value)
+            continue
+        except ValueError:
+            pass
+        if clean_value.lower() in {"true", "false"}:
+            params[key] = clean_value.lower() == "true"
+        else:
+            params[key] = clean_value
+    return params
+
+
 class POMDPSectionsMixin(POMDPExtractorSupportMixin):
-    """Verbatim section-parsing methods moved from ``POMDPExtractor``."""
+    """Section-parsing methods used by ``POMDPExtractor``."""
+
+    _parse_model_parameters = staticmethod(parse_model_parameters)
 
     if TYPE_CHECKING:
         SECTION_PATTERN: re.Pattern[str]
@@ -263,34 +294,6 @@ class POMDPSectionsMixin(POMDPExtractorSupportMixin):
             num_actions = 3
 
         return num_states, num_observations, num_actions, num_timesteps
-
-    def _parse_model_parameters(self, content: str) -> Dict[str, Any]:
-        """Parse the ModelParameters section into typed scalar values."""
-        params: Dict[str, Any] = {}
-        for line in content.split("\n"):
-            line = line.strip()
-            if not line or line.startswith("#") or ":" not in line:
-                continue
-            key, value = line.split(":", 1)
-            clean_value = value.split("#", 1)[0].strip()
-            key = key.strip()
-            if not clean_value:
-                continue
-            try:
-                params[key] = int(clean_value)
-                continue
-            except ValueError as e:
-                self.logger.debug("Model parameter %s is not an int: %s", key, e)
-            try:
-                params[key] = float(clean_value)
-                continue
-            except ValueError as e:
-                self.logger.debug("Model parameter %s is not a float: %s", key, e)
-            if clean_value.lower() in {"true", "false"}:
-                params[key] = clean_value.lower() == "true"
-            else:
-                params[key] = clean_value
-        return params
 
     def _build_dimension_provenance(
         self,
