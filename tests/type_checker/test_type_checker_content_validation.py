@@ -29,6 +29,7 @@ from gnn.type_checker.checking.sections import (
     section_presence,
 )
 from gnn.type_checker.output_utils import per_file_markdown_report
+from gnn.validation.orientation import scan_b_orientation
 
 # A spec whose StateSpaceBlock declaration comment claims the canonical
 # B axis order (next_state, prev_state, action) while the
@@ -282,6 +283,106 @@ def test_per_file_markdown_report_accepts_canonical_valid_key() -> None:
 
 
 # --- strict_mode plumbing ---------------------------------------------------
+
+
+def _transition_spec(rows_by_action: list[list[list[float]]], order: str) -> str:
+    """Describe a three-state kernel with two actions in the requested storage order."""
+    if order == "action_next_state_previous_state":
+        stored = [
+            [list(column) for column in zip(*rows, strict=True)]
+            for rows in rows_by_action
+        ]
+    elif order == "next_state_previous_state_action":
+        stored = [
+            [[rows[previous][nxt] for rows in rows_by_action] for previous in range(3)]
+            for nxt in range(3)
+        ]
+    else:
+        stored = rows_by_action
+    dimensions = "3,3,2" if order == "next_state_previous_state_action" else "2,3,3"
+    return f"""## GNNSection
+ActInfPOMDP
+## ModelName
+ControlledKernel
+## StateSpaceBlock
+B[{dimensions},type=float]
+s[3,1,type=float]
+u[2,type=int]
+## InitialParameterization
+B={{{json.dumps(stored)[1:-1]}}}
+## ModelParameters
+b_tensor_order: {order}
+## Connections
+s-s
+## Footer
+ControlledKernel
+"""
+
+
+@pytest.mark.parametrize(
+    "order",
+    [
+        "action_previous_state_next_state",
+        "action_next_state_previous_state",
+        "next_state_previous_state_action",
+    ],
+)
+def test_strict_checker_uses_declared_next_state_axis(order: str) -> None:
+    # Each previous-state row specifies one distribution. The transposed
+    # kernels are not stochastic over their rows, distinguishing the state axes.
+    kernels = [
+        [[0.8, 0.2, 0.0], [0.6, 0.4, 0.0], [0.1, 0.2, 0.7]],
+        [[0.0, 0.7, 0.3], [0.2, 0.3, 0.5], [0.4, 0.25, 0.35]],
+    ]
+    checker = GNNTypeChecker(strict_mode=True)
+    source = _transition_spec(kernels, order)
+    result = checker.validate_content(source)
+    assert result["valid"], result["errors"]
+
+    receipt = scan_b_orientation(source, transpose_b=True)
+    assert not receipt["warnings"]
+    assert receipt["tensors"][0]["orientation"] == "canonical"
+    assert receipt["tensors"][0]["declared_order"] == order
+    assert not receipt["tensors"][0]["transposed"]
+
+    # Damage one fibre while keeping all dimensions and individual entries valid.
+    kernels[1][2][2] = 0.15
+    damaged = _transition_spec(kernels, order)
+    strict = checker.validate_content(damaged)
+    assert any("[GNN-E007]" in error and "0.8" in error for error in strict["errors"])
+    receipt = scan_b_orientation(damaged, transpose_b=True)
+    assert receipt["tensors"][0]["orientation"] == "non_stochastic"
+    assert receipt["warnings"] == strict["errors"]
+    advisory = checker.validate_content(damaged, strict=False)
+    assert advisory["valid"], advisory["errors"]
+    assert any("[GNN-E007]" in warning for warning in advisory["warnings"])
+
+
+def test_action_major_declaration_also_supplies_the_action_axis_without_u() -> None:
+    kernels = [[[0.5, 0.5, 0.0]] * 3, [[0.0, 0.25, 0.75]] * 3]
+    content = _transition_spec(kernels, "action_previous_state_next_state").replace(
+        "u[2,type=int]\n", ""
+    )
+    checker = GNNTypeChecker(strict_mode=True)
+    result = checker.validate_content(content)
+    assert result["valid"], result["errors"]
+
+
+def test_declared_next_state_axis_rejects_negative_mass_with_unit_total() -> None:
+    kernels = [[[0.75, 0.5, -0.25]] * 3, [[0.0, 0.25, 0.75]] * 3]
+    content = _transition_spec(kernels, "action_previous_state_next_state")
+    result = GNNTypeChecker(strict_mode=True).validate_content(content)
+    assert any("[GNN-E007]" in error for error in result["errors"])
+
+
+def test_strict_checker_rejects_wrong_declared_action_major_order() -> None:
+    kernels = [[[0.5, 0.5, 0.0]] * 3, [[0.0, 0.25, 0.75]] * 3]
+    content = _transition_spec(kernels, "action_previous_state_next_state").replace(
+        "b_tensor_order: action_previous_state_next_state",
+        "transition_tensor_order: action_next_previous",
+    )
+    result = GNNTypeChecker(strict_mode=True).validate_content(content)
+    assert any("[GNN-E007]" in error for error in result["errors"])
 
 
 def test_strict_mode_constructor_promotes_b_contradiction_to_error() -> None:
