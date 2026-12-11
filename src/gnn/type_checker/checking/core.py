@@ -624,7 +624,9 @@ class GNNTypeChecker:
             validation_result["errors"].extend(dimension_diagnostics)
             validation_result["valid"] = False
         if gnn_dims:
-            b_evidence = extract_b_matrix_evidence(content)
+            b_evidence = extract_b_matrix_evidence(
+                content, declared_shape=gnn_dims.get("B")
+            )
             dim_check = validate_dimension_compatibility(
                 gnn_dims, b_evidence=b_evidence, strict=effective_strict
             )

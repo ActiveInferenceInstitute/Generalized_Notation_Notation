@@ -38,9 +38,9 @@ type_checker/
 
 1. **Variable type consistency** — All variables must have declared types matching usage
 2. **Matrix dimension agreement** — Transition/observation matrix dimensions must match state/observation counts
-3. **Probability normalization** — Stochastic matrices must have rows summing to 1.0 (within tolerance)
+3. **Probability normalization** — Each conditional distribution sums to 1.0 over its outcome axis (within tolerance)
 4. **Prior compatibility** — Prior distributions must match model structure
-5. **B-orientation contradictions** — `[GNN-E002]` flags comment-vs-comment axis-order contradictions and row-stochastic-only slices; warnings by default, errors in `strict_mode`
+5. **B-orientation contradictions** — `[GNN-E002]` flags contradictory axis-order comments or undeclared row-stochastic-only slices. For an explicit `b_tensor_order`, the checker tests each probability sum over the declared next-state axis and reports invalid mass as `GNN-E007`. These diagnostics are warnings by default and errors in `strict_mode`
 6. **Parameter shape contradictions** — `checking.dimensions.parameter_shape_errors` reads every `InitialParameterization` value with the shared matrix-literal reader (`gnn.schemas.matrix_literal`) against its integer `StateSpaceBlock` declaration; a value whose shape contradicts the declaration is a `[GNN-E002]` error in every mode, the same check `gnn validate` runs. A strict directory run fails on any `[GNN-E002]` error
 
 ## Resource Estimation

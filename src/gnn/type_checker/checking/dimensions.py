@@ -7,12 +7,28 @@ and validate Active Inference POMDP dimensional constraints (A, B, C, D).
 
 from __future__ import annotations
 
-import ast
 import logging
 import re
 from dataclasses import dataclass
 from math import prod
 from typing import Any, Dict, Optional
+
+from gnn.extract.pomdp_axes import (
+    CANONICAL,
+    b_permutation,
+    b_shape_orders,
+    declared_b_order,
+    worst_axis_sum,
+)
+from gnn.extract.pomdp_sections import parse_model_parameters
+from gnn.schemas.matrix_literal import (
+    MatrixLiteralError,
+    literal_shape,
+    parse_matrix_literal,
+    strip_literal_comments,
+)
+
+from .sections import extract_markdown_section
 
 _logger = logging.getLogger(__name__)
 
@@ -389,41 +405,62 @@ def _b_orientation_verdict(values: Any) -> str:
     return "cross" if cross_consistent else "neither"
 
 
-def _collect_braced_block(lines: list[str], start_idx: int) -> str | None:
-    """Return the balanced ``{...}`` block beginning at ``lines[start_idx]``."""
-    joined: list[str] = []
+def _b_literal(lines: list[str], start: int) -> str:
+    """Return the B assignment value up to its balanced closing delimiter."""
+    parts = []
     depth = 0
-    opened = False
-    for line in lines[start_idx:]:
-        for char in line:
-            if char == "{":
-                depth += 1
-                opened = True
-            elif char == "}":
-                depth -= 1
-        joined.append(line)
-        if opened and depth <= 0:
-            return "\n".join(joined)
-    return None
+    for index in range(start, len(lines)):
+        raw = lines[index]
+        if raw.lstrip().startswith("## "):
+            break
+        line = strip_literal_comments(
+            raw.split("=", 1)[1] if index == start else raw
+        ).strip()
+        if not line:
+            continue
+        if not parts and line[0] not in "{[(":
+            break
+        parts.append(line)
+        depth += sum(line.count(c) for c in "{[(") - sum(line.count(c) for c in "}])")
+        if depth <= 0:
+            break
+    return "\n".join(parts)
 
 
-def _parse_braced_nested_literal(block: str) -> Any:
-    """Parse a ``B={ ... }`` block body into nested Python lists."""
-    brace_start = block.find("{")
-    if brace_start == -1:
+def declared_transition_issue(
+    values: Any, dimensions: list[int], order: str
+) -> str | None:
+    """Check probability mass using the next-state axis named by the model."""
+    shape = literal_shape(values)
+    # A canonical B[S,S,1] may omit its trailing singleton in the literal.
+    if order == CANONICAL and shape == tuple(dimensions[:2]) and dimensions[-1] == 1:
+        values = [[[cell] for cell in row] for row in values]
+        shape = literal_shape(values)
+    if not shape or order not in b_shape_orders(shape):
+        return f"[GNN-E002] Transition matrix B: shape {shape} is incompatible with {order}."
+    if any(
+        not 0 <= cell <= 1 + STOCHASTICITY_TOLERANCE
+        for block in values
+        for row in block
+        for cell in row
+    ):
+        return "[GNN-E007] Transition matrix B must contain finite probabilities between 0 and 1."
+    failure = worst_axis_sum(
+        values, shape, b_permutation(order)[0], STOCHASTICITY_TOLERANCE
+    )
+    if failure is None:
         return None
-    inner = block[brace_start + 1 : block.rindex("}")]
-    cleaned = inner.replace("(", "[").replace(")", "]")
-    cleaned = re.sub(r",\s*(\])", r"\1", cleaned)
-    try:
-        return ast.literal_eval("[" + cleaned + "]")
-    except (ValueError, SyntaxError):
-        return None
+    index, mass = failure
+    return (
+        f"[GNN-E007] Transition matrix B: total {mass:g} over the next-state axis "
+        f"for conditioning index {index} in declared {order}, expected 1."
+    )
 
 
 def _validate_b_orientation(
     dims: Dict[str, list[int]],
     b_evidence: Dict[str, Any],
+    order: str,
     strict: bool,
     issues: list[str],
     warnings: list[str],
@@ -436,13 +473,13 @@ def _validate_b_orientation(
 
     Errors (strict) / warnings (non-strict) are raised only for:
       * comment-vs-comment contradiction (declaration vs parameterization),
-      * row-stochastic-only slices under the canonical reading.
+      * invalid mass or incompatible shape for an explicitly declared order,
+      * row-stochastic-only slices under an undeclared canonical reading.
     Doubly-stochastic (orientation-ambiguous) data passes.
     """
     values = b_evidence.get("values")
     if "B" not in dims or values is None:
         return
-    verdict = _b_orientation_verdict(values)
 
     declaration_orientation = _declaration_orientation(
         str(b_evidence.get("declaration_comment") or "")
@@ -466,7 +503,12 @@ def _validate_b_orientation(
             "previous states, column-stochastic over next_state. Align the "
             "comments to the canonical order."
         )
-    if verdict == "row":
+    if order and len(dims["B"]) == 3:
+        issue = declared_transition_issue(values, dims["B"], order)
+        if issue:
+            target.append(issue)
+        return
+    if _b_orientation_verdict(values) == "row":
         target.append(
             "[GNN-E002] Transition matrix B: per-action slices are "
             "row-stochastic only (rows sum to 1, columns do not). Under the "
@@ -477,7 +519,9 @@ def _validate_b_orientation(
         )
 
 
-def extract_b_matrix_evidence(content: str) -> Dict[str, Any]:
+def extract_b_matrix_evidence(
+    content: str, *, declared_shape: list[int] | None = None
+) -> Dict[str, Any]:
     """Extract B matrix values plus orientation comments from GNN content.
 
     Returns a dict with ``values`` (nested numeric lists parsed from the
@@ -488,6 +532,9 @@ def extract_b_matrix_evidence(content: str) -> Dict[str, Any]:
     """
     evidence: Dict[str, Any] = {
         "values": None,
+        "model_parameters": parse_model_parameters(
+            extract_markdown_section(content, "ModelParameters")
+        ),
         "declaration_comment": "",
         "parameterization_comment": "",
     }
@@ -514,10 +561,12 @@ def extract_b_matrix_evidence(content: str) -> Dict[str, Any]:
             evidence["parameterization_comment"] = " ".join(
                 part for part in pending if part
             )
-            if "{" in stripped:
-                block = _collect_braced_block(lines, line_number)
-                if block is not None:
-                    evidence["values"] = _parse_braced_nested_literal(block)
+            literal = _b_literal(lines, line_number)
+            if literal:
+                try:
+                    evidence["values"] = parse_matrix_literal(literal, declared_shape)
+                except MatrixLiteralError:
+                    pass  # The shape validator owns malformed numeric literals.
         pending = []
     return evidence
 
@@ -555,18 +604,22 @@ def _likelihood_axes(
 
 
 def _transition_axes(
-    b_dims: Optional[list[int]], action_sizes: set[int]
+    b_dims: Optional[list[int]], action_sizes: set[int], order: str
 ) -> Optional[tuple[int, int]]:
     """Return ``(next_states, prev_states)`` read from B's declared dimensions.
 
     Canonical ``B[next, prev, actions]`` unless its first two axes differ while
     a rank-3 ``B[action, next, prev]`` (leading axis a declared action size,
-    last two equal) fits.
+    last two equal) fits. An explicit storage order takes precedence when
+    it fits the declared dimensions.
     """
     if b_dims is None or len(b_dims) < 1:
         return None
     if len(b_dims) == 1:
         return (b_dims[0], b_dims[0])
+    if order and order in b_shape_orders(b_dims):
+        next_axis, previous_axis, _ = b_permutation(order)
+        return (b_dims[next_axis], b_dims[previous_axis])
     if (
         len(b_dims) == 3
         and b_dims[0] != b_dims[1]
@@ -622,7 +675,15 @@ def validate_dimension_compatibility(
     action_sizes = _declared_action_sizes(dims)
     s_count = dims["s"][0] if "s" in dims and dims["s"] else None
     a_axes = _likelihood_axes(dims.get("A"), s_count, action_sizes)
-    b_axes = _transition_axes(dims.get("B"), action_sizes)
+    order = ""
+    if b_evidence and "B" in dims:
+        try:
+            order = declared_b_order(b_evidence.get("model_parameters", {}))
+        except ValueError as error:
+            (issues if strict else warnings).append(
+                f"[GNN-E002] Transition matrix B: {error}."
+            )
+    b_axes = _transition_axes(dims.get("B"), action_sizes, order)
 
     # Check A-s compatibility: A[obs, states], s[states, 1]
     if a_axes is not None and s_count is not None:
@@ -680,7 +741,7 @@ def validate_dimension_compatibility(
     # Check B orientation/contradiction when matrix values + comments are
     # supplied (b_evidence). Only positive contradictions are flagged.
     if b_evidence is not None:
-        _validate_b_orientation(dims, b_evidence, strict, issues, warnings)
+        _validate_b_orientation(dims, b_evidence, order, strict, issues, warnings)
 
     # Warn about very large dimensions (tractability)
     for name, d in dims.items():
