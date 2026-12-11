@@ -252,6 +252,16 @@ def python315_ready() -> bool:
 # Ordered so that concrete markers precede the markers they imply; consumed
 # by ``tests/conftest.py`` when auto-tagging ``toolchain`` for deselection.
 TOOLCHAIN_MARKERS: dict[str, tuple[Callable[[], bool], str]] = {
+    "needs_pandoc": (
+        lambda: shutil.which("pandoc") is not None,
+        "Pandoc is not on PATH",
+    ),
+    "needs_manuscript_pdf": (
+        lambda: all(
+            shutil.which(tool) for tool in ("xelatex", "inkscape", "pdftotext")
+        ),
+        "manuscript PDF checks need XeLaTeX, Inkscape and pdftotext",
+    ),
     "needs_julia": (julia_binary_ready, "Julia binary is not on PATH"),
     "needs_julia_env": (
         julia_env_ready,
@@ -323,6 +333,7 @@ TOOLCHAIN_MARKERS: dict[str, tuple[Callable[[], bool], str]] = {
 # A marker that implies a weaker sibling gets both markers auto-applied, so
 # ``-m`` deselection and skip resolution always see the full requirement set.
 MARKER_IMPLICATIONS: dict[str, str] = {
+    "needs_manuscript_pdf": "needs_pandoc",
     "needs_julia_env": "needs_julia",
     "needs_d2_cli": "needs_d2",
     "needs_torchlens": "needs_torch",
