@@ -1,4 +1,4 @@
-"""Shared axis declarations for stored and canonical POMDP transitions.
+"""Shared axis declarations for POMDP likelihoods and transitions.
 
 The resolver changes no values and uses only the standard library, so
 headless extraction and numerical consumers can use the same contract.
@@ -8,6 +8,7 @@ from collections.abc import Mapping, Sequence
 from itertools import product
 from typing import Any
 
+ACTION_OBSERVATION_STATE = "action_observation_state"
 CANONICAL = "next_state_previous_state_action"
 ACTION_NEXT_PREVIOUS = "action_next_state_previous_state"
 ACTION_PREVIOUS_NEXT = "action_previous_state_next_state"
@@ -41,6 +42,29 @@ _SLICE_ORDERS = {
     "rows_previous_columns_next": ACTION_PREVIOUS_NEXT,
     "rows_next_columns_previous": ACTION_NEXT_PREVIOUS,
 }
+
+
+def declared_a_order(parameters: Mapping[str, Any], *, section: str = "") -> str:
+    """Read the bare A order, checking raw lines before duplicate keys collapse."""
+    orders = {
+        str(v).strip().lower()
+        for k, v in parameters.items()
+        if k.lower() == "a_tensor_order"
+    }
+    for line in section.splitlines():
+        key, colon, value = line.partition("#")[0].partition(":")
+        if colon and key.strip().lower() == "a_tensor_order":
+            orders.add(value.strip().lower())
+    if not orders:
+        return ""
+    if len(orders) > 1:
+        raise ValueError(f"conflicting a_tensor_order declarations {sorted(orders)}")
+    order = next(iter(orders))
+    if order != ACTION_OBSERVATION_STATE:
+        raise ValueError(
+            f"unsupported a_tensor_order {order!r}, expected {ACTION_OBSERVATION_STATE}"
+        )
+    return ACTION_OBSERVATION_STATE
 
 
 def parse_b_order(raw: object) -> str:

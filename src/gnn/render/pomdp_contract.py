@@ -51,6 +51,7 @@ from gnn.extract.pomdp_axes import CANONICAL as CANONICAL_B_ORDER
 from gnn.extract.pomdp_axes import (
     b_permutation,
     b_shape_orders,
+    declared_a_order,
     declared_b_order,
     resolve_b_order,
     stochastic_b_orders,
@@ -184,11 +185,22 @@ def _pymdp_numeric(value: Any, name: str) -> np.ndarray:
     return np.asarray(raw, dtype=np.float64)
 
 
+def _require_state_only_likelihood(model_parameters: Dict[str, Any]) -> None:
+    """A two-axis renderer has no semantics for a controlled sensor."""
+    if declared_a_order(model_parameters):
+        raise ValueError(
+            "unsupported-action-likelihood: this backend requires A[observation, state]. "
+            "Use a backend supporting A[action, observation, state] or explicitly "
+            "condition on a fixed action before conversion."
+        )
+
+
 def canonicalise_pymdp_likelihood_prior(
     initial: Dict[str, Any],
     model_parameters: Dict[str, Any],
 ) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
     """Validate categorical observation likelihood, preferences and state prior."""
+    _require_state_only_likelihood(model_parameters)
     likelihood = np.asarray(
         normalise_matrix_columns(_pymdp_numeric(initial["A"], "A"), name="A")
     )
@@ -524,6 +536,7 @@ def build_canonical_pomdp_spec(gnn_spec: Dict[str, Any]) -> Dict[str, Any]:
     _require_keys(initial, ("A", "B", "C", "D"))
 
     model_parameters = dict(spec.get("model_parameters") or {})
+    _require_state_only_likelihood(model_parameters)
     num_states = _first_int(
         model_parameters.get("num_hidden_states"),
         model_parameters.get("num_states"),
