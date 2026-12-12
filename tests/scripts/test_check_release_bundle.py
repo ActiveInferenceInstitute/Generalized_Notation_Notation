@@ -5,7 +5,7 @@ before a version tag is created. These offline fixtures use a throwaway Git
 repository and cover the checks that come before any receipt or artifact
 content is read: the revision must be a full commit, the checkout must be clean
 and at that commit, the package version must be stable, and the bundle must
-hold exactly the six expected regular files (plus an optional SHA256SUMS).
+hold the six core files plus any qualified archive set and optional SHA256SUMS.
 They also check that ``main`` turns every rejection into exit status 1 with a
 message. The full positive path was checked by hand against the published
 v6.0.0 bundle at tag v6.0.0.
@@ -13,6 +13,7 @@ v6.0.0 bundle at tag v6.0.0.
 
 from __future__ import annotations
 
+import json
 import os
 import subprocess
 import sys
@@ -188,3 +189,82 @@ def test_release_version_rejects_invalid_calendar_spelling(
     with pytest.raises(ValueError):
         tag_for_package_version(version)
     assert not is_release_tag(tag)
+
+
+def _archives(revision: str) -> list[str]:
+    return [
+        "GNN-v6.0.0-offline-web.zip",
+        f"GNN-v6.0.0-source-{revision[:8]}.tar.gz",
+        "GNN-v6.0.0-web.tar.gz",
+    ]
+
+
+@pytest.mark.parametrize("extended", [False, True])
+def test_release_inventory_with_and_without_archives(
+    tmp_path: Path, extended: bool
+) -> None:
+    gate = _load_gate()
+    revision = "a" * 40
+    archives = _archives(revision) if extended else []
+    names = [*ASSETS, *archives, "SHA256SUMS"]
+    bundle = _bundle(tmp_path, names)
+    receipt = {}
+    if extended:
+        receipt["additional_downloads"] = {
+            name: gate.digest(bundle / name) for name in archives
+        }
+    (bundle / gate.RECEIPT_NAME).write_text(json.dumps(receipt), encoding="utf-8")
+    files, parsed = gate.read_assets(bundle, set(ASSETS), "v6.0.0", revision)
+    assert set(files) == set(names)
+    assert parsed == receipt
+
+
+@pytest.mark.parametrize(
+    "defect",
+    [
+        "partial",
+        "omitted",
+        "absent",
+        "incomplete",
+        "foreign",
+        "wrong-sha",
+        "link",
+        "null",
+    ],
+)
+def test_unqualified_downloads_are_rejected(tmp_path: Path, defect: str) -> None:
+    gate = _load_gate()
+    repo, revision = _checkout(tmp_path)
+    archives = _archives(revision)
+    bundle = _bundle(tmp_path, [*ASSETS, *archives])
+    downloads = {name: gate.digest(bundle / name) for name in archives}
+    receipt = {"additional_downloads": downloads}
+    first = bundle / archives[0]
+    match = "complete archive set"
+    if defect == "partial":
+        first.unlink()
+        match = "missing or unexpected"
+    elif defect == "omitted":
+        receipt.clear()
+    elif defect == "absent":
+        for name in archives:
+            (bundle / name).unlink()
+    elif defect == "incomplete":
+        downloads.pop(first.name)
+    elif defect == "foreign":
+        foreign = "GNN-v6.0.0-source-bad-revision.tar.gz"
+        (bundle / archives[1]).rename(bundle / foreign)
+        downloads[foreign] = downloads.pop(archives[1])
+        match = "missing or unexpected"
+    elif defect == "wrong-sha":
+        first.write_bytes(b"changed after qualification")
+        match = "hash differs"
+    elif defect == "link":
+        first.unlink()
+        first.symlink_to(bundle / archives[1])
+        match = "regular files"
+    elif defect == "null":
+        receipt = {"additional_downloads": None}
+    (bundle / gate.RECEIPT_NAME).write_text(json.dumps(receipt), encoding="utf-8")
+    with pytest.raises(ValueError, match=match):
+        gate.verify_bundle(repo, bundle, revision)

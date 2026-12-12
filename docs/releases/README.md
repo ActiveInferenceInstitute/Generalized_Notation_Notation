@@ -92,6 +92,14 @@ peeled commit SHA to `--revision`, and `push` to `--event`.
    reviewed importer resources. Generate the complete source manifest from the
    qualified package and bind it to the accepted Git commit. Include the
    [standalone bootstrap](../../interop/gnn_bootstrap.py) from that same tree.
+   For the expanded download set, add all three archives and record their
+   lowercase SHA-256 digests in the `additional_downloads` object of
+   `release-qualification.json`. Use `GNN-<tag>-offline-web.zip`,
+   `GNN-<tag>-web.tar.gz` and `GNN-<tag>-source-<sha8>.tar.gz`, where
+   `<tag>` includes the leading v and `<sha8>` is the first eight characters
+   of the release commit. Omit the object for the six-file bundle. The checker
+   verifies archive identity against the receipt. Review the contents and
+   provenance separately.
 4. Run the [release bundle checker](../../scripts/check_release_bundle.py) to
    record and verify the checksum list. Create the annotated version tag at the
    exact accepted main commit. Read the tag back and verify the peeled commit.
