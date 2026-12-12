@@ -89,6 +89,12 @@ type checker, and ontology label resolution. `compliant` is true only when both
 gates pass. The record is deterministic for a given file and revision. The CLI
 prints the record and exits 0 for a compliant model, 1 otherwise.
 
+When a numeric literal overflows, the record preserves the source identity and
+diagnostics and sets `extraction` to `null`. A reader can parse the JSON and
+inspect `extraction_errors` without accepting a non-finite probability or
+substituting another value. For a [controlled observation](../../src/gnn/extract/README.md),
+check the declared order and observation axis before using the likelihood.
+
 Use `gnn.model_record.model_record_schema()` to load the draft 2020-12
 [JSON Schema](../../src/gnn/schemas/model_record.schema.json) from a source
 checkout or installed wheel. Additional fields are allowed within v1.

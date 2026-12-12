@@ -11,6 +11,7 @@ from typing import Any
 import pytest
 
 from gnn.extract import main as extract_main
+from gnn.model_record import main as record_main
 from gnn.model_record import read_model
 from gnn.render.pomdp_contract import (
     build_canonical_pomdp_spec,
@@ -123,6 +124,11 @@ def test_state_only_sensor_keeps_the_two_axis_contract(
         (ORDER, "", "GNN-E002"),
         (ORDER, ORDER + "\na_tensor_order: observation_state_action", "GNN-E002"),
         ("0.8,0.2", "0.75,0.2", "GNN-E007"),
+        ("0.8,0.2", "1e309,0.2", "GNN-E007"),
+        (ORDER, ORDER + "\nnum_obs: 5", "GNN-E002"),
+        (ORDER, ORDER + "\nnum_actions: 7", "GNN-E002"),
+        (ORDER, ORDER + "\nnum_hidden_states: 7", "GNN-E002"),
+        (ORDER, ORDER + "\nn_obs: 5\nnum_obs: 2", "GNN-E002"),
     ],
 )
 def test_strict_extract_and_model_record_report_same_fault(
@@ -140,6 +146,13 @@ def test_strict_extract_and_model_record_report_same_fault(
         for item in record["extraction_errors"]
     )
     assert any(code in item for item in record["typecheck"]["errors"])
+    assert record_main([str(sensor), "--compact"]) == 1
+    wire = json.loads(capsys.readouterr().out)
+    assert not wire["compliant"]
+    assert wire["extraction_errors"] == record["extraction_errors"]
+    assert json.dumps(wire, allow_nan=False)
+    if "1e309" in new:
+        assert wire["extraction"] is None
 
 
 def test_state_only_backends_refuse_controlled_sensor(sensor: Path) -> None:

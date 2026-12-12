@@ -293,7 +293,16 @@ def read_model(path: str | Path) -> Dict[str, Any]:
     else:
         extraction_errors = [str(problem) for problem in problems or []]
         if state is not None:
-            extraction = state.to_dict()
+            candidate = state.to_dict()
+            try:
+                json.dumps(candidate, allow_nan=False)
+            except ValueError:
+                # Keep the diagnostic and source. A partially usable kernel
+                # with NaN or infinity cannot cross the JSON boundary.
+                if not extraction_errors:
+                    extraction_errors.append("[GNN-E007] Non-finite extraction value")
+            else:
+                extraction = candidate
     record["extraction"] = extraction
     record["extraction_errors"] = extraction_errors
 
@@ -374,6 +383,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
             separators=separators,
             sort_keys=True,
             ensure_ascii=False,
+            allow_nan=False,
         )
         + "\n"
     )

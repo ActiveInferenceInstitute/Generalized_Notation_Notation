@@ -331,7 +331,10 @@ class POMDPExtractor(POMDPSectionsMixin, POMDPParametersMixin, POMDPOrientationM
             if not is_continuous and "A" in matrices:
                 matrix_provenance["A"].update(
                     self._analyze_a_orientation(
-                        model_parameters, parameter_section, declared_shapes.get("A")
+                        model_parameters,
+                        parameter_section,
+                        declared_shapes,
+                        self._nested_shape(A_matrix),
                     )
                 )
 
