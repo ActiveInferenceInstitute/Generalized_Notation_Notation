@@ -15,7 +15,7 @@ src/gnn/execute/rxinfer/
 ├── AGENTS.md                   # Detailed agent scaffolding
 ├── rxinfer_runner.py          # Main execution runner (passes --project=<env>)
 ├── rxinfer_results.py         # Result parsing / reporting helpers
-├── rxinfer_runner.jl          # Julia runner for TOML configs
+├── rxinfer_runner.jl          # Diagnostic for unsupported TOML inputs
 ├── setup_environment.jl       # Pkg.activate() + Pkg.instantiate() (no runtime Pkg.add)
 ├── Project.toml               # Committed deps (RxInfer 6.1.0)
 ├── Manifest.toml              # Committed lockfile
@@ -59,15 +59,25 @@ these identities and never convert them into saved iterations or categorical
 posterior summaries. Files with canonical VFE/covariance fields also receive an
 unsupported-format diagnosis when their schema marker is absent.
 
-### Julia Runner (`rxinfer_runner.jl`)
+### Unsupported TOML inputs
 
-**Purpose**: Julia-side execution logic
+The Python dispatcher still forwards configuration files to
+`rxinfer_runner.jl` for a diagnostic. The retired `rxinfer_toml` format has no
+supported mapping to the current model and observed sequence. The adapter
+exits with status 1 for an existing file or 2 for a missing file or incorrect
+argument count. It emits no inference results. Render with target `rxinfer`
+and run the resulting `*_rxinfer.jl` script for Step 12.
 
-**Features**:
-- RxInfer module loading
-- Reactive constraint setup
-- Inference execution
-- Result collection
+For native model checks and the separate four-agent example, run the
+following from a source checkout after instantiating both projects. The
+course example has its own graph, configuration and Julia project.
+
+```bash
+project=src/gnn/execute/rxinfer
+julia --startup-file=no --project="$project" "$project/test_models.jl"
+course=docs/rxinfer/multiagent_trajectory_planning
+julia --startup-file=no --project="$course" "$course/test_model.jl"
+```
 
 ## Features
 

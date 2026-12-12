@@ -116,3 +116,23 @@ end
     @test length(factored.posteriors[:s1]) == length(factored.posteriors[:s2]) == 3
     @test size(mean(learning.posteriors[:A])) == (2, 2)
 end
+
+@testset "Standalone TOML dispatch refuses to claim inference" begin
+    runner = joinpath(@__DIR__, "rxinfer_runner.jl")
+    config = joinpath(@__DIR__, "../../../../docs/rxinfer/multiagent_trajectory_planning/config.toml")
+    cmd = `$(Base.julia_cmd()) --startup-file=no --project=$(@__DIR__) $runner`
+    mktempdir() do dir
+        for (args, status, diagnostic) in (
+            (String[], 2, "Usage:"),
+            (["missing.toml"], 2, "Configuration file not found"),
+            ([config], 1, "Unsupported RxInfer TOML execution"),
+        )
+            out, err = IOBuffer(), IOBuffer()
+            job = run(pipeline(ignorestatus(Cmd(`$cmd $args`; dir=dir)), stdout=out, stderr=err))
+            @test job.exitcode == status
+            @test occursin(diagnostic, String(take!(err)))
+            @test isempty(take!(out))
+        end
+        @test isempty(readdir(dir))
+    end
+end
