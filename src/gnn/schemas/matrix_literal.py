@@ -42,10 +42,15 @@ from __future__ import annotations
 from collections.abc import Sequence
 from typing import Any
 
-from gnn.utils.runtime_safety.safe_eval import MATRIX_MAX_LEN, safe_literal_eval
+from gnn.utils.runtime_safety.safe_eval import (
+    DEFAULT_MAX_LEN,
+    MATRIX_MAX_LEN,
+    safe_literal_eval,
+)
 
 __all__ = [
     "MatrixLiteralError",
+    "bare_parameter_label",
     "declared_shape_agrees",
     "declared_shape_aliases",
     "conform_to_declaration",
@@ -59,6 +64,20 @@ __all__ = [
 _DELIMITERS = str.maketrans({"(": "[", ")": "]", "{": "[", "}": "]", ";": ","})
 
 Shape = tuple[int, ...]
+
+
+def bare_parameter_label(text: str) -> str | None:
+    """Read an unquoted option name outside a matrix, without evaluating it.
+
+    Restrict this fallback to one identifier. Expressions, numeric errors,
+    missing values and boolean literals belong to the caller's other paths.
+    """
+    label = text.partition("#")[0].strip()
+    if not (0 < len(label) <= DEFAULT_MAX_LEN and label.isidentifier()):
+        return None
+    if label.lower() in {"true", "false", "null", "none", "nan", "inf", "infinity"}:
+        return None
+    return label
 
 
 class MatrixLiteralError(ValueError):

@@ -31,3 +31,8 @@ keeps the same entries in a vector. The flat `matrices` sample is for
 display and cannot recover the original axes. Conflicting extents need
 validation before use. See the
 [reader comparison](../../../../tests/gnn/test_matrix_literal.py).
+
+A bare identifier such as `message_passing=clustered_mean_field` is a
+text setting. The reader keeps it in `parameters` and excludes it from
+`matrices`. This fallback applies to a single option name outside an
+array. It does not evaluate expressions or admit names as numeric entries.

@@ -275,6 +275,8 @@ def test_generated_headers_do_not_override_authored_content(
     "preface",
     [
         "(* GNN Model: A *)",
+        "(* GNN Model: A *)\n(* any additional prose *)",
+        "% Z Notation Specification for Probe\n% any additional prose",
         "/* GNN Maxima */",
         "package gnn.categorical",
         "% Z Notation Specification for Probe",
@@ -284,7 +286,7 @@ def test_generated_headers_do_not_override_authored_content(
 def test_markdown_after_an_isolated_carrier_heading(
     tmp_path: Path, preface: str
 ) -> None:
-    """One copied header is insufficient to override a Markdown model."""
+    """Copied comments alone cannot override a Markdown model."""
     path = tmp_path / "model"
     text = preface + "\n\n## ModelName\nTest\n## StateSpaceBlock\nx[2,type=float]\n"
     path.write_text(text, encoding="utf-8")
