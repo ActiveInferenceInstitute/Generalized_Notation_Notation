@@ -80,7 +80,9 @@ class RuntimeCustodyTests(unittest.TestCase):
     package_name = "fep_lean"
 
     def setUp(self):
-        self.root = Path(tempfile.mkdtemp(prefix="fep-runtime-control-"))
+        # Receipts record physical origins. TMPDIR can traverse a host
+        # symlink (notably /var on macOS), even for a genuine fixture.
+        self.root = Path(tempfile.mkdtemp(prefix="fep-runtime-control-")).resolve()
         print(f"retained control: {self.root}", flush=True)
         self.environment = self.root / "environment"
         venv.EnvBuilder(with_pip=False, symlinks=True).create(self.environment)
