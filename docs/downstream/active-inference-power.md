@@ -1,7 +1,7 @@
 # active_inference_power
 
 **Repository**: [`ActiveInferenceInstitute/active_inference_power`](https://github.com/ActiveInferenceInstitute/active_inference_power)
-· **Default branch**: `main` · **Checked** against origin `main` on 2026-12-11.
+· **Default branch**: `main` · **Checked** against origin `main` on 2026-12-12.
 
 ## What it models
 
@@ -17,6 +17,11 @@ run.
 - `models/sequential_evidence_agent.gnn.md` — the sequential evidence agent.
 
 ## Pinned GNN revision
+
+[Power at `a5077600`](https://github.com/ActiveInferenceInstitute/active_inference_power/blob/a5077600fce3bf4be54e01d6fc2912ae599ec8bf/models/gnn-pin.json)
+pins `v2026.12.12` at `2bb42d5b8acc5ccb20709aa83c9f7832933bbfd5`.
+
+Earlier observation.
 
 [Power at `72a20bd0`](https://github.com/ActiveInferenceInstitute/active_inference_power/blob/72a20bd0ebec6b1c422e36a897be1f8283dcf650/models/gnn-pin.json)
 pins `v6.0.0` at `574a43ed25670d52e1e6c0a8418ab25cb2f47041`.
@@ -58,17 +63,22 @@ Earlier v5.1.0 observation follows.
 
 ## Conformance and validation evidence
 
-The [workflow job](https://github.com/ActiveInferenceInstitute/active_inference_power/blob/72a20bd0ebec6b1c422e36a897be1f8283dcf650/.github/workflows/ci.yml#L58)
+The [workflow job](https://github.com/ActiveInferenceInstitute/active_inference_power/blob/a5077600fce3bf4be54e01d6fc2912ae599ec8bf/.github/workflows/ci.yml#L58)
 `gnn-conformance` checks out the pinned producer and runs `./run.sh gnn`.
 [Power #43](https://github.com/ActiveInferenceInstitute/active_inference_power/issues/43)
-tracks enabling the type checker once an eligible version is released.
+records the move to strict type checking in
+[Power #47](https://github.com/ActiveInferenceInstitute/active_inference_power/pull/47).
+Both models passed locally on macOS. Replacing the reference likelihood
+shape with either `[6,3,8]` or `[6,8,2]` failed type checking while syntax
+still passed. The gate also checks the workflow pointer, runtime tensors
+and the digest of the pinned parser.
 [Power #34](https://github.com/ActiveInferenceInstitute/active_inference_power/pull/34)
 retains the earlier local v5.3.0 results.
 
 ## An action can change the observation law
 
-The [reference loop](https://github.com/ActiveInferenceInstitute/active_inference_power/blob/72a20bd0ebec6b1c422e36a897be1f8283dcf650/models/reference_action_loop.gnn.md)
-at `72a20bd0` declares `a_tensor_order: action_observation_state`. Its likelihood
+The [reference loop](https://github.com/ActiveInferenceInstitute/active_inference_power/blob/a5077600fce3bf4be54e01d6fc2912ae599ec8bf/models/reference_action_loop.gnn.md)
+at `a5077600` declares `a_tensor_order: action_observation_state`. Its likelihood
 has dimensions $6 \times 2 \times 8$. For each action and state, sum over
 the two **outcomes**. At state zero the low-report probabilities for actions
 zero and one are $4/5$ and $22/25$. Removing the action index loses this distinction.
@@ -105,6 +115,31 @@ All three use actions 0 and 1 equally often.
 The last coupling is dependent even though it preserves the report law.
 These are mathematical examples. A policy need not observe the hidden state.
 
+### Sharp bounds for fixed marginals
+
+Let $h=\Pr(H=1)$, $p=\Pr(P=1)$ and $t=\Pr(H=P=1)$.
+The four joint probabilities $t,h-t,p-t,1-h-p+t$ must be nonnegative.
+Write $\Delta$ for the joint low-report probability minus the probability
+under independent marginals. Its exact range is
+
+$$
+\frac{4}{25}\big(hp-\min(h,p)\big)
+\leq \Delta \leq
+\frac{4}{25}\big(hp-\max(0,h+p-1)\big).
+$$
+
+Both endpoints are attainable while retaining the full state and action
+marginals. Choose the endpoint table for the two indicators. Within each
+positive cell, sample a state given $H$ and an action given $P$ independently
+from the original conditional marginals. Summing out the opposite indicator
+recovers each marginal. Empty cells require no conditional distribution.
+Mixing the endpoints attains every intermediate value. This describes
+possible couplings. An agent with restricted access to the state may realize
+a smaller set of couplings.
+
+For example, if $h=1/4$ and $p=1/2$, the change lies between $-1/50$
+and $1/50$. If either indicator is constant the interval reduces to zero.
+
 ### Replay the table
 
 Run the following Python 3.10+ code from the Power checkout at the revision
@@ -140,12 +175,22 @@ for choose, expected in [(lambda s: 1 - s%2, Q(27, 50)),
     joint = sum(a[choose(s)][0][s] for s in states) / 8
     assert joint == expected
     print(joint, independent, joint - independent)
+
+# Enumerate feasible 2 x 2 count tables for margins in eighths.
+for i in range(9):
+    for j in range(9):
+        h, p = Q(i, 8), Q(j, 8)
+        shifts = [Q(4, 25)*(h*p - Q(k, 8)) for k in range(9)
+                  if min(k, i-k, j-k, 8-i-j+k) >= 0]
+        assert min(shifts) == Q(4, 25)*(h*p - min(h, p))
+        assert max(shifts) == Q(4, 25)*(h*p - max(0, h+p-1))
+        assert -Q(1, 25) <= min(shifts) <= 0 <= max(shifts) <= Q(1, 25)
 ```
 
 ## Replay the producer check
 
 Run these commands in the GNN development checkout with `POWER` pointing to the
-Power checkout at `72a20bd0`. They exercise the contract in
+Power checkout at `a5077600`. They exercise the contract in
 [issue #597](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/issues/597).
 
 ```bash
