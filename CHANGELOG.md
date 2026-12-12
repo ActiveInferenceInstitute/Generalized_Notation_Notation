@@ -10,6 +10,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/). Releases from De
 - Keep model options and initial values in their original Markdown sections
   after conversion through Alloy, Z, Lean, ASN.1, Protobuf, XSD, PKL or pickle.
   Lean also retains symbolic axis names in its round-trip comment.
+- Preserve clock variable names and symbolic time declarations when exporting
+  and reopening models with embedded data.
 
 ## [2026.12.12] - 2026-12-12
 

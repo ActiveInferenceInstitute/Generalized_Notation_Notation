@@ -47,7 +47,9 @@ step: incubate
 temperature: 37
 
 ## Time
-Static
+Dynamic
+DiscreteTime=t
+StepSize=dt
 
 ## ModelParameters
 learning_rate=0.5 # gain
@@ -104,6 +106,11 @@ def test_parameter_sections_round_trip(
     assert result.success, result.errors
     restored = result.model
     assert restored.version == "1.1"
+    assert restored.time_specification is not None
+    assert restored.time_specification.metadata == {
+        "time_variable": "t",
+        "source_declarations": ["StepSize=dt"],
+    }
     assert {v.name: v.description for v in restored.variables}["s"] == "hidden state"
     assert any(c.description == "input" for c in restored.connections)
     assert [eq.content for eq in restored.equations] == ["E = t + 1"]
@@ -116,6 +123,7 @@ def test_parameter_sections_round_trip(
         "learning_rate": ("ModelParameters", 0.5, "gain"),
     }
     markdown = system.serialize(restored, GNNFormat.MARKDOWN)
+    assert "## Time\nDynamic\nDiscreteTime=t\nStepSize=dt\n" in markdown
     assert "## ModelParameters\nlearning_rate: 0.5 # gain\n" in markdown
     assert "A={(0.9,0.1),(0.1,0.9)} # sensor" in markdown
     if fmt is not GNNFormat.PICKLE:

@@ -478,6 +478,7 @@ class ProtobufGNNParser(BaseGNNParser):
                         horizon=cast(
                             Optional[int | str], time_spec_data.get("horizon")
                         ),
+                        metadata=time_spec_data.get("metadata", {}),
                         step_size=(
                             float(time_spec_data["step_size"])
                             if time_spec_data.get("step_size") is not None

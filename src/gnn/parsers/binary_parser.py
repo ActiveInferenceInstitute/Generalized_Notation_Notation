@@ -291,6 +291,7 @@ class PickleGNNParser(BaseGNNParser):
                 discretization=time_data.get("discretization"),
                 horizon=time_data.get("horizon"),
                 step_size=time_data.get("step_size"),
+                metadata=time_data.get("metadata", {}),
             )
 
         # Reconstruct ontology mappings
