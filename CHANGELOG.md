@@ -2,10 +2,18 @@
 
 All notable changes to the GNN Pipeline are documented in this file.
 
-Format follows [Keep a Changelog](https://keepachangelog.com/) and [Semantic Versioning](https://semver.org/).
+Format follows [Keep a Changelog](https://keepachangelog.com/). Releases from December 2026 use the UTC calendar version described in [the version map](docs/VERSION_MAP.md#calendar-versioning). Earlier releases retain their original version numbers.
 
 
 ## [Unreleased]
+
+## [2026.12.12] - 2026-12-12
+
+- Adopt UTC calendar dates for distribution versions and Git tags. Keep existing
+  release tags, model notation versions and versioned interchange schemas.
+- The model record command can require an exact installed package version and
+  upstream Git commit before reading a model. The existing command still emits
+  a deterministic `gnn-model-record/v1` document.
 
 - Symbolic parameterizations (`A=Identity[30]`, `B_transition=identity(3)`,
   `A=Learned(generator=…, artifact=…)`, a bare matrix name) are valid GNN and

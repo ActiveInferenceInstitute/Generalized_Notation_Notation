@@ -150,3 +150,41 @@ def test_main_reports_failure_with_exit_status_1(
         _load_gate().main()
     assert excinfo.value.code == 1
     assert "Release bundle verification failed" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize(
+    ("version", "tag"),
+    [
+        ("6.0.0", "v6.0.0"),
+        ("2026.12.12", "v2026.12.12"),
+        ("2028.2.9", "v2028.02.09"),
+        ("2028.2.29.1", "v2028.02.29.1"),
+    ],
+)
+def test_release_filename_tag_matches_package_version(version: str, tag: str) -> None:
+    from gnn.release_version import is_release_tag, tag_for_package_version
+
+    assert tag_for_package_version(version) == tag
+    assert is_release_tag(tag)
+    assert is_release_tag("v5.0.3-rc1")
+
+
+@pytest.mark.parametrize(
+    ("version", "tag"),
+    [
+        ("2026.02.09", "v2026.2.9"),
+        ("2026.2.29", "v2026.02.29"),
+        ("2026.13.12", "v2026.13.12"),
+        ("2026.12.12.0", "v2026.12.12.0"),
+        ("2026.12.12.01", "v2026.12.12.01"),
+        ("2026.12.12.dev1", "v2026.12.12.dev1"),
+    ],
+)
+def test_release_version_rejects_invalid_calendar_spelling(
+    version: str, tag: str
+) -> None:
+    from gnn.release_version import is_release_tag, tag_for_package_version
+
+    with pytest.raises(ValueError):
+        tag_for_package_version(version)
+    assert not is_release_tag(tag)

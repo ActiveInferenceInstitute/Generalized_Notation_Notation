@@ -32,3 +32,7 @@ is third-party, keeps its own license, and is not covered by the licenses above.
   Embeds the Liberation Mono, Liberation Sans and Liberation Serif fonts,
   Copyright 2010 Google Corporation and Copyright 2012 Red Hat, Inc.
   SIL Open Font License 1.1 (LICENSES/OFL-1.1.txt).
+  The same script includes a local adaptation of the LZMA-JS decoder,
+  Copyright (c) 2016 Nathan Rugg, under the MIT License. The notice is embedded
+  in the script and retained beside it in output/web/assets/LZMA-JS-LICENSE.txt.
+  Upstream: https://github.com/LZMA-JS/LZMA-JS/tree/8f98fe85a1ef78ab6e9d26ab85ce338f50095a23

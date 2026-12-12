@@ -215,3 +215,87 @@ def test_public_extractor_resolves_per_tensor_axis_declarations() -> None:
     assert pomdp_extractor.declared_b_order({}) == ""
     with pytest.raises(ValueError, match="Unsupported declared B tensor order"):
         pomdp_extractor.declared_b_order({"b_tensor_order": "unknown"})
+
+
+@pytest.mark.parametrize(
+    ("origin", "commit"),
+    [
+        (
+            {
+                "url": "https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation.git",
+                "vcs_info": {"vcs": "git", "commit_id": "a" * 40},
+            },
+            "a" * 40,
+        ),
+        (
+            {
+                "url": "https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation.git",
+                "vcs_info": {"vcs": "git", "commit_id": "a" * 7},
+            },
+            None,
+        ),
+        (
+            {
+                "url": "https://github.com/Other/Generalized_Notation_Notation.git",
+                "vcs_info": {"vcs": "git", "commit_id": "a" * 40},
+            },
+            None,
+        ),
+        ({"url": "file:///release.whl", "archive_info": {}}, None),
+    ],
+)
+def test_reader_commit_requires_owned_canonical_git_install(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    origin: dict[str, object],
+    commit: str | None,
+) -> None:
+    from importlib.metadata import Distribution
+
+    import gnn
+    from gnn import model_record
+
+    class InstalledReader(Distribution):
+        def locate_file(self, path: str) -> Path:
+            if path == "gnn/model_record.py":
+                return Path(model_record.__file__)
+            return tmp_path / path
+
+        def read_text(self, filename: str) -> str | None:
+            if filename == "direct_url.json":
+                return json.dumps(origin)
+            return f"Name: {model_record.DISTRIBUTION}\nVersion: {gnn.__version__}\n"
+
+    monkeypatch.setattr(
+        model_record.metadata, "distribution", lambda _: InstalledReader()
+    )
+    assert gnn_identity() == {"version": gnn.__version__, "commit": commit}
+
+
+def test_strict_cli_checks_exact_reader_pair_before_processing_model(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    import gnn
+
+    expected_commit = "a" * 40
+    profile = [
+        "--expected-version",
+        gnn.__version__,
+        "--expected-commit",
+        expected_commit,
+    ]
+    monkeypatch.setattr(
+        "gnn.model_record.gnn_identity",
+        lambda: {"version": gnn.__version__, "commit": expected_commit},
+    )
+    assert main([str(ACTINF), "--compact", *profile]) == 0
+    assert json.loads(capsys.readouterr().out)["gnn"]["commit"] == expected_commit
+
+    monkeypatch.setattr(
+        "gnn.model_record.gnn_identity",
+        lambda: {"version": gnn.__version__, "commit": None},
+    )
+    assert main(["not-opened.md", *profile]) == 1
+    assert (
+        json.loads(capsys.readouterr().out)["error"]["type"] == "ReaderIdentityMismatch"
+    )
