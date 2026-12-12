@@ -1037,6 +1037,31 @@ def _check_content_hash_pin(
             )
 
 
+def _check_declared_spec_count(
+    row: Dict[str, Any], payload: Dict[str, Any], findings: Findings
+) -> None:
+    """Compare explicit input selection only. Discovery belongs to the reader."""
+    if "spec_files" not in payload:
+        return
+    paths = payload["spec_files"]
+    if isinstance(paths, str):
+        paths = [paths]
+    repo = row.get("repo")
+    if (
+        not isinstance(paths, list)
+        or any(not isinstance(path, str) or not path.strip() for path in paths)
+        or len(set(paths)) != len(paths)
+    ):
+        findings.error("origin-spec-files", f"{repo}: invalid or duplicate spec_files")
+        return
+    declared = (row.get("specs") or {}).get("count")
+    if paths and declared is not None and len(paths) != declared:
+        findings.error(
+            "origin-spec-count",
+            f"{repo}: pin selects {len(paths)} specifications, registry says {declared}",
+        )
+
+
 def _check_public_row_online(
     row: Dict[str, Any], findings: Findings, revision: str
 ) -> None:
@@ -1066,16 +1091,17 @@ def _check_public_row_online(
                 )
         else:
             try:
-                payload = json.loads(raw)
-            except json.JSONDecodeError:
+                payload = json.loads(raw, object_pairs_hook=_unique_json_members)
+                if not isinstance(payload, dict):
+                    raise ValueError("expected an object")
+            except ValueError:
                 findings.error(
                     "origin-pin-json",
-                    f"{repo}: {pin['path']} is not JSON at origin",
+                    f"{repo}: {pin['path']} is not a unique-key JSON object at origin",
                 )
             else:
-                if pin.get("kind") in ("file", "dependency") and isinstance(
-                    payload, dict
-                ):
+                if pin.get("kind") == "file":
+                    _check_declared_spec_count(row, payload, findings)
                     commit = payload.get("commit") or payload.get("revision")
                     tag = payload.get("tag") or payload.get("release")
                     if commit != pin.get("commit"):

@@ -1,6 +1,6 @@
 {
   "schema": "gnn-importer-registry/v1",
-  "observed": "2026-12-09",
+  "observed": "2026-12-12",
   "upstream": {
     "repository": "ActiveInferenceInstitute/Generalized_Notation_Notation",
     "tag": "v6.0.0",
@@ -51,7 +51,7 @@
         "schema": "gnn-importer-pin/v1"
       },
       "specs": {
-        "count": 1
+        "count": 2
       },
       "conformance": {
         "workflow": ".github/workflows/ci.yml",
@@ -98,8 +98,8 @@
       "pin": {
         "kind": "file",
         "path": ".github/gnn-pin.json",
-        "tag": "v5.4.0",
-        "commit": "e2bba8ae2bb5c656558a59cfa5927229f3f4e436",
+        "tag": "v6.0.0",
+        "commit": "574a43ed25670d52e1e6c0a8418ab25cb2f47041",
         "schema": "gnn-importer-pin/v1"
       },
       "specs": {
@@ -234,7 +234,7 @@
         "schema": "gnn-importer-pin/v1"
       },
       "specs": {
-        "count": 25
+        "count": 9
       },
       "conformance": {
         "workflow": ".github/workflows/ci.yml",
@@ -364,7 +364,7 @@
         "schema": "gnn-importer-pin/v1"
       },
       "specs": {
-        "count": 0
+        "count": 1
       },
       "conformance": {
         "workflow": ".github/workflows/docs.yml",
@@ -652,7 +652,7 @@
         "kind": "content-hash",
         "path": "specs/gnn-bridge-w2-source-custody/source-pin.json",
         "tag": null,
-        "commit": "75d38fc78cda06c8e72966c15b4fc99b4e8df291",
+        "commit": "aaa19769b84a40b455e90c4f8796a10da1b05242",
         "schema": null,
         "party": "gnn"
       },

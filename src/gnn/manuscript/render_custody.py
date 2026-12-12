@@ -150,20 +150,26 @@ PROFILE_KEYS = ("pandoc", "pandoc_crossref", "tex_engine", "tex_roots")
 #: permitted profile may differ in. The PDF is recorded separately as exact
 #: publication bytes, not compared across renders (it embeds build ids).
 ENGINE_DEPENDENT_ARTIFACTS = (Path("output") / "pdf" / "_combined_manuscript.log",)
-#: The non-recording profile this chain permits, fully named and fully
-#: specified: the hosted runner's TeX Live 2023/Debian (values measured from
-#: the 2026-11-04 scheduled run's own log), with pandoc and pandoc-crossref
-#: pinned to the recording versions by ``custody-re-render.yml``. It exists
-#: because the runner cannot install TeX Live 2026, and it is the *only*
-#: permitted difference: a profile whose pandoc or crossref differ is refused
-#: rather than tolerated. Adding another one is a visible edit here that
-#: names every value.
+#: The hosted runner's TeX Live 2023/Debian profile was measured from
+#: the scheduled run on 2026-11-04. Keep Pandoc and crossref pinned across
+#: hosts. Only the TeX Live engine and roots may differ between profiles.
+#: Every permitted combination must name all four values explicitly.
 PERMITTED_RENDER_PROFILES: dict[str, dict[str, object]] = {
     "tex-live-2023-debian-pandoc-3.13-crossref-0.3.26": {
         "pandoc": "3.13",
         "pandoc_crossref": "0.3.26",
         "tex_engine": (
             "This is XeTeX, Version 3.141592653-2.6-0.999995 (TeX Live 2023/Debian)"
+        ),
+        "tex_roots": ["/usr/share/texlive/texmf-dist"],
+    },
+    # Keep the previous recording host (manifest at aaa19769) reproducible
+    # when the current recording host uses TinyTeX.
+    "tex-live-2025-dev-debian-pandoc-3.13-crossref-0.3.26": {
+        "pandoc": "3.13",
+        "pandoc_crossref": "0.3.26",
+        "tex_engine": (
+            "This is XeTeX, Version 3.141592653-2.6-0.999996 (TeX Live 2025/dev/Debian)"
         ),
         "tex_roots": ["/usr/share/texlive/texmf-dist"],
     },
@@ -408,9 +414,10 @@ _TEX_ENGINE_RE = re.compile(
 )
 # The TeX installation roots the log names: /usr/local/texlive/<year> for a
 # from-source install, /usr/share/texlive/<tree> for Debian's packages (the
-# hosted runner), .../Library/TeX/... for MacTeX.
+# hosted runner), .../Library/TeX/... for MacTeX. Match TinyTeX below the
+# user Library without recording the home directory.
 _TEX_ROOT_RE = re.compile(
-    r"/(?:usr/(?:local/|share/)?texlive|Library/TeX)/[0-9A-Za-z._-]+"
+    r"/(?:usr/(?:local/|share/)?texlive|Library/(?:TeX|TinyTeX))/[0-9A-Za-z._-]+"
 )
 
 

@@ -18,6 +18,12 @@ run. GNN is the notation for the model ladder.
   enforces, and what it deliberately does not check.
 - `gnn/README.md` and `gnn/AGENTS.md` route the model ladder.
 
+At [`4362573b`](https://github.com/ActiveInferenceInstitute/active_inference_language_model/blob/4362573bdd4f6738f06b634a0e70f180d3b8062d/.github/GNN.md),
+the pin selects nine model files. The 16 deliberately altered inputs in
+`gnn/mutations/` belong to a separate test suite. On 2026-12-12 the
+v6.0.0 reader type-checked the nine selected models and validated the
+pointer. The registry counts the selected inputs.
+
 ## Pinned GNN revision
 
 Origin `main` at [`78c88086`](https://github.com/ActiveInferenceInstitute/active_inference_language_model/blob/78c880867e20b538e0fedfa2394d434a8a6242a9/gnn/upstream.json)
