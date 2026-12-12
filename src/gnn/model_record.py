@@ -55,6 +55,7 @@ from typing import Any, Dict, List, Mapping, Optional, Sequence
 __all__ = [
     "RECORD_SCHEMA",
     "STRUCTURED_SECTIONS",
+    "gnn_identity",
     "model_record_schema",
     "read_model",
     "main",
