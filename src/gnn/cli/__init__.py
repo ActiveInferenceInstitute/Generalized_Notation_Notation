@@ -84,6 +84,8 @@ from gnn.cli.helpers import (
     _utf8_output_streams,
 )
 from gnn.cli.parser import ArgumentUsageError, build_parser
+from gnn.command_registry import COMMAND_HANDLERS as COMMAND_HANDLERS
+from gnn.command_registry import installed_commands
 
 FEATURES: dict[str, Any] = {
     "subcommands": True,
@@ -98,48 +100,67 @@ FEATURES: dict[str, Any] = {
 logger = logging.getLogger(__name__)
 
 
-#: Command name → handler attribute name in this module. Kept as a
-#: module-level data table so tooling and tests can introspect the CLI
-#: surface without importing handler objects, and so dispatch resolves
-#: the attribute at call time (module-level monkeypatching still works).
-COMMAND_HANDLERS: Final[dict[str, str]] = {
-    "run": "_cmd_run",
-    "validate": "_cmd_validate",
-    "parse": "_cmd_parse",
-    "extract": "_cmd_extract",
-    "render": "_cmd_render",
-    "report": "_cmd_report",
-    "replay": "_cmd_replay",
-    "capabilities": "_cmd_capabilities",
-    "reproduce": "_cmd_reproduce",
-    "preflight": "_cmd_preflight",
-    "health": "_cmd_health",
-    "serve": "_cmd_serve",
-    "templates": "_cmd_templates",
-    "models": "_cmd_models",
-    "pull": "_cmd_pull",
-    "lsp": "_cmd_lsp",
-    "watch": "_cmd_watch",
-    "graph": "_cmd_graph",
-    "gui": "_cmd_gui",
-    "mcp": "_cmd_mcp",
-    "benchmark": "_cmd_benchmark",
-    "complexity": "_cmd_complexity",
-    "witness": "_cmd_witness",
-}
-
-
 #: Sorted subcommand names exposed by this CLI (drives ``--help`` parity
 #: checks and the ``cli.mcp`` tool listing).
 SUBCOMMANDS: Final[tuple[str, ...]] = tuple(sorted(COMMAND_HANDLERS))
+
+
+def _installed_command(arguments: list[str]) -> int | None:
+    """Route only the leading command. Its provider owns every subsequent token."""
+    cursor = 0
+    while cursor < len(arguments) and arguments[cursor] in ("--verbose", "-v"):
+        cursor += 1
+    if cursor == len(arguments):
+        return None
+    name = arguments[cursor]
+    if name in COMMAND_HANDLERS or name.startswith("-"):
+        return None
+    commands = installed_commands()
+    if name not in commands:
+        return None
+    args = arguments[cursor + 1 :]
+    try:
+        point = commands[name]
+        if point is None:
+            raise ValueError("ambiguous or malformed gnn.cli declaration")
+        _setup_logging(verbose=cursor > 0)
+        handler = point.load()
+        if not callable(handler):
+            raise TypeError("entry point must be callable")
+        try:
+            result = handler(args)
+        except SystemExit as exc:
+            # argparse uses this path for help and usage errors.
+            result = EXIT_SUCCESS if exc.code is None else exc.code
+        if type(result) is not int or not 0 <= result <= 255:
+            raise ValueError("command must return an integer exit code in 0..255")
+        return result
+    except (Exception, KeyboardInterrupt, SystemExit) as exc:
+        message = f"Installed command {name!r} failed: {exc}"
+        if "--json" in (args[: args.index("--")] if "--" in args else args):
+            _print_envelope(
+                "error",
+                error={"code": "plugin_error", "message": message},
+                command=name,
+            )
+        else:
+            print(message, file=sys.stderr)
+        return EXIT_ERROR
 
 
 def main(argv: Optional[List[str]] = None) -> int:
     """CLI entrypoint."""
     with _utf8_output_streams():
         arguments = sys.argv[1:] if argv is None else argv
+        result = _installed_command(arguments)
+        if result is not None:
+            return result
         options = arguments[: arguments.index("--")] if "--" in arguments else arguments
         parser = build_parser(machine_errors="--json" in options)
+        if not arguments or arguments[0] in ("-h", "--help"):
+            names = [k for k, v in installed_commands().items() if v is not None]
+            if names:
+                parser.epilog = "Installed commands: " + ", ".join(names)
         try:
             args = parser.parse_args(arguments)
         except ArgumentUsageError as exc:

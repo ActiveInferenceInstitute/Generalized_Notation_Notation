@@ -405,10 +405,12 @@ def _contracts() -> Dict[str, Any]:
 
 def capabilities() -> Dict[str, Any]:
     """Return the ``gnn-capabilities/v1`` document (deterministic per install)."""
+    from gnn.command_registry import installed_commands
     from gnn.model_record import gnn_identity
     from gnn.schemas.extension_registry import registry_document
 
-    return {
+    commands = installed_commands()
+    document: Dict[str, Any] = {
         "schema": CAPABILITIES_SCHEMA,
         "gnn": gnn_identity(),
         "formats": {
@@ -438,6 +440,12 @@ def capabilities() -> Dict[str, Any]:
         },
         "contracts": _contracts(),
     }
+    if commands:
+        document["plugins"] = {
+            "gnn.cli": [k for k, v in commands.items() if v is not None],
+            "unavailable_commands": [k for k, v in commands.items() if v is None],
+        }
+    return document
 
 
 def admission_document(kinds: KindsInput) -> Dict[str, Any]:
