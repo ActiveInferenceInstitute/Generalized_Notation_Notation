@@ -120,3 +120,29 @@ The CLI module is a thin dispatcher — each subcommand delegates to the corresp
 - [SPEC.md](SPEC.md) — Module specification
 - [AGENTS.md](AGENTS.md) — Agent documentation
 - [Typed consumer contract](../../../docs/development/interop_api.md) — canonical imports, HTTP application selection and compatibility limits
+
+## Installed commands
+
+A trusted Python distribution can provide an additional command. For example,
+this declaration routes `gnn inspect-model demo.md --json` to a function in
+the installed distribution.
+
+```toml
+[project.entry-points."gnn.cli"]
+inspect-model = "my_reader.cli:main"
+```
+
+The function receives `["demo.md", "--json"]` and returns a process exit code
+from 0 through 255. It owns its help, argument parsing and output, including any
+JSON format. A leading `-v` or `--verbose` configures GNN logging. Options after
+the command go directly to its provider, including a literal `--`. Use a
+dedicated environment and install only providers whose code you trust.
+
+`gnn --help` and `gnn capabilities --json` inspect package metadata without
+importing providers. The latter lists available names in
+`data.plugins["gnn.cli"]` and ambiguous or malformed declarations in
+`data.plugins.unavailable_commands`. The optional `plugins` field is absent
+when no command declarations are found. Built-in names are reserved. Names
+start with a lowercase ASCII letter followed by lowercase letters, digits,
+underscores or hyphens. Two distributions claiming one name disable it until
+the conflict is resolved. Only explicit invocation loads provider code.
