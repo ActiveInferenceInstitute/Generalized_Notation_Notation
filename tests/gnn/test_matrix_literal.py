@@ -226,22 +226,42 @@ def _runnable_models() -> list[Path]:
     "path", _runnable_models(), ids=lambda path: path.relative_to(REPO).as_posix()
 )
 def test_runnable_models_read_identically(path: Path) -> None:
-    """Every numeric value of the exemplar corpus has one reading."""
+    """Compare every initial assignment, including records and named options."""
     content = path.read_text(encoding="utf-8")
     markdown = _markdown_values(content)
     extracted = _extractor_values(content)
     schema = _schema_values(content)
     visualization = _visualization_values(content)
-    numeric = {
-        name: value
-        for name, value in markdown.items()
-        if isinstance(value, list) and literal_shape(value) is not None
-    }
-    assert numeric, "the corpus model declares no numeric parameters"
-    for name, value in numeric.items():
-        assert extracted.get(name) == value, name
-        assert schema.get(name) == value, name
-        assert visualization.get(name) == value, name
+    assert markdown, "the corpus model declares no initial parameters"
+    assert extracted == markdown
+    assert schema == markdown
+    assert visualization == markdown
+
+
+def test_bare_option_is_text_and_never_a_matrix() -> None:
+    source = MODEL.replace(
+        "## InitialParameterization",
+        "## InitialParameterization\nmode = mean_field  # named setting",
+    )
+    for reader in (
+        _markdown_values,
+        _extractor_values,
+        _schema_values,
+        _visualization_values,
+    ):
+        assert reader(source)["mode"] == "mean_field"
+    from gnn.visualization.parse.markdown import parse_gnn_content
+
+    assert "mode" not in parse_gnn_content(source)["matrices"]
+
+
+@pytest.mark.parametrize(
+    "text", ["true", "False", "null", "nan", "Inf", "x + y", "x()", "[x]", "x" * 10001]
+)
+def test_bare_option_does_not_accept_structures_or_special_values(text: str) -> None:
+    from gnn.schemas.matrix_literal import bare_parameter_label
+
+    assert bare_parameter_label(text) is None
 
 
 def _schema_values(content: str) -> dict[str, Any]:

@@ -14,6 +14,7 @@ from gnn.parsers.line_grammar import (
 )
 from gnn.schemas.matrix_literal import (
     MatrixLiteralError,
+    bare_parameter_label,
     numeric_declared_shape,
     parse_matrix_literal,
 )
@@ -55,7 +56,7 @@ def _parse_parameter_value(value_str: str, shape: tuple[int, ...] | None = None)
             )
             return json.loads(value_str)
         except (SyntaxError, ValueError, TypeError):
-            return None
+            return bare_parameter_label(value_str)
 
 
 def _numeric_entries(value: Any) -> bool:

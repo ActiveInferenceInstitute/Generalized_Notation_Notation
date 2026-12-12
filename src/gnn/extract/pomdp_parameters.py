@@ -450,7 +450,12 @@ class POMDPParametersMixin(POMDPExtractorSupportMixin):
 
     def _parse_assignment_value(self, value_str: str) -> Any:
         """Parse a complete InitialParameterization assignment value."""
+        from gnn.schemas.matrix_literal import bare_parameter_label
+
         value_str = value_str.strip()
+        label = bare_parameter_label(value_str)
+        if label is not None:
+            return label
         if value_str.startswith("{") and value_str.endswith("}"):
             inner = value_str[1:-1].strip()
             if ":" not in inner:

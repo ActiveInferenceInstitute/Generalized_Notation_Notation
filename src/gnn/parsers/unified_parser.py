@@ -334,10 +334,17 @@ def detect_gnn_format_from_content(content: str) -> GNNFormat:
             return GNNFormat.SCALA
         if first == "/* GNN Maxima */" and rest.startswith("/* GNN Model: "):
             return GNNFormat.MAXIMA
-        if first.startswith("% Z Notation Specification for ") and rest.startswith(
-            ("% ", "┌")
-        ):
-            return GNNFormat.Z_NOTATION
+        if first.startswith("% Z Notation Specification for "):
+            # A copied title and more comments may precede ordinary Markdown.
+            for line in rest.splitlines():
+                if line.strip() and not line.startswith("%"):
+                    if line.startswith("┌─ "):
+                        return GNNFormat.Z_NOTATION
+                    break
+            else:
+                # The sample can end partway through a long annotation.
+                if rest.startswith("% "):
+                    return GNNFormat.Z_NOTATION
         if first.startswith("theory ") and rest.startswith("imports Complex_Main"):
             return GNNFormat.ISABELLE
         if (
@@ -346,10 +353,19 @@ def detect_gnn_format_from_content(content: str) -> GNNFormat:
             and rest.startswith("EXTENDS ")
         ):
             return GNNFormat.TLA_PLUS
-        if first.startswith("(* GNN Model: ") and rest.startswith(
-            ("(*", "Require Import ")
-        ):
-            return GNNFormat.COQ
+        if first.startswith("(* GNN Model: "):
+            # The emitter escapes nested delimiters in both comment blocks.
+            body = content.lstrip()
+            for _ in range(2):
+                if not body.startswith("(*"):
+                    break
+                _, end, body = body.partition("*)")
+                if not end:
+                    # A Markdown heading inside the truncated comment is inert.
+                    return GNNFormat.COQ
+                body = body.lstrip()
+            if body.startswith("Require Import Reals."):
+                return GNNFormat.COQ
 
         # Check for specific format indicators
         if content.strip().startswith("<?xml"):
