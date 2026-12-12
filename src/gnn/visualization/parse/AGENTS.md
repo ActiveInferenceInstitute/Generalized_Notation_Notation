@@ -21,9 +21,11 @@ parse/
 
 ### Internal Helpers
 
-- `_is_complete_parameter(value_str)` — Detect multi-line parameter value completeness.
-- `_parse_parameter_value(value_str)` — Safely parse parameter value strings (JSON, lists, scalars).
-- `_save_parameter(parsed, param_name, param_lines)` — Accumulate multi-line parameter definitions.
+- `_save_parameters(parsed)` reads complete assignments using the shared
+  line grammar and declaration shapes.
+- `_parse_parameter_value(value_str, shape)` parses numeric arrays with
+  the shared matrix reader and handles supported nonnumeric literals.
+- `_numeric_entries(value)` keeps nonnumeric values out of the flat display sample.
 
 ## Raw Markdown Parser Role
 

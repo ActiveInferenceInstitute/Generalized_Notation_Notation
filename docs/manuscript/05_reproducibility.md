@@ -45,6 +45,22 @@ uv run python scripts/run_model_family_acceptance.py \
   --output-dir output/model_family_acceptance --strict
 ```
 
+The following checks isolate representation errors before running an
+inference backend.
+
+```bash
+uv run python -m pytest -q tests/parsers/test_formal_serializer_shapes.py \
+  tests/gnn/test_matrix_literal.py tests/parsers/test_markdown_section_headings.py
+```
+
+The first suite inspects declarations, recovers the model and checks
+format detection without a filename extension. The matrix suite compares
+numeric arrays across readers using the same example files. Its small
+fixtures supply independent expected arrays so that agreement on an
+incorrect shape can also fail. The heading tests separate quoted examples
+in annotations from model sections. Native execution of an exported
+program requires its own toolchain and evidence.
+
 The semantic-fidelity gate verifies that a parse → serialize → parse round trip preserves variables, edges, dimensions, parameter shapes and values, parameter metadata, equations, time semantics, and ontology mappings across the {{GNN_FAMILY_COUNT}} model families; the cross-framework gate profiles the {{GNN_MAINTAINED_FRAMEWORK_COUNT}} maintained backends ({{GNN_MAINTAINED_FRAMEWORK_LIST}}) — refusing any framework outside that set — and records explicit compatible and unsupported statuses rather than silently degrading. Both write their ledgers to an output directory of your choosing:
 
 ```bash

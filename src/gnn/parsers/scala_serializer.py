@@ -5,12 +5,15 @@ Serializes GNN internal representations to Scala format.
 
 from typing import Any
 
-from .base_serializer import BaseGNNSerializer, comment_safe_json
+from .base_serializer import (
+    BaseGNNSerializer,
+    comment_safe_json,
+    named_shape,
+    shape_identifiers,
+)
 from .common import GNNInternalRepresentation
 from .identifiers import (
     IDENTIFIER_RULES,
-    identifier_map,
-    model_names,
     module_identifier,
 )
 
@@ -25,23 +28,24 @@ class ScalaSerializer(BaseGNNSerializer):
         # Package and imports
         lines.append("package gnn.categorical")
         lines.append("")
-        lines.append("import cats._")
-        lines.append("import cats.implicits._")
-        lines.append("import cats.arrow.Category")
-        lines.append("")
 
         # Model object
         rule = IDENTIFIER_RULES["scala"]
         object_name = module_identifier(model.model_name, rule, suffix="Model")
-        names = identifier_map(model_names(model), rule, taken=[object_name])
+        names, sizes = shape_identifiers(model, rule, taken=[object_name, "Fin", "Int"])
         lines.append(f"object {object_name} {{")
         lines.append("")
 
         # State space definition
         if model.variables:
+            lines.append("  // Fin[N] denotes an index into an axis of size N.")
+            lines.append("  type Fin[N <: Int]")
+            for size in sizes.values():
+                lines.append(f"  type {size} <: Int")
             lines.append("  // State Space")
             for var in sorted(model.variables, key=lambda v: v.name):
-                var_type = self._map_variable_type(var)
+                indices = [f"Fin[{axis}]" for axis in named_shape(var, sizes)]
+                var_type = " => ".join([*indices, self._map_variable_type(var)])
                 lines.append(f"  type {names[var.name]} = {var_type}")
             lines.append("")
 
@@ -62,7 +66,7 @@ class ScalaSerializer(BaseGNNSerializer):
                 for tgt in sorted(conn.target_variables)
             )
             for src, tgt in morphisms:
-                lines.append(f"  val {src}To{tgt}: {src} => {tgt} = identity")
+                lines.append(f"  // {src}To{tgt}: {src} => {tgt}")
             lines.append("")
 
         lines.append("}")
@@ -105,12 +109,12 @@ class ScalaSerializer(BaseGNNSerializer):
         ]
 
     def _map_variable_type(self, var: Any) -> str:
-        """Map GNN variable types to Scala types."""
-        if var.data_type.value == "categorical":
-            return "List[Double]"
-        elif var.data_type.value == "continuous":
-            return "Double"
-        elif var.data_type.value == "binary":
-            return "Boolean"
-        else:
-            return "Any"
+        """Return the element type, using Int for categorical indices."""
+        return {
+            "binary": "Boolean",
+            "integer": "Int",
+            "categorical": "Int",
+            "continuous": "Double",
+            "float": "Double",
+            "complex": "(Double, Double)",
+        }[var.data_type.value]

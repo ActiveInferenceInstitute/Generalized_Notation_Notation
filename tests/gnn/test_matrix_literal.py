@@ -226,15 +226,152 @@ def _runnable_models() -> list[Path]:
     "path", _runnable_models(), ids=lambda path: path.relative_to(REPO).as_posix()
 )
 def test_runnable_models_read_identically(path: Path) -> None:
-    """Every numeric value of the exemplar corpus has one reading."""
+    """Compare every initial assignment, including records and named options."""
     content = path.read_text(encoding="utf-8")
     markdown = _markdown_values(content)
     extracted = _extractor_values(content)
-    numeric = {
-        name: value
-        for name, value in markdown.items()
-        if isinstance(value, list) and literal_shape(value) is not None
+    schema = _schema_values(content)
+    visualization = _visualization_values(content)
+    assert markdown, "the corpus model declares no initial parameters"
+    assert extracted == markdown
+    assert schema == markdown
+    assert visualization == markdown
+
+
+def test_bare_option_is_text_and_never_a_matrix() -> None:
+    source = MODEL.replace(
+        "## InitialParameterization",
+        "## InitialParameterization\nmode = mean_field  # named setting",
+    )
+    for reader in (
+        _markdown_values,
+        _extractor_values,
+        _schema_values,
+        _visualization_values,
+    ):
+        assert reader(source)["mode"] == "mean_field"
+    from gnn.visualization.parse.markdown import parse_gnn_content
+
+    assert "mode" not in parse_gnn_content(source)["matrices"]
+
+
+@pytest.mark.parametrize(
+    "text", ["true", "False", "null", "nan", "Inf", "x + y", "x()", "[x]", "x" * 10001]
+)
+def test_bare_option_does_not_accept_structures_or_special_values(text: str) -> None:
+    from gnn.schemas.matrix_literal import bare_parameter_label
+
+    assert bare_parameter_label(text) is None
+
+
+def _schema_values(content: str) -> dict[str, Any]:
+    from gnn.schema_validator.syntax import GNNParser
+
+    return GNNParser(enhanced_validation=False).parse_content(content).parameters
+
+
+def _visualization_values(content: str) -> dict[str, Any]:
+    from gnn.visualization.parse.markdown import parse_gnn_content
+
+    parsed = parse_gnn_content(content)
+    assert "error" not in parsed
+    return {p["name"]: p["value"] for p in parsed["parameters"]}
+
+
+@pytest.mark.parametrize(
+    "reader", [_markdown_values, _schema_values, _visualization_values]
+)
+def test_parameter_readers_follow_declared_dimensions_and_comments(reader: Any) -> None:
+    assert reader(MODEL) == EXPECTED
+    document = MODEL.replace(
+        "A={ ( (0.9, 0.1), (0.1, 0.9) ) }",
+        "A={\n  [9e-1, 0.1]; # } = 999\n  [0.1, 9e-1]\n} # 888",
+    ).replace("F = {(0.25, 0.75)}", "F = {(0.25, 0.75),}")
+    assert reader(document) == {**EXPECTED, "F": [[0.25, 0.75]]}
+
+
+def test_visualization_never_samples_numbers_from_a_name_or_comment() -> None:
+    from gnn.visualization.parse.markdown import parse_gnn_content
+
+    parsed = parse_gnn_content(
+        "## InitialParameterization\nA_7={(0.2,0.8), # 99\n(0.3,0.7)}"
+    )
+    assert len(parsed["matrices"]) == 1
+    assert parsed["matrices"][0]["data"].tolist() == [0.2, 0.8, 0.3, 0.7]
+
+
+@pytest.mark.parametrize(
+    "reader", [_markdown_values, _schema_values, _visualization_values]
+)
+def test_corpus_readers_leave_symbolic_dimensions_and_conflicts_visible(
+    reader: Any,
+) -> None:
+    document = """## StateSpaceBlock
+row[1,2,type=float]
+column[2,1,type=float]
+unknown[n,2,type=float]
+conflict[4,type=float]
+## InitialParameterization
+row=[0.3,0.7]
+column={(0.3,0.7),}
+unknown={(0.3,0.7)}
+conflict={(0.3,0.7),}
+## InitialParameterization
+again={(0.2,0.8)}
+"""
+    assert reader(document) == {
+        "row": [[0.3, 0.7]],
+        "column": [0.3, 0.7],
+        "unknown": [0.3, 0.7],
+        "conflict": [[0.3, 0.7]],
+        "again": [0.2, 0.8],
     }
-    assert numeric, "the corpus model declares no numeric parameters"
-    for name, value in numeric.items():
-        assert extracted.get(name) == value, name
+
+
+def test_visualization_nonnumeric_values_cannot_create_numeric_samples() -> None:
+    from gnn.visualization.parse.markdown import parse_gnn_content
+
+    doc = (
+        '## InitialParameterization\nlabels=["code2", "code7"]\nopts={"k": 3}\nblank={}'
+    )
+    assert _visualization_values(doc) == {
+        "labels": ["code2", "code7"],
+        "opts": {"k": 3},
+        "blank": {},
+    }
+    assert parse_gnn_content(doc)["matrices"] == []
+
+
+@pytest.mark.parametrize(
+    "reader", [_markdown_values, _schema_values, _visualization_values]
+)
+def test_unit_attributes_comments_and_separators_preserve_axes(reader: Any) -> None:
+    document = """## StateSpaceBlock
+row[1,2,type=float,unit=m]
+alt[1,2,type=float]
+## InitialParameterization
+row=[0.2, # first
+0.8]
+alt=[0.2;0.8]
+A={(1,0), # note {
+(0,1)} # {
+B=1
+labels={("go","stay"),("go","stay")}
+"""
+    assert reader(document) == {
+        "row": [[0.2, 0.8]],
+        "alt": [[0.2, 0.8]],
+        "A": [[1, 0], [0, 1]],
+        "B": 1,
+        "labels": [["go", "stay"], ["go", "stay"]],
+    }
+
+
+def test_visualization_keeps_json_data_and_repeated_rows() -> None:
+    document = (
+        '## InitialParameterization\nflags=[true,false]\nmeta={"flags":[true,false]}'
+    )
+    assert _visualization_values(document) == {
+        "flags": [True, False],
+        "meta": {"flags": [True, False]},
+    }

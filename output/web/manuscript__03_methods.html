@@ -854,6 +854,33 @@ manual re-encoding — and because the typed object carries the declared
 matrix vocabulary verbatim, the kind classification of sec. <a
 href="manuscript__02_system_context.html#sec:model_kinds">3.2</a> is computed from the parse result rather
 than re-derived downstream.</p>
+<h3 data-number="4.1.1" id="what-a-round-trip-can-conceal"><span
+class="header-section-number">4.1.1</span> What a round trip can
+conceal</h3>
+<p>An exporter can retain a snapshot of the source while printing an
+incorrect declaration. Reopening the file then recovers the original
+model from the snapshot. A reader inspecting the declaration still sees
+the wrong type. We therefore check the visible declaration and the
+restored object separately.</p>
+<p>Consider a likelihood <span class="math inline">\(A\)</span> with
+observations indexing rows and latent states indexing columns. An entry
+<span class="math inline">\(A_{os}\)</span> is the probability of
+observation <span class="math inline">\(o\)</span> conditional on state
+<span class="math inline">\(s\)</span>. A formal rendering can represent
+this table as a function from an observation index to a function from a
+state index to a real number. Agda expresses the index domains with
+finite types. Isabelle can constrain the domain of a partial map. Maxima
+records an ordered list of axis sizes. These encodings make different
+commitments about types. None of these declarations alone enforces
+nonnegativity, unit column sums or the interpretation of the axes.</p>
+<p>There is a separate ambiguity at input. A row with a singleton first
+axis can contain the same ordered numbers as a vector. We resolve that
+ambiguity using a compatible numeric declaration. A symbolic extent
+remains symbolic. A conflict remains visible to the dimension checker.
+The visualization fallback retains the parsed values separately from the
+flat sample used for display. This matters for a one-observation
+likelihood, where dropping the row axis hides the distinction between a
+conditional table and a vector of state weights.</p>
 <h2 data-number="4.2" id="type-checking-and-validation"><span
 class="header-section-number">4.2</span> Type Checking and
 Validation</h2>
@@ -1102,7 +1129,7 @@ the reliability gate profiles for the continuous family; the tan row
 maintained set, so it is never profiled; a red Render-Subdir cell would
 mean a registry entry with no subdirectory. The table is read directly
 from <code>src/gnn/render/framework_registry.py</code> and the
-model-family manifest at commit <code>58b99fb0c</code>, and its footer
+model-family manifest at commit <code>881739895</code>, and its footer
 summarizes the row counts. Take-away: registration, render presence, and
 profiling status are three different claims, and the table keeps them
 apart.</figcaption>
@@ -1329,7 +1356,7 @@ class="header-section-number">4.7</span> Reproducibility and
 Auto-Injection</h2>
 <p>Every count reported in this manuscript is emitted by the producer
 <code>scripts/z_generate_manuscript_variables.py</code> from the
-repository state at commit <code>58b99fb0c</code>, not typed by hand.
+repository state at commit <code>881739895</code>, not typed by hand.
 The producer reads that commit’s source surfaces directly — the step
 modules, the source tree, the model-family manifest, and the framework
 registry — together with the project’s maintained ledgers, notably the

@@ -239,7 +239,7 @@
       "source_tier": "generated_metric",
       "stale": false,
       "tolerance": 0.0,
-      "value": "121706"
+      "value": "123943"
     },
     {
       "active": true,
@@ -251,7 +251,7 @@
       "source_tier": "generated_metric",
       "stale": false,
       "tolerance": 0.0,
-      "value": "1217.06"
+      "value": "1239.43"
     },
     {
       "active": true,
@@ -443,7 +443,7 @@
       "source_tier": "generated_metric",
       "stale": false,
       "tolerance": 0.0,
-      "value": "22972"
+      "value": "24476"
     },
     {
       "active": true,
@@ -455,7 +455,7 @@
       "source_tier": "generated_metric",
       "stale": false,
       "tolerance": 0.0,
-      "value": "229.72"
+      "value": "244.76"
     },
     {
       "active": true,
@@ -515,7 +515,7 @@
       "source_tier": "generated_metric",
       "stale": false,
       "tolerance": 0.0,
-      "value": "8498"
+      "value": "9231"
     },
     {
       "active": true,
@@ -527,7 +527,7 @@
       "source_tier": "generated_metric",
       "stale": false,
       "tolerance": 0.0,
-      "value": "84.98"
+      "value": "92.31"
     },
     {
       "active": true,

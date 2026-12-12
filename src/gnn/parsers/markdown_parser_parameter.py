@@ -13,7 +13,11 @@ from collections.abc import Sequence
 from typing import Any, Optional
 
 from gnn.parsers.line_grammar import split_inline_comment
-from gnn.schemas.matrix_literal import MatrixLiteralError, parse_matrix_literal
+from gnn.schemas.matrix_literal import (
+    MatrixLiteralError,
+    parse_matrix_literal,
+    strip_literal_comments,
+)
 from gnn.utils.runtime_safety.safe_eval import MATRIX_MAX_LEN, safe_literal_eval
 
 from .common import (
@@ -22,7 +26,7 @@ from .common import (
 )
 
 logger = logging.getLogger(__name__)
-_NUMERIC_SEQUENCE = re.compile(r"[\s0-9eE+.,\[\]-]+")
+_NUMERIC_SEQUENCE = re.compile(r"[\s0-9eE+.,;()\[\]-]+")
 
 
 def _braced_trailing_comma(value_str: str) -> bool:
@@ -113,7 +117,9 @@ class ParameterParsingMixin:
         """
         value_str = value_str.strip()
         sequence = value_str.startswith("[") and value_str.endswith("]")
-        numeric_sequence = sequence and _NUMERIC_SEQUENCE.fullmatch(value_str)
+        numeric_sequence = sequence and _NUMERIC_SEQUENCE.fullmatch(
+            strip_literal_comments(value_str)
+        )
         if numeric_sequence and len(value_str) > MATRIX_MAX_LEN:
             raise ValueError("parameter sequence exceeds the matrix literal limit")
 
@@ -170,7 +176,7 @@ class ParameterParsingMixin:
 
             # Try to evaluate as Python literal (bounded against DoS).
             if numeric_sequence:
-                return safe_literal_eval(value_str, max_len=MATRIX_MAX_LEN)
+                return parse_matrix_literal(value_str, declared_shape)
             return safe_literal_eval(value_str)
 
         except (ValueError, SyntaxError):

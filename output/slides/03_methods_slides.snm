@@ -1,8 +1,9 @@
-\beamer@slide {tbl:backend_registry}{12}
-\beamer@slide {tbl:framework_capability}{15}
-\beamer@slide {fig:backend_matrix}{18}
-\beamer@slide {rendering-by-model-kind}{22}
-\beamer@slide {when-a-recorded-choice-is-evidence}{27}
-\beamer@slide {executing-by-model-kind}{31}
-\beamer@slide {fig:orchestration}{38}
-\beamer@slide {bounded-file-processing}{48}
+\beamer@slide {what-a-round-trip-can-conceal}{6}
+\beamer@slide {tbl:backend_registry}{14}
+\beamer@slide {tbl:framework_capability}{17}
+\beamer@slide {fig:backend_matrix}{20}
+\beamer@slide {rendering-by-model-kind}{24}
+\beamer@slide {when-a-recorded-choice-is-evidence}{29}
+\beamer@slide {executing-by-model-kind}{33}
+\beamer@slide {fig:orchestration}{40}
+\beamer@slide {bounded-file-processing}{50}
