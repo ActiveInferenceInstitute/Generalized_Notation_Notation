@@ -23,7 +23,13 @@ from datetime import UTC, datetime
 from typing import Any, Dict, Iterable, List, Mapping, Optional, cast
 
 from .common import GNNInternalRepresentation
-from .identifiers import IDENTIFIER_MAP_KEY, reverse_identifier_map
+from .identifiers import (
+    IDENTIFIER_MAP_KEY,
+    IdentifierRule,
+    identifier_map,
+    model_names,
+    reverse_identifier_map,
+)
 
 #: ``*`` next to ``/``, ``(`` or ``)`` forms ``/*``, ``*/``, ``(*`` or ``*)``.
 _COMMENT_STAR = re.compile(r"(?<=[/(])\*|\*(?=[/)])")
@@ -56,16 +62,47 @@ def declared_shape(variable: Any) -> List[Any]:
     return [] if axes == [1] else axes
 
 
-def size_symbols(model: GNNInternalRepresentation) -> List[str]:
-    """Return the symbolic axis sizes that are not themselves variables."""
-    variables = {variable.name for variable in model.variables}
-    symbols = {
+def named_shape(variable: Any, names: Mapping[str, str]) -> List[str]:
+    """Render the declared axes with their target identifiers, in source order."""
+    return [
+        names[axis] if isinstance(axis, str) else str(axis)
+        for axis in declared_shape(variable)
+    ]
+
+
+def _axis_symbols(model: GNNInternalRepresentation) -> set[str]:
+    """Collect symbolic extents, including references to named variables."""
+    return {
         axis
         for variable in model.variables
         for axis in declared_shape(variable)
         if isinstance(axis, str)
     }
-    return sorted(symbols - variables)
+
+
+def size_symbols(model: GNNInternalRepresentation) -> List[str]:
+    """Return the symbolic axis sizes that are not themselves variables."""
+    return sorted(_axis_symbols(model) - {v.name for v in model.variables})
+
+
+def shape_identifiers(
+    model: GNNInternalRepresentation, rule: IdentifierRule, *, taken: Iterable[str]
+) -> tuple[dict[str, str], dict[str, str]]:
+    """Allocate declarations and size symbols for shape-typed carriers.
+
+    A variable declaration and an axis of the same name need separate
+    bindings, e.g. a Haskell data type cannot also be a type-level Nat.
+    Keep one independent size name per such symbol, without asserting that
+    the variable has a particular value.
+    """
+    symbols = sorted(_axis_symbols(model))
+    reserved = list(taken)
+    names = identifier_map(
+        [*model_names(model, parameters=True), *symbols], rule, taken=reserved
+    )
+    shared = set(symbols) & {v.name for v in model.variables}
+    aliases = identifier_map(shared, rule, taken=[*reserved, *names.values()])
+    return names, {symbol: aliases.get(symbol, names[symbol]) for symbol in symbols}
 
 
 #: Model timestamp fields a serialization may write.

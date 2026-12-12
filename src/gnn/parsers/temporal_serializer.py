@@ -14,6 +14,8 @@ from .base_serializer import (
     BaseGNNSerializer,
     comment_safe_json,
     declared_shape,
+    named_shape,
+    shape_identifiers,
     size_symbols,
 )
 from .common import GNNInternalRepresentation
@@ -151,21 +153,27 @@ class TemporalSerializer(BaseGNNSerializer):
         # Header
         rule = IDENTIFIER_RULES["agda"]
         module = module_identifier(model.model_name, rule)
-        names = identifier_map(
-            (var.name for var in model.variables), rule, taken=[module]
-        )
+        names, sizes = shape_identifiers(model, rule, taken=[module, "Fin"])
         lines.append(f"module {module} where")
         lines.append("")
-        lines.append("open import Level")
-        lines.append("open import Data.Nat")
-        lines.append("open import Data.Real")
+        lines.append("open import Data.Bool using (Bool)")
+        lines.append("open import Data.Nat using (ℕ)")
+        lines.append("open import Data.Integer using (ℤ)")
+        lines.append("open import Data.Fin using (Fin)")
+        lines.append("open import Data.Product using (_×_)")
+        lines.append("postulate")
+        lines.append("  ℝ : Set")
         lines.append("")
+        for size in sizes.values():
+            lines.append(f"postulate {size} : ℕ")
 
         # Variable definitions
         if model.variables:
             lines.append("-- Variables")
             for var in sorted(model.variables, key=lambda v: v.name):
-                agda_type = self._map_to_agda_type(var.data_type.value)
+                element = self._map_to_agda_type(var.data_type.value)
+                indices = [f"Fin {axis}" for axis in named_shape(var, sizes)]
+                agda_type = " → ".join([*indices, element])
                 lines.append(f"postulate {names[var.name]} : {agda_type}")
             lines.append("")
 
@@ -181,12 +189,12 @@ class TemporalSerializer(BaseGNNSerializer):
     def _map_to_agda_type(self, data_type: str) -> str:
         """Map GNN data types to Agda types."""
         mapping: dict[str, Any] = {
-            "categorical": "List ℕ",
+            "categorical": "ℕ",
             "continuous": "ℝ",
             "binary": "Bool",
             "integer": "ℤ",
             "float": "ℝ",
-            "complex": "String",
+            "complex": "(ℝ × ℝ)",
         }
         return cast("str", mapping.get(data_type, "String"))
 

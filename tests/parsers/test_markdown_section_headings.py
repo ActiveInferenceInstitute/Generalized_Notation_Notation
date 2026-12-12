@@ -113,3 +113,57 @@ def test_spaced_section_heading_normalizes_generically() -> None:
 
     assert result.model.model_name == "Heading probe"
     assert any("'Model Name'" in w and "'ModelName'" in w for w in result.warnings)
+
+
+@pytest.mark.parametrize("slashes", range(4))
+@pytest.mark.parametrize("heading", ["## ModelName", "## Notes", "### Details", "##"])
+def test_annotation_headings_escape_exactly_once(slashes: int, heading: str) -> None:
+    from gnn.parsers.markdown_serializer import MarkdownSerializer
+    from gnn.schema_validator.syntax import GNNParser
+
+    parser = MarkdownGNNParser()
+    model = parser.parse_string(BODY).model
+    line = "\\" * slashes + heading
+    model.annotation = f"{line}\n  {line}\nordinary \\path ## inline\nlast"
+    document = MarkdownSerializer().serialize(model)
+    assert f"## ModelAnnotation\n\\{line}\n  \\{line}\n" in document
+    result = parser.parse_string(document)
+    assert result.success, result.errors
+    assert result.model.annotation == model.annotation
+    assert result.model.raw_sections["ModelAnnotation"].startswith("\\" + line)
+    assert result.model.model_name == "Heading probe"
+    assert [v.name for v in result.model.variables] == ["s"]
+    assert "Notes" not in result.model.raw_sections
+    assert MarkdownSerializer().serialize(result.model) == document
+    formal = GNNParser(enhanced_validation=False).parse_content(document)
+    assert formal.model_annotation == model.annotation
+    assert formal.model_name == "Heading probe"
+
+
+def test_true_heading_after_escaped_annotation_keeps_its_own_section() -> None:
+    source = "## ModelAnnotation\n\\## ModelName\n\\# ordinary\n## ModelName\nReal\n## Notes\n\\## stays"
+    result = MarkdownGNNParser().parse_string(source)
+    assert result.success, result.errors
+    assert result.model.annotation == "## ModelName\n\\# ordinary"
+    assert result.model.model_name == "Real"
+    assert result.model.raw_sections["Notes"] == "\\## stays"
+
+
+def test_visualization_annotation_text_is_never_executable_structure() -> None:
+    from gnn.visualization.parse.markdown import parse_gnn_content
+
+    raw = "\\## StateSpaceBlock\nY[2,type=float]\n\\## Connections\nY>X\nY=[1,2]\n\\\\## Notes"
+    parsed = parse_gnn_content(
+        "## ModelAnnotation\n" + raw + "\n## StateSpaceBlock\nX[1,type=float]"
+    )
+    assert parsed["raw_sections"]["ModelAnnotation"] == raw
+    assert parsed["sections"]["ModelAnnotation"] == [
+        "## StateSpaceBlock",
+        "Y[2,type=float]",
+        "## Connections",
+        "Y>X",
+        "Y=[1,2]",
+        "\\## Notes",
+    ]
+    assert [v["name"] for v in parsed["variables"]] == ["X"]
+    assert parsed["connections"] == parsed["parameters"] == parsed["matrices"] == []

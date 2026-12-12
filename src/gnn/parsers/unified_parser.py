@@ -317,6 +317,40 @@ def detect_gnn_format_from_content(content: str) -> GNNFormat:
     try:
         content_lower = content.lower()
 
+        # Recognize generated headers before scanning authored prose or
+        # JSON. Haskell pragmas also start with a brace, and Agda shares
+        # Haskell's "module … where" but uses "open import".
+        first, _, rest = content.lstrip().partition("\n")
+        first = first.rstrip()
+        rest = rest.lstrip()
+        if first.startswith("{-# LANGUAGE ") and rest.startswith("module "):
+            return GNNFormat.HASKELL
+        if first.startswith("module "):
+            if rest.startswith("open import "):
+                return GNNFormat.AGDA
+            if rest.startswith("// GNN Model: "):
+                return GNNFormat.ALLOY
+        if first == "package gnn.categorical" and rest.startswith("object "):
+            return GNNFormat.SCALA
+        if first == "/* GNN Maxima */" and rest.startswith("/* GNN Model: "):
+            return GNNFormat.MAXIMA
+        if first.startswith("% Z Notation Specification for ") and rest.startswith(
+            ("% ", "┌")
+        ):
+            return GNNFormat.Z_NOTATION
+        if first.startswith("theory ") and rest.startswith("imports Complex_Main"):
+            return GNNFormat.ISABELLE
+        if (
+            first.startswith("---- MODULE ")
+            and first.endswith(" ----")
+            and rest.startswith("EXTENDS ")
+        ):
+            return GNNFormat.TLA_PLUS
+        if first.startswith("(* GNN Model: ") and rest.startswith(
+            ("(*", "Require Import ")
+        ):
+            return GNNFormat.COQ
+
         # Check for specific format indicators
         if content.strip().startswith("<?xml"):
             if "pnml" in content_lower or "petri" in content_lower:

@@ -6,6 +6,32 @@ The GeneralizedNotationNotation (GNN) method carries a plain-text model specific
 
 The pipeline begins by ingesting GNN model files written in the plain-text notation. Parsing (step {{GNN_STEP_GNN}}) reads each specification, builds an internal model representation, and re-emits it across a family of structured export formats so that downstream tools, and human readers, can consume the same model through whichever serialization they prefer. The corpus that exercises this stage spans {{GNN_EXAMPLE_COUNT}} example model files organized into {{GNN_INPUT_FAMILY_DIR_COUNT}} curated corpora, and it spans the model kinds of [@sec:model_kinds]: minimal perception fixtures used to test the parser, discrete categorical agents, continuous linear-Gaussian state-space models, multi-agent swarms, hierarchical two-level compositions, and the scaling-study corpus that grows a single family across state-space sizes. The presence of hierarchical fixtures should be read as a coverage target, not as a claim that every current backend fully executes every hierarchical formulation; scaling hierarchical active inference remains an active research problem in its own right [@rangarajan2026hierarchicalSuccessor]. Treating parsing and export as a single round-trippable stage means a model authored once becomes immediately available as a typed object, a normalized text form, and machine-readable serializations without any manual re-encoding — and because the typed object carries the declared matrix vocabulary verbatim, the kind classification of [@sec:model_kinds] is computed from the parse result rather than re-derived downstream.
 
+### What a round trip can conceal
+
+An exporter can retain a snapshot of the source while printing an incorrect
+declaration. Reopening the file then recovers the original model from the
+snapshot. A reader inspecting the declaration still sees the wrong type.
+We therefore check the visible declaration and the restored object separately.
+
+Consider a likelihood $A$ with observations indexing rows and latent states
+indexing columns. An entry $A_{os}$ is the probability of observation $o$
+conditional on state $s$. A formal rendering can represent this table as a
+function from an observation index to a function from a state index to a
+real number. Agda expresses the index domains with finite types. Isabelle
+can constrain the domain of a partial map. Maxima records an ordered list
+of axis sizes. These encodings make different commitments about types.
+None of these declarations alone enforces nonnegativity, unit column sums
+or the interpretation of the axes.
+
+There is a separate ambiguity at input. A row with a singleton first axis
+can contain the same ordered numbers as a vector. We resolve that ambiguity
+using a compatible numeric declaration. A symbolic extent remains symbolic.
+A conflict remains visible to the dimension checker. The visualization
+fallback retains the parsed values separately from the flat sample used for
+display. This matters for a one-observation likelihood, where dropping the
+row axis hides the distinction between a conditional table and a vector of
+state weights.
+
 ## Type Checking and Validation
 
 A successful parse establishes the model structure. In a run that selects type checking and validation (steps {{GNN_STEP_TYPE_CHECKER}} and {{GNN_STEP_VALIDATION}}), those stages check whether state spaces, observation modalities, control factors, and their matrices are mutually consistent. The checks catch dimensional mismatches and malformed factor structures at the notation level. Each kind's contract checks the objects its notation declares.
