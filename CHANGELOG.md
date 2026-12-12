@@ -7,6 +7,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/). Releases from De
 
 ## [Unreleased]
 
+- Keep model options and initial values in their original Markdown sections
+  after conversion through Alloy, Z, Lean, ASN.1, Protobuf, XSD, PKL or pickle.
+  Lean also retains symbolic axis names in its round-trip comment.
+
 ## [2026.12.12] - 2026-12-12
 
 - Adopt UTC calendar dates for distribution versions and Git tags. Keep existing

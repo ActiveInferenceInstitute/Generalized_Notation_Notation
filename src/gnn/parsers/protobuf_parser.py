@@ -447,18 +447,18 @@ class ProtobufGNNParser(BaseGNNParser):
                         conn_data.get("connection_type", "directed")
                     ),
                     description=conn_data.get("description", ""),
+                    weight=conn_data.get("weight"),
                 )
                 result.model.connections.append(connection)
 
-            # Restore parameters
-            for param_data in data.get("parameters", []):
-                parameter = Parameter(
-                    name=param_data["name"],
-                    value=param_data["value"],
-                    type_hint=param_data.get("param_type", "constant"),
-                    description=param_data.get("description", "Protobuf parameter"),
+            result.model.parameters.extend(
+                self._read_embedded_parameters(
+                    data,
+                    default_type="constant",
+                    default_description="Protobuf parameter",
                 )
-                result.model.parameters.append(parameter)
+            )
+            result.model.equations.extend(self._read_embedded_equations(data))
 
             # Restore time specification for Protobuf parser
             if "time_specification" in data and data["time_specification"]:

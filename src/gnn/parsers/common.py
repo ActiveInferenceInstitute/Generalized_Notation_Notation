@@ -864,6 +864,26 @@ class BaseGNNParser(ABC):
             model.checksum = checksum
 
     @staticmethod
+    def _read_embedded_parameters(
+        data: Dict[str, Any],
+        *,
+        default_type: Optional[str] = None,
+        default_description: Optional[str] = None,
+    ) -> list[Parameter]:
+        """Restore authored sections and literal metadata, including legacy type keys."""
+        return [
+            Parameter(
+                name=entry["name"],
+                value=entry["value"],
+                type_hint=entry.get("type_hint", entry.get("param_type", default_type)),
+                description=entry.get("description", default_description),
+                section=entry.get("section"),
+                metadata=entry.get("metadata", {}),
+            )
+            for entry in data.get("parameters", [])
+        ]
+
+    @staticmethod
     def _read_embedded_equations(embedded_data: Dict[str, Any]) -> list[Equation]:
         """Accept older equation text and structured equation records."""
         return [
@@ -920,19 +940,9 @@ class BaseGNNParser(ABC):
                 )
                 model.connections.append(conn)
 
-            # Parse parameters
-            for param_data in embedded_data.get("parameters", []):
-                param = Parameter(
-                    name=param_data["name"],
-                    value=param_data["value"],
-                    type_hint=param_data.get(
-                        "type_hint", param_data.get("param_type", "constant")
-                    ),
-                    description=param_data.get("description"),
-                    section=param_data.get("section"),
-                    metadata=param_data.get("metadata", {}),
-                )
-                model.parameters.append(param)
+            model.parameters.extend(
+                self._read_embedded_parameters(embedded_data, default_type="constant")
+            )
 
             # Set time specification if present
             if embedded_data.get("time_specification"):
@@ -1010,17 +1020,9 @@ class BaseGNNParser(ABC):
                 )
                 result.model.connections.append(conn)
 
-            # Restore parameters
-            for param_data in embedded_data.get("parameters", []):
-                param = Parameter(
-                    name=param_data["name"],
-                    value=param_data["value"],
-                    type_hint=param_data.get("type_hint", param_data.get("param_type")),
-                    description=param_data.get("description"),
-                    section=param_data.get("section"),
-                    metadata=param_data.get("metadata", {}),
-                )
-                result.model.parameters.append(param)
+            result.model.parameters.extend(
+                self._read_embedded_parameters(embedded_data)
+            )
 
             # Restore time specification
             if embedded_data.get("time_specification"):

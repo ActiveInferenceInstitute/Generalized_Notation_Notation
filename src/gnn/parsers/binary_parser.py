@@ -227,7 +227,6 @@ class PickleGNNParser(BaseGNNParser):
             Connection,
             ConnectionType,
             DataType,
-            Parameter,
             Variable,
             VariableType,
         )
@@ -260,6 +259,7 @@ class PickleGNNParser(BaseGNNParser):
                 var_type=VariableType(var_data.get("var_type", "hidden_state")),
                 data_type=DataType(var_data.get("data_type", "categorical")),
                 dimensions=var_data.get("dimensions", []),
+                description=var_data.get("description"),
                 constraints=var_data.get("constraints") or {},
             )
             model.variables.append(var)
@@ -268,6 +268,8 @@ class PickleGNNParser(BaseGNNParser):
         for conn_data in data.get("connections", []):
             conn = Connection(
                 annotation=conn_data.get("annotation"),
+                description=conn_data.get("description"),
+                weight=conn_data.get("weight"),
                 source_variables=conn_data.get("source_variables", []),
                 target_variables=conn_data.get("target_variables", []),
                 connection_type=ConnectionType(
@@ -276,10 +278,8 @@ class PickleGNNParser(BaseGNNParser):
             )
             model.connections.append(conn)
 
-        # Reconstruct parameters
-        for param_data in data.get("parameters", []):
-            param = Parameter(name=param_data["name"], value=param_data["value"])
-            model.parameters.append(param)
+        model.parameters.extend(self._read_embedded_parameters(data))
+        model.equations.extend(self._read_embedded_equations(data))
 
         # Reconstruct time specification
         if data.get("time_specification"):

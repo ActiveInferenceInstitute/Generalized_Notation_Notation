@@ -21,11 +21,7 @@ s[n_states,1,type=float]
 A[n_obs,n_states,type=float]
 """
 
-#: Lean's payload follows the FEP_Formal bridge and carries no constraints.
-FORMATS = sorted(
-    (fmt for fmt in SERIALIZER_REGISTRY if fmt is not GNNFormat.LEAN),
-    key=lambda fmt: fmt.value,
-)
+FORMATS = sorted(SERIALIZER_REGISTRY, key=lambda fmt: fmt.value)
 
 
 @pytest.mark.parametrize("fmt", FORMATS, ids=lambda fmt: fmt.value)
