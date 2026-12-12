@@ -142,6 +142,28 @@ for choose, expected in [(lambda s: 1 - s%2, Q(27, 50)),
     print(joint, independent, joint - independent)
 ```
 
-[Issue #597](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/issues/597)
-tracks extraction, diagnostics and backend handling. This calculation gives
-expected results for those tests. It makes no claim of backend support.
+## Replay the producer check
+
+Run these commands in the GNN development checkout with `POWER` pointing to the
+Power checkout at `72a20bd0`. They exercise the contract in
+[issue #597](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/issues/597).
+
+```bash
+model="$POWER/models/reference_action_loop.gnn.md"
+uv run --frozen --no-sync python -m gnn.extract "$model" --strict-probabilities --compact
+uv run --frozen --no-sync python -m gnn.model_record "$model" --compact
+uv run --frozen --no-sync python -m pytest tests/extract/test_controlled_observations.py
+```
+
+The file declares `a_tensor_order: action_observation_state` in
+`ModelParameters`. Extraction preserves the source order. Look for
+`matrix_provenance.A.observation_axis` equal to 1, an empty
+`extraction_errors` list in the model record, and a valid type check.
+The regression reconstructs all 48 columns, checks each pure action, and
+transports the mixture weights through all 720 permutations of the actions.
+
+The flat POMDP and PyMDP likelihood adapters require a state-only observation
+matrix. They report `unsupported-action-likelihood` for this declaration.
+An explicitly selected slice describes a sensor at one fixed action. That
+slice cannot describe a policy that changes the action as a function of state.
+Power continues to use the released pin above.

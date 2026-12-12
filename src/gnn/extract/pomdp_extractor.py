@@ -31,7 +31,12 @@ import re
 from pathlib import Path
 from typing import Any, Dict, List, Literal, Optional, Tuple, Union, cast, overload
 
-from .pomdp_axes import CANONICAL, b_permutation, declared_b_order, stored_b_order
+from .pomdp_axes import (
+    CANONICAL,
+    b_permutation,
+    declared_b_order,
+    stored_b_order,
+)
 from .pomdp_orientation import POMDPOrientationMixin
 from .pomdp_parameters import POMDPParametersMixin
 from .pomdp_sections import POMDPSectionsMixin
@@ -43,7 +48,11 @@ from .pomdp_state import (
     POMDPStateSpace,
     canonicalize_pomdp,
 )
-from .pomdp_stochastic import DEFAULT_ATOL, stochastic_diagnostics
+from .pomdp_stochastic import (
+    DEFAULT_ATOL,
+    action_likelihood_diagnostics,
+    stochastic_diagnostics,
+)
 from .pomdp_support import SECTION_PATTERN
 
 logger = logging.getLogger(__name__)
@@ -85,7 +94,8 @@ class POMDPExtractor(POMDPSectionsMixin, POMDPParametersMixin, POMDPOrientationM
         Initialize POMDP extractor.
 
         Args:
-            strict_validation: Enable strict validation of POMDP structure
+            strict_validation: Check the POMDP structure, including the full
+                action-conditioned likelihood contract.
             strict_probabilities: Opt in to the strict probability and
                 dimension contract (see ``gnn.extract.pomdp_stochastic``):
                 ``A``/``A_*`` observation-axis and ``B``/``B_*`` next-state
@@ -96,9 +106,8 @@ class POMDPExtractor(POMDPSectionsMixin, POMDPParametersMixin, POMDPOrientationM
                 under ``on_error="raise"``, are returned under
                 ``on_error="collect"``, and are logged as warnings under
                 ``on_error="lenient"``. Requires ``strict_validation=True``.
-                Default False: several shipped fixtures author rounded priors
-                (``0.33333`` x 3) or layouts this contract rejects, so the
-                pre-existing strict behavior stays unchanged unless opted in.
+                Default False. This preserves legacy models with rounded
+                priors such as ``0.33333`` x 3.
             probability_atol: Absolute tolerance for every sum-to-one check.
 
         Raises:
@@ -216,13 +225,14 @@ class POMDPExtractor(POMDPSectionsMixin, POMDPParametersMixin, POMDPOrientationM
             )
 
             # Parse initial parameterization FIRST (needed for dimension inference)
+            declared_shapes = self._declared_parameter_shapes(
+                sections.get("StateSpaceBlock", "")
+            )
             initial_params = self._parse_initial_parameterization(
-                sections.get("InitialParameterization", ""),
-                self._declared_parameter_shapes(sections.get("StateSpaceBlock", "")),
+                sections.get("InitialParameterization", ""), declared_shapes
             )
-            model_parameters = self._parse_model_parameters(
-                sections.get("ModelParameters", "")
-            )
+            parameter_section = sections.get("ModelParameters", "")
+            model_parameters = self._parse_model_parameters(parameter_section)
 
             # Continuous-state (linear-Gaussian) models declare F/H/Q/R and a
             # Gaussian prior instead of categorical A/B/C/D. Their dimensions
@@ -317,6 +327,13 @@ class POMDPExtractor(POMDPSectionsMixin, POMDPParametersMixin, POMDPOrientationM
                     "reason": "zero preferences for passive HMM/Markov model",
                 }
                 adapter_notes.append("passive_model_zero_preferences")
+
+            if not is_continuous and "A" in matrices:
+                matrix_provenance["A"].update(
+                    self._analyze_a_orientation(
+                        model_parameters, parameter_section, declared_shapes.get("A")
+                    )
+                )
 
             # B-orientation metadata (detection only — the stored B_matrix is
             # never transposed here; render/execute depend on as-written nesting).
@@ -422,8 +439,7 @@ class POMDPExtractor(POMDPSectionsMixin, POMDPParametersMixin, POMDPOrientationM
                     self.logger.warning(
                         f"POMDP validation warnings: {validation_result['warnings']}"
                     )
-                if self.strict_probabilities:
-                    self._enforce_stochastic_contract(pomdp_space, content)
+                self._enforce_stochastic_contract(pomdp_space, content)
 
             if on_error == "collect":
                 return (pomdp_space, self._errors)
@@ -533,13 +549,18 @@ class POMDPExtractor(POMDPSectionsMixin, POMDPParametersMixin, POMDPOrientationM
     def _enforce_stochastic_contract(
         self, pomdp_space: POMDPStateSpace, content: str
     ) -> None:
-        """Apply the opt-in strict probability/dimension contract.
+        """Check action-conditioned A and, when requested, every discrete tensor.
 
         ``raise``/``collect`` record structured ``GNN-E002`` (dimension) and
         ``GNN-E007`` (probability) errors located at the tensor's
         InitialParameterization assignment; ``lenient`` only logs them.
         """
-        diagnostics = stochastic_diagnostics(pomdp_space, atol=self.probability_atol)
+        check = (
+            stochastic_diagnostics
+            if self.strict_probabilities
+            else action_likelihood_diagnostics
+        )
+        diagnostics = check(pomdp_space, atol=self.probability_atol)
         if not diagnostics:
             return
         if self._on_error not in ("raise", "collect"):
@@ -572,26 +593,14 @@ class POMDPExtractor(POMDPSectionsMixin, POMDPParametersMixin, POMDPOrientationM
         """Validate POMDP structure for consistency."""
         warnings: list[Any] = []
 
-        # Check dimension consistency
-        try:
-            if pomdp_space.A_matrix and isinstance(pomdp_space.A_matrix, list):
-                if len(pomdp_space.A_matrix) > 0 and isinstance(
-                    pomdp_space.A_matrix[0], list
-                ):
-                    expected_a_dims = (
-                        pomdp_space.num_observations,
-                        pomdp_space.num_states,
-                    )
-                    actual_a_dims = (
-                        len(pomdp_space.A_matrix),
-                        len(pomdp_space.A_matrix[0]),
-                    )
-                    if expected_a_dims != actual_a_dims:
-                        warnings.append(
-                            f"A matrix dimensions {actual_a_dims} don't match expected {expected_a_dims}"
-                        )
-        except (TypeError, IndexError) as e:
-            warnings.append(f"A matrix has invalid structure: {e}")
+        # Only a plain matrix has two axes. The action likelihood contract
+        # validates all three physical axes and their complete nested shape.
+        a_shape = tuple(self._nested_shape(pomdp_space.A_matrix))
+        expected_a = (pomdp_space.num_observations, pomdp_space.num_states)
+        if len(a_shape) == 2 and a_shape != expected_a:
+            warnings.append(
+                f"A matrix dimensions {a_shape} don't match expected {expected_a}"
+            )
 
         try:
             if pomdp_space.B_matrix and isinstance(pomdp_space.B_matrix, list):

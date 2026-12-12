@@ -1,14 +1,9 @@
 #!/usr/bin/env python3
-"""
-B-orientation metadata detection for the POMDP extractor.
+"""Describe the as-written A and B axes without moving any tensor entries.
 
-Mechanical extraction from ``gnn.extract.pomdp_extractor`` (M-01 band split):
-``POMDPOrientationMixin`` holds the verbatim B-order detection and orientation
-metadata methods — declared order parsing, claimed slice-convention parsing,
-detected-order detection, and the composite orientation analysis. Detection
-only: no method here re-orients data.
-
-This module is stdlib-only at import time.
+Likelihoods use an explicit action order. Transition orientation can also use
+the existing comment and stochasticity evidence. Only the standard library is
+required at import time.
 """
 
 import re
@@ -19,6 +14,7 @@ from .pomdp_axes import (
     ACTION_PREVIOUS_NEXT,
     b_axes,
     b_shape_orders,
+    declared_a_order,
     declared_b_order,
     stochastic_b_orders,
 )
@@ -27,7 +23,28 @@ from .pomdp_support import POMDPExtractorSupportMixin
 
 
 class POMDPOrientationMixin(POMDPExtractorSupportMixin):
-    """Verbatim B-orientation methods moved from ``POMDPExtractor``."""
+    """Build source-order provenance for discrete likelihoods and transitions."""
+
+    @staticmethod
+    def _analyze_a_orientation(
+        parameters: Dict[str, Any], section: str, shape: tuple[int, ...] | None
+    ) -> Dict[str, Any]:
+        """Keep the declared likelihood roles even when all extents coincide."""
+        try:
+            order = declared_a_order(parameters, section=section)
+        except ValueError as error:
+            return {"contradiction": True, "reason": str(error)}
+        if not order:
+            return {}
+        metadata: Dict[str, Any] = {
+            "declared_order": order.split("_"),
+            "declared_order_explicit": True,
+            "stored_order": order,
+            "observation_axis": 1,
+        }
+        if shape:
+            metadata["declared_shape"] = list(shape)
+        return metadata
 
     # --- B-orientation metadata (detection only; never re-orients data) ---
 

@@ -30,6 +30,7 @@ UNSUPPORTED_PREFIX = "unsupported-"
 #: Each entry is the ``<class>`` in ``unsupported-<class>: <detail>``.
 REFUSAL_CLASSES = (
     "action-composition",
+    "action-likelihood",
     "agent-action-composition",
     "bnlearn",
     "composition",

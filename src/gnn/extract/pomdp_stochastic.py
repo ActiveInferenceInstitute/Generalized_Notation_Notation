@@ -11,8 +11,8 @@ whether a diagnostic is raised, collected or only logged.
 Contracts (``atol`` defaults to ``1e-6``):
 
 - ``A`` / ``A_*`` likelihoods: every entry is finite and non-negative, and the
-  sum over the leading observation axis is ``1`` for every conditioning index
-  (``A[obs, state, ...]``; factorized slices follow the same rule).
+  sum over observations is ``1`` for every conditioning index. This is axis 1
+  for an explicit ``A[action, observation, state]`` and axis 0 otherwise.
 - ``B`` transitions: finite non-negative entries; the sum over the declared
   next-state axis is ``1`` for every (previous state, action) pair. Without a
   machine-readable order, any compatible supported layout with unit mass is
@@ -36,9 +36,11 @@ from dataclasses import dataclass
 from typing import Any, Dict, Iterator, List, Optional, Sequence, Tuple
 
 from .pomdp_axes import (
+    ACTION_OBSERVATION_STATE,
     DEFAULT_ATOL,
     b_permutation,
     b_shape_orders,
+    declared_a_order,
     declared_b_order,
     parse_b_order,
 )
@@ -54,6 +56,7 @@ __all__ = [
     "DIMENSION_CODE",
     "PROBABILITY_CODE",
     "StochasticDiagnostic",
+    "action_likelihood_diagnostics",
     "stochastic_diagnostics",
 ]
 
@@ -153,17 +156,44 @@ def _check_tensor(
     value: Any,
     space: POMDPStateSpace,
     atol: float,
+    *,
+    section: str = "",
+    action_only: bool = False,
 ) -> List[StochasticDiagnostic]:
     diagnostics: List[StochasticDiagnostic] = []
 
     def add(code: str, message: str) -> None:
         diagnostics.append(StochasticDiagnostic(code, key, f"{key}: {message}"))
 
+    shape = _shape_of(value)
+    action_order = ""
+    if key == "A":
+        provenance = (space.matrix_provenance or {}).get("A", {})
+        if provenance.get("contradiction"):
+            add(DIMENSION_CODE, provenance["reason"])
+            return diagnostics
+        try:
+            action_order = declared_a_order(
+                space.model_parameters or {}, section=section
+            )
+        except ValueError as error:
+            add(DIMENSION_CODE, str(error))
+            return diagnostics
+        if not action_order:
+            if len(shape) == 3 and (space.num_state_factors or 0) < 2:
+                add(
+                    DIMENSION_CODE,
+                    f"rank-three A requires a_tensor_order: {ACTION_OBSERVATION_STATE} "
+                    "in ModelParameters for an action-conditioned likelihood",
+                )
+                return diagnostics
+            if action_only:
+                return diagnostics
+
     if not isinstance(value, (list, tuple)):
         if key == family:
             add(DIMENSION_CODE, "expected a numeric tensor or vector")
         return diagnostics
-    shape = _shape_of(value)
     if not shape or 0 in shape or not _is_rectangular(value, shape):
         add(DIMENSION_CODE, f"ragged or empty tensor with inferred shape {shape}")
         return diagnostics
@@ -212,12 +242,33 @@ def _check_tensor(
                 f"likelihood must have an observation and a state axis, got {shape}",
             )
             return diagnostics
-        worst = _worst_axis_sum(value, shape, 0, atol)
+        if action_order:
+            expected = [space.num_actions, space.num_observations, space.num_states]
+            declared = provenance.get("declared_shape")
+            if declared and declared != shape:
+                add(
+                    DIMENSION_CODE,
+                    f"shape {shape} does not match declared A shape {declared}",
+                )
+                return diagnostics
+            if shape != expected:
+                add(
+                    DIMENSION_CODE,
+                    f"shape {shape} does not match {action_order} {expected}",
+                )
+                return diagnostics
+        axis = 1 if action_order else 0
+        worst = _worst_axis_sum(value, shape, axis, atol)
         if worst is not None:
             index, total = worst
+            column = (
+                f"column [action={index[0]}, state={index[1]}]"
+                if action_order
+                else f"column {list(index)}"
+            )
             add(
                 PROBABILITY_CODE,
-                f"column {list(index)} sums to {total:.6g} over the observation "
+                f"{column} sums to {total:.6g} over the observation "
                 f"axis, expected 1 (atol={atol:g})",
             )
         return diagnostics
@@ -258,6 +309,26 @@ def _check_tensor(
         )
     add(PROBABILITY_CODE, message)
     return diagnostics
+
+
+def action_likelihood_diagnostics(
+    space: POMDPStateSpace, *, section: str = "", atol: float = DEFAULT_ATOL
+) -> List[StochasticDiagnostic]:
+    """Check only the action-conditioned A contract, including missing orders.
+
+    Pass the raw ModelParameters body to detect contradictory repeated keys.
+    Ordinary matrices and observation-leading factor slices are out of scope.
+    """
+    if space.model_kind != "discrete":
+        return []
+    value = (space.matrices or {}).get("A", space.A_matrix)
+    if value is None:
+        # Shape-only declarations have no conditionals. A failed literal
+        # already carries a located GNN-E006 from the parameter parser.
+        return []
+    return _check_tensor(
+        "A", "A", value, space, atol, section=section, action_only=True
+    )
 
 
 def stochastic_diagnostics(
