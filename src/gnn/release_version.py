@@ -36,7 +36,7 @@ def tag_for_package_version(version: str) -> str:
 
 
 def is_release_tag(tag: object) -> TypeGuard[str]:
-    """Validate a padded UTC calendar tag or an existing legacy tag."""
+    """Validate a padded UTC calendar tag or a prior release tag."""
     if not isinstance(tag, str):
         return False
     if _CALVER_YEAR.match(tag) is None:
