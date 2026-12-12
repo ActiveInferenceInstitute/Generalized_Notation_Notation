@@ -279,10 +279,7 @@ def test_runtime_safety_leaves_stay_inside_runtime_safety(leaf: str) -> None:
 KNOWN_RECIPROCAL_PAIRS: frozenset[tuple[str, str]] = frozenset(
     {
         ("analysis", "execute"),
-        ("analysis", "pipeline"),
         ("main", "pipeline"),
-        ("parsers", "schema_validator"),
-        ("parsers", "types"),
         ("pipeline", "processing"),
     }
 )

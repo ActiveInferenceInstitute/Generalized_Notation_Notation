@@ -120,6 +120,13 @@ def __dir__() -> list[str]:
     return sorted(set(globals()) | set(_EXPORT_MAP))
 
 
+def _create_default_validator() -> Any:
+    """Compose syntax validation only when a reader requests it."""
+    from .schema_validator.validator import GNNValidator
+
+    return GNNValidator()
+
+
 def _create_default_round_trip_tester() -> Any:
     """Compose the optional validator tester at the package root."""
     from .testing import create_round_trip_tester
