@@ -191,7 +191,7 @@
       "source_tier": "generated_metric",
       "stale": false,
       "tolerance": 0.0,
-      "value": "17"
+      "value": "11"
     },
     {
       "active": true,
@@ -203,7 +203,7 @@
       "source_tier": "generated_metric",
       "stale": false,
       "tolerance": 0.0,
-      "value": "0.17"
+      "value": "0.11"
     },
     {
       "active": true,
