@@ -34,12 +34,17 @@ def _is_kronecker_factorized_spec(pomdp_space: "POMDPStateSpace") -> bool:
     renders independent linear-Gaussian blocks (``render.continuous_script``).
     """
     matrices = getattr(pomdp_space, "matrices", None) or {}
-    b_factor_keys = [key for key in matrices if re.match(r"^B_f\d+$", str(key))]
-    if len(b_factor_keys) < 2:
-        return False
-    if getattr(pomdp_space, "control_factors", None):
-        return False
-    return True
+    return _has_independent_actions(
+        matrices, bool(getattr(pomdp_space, "control_factors", None))
+    )
+
+
+def _has_independent_actions(matrices: Dict[str, Any], shared_controls: bool) -> bool:
+    """Use the same action count convention for admission and materialization."""
+    return (
+        not shared_controls
+        and sum(bool(re.fullmatch(r"B_f\d+", str(key))) for key in matrices) >= 2
+    )
 
 
 def _factor_action_counts(matrices: Dict[str, Any], b_keys: List[str]) -> List[int]:

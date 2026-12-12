@@ -7,6 +7,24 @@ optional E, independent complete agent/factor groups, bounded exact joint
 factor composition, conditionally independent observation modalities, and
 [source-declared two-agent coupled smoothing](../../../../docs/gnn/implementations/thrml.md#source-declared-two-agent-coupled-smoothing) on CPU.
 
+### Named transitions and support
+
+In a factored model, names such as `B_quality` and `B_line` identify
+transition tables. The graph and factor descriptors determine the joint
+state order, independently of alphabetical table order. Declare the tensor
+orientation for every three-dimensional table. A shared action selects the
+same index on every controlled factor. The numbered independent-action
+convention instead uses the product of the action counts.
+
+The [inspection example](../../../../input/gnn_files/structured/factored_multimodality.md)
+has two binary factors and three binary observations. The joint likelihood
+has eight rows and four columns. Each entry multiplies the three conditional
+probabilities at the named parents. A zero in a transition can be a valid
+part of a POMDP, but the stock Gibbs sampler requires positive support.
+The compatibility check reports that limitation before writing a script.
+The [factor tests](../../../../tests/render/test_factored_multimodality.py)
+verify the tensor order and check a zero-probability transition separately.
+
 ```python
 from pathlib import Path
 from gnn.render.thrml import render_gnn_to_thrml

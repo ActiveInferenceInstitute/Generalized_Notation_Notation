@@ -19,6 +19,14 @@ from gnn.render.pomdp_contract import (
 )
 
 
+def require_joint_tables(initial: dict[str, Any]) -> None:
+    """Reject component matrices before dispatch and during direct generation."""
+    if any(str(key).startswith(("A_", "B_", "C_", "D_", "E_")) for key in initial):
+        raise ValueError(
+            "unsupported-bnlearn: component matrices require a verified joint mapping"
+        )
+
+
 def source_payload(model: dict[str, Any]) -> dict[str, Any]:
     """Validate a complete finite model without substituting synthetic CPTs."""
     from gnn.render.kind_refusals import refused_model_kinds
@@ -37,10 +45,7 @@ def source_payload(model: dict[str, Any]) -> dict[str, Any]:
             or {}
         ),
     }
-    if any(str(key).startswith(("A_", "B_", "C_", "D_", "E_")) for key in initial):
-        raise ValueError(
-            "unsupported-bnlearn: component matrices require a verified joint mapping"
-        )
+    require_joint_tables(initial)
     missing = {"A", "B", "D"} - initial.keys()
     if missing:
         raise ValueError(
