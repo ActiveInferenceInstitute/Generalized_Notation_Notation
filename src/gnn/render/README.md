@@ -35,6 +35,14 @@ Omitted framework selection retains the maintained default preset.
 
 ## POMDP Processing Pipeline
 
+A likelihood with `a_tensor_order: action_observation_state` represents
+a controlled sensor. A renderer that only accepts `A[observation, state]`
+cannot use the whole table. The flat canonical conversion and PyMDP
+likelihood adapter refuse this input with `unsupported-action-likelihood`.
+If the experiment fixes an action in advance, supply its two-dimensional
+slice and update the declarations explicitly. Marginalizing the action
+can change the [predicted report](../../../docs/downstream/active-inference-power.md).
+
 <!-- 5 of 10 renderers shown; the full renderer set lives in framework_registry.py -->
 ```mermaid
 graph TD

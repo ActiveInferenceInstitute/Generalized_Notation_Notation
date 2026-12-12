@@ -1,12 +1,13 @@
 """Action-leading A[action, obs, state] and B[action, next, prev] layouts.
 
 Downstream models (active_inference_power ``reference_action_loop``) declare
-the control axis first. The canonical reading still wins whenever it fits;
-the action-leading reading only replaces what would otherwise be false
-dimension errors.
+the control axis first. A storage declaration takes precedence over shape
+inference. The dimension-only API still supports incomplete specifications.
 """
 
 from __future__ import annotations
+
+import pytest
 
 from gnn.type_checker import GNNTypeChecker
 from gnn.type_checker.checking.dimensions import validate_dimension_compatibility
@@ -77,6 +78,9 @@ A={((0.9,0.5,0.1),(0.1,0.5,0.9)),((0.5,0.5,0.5),(0.5,0.5,0.5))}
 B={((1.0,0.0,0.0),(0.0,1.0,0.0),(0.0,0.0,1.0)),((0.0,0.0,1.0),(1.0,0.0,0.0),(0.0,1.0,0.0))}
 C={(0.0,1.0)}
 D={(0.333,0.333,0.334)}
+
+## ModelParameters
+a_tensor_order: action_observation_state
 """
 
 
@@ -84,3 +88,45 @@ def test_type_checker_accepts_action_conditioned_model() -> None:
     for strict in (False, True):
         result = GNNTypeChecker(strict_mode=strict).validate_content(_MODEL)
         assert result["errors"] == [], result["errors"]
+
+
+_ORDER = "a_tensor_order: action_observation_state"
+
+
+@pytest.mark.parametrize(
+    ("text", "code"),
+    [
+        (_MODEL.replace(_ORDER, ""), "GNN-E002"),
+        (
+            _MODEL.replace(_ORDER, "").replace(
+                "s[3,1", "s_prime[3,1,type=float]\ns[3,1"
+            ),
+            "GNN-E002",
+        ),
+        (
+            _MODEL.replace(
+                _ORDER, _ORDER + "\na_tensor_order: observation_state_action"
+            ),
+            "GNN-E002",
+        ),
+        (_MODEL.replace("u[2,1", "u[7,1"), "GNN-E002"),
+        (_MODEL.replace("o[2,1", "o[7,1"), "GNN-E002"),
+        (_MODEL.replace("0.9,0.5", "0.7,0.5"), "GNN-E007"),
+    ],
+)
+def test_declared_sensor_fault_is_reported_in_both_modes(text: str, code: str) -> None:
+    for strict in (False, True):
+        check = GNNTypeChecker(strict_mode=strict).validate_content(text)
+        assert not check["valid"]
+        assert any(code in message for message in check["errors"])
+
+
+def test_explicit_order_wins_when_observation_and_state_widths_match() -> None:
+    # A[4,2,2] has two equally plausible state axes. Shape inference alone
+    # would assign four outcomes and reject the valid binary preference.
+    dims = {"A": [4, 2, 2], "s": [2, 1], "u": [4, 1], "o": [2, 1], "C": [2]}
+    check = validate_dimension_compatibility(
+        dims,
+        b_evidence={"model_parameters": {"a_tensor_order": "action_observation_state"}},
+    )
+    assert check["compatible"], check["issues"]

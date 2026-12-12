@@ -93,7 +93,8 @@ class POMDPStateSpace:
     num_actions: int
 
     # Active Inference matrices and vectors
-    A_matrix: Optional[List[List[float]]] = None  # Likelihood: P(o|s)
+    # A[observation, state] or A[action, observation, state].
+    A_matrix: List[List[float]] | List[List[List[float]]] | None = None
     B_matrix: Optional[List[List[List[float]]]] = None  # Transition: P(s'|s,a)
     C_vector: Optional[List[float]] = None  # Preferences over observations
     D_vector: Optional[List[float]] = None  # Prior beliefs over states

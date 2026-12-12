@@ -17,10 +17,13 @@ from gnn.extract.pomdp_axes import (
     CANONICAL,
     b_permutation,
     b_shape_orders,
+    declared_a_order,
     declared_b_order,
     worst_axis_sum,
 )
 from gnn.extract.pomdp_sections import parse_model_parameters
+from gnn.extract.pomdp_state import POMDPStateSpace
+from gnn.extract.pomdp_stochastic import action_likelihood_diagnostics
 from gnn.schemas.matrix_literal import (
     MatrixLiteralError,
     literal_shape,
@@ -405,8 +408,8 @@ def _b_orientation_verdict(values: Any) -> str:
     return "cross" if cross_consistent else "neither"
 
 
-def _b_literal(lines: list[str], start: int) -> str:
-    """Return the B assignment value up to its balanced closing delimiter."""
+def _matrix_literal(lines: list[str], start: int) -> str:
+    """Return a matrix assignment value up to its balanced closing delimiter."""
     parts: list[str] = []
     depth = 0
     for index in range(start, len(lines)):
@@ -528,13 +531,14 @@ def extract_b_matrix_evidence(
     ``InitialParameterization`` ``B={...}`` block, or ``None`` when absent
     or unparseable), ``declaration_comment`` (the comment attached to the
     ``B[...]`` StateSpaceBlock line), and ``parameterization_comment``
-    (the comment block preceding ``B=``).
+    (the comment block preceding ``B=``). The same pass preserves the raw
+    A literal and parameter section to check explicit likelihood axes.
     """
+    section_text = extract_markdown_section(content, "ModelParameters")
     evidence: Dict[str, Any] = {
         "values": None,
-        "model_parameters": parse_model_parameters(
-            extract_markdown_section(content, "ModelParameters")
-        ),
+        "model_parameters": parse_model_parameters(section_text),
+        "model_parameters_section": section_text,
         "declaration_comment": "",
         "parameterization_comment": "",
     }
@@ -557,11 +561,13 @@ def extract_b_matrix_evidence(
             if len(inline) == 2:
                 pending.append(inline[1].strip())
             evidence["declaration_comment"] = " ".join(part for part in pending if part)
+        elif section == "InitialParameterization" and re.match(r"^A\s*=", stripped):
+            evidence["a_literal"] = _matrix_literal(lines, line_number)
         elif section == "InitialParameterization" and re.match(r"^B\s*=", stripped):
             evidence["parameterization_comment"] = " ".join(
                 part for part in pending if part
             )
-            literal = _b_literal(lines, line_number)
+            literal = _matrix_literal(lines, line_number)
             if literal:
                 try:
                     evidence["values"] = parse_matrix_literal(literal, declared_shape)
@@ -601,6 +607,71 @@ def _likelihood_axes(
     ):
         return (a_dims[1], a_dims[2])
     return canonical
+
+
+def _check_likelihood(
+    dims: Dict[str, list[int]],
+    evidence: Dict[str, Any],
+    issues: list[str],
+) -> tuple[int, int] | None:
+    """Prefer a declared A order even when canonical extents happen to fit.
+
+    Dimension-only callers can omit values. When a single-state likelihood
+    supplies an actual rank-three table, its roles must be explicit.
+    """
+    a = dims.get("A")
+    actions = _declared_action_sizes(dims)
+    states = dims["s"][0] if dims.get("s") else None
+    params = evidence.get("model_parameters", {})
+    section = evidence.get("model_parameters_section", "")
+    try:
+        order = declared_a_order(params, section=section)
+    except ValueError as exc:
+        issues.append(f"[GNN-E002] Likelihood A: {exc}")
+        return None
+    if not a or len(a) != 3:
+        if order:
+            issues.append(
+                "[GNN-E002] a_tensor_order requires A[action, observation, state]."
+            )
+        return _likelihood_axes(a, states, actions)
+    if not order:
+        # Match the extractor's state-factor count. A next-state alias
+        # (s_prime) does not introduce another parent of the observation.
+        factors = sum(
+            name.lower().startswith("s") and not name.lower().endswith("_prime")
+            for name in dims
+        )
+        if evidence.get("a_literal") and factors < 2:
+            issues.append(
+                "[GNN-E002] A: declare a_tensor_order: action_observation_state for a single-factor rank-three likelihood."
+            )
+        return _likelihood_axes(a, states, actions)
+    if actions and a[0] not in actions:
+        issues.append(
+            f"[GNN-E002] A: action dimension {a[0]} disagrees with the declared control."
+        )
+    if dims.get("o") and a[1] != dims["o"][0]:
+        issues.append(f"[GNN-E002] A: observation dimension {a[1]} disagrees with o.")
+    if literal := evidence.get("a_literal"):
+        try:
+            values = parse_matrix_literal(literal, a)
+        except MatrixLiteralError:
+            # The shared parameter shape validator reports malformed literals.
+            return a[1], a[2]
+        space = POMDPStateSpace(
+            num_states=a[2],
+            num_observations=a[1],
+            num_actions=a[0],
+            A_matrix=values,
+            model_parameters=params,
+            num_state_factors=1,
+        )
+        issues.extend(
+            f"[{d.code}] {d.message}"
+            for d in action_likelihood_diagnostics(space, section=section)
+        )
+    return a[1], a[2]
 
 
 def _transition_axes(
@@ -668,13 +739,10 @@ def validate_dimension_compatibility(
         if isinstance(spec, (list, tuple)) and all(isinstance(d, int) for d in spec):
             dims[name] = list(spec)
 
-    # Axis readings. The canonical layout is A[obs, states, ...] and
-    # B[next, prev, actions]. A model may instead put a declared control axis
-    # first (A[action, obs, states], B[action, next, prev]); that reading is
-    # used only when the canonical one fails and the action-leading one fits.
+    # Explicit axis orders take precedence over dimension-only inference.
     action_sizes = _declared_action_sizes(dims)
     s_count = dims["s"][0] if "s" in dims and dims["s"] else None
-    a_axes = _likelihood_axes(dims.get("A"), s_count, action_sizes)
+    a_axes = _check_likelihood(dims, b_evidence or {}, issues)
     order = ""
     if b_evidence and "B" in dims:
         try:
@@ -691,7 +759,7 @@ def validate_dimension_compatibility(
         a_obs, a_states = a_axes
         if a_states != s_count:
             issues.append(
-                f"Dimension mismatch: A[{a_dims[0]},{a_dims[1]}] column count ({a_dims[1]}) "
+                f"Dimension mismatch: A[{','.join(map(str, a_dims))}] column count ({a_states}) "
                 f"!= s[{s_count},...] row count ({s_count}). "
                 f"A's columns must equal the number of hidden states."
             )

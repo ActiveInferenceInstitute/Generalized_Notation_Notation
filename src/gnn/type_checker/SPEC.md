@@ -43,6 +43,21 @@ type_checker/
 5. **B-orientation contradictions** — `[GNN-E002]` flags contradictory axis-order comments or undeclared row-stochastic-only slices. For an explicit `b_tensor_order`, the checker tests each probability sum over the declared next-state axis and reports invalid mass as `GNN-E007`. These diagnostics are warnings by default and errors in `strict_mode`
 6. **Parameter shape contradictions** — `checking.dimensions.parameter_shape_errors` reads every `InitialParameterization` value with the shared matrix-literal reader (`gnn.schemas.matrix_literal`) against its integer `StateSpaceBlock` declaration; a value whose shape contradicts the declaration is a `[GNN-E002]` error in every mode, the same check `gnn validate` runs. A strict directory run fails on any `[GNN-E002]` error
 
+### Explicit observation kernels
+
+For a single hidden state variable, a numeric rank-three `A` with a control
+uses `a_tensor_order: action_observation_state` in `ModelParameters`. The
+declaration determines roles even when a state, action or outcome count
+coincides. The checker validates each outcome column for fixed action and
+state. Shape or order contradictions use `GNN-E002`, and invalid probability
+mass uses `GNN-E007`. An array of dimensions alone cannot establish the
+meaning of a numeric table. Shape-only callers retain their existing
+compatibility check.
+
+The [Power calculation](../../../docs/downstream/active-inference-power.md)
+gives an exact example where replacing a joint action and state law with
+independent marginals changes the observation prediction.
+
 ## Resource Estimation
 
 - Memory requirements per model (estimated from matrix dimensions)
