@@ -340,6 +340,10 @@ class _CanonicalSpecMixin(_POMDPProcessorSupportMixin):
             factor_index = self._match_descriptor_index(
                 key, state_factors, linked=neighbours.get(key, ())
             )
+            if factor_index in transition_factors.values():
+                raise ValueError(
+                    f"Duplicate transition binding for {state_factors[factor_index]['name']}: {key}"
+                )
             transition_factors[_key_suffix(key)] = factor_index
             factor_size = state_sizes[factor_index]
             tensor, transition_provenance = (
