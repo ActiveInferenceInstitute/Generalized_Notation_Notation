@@ -1,7 +1,7 @@
 # active_inference_power
 
 **Repository**: [`ActiveInferenceInstitute/active_inference_power`](https://github.com/ActiveInferenceInstitute/active_inference_power)
-· **Default branch**: `main` · **Verified**: 2026-11-02 from origin `main` with read-only GitHub API calls; job evidence re-read 2026-11-06 and 2026-11-11.
+· **Default branch**: `main` · **Checked** against origin `main` on 2026-12-11.
 
 ## What it models
 
@@ -17,6 +17,11 @@ run.
 - `models/sequential_evidence_agent.gnn.md` — the sequential evidence agent.
 
 ## Pinned GNN revision
+
+[Power at `72a20bd0`](https://github.com/ActiveInferenceInstitute/active_inference_power/blob/72a20bd0ebec6b1c422e36a897be1f8283dcf650/models/gnn-pin.json)
+pins `v6.0.0` at `574a43ed25670d52e1e6c0a8418ab25cb2f47041`.
+
+Earlier observation.
 
 Origin `main` at [`9a7502df`](https://github.com/ActiveInferenceInstitute/active_inference_power/blob/9a7502df16ecae7b856dd1fdcf0ca648d3b4e105/models/gnn-pin.json)
 declares `v6.0.0` at `574a43ed25670d52e1e6c0a8418ab25cb2f47041` (observed 2026-12-06).
@@ -53,15 +58,90 @@ Earlier v5.1.0 observation follows.
 
 ## Conformance and validation evidence
 
-- `tests/test_gnn_specs.py` validates the declarations against the pinned
-  release.
-- `.github/workflows/ci.yml` job key `gnn-conformance` publishes
-  `gnn conformance (pinned)` (re-read 2026-11-06): it reads
-  `models/gnn-pin.json`, fetches the pin, and runs
-  `python scripts/validate_gnn_specs.py` and `pytest tests/test_gnn_specs.py`
-  through `uv` with the development extra.
+The [workflow job](https://github.com/ActiveInferenceInstitute/active_inference_power/blob/72a20bd0ebec6b1c422e36a897be1f8283dcf650/.github/workflows/ci.yml#L58)
+`gnn-conformance` checks out the pinned producer and runs `./run.sh gnn`.
+[Power #43](https://github.com/ActiveInferenceInstitute/active_inference_power/issues/43)
+tracks enabling the type checker once an eligible version is released.
+[Power #34](https://github.com/ActiveInferenceInstitute/active_inference_power/pull/34)
+retains the earlier local v5.3.0 results.
 
-## Verification limits
+## An action can change the observation law
 
-The local v5.3.0 gate validated both current specifications with the
-released reader and passed native model and documentation checks. [active_inference_power #34](https://github.com/ActiveInferenceInstitute/active_inference_power/pull/34)
+The [reference loop](https://github.com/ActiveInferenceInstitute/active_inference_power/blob/72a20bd0ebec6b1c422e36a897be1f8283dcf650/models/reference_action_loop.gnn.md)
+at `72a20bd0` declares `a_tensor_order: action_observation_state`. Its likelihood
+has dimensions $6 \times 2 \times 8$. For each action and state, sum over
+the two **outcomes**. At state zero the low-report probabilities for actions
+zero and one are $4/5$ and $22/25$. Removing the action index loses this distinction.
+
+For a zero-based state $s$, let $H=s \bmod 2$ and
+$C=\lfloor s/2\rfloor \bmod 2$. Write $P=1$ for actions 1 and 3, and
+$P=0$ for other actions. The probability of a low report in the file is
+
+$$
+L=H+(1-2H)\left(\frac45+\frac{C}{25}+\frac{2P}{25}\right).
+$$
+
+Suppose a joint law couples states and actions. Compare it to the product
+of its own marginals. Every summand depending only on the state or only on
+the action has the same mean. The single cross term gives
+
+$$
+\Pr_{\rm joint}(\mathrm{low})-\Pr_{\rm product}(\mathrm{low})
+= -\frac{4}{25}\operatorname{Cov}(H,P).
+$$
+
+The high-report change has the opposite sign, so the absolute low-report
+change equals total variation. Each indicator has variance at most $1/4$.
+Cauchy–Schwarz bounds the change by **four percentage points**. With the
+uniform state prior, the first two couplings below attain the bound.
+All three use actions 0 and 1 equally often.
+
+| Action as a function of state | Joint low | Independent low | Difference |
+|---|---:|---:|---:|
+| $1-H$ | $27/50$ | $1/2$ | $+1/25$ |
+| $H$ | $23/50$ | $1/2$ | $-1/25$ |
+| $C$ | $1/2$ | $1/2$ | $0$ |
+
+The last coupling is dependent even though it preserves the report law.
+These are mathematical examples. A policy need not observe the hidden state.
+
+### Replay the table
+
+Run the following Python 3.10+ code from the Power checkout at the revision
+above. It reads decimal probabilities as exact fractions and checks every
+column before averaging. The checks apply only to this fixture.
+
+```python
+import json
+from fractions import Fraction as Q
+from hashlib import sha256
+from pathlib import Path
+
+raw = Path("models/reference_action_loop.gnn.md").read_bytes()
+assert sha256(raw).hexdigest() == "5ba673dbfbed1cdeddf29d90c2801bf4953f7b5c0d069cf0caac57a549b3aed7"
+body = raw.decode().split("\nA={", 1)[1].split("}", 1)[0]
+a = json.loads("[" + body.replace("(", "[").replace(")", "]") + "]",
+               parse_int=Q, parse_float=Q)
+assert len(a) == 6 and all(len(block) == 2 for block in a)
+states = range(8)
+for u, (low, high) in enumerate(a):
+    assert len(low) == len(high) == len(states)
+    for s in states:
+        h, c = s % 2, s // 2 % 2
+        assert low[s] >= 0 and high[s] >= 0 and low[s] + high[s] == 1
+        assert low[s] == h + (1 - 2*h)*Q(20 + c + 2*(u in (1, 3)), 25)
+
+independent = sum(a[u][0][s] for s in states for u in (0, 1)) / 16
+assert independent == Q(1, 2)
+for choose, expected in [(lambda s: 1 - s%2, Q(27, 50)),
+                         (lambda s: s%2, Q(23, 50)),
+                         (lambda s: s//2%2, Q(1, 2))]:
+    assert sum(choose(s) for s in states) == 4
+    joint = sum(a[choose(s)][0][s] for s in states) / 8
+    assert joint == expected
+    print(joint, independent, joint - independent)
+```
+
+[Issue #597](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/issues/597)
+tracks extraction, diagnostics and backend handling. This calculation gives
+expected results for those tests. It makes no claim of backend support.

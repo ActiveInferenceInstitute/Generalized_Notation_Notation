@@ -7,7 +7,7 @@
   the [repository TO-DO](../../TO-DO.md) M-03 row: 304+ files carry broad
   handlers; spot-checked sites log and emit structured receipts) plus the
   file:line exemplars below, all re-verified in this tree at authoring time.
-- **Baseline:** 1131 occurrences under `src/gnn/`
+- **Baseline:** 1128 occurrences under `src/gnn/`
   (counted by
   [`scripts/check_gnn_doc_patterns.py`](../../scripts/check_gnn_doc_patterns.py)
   `EXCEPT_EXCEPTION_BASELINE`). Historical: 1183 at the wave-6 base;
@@ -61,6 +61,9 @@
   content sniff in `src/gnn/parsers/unified_parser.py`
   (`_detect_format_from_content` -> `OSError`: the file is read with
   `errors="ignore"`, so only the open/read can fail).
+
+  On 2026-12-11 the strict scan counted 1128 occurrences. Lowering the
+  baseline by three preserves the reductions already in the source tree.
 
 ## Purpose
 
