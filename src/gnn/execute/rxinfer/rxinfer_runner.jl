@@ -1,6 +1,6 @@
 #!/usr/bin/env julia
 
-# Python dispatch still sends legacy *_config.toml files to this entry point.
+# Python dispatch still sends *_config.toml files to this entry point.
 # A TOML sidecar has no supported mapping to the rendered RxInfer graph and
 # observed data. Keep the command available so callers receive a clear failure.
 function main(args=ARGS)

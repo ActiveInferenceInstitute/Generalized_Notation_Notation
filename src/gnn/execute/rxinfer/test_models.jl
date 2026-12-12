@@ -117,7 +117,7 @@ end
     @test size(mean(learning.posteriors[:A])) == (2, 2)
 end
 
-@testset "Legacy TOML dispatch refuses to claim inference" begin
+@testset "Standalone TOML dispatch refuses to claim inference" begin
     runner = joinpath(@__DIR__, "rxinfer_runner.jl")
     config = joinpath(@__DIR__, "../../../../docs/rxinfer/multiagent_trajectory_planning/config.toml")
     cmd = `$(Base.julia_cmd()) --startup-file=no --project=$(@__DIR__) $runner`

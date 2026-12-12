@@ -188,7 +188,7 @@ function run_basic_example(output_dir::String)
         # Save trace
         save_trace_csv(results_data, joinpath(output_dir, "data_traces", "basic_simulation_trace.csv"), ["step", "observation", "action", "belief_state_1"])
         
-        # Preserve the legacy trace names with a header for each column.
+        # Keep both trace names with a header for each column.
         trace_dir = joinpath(output_dir, "data_traces")
         save_trace_csv(
             hcat(results_data, exact_log),

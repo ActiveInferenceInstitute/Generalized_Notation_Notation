@@ -15,7 +15,7 @@ src/gnn/execute/rxinfer/
 ├── AGENTS.md                   # Detailed agent scaffolding
 ├── rxinfer_runner.py          # Main execution runner (passes --project=<env>)
 ├── rxinfer_results.py         # Result parsing / reporting helpers
-├── rxinfer_runner.jl          # Diagnostic for legacy TOML inputs
+├── rxinfer_runner.jl          # Diagnostic for unsupported TOML inputs
 ├── setup_environment.jl       # Pkg.activate() + Pkg.instantiate() (no runtime Pkg.add)
 ├── Project.toml               # Committed deps (RxInfer 6.1.0)
 ├── Manifest.toml              # Committed lockfile
@@ -59,7 +59,7 @@ these identities and never convert them into saved iterations or categorical
 posterior summaries. Files with canonical VFE/covariance fields also receive an
 unsupported-format diagnosis when their schema marker is absent.
 
-### Legacy TOML inputs
+### Unsupported TOML inputs
 
 The Python dispatcher still forwards configuration files to
 `rxinfer_runner.jl` for a diagnostic. The retired `rxinfer_toml` format has no
