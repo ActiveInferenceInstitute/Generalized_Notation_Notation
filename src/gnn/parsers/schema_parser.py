@@ -84,6 +84,7 @@ def _time_specification_from_mapping(data: Dict[str, Any]) -> TimeSpecification:
         ),
         horizon=cast(Optional[Union[int, str]], data.get("horizon")),
         step_size=step_size,
+        metadata=data.get("metadata", {}),
     )
 
 
@@ -143,17 +144,14 @@ class XSDParser(BaseGNNParser):
                         ConnectionType, conn_data.get("connection_type", "directed")
                     ),
                     description=conn_data.get("description", ""),
+                    weight=conn_data.get("weight"),
                 )
                 result.model.connections.append(connection)
 
-            # Restore parameters
-            for param_data in data.get("parameters", []):
-                parameter = Parameter(
-                    name=param_data["name"],
-                    value=param_data["value"],
-                    description=param_data.get("description", ""),
-                )
-                result.model.parameters.append(parameter)
+            result.model.parameters.extend(
+                self._read_embedded_parameters(data, default_description="")
+            )
+            result.model.equations.extend(self._read_embedded_equations(data))
 
             # Restore other fields including time specification and ontology mappings
             if "time_specification" in data and data["time_specification"]:
@@ -355,17 +353,14 @@ class ASN1Parser(BaseGNNParser):
                         ConnectionType, conn_data.get("connection_type", "directed")
                     ),
                     description=conn_data.get("description", ""),
+                    weight=conn_data.get("weight"),
                 )
                 result.model.connections.append(connection)
 
-            # Restore parameters
-            for param_data in data.get("parameters", []):
-                parameter = Parameter(
-                    name=param_data["name"],
-                    value=param_data["value"],
-                    description=param_data.get("description", ""),
-                )
-                result.model.parameters.append(parameter)
+            result.model.parameters.extend(
+                self._read_embedded_parameters(data, default_description="")
+            )
+            result.model.equations.extend(self._read_embedded_equations(data))
 
             # Restore time specification for ASN1 parser
             if "time_specification" in data and data["time_specification"]:
@@ -570,17 +565,14 @@ class PKLParser(BaseGNNParser):
                         ConnectionType, conn_data.get("connection_type", "directed")
                     ),
                     description=conn_data.get("description", ""),
+                    weight=conn_data.get("weight"),
                 )
                 result.model.connections.append(connection)
 
-            # Restore parameters
-            for param_data in data.get("parameters", []):
-                parameter = Parameter(
-                    name=param_data["name"],
-                    value=param_data["value"],
-                    description=param_data.get("description", ""),
-                )
-                result.model.parameters.append(parameter)
+            result.model.parameters.extend(
+                self._read_embedded_parameters(data, default_description="")
+            )
+            result.model.equations.extend(self._read_embedded_equations(data))
 
             # Restore time specification for PKL parser
             if "time_specification" in data and data["time_specification"]:
@@ -1279,7 +1271,6 @@ class AlloyParser(BaseGNNParser):
             Connection,
             ConnectionType,
             DataType,
-            Parameter,
             Variable,
             VariableType,
         )
@@ -1287,6 +1278,7 @@ class AlloyParser(BaseGNNParser):
         try:
             result.model.model_name = embedded_data.get("model_name", "AlloyModel")
             result.model.annotation = embedded_data.get("annotation", "")
+            result.model.version = embedded_data.get("version", result.model.version)
             self._restore_embedded_extensions(result.model, embedded_data)
 
             # Restore variables
@@ -1296,6 +1288,7 @@ class AlloyParser(BaseGNNParser):
                     var_type=VariableType(var_data.get("var_type", "hidden_state")),
                     data_type=DataType(var_data.get("data_type", "categorical")),
                     dimensions=var_data.get("dimensions", []),
+                    description=var_data.get("description"),
                     constraints=var_data.get("constraints") or {},
                 )
                 result.model.variables.append(var)
@@ -1304,6 +1297,8 @@ class AlloyParser(BaseGNNParser):
             for conn_data in embedded_data.get("connections", []):
                 conn = Connection(
                     annotation=conn_data.get("annotation"),
+                    description=conn_data.get("description"),
+                    weight=conn_data.get("weight"),
                     source_variables=conn_data.get("source_variables", []),
                     target_variables=conn_data.get("target_variables", []),
                     connection_type=ConnectionType(
@@ -1312,14 +1307,10 @@ class AlloyParser(BaseGNNParser):
                 )
                 result.model.connections.append(conn)
 
-            # Restore parameters
-            for param_data in embedded_data.get("parameters", []):
-                param = Parameter(
-                    name=param_data["name"],
-                    value=param_data["value"],
-                    description=param_data.get("description"),
-                )
-                result.model.parameters.append(param)
+            result.model.parameters.extend(
+                self._read_embedded_parameters(embedded_data)
+            )
+            result.model.equations.extend(self._read_embedded_equations(embedded_data))
 
             # Restore time specification
             if embedded_data.get("time_specification"):
@@ -1331,6 +1322,7 @@ class AlloyParser(BaseGNNParser):
                     discretization=time_data.get("discretization"),
                     horizon=time_data.get("horizon"),
                     step_size=time_data.get("step_size"),
+                    metadata=time_data.get("metadata", {}),
                 )
 
             # Restore ontology mappings
@@ -1437,7 +1429,6 @@ class ZNotationParser(BaseGNNParser):
             Connection,
             ConnectionType,
             DataType,
-            Parameter,
             Variable,
             VariableType,
         )
@@ -1445,6 +1436,7 @@ class ZNotationParser(BaseGNNParser):
         try:
             result.model.model_name = embedded_data.get("model_name", "ZNotationModel")
             result.model.annotation = embedded_data.get("annotation", "")
+            result.model.version = embedded_data.get("version", result.model.version)
             self._restore_embedded_extensions(result.model, embedded_data)
 
             # Restore variables
@@ -1454,6 +1446,7 @@ class ZNotationParser(BaseGNNParser):
                     var_type=VariableType(var_data.get("var_type", "hidden_state")),
                     data_type=DataType(var_data.get("data_type", "categorical")),
                     dimensions=var_data.get("dimensions", []),
+                    description=var_data.get("description"),
                     constraints=var_data.get("constraints") or {},
                 )
                 result.model.variables.append(var)
@@ -1462,6 +1455,8 @@ class ZNotationParser(BaseGNNParser):
             for conn_data in embedded_data.get("connections", []):
                 conn = Connection(
                     annotation=conn_data.get("annotation"),
+                    description=conn_data.get("description"),
+                    weight=conn_data.get("weight"),
                     source_variables=conn_data.get("source_variables", []),
                     target_variables=conn_data.get("target_variables", []),
                     connection_type=ConnectionType(
@@ -1470,14 +1465,10 @@ class ZNotationParser(BaseGNNParser):
                 )
                 result.model.connections.append(conn)
 
-            # Restore parameters
-            for param_data in embedded_data.get("parameters", []):
-                param = Parameter(
-                    name=param_data["name"],
-                    value=param_data["value"],
-                    description=param_data.get("description"),
-                )
-                result.model.parameters.append(param)
+            result.model.parameters.extend(
+                self._read_embedded_parameters(embedded_data)
+            )
+            result.model.equations.extend(self._read_embedded_equations(embedded_data))
 
             # Restore time specification
             if embedded_data.get("time_specification"):
@@ -1489,6 +1480,7 @@ class ZNotationParser(BaseGNNParser):
                     discretization=time_data.get("discretization"),
                     horizon=time_data.get("horizon"),
                     step_size=time_data.get("step_size"),
+                    metadata=time_data.get("metadata", {}),
                 )
 
             # Restore ontology mappings

@@ -15,10 +15,9 @@ path reads (``model_name``, ``variables``, ``connections``, ``parameters``,
 ``equations``, ``time_specification``, ``ontology_mappings``).
 """
 
-import json
-from typing import Any, cast
+from typing import Any
 
-from .base_serializer import BaseGNNSerializer, comment_lines
+from .base_serializer import BaseGNNSerializer, comment_lines, comment_safe_json
 from .common import GNNInternalRepresentation
 
 #: Frozen section inventory in canonical rank order (``GnnSectionKind``).
@@ -130,10 +129,7 @@ class LeanSerializer(BaseGNNSerializer):
         lines.append("")
 
         model_data = self._model_data(model, brace_params)
-        lines.append(
-            "-- MODEL_DATA: "
-            + json.dumps(model_data, separators=(",", ":"), ensure_ascii=False)
-        )
+        lines.append("-- MODEL_DATA: " + comment_safe_json(model_data))
         lines.append("")
 
         return "\n".join(lines)
@@ -311,7 +307,12 @@ class LeanSerializer(BaseGNNSerializer):
         brace_params: list[tuple[str, str]],
     ) -> dict[str, Any]:
         """Build the round-trip payload: canonical keys, then parser-facing keys."""
-        data: dict[str, Any] = {
+        # Keep parser metadata separate from the frozen typed bridge fields.
+        embedded = self._create_embedded_model_data(model)
+        embedded["variables"].sort(key=lambda entry: entry["name"])
+        for entry in embedded["parameters"]:
+            entry["param_type"] = entry["type_hint"] or "constant"
+        return {
             "schema_version": 1,
             "model_family": self._model_family(model),
             "state_spaces": [
@@ -332,73 +333,11 @@ class LeanSerializer(BaseGNNSerializer):
                 }
                 for mapping in model.ontology_mappings
             ],
-            # Parser-facing keys: read by the shared strict reconstruction path in
-            # gnn.parsers.common.BaseGNNParser._parse_from_embedded_data.
-            "model_name": model.model_name,
-            "annotation": model.annotation,
-            # Sections the structured keys do not carry (GNNSection, Footer,
-            # Signature, custom sections) and the source checksum.
-            **({"extensions": model.extensions} if model.extensions else {}),
-            **({"checksum": model.checksum} if model.checksum is not None else {}),
-            "variables": [
-                {
-                    "name": var.name,
-                    "var_type": var.var_type.value,
-                    "data_type": var.data_type.value,
-                    "dimensions": list(var.dimensions),
-                }
-                for var in sorted(model.variables, key=lambda v: v.name)
-            ],
-            "connections": [
-                {
-                    "annotation": conn.annotation,
-                    "source_variables": list(conn.source_variables),
-                    "target_variables": list(conn.target_variables),
-                    "connection_type": conn.connection_type.value,
-                }
-                for conn in model.connections
-            ],
-            "parameters": [
-                {
-                    "name": param.name,
-                    "value": param.value,
-                    "param_type": getattr(param, "type_hint", None) or "constant",
-                }
-                for param in model.parameters
-            ],
+            **embedded,
+            # Earlier Lean readers expect equation text and a nullable time field.
             "equations": [eq.content for eq in model.equations],
-            "time_specification": self._serialize_time_spec(model.time_specification)
-            if model.time_specification
-            else None,
-            "ontology_mappings": self._serialize_ontology_mappings(
-                model.ontology_mappings
-            ),
+            "time_specification": embedded["time_specification"] or None,
         }
-        return data
-
-    # ------------------------------------------------------------------
-    # Round-trip payload helpers (build the parser-facing keys)
-    # ------------------------------------------------------------------
-
-    def _serialize_time_spec(self, time_spec: Any) -> Any:
-        """Serialize time specification object."""
-        return {
-            "time_type": getattr(time_spec, "time_type", None),
-            "discretization": getattr(time_spec, "discretization", None),
-            "horizon": getattr(time_spec, "horizon", None),
-            "step_size": getattr(time_spec, "step_size", None),
-        }
-
-    def _serialize_ontology_mappings(self, mappings: Any) -> Any:
-        """Serialize ontology mappings."""
-        return [
-            {
-                "variable_name": mapping.variable_name,
-                "ontology_term": mapping.ontology_term,
-                "description": getattr(mapping, "description", None),
-            }
-            for mapping in (mappings or [])
-        ]
 
     def _map_to_lean_type(self, data_type: str) -> str:
         """Map GNN data types to Lean types."""
