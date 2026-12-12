@@ -55,7 +55,8 @@ separate direct-module APIs and are not wired into the numbered pipeline.
 #### `execute_rxinfer_script(script_path: Path, verbose: bool = False, output_dir: Optional[Path] = None, timeout: int = 300) -> bool`
 **Description**: Run one rendered script with
 `julia --startup-file=no --project=<this directory> <script>`. `.toml` inputs are
-handed to `rxinfer_runner.jl` instead.
+handed to `rxinfer_runner.jl` for an unsupported-input diagnostic. Legacy
+TOML execution always fails without generating inference results.
 The subprocess runs with the shared Julia environment: `GKSwstype=100` headless-GR default (a `GKSwstype` set in the caller's environment wins).
 
 **Parameters**:
