@@ -106,7 +106,7 @@ class POMDPExtractor(POMDPSectionsMixin, POMDPParametersMixin, POMDPOrientationM
                 under ``on_error="raise"``, are returned under
                 ``on_error="collect"``, and are logged as warnings under
                 ``on_error="lenient"``. Requires ``strict_validation=True``.
-                Default False. This preserves legacy models with rounded
+                Default False. This preserves models with rounded
                 priors such as ``0.33333`` x 3.
             probability_atol: Absolute tolerance for every sum-to-one check.
 
