@@ -5,8 +5,8 @@ revision they pin, and where their conformance evidence lives. Each model or
 bridge entry links to an evidence page. The pin-only entries link to their
 own repositories and conformance definitions.
 
-The online check on 2026-12-12 compared 45 public repositories with their
-default branches. Of the 41 active repositories, 39 use a release pin or
+The online check on 2026-12-12 compared 46 public repositories with their
+default branches. Of the 42 active repositories, 40 use a release pin or
 dependency on [GNN 6.0.0](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/releases/tag/v6.0.0)
 at `574a43ed25670d52e1e6c0a8418ab25cb2f47041`. Two use file hashes.
 [FEP_Evolution](fep-evolution.md) binds 19 files at that same release.
@@ -33,6 +33,7 @@ The [released source manifest](https://raw.githubusercontent.com/ActiveInference
 | [Active_Cardference](active-cardference.md) | Deck-generic card-game engine with GNN-specified active inference agents | `specs/kuhn_aif_p1.gnn.md` | `v6.0.0` · `574a43ed` in [`specs/gnn-pin.json`](https://github.com/ActiveInferenceInstitute/Active_Cardference/blob/6a8b520974dbb695df58f5ca75f55511f64a2748/specs/gnn-pin.json) | CI job `test` (`gnn conformance (pinned)`), step "GNN conformance against the pinned parser" (`./run.sh gnn`); `scripts/validate_gnn_spec.py` | `reference`, `source_pin`, `conformance` <!-- evidence_categories: reference, source_pin, conformance --> |
 | [Active_Chessference](active-chessference.md) | Chess and chess-variant agents as GNN generative models (*Chess as Generative Models*) | 14 specifications listed in `spec_files`, e.g. `src/gnn_chess/models/hexapawn_m0_white.gnn.md` | `v6.0.0` · `574a43ed` in [`.github/gnn-pin.json`](https://github.com/ActiveInferenceInstitute/Active_Chessference/blob/4f5c49f10123a648b56a6bef056ad508d7e37732/.github/gnn-pin.json) | CI job `gnn-conformance` (`gnn conformance (pinned)`) runs `./run.sh gnn` (arm defined in `scripts/gate.py`) | `reference`, `source_pin`, `conformance` <!-- evidence_categories: reference, source_pin, conformance --> |
 | [fep_formal](fep-formal.md) | Lean 4 catalog of FEP, active inference and Bayesian mechanics theorems | Bridge contract `docs/design/gnn-bridge/bridge-contract.md`; Lean `lean/FepSketches/gnn_document.lean` | Content hashes in `specs/gnn-bridge-w1-bridge-operations/syntax-pin.json` and `specs/gnn-bridge-w2-source-custody/source-pin.json`, with six GNN owner files at `aaa19769` | FEP `2020a6ec`; `scripts/gate.sh gnn`, `tests/test_gnn_bridge_operations.py`, and the locally compiled [Q7 receipt](https://github.com/ActiveInferenceInstitute/fep_formal/blob/dff2688fe2af0bd41d3803ce07de1f9c04505e57/specs/gnn-bridge-q7-continuous-ou-proof/native_receipt_20261212_fep68cf757_gnnaaa1976.json) in [FEP PR #347](https://github.com/ActiveInferenceInstitute/fep_formal/pull/347); hosted `source-pair-qualification.yml` is dispatch-only | `reference`, `source_pin`, `conformance` <!-- evidence_categories: reference, source_pin, conformance --> |
+| [gnn-connector](gnn-connector.md) | Two-action bandit with a hidden context | `examples/models/two_armed_bandit.gnn.md` | `.github/gnn-pin.json` at `v6.0.0` (`574a43e`) | `./run.sh gnn` checks the installed reader and type checks one specification locally | `reference`, `source_pin`, `conformance`, `cli_invocation` <!-- evidence_categories: reference, source_pin, conformance, cli_invocation --> |
 | [fundamentals](fundamentals.md) | Python companion to *Fundamentals of Active Inference* (Namjoshi, MIT Press 2026) | `specs/weather_pomdp.gnn.md` | `v6.0.0` · `574a43ed` in [`specs/gnn-pin.json`](https://github.com/ActiveInferenceInstitute/fundamentals/blob/c252b3556428f7bfaea382c487e89a74c652cfb0/specs/gnn-pin.json) | CI job `gnn-conformance`; `tests/test_gnn_spec.py` | `reference`, `source_pin`, `conformance` <!-- evidence_categories: reference, source_pin, conformance --> |
 | [cognitive](cognitive.md) | Discrete and continuous active inference package plus a knowledge vault | `specs/discrete_variational.gnn.md` | `v6.0.0` · `574a43ed` in [`specs/gnn-pin.json`](https://github.com/ActiveInferenceInstitute/cognitive/blob/ea57aedbf5a93e5889a2df357e66c3abb29166b7/specs/gnn-pin.json) | CI job `gnn-conformance`; `code/tests/test_gnn_conformance.py` | `reference`, `source_pin`, `conformance` <!-- evidence_categories: reference, source_pin, conformance --> |
 | [ActiveBlockference](active-blockference.md) | CPU-oriented active inference for radCAD/cadCAD grid simulations | `specs/gridworld_3x3.gnn.md` | `v6.0.0` · `574a43ed` in [`specs/gnn-pin.json`](https://github.com/ActiveInferenceInstitute/ActiveBlockference/blob/8bdac0318dbef9ebde3a70c436c036cd23076042/specs/gnn-pin.json) | CI job `gnn-conformance`; `tests/test_gnn_spec.py` | `reference`, `source_pin`, `conformance` <!-- evidence_categories: reference, source_pin, conformance --> |
@@ -91,7 +92,7 @@ binding. Execution, branch rules and scientific results require their own
 evidence. The linked pages date any narrower observations.
 
 The first inventory in November 2026 searched for GNN documents, pin files
-and conformance jobs. The 45 entries comprise 25 model or specification
+and conformance jobs. The 46 entries comprise 26 model or specification
 rows, 14 pin-only rows and six contract rows. A contract row records how
 the repository consumes GNN in its own configuration.
 

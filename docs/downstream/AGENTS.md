@@ -39,6 +39,7 @@ evidence pages changes `GNN_DOC_FILE_COUNT`, which is covered by SC-22 custody.
 | `active-fedference.md` | Federated active inference sentinel and runtime qualification |
 | `active-inference-category-theory.md` | Learner perception model and authoring template |
 | `act-inf-metaanalysis.md` | Three hypothesis sketches |
+| `gnn-connector.md` | Two-action bandit, reader identity and first-step posterior |
 | `courses.md` | GNN syntax lab and model exemplars |
 | `pymdp.md` | Fork-local model bridge |
 | `active-inference-ontology.md` | Ontology vocabulary bridge |

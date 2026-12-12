@@ -855,7 +855,7 @@ throughout the manuscript. Treating these scripts as the source of
 reproduction commands keeps reported numbers bound to what the code
 actually computes.</p>
 <p>The <code>docs/</code> tree is the prose and reference surface,
-comprising 703 files of specification, tutorial, and design
+comprising 704 files of specification, tutorial, and design
 documentation for the GNN language and its Active Inference grounding
 <span class="citation" data-cites="gnn2023">(<a href="index.html#ref-gnn2023"
 role="doc-biblioref">Smékal and Friedman 2023</a>)</span>. It is the
@@ -896,8 +896,8 @@ supported JSON pin records and validates the member’s specifications
 with the installed parser. Step By Step pins a Git revision in
 <code>pyproject.toml</code> and runs <code>gnn validate --strict</code>
 on its authored models through its locked local gate.
-<code>docs/downstream/importers.json</code> registers 45 importers, of
-which 41 pin the v6.0.0 release by tag and commit.
+<code>docs/downstream/importers.json</code> registers 46 importers, of
+which 42 pin the v6.0.0 release by tag and commit.
 <code>scripts/check_importer_registry.py</code> checks the registry
 against its prose form and this repository’s tags without network
 access. The <code>--online</code> mode compares each public row with the
