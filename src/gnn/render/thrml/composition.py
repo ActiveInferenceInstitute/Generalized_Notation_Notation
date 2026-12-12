@@ -226,6 +226,7 @@ def _compose_factors(
 ) -> dict[str, Any]:
     """Admit dimensions before delegating to the repository's exact composer."""
     from gnn.extract.pomdp_state import POMDPStateSpace
+    from gnn.render.pomdp_math import _has_independent_actions
     from gnn.render.pomdp_processor import pomdp_to_gnn_spec
 
     structured = spec.get("structured_pomdp") or {}
@@ -258,13 +259,19 @@ def _compose_factors(
         for item in modalities
     )
     _admission(states, observations, schedule, synthetic=True, parameters=matrices)
-    b_keys = sorted(key for key in matrices if re.fullmatch(r"B_f\d+", str(key)))
+    # The shared composer binds named transitions through the graph and
+    # descriptor names. Count every table it will consume before allocation.
+    b_keys = sorted(key for key in matrices if str(key).startswith("B_"))
     if len(b_keys) != len(factors):
         raise UnsupportedTHRMLModel(
-            "each state factor requires exactly one represented B_f table"
+            "each state factor requires exactly one represented B_* table"
+        )
+    if {"A", "B", "C", "D"}.intersection(matrices):
+        raise UnsupportedTHRMLModel(
+            "joint factor composition cannot omit flat categorical matrices"
         )
     action_counts = []
-    for key, factor in zip(b_keys, factors):
+    for key in b_keys:
         shape = nested_shape(matrices[key])
         order = _declared_b_order(
             {
@@ -291,9 +298,12 @@ def _compose_factors(
             if order.startswith(("action_", "actions_"))
             else shape[-1]
         )
+    # Only the numbered independent control convention yields a product,
+    # matching pomdp_math._is_kronecker_factorized_spec. Named factors
+    # use a shared action index, even if every tensor has its own action axis.
     actions = (
         math.prod(action_counts)
-        if len(b_keys) > 1 and not controls
+        if _has_independent_actions(matrices, bool(controls))
         else _integer(params.get("num_actions", max(action_counts)), "num_actions")
     )
     # The common composer materializes B for ALL actions, not only fixed edges.

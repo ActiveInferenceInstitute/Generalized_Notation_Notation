@@ -13,8 +13,8 @@ documents rather than a corpus of generative models.
 ## GNN specification
 
 - The current FEP_Formal documentation routes the bridge through
-  [Integrations](https://github.com/ActiveInferenceInstitute/fep_formal/blob/9c184fe916ed0ef414a75eb3a438fe6ba556b0de/docs/integrations/README.md)
-  and the [GNN bridge program](https://github.com/ActiveInferenceInstitute/fep_formal/blob/9c184fe916ed0ef414a75eb3a438fe6ba556b0de/docs/design/gnn-bridge/README.md).
+  [Integrations](https://github.com/ActiveInferenceInstitute/fep_formal/blob/aa793d6e4f1782a4a2e773a7f292040c8bad1e06/docs/integrations/README.md)
+  and the [GNN bridge program](https://github.com/ActiveInferenceInstitute/fep_formal/blob/aa793d6e4f1782a4a2e773a7f292040c8bad1e06/docs/design/gnn-bridge/README.md).
 - Bridge contract: `docs/design/gnn-bridge/bridge-contract.md`; design notes
   `docs/design/gnn-bridge/direction-1-lean-to-gnn.md` and
   `direction-2-gnn-to-lean.md`.
@@ -31,7 +31,7 @@ The bridge source pin records a separately qualified content-hash pair.
 - `specs/gnn-bridge-w1-bridge-operations/syntax-pin.json` records SHA-256
   hashes for GNN's `docs/gnn/gnn_syntax.md` and
   `src/gnn/pipeline/step_registry.py`.
-- [`specs/gnn-bridge-w2-source-custody/source-pin.json`](https://github.com/ActiveInferenceInstitute/fep_formal/blob/9c184fe916ed0ef414a75eb3a438fe6ba556b0de/specs/gnn-bridge-w2-source-custody/source-pin.json)
+- [`specs/gnn-bridge-w2-source-custody/source-pin.json`](https://github.com/ActiveInferenceInstitute/fep_formal/blob/aa793d6e4f1782a4a2e773a7f292040c8bad1e06/specs/gnn-bridge-w2-source-custody/source-pin.json)
   on origin `main` binds GNN source `aaa19769b84a40b455e90c4f8796a10da1b05242`.
   This checkpoint specifies declaration conflicts, transition tensor
   order and strict probability checks. The earlier [FEP PR #315](https://github.com/ActiveInferenceInstitute/fep_formal/pull/315)
@@ -43,21 +43,41 @@ The bridge source pin records a separately qualified content-hash pair.
   Their bytes are unchanged at the merge revision below.
 
 The [reciprocal GNN pin](../../.github/fep-lean-pair.json) names FEP_Formal
-`9c184fe916ed0ef414a75eb3a438fe6ba556b0de`, the merge of [FEP PR #352](https://github.com/ActiveInferenceInstitute/fep_formal/pull/352).
+`aa793d6e4f1782a4a2e773a7f292040c8bad1e06`, the merge of [FEP PR #353](https://github.com/ActiveInferenceInstitute/fep_formal/pull/353).
 
-The [policy margin study](https://github.com/ActiveInferenceInstitute/fep_formal/blob/9c184fe916ed0ef414a75eb3a438fe6ba556b0de/specs/robust-policy-margins/README.md)
+### What changes when the agent recomputes information gain?
+
+The [one-step proof](https://github.com/ActiveInferenceInstitute/fep_formal/blob/aa793d6e4f1782a4a2e773a7f292040c8bad1e06/specs/robust-policy-margins/InformationMargins.lean)
+recomputes the information term under each candidate belief. With fixed
+transition and sensor tables, each action's score splits into a linear
+expectation and a KL divergence between its new and baseline outcome laws.
+The bound requires positive preferences and positive baseline probabilities
+for every outcome of each action. Sparse transitions can satisfy this
+condition even when a given sampler requires every transition to be positive.
+
+In the [binary calculation](https://github.com/ActiveInferenceInstitute/fep_formal/blob/aa793d6e4f1782a4a2e773a7f292040c8bad1e06/specs/robust-policy-margins/check_information.py),
+a perfect sensor observes the state after either preserving it or drawing
+a new state from (0.75, 0.25). Starting at (0.5, 0.5) with uniform preferences,
+preservation wins throughout the ball of total variation radius 0.18.
+At radius 0.19 the bound is inconclusive. The first tie is at 0.25.
+Freezing information gain would predict a constant gap of about 0.1308 nats.
+
+### Fixed policy losses
+
+[FEP PR #352](https://github.com/ActiveInferenceInstitute/fep_formal/pull/352)
+covers the case where the losses are fixed.
+
+The [policy margin study](https://github.com/ActiveInferenceInstitute/fep_formal/blob/aa793d6e4f1782a4a2e773a7f292040c8bad1e06/specs/robust-policy-margins/README.md)
 asks how far the predictive law can move before a fixed pair of policies
 ties. Two examples start with the same gap and the same range of loss
 differences. Their first ties occur at total variation distances of 0.30 and
 0.20. The difference is how much probability can leave the state with the
-largest advantage. The [Lean proof](https://github.com/ActiveInferenceInstitute/fep_formal/blob/9c184fe916ed0ef414a75eb3a438fe6ba556b0de/specs/robust-policy-margins/PolicyMargins.lean)
-establishes the exact worst gap over a closed ball. The losses stay fixed
-as the belief varies. A varying information gain term would need its own
-bound.
+largest advantage. The [Lean proof](https://github.com/ActiveInferenceInstitute/fep_formal/blob/aa793d6e4f1782a4a2e773a7f292040c8bad1e06/specs/robust-policy-margins/PolicyMargins.lean)
+establishes the exact worst gap over a closed ball. The result is exact for fixed losses.
 
 [FEP PR #351](https://github.com/ActiveInferenceInstitute/fep_formal/pull/351)
 addresses feasibility of the probabilities themselves.
-The [probability column study](https://github.com/ActiveInferenceInstitute/fep_formal/blob/9c184fe916ed0ef414a75eb3a438fe6ba556b0de/specs/column-correction/README.md)
+The [probability column study](https://github.com/ActiveInferenceInstitute/fep_formal/blob/aa793d6e4f1782a4a2e773a7f292040c8bad1e06/specs/column-correction/README.md)
 gives an exact test for a proposed uniform tolerance. Keep structural zeros
 fixed. Sum the allowed lower endpoints, clipping at zero, then sum the
 upper endpoints. A unit-mass column exists if and only if the first sum
@@ -65,7 +85,7 @@ is at most one and the second is at least one. This result does not
 select a rounding convention. The timed categorical renderer continues
 to require unit mass exactly.
 
-The [choice study](https://github.com/ActiveInferenceInstitute/fep_formal/blob/9c184fe916ed0ef414a75eb3a438fe6ba556b0de/specs/choice-conditioning/README.md)
+The [choice study](https://github.com/ActiveInferenceInstitute/fep_formal/blob/aa793d6e4f1782a4a2e773a7f292040c8bad1e06/specs/choice-conditioning/README.md)
 proves when a recorded choice changes the predicted score. A binary example
 has a payoff that loses at both endpoints yet wins strictly for report
 informativeness between 1/3 and 5/9. The channel preserves the marginal
