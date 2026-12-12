@@ -99,7 +99,7 @@ def run_audit() -> List[str]:
                 f"stale live-status wording remains: {pattern}"
             )
 
-    cli_text = _read("src/gnn/cli/__init__.py")
+    cli_text = _read("src/gnn/command_registry.py")
     cli_parser_text = _read("src/gnn/cli/parser.py")
     for command in ('add_parser("templates"', 'add_parser("show"', 'add_parser("pull"'):
         if command not in cli_parser_text:
@@ -329,7 +329,7 @@ def run_audit() -> List[str]:
     gui_table_contract = '"gui": "_cmd_gui"'
     if gui_table_contract not in cli_text:
         failures.append(
-            "src/gnn/cli/__init__.py: "
+            "src/gnn/command_registry.py: "
             f"missing v3.5.0 gui command contract {gui_table_contract}"
         )
     cli_gui_handler_text = _read("src/gnn/cli/handlers_service.py")
