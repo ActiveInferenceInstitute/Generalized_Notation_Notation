@@ -1,4 +1,4 @@
-This is XeTeX, Version 3.141592653-2.6-0.999998 (TeX Live 2026) (preloaded format=xelatex 2026.11.6)  12 DEC 2026 09:03
+This is XeTeX, Version 3.141592653-2.6-0.999998 (TeX Live 2026) (preloaded format=xelatex 2026.11.6)  12 DEC 2026 09:51
 entering extended mode
  %&-line parsing enabled.
 **_combined_manuscript.tex
@@ -1040,28 +1040,28 @@ File: ../figures/gnn_triple_play.png Graphic file (type bmp)
  [10] [11] [12] [13]
 File: ../figures/gnn_backend_capability_matrix.png Graphic file (type bmp)
 <../figures/gnn_backend_capability_matrix.png>
- [14] [15]
+ [14] [15] [16]
 File: ../figures/gnn_orchestration.png Graphic file (type bmp)
 <../figures/gnn_orchestration.png>
- [16] [17] [18]
+ [17] [18] [19]
 File: ../figures/gnn_family_framework_matrix.png Graphic file (type bmp)
 <../figures/gnn_family_framework_matrix.png>
- [19] [20]
+ [20] [21]
 File: ../figures/gnn_repo_metrics.png Graphic file (type bmp)
 <../figures/gnn_repo_metrics.png>
- [21] [22] [23] [24] [25] [26] [27] [28] [29] [30] [31] (./_combined_manuscript.bbl) [32] (./_combined_manuscript.aux)
+ [22] [23] [24] [25] [26] [27] [28] [29] [30] [31] [32] [33] (./_combined_manuscript.bbl) [34] (./_combined_manuscript.aux)
  ***********
 LaTeX2e <2026-11-01>
 L3 programming layer <2026-09-09>
  ***********
  )
 Here is how much of TeX's memory you used:
- 25141 strings out of 469594
- 468728 string characters out of 5461176
- 1098803 words of memory out of 5000000
- 53969 multiletter control sequences out of 15000+600000
+ 25143 strings out of 469594
+ 468765 string characters out of 5461176
+ 1098870 words of memory out of 5000000
+ 53971 multiletter control sequences out of 15000+600000
  632101 words of font info for 82 fonts, out of 8000000 for 9000
  36 hyphenation exceptions out of 8191
- 90i,11n,114p,1753b,686s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 90i,11n,114p,1753b,546s stack positions out of 10000i,1000n,20000p,200000b,200000s
 
-Output written on _combined_manuscript.pdf (33 pages).
+Output written on _combined_manuscript.pdf (35 pages).
