@@ -14,7 +14,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any, Callable, Dict, Iterable, List, Sequence
 
-from gnn.analysis.interpretability import (
+from gnn.pipeline.family_evidence import (
     build_family_interpretability_summary,
     render_family_interpretability_markdown,
 )

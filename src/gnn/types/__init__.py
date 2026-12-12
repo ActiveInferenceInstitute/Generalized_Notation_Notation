@@ -1,8 +1,8 @@
-"""Shared dataclass types and lazy aliases for parser-owned types.
+"""Shared dataclass types and lazy aliases for syntax types.
 
 The shared dataclasses load independently of the parsers. ``GNNFormat``,
-``GNNInternalRepresentation`` and ``ParseResult`` resolve to their original
-classes in :mod:`gnn.parsers.common` when requested.
+``GNNInternalRepresentation`` and ``ParseResult`` resolve from :mod:`gnn.types.syntax`.
+All historical parser aliases expose those same objects.
 """
 
 from typing import TYPE_CHECKING, Any
@@ -19,13 +19,13 @@ from gnn.types.definitions import (
 )
 
 if TYPE_CHECKING:
-    from gnn.parsers.common import (
+    from gnn.types.syntax import (
         GNNFormat as GNNFormat,
     )
-    from gnn.parsers.common import (
+    from gnn.types.syntax import (
         GNNInternalRepresentation as GNNInternalRepresentation,
     )
-    from gnn.parsers.common import (
+    from gnn.types.syntax import (
         ParseResult as ParseResult,
     )
 
@@ -35,9 +35,9 @@ _PARSER_EXPORTS = frozenset({"GNNFormat", "GNNInternalRepresentation", "ParseRes
 def __getattr__(name: str) -> Any:
     if name not in _PARSER_EXPORTS:
         raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
-    from gnn.parsers import common
+    from gnn.types import syntax
 
-    value = getattr(common, name)
+    value = getattr(syntax, name)
     globals()[name] = value
     return value
 
