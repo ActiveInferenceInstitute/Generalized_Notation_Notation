@@ -1,7 +1,7 @@
 # FEP_Evolution
 
 **Repository**: [`ActiveInferenceInstitute/FEP_Evolution`](https://github.com/ActiveInferenceInstitute/FEP_Evolution)
-· **Default branch**: `main` · **Verified**: 2026-12-09 from origin `main` at `0a82f52d` with read-only GitHub API calls.
+· **Default branch**: `main` · **Verified**: 2026-12-12 at `d17fa377`.
 
 ## What it models
 
@@ -18,13 +18,13 @@ rather than publishing a specification count.
 
 ## Pinned GNN revision
 
-[`config/upstream_sources.json`](https://github.com/ActiveInferenceInstitute/FEP_Evolution/blob/0a82f52d6c15f4954868bcd6e9a801e03d46ed8d/config/upstream_sources.json)
+[`config/upstream_sources.json`](https://github.com/ActiveInferenceInstitute/FEP_Evolution/blob/d17fa377da6127a43fcd21a81638bbfe37209493/config/upstream_sources.json)
 entry `gnn` records:
 
 - repository `ActiveInferenceInstitute/Generalized_Notation_Notation`
 - release `v6.0.0`
 - revision `574a43ed25670d52e1e6c0a8418ab25cb2f47041`
-- SHA-256 owner hashes for the executed GNN sources, including
+- SHA-256 owner hashes for 19 GNN sources, including
   `src/gnn/__init__.py`, the runtime-safety and extraction modules,
   `src/gnn/execute/jax/semantic_runner.py`, `pyproject.toml` and `CITATION.cff`
 
@@ -34,10 +34,10 @@ shared-reader pin. The source was verified in
 
 ## Conformance and validation evidence
 
-- [`.github/workflows/ci.yml`](https://github.com/ActiveInferenceInstitute/FEP_Evolution/blob/0a82f52d6c15f4954868bcd6e9a801e03d46ed8d/.github/workflows/ci.yml)
+- [`.github/workflows/ci.yml`](https://github.com/ActiveInferenceInstitute/FEP_Evolution/blob/d17fa377da6127a43fcd21a81638bbfe37209493/.github/workflows/ci.yml)
   job `numerical` (`numerical GNN verification (pinned)`) checks GNN out at the
   pinned revision into `.upstream/gnn` and runs the numerical verification gate.
-- [`.github/GNN.md`](https://github.com/ActiveInferenceInstitute/FEP_Evolution/blob/0a82f52d6c15f4954868bcd6e9a801e03d46ed8d/.github/GNN.md)
+- [`.github/GNN.md`](https://github.com/ActiveInferenceInstitute/FEP_Evolution/blob/d17fa377da6127a43fcd21a81638bbfe37209493/.github/GNN.md)
   names the pin, the revision and the job.
 - Local arm, from `.github/GNN.md`:
 
@@ -49,7 +49,7 @@ GNN_ROOT=<gnn-checkout> PYTHONPATH=src MPLBACKEND=Agg \
 ## Verification limits
 
 File presence, pin contents, owner hashes and job names were read from origin on
-the date above. GitHub Actions is disabled for the organization, so no hosted
-run of the `numerical` job is claimed. The local arm must be run against a GNN
+the date above. This check does not establish the outcome of a hosted
+`numerical` job. The local arm must be run against a GNN
 checkout at `574a43ed25670d52e1e6c0a8418ab25cb2f47041`; a run against another
 revision is not evidence for this pin.
