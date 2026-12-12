@@ -201,3 +201,9 @@ uv run --extra dev python -m pytest tests/gnn/test_gnn_parsing.py tests/gnn/test
 ```
 
 Agent-oriented detail: **[AGENTS.md](AGENTS.md)**.
+
+For extensionless inputs the detector normally samples 2,000 characters.
+When it sees a generated Coq, Z or Maxima comment header it can inspect
+up to 65,536 characters in total to find the first line outside comments.
+Use an explicit format hint for ambiguous inputs, including Markdown with
+a longer copied preamble.

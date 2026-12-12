@@ -287,6 +287,9 @@ def test_generated_headers_do_not_override_authored_content(
     "preface",
     [
         "(* GNN Model: A *)",
+        "(* GNN Model: A *)\n(* " + "x" * 2100 + " *)",
+        "% Z Notation Specification for Probe\n% " + "x" * 2100,
+        "/* GNN Maxima */\n/* GNN Model: A */\n/* " + "x" * 2100 + " */",
         "(* GNN Model: A *)\n(* any additional prose *)",
         "% Z Notation Specification for Probe\n% any additional prose",
         "/* GNN Maxima */",
@@ -295,6 +298,7 @@ def test_generated_headers_do_not_override_authored_content(
         "% Z Notation Specification for Probe",
         "---- MODULE EXAMPLE ----",
     ],
+    ids=lambda preface: preface[:35] + "-" + str(len(preface)),
 )
 def test_markdown_after_an_isolated_carrier_heading(
     tmp_path: Path, preface: str
