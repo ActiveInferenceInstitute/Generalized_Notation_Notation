@@ -250,6 +250,11 @@ uv run --frozen --no-sync python src/gnn/5_type_checker.py --target-dir input/gn
 
 For more information on the type checker, see **[src/gnn/type_checker/AGENTS.md](../../../src/gnn/type_checker/AGENTS.md)**.
 
+The [Active Inference Skills validation workflow](https://github.com/ActiveInferenceInstitute/aii-active-inference-skills/blob/v0.2.0/src/aii_skills/data/skills/aii-validate-gnn/SKILL.md)
+shows how to record the model revision and file digest and report parser,
+type-checker, and backend execution results separately. Its worked example uses
+the published GNN v6.0.0 release.
+
 ## 🚀 Step 5: Generate Runnable Code
 
 Convert your GNN model to executable Python code:
