@@ -10,6 +10,7 @@ from .common import (
     Parameter,
     match_section_heading,
 )
+from .line_grammar import escape_annotation_headings
 
 _OPERATORS = {
     ConnectionType.DIRECTED: ">",
@@ -89,7 +90,8 @@ class MarkdownSerializer(BaseGNNSerializer):
             [f"GNN v{model.version}", *model.extensions.get("flags", [])],
         )
         add("ModelName", model.model_name)
-        add("ModelAnnotation", model.annotation)
+        if model.annotation:
+            add("ModelAnnotation", escape_annotation_headings(model.annotation))
 
         declarations = []
         for variable in model.variables:

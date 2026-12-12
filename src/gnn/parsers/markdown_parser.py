@@ -38,7 +38,12 @@ from .common import (
     parse_dimensions,
     split_variable_bracket_fields,
 )
-from .line_grammar import parse_connection_line, parse_variable_head
+from .line_grammar import (
+    parse_connection_line,
+    parse_variable_head,
+    split_inline_comment,
+    unescape_annotation_headings,
+)
 from .markdown_parser_parameter import ParameterParsingMixin
 
 logger = logging.getLogger(__name__)
@@ -298,7 +303,7 @@ class MarkdownGNNParser(ParameterParsingMixin, BaseGNNParser):
 
     def _parse_annotation(self, content: str, model: GNNInternalRepresentation) -> Any:
         """Parse the ModelAnnotation section."""
-        model.annotation = content.strip()
+        model.annotation = unescape_annotation_headings(content.strip())
 
     def _parse_state_space(self, content: str, model: GNNInternalRepresentation) -> Any:
         """Parse the StateSpaceBlock section."""
@@ -557,7 +562,7 @@ class MarkdownGNNParser(ParameterParsingMixin, BaseGNNParser):
                     current_value_lines = [value.strip()]
 
                     # Check if this parameter value starts a matrix definition
-                    value_trimmed = value.strip()
+                    value_trimmed = split_inline_comment(value, at_any_depth=True)[0]
                     if value_trimmed.startswith("{"):
                         in_matrix = True
                         matrix_brace_count = value_trimmed.count(
@@ -572,7 +577,8 @@ class MarkdownGNNParser(ParameterParsingMixin, BaseGNNParser):
 
                         # Track matrix braces if we're in a matrix
                         if in_matrix:
-                            matrix_brace_count += line.count("{") - line.count("}")
+                            code = split_inline_comment(line, at_any_depth=True)[0]
+                            matrix_brace_count += code.count("{") - code.count("}")
                             if matrix_brace_count <= 0:
                                 in_matrix = False  # Matrix completed
             elif line.startswith("#"):
