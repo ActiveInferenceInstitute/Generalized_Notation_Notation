@@ -13,8 +13,8 @@ documents rather than a corpus of generative models.
 ## GNN specification
 
 - The current FEP_Formal documentation routes the bridge through
-  [Integrations](https://github.com/ActiveInferenceInstitute/fep_formal/blob/e82c76ba1bb34cda25128e5c5fe4ef611f1a4c4d/docs/integrations/README.md)
-  and the [GNN bridge program](https://github.com/ActiveInferenceInstitute/fep_formal/blob/e82c76ba1bb34cda25128e5c5fe4ef611f1a4c4d/docs/design/gnn-bridge/README.md).
+  [Integrations](https://github.com/ActiveInferenceInstitute/fep_formal/blob/2020a6ec5e3d22a7bded7ecc0b9d25aca6eb9126/docs/integrations/README.md)
+  and the [GNN bridge program](https://github.com/ActiveInferenceInstitute/fep_formal/blob/2020a6ec5e3d22a7bded7ecc0b9d25aca6eb9126/docs/design/gnn-bridge/README.md).
 - Bridge contract: `docs/design/gnn-bridge/bridge-contract.md`; design notes
   `docs/design/gnn-bridge/direction-1-lean-to-gnn.md` and
   `direction-2-gnn-to-lean.md`.
@@ -31,7 +31,7 @@ The bridge source pin records a separately qualified content-hash pair.
 - `specs/gnn-bridge-w1-bridge-operations/syntax-pin.json` records SHA-256
   hashes for GNN's `docs/gnn/gnn_syntax.md` and
   `src/gnn/pipeline/step_registry.py`.
-- [`specs/gnn-bridge-w2-source-custody/source-pin.json`](https://github.com/ActiveInferenceInstitute/fep_formal/blob/e82c76ba1bb34cda25128e5c5fe4ef611f1a4c4d/specs/gnn-bridge-w2-source-custody/source-pin.json)
+- [`specs/gnn-bridge-w2-source-custody/source-pin.json`](https://github.com/ActiveInferenceInstitute/fep_formal/blob/2020a6ec5e3d22a7bded7ecc0b9d25aca6eb9126/specs/gnn-bridge-w2-source-custody/source-pin.json)
   on origin `main` binds GNN source `aaa19769b84a40b455e90c4f8796a10da1b05242`.
   This checkpoint specifies declaration conflicts, transition tensor
   order and strict probability checks. The earlier [FEP PR #315](https://github.com/ActiveInferenceInstitute/fep_formal/pull/315)
@@ -39,11 +39,13 @@ The bridge source pin records a separately qualified content-hash pair.
   (`pyproject.toml`, `uv.lock`, `src/gnn/main.py`,
   `docs/gnn/gnn_syntax.md`, `src/gnn/pipeline/step_registry.py`, and
   `docs/other/fep_lean/bridge-contract.md`). The companion source
-  `fep_lean` binds 323 files at `0f1e0342073387d1022180745000fc6975a3dd0a`.
+  `fep_lean` binds 323 files at `68cf757ea30924848abed716ac580e7d7b6fb655`.
   Their bytes are unchanged at the merge revision below.
 
 The [reciprocal GNN pin](../../.github/fep-lean-pair.json) names FEP_Formal
-`e82c76ba1bb34cda25128e5c5fe4ef611f1a4c4d`, the merge of [FEP PR #342](https://github.com/ActiveInferenceInstitute/fep_formal/pull/342).
+`2020a6ec5e3d22a7bded7ecc0b9d25aca6eb9126`, the merge of [FEP PR #348](https://github.com/ActiveInferenceInstitute/fep_formal/pull/348).
+The serial Gaussian test now writes its temporary module outside the build
+directory. This preserves the compiled import authenticated by the Q7 receipt.
 All six owner hashes match the recorded GNN producer `aaa19769b84a40b455e90c4f8796a10da1b05242`. The
 [paired custody procedure](../development/fep_lean_paired_revision.md) governs
 qualification after an owner file changes.
@@ -76,9 +78,28 @@ lawful joint payload and verifies the two-Boolean-state-factor exemplar. The
 result concerns the Lean payload and document declarations. GNN's Step 12
 admission continues to follow the `verify-document` bridge contract. [FEP_Formal #284](https://github.com/ActiveInferenceInstitute/fep_formal/pull/284)
 
+The [factor order study](https://github.com/ActiveInferenceInstitute/fep_formal/tree/dff2688fe2af0bd41d3803ce07de1f9c04505e57/specs/gnn-factor-order)
+shows why matching dimensions can miss a duplicated label. In a two-factor example
+with equal axis lengths, a repeated label loses one state coordinate. Reversing
+the labels while keeping the tuple fixed changes its prior probability from
+3/8 to 1/8. Reindexing the tuple with its labels preserves all five joint laws
+and the predicted outcome distribution. This optional check applies to full
+factor lists. It leaves document admission unchanged.
+
 ## Conformance and validation evidence
 
-- [FEP PR #342](https://github.com/ActiveInferenceInstitute/fep_formal/pull/342) records the current pair's Q7 render and
+- [FEP PR #347](https://github.com/ActiveInferenceInstitute/fep_formal/pull/347) refreshes the lock file and the
+  [Q7 native receipt](https://github.com/ActiveInferenceInstitute/fep_formal/blob/dff2688fe2af0bd41d3803ce07de1f9c04505e57/specs/gnn-bridge-q7-continuous-ou-proof/native_receipt_20261212_fep68cf757_gnnaaa1976.json).
+  The receipt covers 26 modules and 12 theorem signatures for the static
+  artifact. The six GNN source files have the same hashes as in
+  [GNN PR #595](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/pull/595).
+- [FEP PR #346](https://github.com/ActiveInferenceInstitute/fep_formal/pull/346) adds separate
+  [variance bounds and a filtering experiment](https://github.com/ActiveInferenceInstitute/fep_formal/tree/dff2688fe2af0bd41d3803ce07de1f9c04505e57/specs/ou-filter).
+  After the first unit-noise update, each successive prediction and update
+  reduces the variance difference to at most 1/25 of its previous value
+  in this scalar model. The numerical residual checks cover 24 recorded prefixes. They do
+  not establish a bound for arbitrary floating-point runs.
+- [FEP PR #342](https://github.com/ActiveInferenceInstitute/fep_formal/pull/342) records the previous pair's Q7 render and
   Lean 4.36.0 compilation of 26 FEP modules and 12 theorem signatures. Its [native receipt](https://github.com/ActiveInferenceInstitute/fep_formal/blob/e82c76ba1bb34cda25128e5c5fe4ef611f1a4c4d/specs/gnn-bridge-q7-continuous-ou-proof/native_receipt_20261212_fep0f1e034_gnnaaa1976.json)
   covers static binary64 coefficient approximation and real-arithmetic
   prediction bounds. It records no runtime execution verification.
