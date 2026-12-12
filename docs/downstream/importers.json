@@ -832,6 +832,32 @@
       ]
     },
     {
+      "repo": "gnn-categorical",
+      "visibility": "public",
+      "kind": "contract",
+      "pin": {
+        "kind": "dependency",
+        "path": "pyproject.toml",
+        "tag": null,
+        "commit": "9c8c9a21732c0e705ae64fae0972fb0f836e4676",
+        "schema": null
+      },
+      "specs": {
+        "count": 0
+      },
+      "conformance": {
+        "workflow": null,
+        "job": null,
+        "name": "GNN model interpretation and parser agreement",
+        "local_arm": "uv run --locked pytest -q tests/test_gnn_io.py tests/test_gnn_canonical.py --no-cov"
+      },
+      "evidence_categories": [
+        "reference",
+        "source_pin",
+        "conformance"
+      ]
+    },
+    {
       "repo": "gnn-connector",
       "visibility": "public",
       "kind": "spec",
@@ -855,7 +881,135 @@
         "reference",
         "source_pin",
         "conformance",
+        "cli_invocation",
+        "installed_import"
+      ]
+    },
+    {
+      "repo": "gnn-execute",
+      "visibility": "public",
+      "kind": "spec",
+      "pin": {
+        "kind": "file",
+        "path": ".github/gnn-pin.json",
+        "tag": "v6.0.0",
+        "commit": "574a43ed25670d52e1e6c0a8418ab25cb2f47041",
+        "schema": "gnn-importer-pin/v1"
+      },
+      "specs": {
+        "count": 2
+      },
+      "conformance": {
+        "workflow": null,
+        "job": null,
+        "name": "GNN model validation",
+        "local_arm": "python -m gnn.importers check --repo . --require-pointer --typecheck --expected-tag v6.0.0 --expected-commit 574a43ed25670d52e1e6c0a8418ab25cb2f47041"
+      },
+      "evidence_categories": [
+        "reference",
+        "source_pin",
+        "conformance",
         "cli_invocation"
+      ]
+    },
+    {
+      "repo": "gnn-models",
+      "visibility": "public",
+      "kind": "spec",
+      "pin": {
+        "kind": "file",
+        "path": ".github/gnn-pin.json",
+        "tag": "v6.0.0",
+        "commit": "574a43ed25670d52e1e6c0a8418ab25cb2f47041",
+        "schema": "gnn-importer-pin/v1"
+      },
+      "specs": {
+        "count": 4
+      },
+      "conformance": {
+        "workflow": null,
+        "job": null,
+        "name": "GNN model validation",
+        "local_arm": "python -m gnn.importers check --repo . --require-pointer --typecheck --expected-tag v6.0.0 --expected-commit 574a43ed25670d52e1e6c0a8418ab25cb2f47041"
+      },
+      "evidence_categories": [
+        "reference",
+        "source_pin",
+        "conformance",
+        "cli_invocation"
+      ]
+    },
+    {
+      "repo": "gnn-orchestrate",
+      "visibility": "public",
+      "kind": "spec",
+      "pin": {
+        "kind": "file",
+        "path": ".github/gnn-pin.json",
+        "tag": "v6.0.0",
+        "commit": "574a43ed25670d52e1e6c0a8418ab25cb2f47041",
+        "schema": "gnn-importer-pin/v1"
+      },
+      "specs": {
+        "count": 2
+      },
+      "conformance": {
+        "workflow": null,
+        "job": null,
+        "name": "GNN model validation",
+        "local_arm": "python -m gnn.importers check --repo . --require-pointer --typecheck --expected-tag v6.0.0 --expected-commit 574a43ed25670d52e1e6c0a8418ab25cb2f47041"
+      },
+      "evidence_categories": [
+        "reference",
+        "source_pin",
+        "conformance",
+        "cli_invocation"
+      ]
+    },
+    {
+      "repo": "gnn-router",
+      "visibility": "public",
+      "kind": "spec",
+      "pin": {
+        "kind": "file",
+        "path": ".github/gnn-pin.json",
+        "tag": "v6.0.0",
+        "commit": "574a43ed25670d52e1e6c0a8418ab25cb2f47041",
+        "schema": "gnn-importer-pin/v1"
+      },
+      "specs": {
+        "count": 1
+      },
+      "conformance": {
+        "workflow": null,
+        "job": null,
+        "name": "GNN model validation",
+        "local_arm": "python -m gnn.importers check --repo . --require-pointer --typecheck --expected-tag v6.0.0 --expected-commit 574a43ed25670d52e1e6c0a8418ab25cb2f47041"
+      },
+      "evidence_categories": [
+        "reference",
+        "source_pin",
+        "conformance",
+        "cli_invocation"
+      ]
+    },
+    {
+      "repo": "gnn-viz",
+      "visibility": "public",
+      "kind": "contract",
+      "pin": null,
+      "specs": {
+        "count": 0
+      },
+      "conformance": {
+        "workflow": null,
+        "job": null,
+        "name": "Execution receipt and figure checks",
+        "local_arm": "./run.sh"
+      },
+      "evidence_categories": [
+        "reference",
+        "conformance"
       ]
     },
     {
