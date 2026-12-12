@@ -1,9 +1,9 @@
 {
   "claim_boundary": "Compact evidence summary for manuscript validation; full fact dumps are opt-in debug output.",
-  "fact_count": 176,
+  "fact_count": 177,
   "freshness_warnings": [],
   "kind_counts": {
-    "artifact": 50,
+    "artifact": 51,
     "citation": 14,
     "equation": 11,
     "figure": 15,
@@ -191,19 +191,7 @@
       "source_tier": "generated_metric",
       "stale": false,
       "tolerance": 0.0,
-      "value": "9"
-    },
-    {
-      "active": true,
-      "checked_at": "2026-11-27T05:07:15Z",
-      "kind": "number",
-      "source": "output/reports/manuscript_composition.json:$.ordered_inputs[8].ordinal",
-      "source_field": "$.ordered_inputs[8].ordinal",
-      "source_path": "output/reports/manuscript_composition.json",
-      "source_tier": "generated_metric",
-      "stale": false,
-      "tolerance": 0.0,
-      "value": "9"
+      "value": "14"
     },
     {
       "active": true,
@@ -215,19 +203,7 @@
       "source_tier": "generated_metric",
       "stale": false,
       "tolerance": 0.0,
-      "value": "0.09"
-    },
-    {
-      "active": true,
-      "checked_at": "2026-11-27T05:07:15Z",
-      "kind": "number",
-      "source": "output/reports/manuscript_composition.json:$.ordered_inputs[8].ordinal (numeric variant)",
-      "source_field": "$.ordered_inputs[8].ordinal",
-      "source_path": "output/reports/manuscript_composition.json",
-      "source_tier": "generated_metric",
-      "stale": false,
-      "tolerance": 0.0,
-      "value": "0.09"
+      "value": "0.14"
     },
     {
       "active": true,
@@ -239,7 +215,7 @@
       "source_tier": "generated_metric",
       "stale": false,
       "tolerance": 0.0,
-      "value": "120044"
+      "value": "120054"
     },
     {
       "active": true,
@@ -251,7 +227,7 @@
       "source_tier": "generated_metric",
       "stale": false,
       "tolerance": 0.0,
-      "value": "1200.44"
+      "value": "1200.54"
     },
     {
       "active": true,
@@ -563,7 +539,7 @@
       "source_tier": "generated_metric",
       "stale": false,
       "tolerance": 0.0,
-      "value": "8818"
+      "value": "8828"
     },
     {
       "active": true,
@@ -575,7 +551,7 @@
       "source_tier": "generated_metric",
       "stale": false,
       "tolerance": 0.0,
-      "value": "88.18"
+      "value": "88.28"
     },
     {
       "active": true,
@@ -624,6 +600,30 @@
       "stale": false,
       "tolerance": 0.0,
       "value": "70.77"
+    },
+    {
+      "active": true,
+      "checked_at": "2026-11-27T05:07:15Z",
+      "kind": "number",
+      "source": "output/reports/manuscript_composition.json:$.ordered_inputs[8].ordinal",
+      "source_field": "$.ordered_inputs[8].ordinal",
+      "source_path": "output/reports/manuscript_composition.json",
+      "source_tier": "generated_metric",
+      "stale": false,
+      "tolerance": 0.0,
+      "value": "9"
+    },
+    {
+      "active": true,
+      "checked_at": "2026-11-27T05:07:15Z",
+      "kind": "number",
+      "source": "output/reports/manuscript_composition.json:$.ordered_inputs[8].ordinal (numeric variant)",
+      "source_field": "$.ordered_inputs[8].ordinal",
+      "source_path": "output/reports/manuscript_composition.json",
+      "source_tier": "generated_metric",
+      "stale": false,
+      "tolerance": 0.0,
+      "value": "0.09"
     },
     {
       "active": true,
@@ -1975,6 +1975,18 @@
       "kind": "artifact",
       "source": "filesystem",
       "source_field": "",
+      "source_path": "output/web/assets/LZMA-JS-LICENSE.txt",
+      "source_tier": "artifact",
+      "stale": false,
+      "tolerance": 0.0,
+      "value": "output/web/assets/LZMA-JS-LICENSE.txt"
+    },
+    {
+      "active": true,
+      "checked_at": "2026-11-27T05:07:15Z",
+      "kind": "artifact",
+      "source": "filesystem",
+      "source_field": "",
       "source_path": "output/web/assets/source-web-fonts.js",
       "source_tier": "artifact",
       "stale": false,
@@ -2128,7 +2140,7 @@
   ],
   "schema": "template-evidence-registry-report-v1",
   "source_tiers": {
-    "artifact": 100,
+    "artifact": 101,
     "bibliography": 14,
     "claim_ledger": 5,
     "configuration": 12,

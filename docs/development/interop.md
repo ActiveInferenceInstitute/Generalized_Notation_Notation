@@ -63,7 +63,8 @@ never an omitted value that can bypass the repository comparison.
 A consumer that reads individual models out of process can request one
 `gnn-model-record/v1` record per file (`python -m gnn.model_record FILE`): the
 parser view, extraction, model kinds and both gates in one deterministic
-document. See [model records](interop_api.md#model-records-and-model-kinds).
+document. See [model records](interop_api.md#model-records-and-model-kinds) and
+[reading with an exact public release](interop_api.md#read-with-a-pinned-release).
 A consumer that only reads models needs PyYAML and defusedxml (plus NumPy for
 continuous models); see the [reader install profile](interop_api.md#reader-install-profile).
 `python -m gnn.capabilities` (or `gnn capabilities --json`) reports the formats,

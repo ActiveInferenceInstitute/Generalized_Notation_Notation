@@ -6,6 +6,7 @@ import argparse
 import hashlib
 import json
 import re
+import runpy
 import subprocess
 import sys
 import tomllib
@@ -47,13 +48,13 @@ def verify_bundle(checkout: Path, directory: Path, revision: str) -> bytes:
 
     project = tomllib.loads(git(checkout, "show", "HEAD:pyproject.toml").decode())
     version = project["project"]["version"]
-    if not re.fullmatch(r"(0|[1-9][0-9]*)(\.(0|[1-9][0-9]*)){2}", version):
-        raise ValueError("the release bundle requires a stable package version")
+    version_source = Path(__file__).resolve().parents[1] / "src/gnn/release_version.py"
+    tag = runpy.run_path(str(version_source))["tag_for_package_version"](version)
 
     wheel = f"generalized_notation_notation-{version}-py3-none-any.whl"
     sdist = f"generalized_notation_notation-{version}.tar.gz"
-    pdf = f"GNN-v{version}-manuscript.pdf"
-    source_manifest = f"v{version}-source-manifest.json"
+    pdf = f"GNN-{tag}-manuscript.pdf"
+    source_manifest = f"{tag}-source-manifest.json"
     bootstrap = "gnn_bootstrap.py"
     expected = {wheel, sdist, pdf, source_manifest, bootstrap, RECEIPT_NAME}
     entries = {entry.name: entry for entry in directory.iterdir()}

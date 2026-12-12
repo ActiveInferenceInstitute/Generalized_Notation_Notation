@@ -25,6 +25,8 @@ original source identity and limits. The version dates below follow the
 
 | Version | Date | Theme | Primary record |
 | --- | --- | --- | --- |
+| 2026.12.12 | 2026-12-12 | Calendar versioning and exact reader identity | [Candidate changes](../CHANGELOG.md#20261212---2026-12-12) |
+| 6.0.0 | 2026-12-03 | Importer compatibility, standalone reader layering and migration guidance | [GitHub release](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/releases/tag/v6.0.0) |
 | 5.4.1 | 2026-12-01 | Per-call registry isolation for `gnn models`, refreshed FEP source pairing and a version-specific Zenodo source archive | [CHANGELOG §5.4.1](../CHANGELOG.md#541---2026-12-01), [GitHub release](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/releases/tag/v5.4.1), [source DOI](https://doi.org/10.5281/zenodo.24747746) |
 | 5.4.0 | 2026-11-30 | Relicensing: Apache-2.0 tooling with NOTICE, CC BY 4.0 specification and documentation, per-path REUSE licensing and third-party carve-outs | [CHANGELOG §5.4.0](../CHANGELOG.md#540---2026-11-30), [release record](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/releases/tag/v5.4.0) |
 | 5.3.0 | 2026-11-29 | Notation fidelity and source-bound scientific evidence, typed CLI and API responses, and release qualification | [CHANGELOG §5.3.0](../CHANGELOG.md#530---2026-11-29), [release record](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/releases/tag/v5.3.0) |
@@ -50,6 +52,20 @@ original source identity and limits. The version dates below follow the
 | 3.0.0 | 2026-06-20 | Long-Running Orchestration: durable streams, run sessions, resumable manifests, safe-by-design contracts in `src/gnn/pipeline/` | [src/gnn/pipeline/AGENTS.md](../src/gnn/pipeline/AGENTS.md) |
 | 2.0.0 | 2026-06-12 | Major architecture revision | [CHANGELOG §2.0.0](../CHANGELOG.md) |
 | 1.x (1.0.0–1.9.0) | 2025-12 → 2026-06 | Initial pipeline through iterative hardening | [CHANGELOG](../CHANGELOG.md) |
+
+## Calendar versioning
+
+New releases use the UTC release date as their version. The first publication
+on a date uses `vYYYY.MM.DD` as the Git tag. A follow-up on the same date appends
+`.1`, then `.2` and so on. For example, `v2027.01.04.1` names the second
+release on January 4. Python metadata and distribution filenames use the PEP 440
+spelling `2027.1.4.1`. The manuscript PDF and source-manifest asset names use the
+exact padded Git tag.
+
+The calendar version identifies the package release. Model syntax versions,
+interchange schemas and consumer pins retain their own compatibility contracts.
+Existing releases preserve their original names and source commits. Review the
+changelog for behavior changes before changing a consumer pin.
 
 ## Where version facts live
 
