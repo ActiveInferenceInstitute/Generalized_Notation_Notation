@@ -813,20 +813,21 @@ mjx-container[display="true"] {
 class="header-section-number">7</span> Limitations and Next Steps</h1>
 <h2 data-number="7.1" id="current-limitations"><span
 class="header-section-number">7.1</span> Current Limitations</h2>
-<p>GNN 6.0.0 is a working system with deliberately scoped boundaries,
-and it is worth stating those boundaries plainly rather than implying
-broader completeness than the artifacts support. The reliability gates
-that underpin our confidence in the system — the semantic-fidelity
-ledger and the cross-framework reliability ledger — are reproducible by
-command and recorded against the 9 model families, but this manuscript
-does not assert a particular full-suite pass rate as a headline number.
-Pass and skip counts shift with the local toolchain, the presence or
-absence of optional simulation dependencies, and whether the optional
-Ollama integration paths are exercised, so we retain the reproducing
-command together with its source, environment, selected-input, and
-artifact bindings, leaving run-specific tallies in the ledgers and
-execution traces. A fresh run supplies new evidence for its own
-environment; it does not replace a preserved historical receipt.</p>
+<p>GNN 2026.12.12 is a working system with deliberately scoped
+boundaries, and it is worth stating those boundaries plainly rather than
+implying broader completeness than the artifacts support. The
+reliability gates that underpin our confidence in the system — the
+semantic-fidelity ledger and the cross-framework reliability ledger —
+are reproducible by command and recorded against the 9 model families,
+but this manuscript does not assert a particular full-suite pass rate as
+a headline number. Pass and skip counts shift with the local toolchain,
+the presence or absence of optional simulation dependencies, and whether
+the optional Ollama integration paths are exercised, so we retain the
+reproducing command together with its source, environment,
+selected-input, and artifact bindings, leaving run-specific tallies in
+the ledgers and execution traces. A fresh run supplies new evidence for
+its own environment; it does not replace a preserved historical
+receipt.</p>
 <p>A second limitation lives at the boundary between the model families
 and the rendering backends. GNN registers 12 simulation backends, but
 coverage across the family-by-backend matrix is intentionally uneven,
@@ -914,10 +915,10 @@ interpreting any single end-to-end run.</p>
 <h2 data-number="7.2" id="next-steps"><span
 class="header-section-number">7.2</span> Next Steps</h2>
 <p>The roadmap is concrete and staged. The current software version is
-GNN 6.0.0. It builds on the three safe-by-design orchestration contracts
-introduced in GNN 3.0.0, which generate and validate data only, with no
-live infrastructure mutation. The first is <em>durable observation
-streams</em>: file- and array-backed stream manifests
+GNN 2026.12.12. It builds on the three safe-by-design orchestration
+contracts introduced in GNN 3.0.0, which generate and validate data
+only, with no live infrastructure mutation. The first is <em>durable
+observation streams</em>: file- and array-backed stream manifests
 (content-checksummed) with replayable execution traces, so that an
 extended run can be observed, paused, and re-derived deterministically
 before any live sensor or device-backed stream is ever introduced. The
