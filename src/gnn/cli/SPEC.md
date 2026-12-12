@@ -39,3 +39,11 @@ codes, dispatch semantics and scientific processing remain unchanged.
 Consumers capturing CLI text should decode it as UTF-8. The installed platform
 acceptance driver does this explicitly and saves its CLI logs in UTF-8; it does
 not depend on a global Python UTF-8 environment override.
+
+### Extension commands
+
+The `gnn.cli` entry point group extends explicit command dispatch. The
+[installed command contract](README.md#installed-commands) defines naming,
+collision handling, argument forwarding, capabilities and exit statuses.
+The built-in parser and MCP command enumeration remain independent of installed
+providers.
