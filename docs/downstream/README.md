@@ -5,14 +5,17 @@ revision they pin, and where their conformance evidence lives. Each model or
 bridge entry links to an evidence page. The pin-only entries link to their
 own repositories and conformance definitions.
 
-The online check on 2026-12-12 compared 46 public repositories with their
-default branches. Of the 42 active repositories, 40 use a release pin or
+This registry covers 52 public repositories. The JSON snapshot dates the
+last comparison with their default branches. Of the 48 active repositories,
+44 use a release pin or
 dependency on [GNN 6.0.0](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/releases/tag/v6.0.0)
 at `574a43ed25670d52e1e6c0a8418ab25cb2f47041`. Two use file hashes.
 [FEP_Evolution](fep-evolution.md) binds 19 files at that same release.
 [FEP_Formal](fep-formal.md) binds six files at a separately qualified
 source revision. Its reciprocal pin identifies the FEP merge that carries
-the proof receipt.
+the proof receipt. [The seven companion projects](#gnn-companion-projects)
+include a separate commit-pinned scientific dependency in Categorical
+and a viewer that reads execution receipts without installing GNN.
 
 The four archived repositories retain their declared revisions. GEN24
 uses v6.0.0 and the other three use v5.1.0. The [JSON registry](importers.json)
@@ -33,7 +36,6 @@ The [released source manifest](https://raw.githubusercontent.com/ActiveInference
 | [Active_Cardference](active-cardference.md) | Deck-generic card-game engine with GNN-specified active inference agents | `specs/kuhn_aif_p1.gnn.md` | `v6.0.0` · `574a43ed` in [`specs/gnn-pin.json`](https://github.com/ActiveInferenceInstitute/Active_Cardference/blob/6a8b520974dbb695df58f5ca75f55511f64a2748/specs/gnn-pin.json) | CI job `test` (`gnn conformance (pinned)`), step "GNN conformance against the pinned parser" (`./run.sh gnn`); `scripts/validate_gnn_spec.py` | `reference`, `source_pin`, `conformance` <!-- evidence_categories: reference, source_pin, conformance --> |
 | [Active_Chessference](active-chessference.md) | Chess and chess-variant agents as GNN generative models (*Chess as Generative Models*) | 14 specifications listed in `spec_files`, e.g. `src/gnn_chess/models/hexapawn_m0_white.gnn.md` | `v6.0.0` · `574a43ed` in [`.github/gnn-pin.json`](https://github.com/ActiveInferenceInstitute/Active_Chessference/blob/4f5c49f10123a648b56a6bef056ad508d7e37732/.github/gnn-pin.json) | CI job `gnn-conformance` (`gnn conformance (pinned)`) runs `./run.sh gnn` (arm defined in `scripts/gate.py`) | `reference`, `source_pin`, `conformance` <!-- evidence_categories: reference, source_pin, conformance --> |
 | [fep_formal](fep-formal.md) | Lean 4 catalog of FEP, active inference and Bayesian mechanics theorems | Bridge contract `docs/design/gnn-bridge/bridge-contract.md`; Lean `lean/FepSketches/gnn_document.lean` | Content hashes in `specs/gnn-bridge-w1-bridge-operations/syntax-pin.json` and `specs/gnn-bridge-w2-source-custody/source-pin.json`, with six GNN owner files at `aaa19769` | FEP `2020a6ec`; `scripts/gate.sh gnn`, `tests/test_gnn_bridge_operations.py`, and the locally compiled [Q7 receipt](https://github.com/ActiveInferenceInstitute/fep_formal/blob/dff2688fe2af0bd41d3803ce07de1f9c04505e57/specs/gnn-bridge-q7-continuous-ou-proof/native_receipt_20261212_fep68cf757_gnnaaa1976.json) in [FEP PR #347](https://github.com/ActiveInferenceInstitute/fep_formal/pull/347); hosted `source-pair-qualification.yml` is dispatch-only | `reference`, `source_pin`, `conformance` <!-- evidence_categories: reference, source_pin, conformance --> |
-| [gnn-connector](gnn-connector.md) | Two-action bandit with a hidden context | `examples/models/two_armed_bandit.gnn.md` | `.github/gnn-pin.json` at `v6.0.0` (`574a43e`) | `./run.sh gnn` checks the installed reader and type checks one specification locally | `reference`, `source_pin`, `conformance`, `cli_invocation` <!-- evidence_categories: reference, source_pin, conformance, cli_invocation --> |
 | [fundamentals](fundamentals.md) | Python companion to *Fundamentals of Active Inference* (Namjoshi, MIT Press 2026) | `specs/weather_pomdp.gnn.md` | `v6.0.0` · `574a43ed` in [`specs/gnn-pin.json`](https://github.com/ActiveInferenceInstitute/fundamentals/blob/c252b3556428f7bfaea382c487e89a74c652cfb0/specs/gnn-pin.json) | CI job `gnn-conformance`; `tests/test_gnn_spec.py` | `reference`, `source_pin`, `conformance` <!-- evidence_categories: reference, source_pin, conformance --> |
 | [cognitive](cognitive.md) | Discrete and continuous active inference package plus a knowledge vault | `specs/discrete_variational.gnn.md` | `v6.0.0` · `574a43ed` in [`specs/gnn-pin.json`](https://github.com/ActiveInferenceInstitute/cognitive/blob/ea57aedbf5a93e5889a2df357e66c3abb29166b7/specs/gnn-pin.json) | CI job `gnn-conformance`; `code/tests/test_gnn_conformance.py` | `reference`, `source_pin`, `conformance` <!-- evidence_categories: reference, source_pin, conformance --> |
 | [ActiveBlockference](active-blockference.md) | CPU-oriented active inference for radCAD/cadCAD grid simulations | `specs/gridworld_3x3.gnn.md` | `v6.0.0` · `574a43ed` in [`specs/gnn-pin.json`](https://github.com/ActiveInferenceInstitute/ActiveBlockference/blob/8bdac0318dbef9ebde3a70c436c036cd23076042/specs/gnn-pin.json) | CI job `gnn-conformance`; `tests/test_gnn_spec.py` | `reference`, `source_pin`, `conformance` <!-- evidence_categories: reference, source_pin, conformance --> |
@@ -50,6 +52,25 @@ The [released source manifest](https://raw.githubusercontent.com/ActiveInference
 | [pymcp](pymcp.md) | Model Context Protocol and REST surface over PyMDP; GNN enters as a 3x3 gridworld reference test instance | `models/gridworld_3x3.gnn.md` | `v6.0.0` · `574a43ed` in [`.github/gnn-pin.json`](https://github.com/ActiveInferenceInstitute/pymcp/blob/a879a9f993938f1ebe2569fce5ab525dc0c86969/.github/gnn-pin.json) | CI job `gnn-conformance` publishes `gnn conformance (pinned)` and installs exactly the pinned revision before parsing the sketch; `.github/workflows/ci.yml` | `reference`, `source_pin`, `conformance` <!-- evidence_categories: reference, source_pin, conformance --> |
 | [Active_Fedference](active-fedference.md) | Robust federated active inference research project (FedGVI-style generalized variational inference, discrete-categorical) with a reproducible manuscript and evidence pipeline; one standard GNN model and four project extension documents | `src/fedference/models/sentinel.gnn.md`; the moving-observer, hierarchy, hybrid-tracking and FedGVI-sites documents are Fedference extension payloads (`*.fed.md`, `*.fed.ir.json`), not GNN specifications | `v6.0.0` · `574a43ed` in [`.github/gnn-pin.json`](https://github.com/ActiveInferenceInstitute/Active_Fedference/blob/b8ab4ccf16ea27136283493db51262756a32aac0/.github/gnn-pin.json) | CI job `gnn-shard` publishes `gnn conformance (pinned)` and qualifies the importer pin separately from the locked runtime revision (PR #35); `.github/workflows/ci.yml` | `reference`, `source_pin`, `conformance`, `cli_invocation` <!-- evidence_categories: reference, source_pin, conformance, cli_invocation --> |
 
+## GNN companion projects
+
+The seven companion packages share the [2026.12.12 release date](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/releases/tag/v2026.12.12).
+Their reader requirements differ. Five retain the v6.0.0 conformance baseline
+across ten declared specifications. Connector and Router also accept the
+[calendar release reader](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/tree/2bb42d5b8acc5ccb20709aa83c9f7832933bbfd5).
+Categorical records an independent dependency revision. Viz consumes the
+outputs of other packages and checks their data contracts locally.
+
+| Repository and release | Purpose | Inputs and evidence | Reader provenance | Reproduction | Evidence categories |
+| --- | --- | --- | --- | --- | --- |
+| [gnn-models](https://github.com/ActiveInferenceInstitute/gnn-models/releases/tag/v2026.12.12) | Model catalog and exact reference trajectories | Four models, including the controlled two-observation example | [v6.0.0 pin](https://github.com/ActiveInferenceInstitute/gnn-models/blob/3e236dabc410786703ee29883705f4748fa57ff5/.github/gnn-pin.json) | [Local verification](https://github.com/ActiveInferenceInstitute/gnn-models/blob/3e236dabc410786703ee29883705f4748fa57ff5/.github/GNN.md) | `reference`, `source_pin`, `conformance`, `cli_invocation` <!-- evidence_categories: reference, source_pin, conformance, cli_invocation --> |
+| [gnn-categorical](https://github.com/ActiveInferenceInstitute/gnn-categorical/releases/tag/v2026.12.12) | Discrete models as coherent theories | Scientific dependency at [`9c8c9a21`](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/tree/9c8c9a21732c0e705ae64fae0972fb0f836e4676). Its tests read the authored Markdown models | [Source revision](https://github.com/ActiveInferenceInstitute/gnn-categorical/blob/b4f25e305cd80878e9aad0e7207aa2debab66447/pyproject.toml) | [Local verification](https://github.com/ActiveInferenceInstitute/gnn-categorical/blob/b4f25e305cd80878e9aad0e7207aa2debab66447/.github/GNN.md) | `reference`, `source_pin`, `conformance` <!-- evidence_categories: reference, source_pin, conformance --> |
+| [gnn-connector](https://github.com/ActiveInferenceInstitute/gnn-connector/releases/tag/v2026.12.12) | Translation with explicit conversion losses | [Two-action bandit](gnn-connector.md). The additional calendar reader reproduces six exports | [v6.0.0 pin](https://github.com/ActiveInferenceInstitute/gnn-connector/blob/a7c3602ae0ef124a9cd71c04d8b4678e56bb89d3/.github/gnn-pin.json) | [Local verification](https://github.com/ActiveInferenceInstitute/gnn-connector/blob/a7c3602ae0ef124a9cd71c04d8b4678e56bb89d3/.github/GNN.md) | `reference`, `source_pin`, `conformance`, `cli_invocation`, `installed_import` <!-- evidence_categories: reference, source_pin, conformance, cli_invocation, installed_import --> |
+| [gnn-execute](https://github.com/ActiveInferenceInstitute/gnn-execute/releases/tag/v2026.12.12) | Native filtering with PyMDP and RxInfer | Asymmetric and controlled observations | [v6.0.0 pin](https://github.com/ActiveInferenceInstitute/gnn-execute/blob/1687fa6d6963685c887370047452b58dc7547171/.github/gnn-pin.json) | [Local verification](https://github.com/ActiveInferenceInstitute/gnn-execute/blob/1687fa6d6963685c887370047452b58dc7547171/.github/GNN.md) | `reference`, `source_pin`, `conformance`, `cli_invocation` <!-- evidence_categories: reference, source_pin, conformance, cli_invocation --> |
+| [gnn-router](https://github.com/ActiveInferenceInstitute/gnn-router/releases/tag/v2026.12.12) | Model records and routed messages | One beacon model with three recorded reader profiles | [v6.0.0 pin](https://github.com/ActiveInferenceInstitute/gnn-router/blob/25ac676acc40372c6cc1489cf36773a545638303/.github/gnn-pin.json) | [Local verification](https://github.com/ActiveInferenceInstitute/gnn-router/blob/25ac676acc40372c6cc1489cf36773a545638303/.github/GNN.md) | `reference`, `source_pin`, `conformance`, `cli_invocation` <!-- evidence_categories: reference, source_pin, conformance, cli_invocation --> |
+| [gnn-orchestrate](https://github.com/ActiveInferenceInstitute/gnn-orchestrate/releases/tag/v2026.12.12) | Replayable multiagent execution | Beacon and relay acceptance workflow | [v6.0.0 pin](https://github.com/ActiveInferenceInstitute/gnn-orchestrate/blob/862a380be18fb03fae1d0966a8d2d95cb5dbb3d8/.github/gnn-pin.json) | [Local verification](https://github.com/ActiveInferenceInstitute/gnn-orchestrate/blob/862a380be18fb03fae1d0966a8d2d95cb5dbb3d8/.github/GNN.md) | `reference`, `source_pin`, `conformance`, `cli_invocation` <!-- evidence_categories: reference, source_pin, conformance, cli_invocation --> |
+| [gnn-viz](https://github.com/ActiveInferenceInstitute/gnn-viz/releases/tag/v2026.12.12) | Offline plots and tables | Execution receipts, traces and disclosed beliefs. Reader identity comes from the producer | [Receipt provenance](https://github.com/ActiveInferenceInstitute/gnn-viz/blob/18b2dbd90b85b1cb1ea4820c7caf01fdbeff9c40/examples/README.md) | [Local verification](https://github.com/ActiveInferenceInstitute/gnn-viz/blob/18b2dbd90b85b1cb1ea4820c7caf01fdbeff9c40/.github/GNN.md) | `reference`, `conformance` <!-- evidence_categories: reference, conformance --> |
+
 ## Conformance evidence
 
 GitHub Actions is disabled org-wide, so the hosted `gnn conformance (pinned)`
@@ -64,8 +85,8 @@ python -m gnn.importers check --repo <repo> --expected-tag <tag> \
 
 Add `--typecheck` when the row's `kind` is `spec`, and record the command and
 its result in the adoption PR. Every active row's `conformance.local_arm` names
-the local gate that runs this check in that repository; a row without such a
-gate records the canonical reader command instead. The organization's reusable
+the local command that checks its declared specifications or its data contract.
+The dependency and receipt rows in the companion table link to their own test commands. The organization's reusable
 [`gnn-conformance.yml`](https://github.com/ActiveInferenceInstitute/.github/blob/main/.github/workflows/gnn-conformance.yml)
 remains the documented path for when Actions returns.
 
@@ -92,8 +113,8 @@ binding. Execution, branch rules and scientific results require their own
 evidence. The linked pages date any narrower observations.
 
 The first inventory in November 2026 searched for GNN documents, pin files
-and conformance jobs. The 46 entries comprise 26 model or specification
-rows, 14 pin-only rows and six contract rows. A contract row records how
+and conformance jobs. The 52 entries comprise 30 model or specification
+rows, 14 pin-only rows and eight contract rows. A contract row records how
 the repository consumes GNN in its own configuration.
 
 Repositories that only mention GNN in passing are not listed, and
@@ -104,7 +125,7 @@ and carry no registered GNN model or pin.
 ## Refresh contract
 
 This registry is a dated snapshot of mechanisms, not a currency ledger: the
-read date above names the last full pass, and each row names the pin file (or
+JSON observation date names the last full pass, and each row names the pin file (or
 contract) that records what the repository declares and the job, test or
 command that carries its evidence. Currency is owned by those artifacts, not by
 this page: when a row and the repository disagree, the repository wins.
