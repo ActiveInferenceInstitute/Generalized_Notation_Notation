@@ -832,6 +832,33 @@
       ]
     },
     {
+      "repo": "gnn-connector",
+      "visibility": "public",
+      "kind": "spec",
+      "pin": {
+        "kind": "file",
+        "path": ".github/gnn-pin.json",
+        "tag": "v6.0.0",
+        "commit": "574a43ed25670d52e1e6c0a8418ab25cb2f47041",
+        "schema": "gnn-importer-pin/v1"
+      },
+      "specs": {
+        "count": 1
+      },
+      "conformance": {
+        "workflow": null,
+        "job": null,
+        "name": "gnn conformance (local arm)",
+        "local_arm": "./run.sh gnn"
+      },
+      "evidence_categories": [
+        "reference",
+        "source_pin",
+        "conformance",
+        "cli_invocation"
+      ]
+    },
+    {
       "repo": "institute_website",
       "visibility": "public",
       "kind": "pin-only",
