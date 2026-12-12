@@ -42,6 +42,14 @@ The registry surface of these backends — registry key, display name, implement
 
 By generating code rather than asking authors to port models by hand, the method keeps a single source of truth in the notation while still reaching the discrete message-passing libraries [@heins2022], reactive message-passing lineage [@bagaev2021reactiveMessagePassing], and categorical, diagrammatic frameworks [@defelice2021] that different research communities have built. The underlying mathematics that compatible backends share — inference over the generative model the notation declares, whether that is categorical free-energy minimization [@dacosta2020; @smith2022] or Gaussian filtering and control — is the common substrate the renderer attempts to preserve; where a backend cannot express a kind faithfully, GNN records that boundary as an explicit unsupported status rather than treating all registered backends as equivalent.
 
+### When a recorded choice is evidence
+
+An action and an observed response can have equally many values. Interchanging them then preserves the tensor shape while changing the distribution. The optional `TimedCategorical` profile identifies each axis by variable, role, time offset and size. The renderer checks the declared edges and domains, then forms a joint state $s_t=(x_t,y_t)$ for the example in `tests/render/fixtures/timed/choice-3.md`. Its transition uses the applied control $u_t$ for $x_{t+1}$ and the recorded outcome $r_t$ for $y_{t+1}$. Its emission for a recorded pair is $Q(q_t\mid s_t) A(r_t\mid s_t,q_t)$. The axis order of $A$ places the observed choice between the latent factors.
+
+Consider a forecast with state weights $w_s$ after advancing the last filtered state under a candidate control and the last recorded feedback. Setting the choice to $q$ gives the outcome distribution $\sum_s w_s A(r\mid s,q)$. Observing that choice replaces each weight by $w_s Q(q\mid s)/\sum_j w_j Q(q\mid j)$ when the denominator is positive. This distinction can change the decision that maximizes expected utility. The score measures one step of expected utility and has no epistemic term.
+
+For fixed traces, the generated RxInfer.jl program smooths the joint categorical chain and repeats inference on prefixes to recover filtering distributions. A separate forward and backward calculation checks the native likelihoods and marginals. The program stops on numerical disagreement. The replay in `tests/render/test_timed_rxinfer.py` also compares predictions with independent finite sums. Joint enumeration limits this method to small models.
+
 ## Execution
 
 ### Executing by Model Kind

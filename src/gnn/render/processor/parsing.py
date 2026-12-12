@@ -7,6 +7,8 @@ validation, and probability-matrix normalization shared by the render
 pipeline.
 """
 
+import json
+import re
 from pathlib import Path
 from typing import Any, Dict, List, Tuple, cast
 
@@ -111,6 +113,98 @@ def _internal_representation_to_mapping(gnn_spec: Any) -> Dict[str, Any]:
     }
 
 
+def _unique_keys(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    """Do not let JSON silently replace a duplicated domain, axis or table."""
+    result = dict(pairs)
+    if len(result) != len(pairs):
+        raise ValueError("Duplicate key in TimedCategorical")
+    return result
+
+
+def timed_declarations(model: dict[str, Any]) -> str:
+    """Produce the GNN variable and edge projection of a timed model."""
+
+    def symbol(axis: dict[str, Any]) -> str:
+        return str(axis["name"]) + ("_next" if axis["offset"] else "")
+
+    domains = model["domains"]
+    variables = {**domains, **{k + "_next": domains[k] for k in model["state_order"]}}
+    if len(variables) != len(domains) + len(model["state_order"]) or not all(
+        re.fullmatch(r"[a-zA-Z][a-zA-Z0-9_]*", name) for name in variables
+    ):
+        raise ValueError("Use distinct GNN identifiers including the _next suffix")
+    lines = [f"{k}[{v},type=int]" for k, v in sorted(variables.items())]
+    edges: list[str] = []
+    for table in model["tables"].values():
+        child, *parents = table["axes"]
+        edges.extend(f"{symbol(axis)}>{symbol(child)}" for axis in parents)
+    return (
+        "## StateSpaceBlock\n\n"
+        + "\n".join(lines)
+        + "\n\n## Connections\n\n"
+        + "\n".join(sorted(edges))
+        + "\n\n"
+    )
+
+
+def read_timed_spec(source: Path) -> dict[str, Any] | None:
+    """Admit the timed profile only when its GNN projection and source agree."""
+    if source.suffix.lower() != ".md":
+        return None
+    body = source.read_text(encoding="utf-8-sig")
+    if "TimedCategorical" not in body:
+        return None
+    headings = list(re.finditer(r"(?m)^[ \t]*#{1,6}[ \t]+([^\n]+)", body))
+    labels = [match[1].strip() for match in headings]
+    if "TimedCategorical" not in labels:
+        return None
+    required = {
+        "GNNVersionAndFlags",
+        "GNNSection",
+        "ModelName",
+        "StateSpaceBlock",
+        "Connections",
+        "TimedCategorical",
+    }
+    if (
+        body[: headings[0].start()].strip()
+        or set(labels) - {"ModelAnnotation"} != required
+        or len(set(labels)) != len(labels)
+        or any(not match[0].startswith("## ") for match in headings)
+    ):
+        raise ValueError("TimedCategorical requires one standalone GNN v1 model")
+    sections = {}
+    for i, match in enumerate(headings):
+        end = headings[i + 1].start() if i + 1 < len(headings) else len(body)
+        sections[labels[i]] = body[match.end() : end].strip()
+    if (
+        sections["GNNSection"] != "ActInfPOMDP"
+        or sections["GNNVersionAndFlags"] != "GNN v1"
+        or not sections["ModelName"]
+        or "\n" in sections["ModelName"]
+    ):
+        raise ValueError("Expected a named GNN v1 ActInfPOMDP")
+    model = json.loads(sections["TimedCategorical"], object_pairs_hook=_unique_keys)
+    if not isinstance(model, dict):
+        raise ValueError("Expected an object in TimedCategorical")
+    try:
+        projection = timed_declarations(model)
+    except (KeyError, ValueError, TypeError, AttributeError) as exc:
+        raise ValueError(f"Invalid TimedCategorical axes or domains: {exc}") from exc
+
+    def records(value: str) -> list[str]:
+        return sorted(line.strip() for line in value.splitlines() if line.strip())
+
+    variables, edges = projection.removeprefix("## StateSpaceBlock").split(
+        "## Connections"
+    )
+    if records(sections["StateSpaceBlock"]) != records(variables) or records(
+        sections["Connections"]
+    ) != records(edges):
+        raise ValueError("GNN declarations disagree with the timed projection")
+    return {"model_name": source.stem, "timed_categorical": model}
+
+
 def _rehydrate_file_backed_parse_summary(
     gnn_spec: Dict[str, Any],
     *,
@@ -140,6 +234,9 @@ def _rehydrate_file_backed_parse_summary(
     from gnn.extract.pomdp_extractor import extract_pomdp_from_file
     from gnn.render.pomdp_processor import pomdp_to_gnn_spec
 
+    timed = read_timed_spec(source_path)
+    if timed is not None:
+        return timed
     pomdp_space = extract_pomdp_from_file(source_path, strict_validation=True)
     if pomdp_space is None:
         raise ValueError(

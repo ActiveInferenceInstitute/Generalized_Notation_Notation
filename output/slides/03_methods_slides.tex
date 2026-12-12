@@ -552,7 +552,7 @@ tan row (Stan, ngc-learn) is declared by that family but sits outside
 the maintained set, so it is never profiled; a red Render-Subdir cell
 would mean a registry entry with no subdirectory. The table is read
 directly from src/gnn/render/framework\_registry.py and the model-family
-manifest at commit 0fa7a0a80, and its footer summarizes the row counts.
+manifest at commit 9317defb6, and its footer summarizes the row counts.
 Take-away: registration, render presence, and profiling status are three
 different claims, and the table keeps them
 apart.}]{../figures/gnn_backend_capability_matrix.png}
@@ -586,7 +586,7 @@ family but sits outside the maintained set, so it is never profiled; a
 red Render-Subdir cell would mean a registry entry with no subdirectory.
 The table is read directly from
 \breaktt{src/gnn/render/framework\_registry.py} and the model-family
-manifest at commit \texttt{0fa7a0a80}, and its footer summarizes the row
+manifest at commit \texttt{9317defb6}, and its footer summarizes the row
 counts. Take-away: registration, render presence, and profiling status
 are three different claims, and
 
@@ -690,6 +690,48 @@ control --- is the common substrate the renderer attempts to preserve;
 where a backend cannot express a kind faithfully, GNN records that
 boundary as an explicit unsupported status rather than treating all
 registered backends as equivalent.
+\end{frame}
+
+\begin{frame}[fragile,allowframebreaks]{When a recorded choice is
+evidence}
+\protect\phantomsection\label{when-a-recorded-choice-is-evidence}
+An action and an observed response can have equally many values.
+Interchanging them then preserves the tensor shape while changing the
+distribution. The optional \breaktt{TimedCategorical} profile identifies
+each axis by variable, role, time offset and size. The renderer checks
+the declared edges and domains, then forms a joint state
+\(s_t=(x_t,y_t)\) for the example in
+\breaktt{tests/render/fixtures/timed/choice-3.md}. Its transition uses
+the applied control \(u_t\) for \(x_{t+1}\) and the recorded outcome
+\(r_t\) for \(y_{t+1}\). Its emission for a recorded pair is
+\(Q(q_t\mid s_t) A(r_t\mid s_t,q_t)\). The axis order of \(A\) places
+the observed choice between the latent factors.
+
+\end{frame}
+
+\begin{frame}[fragile,allowframebreaks]{When a recorded choice is
+evidence}
+Consider a forecast with state weights \(w_s\) after advancing the last
+filtered state under a candidate control and the last recorded feedback.
+Setting the choice to \(q\) gives the outcome distribution
+\(\sum_s w_s A(r\mid s,q)\). Observing that choice replaces each weight
+by \(w_s Q(q\mid s)/\sum_j w_j Q(q\mid j)\) when the denominator is
+positive. This distinction can change the decision that maximizes
+expected utility. The score measures one step of expected utility and
+has no epistemic term.
+
+\end{frame}
+
+\begin{frame}[fragile,allowframebreaks]{When a recorded choice is
+evidence}
+For fixed traces, the generated RxInfer.jl program smooths the joint
+categorical chain and repeats inference on prefixes to recover filtering
+distributions. A separate forward and backward calculation checks the
+native likelihoods and marginals. The program stops on numerical
+disagreement. The replay in
+\breaktt{tests/render/test\_timed\_rxinfer.py} also compares predictions
+with independent finite sums. Joint enumeration limits this method to
+small models.
 \end{frame}
 
 \subsection{Execution}\label{execution}
@@ -885,7 +927,7 @@ Auto-Injection}\label{reproducibility-and-auto-injection}
 Auto-Injection}
 Every count reported in this manuscript is emitted by the producer
 \breaktt{scripts/z\_generate\_manuscript\_variables.py} from the
-repository state at commit \texttt{0fa7a0a80}, not typed by hand. The
+repository state at commit \texttt{9317defb6}, not typed by hand. The
 producer reads that commit's source surfaces directly --- the step
 modules, the source tree, the model-family manifest, and the framework
 registry --- together with the project's maintained ledgers, notably the
