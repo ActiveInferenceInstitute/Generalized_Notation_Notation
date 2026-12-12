@@ -870,7 +870,7 @@ class BaseGNNParser(ABC):
         default_type: Optional[str] = None,
         default_description: Optional[str] = None,
     ) -> list[Parameter]:
-        """Restore authored sections and literal metadata, including legacy type keys."""
+        """Restore authored sections and literal metadata, accepting both type_hint and param_type."""
         return [
             Parameter(
                 name=entry["name"],
