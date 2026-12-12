@@ -198,6 +198,20 @@ def test_environment_report_calls_a_v1_manifest_unmeasured(tmp_path: Path) -> No
     assert "UNAVAILABLE" in report
 
 
+def test_tinytex_root_survives_home_redaction(tmp_path: Path) -> None:
+    log = tmp_path / "output/pdf/_combined_manuscript.log"
+    log.parent.mkdir(parents=True)
+    log.write_text(
+        "(/Users/author/Library/TinyTeX/texmf-dist/tex/latex/base/article.cls)\n"
+        "(/Users/author/Library/TinyTeX-backup/texmf-dist/unrelated.cls)\n",
+        encoding="utf-8",
+    )
+    render_custody.prepare_render_artifacts(tmp_path)
+    assert "author" not in log.read_text(encoding="utf-8")
+    observed = render_custody.observed_render_environment(tmp_path)
+    assert observed["tex_roots"] == ["/Library/TinyTeX/texmf-dist"]
+
+
 def test_environment_report_reads_the_engine_banner_and_the_profile(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
