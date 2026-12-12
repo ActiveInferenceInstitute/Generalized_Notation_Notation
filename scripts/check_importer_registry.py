@@ -46,6 +46,7 @@ import base64
 import hashlib
 import json
 import re
+import runpy
 import subprocess
 import sys
 from pathlib import Path
@@ -60,9 +61,9 @@ from typing import (
     TypedDict,
 )
 
-from gnn.release_version import is_release_tag
-
 ROOT = Path(__file__).resolve().parents[1]
+_version_tools = runpy.run_path(str(ROOT / "src/gnn/release_version.py"))
+is_release_tag = _version_tools["is_release_tag"]
 REGISTRY = ROOT / "docs" / "downstream" / "importers.json"
 PROSE = ROOT / "docs" / "downstream" / "README.md"
 BOOTSTRAP = ROOT / "interop" / "gnn_bootstrap.py"
