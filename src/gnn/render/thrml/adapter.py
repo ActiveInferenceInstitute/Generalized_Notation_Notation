@@ -376,7 +376,7 @@ def build_thrml_payload(
                     "flat categorical mapping cannot omit additional declared matrices"
                 )
             selected = gnn_spec
-        elif any(re.fullmatch(r"B_f\d+", str(key)) for key in matrices):
+        elif any(str(key).startswith("B_") for key in matrices):
             selected = _compose_factors(gnn_spec, matrices, schedule)
         else:
             selected = _compose_modalities(gnn_spec, matrices, schedule)

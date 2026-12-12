@@ -262,6 +262,47 @@ class _CompatibilityValidationMixin(_POMDPProcessorSupportMixin):
             except ValueError as exc:
                 return {"compatible": False, "reason": str(exc), "warnings": warnings}
 
+        if framework == "bnlearn":
+            from gnn.render.bnlearn.source_program import require_joint_tables
+
+            try:
+                require_joint_tables(
+                    {
+                        **(pomdp_space.initial_parameterization or {}),
+                        **(pomdp_space.matrices or {}),
+                    }
+                )
+            except ValueError as exc:
+                return {
+                    "compatible": False,
+                    "unsupported": True,
+                    "reason": str(exc),
+                    "warnings": warnings,
+                }
+
+        if framework == "thrml" and any(
+            key.startswith("B_") for key in (pomdp_space.matrices or {})
+        ):
+            # Named factored tables can be perfectly valid POMDPs yet outside
+            # stock Gibbs support. Use the renderer's own bounded composition
+            # and support checks before promising compatibility or writing files.
+            from gnn.render.thrml import UnsupportedTHRMLModel, build_thrml_payload
+
+            try:
+                source = self._pomdp_to_gnn_spec(
+                    pomdp_space, preserve_discrete_structure=True
+                )
+                build_thrml_payload(source)
+            except UnsupportedTHRMLModel as exc:
+                return {
+                    "compatible": False,
+                    "unsupported": True,
+                    "reason": f"unsupported-thrml: {exc}",
+                    "warnings": warnings,
+                }
+            except ValueError as exc:
+                return {"compatible": False, "reason": str(exc), "warnings": warnings}
+
         # Framework-specific checks
         if framework == "rxinfer" and not config["supports_multi_modality"]:
             if pomdp_space.num_observations > 1:  # This is a simplistic check
