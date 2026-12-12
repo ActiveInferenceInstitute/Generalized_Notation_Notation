@@ -9,7 +9,8 @@ This module provides comprehensive execution and analysis capabilities for Activ
 - `__init__.py` - Module initialization and exports
 
 ### Julia Analysis Suite
-- `activeinference_runner.jl` - Main ActiveInference.jl runner script
+- `activeinference_runner.jl` - Standalone examples with CSV traces
+- `test_runner.jl` - Native checks on the standalone examples and locked project
 - `adaptive_precision_attention.jl` - Adaptive precision and attention mechanisms
 - `counterfactual_reasoning.jl` - Counterfactual reasoning analysis
 - `export_enhancement.jl` - Export capabilities
@@ -100,6 +101,55 @@ julia --project=src/gnn/execute/activeinference_jl --startup-file=no \
 pins `Distributions = "0.25.100 - 0.25.125"`. `setup_environment.jl`
 patches the installed ReverseDiff ext file (chmod + rewrite) **before**
 validation triggers precompilation, so the environment builds on a clean machine.
+
+## Standalone examples
+
+After setup, run these commands from the repository root.
+
+```bash
+project=src/gnn/execute/activeinference_jl
+julia --startup-file=no --project="$project" "$project/activeinference_runner.jl" output/examples
+julia --startup-file=no --project="$project" "$project/test_runner.jl"
+```
+
+The optional output parent defaults to the current directory. Each run creates
+a fresh subdirectory and prints its path. The runner imports the installed
+packages without changing dependencies. A failed example returns a nonzero
+process status. The native test checks the project and manifest bytes, CSV
+shapes and reported values.
+
+The basic example samples the initial hidden state from D, observations from
+A and the next state from the action-dependent column of B. Its trace records
+the agent's estimated probability of state one. The learning example records
+the entrywise L1 distance between the learned and true likelihood matrices
+before and after each update. The error can increase. The planning example
+sums the realized preference values over five actions per trial. Only the
+corresponding example emits each metric. These CSVs are demonstration outputs
+and are separate from Step 12's rendered model results.
+
+### Comparing the binary filters
+
+Read `data_traces/binary_filter_comparison.csv` alongside the original
+four-column trace. At step $t$ the agent observes $o_t$ and estimates the
+state. The sampled action $u_t$ then controls the transition to step $t+1$.
+Both columns use that same observation and action history. Each filter
+propagates its own posterior through the same transition matrix.
+
+* `native_state_1` records the agent's actual estimate. In this binary,
+  single-factor example ActiveInference.jl 0.1.2 initializes the factor
+  uniformly and weights each log likelihood by one half. This gives an
+  update proportional to the prior times the square root of the likelihood.
+* `exact_state_1` uses the ordinary finite Bayes filter. Multiply the
+  predictive probabilities by the likelihood row, normalize, record the
+  first component, then multiply by the selected transition matrix. This
+  calculation does not select actions or consume random draws.
+
+For instance, given equal priors and observation one, the likelihood row
+is $(0.8,0.2)$. The native state-one probability is $2/3$ and the exact
+probability is $4/5$. The native test checks both trajectories using integer
+odds at every step. Recheck the native update when changing the dependency
+pin. This comparison applies only to the stated example and does not
+estimate how a different policy would perform.
 
 ## Analysis Types
 
