@@ -182,6 +182,12 @@ if first.__name__.startswith('gnn.types'):
     assert 'gnn.parsers' not in sys.modules
     assert 'gnn.parsers.common' not in sys.modules
     assert 'ParseResult' in dir(first)
+    from gnn.types import GNNFormat, GNNInternalRepresentation, ParseResult
+    from gnn.types import syntax
+    assert GNNFormat is syntax.GNNFormat
+    assert ParseResult(model=GNNInternalRepresentation(model_name='Reader')).success
+    for package in ('gnn.parsers', 'gnn.schema_validator'):
+        assert not any(m == package or m.startswith(package + '.') for m in sys.modules)
 
 # Protocol-zero globals record the former import paths.
 legacy_result = pickle.loads(b'cgnn.types.definitions\\nParseResult\\n.')
@@ -196,6 +202,17 @@ assert common.GNNFormat is types.GNNFormat
 assert common.GNNInternalRepresentation is types.GNNInternalRepresentation
 assert ParseResult.__module__ == 'gnn.parsers.common'
 
+from gnn.types import syntax
+for name in (
+    'GNNFormat', 'VariableType', 'DataType', 'ConnectionType', 'ASTNode',
+    'Variable', 'Connection', 'Parameter', 'Equation', 'TimeSpecification',
+    'OntologyMapping', 'Section', 'GNNInternalRepresentation', 'ASTVisitor',
+    'ParseResult',
+):
+    cls = getattr(syntax, name)
+    assert cls is getattr(common, name)
+    assert cls.__module__ == 'gnn.parsers.common'
+    assert pickle.loads(pickle.dumps(cls)) is cls
 assert legacy_result is ParseResult
 assert legacy_format is common.GNNFormat
 model = types.GNNInternalRepresentation(model_name='Alias compatibility')

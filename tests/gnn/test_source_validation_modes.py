@@ -90,3 +90,30 @@ def test_directory_and_undecodable_file_report_invalidity(tmp_path):
     source.write_bytes(b"\xff\xfe")
     assert validate_gnn_source(source)["is_valid"] is False
     assert source.read_bytes() == b"\xff\xfe"
+
+
+def test_injected_validator_uses_the_same_markdown_staging_and_level():
+    from gnn.schema_validator.validator import GNNValidator
+
+    original = SAMPLE.read_text(encoding="utf-8")
+    visited = []
+
+    class ObservedValidator(GNNValidator):
+        def validate_file(self, file_path, *, validation_level=None):
+            visited.append(
+                (file_path, validation_level, file_path.read_text(encoding="utf-8"))
+            )
+            return super().validate_file(file_path, validation_level=validation_level)
+
+    expected = validate_gnn_syntax(SAMPLE, "basic")
+    for source, literal in ((SAMPLE, False), (original, True)):
+        assert (
+            validate_gnn_syntax(
+                source, "basic", is_content=literal, validator_factory=ObservedValidator
+            )
+            == expected
+        )
+    assert len(visited) == 2
+    for path, level, content in visited:
+        assert content == original and level == "basic"
+        assert path.name == "content.md" and not path.exists()

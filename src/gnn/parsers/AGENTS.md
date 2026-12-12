@@ -10,7 +10,8 @@ Multi-format I/O for GNN: **23** `GNNFormat` values, **23** parsers, **22** seri
 - **`gnn.parsers.basic`** — structural/formal parse surface (`GNNFormalParser`, `parse_gnn_formal`, `validate_gnn_syntax`, `GNNFormatSpec`). Its same-named `GNNParsingSystem` is not re-exported from the package; use `gnn.parsers.basic.GNNParsingSystem` explicitly.
 - **`frontmatter.py`** — `parse_frontmatter` / `has_frontmatter`.
 - **`PARSER_REGISTRY` / `SERIALIZER_REGISTRY`** — maps `GNNFormat` to concrete classes.
-- **`GNNFormat`**, **`GNNParser`** (protocol) — **`common.py`**.
+- **`common.py`** defines the `GNNParser` protocol and re-exports `GNNFormat`, syntax nodes and `ParseResult` from `gnn.types.syntax`.
+- `validate_gnn_syntax` takes a keyword-only `validator_factory` for applications that supply a file validator. The package root constructs the standard validator on demand.
 
 ## Section headings
 

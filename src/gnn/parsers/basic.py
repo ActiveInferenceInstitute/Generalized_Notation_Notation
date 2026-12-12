@@ -5,12 +5,10 @@ GNN parser module for GNN pipeline.
 
 import tempfile
 from pathlib import Path
-from typing import Any, Callable, Dict, List, Optional, Tuple, Union, cast
+from typing import Any, Callable, Dict, List, Optional, Protocol, Tuple, Union, cast
 
-# Single authoritative definitions live in gnn/types/definitions.py (import from
-# the implementation module, not the package facade, to keep the parsers <-> types
-# import graph acyclic at runtime).
-from gnn.types.definitions import ParsedGNN, ValidationLevel
+from gnn import _create_default_validator
+from gnn.types.definitions import ParsedGNN, ValidationLevel, ValidationResult
 
 
 class _GNNParseAccumulator:
@@ -269,11 +267,18 @@ def get_parse_tree_visualization(content: str) -> str:
     return GNNFormalParser().visualize_parse_tree(content)
 
 
+class _FileValidator(Protocol):
+    def validate_file(
+        self, file_path: Path, *, validation_level: Union[ValidationLevel, str, None]
+    ) -> ValidationResult: ...
+
+
 def validate_gnn_syntax(
     file_path_or_content: Union[str, Path],
     validation_level: Union[ValidationLevel, str, None] = ValidationLevel.STANDARD,
     *,
     is_content: bool = False,
+    validator_factory: Callable[[], _FileValidator] = _create_default_validator,
     **kwargs: Any,
 ) -> Tuple[bool, List[str]]:
     """
@@ -312,6 +317,8 @@ def validate_gnn_syntax(
         is_content: Treat the input as literal text, including Path objects
             and strings that happen to name an existing file. No source path
             classification is performed in this mode.
+        validator_factory: Supply a file validator for this call. The package
+            default constructs a fresh formal validator on demand.
         **kwargs: Other options are accepted for backward compatibility and
             ignored.
 
@@ -328,11 +335,6 @@ def validate_gnn_syntax(
     ``"Validation error: ..."`` tuple; the probe now routes such input
     to content mode.
     """
-    # Function-local import: gnn.schema_validator.syntax imports gnn.parsers
-    # at module level, and gnn.parsers imports this module; a module-level
-    # import here would be an import cycle.
-    from gnn.schema_validator.validator import GNNValidator
-
     del kwargs  # accepted for backward compatibility; unused
 
     source_path: Optional[Path] = None
@@ -351,7 +353,7 @@ def validate_gnn_syntax(
         if path_exists:
             source_path = Path(file_path_or_content)
 
-    validator = GNNValidator()
+    validator = validator_factory()
 
     if source_path is not None:
         try:

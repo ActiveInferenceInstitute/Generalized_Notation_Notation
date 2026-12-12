@@ -8,8 +8,8 @@ from enum import Enum
 from typing import TYPE_CHECKING, Any, Dict, List, Optional, Tuple, Union
 
 if TYPE_CHECKING:
-    from gnn.parsers.common import GNNFormat, GNNInternalRepresentation
-    from gnn.parsers.common import ParseResult as ParseResult
+    from gnn.types.syntax import GNNFormat, GNNInternalRepresentation
+    from gnn.types.syntax import ParseResult as ParseResult
 
 
 class ValidationLevel(Enum):
@@ -225,7 +225,7 @@ class ComprehensiveTestReport:
 def __getattr__(name: str) -> Any:
     if name != "ParseResult":
         raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
-    from gnn.parsers.common import ParseResult
+    from gnn.types.syntax import ParseResult
 
     globals()[name] = ParseResult
     return ParseResult

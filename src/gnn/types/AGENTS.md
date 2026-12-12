@@ -27,20 +27,23 @@ schema validator).
 6. `RoundTripResult` — per-format pair round-trip outcome.
 7. `ComprehensiveTestReport` — format-matrix keyed test report.
 8. `GNNFormat`, `GNNInternalRepresentation` — re-exported from
-   `gnn.parsers.common`, their single authoritative definition.
+   `gnn.types.syntax` along with `ParseResult`.
 
 ## Module Structure
 
 - `__init__.py` — public re-export surface (`__all__`), with lazy aliases for
-  the parser-owned classes. The shared types load independently of the parsers.
+  the syntax classes. The shared types load independently of the parsers.
 - `definitions.py` — the dataclass definitions and the lazy `ParseResult`
-  re-export. Parser-owned types used in annotations are quoted.
+  re-export. Syntax types used in annotations are quoted.
+- `syntax.py` owns format and connection enums, the syntax tree, visitor
+  contract, internal representation and parse result. Keep the legacy
+  pickle globals in sync with the re-exports in `gnn.parsers.common`.
 
 ## Dependencies
 
 - The shared dataclasses use the standard library (`dataclasses`, `datetime`,
   `enum`, `typing`).
-- `gnn.parsers.common` supplies parser-owned classes on explicit access.
+- Importing any syntax type must leave parser and validator modules unloaded.
 
 ## Testing
 
