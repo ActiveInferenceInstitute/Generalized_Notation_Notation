@@ -88,3 +88,16 @@ def test_family_interpretability_markdown_is_compact(tmp_path: Path) -> None:
     assert "# Model Family Interpretability: demo-family" in markdown
     assert "Models with telemetry" in markdown
     assert "| Demo |" in markdown
+
+
+def test_analysis_exposes_shared_family_evidence() -> None:
+    from gnn.analysis import interpretability
+    from gnn.pipeline import family_evidence
+
+    for name in (
+        "TRACE_KEYS",
+        "build_family_interpretability_summary",
+        "build_model_interpretability_summary",
+        "render_family_interpretability_markdown",
+    ):
+        assert getattr(interpretability, name) is getattr(family_evidence, name)
