@@ -308,7 +308,7 @@ actually computes.
 
 \begin{frame}[fragile,allowframebreaks]{Supplemental Source Surface}
 The \texttt{docs/} tree is the prose and reference surface, comprising
-703 files of specification, tutorial, and design documentation for the
+704 files of specification, tutorial, and design documentation for the
 GNN language and its Active Inference grounding (Smékal and Friedman
 2023). It is the place to verify that a manuscript statement about GNN
 syntax or semantics matches the documented language rather than a
@@ -354,7 +354,7 @@ pin records and validates the member's specifications with the installed
 parser. Step By Step pins a Git revision in \texttt{pyproject.toml} and
 runs \texttt{gnn\ validate\ -\/-strict} on its authored models through
 its locked local gate. \breaktt{docs/downstream/importers.json} registers
-45 importers, of which 41 pin the v6.0.0 release by tag and commit.
+46 importers, of which 42 pin the v6.0.0 release by tag and commit.
 \breaktt{scripts/check\_importer\_registry.py} checks the registry
 against its prose form and this repository's tags without network
 access. The \texttt{-\/-online} mode compares each public row with the
