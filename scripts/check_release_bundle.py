@@ -38,6 +38,39 @@ def digest(path: Path) -> str:
         return hashlib.file_digest(handle, "sha256").hexdigest()
 
 
+def read_assets(
+    directory: Path, required: set[str], tag: str, revision: str
+) -> tuple[dict[str, Path], dict[str, Any]]:
+    """Accept the core bundle or the complete documented archive extension."""
+    archives = {
+        f"GNN-{tag}-offline-web.zip",
+        f"GNN-{tag}-source-{revision[:8]}.tar.gz",
+        f"GNN-{tag}-web.tar.gz",
+    }
+    entries = {entry.name: entry for entry in directory.iterdir()}
+    payloads = entries.keys() - {CHECKSUM_NAME}
+    if payloads not in (required, required | archives):
+        raise ValueError("the release bundle has missing or unexpected assets")
+    if any(not file.is_file() or file.is_symlink() for file in entries.values()):
+        raise ValueError("release assets must be regular files")
+
+    receipt = json.loads(entries[RECEIPT_NAME].read_bytes())
+    if not isinstance(receipt, dict):
+        raise ValueError("the qualification must be a JSON object")
+    if "additional_downloads" in receipt or payloads != required:
+        declared = receipt.get("additional_downloads")
+        if (
+            payloads != required | archives
+            or not isinstance(declared, dict)
+            or declared.keys() != archives
+        ):
+            raise ValueError("additional downloads must match the complete archive set")
+        for name in sorted(archives):
+            if declared[name] != digest(entries[name]):
+                raise ValueError(f"additional download hash differs for {name}")
+    return entries, receipt
+
+
 def verify_bundle(checkout: Path, directory: Path, revision: str) -> bytes:
     if not re.fullmatch(r"[a-f0-9]{40}", revision):
         raise ValueError("the release revision must be a full Git commit")
@@ -57,13 +90,7 @@ def verify_bundle(checkout: Path, directory: Path, revision: str) -> bytes:
     source_manifest = f"{tag}-source-manifest.json"
     bootstrap = "gnn_bootstrap.py"
     expected = {wheel, sdist, pdf, source_manifest, bootstrap, RECEIPT_NAME}
-    entries = {entry.name: entry for entry in directory.iterdir()}
-    if entries.keys() - {CHECKSUM_NAME} != expected:
-        raise ValueError("the release bundle has missing or unexpected assets")
-    if any(not file.is_file() or file.is_symlink() for file in entries.values()):
-        raise ValueError("release assets must be regular files")
-
-    receipt: dict[str, Any] = json.loads(entries[RECEIPT_NAME].read_bytes())
+    entries, receipt = read_assets(directory, expected, tag, revision)
     tree = git(checkout, "rev-parse", "HEAD^{tree}").decode().strip()
     producer = receipt["qualified_revision"]
     if not isinstance(producer, str) or not re.fullmatch(r"[a-f0-9]{40}", producer):
@@ -105,7 +132,9 @@ def verify_bundle(checkout: Path, directory: Path, revision: str) -> bytes:
     if entries[pdf].read_bytes() != git(checkout, "show", f"HEAD:{MANUSCRIPT}"):
         raise ValueError("the release manuscript differs from the accepted Git tree")
 
-    digests = {name: digest(entries[name]) for name in sorted(expected)}
+    digests = {
+        name: digest(entries[name]) for name in sorted(entries.keys() - {CHECKSUM_NAME})
+    }
     distribution = receipt["distribution"]
     if distribution["artifacts_sha256"] != {
         "wheel": digests[wheel],
