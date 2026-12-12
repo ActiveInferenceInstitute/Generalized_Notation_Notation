@@ -45,6 +45,7 @@ import argparse
 import contextlib
 import hashlib
 import json
+import re
 import sys
 from importlib import metadata
 from importlib.resources import files
@@ -101,12 +102,33 @@ def gnn_identity() -> Dict[str, Optional[str]]:
     installed_reader = Path(str(dist.locate_file("gnn/model_record.py"))).resolve()
     if installed_reader == Path(__file__).resolve():
         identity["version"] = dist.version
-        raw = dist.read_text("direct_url.json")
-        if raw:
-            identity["commit"] = (json.loads(raw).get("vcs_info") or {}).get(
-                "commit_id"
-            )
+        if dist.version == gnn.__version__:
+            identity["commit"] = _origin_commit(dist)
     return identity
+
+
+def _origin_commit(dist: metadata.Distribution) -> Optional[str]:
+    from gnn.importers import UPSTREAM_REPOSITORY, _json_object, _normalize_repository
+
+    try:
+        raw = dist.read_text("direct_url.json")
+        origin = json.loads(raw, object_pairs_hook=_json_object) if raw else None
+    except (ValueError, OSError):
+        return None
+    if not isinstance(origin, dict) or (
+        _normalize_repository(origin.get("url"), allow_bare=False)
+        != UPSTREAM_REPOSITORY
+    ):
+        return None
+    vcs = origin.get("vcs_info")
+    if not isinstance(vcs, dict) or vcs.get("vcs") != "git":
+        return None
+    commit = vcs.get("commit_id")
+    return (
+        commit
+        if isinstance(commit, str) and re.fullmatch(r"[0-9a-f]{40}", commit)
+        else None
+    )
 
 
 def declaration_brackets(state_space_block: str, name: str) -> Optional[str]:
@@ -306,13 +328,37 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     parser.add_argument(
         "--compact", action="store_true", help="print compact JSON on one line"
     )
+    parser.add_argument(
+        "--expected-version", help="require the exact distribution version"
+    )
+    parser.add_argument(
+        "--expected-commit", help="require the exact installed Git revision"
+    )
     args = parser.parse_args(argv)
+    if (args.expected_version is None) != (args.expected_commit is None):
+        parser.error("--expected-version and --expected-commit must be used together")
+    if args.expected_commit is not None and not re.fullmatch(
+        r"[0-9a-f]{40}", args.expected_commit
+    ):
+        parser.error("--expected-commit requires a full lowercase Git commit")
 
     out = sys.stdout
     payload: Dict[str, Any]
     with contextlib.redirect_stdout(sys.stderr):
         try:
-            payload = read_model(args.file)
+            if args.expected_commit is not None and gnn_identity() != {
+                "version": args.expected_version,
+                "commit": args.expected_commit,
+            }:
+                payload = {
+                    "status": "error",
+                    "error": {
+                        "type": "ReaderIdentityMismatch",
+                        "message": "installed reader does not match the expected version and commit",
+                    },
+                }
+            else:
+                payload = read_model(args.file)
         except (OSError, UnicodeDecodeError) as exc:
             payload = {
                 "status": "error",

@@ -5,9 +5,10 @@ Use this page for publication, [TO-DO.md](../../TO-DO.md) for future scope, and
 
 ## Release Management
 
-Package versions follow semantic versioning: patch releases repair compatible
-behavior and documentation, minor releases add compatible capabilities, and major
-releases carry breaking changes. A roadmap target does not establish publication.
+New releases use the UTC [calendar version](../VERSION_MAP.md#calendar-versioning).
+Use the PEP 440 spelling for package metadata and the padded date for the
+Git tag. Compare the changelog and stable contracts before updating a consumer.
+A roadmap target does not establish publication.
 The accepted Git tag and directly verified public assets define each release.
 
 ## Quick Navigation

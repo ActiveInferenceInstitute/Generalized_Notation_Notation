@@ -1,6 +1,6 @@
 # TO-DO — GNN next steps
 
-Updated for the GNN 6.0.0 release.
+Updated for the GNN 2026.12.12 candidate.
 Current software version is owned by [pyproject.toml](pyproject.toml).
 [GitHub release records](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/releases)
 own exact tags, accepted sources, checks and public artifacts. Version metadata

@@ -98,8 +98,30 @@ and matrix provenance needed for the intended computation. The CLI returns
 a separate `{"status":"error","error":{"type":...,"message":...}}` object for
 unreadable or non-UTF-8 input. The [worked examples](../../examples/model_records/README.md)
 show both kinds of exit 1 and a success. A source checkout can shadow an
-installed wheel. The reader reports a distribution commit only when the
-installed distribution owns the reader that ran.
+installed wheel.
+
+### Read with a pinned release
+
+Resolve the reviewed public tag to its full Git commit and compare that commit
+with the release evidence. Install from the public repository at that commit in
+a clean interpreter. The command below takes the reviewed values in
+`GNN_RELEASE_COMMIT` and `GNN_PACKAGE_VERSION`.
+
+```bash
+uv pip install "generalized-notation-notation @ git+https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation.git@${GNN_RELEASE_COMMIT}"
+python -m gnn.model_record MODEL.md --compact \
+  --expected-version "$GNN_PACKAGE_VERSION" --expected-commit "$GNN_RELEASE_COMMIT"
+```
+
+The reader reports the Git commit when the installed distribution owns the
+reader file, its package and runtime versions agree, and its installed origin
+metadata names the upstream Git repository and an exact commit. The two
+expected-identity options must be supplied together. If identity differs or
+is missing, the command exits 1 with `ReaderIdentityMismatch` in the CLI
+error object. Wheel and source-checkout runs can emit a record with a null
+commit when identity options are omitted. Source admission using the trusted
+bootstrap and manifest remains available through the
+[importer conformance guide](interop.md#frozen-pre-import-resources).
 
 For typed consumers, `gnn.extract.pomdp_extractor` exports
 `extract_pomdp_from_file`, `extract_pomdp_from_content`, `POMDPStateSpace`,

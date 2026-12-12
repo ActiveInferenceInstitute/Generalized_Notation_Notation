@@ -15,6 +15,8 @@ from zipfile import BadZipFile
 
 from check_distribution_artifacts import wheel_inventory
 
+from gnn.release_version import tag_for_package_version
+
 RECEIPT_NAME = "release-qualification.json"
 CHECKSUM_NAME = "SHA256SUMS"
 MANUSCRIPT = "output/pdf/GeneralizedNotationNotation_combined.pdf"
@@ -47,13 +49,12 @@ def verify_bundle(checkout: Path, directory: Path, revision: str) -> bytes:
 
     project = tomllib.loads(git(checkout, "show", "HEAD:pyproject.toml").decode())
     version = project["project"]["version"]
-    if not re.fullmatch(r"(0|[1-9][0-9]*)(\.(0|[1-9][0-9]*)){2}", version):
-        raise ValueError("the release bundle requires a stable package version")
+    tag = tag_for_package_version(version)
 
     wheel = f"generalized_notation_notation-{version}-py3-none-any.whl"
     sdist = f"generalized_notation_notation-{version}.tar.gz"
-    pdf = f"GNN-v{version}-manuscript.pdf"
-    source_manifest = f"v{version}-source-manifest.json"
+    pdf = f"GNN-{tag}-manuscript.pdf"
+    source_manifest = f"{tag}-source-manifest.json"
     bootstrap = "gnn_bootstrap.py"
     expected = {wheel, sdist, pdf, source_manifest, bootstrap, RECEIPT_NAME}
     entries = {entry.name: entry for entry in directory.iterdir()}
