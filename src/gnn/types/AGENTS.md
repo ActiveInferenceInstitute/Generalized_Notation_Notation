@@ -36,7 +36,7 @@ schema validator).
 - `definitions.py` — the dataclass definitions and the lazy `ParseResult`
   re-export. Syntax types used in annotations are quoted.
 - `syntax.py` owns format and connection enums, the syntax tree, visitor
-  contract, internal representation and parse result. Keep the legacy
+  contract, internal representation and parse result. Keep the existing
   pickle globals in sync with the re-exports in `gnn.parsers.common`.
 
 ## Dependencies
