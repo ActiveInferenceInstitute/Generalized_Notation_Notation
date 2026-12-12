@@ -214,8 +214,9 @@ class UnifiedGNNParser:
         """
         Detect format from file content analysis.
 
-        Reads the first 2000 characters of the file and applies the shared
-        :func:`detect_gnn_format_from_content` heuristic.
+        Read 2,000 characters by default. For comment-led Coq, Z and Maxima
+        preambles only, look ahead up to 65,536 characters in total so the
+        detector can distinguish a long comment from the following body.
 
         Args:
             file_path: Path to analyze
@@ -226,6 +227,14 @@ class UnifiedGNNParser:
         try:
             with file_path.open(encoding="utf-8", errors="ignore") as stream:
                 sample = stream.read(2000)
+                if len(sample) == 2000 and sample.lstrip().startswith(
+                    (
+                        "(* GNN Model: ",
+                        "% Z Notation Specification for ",
+                        "/* GNN Maxima */",
+                    )
+                ):
+                    sample += stream.read(65536 - len(sample))
         except OSError as e:
             logger.debug(
                 f"Format detection from content failed, defaulting to MARKDOWN: {e}"
