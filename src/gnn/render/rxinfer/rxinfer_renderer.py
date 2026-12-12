@@ -63,7 +63,12 @@ class RxInferRenderer:
         try:
             from gnn.extract.pomdp_extractor import extract_pomdp_from_file
             from gnn.render.pomdp_processor import POMDPRenderProcessor
+            from gnn.render.processor.parsing import read_timed_spec
 
+            timed = read_timed_spec(gnn_file_path)
+            if timed is not None:
+                ok, message, _ = render_gnn_to_rxinfer(timed, output_path, self.options)
+                return ok, message
             pomdp_space = extract_pomdp_from_file(gnn_file_path, strict_validation=True)
             if pomdp_space is None:
                 raise ValueError(f"No valid POMDP matrices found in {gnn_file_path}")
@@ -140,6 +145,13 @@ class RxInferRenderer:
         Returns:
             Generated Julia code string
         """
+        if "timed_categorical" in gnn_spec:
+            from gnn.render.rxinfer.timed_trace import generate_timed_script
+
+            if self.options:
+                raise ValueError("TimedCategorical does not accept simulation options")
+            return generate_timed_script(gnn_spec["timed_categorical"])
+
         # A composed spec declares more than one render family: rendering the
         # single winner (e.g. the discrete multi-agent strategy against an
         # F/H/Q/R parameterization) would fabricate the wrong family or fail
@@ -260,6 +272,9 @@ def render_gnn_to_rxinfer(
 
         message = f"Generated RxInfer.jl simulation script: {output_path}"
         warnings: list[Any] = []
+
+        if "timed_categorical" in gnn_spec:
+            return True, message, warnings
 
         # Check for potential issues
         if not (

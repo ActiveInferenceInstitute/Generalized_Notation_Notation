@@ -8,6 +8,92 @@ This module renders validated GNN POMDP specifications to executable RxInfer.jl 
 - Step 11 calls this renderer through `render.pomdp_processor.POMDPRenderProcessor`.
 - `render_gnn_spec(..., "rxinfer", ...)` routes to the same canonical renderer for POMDP specs.
 
+## Fixed traces with observed parents
+
+When a transition depends on the previous observed outcome, its last axis can
+look exactly like an action axis. `TimedCategorical` uses the declared name,
+role and time on every axis. The same method represents a response whose
+likelihood depends on a choice observed earlier in the same slice.
+
+From the repository root, use [the recorded-choice model](../../../../tests/render/fixtures/timed/choice-3.md).
+Use a Julia environment with RxInfer, Distributions and JSON. The checked
+scientific profile uses Julia 1.13.2 with RxInfer 6.1.0. A second run uses Julia 1.12.7.
+
+```bash
+model=tests/render/fixtures/timed/choice-3.md
+uv run --frozen --no-sync gnn validate "$model" --strict
+uv run --frozen --no-sync gnn render "$model" --framework rxinfer --output output/choice.jl --json
+julia --startup-file=no --project=src/gnn/execute/rxinfer output/choice.jl
+```
+
+The standalone script prints one `gnn_timed_categorical_v1` JSON object.
+It reports inference mode, Julia and RxInfer versions, source axes, state
+order, prefix probabilities, likelihood, filtered and smoothed joint
+distributions and one-step forecasts. This opt-in route ends with the
+standalone replay. The standard Step 12 simulation schema and its plots
+apply to the simulation strategies described below.
+
+### Authoring a trace
+
+Use a single GNN v1 ActInfPOMDP Markdown source. Alongside `ModelName`,
+`GNNSection`, `GNNVersionAndFlags`, `StateSpaceBlock` and `Connections`,
+include an unfenced JSON object in a `## TimedCategorical` section.
+`ModelAnnotation` is optional. Each state has a corresponding `_next`
+variable. The renderer checks variable lines and directed edges against
+the projection returned by `gnn.render.processor.parsing.timed_declarations`.
+Check the ordered axes at render time even after ordinary syntax validation.
+
+| Field | Meaning |
+|---|---|
+| `profile`, `storage` | A label and the literal `first-axis-fastest`. The label has no effect on routing. |
+| `state_order`, `domains` | Ordered latent names and all variable cardinalities. The rightmost factor changes fastest in joint output vectors. |
+| `action`, `choice`, `outcome` | One control name, an optional observed choice name or JSON null, and one observed outcome name. |
+| `prior` | An independent probability vector for each latent factor. |
+| `tables` | One table per latent or observed child. Every table supplies an ordered `axes` array and a flat `cells` array. |
+| `trace` | Zero-based observed indices for every slice and one control per intervening edge. |
+| `utility` | Finite utility per outcome in index order. The reported objective is expected utility. |
+
+Each axis has a `name`, `role` (latent, action or observed), `offset` and
+`size`. The first axis is the child. Latent children have offset 1. Every
+parent and observed child has offset 0. A transition can read any current
+latent factor, observed variable or control. The choice reads latent
+factors. The outcome can additionally read the current choice. This order
+excludes cycles. For `A[r,x,q,y]` one contiguous column gives the outcome
+law with the other three indices fixed. Encode probabilities as rational
+or decimal strings or integer zero and one. Every column must sum exactly
+to one. Floating point probabilities are rejected.
+
+The dense path admits 1–16 factors, 2–64 observations, at most 256 values
+per variable, and at least two values for an explicit choice. Table size,
+dense output and forecast work each have a one-million-cell limit. The
+renderer rejects impossible evidence and zero-mass candidate choices.
+RxInfer requires at least two joint latent states. Other backends return `unsupported-timed-categorical`. Existing action-only
+and Kronecker models keep their original routes.
+
+### Reading and checking a forecast
+
+The joint observation index is `q * outcome_size + r`. On a known history,
+the compound emission multiplies the choice and outcome likelihoods.
+A forecast advances through the final feedback under each possible control.
+For an entry keyed by `u,q`, `intervene` selects an outcome kernel and
+`observe` also reweights the predicted states by the likelihood of the
+choice. Check `choice_mass` before interpreting a conditional score.
+This one-step calculation does not optimize a policy or evaluate expected
+free energy.
+
+The program checks each prefix likelihood, each filter, all smoothed
+states and each forecast with independent high-precision arithmetic on
+the emitted arrays. A native probability floor can distort rare events.
+An inconsistency aborts the program before it prints a result. The
+relative tolerance is 1e-9. Probability vectors and utility scores also allow absolute
+error of 1e-11. The [native comparison](../../../../tests/render/test_timed_rxinfer.py)
+uses independently enumerated expectations. Supply a fresh output directory.
+
+```bash
+uv run --frozen --no-sync python tests/render/test_timed_rxinfer.py \
+  --project src/gnn/execute/rxinfer --out output/timed-validation
+```
+
 ## Contract
 
 The renderer consumes `canonical_pomdp_v1` data:
