@@ -12,8 +12,9 @@
 ## Input
 
 - `.jl` scripts from `output/11_render_output/<model>/rxinfer/` (genuine `@model pomdp_model` scripts)
-- Existing `*_config.toml` inputs remain accepted by the committed
-  `rxinfer_runner.jl` adapter; the pre-execution gate scans that Julia program.
+- Legacy `*_config.toml` files reach the committed `rxinfer_runner.jl`
+  diagnostic. The pre-execution gate scans that Julia program. Unsupported
+  TOML execution returns a nonzero status and produces no model results.
 
 ## Output
 
