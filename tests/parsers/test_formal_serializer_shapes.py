@@ -253,6 +253,18 @@ def test_extensionless_export_selects_its_own_reader(
     }
 
 
+@pytest.mark.parametrize("fmt", [GNNFormat.COQ, GNNFormat.Z_NOTATION, GNNFormat.MAXIMA])
+def test_comment_end_at_sample_boundary(
+    model: GNNInternalRepresentation, fmt: GNNFormat
+) -> None:
+    # Check every cut from inside the annotation through the first declaration.
+    carrier = SERIALIZER_REGISTRY[fmt]()
+    for n in range(1880, 2010):
+        annotated = replace(model, annotation="## ModelName\n" + "x" * n)
+        sample = carrier.serialize(annotated)[:2000]
+        assert detect_gnn_format_from_content(sample) is fmt, n
+
+
 @pytest.mark.parametrize(
     "text, fmt",
     [
@@ -278,6 +290,7 @@ def test_generated_headers_do_not_override_authored_content(
         "(* GNN Model: A *)\n(* any additional prose *)",
         "% Z Notation Specification for Probe\n% any additional prose",
         "/* GNN Maxima */",
+        "/* GNN Maxima */\n/* GNN Model: A */",
         "package gnn.categorical",
         "% Z Notation Specification for Probe",
         "---- MODULE EXAMPLE ----",

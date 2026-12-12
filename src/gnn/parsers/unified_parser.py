@@ -301,6 +301,24 @@ class UnifiedGNNParser:
         logger.info("Parser cache cleared")
 
 
+def _after_block_comments(text: str, opening: str, closing: str) -> str:
+    """Skip leading comments emitted with escaped nested delimiters.
+
+    A bounded sample may end inside a comment. Its apparent headings then
+    supply no evidence for Markdown. Advance by index to keep the scan linear.
+    """
+    offset = 0
+    while True:
+        while offset < len(text) and text[offset].isspace():
+            offset += 1
+        if not text.startswith(opening, offset):
+            return text[offset:]
+        end = text.find(closing, offset + len(opening))
+        if end < 0:
+            return ""
+        offset = end + len(closing)
+
+
 def detect_gnn_format_from_content(content: str) -> GNNFormat:
     """Infer the :class:`GNNFormat` of GNN content by structural markers.
 
@@ -333,18 +351,22 @@ def detect_gnn_format_from_content(content: str) -> GNNFormat:
         if first == "package gnn.categorical" and rest.startswith("object "):
             return GNNFormat.SCALA
         if first == "/* GNN Maxima */" and rest.startswith("/* GNN Model: "):
-            return GNNFormat.MAXIMA
+            body = _after_block_comments(content, "/*", "*/")
+            if not body.startswith("#"):
+                return GNNFormat.MAXIMA
         if first.startswith("% Z Notation Specification for "):
-            # A copied title and more comments may precede ordinary Markdown.
-            for line in rest.splitlines():
-                if line.strip() and not line.startswith("%"):
-                    if line.startswith("┌─ "):
-                        return GNNFormat.Z_NOTATION
-                    break
-            else:
-                # The sample can end partway through a long annotation.
-                if rest.startswith("% "):
-                    return GNNFormat.Z_NOTATION
+            # A copied title and comment lines may precede Markdown. A
+            # generated annotation instead prefixes every line with "%".
+            body = next(
+                (
+                    line.strip()
+                    for line in rest.splitlines()
+                    if line.strip() and not line.lstrip().startswith("%")
+                ),
+                "",
+            )
+            if body.startswith("┌") or (not body and rest.startswith("%")):
+                return GNNFormat.Z_NOTATION
         if first.startswith("theory ") and rest.startswith("imports Complex_Main"):
             return GNNFormat.ISABELLE
         if (
@@ -354,17 +376,12 @@ def detect_gnn_format_from_content(content: str) -> GNNFormat:
         ):
             return GNNFormat.TLA_PLUS
         if first.startswith("(* GNN Model: "):
-            # The emitter escapes nested delimiters in both comment blocks.
-            body = content.lstrip()
-            for _ in range(2):
-                if not body.startswith("(*"):
-                    break
-                _, end, body = body.partition("*)")
-                if not end:
-                    # A Markdown heading inside the truncated comment is inert.
-                    return GNNFormat.COQ
-                body = body.lstrip()
-            if body.startswith("Require Import Reals."):
+            body = _after_block_comments(content, "(*", "*)")
+            # The 2,000-character window may cut the import at any point.
+            marker = "Require Import Reals."
+            if body.startswith(marker) or (
+                rest.startswith("(*") and marker.startswith(body)
+            ):
                 return GNNFormat.COQ
 
         # Check for specific format indicators
