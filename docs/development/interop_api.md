@@ -118,8 +118,10 @@ reader file, its package and runtime versions agree, and its installed origin
 metadata names the upstream Git repository and an exact commit. The two
 expected-identity options must be supplied together. If identity differs or
 is missing, the command exits 1 with `ReaderIdentityMismatch` in the CLI
-error object. Wheel and source-checkout runs can emit a record with a null
-commit when identity options are omitted. Source admission using the trusted
+error object. In Python, `gnn.model_record.gnn_identity()` returns the same
+`{"version": str, "commit": str | None}` identity without reading a model.
+Wheel and source-checkout runs can emit a record with a null commit when
+identity options are omitted. Source admission using the trusted
 bootstrap and manifest remains available through the
 [importer conformance guide](interop.md#frozen-pre-import-resources).
 
