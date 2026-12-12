@@ -1,7 +1,7 @@
 # ActInf_RxInfer
 
 **Repository**: [`ActiveInferenceInstitute/ActInf_RxInfer`](https://github.com/ActiveInferenceInstitute/ActInf_RxInfer)
-· **Default branch**: `main` · **Verified**: 2026-11-02 from origin `main` with read-only GitHub API calls; job evidence re-read 2026-11-06 and 2026-11-11.
+· **Default branch**: `main` · **Verified**: 2026-12-12 at `a51bae85`.
 
 ## What it models
 
@@ -12,13 +12,17 @@ that mirrors the discrete generative model from the GNN documentation.
 ## GNN specification
 
 - `specs/coin_flip.gnn.md` — the declared Beta-Bernoulli model.
+- `specs/static_perception.gnn.md` supplies the second pinned model.
 - `scripts/validate_gnn_spec.py` and `scripts/gnn_parser_probe.py` implement the
   check the workflow runs.
 
 ## Pinned GNN revision
 
-The [pin on `main`](https://github.com/ActiveInferenceInstitute/ActInf_RxInfer/blob/1a4454409387c4b95a9856a6aacabbf9a12263a3/specs/gnn-pin.json)
-read on 2026-12-07 records `v6.0.0` at `574a43ed25670d52e1e6c0a8418ab25cb2f47041`.
+The [pin on `main`](https://github.com/ActiveInferenceInstitute/ActInf_RxInfer/blob/a51bae85139ba1e2a60b56de5b4e2f48da03c422/specs/gnn-pin.json)
+read on 2026-12-12 records `v6.0.0` at `574a43ed25670d52e1e6c0a8418ab25cb2f47041`.
+
+The released reader checked the pointer and type-checked the two files in
+`spec_files`. This verifies the model inputs. A Julia run is a separate check.
 
 Earlier v5.4.0 observation.
 

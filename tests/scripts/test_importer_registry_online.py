@@ -353,6 +353,39 @@ def test_online_checks_pins_without_a_conformance_job(
         assert observations[0]["state"] == "drift"
 
 
+@pytest.mark.parametrize(
+    ("selection", "expected"),
+    [
+        ("course/model.md", None),
+        (["course/model.md"], None),
+        ([], None),  # The reader discovers inputs locally.
+        (["a.gnn.md", "b.gnn.md"], "origin-spec-count"),
+        (["a.gnn.md", "a.gnn.md"], "origin-spec-files"),
+        ([""], "origin-spec-files"),
+        ([{}], "origin-spec-files"),
+        (None, "origin-spec-files"),
+    ],
+)
+def test_online_counts_declared_reader_inputs(monkeypatch, selection, expected):
+    row = _row("Course", conformance=False)
+    row["kind"] = "contract"
+    payload = dict(json.loads(PIN_BODY), spec_files=selection)
+    _stub(monkeypatch, {".github/gnn-pin.json": json.dumps(payload)})
+    findings = check_importer_registry.Findings()
+    observations = check_importer_registry.check_online(_registry(row), findings)
+    assert [item["code"] for item in findings.items] == ([expected] if expected else [])
+    assert observations[0]["state"] == ("drift" if expected else "matched")
+
+
+@pytest.mark.parametrize("raw", ["[]", '{"spec_files":[],"spec_files":["other.md"]}'])
+def test_online_file_pin_requires_one_unambiguous_object(monkeypatch, raw):
+    row = _row("Course", conformance=False)
+    _stub(monkeypatch, {".github/gnn-pin.json": raw})
+    findings = check_importer_registry.Findings()
+    check_importer_registry.check_online(_registry(row), findings)
+    assert [item["code"] for item in findings.items] == ["origin-pin-json"]
+
+
 def _visibility_stub(monkeypatch, answer: Optional[str]) -> List[Tuple[str, ...]]:
     """Install a ``gh`` stub that answers only the visibility probe."""
     calls: List[Tuple[str, ...]] = []
