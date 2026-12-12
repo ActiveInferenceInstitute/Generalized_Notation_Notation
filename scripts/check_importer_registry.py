@@ -58,8 +58,9 @@ from typing import (
     Sequence,
     Set,
     TypedDict,
-    TypeGuard,
 )
+
+from gnn.release_version import is_release_tag
 
 ROOT = Path(__file__).resolve().parents[1]
 REGISTRY = ROOT / "docs" / "downstream" / "importers.json"
@@ -192,12 +193,6 @@ def _require(condition: bool, findings: Findings, code: str, message: str) -> No
         findings.error(code, message)
 
 
-def _is_release_tag(tag: object) -> TypeGuard[str]:
-    return isinstance(tag, str) and bool(
-        re.fullmatch(r"v[0-9]+\.[0-9]+\.[0-9]+(?:[-.][A-Za-z0-9]+)*", tag)
-    )
-
-
 def _tag_commit(tag: str) -> Optional[str]:
     """Return the commit a release tag names in this repository, or ``None``.
 
@@ -237,7 +232,7 @@ def check_schema(registry: Dict[str, Any], findings: Findings) -> None:
     upstream = registry.get("upstream")
     upstream = upstream if isinstance(upstream, dict) else {}
     _require(
-        _is_release_tag(upstream.get("tag")),
+        is_release_tag(upstream.get("tag")),
         findings,
         "upstream-tag",
         "upstream.tag must be a versioned release tag",
@@ -397,7 +392,7 @@ def check_pin_parity(registry: Dict[str, Any], findings: Findings) -> None:
     upstream = registry.get("upstream")
     upstream = upstream if isinstance(upstream, dict) else {}
     tag, commit = upstream.get("tag"), upstream.get("commit")
-    if _is_release_tag(tag):
+    if is_release_tag(tag):
         _require(
             _tag_commit(tag) == commit,
             findings,
@@ -471,7 +466,7 @@ def check_pin_parity(registry: Dict[str, Any], findings: Findings) -> None:
 def check_upstream_release(registry: Dict[str, Any], findings: Findings) -> None:
     """Check reviewed release links and the tracked manifest without network access."""
     upstream = registry.get("upstream")
-    if not isinstance(upstream, dict) or not _is_release_tag(upstream.get("tag")):
+    if not isinstance(upstream, dict) or not is_release_tag(upstream.get("tag")):
         return  # check_schema owns this diagnostic.
     tag = upstream["tag"]
     release_url = f"https://github.com/{UPSTREAM_REPOSITORY}/releases/tag/{tag}"

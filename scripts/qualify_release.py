@@ -19,6 +19,7 @@ import hashlib
 import json
 import os
 import re
+import runpy
 import shutil
 import subprocess
 import time
@@ -424,13 +425,16 @@ def package_evidence(
     distribution = read(distribution_path)
     wheel = f"generalized_notation_notation-{version}-py3-none-any.whl"
     sdist = f"generalized_notation_notation-{version}.tar.gz"
+    # The collector also runs under an isolated Python before GNN is installed.
+    version_source = Path(__file__).resolve().parents[1] / "src/gnn/release_version.py"
+    tag = runpy.run_path(str(version_source))["tag_for_package_version"](version)
     bundle = directory / "checksum-inputs"
     assets = {
         wheel,
         sdist,
-        f"GNN-v{version}-manuscript.pdf",
+        f"GNN-{tag}-manuscript.pdf",
         "gnn_bootstrap.py",
-        f"v{version}-source-manifest.json",
+        f"{tag}-source-manifest.json",
     }
     require(
         set(receipt["checksum_inputs"]) == assets, "package asset roster is incomplete"
@@ -442,10 +446,10 @@ def package_evidence(
         )
     hashes = receipt["checksum_inputs"]
     require(
-        hashes[f"GNN-v{version}-manuscript.pdf"]
+        hashes[f"GNN-{tag}-manuscript.pdf"]
         == digest(checkout / "output/pdf/GeneralizedNotationNotation_combined.pdf")
         and hashes["gnn_bootstrap.py"] == digest(checkout / "interop/gnn_bootstrap.py")
-        and read(bundle / f"v{version}-source-manifest.json")["commit"]
+        and read(bundle / f"{tag}-source-manifest.json")["commit"]
         == expected["revision"],
         "packaged manuscript, bootstrap or source manifest differs from the accepted checkout",
     )
