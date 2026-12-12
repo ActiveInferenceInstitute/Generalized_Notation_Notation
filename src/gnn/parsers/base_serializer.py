@@ -242,6 +242,11 @@ class BaseGNNSerializer(ABC):
                 (emitted -> GNN name) for tools that read the native code.
         """
         renamed = reverse_identifier_map(identifiers or {})
+        # Format overrides control the spelling of an absent time specification.
+        # Preserve authored declarations even when an override emits only scalars.
+        time_spec = self._serialize_time_spec(model.time_specification)
+        if metadata := getattr(model.time_specification, "metadata", None):
+            time_spec["metadata"] = metadata
         return {
             "model_name": model.model_name,
             "version": model.version,
@@ -297,7 +302,7 @@ class BaseGNNSerializer(ABC):
                 }
                 for eq in model.equations
             ],
-            "time_specification": self._serialize_time_spec(model.time_specification),
+            "time_specification": time_spec,
             "ontology_mappings": self._serialize_ontology_mappings(
                 model.ontology_mappings
             ),

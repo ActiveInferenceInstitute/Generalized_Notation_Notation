@@ -119,10 +119,24 @@ a failed parse with a causal diagnostic; absent metadata continues through the
 native declaration reader. ASN.1's existing block comment interchange and its
 extraction priority remain supported.
 
-Saved schema payloads retain supplied parameter values. Alloy and Z restore
-parameter descriptions when the payload includes them; older payloads may omit
-that field. These interchange guarantees do not establish formal equivalence
-between arbitrary native schemas and the source GNN model.
+### Parameter and time sections
+
+The assignment `t=2` can be an initial value or a model option. Readers use
+the saved `section` field to return each parameter to `InitialParameterization`
+or `ModelParameters` when converting back to Markdown. They also recover
+descriptions and matrix spelling hints, including a trailing comma that
+distinguishes one row from a vector. An older interchange record without
+`section` keeps `None`, so Markdown uses its existing initial-value default.
+
+A `Time` section may also carry a clock variable such as `DiscreteTime=t`
+and a symbolic step such as `StepSize=dt`. The embedded time record retains
+these declarations as metadata so they survive conversion back to Markdown.
+
+The Lean serializer includes these fields and symbolic dimension references in
+the parser-facing part of its `MODEL_DATA` comment. The typed document and its
+canonical schema keep their existing representation. The registry regression
+checks the restored assignments and the returned Markdown headings. It makes
+no claim of formal equivalence for arbitrary native schemas.
 
 ## Markdown datatype fields
 
