@@ -20,6 +20,7 @@ from gnn.render.execution_contracts import (
 )
 from gnn.render.processor.parsing import (
     _render_succeeded,
+    read_timed_spec,
     validate_pomdp_for_rendering,
 )
 from gnn.render.processor.receipts import (
@@ -217,68 +218,81 @@ def process_render(
                 try:
                     logger.info(f"Processing: {gnn_file}")
 
-                    # Extract POMDP state space from GNN file
-                    pomdp_space = extract_pomdp_from_file(
-                        gnn_file, strict_validation=strict_validation
-                    )
-
-                    if pomdp_space is None:
+                    file_output_dir = output_dir / gnn_file.stem
+                    timed = read_timed_spec(gnn_file)
+                    if timed is not None:
                         if simulation:
                             raise ValueError(
-                                "THRML simulation_params require an extracted POMDP specification"
+                                "TimedCategorical does not consume simulation_params"
                             )
-                        logger.warning(
-                            f"Could not extract POMDP from {gnn_file}, trying basic rendering"
+                        processing_result = _render_timed_spec(
+                            timed,
+                            file_output_dir,
+                            frameworks,
+                            kwargs.get("backend_options", {}),
                         )
-                        # Fall back to basic processing for this file
-                        file_result = _process_single_gnn_file_basic(
-                            gnn_file, output_dir, verbose, **kwargs
+                    else:
+                        # Extract POMDP state space from GNN file
+                        pomdp_space = extract_pomdp_from_file(
+                            gnn_file, strict_validation=strict_validation
                         )
-                        results[str(gnn_file)] = file_result
-                        if file_result["success"]:
-                            success_count += 1
-                        continue
 
-                    logger.info(
-                        f"Extracted POMDP '{pomdp_space.model_name}' with {pomdp_space.num_states} states, {pomdp_space.num_observations} observations, {pomdp_space.num_actions} actions"
-                    )
-
-                    # Validate POMDP space
-                    is_valid, validation_errors = validate_pomdp_for_rendering(
-                        pomdp_space
-                    )
-                    if not is_valid:
-                        if strict_validation:
-                            err_msg = (
-                                f"POMDP validation failed (strict); skipping render for {gnn_file.name}: "
-                                f"{validation_errors}"
+                        if pomdp_space is None:
+                            if simulation:
+                                raise ValueError(
+                                    "THRML simulation_params require an extracted POMDP specification"
+                                )
+                            logger.warning(
+                                f"Could not extract POMDP from {gnn_file}, trying basic rendering"
                             )
-                            logger.error(err_msg)
-                            results[str(gnn_file)] = {
-                                "overall_success": False,
-                                "framework_results": {},
-                                "error": err_msg,
-                                "validation_failed_strict": True,
-                            }
+                            # Fall back to basic processing for this file
+                            file_result = _process_single_gnn_file_basic(
+                                gnn_file, output_dir, verbose, **kwargs
+                            )
+                            results[str(gnn_file)] = file_result
+                            if file_result["success"]:
+                                success_count += 1
                             continue
-                        logger.warning(
-                            f"POMDP validation failed for {gnn_file.name}: {validation_errors}; "
-                            "continuing because strict_validation=False"
+
+                        logger.info(
+                            f"Extracted POMDP '{pomdp_space.model_name}' with {pomdp_space.num_states} states, {pomdp_space.num_observations} observations, {pomdp_space.num_actions} actions"
                         )
 
-                    # Create file-specific output directory
-                    file_output_dir = output_dir / gnn_file.stem
+                        # Validate POMDP space
+                        is_valid, validation_errors = validate_pomdp_for_rendering(
+                            pomdp_space
+                        )
+                        if not is_valid:
+                            if strict_validation:
+                                err_msg = (
+                                    f"POMDP validation failed (strict); skipping render for {gnn_file.name}: "
+                                    f"{validation_errors}"
+                                )
+                                logger.error(err_msg)
+                                results[str(gnn_file)] = {
+                                    "overall_success": False,
+                                    "framework_results": {},
+                                    "error": err_msg,
+                                    "validation_failed_strict": True,
+                                }
+                                continue
+                            logger.warning(
+                                f"POMDP validation failed for {gnn_file.name}: {validation_errors}; "
+                                "continuing because strict_validation=False"
+                            )
 
-                    # Create processor with file-specific directory
-                    file_processor = POMDPRenderProcessor(file_output_dir)
+                        # Create processor with file-specific directory
+                        file_processor = POMDPRenderProcessor(file_output_dir)
 
-                    # Process POMDP for all frameworks
-                    processing_result = file_processor.process_pomdp_for_all_frameworks(
-                        pomdp_space,
-                        gnn_file_path=gnn_file,
-                        frameworks=frameworks,
-                        **kwargs,
-                    )
+                        # Process POMDP for all frameworks
+                        processing_result = (
+                            file_processor.process_pomdp_for_all_frameworks(
+                                pomdp_space,
+                                gnn_file_path=gnn_file,
+                                frameworks=frameworks,
+                                **kwargs,
+                            )
+                        )
                     processing_result["base_output_dir"] = str(file_output_dir)
 
                     results[str(gnn_file)] = processing_result
@@ -410,6 +424,44 @@ def process_render(
     except Exception as e:
         logger.error(f"Render processing failed: {e}")
         return False
+
+
+def _render_timed_spec(
+    spec: dict[str, Any],
+    directory: Path,
+    frameworks: list[str] | None,
+    options: dict[str, Any],
+) -> dict[str, Any]:
+    """Preserve observed parents before any width-based POMDP composition."""
+    from gnn.render.framework_registry import get_pomdp_framework_configs
+    from gnn.render.processor.rendering import render_gnn_spec
+
+    if frameworks is None:
+        frameworks = [
+            key
+            for key, config in get_pomdp_framework_configs().items()
+            if not config.get("experimental", False)
+        ]
+    results = {}
+    for target in frameworks:
+        ok, message, files = render_gnn_spec(
+            spec, target, directory / target, options.get(target)
+        )
+        unsupported = is_unsupported_message(message)
+        results[target] = {
+            "success": ok,
+            "message": message,
+            "output_files": files,
+            "unsupported": unsupported,
+            "status": "rendered"
+            if ok
+            else ("unsupported" if unsupported else "failed"),
+        }
+    return {
+        "overall_success": any(v["success"] for v in results.values()),
+        "unsupported": all(v["unsupported"] for v in results.values()),
+        "framework_results": results,
+    }
 
 
 def _process_single_gnn_file_basic(
