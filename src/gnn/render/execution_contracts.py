@@ -45,6 +45,7 @@ REFUSAL_CLASSES = (
     "pomdp-extraction",
     "rxinfer",
     "thrml",
+    "timed-categorical",
 )
 
 
@@ -92,6 +93,12 @@ def unsupported_contract(spec: object, framework: str) -> str | None:
     from gnn.render.framework_registry import FRAMEWORK_REGISTRY
 
     if not isinstance(spec, dict):
+        return None
+    if "timed_categorical" in spec:
+        if framework != "rxinfer":
+            return f"unsupported-timed-categorical: {framework} cannot execute timed parents"
+        if spec.keys() - {"timed_categorical", "model_name", "source_file"}:
+            return "unsupported-composition: timed categorical trace must stand alone"
         return None
     declared_controls = any(
         isinstance(initial, dict)

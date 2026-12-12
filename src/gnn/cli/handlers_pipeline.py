@@ -390,16 +390,29 @@ def _cmd_render(args: argparse.Namespace) -> int:
     )
 
     if not render_processing_succeeded(ok):
-        logger.error("Render failed for %s using framework %s", args.file, framework)
+        # A single-target render may have a typed capability refusal. Preserve
+        # its explanation in CLI JSON as well as the on-disk Step 11 receipt.
+        message = f"Render failed for {args.file} using framework {framework}"
+        summary = render_dir / "render_processing_summary.json"
+        if summary.is_file():
+            from gnn.render.processor.receipts import _load_prior_render_summary
+
+            details = _load_prior_render_summary(summary).get(
+                "unsupported_framework_renderings"
+            )
+            if isinstance(details, list) and len(details) == 1:
+                refusal = details[0]
+                if (
+                    isinstance(refusal, dict)
+                    and refusal.get("framework") == framework
+                    and refusal.get("message")
+                ):
+                    message = str(refusal["message"])
+        logger.error("%s", message)
         if is_json:
             _print_envelope(
                 "error",
-                error={
-                    "code": "render_error",
-                    "message": (
-                        f"Render failed for {args.file} using framework {framework}"
-                    ),
-                },
+                error={"code": "render_error", "message": message},
                 command="render",
             )
         return EXIT_ERROR

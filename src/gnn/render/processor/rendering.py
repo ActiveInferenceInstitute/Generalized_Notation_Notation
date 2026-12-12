@@ -220,6 +220,15 @@ def render_gnn_spec(
         requested_stem = filename or model_name
         output_stem = _safe_output_stem(requested_stem)
 
+        if "timed_categorical" in gnn_spec_mapping:
+            from gnn.render.rxinfer.rxinfer_renderer import render_gnn_to_rxinfer
+
+            output_file = output_dir / f"{output_stem}_rxinfer.jl"
+            ok, message, _ = render_gnn_to_rxinfer(
+                gnn_spec_mapping, output_file, options
+            )
+            return ok, message, [str(output_file)] if ok else []
+
         from gnn.render.execution_contracts import execution_contract
 
         if execution_contract(gnn_spec_mapping) is not None:
