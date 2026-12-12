@@ -6,6 +6,7 @@ import argparse
 import hashlib
 import json
 import re
+import runpy
 import subprocess
 import sys
 import tomllib
@@ -14,8 +15,6 @@ from typing import Any
 from zipfile import BadZipFile
 
 from check_distribution_artifacts import wheel_inventory
-
-from gnn.release_version import tag_for_package_version
 
 RECEIPT_NAME = "release-qualification.json"
 CHECKSUM_NAME = "SHA256SUMS"
@@ -49,7 +48,8 @@ def verify_bundle(checkout: Path, directory: Path, revision: str) -> bytes:
 
     project = tomllib.loads(git(checkout, "show", "HEAD:pyproject.toml").decode())
     version = project["project"]["version"]
-    tag = tag_for_package_version(version)
+    version_source = Path(__file__).resolve().parents[1] / "src/gnn/release_version.py"
+    tag = runpy.run_path(str(version_source))["tag_for_package_version"](version)
 
     wheel = f"generalized_notation_notation-{version}-py3-none-any.whl"
     sdist = f"generalized_notation_notation-{version}.tar.gz"
