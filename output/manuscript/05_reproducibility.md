@@ -45,6 +45,22 @@ uv run python scripts/run_model_family_acceptance.py \
   --output-dir output/model_family_acceptance --strict
 ```
 
+The following checks isolate representation errors before running an
+inference backend.
+
+```bash
+uv run python -m pytest -q tests/parsers/test_formal_serializer_shapes.py \
+  tests/gnn/test_matrix_literal.py tests/parsers/test_markdown_section_headings.py
+```
+
+The first suite inspects declarations, recovers the model and checks
+format detection without a filename extension. The matrix suite compares
+numeric arrays across readers using the same example files. Its small
+fixtures supply independent expected arrays so that agreement on an
+incorrect shape can also fail. The heading tests separate quoted examples
+in annotations from model sections. Native execution of an exported
+program requires its own toolchain and evidence.
+
 The semantic-fidelity gate verifies that a parse → serialize → parse round trip preserves variables, edges, dimensions, parameter shapes and values, parameter metadata, equations, time semantics, and ontology mappings across the 9 model families; the cross-framework gate profiles the 7 maintained backends (PyMDP, RxInfer.jl, JAX, NumPyro, PyTorch, ActiveInference.jl, DisCoPy) — refusing any framework outside that set — and records explicit compatible and unsupported statuses rather than silently degrading. Both write their ledgers to an output directory of your choosing:
 
 ```bash
@@ -107,7 +123,7 @@ Commit the manifest with the new publication and Stage 04 evidence. The schedule
 
 The render needs a LaTeX installation providing the packages listed in `docs/manuscript/preamble.md` plus `seqsplit`; the template guards `seqsplit` with `\IfFileExists`, so a missing copy degrades rather than failing the build.
 
-Because the variables file is regenerated before rendering, the counts in the rendered PDF track the repository state at the commit recorded in `output/data/manuscript_variables.json` (`58b99fb0c`): a code change that alters, for example, the test inventory (787 test files, 8008 test functions) propagates into the prose on the next regeneration without any manual editing.
+Because the variables file is regenerated before rendering, the counts in the rendered PDF track the repository state at the commit recorded in `output/data/manuscript_variables.json` (`881739895`): a code change that alters, for example, the test inventory (787 test files, 8025 test functions) propagates into the prose on the next regeneration without any manual editing.
 
 ## Reproducibility Contract
 

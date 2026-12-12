@@ -5,12 +5,17 @@ Serializes GNN internal representations to Isabelle format.
 
 from typing import Any, cast
 
-from .base_serializer import BaseGNNSerializer, break_comment_tokens, comment_safe_json
+from .base_serializer import (
+    BaseGNNSerializer,
+    break_comment_tokens,
+    comment_safe_json,
+    named_shape,
+    shape_identifiers,
+)
 from .common import GNNInternalRepresentation
 from .identifiers import (
     IDENTIFIER_RULES,
     identifier_map,
-    model_names,
     module_identifier,
 )
 
@@ -25,9 +30,13 @@ class IsabelleSerializer(BaseGNNSerializer):
         # Theory header
         rule = IDENTIFIER_RULES["isabelle"]
         model_name_clean = module_identifier(model.model_name, rule)
-        names = identifier_map(model_names(model), rule, taken=[model_name_clean])
+        names, sizes = shape_identifiers(
+            model,
+            rule,
+            taken=[model_name_clean, "dom", "gnn_value", "consts", "complex"],
+        )
         lines.append(f"theory {model_name_clean}")
-        lines.append("imports Main")
+        lines.append("imports Complex_Main")
         lines.append("begin")
         lines.append("")
 
@@ -37,11 +46,31 @@ class IsabelleSerializer(BaseGNNSerializer):
             lines.append(self._text_block(model.annotation))
         lines.append("")
 
-        # Variable types
+        # A partial map has exactly the requested shape when its domain
+        # equals the product of the half-open index ranges.
+        for size in sizes.values():
+            lines.append(f'consts {size} :: "nat"')
         if model.variables:
+            predicates = identifier_map(
+                (f"{names[var.name]}_shape" for var in model.variables),
+                rule,
+                taken=[*names.values(), *sizes.values()],
+            )
             for var in sorted(model.variables, key=lambda v: v.name):
-                isabelle_type = self._map_to_isabelle_type(var.data_type.value)
-                lines.append(f'type_synonym {names[var.name]} = "{isabelle_type}"')
+                name = names[var.name]
+                element = self._map_to_isabelle_type(var.data_type.value)
+                axes = named_shape(var, sizes)
+                if not axes:
+                    lines.append(f'type_synonym {name} = "{element}"')
+                    continue
+                indices = " × ".join("nat" for _ in axes)
+                if len(axes) > 1:
+                    indices = f"({indices})"
+                domain = " × ".join(f"{{..<{axis}}}" for axis in axes)
+                lines.append(f'type_synonym {name} = "{indices} ⇀ {element}"')
+                predicate = predicates[f"{name}_shape"]
+                lines.append(f'definition {predicate} :: "{name} ⇒ bool" where')
+                lines.append(f'  "{predicate} gnn_value ⟷ dom gnn_value = {domain}"')
             lines.append("")
 
         lines.append("end")
@@ -103,11 +132,11 @@ class IsabelleSerializer(BaseGNNSerializer):
     def _map_to_isabelle_type(self, data_type: str) -> str:
         """Map GNN data types to Isabelle types."""
         mapping: dict[str, Any] = {
-            "categorical": "nat list",
+            "categorical": "nat",
             "continuous": "real",
             "binary": "bool",
             "integer": "int",
             "float": "real",
-            "complex": "string",
+            "complex": "complex",
         }
         return cast("str", mapping.get(data_type, "string"))

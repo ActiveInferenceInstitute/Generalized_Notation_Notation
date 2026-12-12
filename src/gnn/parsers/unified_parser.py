@@ -214,8 +214,9 @@ class UnifiedGNNParser:
         """
         Detect format from file content analysis.
 
-        Reads the first 2000 characters of the file and applies the shared
-        :func:`detect_gnn_format_from_content` heuristic.
+        Read 2,000 characters by default. For comment-led Coq, Z and Maxima
+        preambles only, look ahead up to 65,536 characters in total so the
+        detector can distinguish a long comment from the following body.
 
         Args:
             file_path: Path to analyze
@@ -226,6 +227,14 @@ class UnifiedGNNParser:
         try:
             with file_path.open(encoding="utf-8", errors="ignore") as stream:
                 sample = stream.read(2000)
+                if len(sample) == 2000 and sample.lstrip().startswith(
+                    (
+                        "(* GNN Model: ",
+                        "% Z Notation Specification for ",
+                        "/* GNN Maxima */",
+                    )
+                ):
+                    sample += stream.read(65536 - len(sample))
         except OSError as e:
             logger.debug(
                 f"Format detection from content failed, defaulting to MARKDOWN: {e}"
@@ -301,6 +310,24 @@ class UnifiedGNNParser:
         logger.info("Parser cache cleared")
 
 
+def _after_block_comments(text: str, opening: str, closing: str) -> str:
+    """Skip leading comments emitted with escaped nested delimiters.
+
+    A bounded sample may end inside a comment. Its apparent headings then
+    supply no evidence for Markdown. Advance by index to keep the scan linear.
+    """
+    offset = 0
+    while True:
+        while offset < len(text) and text[offset].isspace():
+            offset += 1
+        if not text.startswith(opening, offset):
+            return text[offset:]
+        end = text.find(closing, offset + len(opening))
+        if end < 0:
+            return ""
+        offset = end + len(closing)
+
+
 def detect_gnn_format_from_content(content: str) -> GNNFormat:
     """Infer the :class:`GNNFormat` of GNN content by structural markers.
 
@@ -316,6 +343,55 @@ def detect_gnn_format_from_content(content: str) -> GNNFormat:
     """
     try:
         content_lower = content.lower()
+
+        # Recognize generated headers before scanning authored prose or
+        # JSON. Haskell pragmas also start with a brace, and Agda shares
+        # Haskell's "module … where" but uses "open import".
+        first, _, rest = content.lstrip().partition("\n")
+        first = first.rstrip()
+        rest = rest.lstrip()
+        if first.startswith("{-# LANGUAGE ") and rest.startswith("module "):
+            return GNNFormat.HASKELL
+        if first.startswith("module "):
+            if rest.startswith("open import "):
+                return GNNFormat.AGDA
+            if rest.startswith("// GNN Model: "):
+                return GNNFormat.ALLOY
+        if first == "package gnn.categorical" and rest.startswith("object "):
+            return GNNFormat.SCALA
+        if first == "/* GNN Maxima */" and rest.startswith("/* GNN Model: "):
+            body = _after_block_comments(content, "/*", "*/")
+            if not body.startswith("#"):
+                return GNNFormat.MAXIMA
+        if first.startswith("% Z Notation Specification for "):
+            # A copied title and comment lines may precede Markdown. A
+            # generated annotation instead prefixes every line with "%".
+            body = next(
+                (
+                    line.strip()
+                    for line in rest.splitlines()
+                    if line.strip() and not line.lstrip().startswith("%")
+                ),
+                "",
+            )
+            if body.startswith("┌") or (not body and rest.startswith("%")):
+                return GNNFormat.Z_NOTATION
+        if first.startswith("theory ") and rest.startswith("imports Complex_Main"):
+            return GNNFormat.ISABELLE
+        if (
+            first.startswith("---- MODULE ")
+            and first.endswith(" ----")
+            and rest.startswith("EXTENDS ")
+        ):
+            return GNNFormat.TLA_PLUS
+        if first.startswith("(* GNN Model: "):
+            body = _after_block_comments(content, "(*", "*)")
+            # The 2,000-character window may cut the import at any point.
+            marker = "Require Import Reals."
+            if body.startswith(marker) or (
+                rest.startswith("(*") and marker.startswith(body)
+            ):
+                return GNNFormat.COQ
 
         # Check for specific format indicators
         if content.strip().startswith("<?xml"):

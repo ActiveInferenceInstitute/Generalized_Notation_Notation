@@ -5,9 +5,15 @@ Serializes GNN internal representations to Maxima format.
 
 from typing import Any
 
-from .base_serializer import BaseGNNSerializer, block_comment_text, comment_safe_json
+from .base_serializer import (
+    BaseGNNSerializer,
+    block_comment_text,
+    comment_safe_json,
+    named_shape,
+    shape_identifiers,
+)
 from .common import GNNInternalRepresentation
-from .identifiers import IDENTIFIER_RULES, identifier_map, model_names
+from .identifiers import IDENTIFIER_RULES
 
 
 class MaximaSerializer(BaseGNNSerializer):
@@ -17,33 +23,41 @@ class MaximaSerializer(BaseGNNSerializer):
         """Convert GNN model to Maxima format with embedded data."""
         lines: list[Any] = []
 
-        # Header
+        # A stable first line also identifies extensionless files before
+        # a long annotation can push the shape descriptors out of view.
+        lines.append("/* GNN Maxima */")
         lines.append(self._comment(f"GNN Model: {model.model_name}"))
         if model.annotation:
             lines.append(self._comment(model.annotation))
         lines.append("")
 
         # Variables and parameters share Maxima's namespace.
-        names = identifier_map(
-            model_names(model, parameters=True), IDENTIFIER_RULES["maxima"]
+        names, sizes = shape_identifiers(
+            model,
+            IDENTIFIER_RULES["maxima"],
+            taken=["matrix_shape", "declare", "integer"],
         )
+        for size in sizes.values():
+            lines.append(f"declare({size}, integer);")
 
         # Variables
         if model.variables:
-            lines.append("/* Variables */")
+            lines.append(
+                "/* matrix_shape(element, axes) is symbolic. [] denotes a scalar. */"
+            )
             for var in sorted(model.variables, key=lambda v: v.name):
-                if var.dimensions:
-                    dims_str = f"[{','.join(map(str, var.dimensions))}]"
-                    lines.append(f"{names[var.name]}: matrix{dims_str};")
-                else:
-                    lines.append(f"{names[var.name]}: 0;")
+                axes = ", ".join(named_shape(var, sizes))
+                lines.append(
+                    f'{names[var.name]}: matrix_shape("{var.data_type.value}", [{axes}]);'
+                )
             lines.append("")
 
-        # Parameters
+        # Parameters can have the same names as the shapes above. Keep
+        # authored values as documentation without rebinding those names.
         if model.parameters:
             lines.append("/* Parameters */")
             for param in sorted(model.parameters, key=lambda p: p.name):
-                lines.append(f"{names[param.name]}: {param.value};")
+                lines.append(self._comment(f"{names[param.name]} = {param.value}"))
             lines.append("")
 
         # Connections as function dependencies
@@ -57,7 +71,11 @@ class MaximaSerializer(BaseGNNSerializer):
                     targets = conn.target_variables
                     for target in targets:
                         for source in sources:
-                            lines.append(f"/* {target} depends on {source} */")
+                            lines.append(
+                                self._comment(
+                                    f"{names[target]} depends on {names[source]}"
+                                )
+                            )
             lines.append("")
 
         # Equations

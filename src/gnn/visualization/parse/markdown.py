@@ -2,62 +2,91 @@
 
 from __future__ import annotations
 
+import json
 import logging
-from typing import Any, Dict, List
+from typing import Any, Dict
 
-from gnn.parsers.common import canonical_section_heading
+from gnn.parsers.common import canonical_section_heading, split_variable_bracket_fields
+from gnn.parsers.line_grammar import (
+    parameter_assignments,
+    parse_variable_head,
+    unescape_annotation_headings,
+)
+from gnn.schemas.matrix_literal import (
+    MatrixLiteralError,
+    bare_parameter_label,
+    numeric_declared_shape,
+    parse_matrix_literal,
+)
 
 from ..matrix.compat import parse_matrix_data
 
 logger = logging.getLogger(__name__)
 
 
-def _is_complete_parameter(value_str: str) -> bool:
-    """Return whether complete parameter."""
-    open_braces = value_str.count("{")
-    close_braces = value_str.count("}")
-    open_parens = value_str.count("(")
-    close_parens = value_str.count(")")
-    return (
-        open_braces == close_braces
-        and open_parens == close_parens
-        and (open_braces > 0 or open_parens > 0)
-    )
-
-
-def _parse_parameter_value(value_str: str) -> Any:
-    """Parse parameter value."""
+def _parse_parameter_value(value_str: str, shape: tuple[int, ...] | None = None) -> Any:
+    """Read numeric literals with the shared grammar, retaining safe scalar values."""
     from gnn.utils.runtime_safety.safe_eval import safe_literal_eval
 
+    if value_str != "{}":
+        try:
+            return parse_matrix_literal(value_str, shape)
+        except MatrixLiteralError:
+            pass
     try:
-        cleaned = value_str.strip()
-        cleaned = cleaned.replace("{", "[").replace("}", "]")
-        cleaned = cleaned.replace("(", "[").replace(")", "]")
-        return safe_literal_eval(cleaned)
-    except Exception:
-        return None
-
-
-def _save_parameter(
-    parsed: Dict[str, Any], param_name: str, param_lines: List[str]
-) -> None:
-    """Save parameter."""
-    try:
-        full_value = " ".join(param_lines)
-        parsed_value = _parse_parameter_value(full_value)
-        if parsed_value is not None:
-            parsed["parameters"].append(
-                {"name": param_name, "value": parsed_value, "raw": full_value}
+        # Braced rows are an ordered sequence even for nonnumeric labels.
+        # A Python set would collapse equal rows and lose their order.
+        if (
+            value_str.startswith("{")
+            and value_str.endswith("}")
+            and value_str != "{}"
+            and ":" not in value_str
+        ):
+            rows = safe_literal_eval("[" + value_str[1:-1] + "]")
+            return [list(row) if isinstance(row, tuple) else row for row in rows]
+        value = safe_literal_eval(value_str)
+        return None if isinstance(value, set) else value
+    except (SyntaxError, ValueError, TypeError):
+        try:
+            # Bound the JSON alternative with the same length and depth guards.
+            safe_literal_eval(
+                value_str.replace("true", "True")
+                .replace("false", "False")
+                .replace("null", "None")
             )
-    except Exception as e:
-        parsed["parameters"].append(
-            {
-                "name": param_name,
-                "value": None,
-                "raw": " ".join(param_lines),
-                "parse_error": str(e),
-            }
-        )
+            return json.loads(value_str)
+        except (SyntaxError, ValueError, TypeError):
+            return bare_parameter_label(value_str)
+
+
+def _numeric_entries(value: Any) -> bool:
+    if isinstance(value, list):
+        return all(_numeric_entries(item) for item in value)
+    return type(value) in (int, float)
+
+
+def _save_parameters(parsed: Dict[str, Any]) -> None:
+    """Read complete assignments against numeric declarations, preserving axis order."""
+    shapes = {}
+    for line in parsed["sections"].get("StateSpaceBlock", []):
+        head = parse_variable_head(line)
+        if head is not None:
+            name, fields = head
+            dimensions, _ = split_variable_bracket_fields(fields)
+            shapes[name] = numeric_declared_shape(dimensions)
+    lines = parsed["sections"].get("InitialParameterization", [])
+    for name, raw in parameter_assignments(lines):
+        value = _parse_parameter_value(raw, shapes.get(name))
+        if value is not None:
+            parsed["parameters"].append({"name": name, "value": value, "raw": raw})
+        if isinstance(value, list) and _numeric_entries(value):
+            # The separate advisory sample is flat, but must never include
+            # digits from a variable name, a row comment or a string entry.
+            sample = parse_matrix_data(str(value))
+            if sample is not None:
+                parsed["matrices"].append(
+                    {"data": sample, "definition": f"{name}={raw}"}
+                )
 
 
 def parse_gnn_content(content: str) -> Dict[str, Any]:
@@ -79,27 +108,17 @@ def parse_gnn_content(content: str) -> Dict[str, Any]:
 
         lines = content.split("\n")
         current_section = None
-        current_param_name = None
-        current_param_lines: List[str] = []
-        in_multiline_param = False
-
         for line in lines:
             stripped_line = line.strip()
             if not stripped_line:
                 continue
 
             if stripped_line.startswith("##") and not stripped_line.startswith("###"):
-                if current_param_name and current_param_lines:
-                    _save_parameter(parsed, current_param_name, current_param_lines)
-                    current_param_name = None
-                    current_param_lines = []
-                    in_multiline_param = False
-
                 current_section = canonical_section_heading(
                     stripped_line.lstrip("#").strip()
                 )
-                parsed["sections"][current_section] = []
-                parsed["raw_sections"][current_section] = ""
+                parsed["sections"].setdefault(current_section, [])
+                parsed["raw_sections"].setdefault(current_section, "")
             elif current_section:
                 parsed["sections"][current_section].append(stripped_line)
                 if parsed["raw_sections"][current_section]:
@@ -107,39 +126,13 @@ def parse_gnn_content(content: str) -> Dict[str, Any]:
                 else:
                     parsed["raw_sections"][current_section] = line
 
+                if current_section == "ModelAnnotation":
+                    parsed["sections"][current_section][-1] = (
+                        unescape_annotation_headings(stripped_line)
+                    )
+                    continue
                 if current_section == "InitialParameterization":
-                    if "=" in stripped_line and not stripped_line.startswith("#"):
-                        if current_param_name and current_param_lines:
-                            _save_parameter(
-                                parsed, current_param_name, current_param_lines
-                            )
-                            current_param_lines = []
-
-                        eq_pos = stripped_line.find("=")
-                        current_param_name = stripped_line[:eq_pos].strip()
-                        param_value_part = stripped_line[eq_pos + 1 :].strip()
-
-                        if param_value_part:
-                            current_param_lines = [param_value_part]
-                            if _is_complete_parameter(param_value_part):
-                                _save_parameter(
-                                    parsed, current_param_name, current_param_lines
-                                )
-                                current_param_name = None
-                                current_param_lines = []
-                                in_multiline_param = False
-                            else:
-                                in_multiline_param = True
-                    elif in_multiline_param and current_param_name:
-                        current_param_lines.append(stripped_line)
-                        full_value = " ".join(current_param_lines)
-                        if _is_complete_parameter(full_value):
-                            _save_parameter(
-                                parsed, current_param_name, current_param_lines
-                            )
-                            current_param_name = None
-                            current_param_lines = []
-                            in_multiline_param = False
+                    continue
 
                 if ":" in stripped_line and "=" not in stripped_line:
                     var_parts = stripped_line.split(":", 1)
@@ -212,8 +205,7 @@ def parse_gnn_content(content: str) -> Dict[str, Any]:
                             stripped_line[:80],
                         )
 
-        if current_param_name and current_param_lines:
-            _save_parameter(parsed, current_param_name, current_param_lines)
+        _save_parameters(parsed)
 
         return parsed
 

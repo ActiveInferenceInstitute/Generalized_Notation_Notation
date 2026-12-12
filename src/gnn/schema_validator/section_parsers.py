@@ -10,10 +10,18 @@ import logging
 import re
 from typing import Any, Dict, List, Optional, Tuple, Union, cast
 
+from gnn.parsers.common import split_variable_bracket_fields
 from gnn.parsers.line_grammar import (
+    parameter_assignments,
     parse_connection_line,
     parse_variable_head,
     strip_line_comment,
+    unescape_annotation_headings,
+)
+from gnn.schemas.matrix_literal import (
+    MatrixLiteralError,
+    numeric_declared_shape,
+    parse_matrix_literal,
 )
 from gnn.types import GNNConnection, GNNVariable, ParsedGNN
 
@@ -120,7 +128,7 @@ class SectionParsersMixin:
         elif section == "ModelName":
             parsed.model_name = content_text
         elif section == "ModelAnnotation":
-            parsed.model_annotation = content_text
+            parsed.model_annotation = unescape_annotation_headings(content_text)
         elif section == "StateSpaceBlock":
             self._parse_state_space_block(parsed, content)
         elif section == "Connections":
@@ -276,6 +284,33 @@ class SectionParsersMixin:
         """Parse parameter sections."""
         target_dict = getattr(parsed, param_type)
 
+        if param_type == "parameters":
+            for name, text in parameter_assignments(content):
+                variable = parsed.variables.get(name)
+                # The syntax API retains authored metadata tokens alongside
+                # axes. Only actual dimensions participate in numeric reading.
+                shape = None
+                if variable:
+                    axes, _ = split_variable_bracket_fields(
+                        ",".join(map(str, variable.dimensions))
+                    )
+                    shape = numeric_declared_shape(axes)
+                try:
+                    # Empty braces spell a mapping in native Markdown.
+                    if text.startswith(("{", "(", "[")) and text != "{}":
+                        try:
+                            target_dict[name] = parse_matrix_literal(text, shape)
+                            continue
+                        except MatrixLiteralError:
+                            pass  # Symbolic, mapping and other nonnumeric parameters.
+                    target_dict[name] = self._parse_parameter_value(text)
+                except (ValueError, TypeError) as exc:
+                    logger.warning(
+                        "Could not parse parameter value for %s: %s", name, exc
+                    )
+                    target_dict[name] = text
+            return
+
         for line in content:
             line = line.strip()
             if not line or self.COMMENT_PATTERN.match(line):
@@ -338,11 +373,6 @@ class SectionParsersMixin:
             # ``{((1.0, -0.4))}`` is ``[[1.0, -0.4]]`` rather than strings.
             # Non-numeric literals fall back to the tuple splitter below.
             if inner.startswith("(") and inner.count("(") > 1:
-                from gnn.schemas.matrix_literal import (
-                    MatrixLiteralError,
-                    parse_matrix_literal,
-                )
-
                 try:
                     return parse_matrix_literal(value_str)
                 except MatrixLiteralError:

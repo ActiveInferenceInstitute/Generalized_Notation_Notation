@@ -394,6 +394,27 @@ actual execution, unsupported and skipped work, and failures:
 \end{frame}
 
 \begin{frame}[fragile,allowframebreaks]{Validation Gates}
+The following checks isolate representation errors before running an
+inference backend.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\ExtensionTok{uv}\NormalTok{ run python }\AttributeTok{{-}m}\NormalTok{ pytest }\AttributeTok{{-}q}\NormalTok{ tests/parsers/test\_formal\_serializer\_shapes.py }\DataTypeTok{\textbackslash{}}
+\NormalTok{  tests/gnn/test\_matrix\_literal.py tests/parsers/test\_markdown\_section\_headings.py}
+\end{Highlighting}
+\end{Shaded}
+
+The first suite inspects declarations, recovers the model and checks
+format detection without a filename extension. The matrix suite compares
+numeric arrays across readers using the same example files. Its small
+fixtures supply independent expected arrays so that agreement on an
+incorrect shape can also fail. The heading tests separate quoted
+examples in annotations from model sections. Native execution of an
+exported program requires its own toolchain and evidence.
+
+\end{frame}
+
+\begin{frame}[fragile,allowframebreaks]{Validation Gates}
 The semantic-fidelity gate verifies that a parse \texorpdfstring{\ensuremath{\to}}{->} serialize \texorpdfstring{\ensuremath{\to}}{->} parse
 round trip preserves variables, edges, dimensions, parameter shapes and
 values, parameter metadata, equations, time semantics, and ontology
@@ -530,9 +551,9 @@ than failing the build.
 
 Because the variables file is regenerated before rendering, the counts
 in the rendered PDF track the repository state at the commit recorded in
-\breaktt{output/data/manuscript\_variables.json} (\texttt{58b99fb0c}): a
+\breaktt{output/data/manuscript\_variables.json} (\texttt{881739895}): a
 code change that alters, for example, the test inventory (787 test
-files, 8008 test functions) propagates into the prose on the next
+files, 8025 test functions) propagates into the prose on the next
 regeneration without any manual editing.
 \end{frame}
 

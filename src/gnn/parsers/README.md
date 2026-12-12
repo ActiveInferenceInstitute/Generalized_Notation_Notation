@@ -27,8 +27,8 @@ See **[SPEC.md](SPEC.md)** for the full layout table (`grammar_*`, `schema_*`, `
 | Native source | Markdown | The GNN source language itself. |
 | Data interchange | JSON, YAML, XML, Pickle | The model's fields as data; readers do not need `MODEL_DATA`. |
 | Typed carrier | Lean | The FEP_Formal bridge's typed `FEP.GnnDocument` surface, plus `MODEL_DATA`. |
-| Round-trip carrier, formal | TLA+, Coq, Alloy, Z | Declarations typed by each variable's declared shape (functions over index ranges; symbolic sizes as constants). No initial state, transition relation, parameter values or dynamics: nothing to model-check or prove. The model travels in `MODEL_DATA`. |
-| Round-trip carrier, other | Isabelle, Agda, Scala, Haskell, Python, Maxima, Protobuf, PKL, XSD, ASN.1, BNF, EBNF | Element-type or schematic declarations and documentation; the model travels in `MODEL_DATA`. |
+| Round-trip carrier, formal | TLA+, Coq, Alloy, Z, Isabelle, Agda, Scala, Haskell, Maxima | Shape-aware declarations or descriptors. The model travels in `MODEL_DATA`. |
+| Round-trip carrier, other | Python, Protobuf, PKL, XSD, ASN.1, BNF, EBNF | Element-type or schematic declarations and documentation; the model travels in `MODEL_DATA`. |
 
 The TLA+, Coq, Alloy and Z outputs are **round-trip carriers, not checkable
 specifications**. They declare each variable by its declared shape:
@@ -43,7 +43,39 @@ relation, tensor values or dynamics; a model checker or proof assistant has
 nothing to check. Semantic encodings are left to a downstream exporter with
 tool-in-the-loop validation.
 
+### Reading a declared shape
+
+For a floating-point matrix with three rows and two columns the following
+declarations keep the row index first.
+
+| Carrier | Shape information visible without decoding the embedded model |
+| --- | --- |
+| Isabelle | Partial map on pairs of natural numbers with an explicit rectangular domain predicate. |
+| Agda | A finite index of size 3 selects a function on a finite index of size 2. The real type is abstract. |
+| Scala | Curried indices of types `Fin[3]` and `Fin[2]` with a `Double` result. |
+| Haskell | `Finite 3 -> Finite 2 -> Double` inside the variable's data constructor. |
+| Maxima | The symbolic descriptor `matrix_shape("float", [3, 2])`. Parameter documentation cannot overwrite that descriptor. |
+
+These declarations document axes. The embedded `MODEL_DATA` retains
+constraints, parameter values and edges. Scala and Haskell show edge
+signatures in comments. There is no inferred implementation of an edge.
+The [formal serializer tests](../../../tests/parsers/test_formal_serializer_shapes.py)
+check each emitted declaration and each recovered model separately. An
+extensionless file is recognized from its generated preamble, before a
+long annotation can obscure the declaration. Execution in a native
+toolchain is a separate validation task.
+
 ## Comments in serialized output
+
+In Markdown, write `\## StateSpaceBlock` inside `ModelAnnotation` for a
+literal line reading `## StateSpaceBlock`. A bare section heading still
+starts a section. After indentation, the writer inserts one backslash
+before a run of backslashes followed by `##`. The semantic reader removes
+one backslash after splitting sections. To preserve a literal backslash
+before those hashes in a hand-authored file, double the first backslash.
+Ordinary backslashes are unaffected. Outer whitespace follows the existing
+normalization rules and `---` on its own line remains a model separator.
+
 
 A multi-line annotation stays documentation in every format. Line comments
 carry their prefix on every line, block comments and documentation elements
@@ -169,3 +201,9 @@ uv run --extra dev python -m pytest tests/gnn/test_gnn_parsing.py tests/gnn/test
 ```
 
 Agent-oriented detail: **[AGENTS.md](AGENTS.md)**.
+
+For extensionless inputs the detector normally samples 2,000 characters.
+When it sees a generated Coq, Z or Maxima comment header it can inspect
+up to 65,536 characters in total to find the first line outside comments.
+Use an explicit format hint for ambiguous inputs, including Markdown with
+a longer copied preamble.
