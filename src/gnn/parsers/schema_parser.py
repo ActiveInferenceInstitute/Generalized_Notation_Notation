@@ -84,6 +84,7 @@ def _time_specification_from_mapping(data: Dict[str, Any]) -> TimeSpecification:
         ),
         horizon=cast(Optional[Union[int, str]], data.get("horizon")),
         step_size=step_size,
+        metadata=data.get("metadata", {}),
     )
 
 
@@ -1321,6 +1322,7 @@ class AlloyParser(BaseGNNParser):
                     discretization=time_data.get("discretization"),
                     horizon=time_data.get("horizon"),
                     step_size=time_data.get("step_size"),
+                    metadata=time_data.get("metadata", {}),
                 )
 
             # Restore ontology mappings
@@ -1478,6 +1480,7 @@ class ZNotationParser(BaseGNNParser):
                     discretization=time_data.get("discretization"),
                     horizon=time_data.get("horizon"),
                     step_size=time_data.get("step_size"),
+                    metadata=time_data.get("metadata", {}),
                 )
 
             # Restore ontology mappings
