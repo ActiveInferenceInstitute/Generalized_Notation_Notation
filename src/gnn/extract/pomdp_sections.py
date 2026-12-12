@@ -13,6 +13,7 @@ This module is stdlib-only at import time.
 
 from typing import TYPE_CHECKING, Any, Dict, List, Optional, Tuple
 
+from .pomdp_axes import ACTION_COUNTS, OUTCOME_COUNTS, STATE_COUNTS
 from .pomdp_support import POMDPExtractorSupportMixin
 
 if TYPE_CHECKING:
@@ -212,26 +213,16 @@ class POMDPSectionsMixin(POMDPExtractorSupportMixin):
             ).items():
                 try:
                     int_value = int(value)
-                except (ValueError, TypeError):
+                except (ValueError, TypeError, OverflowError):
                     continue
                 key_lower = key.lower()
-                if key_lower in ["num_actions", "num_controls", "n_actions"]:
+                if key_lower in ACTION_COUNTS:
                     num_actions = int_value
                     sources["num_actions"] = "ModelParameters"
-                elif key_lower in [
-                    "num_hidden_states",
-                    "num_states",
-                    "n_states",
-                    "num_locations",
-                ]:
+                elif key_lower in STATE_COUNTS:
                     num_states = int_value
                     sources["num_states"] = "ModelParameters"
-                elif key_lower in [
-                    "num_obs",
-                    "num_observations",
-                    "n_obs",
-                    "num_location_obs",
-                ]:
+                elif key_lower in OUTCOME_COUNTS:
                     num_observations = int_value
                     sources["num_observations"] = "ModelParameters"
                 elif key_lower in ["num_timesteps", "n_timesteps", "timesteps"]:

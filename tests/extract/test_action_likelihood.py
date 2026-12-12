@@ -149,3 +149,16 @@ def test_failed_literal_retains_one_parser_error() -> None:
             text, on_error="collect", strict_probabilities=all_tensors
         )
         assert [error.code for error in errors] == ["GNN-E006"]
+
+
+@pytest.mark.parametrize("variable", ["u", "s", "o"])
+def test_explicit_counts_do_not_mask_conflicting_variable(variable: str) -> None:
+    text = CUBE.replace(
+        ORDER, ORDER + "\nnum_hidden_states: 2\nnum_obs: 2\nnum_actions: 2"
+    ).replace(f"{variable}[2,1", f"{variable}[3,1")
+    for all_tensors in (False, True):
+        _, errors = extract_pomdp_from_content(
+            text, on_error="collect", strict_probabilities=all_tensors
+        )
+        (error,) = errors
+        assert error.code == "GNN-E002" and "StateSpaceBlock" in error.message

@@ -36,8 +36,11 @@ from dataclasses import dataclass
 from typing import Any, Dict, Iterator, List, Optional, Sequence, Tuple
 
 from .pomdp_axes import (
+    ACTION_COUNTS,
     ACTION_OBSERVATION_STATE,
     DEFAULT_ATOL,
+    OUTCOME_COUNTS,
+    STATE_COUNTS,
     b_permutation,
     b_shape_orders,
     declared_a_order,
@@ -49,6 +52,11 @@ from .pomdp_state import POMDPStateSpace, _shape_of
 
 DIMENSION_CODE = "GNN-E002"
 PROBABILITY_CODE = "GNN-E007"
+_A_COUNT_AXIS = {
+    name: axis
+    for axis, names in enumerate((ACTION_COUNTS, OUTCOME_COUNTS, STATE_COUNTS))
+    for name in names
+}
 _PHASE_TRANSITION = re.compile(r"^B_(?:t|regime)(?:\d*|_\w+)$", re.IGNORECASE)
 
 __all__ = [
@@ -251,6 +259,20 @@ def _check_tensor(
                     f"shape {shape} does not match declared A shape {declared}",
                 )
                 return diagnostics
+            # Check all aliases, including those masked by dimension
+            # inference or another spelling in ModelParameters.
+            for key_name, count in (space.model_parameters or {}).items():
+                axis = _A_COUNT_AXIS.get(key_name.lower())
+                if (
+                    axis is not None
+                    and len(shape) == 3
+                    and (isinstance(count, bool) or count != shape[axis])
+                ):
+                    add(
+                        DIMENSION_CODE,
+                        f"shape {shape} disagrees with {key_name}={count!r} on axis {axis}",
+                    )
+                    return diagnostics
             if shape != expected:
                 add(
                     DIMENSION_CODE,

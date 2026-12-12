@@ -8,6 +8,11 @@ from collections.abc import Mapping, Sequence
 from itertools import product
 from typing import Any
 
+# Use the same dimension vocabulary during inference and validation.
+ACTION_COUNTS = ("num_actions", "num_controls", "n_actions")
+OUTCOME_COUNTS = ("num_obs", "num_observations", "n_obs", "num_location_obs")
+STATE_COUNTS = ("num_hidden_states", "num_states", "n_states", "num_locations")
+
 ACTION_OBSERVATION_STATE = "action_observation_state"
 CANONICAL = "next_state_previous_state_action"
 ACTION_NEXT_PREVIOUS = "action_next_state_previous_state"

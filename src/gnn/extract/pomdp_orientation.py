@@ -27,7 +27,10 @@ class POMDPOrientationMixin(POMDPExtractorSupportMixin):
 
     @staticmethod
     def _analyze_a_orientation(
-        parameters: Dict[str, Any], section: str, shape: tuple[int, ...] | None
+        parameters: Dict[str, Any],
+        section: str,
+        shapes: Dict[str, tuple[int, ...]],
+        actual: list[int],
     ) -> Dict[str, Any]:
         """Keep the declared likelihood roles even when all extents coincide."""
         try:
@@ -42,8 +45,18 @@ class POMDPOrientationMixin(POMDPExtractorSupportMixin):
             "stored_order": order,
             "observation_axis": 1,
         }
-        if shape:
-            metadata["declared_shape"] = list(shape)
+        if "A" in shapes:
+            metadata["declared_shape"] = list(shapes["A"])
+        # ModelParameters or B can supply the resolved counts. Neither can
+        # silently override a contradictory StateSpaceBlock variable.
+        if len(actual) == 3:
+            widths = {name.lower(): dims[0] for name, dims in shapes.items()}
+            expected = [widths.get(k, n) for k, n in zip(("u", "o", "s"), actual)]
+            if expected != actual:
+                metadata.update(
+                    contradiction=True,
+                    reason=f"shape {actual} disagrees with StateSpaceBlock [u, o, s] {expected}",
+                )
         return metadata
 
     # --- B-orientation metadata (detection only; never re-orients data) ---
