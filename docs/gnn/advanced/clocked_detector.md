@@ -71,3 +71,26 @@ The private `X-GNN-ClockedDetector` section carries the reference times and para
 Run `uv run --frozen --no-sync python -m pytest tests/analysis/test_clocked_detector.py -q`. Independent quadrature integrates over the middle value and uses conditional Gaussian probabilities for both endpoints. Compare with [masking a diffusion measurement](irregular_sampling.md) and [a single detector with independent losses](threshold_observations.md).
 
 [Särkkä and Solin](https://doi.org/10.1017/9781108186735) develop linear stochastic differential equations. The [Gaussian hyperplane identity](https://doi.org/10.1145/227683.227684) gives the sign correlation. The finite query and the total variation calculation above follow from these ingredients under the stated clock and link assumptions.
+
+## Does the forecast change which sensor to use?
+
+Suppose we want to learn the sign at the forecast time. The ordinary link only transmits a positive sign when it works. An alternative bypass transmits the sign reliably. Take the log prior odds of bypass versus link to be $-c$ and fix policy precision at one.
+
+An alarm from the ordinary link leaves no doubt about the sign. After silence, a positive signal with an unavailable link has mass $b$ and a negative signal has mass $n$. The information gained by using the bypass is the probability of silence times the entropy remaining after silence. Weighting alarms by $e^\beta$ relative to silence adds $\beta b$ to the bypass advantage. This term describes a preference over **reports**. A preference over the unchanged signal would cancel between policies.
+
+```python
+import math
+from gnn.analysis.clocked_detector import ClockedDetector, compare_sign_readouts
+
+detector = ClockedDetector(math.log(2), math.log(2), 2 / 3)
+for law in ("exact", "sign_chain"):
+    forecast = detector.forecast((0, 1, 3), ("alarm", "silence"), law=law)
+    decision = compare_sign_readouts(forecast, cost=0.5)
+    print(law, decision.threshold, decision.log_odds(math.log(2)))
+```
+
+![At twice the weight for alarms, the continuous signal favors bypass and the sign chain favors the ordinary link.](../../../output/figures/gnn_atlas_readout.png)
+
+Both models give the first two reports the same probability. Their rankings reverse because the forecast depends on more than the last sign. At zero missed-positive mass the readouts agree, and `threshold` returns `None` because there is no unique crossing.
+
+The [independent tests](../../../tests/analysis/test_sign_readout.py) build a separate sign-by-report table for each policy. They compare the resulting mutual information and normalized log preferences with the formula used by the [figure generator](../../../scripts/manuscript_fig_sign_readout.py). The finite projection's `C` vector concerns the **earlier pair** and stays uniform. Neither the future reporting channel nor its preference is inferred from that vector.
