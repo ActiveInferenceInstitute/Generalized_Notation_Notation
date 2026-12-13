@@ -78,7 +78,8 @@ $$
 
 At $b=r$ the state divergence vanishes and $J(r)=G(r)$. For a
 Gaussian candidate $N(u,s)$, its output law is $N(au,a^2s+R)$.
-Use the identity
+Integrate the Gaussian log density ratio using
+$\mathbb E[(X-m)^2]=s+(u-m)^2$ to obtain
 
 $$
 D(N(u,s)\Vert N(m,P))=\tfrac12
@@ -168,20 +169,20 @@ Replace $Y$ by $\lambda Y$ for $\lambda>0$. Multiply $a,d,y$ by
 $\lambda$ and $R,V$ by $\lambda^2$. The state posterior and the future
 optimizer are unchanged. The output KL terms and the optimality gap
 are also unchanged. The negative log observation density and the sensor
-entropy each increase by $\log\lambda$, so every displayed score shifts
+entropy each shift by $\log\lambda$, so every displayed score shifts
 by that amount. A continuous score can be negative. Report the units,
 base measure and sign whenever comparing scores.
 
 ## Sources and scope
 
-- [Särkkä, *Bayesian Filtering and Smoothing*, chapter 4](https://users.aalto.fi/~ssarkka/pub/cup_book_online_20131111.pdf) develops the linear Gaussian measurement update.
-- [Parr and Friston, *Generalised free energy and active inference*](https://doi.org/10.1007/s00422-019-00805-w) motivate the distinction between prospective objectives and observed inference.
-- [Duchi, *Lecture Notes on Statistics and Information Theory*, chapter 2](https://web.stanford.edu/class/ee377/lecture-notes.pdf) gives KL identities and the role of Gaussian moments. The scalar optimizer and error identity above are derived here for the specified factorization.
+- [Särkkä, *Bayesian Filtering and Smoothing*, theorem 4.2](https://users.aalto.fi/~ssarkka/pub/cup_book_online_20131111.pdf#page=77) develops the linear Gaussian measurement update.
+- [Parr and Friston, *Generalised free energy and active inference*, equations 19–20](https://doi.org/10.1007/s00422-019-00805-w) motivate the distinction between prospective objectives and observed inference.
+- [Duchi, *Lecture Notes on Statistics and Information Theory*, sections 2.1 and 2.2](https://web.stanford.edu/class/ee377/lecture-notes.pdf#page=21) gives KL identities and the role of Gaussian moments. The scalar optimizer and error identity above are derived here for the specified factorization.
 
 ## Next steps
 
 Change $d$ in the preference term, recompute $u_*$ and check that the
 observed posterior is unchanged. Then compare [irregular observations
 in a state-space model](../state_space_models.md), the
-[continuous examples](gnn_examples_doc.md) and the
+[continuous examples](gnn_examples_doc.md), [JAX action-score counterexample](../implementations/jax.md#expected-free-energy-mechanics) and the
 [finite-channel descent argument](https://github.com/ActiveInferenceInstitute/fep_formal/blob/aa6a797d74caf2bce20afaf3df81b0c70f3920c1/specs/mathematical-foundations/channel-descent.md).
