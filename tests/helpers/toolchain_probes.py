@@ -256,6 +256,16 @@ TOOLCHAIN_MARKERS: dict[str, tuple[Callable[[], bool], str]] = {
         lambda: shutil.which("pandoc") is not None,
         "Pandoc is not on PATH",
     ),
+    "needs_paper_template": (
+        lambda: (
+            bool(os.environ.get("TEMPLATE_ROOT"))
+            and all(
+                shutil.which(tool)
+                for tool in ("xelatex", "rsvg-convert", "pdftotext", "pandoc-crossref")
+            )
+        ),
+        "illustrated papers need TEMPLATE_ROOT, XeLaTeX, librsvg, Poppler and pandoc-crossref",
+    ),
     "needs_manuscript_pdf": (
         lambda: (
             all(shutil.which(tool) for tool in ("xelatex", "pdftotext"))

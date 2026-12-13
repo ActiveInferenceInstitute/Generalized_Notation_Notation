@@ -204,11 +204,8 @@ def test_reject_bad_pages(manuscript, case):
 
 
 @pytest.mark.needs_pandoc
+@pytest.mark.needs_paper_template
 def test_template_pdf_and_html_order(manuscript, tmp_path):
-    import os
-
-    if not os.environ.get("TEMPLATE_ROOT"):
-        pytest.skip("requires the pinned template checkout")
     pages = add_pages(manuscript)
     configure(manuscript, pages)
     out = tmp_path / "illustrated"
