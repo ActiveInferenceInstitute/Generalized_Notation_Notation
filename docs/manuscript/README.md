@@ -2,6 +2,8 @@
 
 The [state-space guide](../gnn/state_space_models.md) introduces the examples. The [mathematical chapter](02_system_context.md) follows a common filtering equation into finite and Gaussian models, observability and policy selection. [Methods](03_methods.md) and [implementation evidence](04_artifacts_and_evidence.md) explain which results a run can support.
 
+The [threshold guide](../gnn/advanced/threshold_observations.md) and [interactive experiments](../gnn/advanced/threshold_observations.html) explore when silence is informative, when a second instrument helps and how plan probabilities imply action probabilities.
+
 ## Read the manuscript
 
 The first five pages pair [binary perception](../../input/gnn_files/basics/static_perception.md) with a [damped oscillator](../../input/gnn_files/continuous/damped_oscillator_bias.md). Compare the two sensor matrices, condition on a reading in each model and test what a second observation can reveal. The [source supplement](S01_source_surface.md) and [figure guide](../development/manuscript_atlas.md) provide derivations and reproduction checks.

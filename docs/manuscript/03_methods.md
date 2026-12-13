@@ -116,6 +116,33 @@ The first noise increment evolves during the second interval. Adding the two cov
 
 For measurements at increasing times, we apply [@eq:filter] with the sampled transition for each gap. A fixed observation mask selects rows of the observation matrix and the corresponding principal submatrix of the sensor covariance. With no reading, the prediction becomes the filtered distribution. A backward pass then conditions earlier states on the subsequent data [@rauch1965]. This analysis assumes that the schedule itself carries no information about the state. A detector that stops reporting when a signal crosses a threshold would require a different likelihood.
 
+### What a silent detector reveals about a continuous state {#sec:threshold_detector}
+
+Suppose a measurement was scheduled. A working detector sends an alarm exactly when $V=X+\epsilon>T$. The forecast $X\sim\mathcal{N}(m,s^2)$ and the measurement noise $\epsilon\sim\mathcal{N}(0,r^2)$ are independent, with $s,r>0$. The channel fails independently with probability $p$. We observe only whether an alarm arrived. Write $\Phi$ and $\phi$ for the standard normal distribution function and density. The probability of silence at a given state and its marginal probability are
+
+$$
+\begin{aligned}
+P(\text{silence}\mid X=x)&=p+(1-p)\Phi((T-x)/r),\\
+Z=P(\text{silence})&=p+(1-p)\Phi(a),\quad
+a=(T-m)/L,\quad L=\sqrt{s^2+r^2}.
+\end{aligned}
+$$ {#eq:silence}
+
+The probability that the channel worked given silence is $w=(1-p)\Phi(a)/Z$. In this component the analogue value lies below the threshold. To recover state moments, regress $X$ on $V$ with slope $s^2/L^2$. The residual is independent of $V$. Truncation shifts the conditional mean of $V$ by $-L\lambda$ and multiplies its variance by $1-\lambda(\lambda+a)$, where $\lambda=\phi(a)/\Phi(a)$ [@tallis1961]. Channel failure leaves the forecast intact. Mixing the two components gives
+
+$$
+\begin{aligned}
+\delta &=-s^2\lambda/L, \qquad
+v_-=s^2-(s^4/L^2)\lambda(\lambda+a),\\
+\mathbb{E}[X\mid\text{silence}]&=m+w\delta,\\
+\operatorname{Var}(X\mid\text{silence})&=wv_-+(1-w)s^2+w(1-w)\delta^2 .
+\end{aligned}
+$$ {#eq:silence_moments}
+
+The final term captures uncertainty about which component produced the silence. An alarm resolves that uncertainty. Conditional on delivery, reflecting both state and threshold reduces the upper event to the lower truncation above. For rare events, the implementation computes the tail ratio and its derivative by a continued fraction [@lee1992], avoiding cancellation in the variance.
+
+The resulting density is generally non-Gaussian. A later Gaussian update using these moments would introduce an approximation. The reporting rule matters here. Carefully chosen stochastic triggers can instead preserve Gaussian filtering distributions [@han2015].
+
 ## Recording long runs, checkpoints and recovery
 
 GNN {{GNN_ORCHESTRATION_VERSION}} extended the pipeline with three safe-by-design orchestration contracts that let an extended run be observed, paused, resumed, and audited without ever mutating live infrastructure. *Durable observation streams* record file- and array-backed stream manifests with content checksums and replayable execution traces, so that a long run can be re-derived deterministically before any live sensor or device-backed stream is introduced. *Resumable run sessions* carry run-session manifests with atomic checkpoint and resume, status inspection, and cancellation-safe cleanup, so that an extended model-family acceptance run can be interrupted and resumed without corrupting partial state. *Auditable container plans* generate hardened container plans together with an explicit static security review and a rollback descriptor, deliberately stopping short of touching any real cluster. Each contract only generates and validates data; none performs live mutation, and each is governed by a strict acceptance gate and exercised through dedicated Model Context Protocol tools. @fig:orchestration shows how the three contracts compose into one inspectable orchestration surface.
