@@ -815,7 +815,7 @@ establishes</h1>
 their derivations and test the numerical results independently. The
 implementation survey uses a different source of evidence. Its counts
 and figures come from repository artifacts at commit
-<code>873289e9e</code>.</p>
+<code>7a093130a</code>.</p>
 <p>In the finite example, summing the posterior vectors with their
 predictive weights recovers the prior. In the oscillator, an independent
 computation using precision matrices recovers both the updated mean and
@@ -846,7 +846,7 @@ class="math inline">\(1/4\)</span>?</p>
 class="math inline">\(h\)</span> gives</p>
 <p><span id="eq:integrated_acceleration"><span
 class="math display">\[F_h=\begin{pmatrix}1&amp;h\\0&amp;1\end{pmatrix},\qquad
-Q_h=\begin{pmatrix}2h^3/3&amp;h^2\\h^2&amp;2h\end{pmatrix}.\qquad{(22)}\]</span></span></p>
+Q_h=\begin{pmatrix}2h^3/3&amp;h^2\\h^2&amp;2h\end{pmatrix}.\qquad{(23)}\]</span></span></p>
 <p>The determinant of <span class="math inline">\(Q_h\)</span> is <span
 class="math inline">\(h^4/3\)</span>. Noise enters through velocity
 alone but produces a nonsingular joint covariance over any positive gap.
@@ -858,7 +858,7 @@ class="math inline">\(V_t=1/5+t^2+2t^3/3\)</span>. Its covariance with
 the final reading, conditional on the first reading, is</p>
 <p><span id="eq:cross_epoch"><span
 class="math display">\[C_t=\tfrac15+t+2\int_0^t(t-s)(1-s)\,ds=\tfrac15+t+t^2-t^3/3
-.\qquad{(23)}\]</span></span></p>
+.\qquad{(24)}\]</span></span></p>
 <p>The conditional variance of the final reading is <span
 class="math inline">\(S=V_1+1/4=127/60\)</span>. Scalar Gaussian
 conditioning now gives a smoothed mean <span
@@ -918,14 +918,14 @@ therefore satisfy</p>
 <p><span id="eq:sign_disagreement"><span
 class="math display">\[e_u=\frac{\arctan u}{\pi},\qquad
 d=\frac{1}{\pi}\arccos\!\left(
-\frac{1+cuv}{\sqrt{1+u^2}\sqrt{1+v^2}}\right).\qquad{(24)}\]</span></span></p>
+\frac{1+cuv}{\sqrt{1+u^2}\sqrt{1+v^2}}\right).\qquad{(25)}\]</span></span></p>
 <p>By simultaneous sign symmetry these rates also hold given <span
 class="math inline">\(X&gt;0\)</span>. In the order <span
 class="math inline">\((++,+-,-+,--)\)</span>, the probability vector
 conditional on a positive state is</p>
 <p><span id="eq:sign_cells"><span
 class="math display">\[R=\tfrac{1}{2}(2-e_u-e_v-d,\ e_v-e_u+d,\
-e_u-e_v+d,\ e_u+e_v-d).\qquad{(25)}\]</span></span></p>
+e_u-e_v+d,\ e_u+e_v-d).\qquad{(26)}\]</span></span></p>
 <p>The row for a negative state is the reverse <span
 class="math inline">\(R^*\)</span>. Hence the information about <span
 class="math inline">\(S=\mathbf{1}_{X&gt;0}\)</span> in nats is <span
@@ -939,7 +939,7 @@ sign equiprobable. Only agreement contributes to the gain. With binary
 entropy <span class="math inline">\(h\)</span> in nats,</p>
 <p><span id="eq:repeat_gain"><span
 class="math display">\[I_{\mathrm{AA}}=q[\ln 2-h((1-b/q)/2)],\qquad
-\frac{dI_{\mathrm{AA}}}{dq}=\tfrac{1}{2}\ln(1-b^2/q^2)&lt;0.\qquad{(26)}\]</span></span></p>
+\frac{dI_{\mathrm{AA}}}{dq}=\tfrac{1}{2}\ln(1-b^2/q^2)&lt;0.\qquad{(27)}\]</span></span></p>
 <p>As <span class="math inline">\(\rho\)</span> increases, <span
 class="math inline">\(d\)</span> decreases strictly. The AA gain falls
 from <span class="math inline">\(0.344286\)</span> to <span
@@ -975,14 +975,56 @@ preference <span class="math inline">\(U\)</span>, risk plus ambiguity
 is</p>
 <p><span id="eq:sign_risk"><span
 class="math display">\[D_{\mathrm{KL}}(P(Y)\Vert U)+H(Y\mid S)
-=\ln4-H(Y)+H(Y\mid S)=\ln4-I(S;Y).\qquad{(27)}\]</span></span></p>
+=\ln4-H(Y)+H(Y\mid S)=\ln4-I(S;Y).\qquad{(28)}\]</span></span></p>
 <p>The finite representation thus preserves inference about the sign and
 the specified decision score. It discards the continuous magnitude. The
 four models each hold the instrument sequence fixed, so the comparison
 across plans remains external.</p>
-<h2 data-number="5.3"
+<h2 data-number="5.3" id="sec:clocked_forecast"><span
+class="header-section-number">5.3</span> Can a correct observation law
+conceal a forecast error?</h2>
+<p>Consider a reduction of sec. <a href="manuscript__03_methods.html#sec:clocked_detector">4.5</a>
+that retains only a first-order sign chain with the correct adjacent
+sign transitions. It preserves every probability of the first two binary
+reports. It also makes the endpoint signs conditionally independent
+given the middle sign. In eq. <a href="manuscript__03_methods.html#eq:clocked_signs">22</a> this
+replaces <span class="math inline">\(c_{0,2}\)</span> by <span
+class="math inline">\(c_{0,1}c_{1,2}\)</span>. Define <span
+class="math inline">\(\Delta=c_{0,2}-c_{0,1}c_{1,2}\)</span>.</p>
+<p>For positive finite gaps, <span
+class="math inline">\(\Delta&gt;0\)</span>. Given the middle signal
+value the endpoints are independent. Their conditional sign means are
+strictly increasing functions of that value. Conditioning on the middle
+sign alone leaves a continuous distribution of magnitudes, hence a
+strictly positive covariance between these functions. By symmetry this
+conditional covariance equals <span
+class="math inline">\(\Delta\)</span>.</p>
+<p>Let <span class="math inline">\(P\)</span> and <span
+class="math inline">\(Q\)</span> denote the exact and reduced joint laws
+of the two reports and the future sign and link. Each sign path
+contributes a signed difference <span class="math inline">\(\Delta
+s_0s_2/8\)</span> before weighting by the link law. When the first link
+is down, summing over <span class="math inline">\(s_0\)</span> cancels
+the difference. When it is up, the first report fixes <span
+class="math inline">\(s_0\)</span> and the target includes <span
+class="math inline">\(s_2\)</span>. All surviving contributions within a
+cell therefore have the same sign. Summing absolute differences
+gives</p>
+<p><span id="eq:clocked_tv"><span class="math display">\[\lVert
+P-Q\rVert_{\mathrm{TV}}=\frac{a\Delta}{2}.\qquad{(29)}\]</span></span></p>
+<p>For a concrete check, set both correlation half-lives to one time
+unit, <span class="math inline">\(a=2/3\)</span> and the times to <span
+class="math inline">\((0,1,3)\)</span>. Under both models the
+probability of an alarm followed by silence is <span
+class="math inline">\(4/27\)</span>. The exact model assigns a larger
+probability to a third alarm. In the finite GNN representation the
+hidden categories are the four future sign and link combinations. Each
+likelihood column gives the earlier record pair conditional on one
+category. Bayes’ rule then recovers the exact forecast at the chosen
+time. Changing the clock requires a new likelihood.</p>
+<h2 data-number="5.4"
 id="where-the-example-library-exercises-each-backend"><span
-class="header-section-number">5.3</span> Where the example library
+class="header-section-number">5.4</span> Where the example library
 exercises each backend</h2>
 <p>GNN ships a curated corpus of model families that exercise the
 language across the difficulty gradient from minimal parser fixtures to
@@ -1123,15 +1165,15 @@ declares; the grid is deliberately sparse — most families declare a
 single backend, and only continuous, discrete, and gridworld declare
 several. Read it as declared intent, not as profiled outcomes: the gates
 described below supply the outcomes. The matrix is generated from the
-two registries at commit <code>873289e9e</code>.</figcaption>
+two registries at commit <code>7a093130a</code>.</figcaption>
 </figure>
 <p>These families are not illustrative prose: they are the inputs over
 which the parser, the type checker, and the cross-framework code
 generators are exercised, and they are the substrate for the reliability
 gates described next.</p>
-<h2 data-number="5.4"
+<h2 data-number="5.5"
 id="testing-semantic-fidelity-and-numerical-agreement"><span
-class="header-section-number">5.4</span> Testing semantic fidelity and
+class="header-section-number">5.5</span> Testing semantic fidelity and
 numerical agreement</h2>
 <p>Two command-defined gates check distinct parts of GNN’s shared-source
 contract on selected family fixtures. Both live under
@@ -1244,9 +1286,9 @@ writing its receipts even on failure. Like the gates above it is stated
 as a command, not as a pass count, and its pinned pair
 (<code>ActiveInferenceInstitute/GEO_INFER</code> at a recorded revision)
 is what makes “interchange” a checkable claim rather than a promise.</p>
-<h2 data-number="5.5"
+<h2 data-number="5.6"
 id="keeping-generated-commentary-separate-from-source"><span
-class="header-section-number">5.5</span> Keeping generated commentary
+class="header-section-number">5.6</span> Keeping generated commentary
 separate from source</h2>
 <p>The LLM analysis step retains exact UTF-8 source parts, task
 identities, native responses and resumable checkpoints. Its opt-in
@@ -1271,13 +1313,13 @@ recovery and a resume with no new generations; they do not establish
 general scientific interpretation, arbitrarily large source coverage or
 another model’s completion quality. The website presents retained
 evidence without strengthening those claims.</p>
-<h2 data-number="5.6" id="what-repository-counts-measure"><span
-class="header-section-number">5.6</span> What repository counts
+<h2 data-number="5.7" id="what-repository-counts-measure"><span
+class="header-section-number">5.7</span> What repository counts
 measure</h2>
 <p>The repository’s scale is itself evidence of the surface that the
 gates and pipeline cover, and it is reported in fig. <a
 href="#fig:repo_metrics">7</a> directly from the tracked files at commit
-<code>873289e9e</code>.</p>
+<code>7a093130a</code>.</p>
 <figure id="fig:repo_metrics">
 <a class="figure-full-size-link" href="../figures/gnn_repo_metrics.png" target="_blank" rel="noopener" aria-label="Open full-size Figure 7, Repository-scale counts on a logarithmic axis: pipeline steps, model families, registered…"><img src="../figures/gnn_repo_metrics.png" style="width:80.0%"
 alt="Horizontal bar chart on a logarithmic axis of repository-scale counts: pipeline steps, model families, registered backends, render-target adapters, MCP tools, source packages, test files, example models and documentation files. Each bar is annotated with its exact value; all values come from output/data/manuscript_variables.json." /><span class="figure-full-size-label" aria-hidden="true">Open full-size figure</span></a>
@@ -1287,7 +1329,7 @@ render-target execution adapters, Model Context Protocol tools, source
 packages, test files, example models, and documentation files. Every bar
 is annotated with its exact value, and every value is a producer token
 read from <code>output/data/manuscript_variables.json</code> at commit
-<code>873289e9e</code> — the same token map that substitutes the prose
+<code>7a093130a</code> — the same token map that substitutes the prose
 counts. The figure-freshness suite binds the committed image digest and
 its recorded producer inputs and counts; semantic content and visual
 correctness require their own review. The two backend bars are
@@ -1298,9 +1340,9 @@ separate execution-only Lean bridge and is not a count of observed
 native runs. Read the chart as the scale of the surface the pipeline
 maintains, not as a quality measure.</figcaption>
 </figure>
-<p>The test suite comprises 793 test files containing 8087 test
-functions, exercising a source base of 833 Python files across 45
-packages (249399 lines of source). The pipeline’s step modules — the
+<p>The test suite comprises 794 test files containing 8094 test
+functions, exercising a source base of 834 Python files across 45
+packages (249573 lines of source). The pipeline’s step modules — the
 thin orchestrators named in tbl. <a href="manuscript__02_system_context.html#tbl:pipeline_steps">2</a> —
 number 25, one per numbered step. The Model Context Protocol surface —
 which exposes GNN’s capabilities to external agents and tools — provides
@@ -1308,8 +1350,8 @@ which exposes GNN’s capabilities to external agents and tools — provides
 (0–24), and 12 figure artifacts from the rendering of figures, models,
 and reports are committed under <code>output/</code>, of which 12 are
 the manuscript’s own.</p>
-<h2 data-number="5.7" id="how-to-qualify-a-scientific-claim"><span
-class="header-section-number">5.7</span> How to qualify a scientific
+<h2 data-number="5.8" id="how-to-qualify-a-scientific-claim"><span
+class="header-section-number">5.8</span> How to qualify a scientific
 claim</h2>
 <p>A claim is manuscript-ready only when it is bound to a verifiable
 artifact. Concretely, every claim in this manuscript must rest on one of

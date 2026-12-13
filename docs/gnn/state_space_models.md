@@ -9,6 +9,7 @@ Begin with what you expect to observe. Can only one outcome occur at a time, or 
 | What can a single reading tell us? | [Binary perception](../../input/gnn_files/basics/static_perception.md) | Weight a likelihood row by the prior and divide by its sum. |
 | How does an unseen finite state evolve? | [Hidden Markov model](../../input/gnn_files/discrete/hmm_baseline.md) | Fix the action slice and check the update against a short enumerated path. |
 | Can motion explain an apparent sensor offset? | [Oscillator with drifting bias](../../input/gnn_files/continuous/damped_oscillator_bias.md) | Compare what the first and second readings can distinguish. |
+| Does the same observation law imply the same forecast? | [Continuous signal with a switching link](advanced/clocked_detector.md) | Recover each forecast from the [finite likelihood](advanced/clocked_projection.md) at the specified times. |
 | What happens when an estimate drives the next input? | [Continuous navigation](../../input/gnn_files/continuous/continuous_navigation.md) | Confirm when the controller sees the observation and which posterior it uses. |
 | How do preferences change a choice? | [Discrete planning](../../input/gnn_files/discrete/actinf_pomdp_agent.md) | Hold dynamics fixed and vary the preference distribution. |
 | Which variables couple multiple agents? | [Stigmergic swarm](../../input/gnn_files/multiagent/stigmergic_swarm.md) | Identify the shared environment and the per-agent declarations. |
