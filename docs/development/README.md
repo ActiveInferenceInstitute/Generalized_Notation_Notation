@@ -12,6 +12,10 @@ Sibling-project contracts: [Interoperability](interop.md),
 [Benchmarks and dataset provenance](interop_research.md).
 Open integration work is recorded in the [canonical backlog](../../TO-DO.md).
 
+The [finite channels lab](channel_lab.html) lets readers vary assumptions across
+the [GNN manuscripts](manuscript_atlas.md#compare-the-companion-papers). The
+[publication guide](research_papers.md) covers the companion paper builder.
+
 ## Quick Start for Developers
 
 Use the uv version in the [setup guide](../SETUP.md), then from the repository root:
