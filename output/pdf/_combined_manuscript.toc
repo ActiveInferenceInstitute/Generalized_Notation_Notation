@@ -46,8 +46,8 @@
 \contentsline {subsection}{\numberline {8.1}Package Boundaries and Downstream Importers}{34}{subsection.8.1}%
 \contentsline {subsection}{\numberline {8.2}Authored Source Versus Generated Output}{35}{subsection.8.2}%
 \contentsline {subsection}{\numberline {8.3}Recomputing the graphical abstracts}{35}{subsection.8.3}%
-\contentsline {section}{\numberline {9}Symbols and Glossary}{38}{section.9}%
-\contentsline {subsection}{\numberline {9.1}Language Constructs}{38}{subsection.9.1}%
-\contentsline {subsection}{\numberline {9.2}Symbols by Model Kind}{39}{subsection.9.2}%
-\contentsline {subsection}{\numberline {9.3}Ontology Bindings and Implementations}{40}{subsection.9.3}%
-\contentsline {section}{\numberline {10}References}{41}{section.10}%
+\contentsline {section}{\numberline {9}Symbols and Glossary}{37}{section.9}%
+\contentsline {subsection}{\numberline {9.1}Language Constructs}{37}{subsection.9.1}%
+\contentsline {subsection}{\numberline {9.2}Symbols by Model Kind}{38}{subsection.9.2}%
+\contentsline {subsection}{\numberline {9.3}Ontology Bindings and Implementations}{39}{subsection.9.3}%
+\contentsline {section}{\numberline {10}References}{40}{section.10}%
