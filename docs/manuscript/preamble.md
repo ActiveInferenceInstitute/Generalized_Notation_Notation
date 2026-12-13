@@ -45,7 +45,7 @@ which emits plain `\ref`. Reinstating it means guarding it AND converting the
   \hypersetup{urlcolor=GNNSky}%
 }
 \AddToHook{env/titlepage/after}{\nopagecolor}
-\newcommand{\GNNplate}[8]{%
+\newcommand{\GNNplate}[7]{%
   \thispagestyle{empty}%
   \noindent\begin{minipage}[t][0.97\textheight][s]{\linewidth}
   \setlength{\parindent}{0pt}\setlength{\parskip}{0pt}%
@@ -58,15 +58,15 @@ which emits plain `\ref`. Reinstating it means guarding it AND converting the
   \vspace{7pt}%
   {\fontsize{13}{17}\selectfont #3\par}%
   \vfill
-  \includegraphics[width=\linewidth,alt={#5}]{../figures/gnn_atlas_#4.png}\par
+  #4\par
   \vfill
-  {\centering\fontsize{15}{20}\selectfont\color{GNNSea}$\displaystyle #6$\par}%
+  {\centering\fontsize{15}{20}\selectfont\color{GNNSea}$\displaystyle #5$\par}%
   \vspace{12pt}%
-  {\fontsize{12}{16}\selectfont #7\par}%
+  {\fontsize{12}{16}\selectfont #6\par}%
   \vfill
   {\color{GNNSea}\rule{\linewidth}{0.5pt}\par}%
   \vspace{6pt}%
-  {\sffamily\fontsize{10}{13}\selectfont\textbf{\color{GNNRust}#8}\hfill
+  {\sffamily\fontsize{10}{13}\selectfont\textbf{\color{GNNRust}#7}\hfill
     Static perception\quad / \quad\thepage\par}%
   \end{minipage}\par\clearpage}
 \newcommand{\GNNatlas}{%
@@ -75,8 +75,7 @@ which emits plain `\ref`. Reinstating it means guarding it AND converting the
     {Read down each column}
     {In a GNN specification, the order of tensor indices carries meaning.
     The same state can predict a sensor reading or a future state.}
-    {matrices}
-    {Likelihood columns favour matching observations. The two action slices favour staying and switching respectively.}
+    {\includegraphics[width=\linewidth,alt={Likelihood columns favour matching observations. The two action slices favour staying and switching respectively.}]{../figures/gnn_atlas_matrices.png}}
     {A_{os}=p(o\mid s)\qquad B_{s'su}=p(s'\mid s,u)}
     {Fix a state \(s\). Its column in \(A\) distributes probability over observations
     \(o\). Fixing an action \(u\) selects a slice of \(B\), whose columns distribute
@@ -86,8 +85,7 @@ which emits plain `\ref`. Reinstating it means guarding it AND converting the
     {What did the sensor reveal?}
     {Start with equal prior weights \(D_s\). A reading selects a row of \(A\).
     Multiplying that row by the prior gives the joint masses shown below.}
-    {conditioning}
-    {The first observation favours state zero. The second favours state one more strongly.}
+    {\includegraphics[width=\linewidth,alt={The first observation favours state zero. The second favours state one more strongly.}]{../figures/gnn_atlas_conditioning.png}}
     {p(s\mid o)=\frac{A_{os}D_s}{p(o)}\qquad p(o)=\sum_j A_{oj}D_j}
     {Divide each joint mass by the total for its reading. This keeps the ratio
     between the two states and restores unit mass. The sensor's asymmetry makes
@@ -97,8 +95,7 @@ which emits plain `\ref`. Reinstating it means guarding it AND converting the
     {Where free energy is lowest}
     {Keep the first reading fixed. Every point on this curve represents a
     candidate belief \(q=(x,1-x)\) about the same hidden state.}
-    {landscape}
-    {A convex free energy curve touches the surprise line at the posterior. The shaded gap is relative entropy.}
+    {\includegraphics[width=\linewidth,alt={A convex free energy curve touches the surprise line at the posterior. The shaded gap is relative entropy.}]{../figures/gnn_atlas_landscape.png}}
     {F(q,o)=-\log p(o)+D_{\mathrm{KL}}\!\left(q\,\Vert\,p(s\mid o)\right)}
     {The shaded gap is the divergence from the trial belief to the exact
     posterior. It is nonnegative and vanishes only at that posterior. Here the
@@ -108,8 +105,7 @@ which emits plain `\ref`. Reinstating it means guarding it AND converting the
     {How much can a sensor teach?}
     {Now vary the prior while keeping the sensor fixed. At each prior, average
     the change in belief over both possible readings, weighted by their probabilities.}
-    {information}
-    {The entropy curve bounds the expected gain. Their separation is conditional entropy. The marked values use a uniform prior.}
+    {\includegraphics[width=\linewidth,alt={The entropy curve bounds the expected gain. Their separation is conditional entropy. The marked values use a uniform prior.}]{../figures/gnn_atlas_information.png}}
     {I(S;O)=\sum_o p(o)\,D_{\mathrm{KL}}\!\left(p(s\mid o)\,\Vert\,D\right)}
     {The annotations use the uniform prior from the model. At either extreme the
     state is known, so there is nothing to learn. This calculation concerns a
