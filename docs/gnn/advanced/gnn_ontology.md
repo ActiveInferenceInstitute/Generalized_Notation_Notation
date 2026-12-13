@@ -104,7 +104,7 @@ Validate extracted terms against the Active Inference Ontology:
 ```python
 from gnn.ontology import validate_annotations, load_defined_ontology_terms
 
-# Load the declared vocabulary (64 labels: descriptions plus declared obo: metadata)
+# Load the default vocabulary (64 surveyed labels plus GeneralizedFreeEnergy)
 ontology_terms = load_defined_ontology_terms()
 
 # Validate annotations against the declared vocabulary and resolve the matched
@@ -123,6 +123,29 @@ result = validate_annotations(
 # - coverage_score: float              (valid / total)
 # - ontology_identifier_counts: {resolved, unresolved, not_declared, bridge_unavailable}
 ```
+
+### Three energy functionals
+
+Use distinct variables and identify the functional by name. The
+[Step 10 example](../../../src/gnn/ontology/README.md#free-energy-functionals)
+explains the inputs and conventions needed before comparing scores.
+
+```python
+from gnn.ontology import validate_annotations
+
+result = validate_annotations([
+    "F=VariationalFreeEnergy", "G=ExpectedFreeEnergy", "J=GeneralizedFreeEnergy"
+])
+assert not result["invalid_annotations"]
+terms = result["matched_terms"]
+assert [terms[k]["energy_functional"]["abbreviation"] for k in "FGJ"] == [
+    "VFE", "EFE", "GFE"
+]
+```
+
+The optional `energy_functional` field describes these three named objectives.
+It is independent of the pinned label survey. A term can have a catalogue
+identifier while the survey still reports `not_declared`.
 
 ### Ontology Identifiers
 

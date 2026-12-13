@@ -72,7 +72,7 @@ Recent work continues to refine how expected-free-energy objectives relate to va
 
 ### Three distinct free energy functionals
 
-The Step 10 vocabulary distinguishes `VariationalFreeEnergy` (VFE),
+The Step {{GNN_STEP_ONTOLOGY}} vocabulary distinguishes `VariationalFreeEnergy` (VFE),
 `ExpectedFreeEnergy` (EFE) and `GeneralizedFreeEnergy` (GFE). For fixed
 observations with positive evidence, [@eq:vfe] bounds negative log evidence
 from above. The prospective score in [@eq:efe] uses predictive beliefs.
