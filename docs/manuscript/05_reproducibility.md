@@ -47,6 +47,16 @@ uv run --frozen --no-sync python -m pytest tests/analysis/test_linear_diffusion.
 
 The accompanying guide `docs/gnn/advanced/irregular_sampling.md` gives the inputs and the expected scalar update. The interactive example in the same directory evaluates the closed form. Vary the sign of the final reading and check that the smoothed mean changes sign while its variance stays fixed.
 
+**Checking the forecast as well as the observations**
+
+For [@sec:clocked_forecast], run
+
+```bash
+uv run --frozen --no-sync python -m pytest tests/analysis/test_clocked_detector.py -q
+```
+
+The test integrates over the middle Gaussian value and compares the resulting joint law with [@eq:clocked_signs]. It parses the finite model in `docs/gnn/advanced/clocked_projection.md` and checks every conditional forecast. A separate comparison verifies [@eq:clocked_tv]. The private clock section carries the schedule as data for this example. The format checks compare selected mathematical fields and extension text. They leave raw formatting and full document identity outside the claim.
+
 **Reproducing the threshold and sensor-choice experiments**
 
 The calculations in [@sec:threshold_detector] and [@sec:sign_plans] use explicit inputs to the analysis module `threshold_sensor.py`. Run the following from the repository root.

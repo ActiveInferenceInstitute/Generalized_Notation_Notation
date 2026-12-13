@@ -71,6 +71,20 @@ $$ {#eq:sign_risk}
 
 The finite representation thus preserves inference about the sign and the specified decision score. It discards the continuous magnitude. The four models each hold the instrument sequence fixed, so the comparison across plans remains external.
 
+## Can a correct observation law conceal a forecast error? {#sec:clocked_forecast}
+
+Consider a reduction of [@sec:clocked_detector] that retains only a first-order sign chain with the correct adjacent sign transitions. It preserves every probability of the first two binary reports. It also makes the endpoint signs conditionally independent given the middle sign. In [@eq:clocked_signs] this replaces $c_{0,2}$ by $c_{0,1}c_{1,2}$. Define $\Delta=c_{0,2}-c_{0,1}c_{1,2}$.
+
+For positive finite gaps, $\Delta>0$. Given the middle signal value the endpoints are independent. Their conditional sign means are strictly increasing functions of that value. Conditioning on the middle sign alone leaves a continuous distribution of magnitudes, hence a strictly positive covariance between these functions. By symmetry this conditional covariance equals $\Delta$.
+
+Let $P$ and $Q$ denote the exact and reduced joint laws of the two reports and the future sign and link. Each sign path contributes a signed difference $\Delta s_0s_2/8$ before weighting by the link law. When the first link is down, summing over $s_0$ cancels the difference. When it is up, the first report fixes $s_0$ and the target includes $s_2$. All surviving contributions within a cell therefore have the same sign. Summing absolute differences gives
+
+$$
+\lVert P-Q\rVert_{\mathrm{TV}}=\frac{a\Delta}{2}.
+$$ {#eq:clocked_tv}
+
+For a concrete check, set both correlation half-lives to one time unit, $a=2/3$ and the times to $(0,1,3)$. Under both models the probability of an alarm followed by silence is $4/27$. The exact model assigns a larger probability to a third alarm. In the finite GNN representation the hidden categories are the four future sign and link combinations. Each likelihood column gives the earlier record pair conditional on one category. Bayes' rule then recovers the exact forecast at the chosen time. Changing the clock requires a new likelihood.
+
 ## Where the example library exercises each backend
 
 GNN ships a curated corpus of model families that exercise the language across the difficulty gradient from minimal parser fixtures to full multi-agent and scaling studies. The manifest registers {{GNN_FAMILY_COUNT}} families ({{GNN_FAMILY_LIST}}) across {{GNN_FAMILY_TARGET_DIR_COUNT}} target directories, and `input/gnn_files` holds {{GNN_INPUT_FAMILY_DIR_COUNT}} corpus directories containing {{GNN_EXAMPLE_COUNT}} concrete example models. The three sets are not coextensive, and the manuscript does not treat them as one. Registered in no family: {{GNN_UNREGISTERED_CORPUS_DIRS}} ({{GNN_UNREGISTERED_CORPUS_DIR_COUNT}} of the {{GNN_INPUT_FAMILY_DIR_COUNT}} corpus directories), covered in [@sec:limitations_next_steps]. {{GNN_UNSCANNED_CORPUS_NOTE}} Each family declares the simulation frameworks it is meant to drive, which is what lets the same text model fan out across the executable-model leg of the Triple Play [@gnn2023]. The families and their declared frameworks are enumerated below.
