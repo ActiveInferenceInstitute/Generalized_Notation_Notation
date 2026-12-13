@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>One sensor, three questions · Generalized Notation Notation</title>
+<style>
+:root{--ink:#151515;--red:#b51921;--muted:#545454;--line:#dadada;color-scheme:light;accent-color:var(--red)}
+*{box-sizing:border-box}body{margin:0 auto;color:var(--ink);max-width:1210px;padding:34px 5vw;background:#fff;font:16px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+h1,h2,h3{font:400 2.2em/1.08 Georgia,serif;letter-spacing:-.035em;margin:.58em 0}
+h1{font-size:clamp(2.5rem,6.4vw,5rem)}h3{font-size:1.5em}p{max-width:78ch}b{font-weight:650}
+.tag,button,output,.top,.key,th,td{font:600 .81rem/1.45 ui-monospace,monospace}
+.tag,.top,th{text-transform:uppercase;letter-spacing:.09em}
+.top,nav,.pair,.key{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.key{justify-content:center;gap:16px;font-size:.78rem}
+.top{border-bottom:3px solid;padding-bottom:12px}
+.red,output,a{color:var(--red)}a{text-underline-offset:.22em}
+.intro{font:1.25em/1.4 Georgia,serif;max-width:68ch}
+nav{justify-content:flex-start;margin:24px 0 16px}
+button{background:#fff;color:var(--ink);border:1px solid;padding:8px 11px;cursor:pointer;border-radius:3px}
+button:hover{box-shadow:inset 0 -3px var(--red)}
+button[aria-pressed=true]{background:var(--ink);color:white;border-color:var(--ink)}
+:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+input{display:block;width:100%;margin:8px 0 20px;cursor:pointer}
+.plot{border-top:1px solid;padding-top:24px;display:grid;grid-template-columns:1fr 2.3fr;gap:4%;align-items:center}
+figure{margin:0}svg{width:100%;height:auto;display:block}
+figcaption,aside{color:var(--muted);font-size:.92em}figcaption{margin-top:14px}
+table{width:100%;border-collapse:collapse;margin:24px 0 18px;text-align:right}
+th,td{padding:8px 4px;border-bottom:1px solid var(--line);vertical-align:middle}
+th:first-child,td:first-child{text-align:left;padding-left:0}
+th[scope=row]{font-family:system-ui,sans-serif;font-weight:550;letter-spacing:0;text-transform:none}
+#finding{font:1.32em/1.34 Georgia,serif;max-width:64ch}
+#second{margin-top:34px}
+.triptych{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin:22px 0}
+article{border-top:2px solid;padding:12px 0}
+article output{display:block;font-size:1.6rem;letter-spacing:-.05em;margin:12px 0}
+.eq{background:#f4f4f4;padding:14px 16px;font:1.1em/1.5 Georgia,serif}
+footer{margin-top:28px;border-top:1px solid;padding-top:14px}
+@media(max-width:760px){
+ body{padding:16px;font-size:15px}
+ .plot,.triptych{display:block}.pair{gap:4px}input{margin-bottom:14px}
+ button,.key{font-size:.72rem}.key{gap:9px}.top,td,th{font-size:.7rem;letter-spacing:0}
+ th,td{padding:7px 3px}article output{margin:4px 0}article p{margin:10px 0}
+}
+@page{size:A4;margin:15mm}
+@media print{
+ body{padding:0;font-size:10pt}.plot{display:grid;grid-template-columns:1fr 2.2fr;gap:4%;align-items:center}
+ .pair{margin:10px 0}button,nav,input,footer{display:none}h1{font-size:32pt}h2{font-size:24pt}
+ .top,td,th,.key{font-size:8.5pt}.tag{font-size:8pt}.triptych{display:grid;gap:16px}
+ #second{break-before:page;margin:0}article output{font-size:16pt}
+ th,td{padding:6px 3px}p{margin:11px 0}article p{margin:7px 0}.eq{padding:9px}
+}
+</style>
+</head>
+<body>
+<main>
+<div class="top"><span>GNN &nbsp; / &nbsp; Gaussian state space</span><span class="red">01 &nbsp; Beliefs</span></div>
+<h1>One sensor, three questions</h1>
+<p class="intro">In the opening example you expected a reading near zero and hoped for a reading near two. The instrument reported minus one. Where should your belief move?</p>
+<p>Use a Gaussian state forecast with mean 0 and variance 1. The sensor reads <i>Y = aX + ε</i> with independent, zero-mean Gaussian noise of variance <i>R</i>. The preferred Gaussian law has mean <i>d</i> and variance 1. These are three separate uses of the same model.</p>
+<nav aria-label="Model settings">
+<button id="initial" aria-pressed="true">Opposite directions</button>
+<button id="reverse" aria-pressed="false">Reversed sensor</button>
+<button id="silent" aria-pressed="false">No state information</button>
+<button id="precise" aria-pressed="false">Precise reading</button>
+</nav>
+<div class="plot">
+<div>
+<div class="pair"><label for="y">Reading y</label><output aria-live="off" for="y" id="yval"></output></div>
+<input type="range" min="-3" max="3" step=".1" id="y" value="-1">
+<div class="pair"><label for="d">Preference d</label><output aria-live="off" for="d" id="dval"></output></div>
+<input type="range" min="-3" max="3" step=".1" id="d" value="2">
+<div class="pair"><label for="a">Sensor gain a</label><output aria-live="off" for="a" id="aval"></output></div>
+<input type="range" min="-2" max="2" step=".05" id="a" value="1">
+<div class="pair"><label for="r">Noise variance R</label><output aria-live="off" for="r" id="rval"></output></div>
+<input type="range" min=".1" max="4" step=".1" id="r" value="1">
+</div>
+<figure><svg viewBox="0 0 620 300" role="img" aria-labelledby="caption" id="plot"></svg>
+<div class="key"><span>┄ Forecast</span><span>● Posterior</span><span class="red">◆ Future optimum</span></div>
+<figcaption id="caption">Density over the hidden state. A dot or diamond marks the mean. A narrower curve indicates a smaller variance.</figcaption></figure>
+</div>
+<table aria-label="Three distinct state distributions">
+<thead><tr><th scope="col">State law</th><th scope="col">Mean</th><th scope="col">Variance</th><th scope="col">Score in nats</th></tr></thead>
+<tbody id="answers"></tbody></table>
+<p id="finding" aria-live="polite"></p>
+<aside>Read each row as the answer to its own question. The forecast and future optimum refer to a prospective calculation made without the reading. Only the posterior conditions on the measurement.</aside>
+<section id="second">
+<div class="top"><span>GNN &nbsp; / &nbsp; Gaussian state space</span><span class="red">02 &nbsp; Objectives</span></div>
+<h2>Which variables can change?</h2>
+<div class="triptych">
+<article><span class="tag">01 &nbsp; Variational</span><h3 id="vfe-heading">Explain the data</h3><output aria-live="off" aria-labelledby="vfe-heading" id="vfe"></output>
+<p>At the posterior, the minimum observed free energy is minus the log density of the reading. Preferences play no role.</p></article>
+<article><span class="tag">02 &nbsp; Expected</span><h3 id="efe-heading">Score a forecast</h3><output aria-live="off" aria-labelledby="efe-heading" id="efe"></output>
+<p>Under the risk plus ambiguity convention, compare the predicted outcomes with the preferred law and add sensor entropy.</p></article>
+<article><span class="tag">03 &nbsp; Generalized</span><h3 id="gfe-heading">One future term</h3><output aria-live="off" aria-labelledby="gfe-heading" id="gfe"></output>
+<p>Keep one policy, time and channel fixed. Charge for moving from the forecast, then recompute the outcome risk and ambiguity.</p></article>
+</div>
+<h2>How much can optimization save?</h2>
+<p>Let <i>r</i> be the state forecast, <i>A</i> the observation channel, <i>c</i> the preferred outcome distribution and <i>bA</i> the output law from belief <i>b</i>. Write <i>D</i> for KL divergence and <i>h</i> for differential entropy. The future term is</p>
+<div class="eq">J(b) = D(b ‖ r) + D(bA ‖ c) + h(ε).</div>
+<p>Setting <i>b = r</i> recovers the expected score. At the optimum <i>b*</i>, a quadratic log density ratio becomes constant. The gain over the forecast separates exactly into two nonnegative terms.</p>
+<div class="eq">J(r) − J(b*) = D(r ‖ b*) + D(rA ‖ b*A)<br><output aria-label="Gap and two KL terms" aria-live="off" id="gap"></output></div>
+<p id="info"></p>
+<h2>Change the unit, keep the model</h2>
+<div class="pair"><span>Scale every readout by ten.</span><button id="scale" aria-pressed="false">Show rescaled scores</button></div>
+<p id="units" aria-live="polite"></p>
+<aside>The sensor and preference variances scale by the square of the conversion factor. Both optimized state laws and both KL terms stay fixed. The density scores depend on the unit. A full generalized objective may include observations, dependencies across times and a divergence over policies.</aside>
+</section>
+</main>
+<footer><a href="https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/blob/main/docs/gnn/tutorials/gaussian_functionals.md">Read the derivation, sources and Python example</a></footer>
+<noscript>Enable JavaScript to compute the three answers. The linked derivation includes the worked example.</noscript>
+<script>
+'use strict';
+const byId=id=>document.getElementById(id);
+const inputs=['y','d','a','r'].map(byId);
+const presets={initial:[-1,2,1,1],reverse:[-1,2,-1,1],silent:[-1,2,0,1],precise:[1.8,.6,1,.1]};
+const fmt=x=>(Math.abs(x)<.0000005?0:x).toFixed(6);
+function divergence(m,p,n,v){return .5*(Math.log(v/p)+(p+(m-n)**2)/v-1)}
+function solve(y,d,a,R,V=1){
+ const k=1+a*a/V,U=a*a+R,h=.5*(1+Math.log(2*Math.PI*R));
+ const m=a*y/U,p=R/U,u=(a*d/V)/k;
+ // Rationalize the positive quadratic root when kR is large.
+ const x=k*R,b=a*a,root=Math.hypot(x,2*b);
+ const s=x>=2*b? 2*R/(x-2*b+root):(2*b-x+root)/(2*k*b);
+ const W=b*s+R;
+ const observed=.5*(Math.log(2*Math.PI*U)+y*y/U);
+ const forecast=divergence(0,U,d,V)+h;
+ const future=divergence(u,s,0,1)+divergence(a*u,W,d,V)+h;
+ const dx=divergence(0,1,u,s),dy=divergence(0,U,a*u,W);
+ return {m,p,u,s,observed,forecast,future,dx,dy,information:.5*Math.log(U/R)};
+}
+function plot(laws){
+ const L=Math.ceil(Math.max(...laws.map(([m,s])=>Math.abs(m)+3.6*Math.sqrt(s))));
+ const top=Math.max(...laws.map(([,s])=>1/Math.sqrt(2*Math.PI*s)))*1.12;
+ const x=t=>323+270*t/L,y=v=>252-235*v/top;
+ let g='<g font-family="monospace" font-size="15" fill="#151515">';
+ for(let i=0;i<=4;i++){
+  const h=top*i/4;
+  g+='<path d="M53 '+y(h)+'H593" stroke="#ddd"/><text x="46" y="'+(y(h)+5)+'" text-anchor="end">'+h.toFixed(2)+'</text>';
+ }
+ const inc=Math.ceil(L/5);
+ for(let n=-Math.floor(L/inc);n<=Math.floor(L/inc);n++)g+='<text x="'+x(inc*n)+'" y="278" text-anchor="middle">'+(inc*n)+'</text>';
+ for(const [index,[m,s]] of laws.entries()){
+  const color=index===2?'#b51921':index===0?'#666':'#141414';
+  const f=t=>Math.exp(-.5*(t-m)**2/s)/Math.sqrt(2*Math.PI*s);
+  const points=Array.from({length:501},(_,i)=>{const t=-L+2*L*i/500;return x(t)+','+y(f(t))});
+  g+='<polyline points="'+points.join(' ')+'" fill="none" stroke="'+color+'" stroke-width="'+(index===2?2.4:3)+'"'+(index===0?' stroke-dasharray="6 5"':index===2?' stroke-dasharray="15 3"':'')+'/>';
+  if(index)g+=index===1?'<circle cx="'+x(m)+'" cy="'+y(f(m))+'" r="7"/>':'<path d="M'+x(m)+' '+(y(f(m))-6)+'l6 6 -6 6 -6 -6Z" fill="#b51921"/>';
+ }
+ byId('plot').innerHTML=g+'</g>';
+}
+function redraw(){
+ const [y,d,a,R]=inputs.map(el=>el.valueAsNumber);
+ inputs.forEach(el=>byId(el.id+'val').textContent=el.valueAsNumber.toFixed(2));
+ const q=solve(y,d,a,R);
+ plot([[0,1],[q.m,q.p],[q.u,q.s]]);
+ const rows=[['Posterior · VFE',q.m,q.p,q.observed],['Forecast · EFE',0,1,q.forecast],['Future · J',q.u,q.s,q.future]];
+ byId('answers').innerHTML=rows.map(([label,...v],i)=>'<tr'+(i===2?' class="red"':'')+'><th scope="row">'+label+'</th>'+v.map(n=>'<td>'+fmt(n)+'</td>').join('')+'</tr>').join('');
+ ['vfe','efe','gfe'].forEach((id,i)=>byId(id).textContent=fmt(rows[i][3]));
+ const direction=v=>v<0?'moves left':v>0?'moves right':'stays at zero';
+ byId('finding').textContent=a===0?'No state information crosses this sensor. All three state distributions coincide, even if the outcome is surprising.':'The posterior mean '+direction(q.m)+'. The optimal future mean '+direction(q.u)+'. The predictive state law stays fixed.';
+ byId('gap').textContent=fmt(q.forecast-q.future)+' = '+fmt(q.dx)+' + '+fmt(q.dy)+' nats (rounded)';
+ byId('info').textContent='This reading channel carries '+fmt(q.information)+' nats of mutual information under the forecast. This is an average over possible observations.';
+ const scaled=byId('scale').getAttribute('aria-pressed')==='true';
+ const t=solve(y*10,d*10,a*10,R*100,100);
+ byId('units').textContent=scaled?'Rescaled scores in the same order are '+[t.observed,t.forecast,t.future].map(fmt).join(', ')+'. The gap remains '+fmt(t.forecast-t.future)+' nats.':'The three scores each increase by log(10), or '+fmt(t.observed-q.observed)+' nats. The difference between the last two stays fixed.';
+}
+function choose(key){
+ for(const k of Object.keys(presets))byId(k).setAttribute('aria-pressed',String(k===key));
+ if(key)inputs.forEach((el,i)=>el.value=presets[key][i]);
+ redraw();
+}
+for(const key of Object.keys(presets))byId(key).onclick=()=>choose(key);
+inputs.forEach(el=>el.oninput=()=>choose(null));
+byId('scale').onclick=e=>{const el=e.currentTarget;el.setAttribute('aria-pressed',String(el.getAttribute('aria-pressed')!=='true'));redraw()};
+redraw();
+</script>
+</body>
+</html>
