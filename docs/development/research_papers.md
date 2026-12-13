@@ -66,7 +66,7 @@ Install Pandoc 3, pandoc-crossref, XeLaTeX, BibTeX, Poppler, Git and uv. Install
 ```sh
 export TEMPLATE_ROOT="$HOME/gnn-paper-template"
 git clone https://github.com/docxology/template.git "$TEMPLATE_ROOT"
-git -C "$TEMPLATE_ROOT" checkout --detach c8f4a979978f103d7ab4631b6fc8a38dee36a34f
+git -C "$TEMPLATE_ROOT" checkout c8f4a979978f103d7ab4631b6fc8a38dee36a34f
 (cd "$TEMPLATE_ROOT" && uv sync --locked)
 PY="$TEMPLATE_ROOT/.venv/bin/python"
 "$PY" "$CORE/scripts/research_paper.py" check --repo .
