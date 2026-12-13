@@ -1,4 +1,4 @@
-"""Generate the matrices plate from the manuscript's static perception model."""
+"""Generate the matrices plate for the state-space manuscript."""
 
 import sys
 from pathlib import Path

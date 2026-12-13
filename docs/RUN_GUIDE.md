@@ -126,7 +126,11 @@ That composite action is not a claim about this repository's setup.
 
 ## Manuscript rendering and custody
 
-Template Stage 03 renders the PDF, HTML, and slide decks. Stage 04 validates
+Template Stage 03 renders the PDF, HTML, and slide decks. The preparation
+step applies the [print palette](../src/gnn/manuscript/print_style.py) to
+the HTML styles and recompiles the generated Beamer decks with XeLaTeX
+and shell escape disabled. The combined PDF uses the project preamble.
+Use the same pinned toolchain throughout the build. Stage 04 validates
 the publication and seals the template's evidence. The [custody workflow](../.github/workflows/custody-re-render.yml)
 checks for drift against the template default branch. For reproduction, use the
 revision recorded in `docs/releases/receipts/manuscript_render_manifest.json` at

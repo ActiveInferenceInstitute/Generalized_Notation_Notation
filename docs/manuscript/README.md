@@ -1,14 +1,10 @@
-# Manuscript - GeneralizedNotationNotation
+# GeneralizedNotationNotation for State-Space Models
 
-This directory contains the canonical manuscript sources for:
-
-**GeneralizedNotationNotation: A Text Language for Active Inference Models**
-
-A standardized text-based language and processing pipeline for Active Inference generative models, transforming specifications into validation, visualization, simulation, and analysis outputs.
+The [state-space guide](../gnn/state_space_models.md) introduces the examples. The [mathematical chapter](02_system_context.md) follows a common filtering equation into finite and Gaussian models, observability and policy selection. [Methods](03_methods.md) and [implementation evidence](04_artifacts_and_evidence.md) explain which results a run can support.
 
 ## Read the manuscript
 
-The cover and the next four pages follow one [static perception model](../../input/gnn_files/basics/static_perception.md) from joint probability through tensor orientation, conditioning, variational free energy and expected information gain. The [source supplement](S01_source_surface.md) explains the calculations. See the [graphical abstract guide](../development/manuscript_atlas.md) for reproduction and page checks.
+The first five pages pair [binary perception](../../input/gnn_files/basics/static_perception.md) with a [damped oscillator](../../input/gnn_files/continuous/damped_oscillator_bias.md). Compare the two sensor matrices, condition on a reading in each model and test what a second observation can reveal. The [source supplement](S01_source_surface.md) and [figure guide](../development/manuscript_atlas.md) provide derivations and reproduction checks.
 
 - [Combined manuscript PDF](../../output/pdf/GeneralizedNotationNotation_combined.pdf)
 - [HTML manuscript index](../../output/web/index.html). Open it locally with the rest of the web directory to retain section navigation and figures.
@@ -66,5 +62,5 @@ The [run guide](../RUN_GUIDE.md#manuscript-rendering-and-custody) gives the exac
 commands, environment settings, and artifacts to retain. Use its verification
 path to compare an unchanged baseline with a fresh validated render. Use its
 renewal path to record publication evidence after an intentional source or
-template update. [Reproducibility](05_reproducibility.md#manuscript-reproducibility)
+template update. [Reproducibility](05_reproducibility.md#rebuilding-the-manuscript-from-a-recorded-revision)
 describes the variable and figure contracts.

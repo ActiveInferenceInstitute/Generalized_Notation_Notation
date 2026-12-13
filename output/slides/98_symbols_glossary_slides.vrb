@@ -1,4 +1,4 @@
-\frametitle{Ontology Bindings and Implementations}
+\frametitle{Connecting symbols to ontology terms and software}
 \breaktt{StateTransitionMatrix}, never to a free-energy term, so the
 ontology layer carries the same kind-scoped reading
 tbl.~\ref{tbl:actinf_symbols} fixes by hand. The same GNN specification

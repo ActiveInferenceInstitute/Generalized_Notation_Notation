@@ -1,22 +1,12 @@
 # GNN Overview
 
-**Version**: 3.6.0
-**Last Updated**: 2026-09-23
-**Status**: Maintained
-**Pipeline Steps**: 25
-
-For a longer specification-style summary (symbols, file structure narrative), see **[About GNN](about_gnn.md)**.
+[Choose a state-space model](state_space_models.md) · [Language reference](gnn_syntax.md) · [Version map](../VERSION_MAP.md)
 
 ## What is GNN?
 
-Generalized Notation Notation (GNN) is a standardized text-based language designed to express Active Inference generative models with precision and clarity. It provides a structured framework for representing cognitive models in a way that is:
+Generalized Notation Notation (GNN) describes generative models in structured text. A specification records variables, their dimensions, dependencies, parameters and time conventions. These declarations can describe passive dynamics or an agent acting on its environment. In Active Inference, preferences and policy evaluation add a decision problem to the underlying dynamics.
 
-- **Human-readable**: Easy to understand and communicate
-- **Machine-parsable**: Can be processed by software tools
-- **Interoperable**: Works across different platforms and frameworks
-- **Reproducible**: Enables exact replication of model specifications
-
-GNN bridges the gap between theoretical models and their implementation by defining a consistent syntax and file structure for representing Active Inference models.
+The [oscillator example](../../input/gnn_files/continuous/damped_oscillator_bias.md) has two sensors, three hidden coordinates and no actions. The [discrete planning example](../../input/gnn_files/discrete/actinf_pomdp_agent.md) instead uses finite states and controlled transitions. Both allow a reader to trace a prediction from the source to a named observation. The [manuscript](../manuscript/README.md) explains the mathematics and the evidence needed to compare programs.
 
 ```mermaid
 graph TD

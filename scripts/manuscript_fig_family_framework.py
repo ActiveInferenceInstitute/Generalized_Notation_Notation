@@ -79,7 +79,7 @@ def main() -> Path:
     # content-proportional canvas produced.
     fig, ax = plt.subplots(figsize=(9.6, 6.1))
 
-    cmap = plt.cm.colors.ListedColormap(["#f0f0f0", "#2a7a4f"])
+    cmap = plt.cm.colors.ListedColormap(["#f0f0f0", "#ab1212"])
     ax.imshow(matrix, cmap=cmap, vmin=0.0, vmax=1.0, aspect="auto")
 
     ax.set_xticks(np.arange(n_cols))
@@ -115,7 +115,7 @@ def main() -> Path:
             ha="left",
             va="center",
             fontsize=10.5,
-            color="#475569",
+            color="#505050",
         )
 
     covered = int(matrix.sum())

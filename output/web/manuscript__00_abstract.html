@@ -5,9 +5,8 @@
   <meta name="generator" content="pandoc 3.13" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <meta name="author" content="Daniel Ari Friedman" />
-  <meta name="description" content="A text language and modular processing pipeline for Active Inference generative models" />
-  <title>GeneralizedNotationNotation: A Text Language for Active
-Inference Models</title>
+  <meta name="description" content="From latent dynamics and observation laws to inference and action" />
+  <title>GeneralizedNotationNotation for State-Space Models</title>
   <style>
     /* Default styles provided by pandoc.
     ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -219,34 +218,34 @@ Inference Models</title>
     pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
     }
     code span.al { color: #ff0000; font-weight: bold; } /* Alert */
-    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
-    code span.at { color: #7d9029; } /* Attribute */
-    code span.bn { color: #40a070; } /* BaseN */
-    code span.bu { color: #008000; } /* BuiltIn */
-    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
-    code span.ch { color: #4070a0; } /* Char */
+    code span.an { color: #8f8f8f; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7f7f7f; } /* Attribute */
+    code span.bn { color: #7e7e7e; } /* BaseN */
+    code span.bu { color: #4b4b4b; } /* BuiltIn */
+    code span.cf { color: #454545; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #676767; } /* Char */
     code span.cn { color: #880000; } /* Constant */
-    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
-    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.co { color: #8f8f8f; font-style: italic; } /* Comment */
+    code span.cv { color: #8f8f8f; font-weight: bold; font-style: italic; } /* CommentVar */
     code span.do { color: #ba2121; font-style: italic; } /* Documentation */
-    code span.dt { color: #902000; } /* DataType */
-    code span.dv { color: #40a070; } /* DecVal */
+    code span.dt { color: #3e3e3e; } /* DataType */
+    code span.dv { color: #7e7e7e; } /* DecVal */
     code span.er { color: #ff0000; font-weight: bold; } /* Error */
     code span.ex { } /* Extension */
-    code span.fl { color: #40a070; } /* Float */
-    code span.fu { color: #06287e; } /* Function */
-    code span.im { color: #008000; font-weight: bold; } /* Import */
-    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
-    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.fl { color: #7e7e7e; } /* Float */
+    code span.fu { color: #282828; } /* Function */
+    code span.im { color: #4b4b4b; font-weight: bold; } /* Import */
+    code span.in { color: #8f8f8f; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #454545; font-weight: bold; } /* Keyword */
     code span.op { color: #666666; } /* Operator */
-    code span.ot { color: #007020; } /* Other */
-    code span.pp { color: #bc7a00; } /* Preprocessor */
-    code span.sc { color: #4070a0; } /* SpecialChar */
-    code span.ss { color: #bb6688; } /* SpecialString */
-    code span.st { color: #4070a0; } /* String */
-    code span.va { color: #19177c; } /* Variable */
-    code span.vs { color: #4070a0; } /* VerbatimString */
-    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+    code span.ot { color: #454545; } /* Other */
+    code span.pp { color: #808080; } /* Preprocessor */
+    code span.sc { color: #676767; } /* SpecialChar */
+    code span.ss { color: #838383; } /* SpecialString */
+    code span.st { color: #676767; } /* String */
+    code span.va { color: #232323; } /* Variable */
+    code span.vs { color: #676767; } /* VerbatimString */
+    code span.wa { color: #8f8f8f; font-weight: bold; font-style: italic; } /* Warning */
     /* CSS for citations */
     div.csl-bib-body { }
     div.csl-entry {
@@ -400,19 +399,19 @@ window.MathJax.startup = Object.assign({}, window.MathJax.startup, {
 
 <style>
 :root {
-  --brand-1: #5b6ee0;
+  --brand-1: #a71313;
   --web-bg: #f8f8f8;
   --web-surface: #ffffff;
-  --web-text: #2c3e50;
-  --web-border: #bdc3c7;
+  --web-text: #222222;
+  --web-border: #cccccc;
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --brand-1: #7e8ce8;
-    --web-bg: #0f1420;
-    --web-surface: #161c2b;
-    --web-text: #e6eaf2;
-    --web-border: #2a3447;
+    --brand-1: #ff9999;
+    --web-bg: #101010;
+    --web-surface: #181818;
+    --web-text: #eeeeee;
+    --web-border: #343434;
   }
 }
 .theorem-box {
@@ -444,7 +443,7 @@ pre {
 }
 pre code { overflow-wrap: inherit; white-space: inherit; word-break: inherit; }
 div.sourceCode { max-width: 100%; overflow: visible; }
-pre.sourceCode { background: #2c3e50; color: #ecf0f1; }
+pre.sourceCode { background: #222222; color: #efefef; }
 pre.sourceCode code,
 pre.sourceCode code span { color: inherit; }
 pre > code.sourceCode { white-space: pre-wrap; }
@@ -547,14 +546,14 @@ figcaption {
 }
 
 h1, h2, h3, h4, h5, h6 {
-  color: #2c3e50;
-  border-bottom: 2px solid #3498db;
+  color: #222222;
+  border-bottom: 2px solid #ab1515;
   padding-bottom: 5px;
   overflow-wrap: anywhere;
 }
 
 code {
-  background-color: #ecf0f1;
+  background-color: #efefef;
   padding: 2px 4px;
   border-radius: 3px;
   font-family: 'Liberation Mono', 'Courier New', monospace;
@@ -563,8 +562,8 @@ code {
 }
 
 pre {
-  background-color: #2c3e50;
-  color: #ecf0f1;
+  background-color: #222222;
+  color: #efefef;
   padding: 15px;
   border-radius: 5px;
   max-width: 100%;
@@ -589,8 +588,8 @@ div.sourceCode {
 }
 
 pre.sourceCode {
-  background: #2c3e50;
-  color: #ecf0f1;
+  background: #222222;
+  color: #efefef;
 }
 
 pre.sourceCode code,
@@ -624,7 +623,7 @@ table {
 }
 
 .table-scroll:focus-visible {
-  outline: 3px solid #1f6f8b;
+  outline: 3px solid #911111;
   outline-offset: 3px;
 }
 
@@ -641,13 +640,13 @@ figure {
 }
 
 th, td {
-  border: 1px solid #bdc3c7;
+  border: 1px solid #cccccc;
   padding: 8px;
   text-align: left;
 }
 
 th {
-  background-color: #1f6f8b;
+  background-color: #911111;
   color: white;
 }
 
@@ -663,7 +662,7 @@ th code {
 img {
   max-width: 100%;
   height: auto;
-  border: 1px solid #bdc3c7;
+  border: 1px solid #cccccc;
   border-radius: 5px;
   margin: 20px 0;
   display: block;
@@ -688,12 +687,12 @@ a:hover {
 }
 
 a:focus-visible {
-  outline: 3px solid #1f6f8b;
+  outline: 3px solid #911111;
   outline-offset: 3px;
 }
 
 .toc {
-  background-color: #ecf0f1;
+  background-color: #efefef;
   padding: 20px;
   border-radius: 5px;
   margin-bottom: 30px;
@@ -742,7 +741,7 @@ mjx-container[display="true"] {
 .figure img {
   max-width: 100%;
   height: auto;
-  border: 2px solid #3498db;
+  border: 2px solid #ab1515;
   border-radius: 8px;
   box-shadow: 0 4px 8px rgba(0,0,0,0.1);
 }
@@ -763,7 +762,7 @@ mjx-container[display="true"] {
 }
 
 .figure-full-size-label {
-  color: #1f6f8b;
+  color: #911111;
   display: inline-block;
   font-family: sans-serif;
   font-size: 0.875rem;
@@ -774,7 +773,7 @@ mjx-container[display="true"] {
 }
 
 .figure-full-size-link:focus-visible {
-  outline: 3px solid #1f6f8b;
+  outline: 3px solid #911111;
   outline-offset: 4px;
 }
 
@@ -792,7 +791,7 @@ mjx-container[display="true"] {
 
 .figure-caption {
   font-style: italic;
-  color: #4b5563;
+  color: #545454;
   margin-top: 10px;
   text-align: center;
 }
@@ -811,80 +810,38 @@ mjx-container[display="true"] {
 <main id="main-content" tabindex="-1">
 <h1 data-number="1" id="sec:abstract"><span
 class="header-section-number">1</span> Abstract</h1>
+<p>A sensor reports a change in position. Did the object move, or did
+the sensor drift? A model that attributes both effects to one hidden
+variable can fit a reading while giving a misleading account of its
+cause. Sharing the model therefore requires a precise record of what
+changes over time, what the instrument measures and what the analyst
+conditions on.</p>
+<p>Generalized Notation Notation (GNN) expresses generative models in
+structured text. We describe a common state-space interpretation and
+work through two examples from the model library. A binary sensor
+illustrates how a likelihood and a prior determine the posterior by
+exact enumeration. A damped oscillator with correlated noise shows how
+temporal evolution can distinguish position from an unobserved sensor
+bias. We derive a shared Bayesian update, calculate its finite and
+Gaussian forms, and separate the assumptions needed for prediction,
+estimation and action. We then distinguish variational, expected and
+generalized free energy by the variables each functional takes as
+arguments.</p>
+<p>The implementation connects these specifications to diagrams,
+generated programs and run records. We examine 40 examples across 9
+model families and distinguish the 12 registered renderers from the 12
+targets with execution adapters. The examples supply independently
+checkable mathematical results. Claims about a particular implementation
+additionally require evidence of the model, algorithm and runtime
+used.</p>
 <figure id="fig:graphical_abstract">
-<a class="figure-full-size-link" href="../figures/gnn_graphical_abstract.png" target="_blank" rel="noopener" aria-label="Open full-size Figure 1, The GeneralizedNotationNotation (GNN) pipeline at a glance, generated from the producer’s…"><img src="../figures/gnn_graphical_abstract.png"
+<a class="figure-full-size-link" href="../figures/gnn_graphical_abstract.png" target="_blank" rel="noopener" aria-label="Open full-size Figure 1, From a model file to an inspectable run."><img src="../figures/gnn_graphical_abstract.png"
 style="width:100.0%"
-alt="End-to-end summary panel of the GNN pipeline in seven left-to-right stage cards: a plain-text GNN document declaring A, B, C, D and E; parsing; validation and type checking with the B-tensor orientation check; code rendering to the registered backends; supervised dispatch through execution adapters including the bnlearn lane; analysis; and cross-repository interchange with GEO-INFER and fep_lean. Step pills name the pipeline step behind each stage, a callout states the two newest capabilities, and a footer strip carries the producer&#x27;s scale counts for steps, families, backends and MCP tools." /><span class="figure-full-size-label" aria-hidden="true">Open full-size figure</span></a>
-<figcaption>Figure 1: The GeneralizedNotationNotation
-(GNN) pipeline at a glance, generated from the producer’s token map at
-commit <code>7b21c38ae</code>. A plain-text specification — the
-<code>StateSpaceBlock</code> declaring the model’s tensors,
-<code>A</code>, <code>B</code>, <code>C</code>, <code>D</code>, and
-<code>E</code> for the discrete categorical kind of eq. <a
-href="manuscript__02_system_context.html#eq:generative_model">1</a> through eq. <a href="manuscript__02_system_context.html#eq:policy">8</a>
-and its own matrix vocabulary for the other model kinds — is parsed
-(Step 3), type-checked and validated (Steps 5–6), rendered as
-backend-specific code (Step 11), executed (Step 12), and analyzed (Step
-16), before artifacts flow into the cross-repository interchange checks
-against the pinned GEO-INFER and fep_lean pairs. Read the cards left to
-right: each header names the stage, each pill names the pipeline step
-(or the source role), and the body states what the stage produces. The
-validation stage includes the B-tensor orientation check — every
-discrete <code>B</code> literal is read as column-stochastic
-<code>B[s', s, a]</code>, and <code>--transpose-b</code> maps
-row-stochastic textbook literals onto that canonical order — and the
-execution stage includes the bnlearn lane, which generates runnable
-Python from the same parsed model and skips with a recorded status when
-its runtime is absent. The footer states the scale the panel summarizes:
-25 pipeline steps, 9 model families, 12 registered render backends with
-12 render targets having Step 12 execution adapters, and 165 Model
-Context Protocol tools.</figcaption>
+alt="End-to-end summary panel of the GNN pipeline in seven left-to-right stage cards: a plain-text GNN document declaring states and sensors; parsing; validation and type checking including tensor checks; code rendering to the registered backends; supervised dispatch through execution adapters, analysis; and cross-repository interchange with GEO-INFER and fep_lean. Step pills name the pipeline step behind each stage, a note contrasts observation models, and a footer strip carries the producer&#x27;s scale counts for steps, families, backends and MCP tools." /><span class="figure-full-size-label" aria-hidden="true">Open full-size figure</span></a>
+<figcaption>Figure 1: From a model file to an
+inspectable run. The 25 pipeline steps are grouped by purpose at source
+revision <code>2b527ac14</code>.</figcaption>
 </figure>
-<p>Active Inference offers a unifying account of perception, learning,
-and action under the free energy principle <span class="citation"
-data-cites="friston2010">(<a href="index.html#ref-friston2010"
-role="doc-biblioref">Friston 2010</a>)</span>, yet the generative models
-at its core are still communicated ad hoc: scattered across prose
-descriptions, bespoke notebooks, and framework-specific code that rarely
-agree. This fragmentation makes published models hard to reproduce,
-compare, or port between tools, and it raises the barrier for newcomers
-learning the formalism <span class="citation" data-cites="parr2022">(<a
-href="index.html#ref-parr2022" role="doc-biblioref">Parr et al. 2022</a>)</span>.
-GeneralizedNotationNotation (GNN) addresses this gap with a
-standardized, human- and machine-readable text language for specifying
-Active Inference generative models, paired with a 25-step processing
-pipeline that transforms a single specification into validation,
-visualization, simulation, and analysis artifacts <span class="citation"
-data-cites="gnn2023">(<a href="index.html#ref-gnn2023" role="doc-biblioref">Smékal
-and Friedman 2023</a>)</span>. A GNN file denotes a generative model,
-and the language lets that model take the several shapes the field
-actually uses: the notation blocks a file declares — categorical
-<code>A</code>/<code>B</code>/<code>C</code>/<code>D</code>[/<code>E</code>]
-tensors, linear-Gaussian system matrices
-<code>F</code>/<code>H</code>/<code>Q</code>/<code>R</code> with a
-Gaussian prior, per-agent and per-level compositions — fix its model
-kind, which the pipeline classifies structurally and carries through
-rendering and execution, recording explicitly which registered backends
-can render and run a model of each kind and which report it unsupported.
-GNN’s “Triple Play” treats each model as three coordinated views — a
-textual specification, graphical visualizations, and executable
-cognitive models — so that outputs share an authored source and can be
-checked for consistency through identity, parameter, semantic, and
-numerical receipts. The framework spans 40 exemplar specifications (30
-discrete-state and 10 continuous linear-Gaussian) across 9 model
-families and 12 registered rendering backends, with explicit gates for
-cross-format semantic fidelity and cross-framework reliability. GNN
-3.0.0 layered safe-by-design long-running orchestration on top of this
-language and pipeline — durable observation streams, resumable run
-sessions, and auditable container plans that generate, validate, and
-replay data only, with no live infrastructure mutation. We describe the
-language, the model kinds it denotes, the pipeline architecture, and the
-validation contracts and source-bound checks used to assess
-specification round trips and admitted executions across simulation
-backends — with coverage gaps recorded as explicit profiled-unsupported
-statuses rather than silently omitted — providing inspectable
-infrastructure for reproducing and comparing Active Inference models
-within the recorded capability and verification boundaries.</p>
 </main>
 </body>
 </html>

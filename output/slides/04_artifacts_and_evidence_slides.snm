@@ -1,8 +1,9 @@
-\beamer@slide {model-family-coverage}{3}
-\beamer@slide {tbl:model_families}{6}
-\beamer@slide {fig:family_matrix}{9}
-\beamer@slide {semantic-fidelity-and-cross-framework-reliability-gates}{13}
-\beamer@slide {source-preserving-llm-processing}{22}
-\beamer@slide {repository-scale}{24}
-\beamer@slide {fig:repo_metrics}{25}
-\beamer@slide {claim-discipline}{30}
+\beamer@slide {what-the-paired-sensor-calculations-test}{3}
+\beamer@slide {where-the-example-library-exercises-each-backend}{4}
+\beamer@slide {tbl:model_families}{7}
+\beamer@slide {fig:family_matrix}{10}
+\beamer@slide {testing-semantic-fidelity-and-numerical-agreement}{14}
+\beamer@slide {keeping-generated-commentary-separate-from-source}{23}
+\beamer@slide {what-repository-counts-measure}{25}
+\beamer@slide {fig:repo_metrics}{26}
+\beamer@slide {how-to-qualify-a-scientific-claim}{31}

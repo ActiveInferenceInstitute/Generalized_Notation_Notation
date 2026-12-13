@@ -64,6 +64,8 @@ the per-kind rendering strategies are documented in
 
 ## 🎯 Modeling and Examples
 
+- [Choose a state-space model and check its first observation](state_space_models.md)
+
 **Learning to Model:**
 
 - [Quickstart Tutorial](tutorials/quickstart_tutorial.md) - Step-by-step first model

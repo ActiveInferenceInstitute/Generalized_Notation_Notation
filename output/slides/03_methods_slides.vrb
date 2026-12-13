@@ -1,4 +1,4 @@
-\frametitle{Reproducibility and Auto-Injection}
+\frametitle{Binding manuscript claims to source revisions}
 substitutes the tokens into the prose at build time. Filesystem-derived
 counts are recomputed on every run; ledger-derived counts (such as the
 backend registry) are re-read from a fixed repository state, so a fixed

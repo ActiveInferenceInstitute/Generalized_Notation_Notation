@@ -106,10 +106,11 @@
 \usepackage{amsmath}
 \usepackage{amssymb}
 \usepackage{booktabs}
-% The template owns the title, author, DOI and page geometry. Apply colours
-% only inside its title page. Place fixed (non-floating) visual abstracts
-% before the contents so the first numbered text section remains the Abstract.
-  \providecommand{\Huge}{\fontsize{21}{25}\selectfont}%
+% The title page has a black background. All body links and syntax use print colours.
+  \providecommand{\Huge}{\fontsize{18}{22}\selectfont}%
+% Keep code readable without relying on the syntax highlighter's hue choices.
+\providecommand{\GNNcode}[1]{\textcolor{GNNInk}{#1}}
+\providecommand{\GNNkey}[1]{\textcolor{GNNAccent}{\textbf{#1}}}
 % Contents listing: article.cls prefixes every \l@section entry with
 % \addvspace{1.0em}, which across ten sections costs about ten lines and pushed
 % the ~40-entry listing one line past page 2 — leaving a third sheet carrying a
@@ -266,9 +267,50 @@
 \author{\texorpdfstring{}{}}
 \date{}
 
+% GNN print palette
+\definecolor{GNNInk}{HTML}{131313}
+\definecolor{GNNAccent}{HTML}{A71313}
+\setbeamercolor{structure}{fg=GNNInk}
+\setbeamercolor{frametitle}{fg=GNNInk}
+\setbeamercolor{alerted text}{fg=GNNAccent}
+\setbeamercolor{bibliography entry author}{fg=GNNInk}
+\setbeamercolor{bibliography entry location}{fg=GNNInk}
+\setbeamercolor{bibliography entry note}{fg=GNNInk}
 \begin{document}
 
 \section{Abstract}\label{sec:abstract}
+
+\begin{frame}[fragile,allowframebreaks]{Abstract}
+A sensor reports a change in position. Did the object move, or did the
+sensor drift? A model that attributes both effects to one hidden
+variable can fit a reading while giving a misleading account of its
+cause. Sharing the model therefore requires a precise record of what
+changes over time, what the instrument measures and what the analyst
+conditions on.
+
+Generalized Notation Notation (GNN) expresses generative models in
+structured text. We describe a common state-space interpretation and
+work through two examples from the model library. A binary sensor
+illustrates how a likelihood and a prior determine the posterior by
+exact enumeration. A damped oscillator with correlated noise shows how
+temporal evolution can distinguish position from an unobserved sensor
+bias. We derive a shared Bayesian update, calculate its finite and
+Gaussian forms, and separate the assumptions needed for prediction,
+\end{frame}
+
+\begin{frame}[fragile,allowframebreaks]{Abstract}
+estimation and action. We then distinguish variational, expected and
+generalized free energy by the variables each functional takes as
+arguments.
+
+The implementation connects these specifications to diagrams, generated
+programs and run records. We examine 40 examples across 9 model families
+and distinguish the 12 registered renderers from the 12 targets with
+execution adapters. The examples supply independently checkable
+mathematical results. Claims about a particular implementation
+additionally require evidence of the model, algorithm and runtime used.
+
+\end{frame}
 
 \begin{frame}[fragile,allowframebreaks]{Abstract}
 
@@ -276,28 +318,10 @@
 
 \begin{archiveimageframe}
 
-\includegraphics[width=1\linewidth,height=0.40\textheight,keepaspectratio,alt={The
-GeneralizedNotationNotation (GNN) pipeline at a glance, generated from
-the producer's token map at commit 7b21c38ae. A plain-text specification
---- the StateSpaceBlock declaring the model's tensors, A, B, C, D, and E
-for the discrete categorical kind of eq.~ through eq.~ and its own
-matrix vocabulary for the other model kinds --- is parsed (Step 3),
-type-checked and validated (Steps 5--6), rendered as backend-specific
-code (Step 11), executed (Step 12), and analyzed (Step 16), before
-artifacts flow into the cross-repository interchange checks against the
-pinned GEO-INFER and fep\_lean pairs. Read the cards left to right: each
-header names the stage, each pill names the pipeline step (or the source
-role), and the body states what the stage produces. The validation stage
-includes the B-tensor orientation check --- every discrete B literal is
-read as column-stochastic B{[}s\textquotesingle, s, a{]}, and
--\/-transpose-b maps row-stochastic textbook literals onto that
-canonical order --- and the execution stage includes the bnlearn lane,
-which generates runnable Python from the same parsed model and skips
-with a recorded status when its runtime is absent. The footer states the
-scale the panel summarizes: 25 pipeline steps, 9 model families, 12
-registered render backends with 12 render targets having Step 12
-execution adapters, and 165 Model Context Protocol
-tools.}]{../figures/gnn_graphical_abstract.png}
+\includegraphics[width=1\linewidth,height=0.40\textheight,keepaspectratio,alt={From
+a model file to an inspectable run. The 25 pipeline steps are grouped by
+purpose at source revision
+2b527ac14.}]{../figures/gnn_graphical_abstract.png}
 
 \end{archiveimageframe}
 
@@ -307,113 +331,13 @@ tools.}]{../figures/gnn_graphical_abstract.png}
 
 \begin{archivecaptionframe}
 
-\figurename~1:\ The
-GeneralizedNotationNotation (GNN) pipeline at a glance, generated from
-the producer's token map at commit \texttt{7b21c38ae}. A plain-text
-specification --- the \texttt{StateSpaceBlock} declaring the model's
-tensors, \texttt{A}, \texttt{B}, \texttt{C}, \texttt{D}, and \texttt{E}
-for the discrete categorical kind of eq.~1
-through eq.~8 and its own matrix vocabulary for the other
-model kinds --- is parsed (Step 3), type-checked and validated (Steps
-5--6),
+\figurename~1:\ From
+a model file to an inspectable run. The 25 pipeline steps are grouped by
+purpose at source revision \texttt{2b527ac14}.
 
 \end{archivecaptionframe}
 
-\end{frame}
 
-\begin{frame}[fragile,allowframebreaks]{Abstract}
-
-\begin{archivecaptionframe}
-
-rendered as backend-specific code (Step 11), executed (Step 12), and
-analyzed (Step 16), before artifacts flow into the cross-repository
-interchange checks against the pinned GEO-INFER and fep\_lean pairs.
-Read the cards left to right: each header names the stage, each pill
-names the pipeline step (or the source role), and the body states what
-the stage produces. The validation stage includes the B-tensor
-
-\end{archivecaptionframe}
-
-\end{frame}
-
-\begin{frame}[fragile,allowframebreaks]{Abstract}
-
-\begin{archivecaptionframe}
-
-orientation check --- every discrete \texttt{B} literal is read as
-column-stochastic \texttt{B{[}s\textquotesingle{},\ s,\ a{]}}, and
-\texttt{-\/-transpose-b} maps row-stochastic textbook literals onto that
-canonical order --- and the execution stage includes the bnlearn lane,
-which generates runnable Python from the same parsed model and skips
-with a recorded status when its runtime is absent. The footer states the
-scale the panel summarizes: 25 pipeline
-
-\end{archivecaptionframe}
-
-\end{frame}
-
-\begin{frame}[fragile,allowframebreaks]{Abstract}
-
-\begin{archivecaptionframe}
-
-steps, 9 model families, 12 registered render backends with 12 render
-targets having Step 12 execution adapters, and 165 Model Context
-Protocol tools.
-
-\end{archivecaptionframe}
-
-\end{frame}
-
-\begin{frame}[fragile,allowframebreaks]{Abstract}
-
-Active Inference offers a unifying account of perception, learning, and
-action under the free energy principle (Friston 2010), yet the
-generative models at its core are still communicated ad hoc: scattered
-across prose descriptions, bespoke notebooks, and framework-specific
-code that rarely agree. This fragmentation makes published models hard
-to reproduce, compare, or port between tools, and it raises the barrier
-for newcomers learning the formalism (Parr et al. 2022).
-GeneralizedNotationNotation (GNN) addresses this gap with a
-standardized, human- and machine-readable text language for specifying
-Active Inference generative models, paired with a 25-step processing
-pipeline that transforms a single specification into validation,
-visualization, simulation, and analysis artifacts (Smékal and Friedman
-2023). A GNN file denotes a generative model, and the language lets that
-model take the several shapes the field actually uses: the notation
-\end{frame}
-
-\begin{frame}[fragile,allowframebreaks]{Abstract}
-blocks a file declares --- categorical
-\texttt{A}/\texttt{B}/\texttt{C}/\texttt{D}{[}/\texttt{E}{]} tensors,
-linear-Gaussian system matrices
-\texttt{F}/\texttt{H}/\texttt{Q}/\texttt{R} with a Gaussian prior,
-per-agent and per-level compositions --- fix its model kind, which the
-pipeline classifies structurally and carries through rendering and
-execution, recording explicitly which registered backends can render and
-run a model of each kind and which report it unsupported. GNN's ``Triple
-Play'' treats each model as three coordinated views --- a textual
-specification, graphical visualizations, and executable cognitive models
---- so that outputs share an authored source and can be checked for
-consistency through identity, parameter, semantic, and numerical
-receipts. The framework spans 40 exemplar specifications (30
-discrete-state and 10 continuous linear-Gaussian) across 9 model
-families and 12 registered rendering backends, with explicit gates for
-\end{frame}
-
-\begin{frame}[fragile,allowframebreaks]{Abstract}
-cross-format semantic fidelity and cross-framework reliability. GNN
-3.0.0 layered safe-by-design long-running orchestration on top of this
-language and pipeline --- durable observation streams, resumable run
-sessions, and auditable container plans that generate, validate, and
-replay data only, with no live infrastructure mutation. We describe the
-language, the model kinds it denotes, the pipeline architecture, and the
-validation contracts and source-bound checks used to assess
-specification round trips and admitted executions across simulation
-backends --- with coverage gaps recorded as explicit
-profiled-unsupported statuses rather than silently omitted --- providing
-inspectable infrastructure for reproducing and comparing Active
-Inference models within the recorded capability and verification
-boundaries.
 \end{frame}
 
 \end{document}

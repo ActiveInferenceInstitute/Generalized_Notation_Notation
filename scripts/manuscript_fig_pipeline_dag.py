@@ -35,11 +35,11 @@ OUT_PNG = REPO_ROOT / "output" / "figures" / "gnn_pipeline_dag.png"
 
 # Phase -> color (stable, ordered for the legend).
 PHASE_COLORS: dict[str, str] = {
-    "Global": "#9CA3AF",  # gray
-    "Core": "#2563EB",  # blue
-    "Analysis": "#7C3AED",  # purple
-    "Simulation": "#DC2626",  # red
-    "Output": "#059669",  # green
+    "Global": "#6c6c6c",  # gray
+    "Core": "#292929",
+    "Analysis": "#505050",
+    "Simulation": "#b41010",  # red
+    "Output": "#690909",
 }
 
 # Box geometry in data coordinates (half-width / half-height).
@@ -120,7 +120,7 @@ def draw_box(ax: Axes, x: float, y: float, label: str, color: str) -> None:
         2 * BOX_HALF_H,
         boxstyle="round,pad=0.02,rounding_size=0.12",
         facecolor=color,
-        edgecolor="#1E293B",
+        edgecolor="#282828",
         linewidth=1.1,
         zorder=3,
     )
@@ -182,7 +182,7 @@ def main() -> None:
             arrowstyle="-|>",
             mutation_scale=12,
             connectionstyle="arc3,rad=0.06",
-            color="#94A3B8",
+            color="#868686",
             linewidth=1.1,
             zorder=1,
         )
@@ -231,7 +231,7 @@ def main() -> None:
         ha="center",
         va="top",
         fontsize=10,
-        color="#475569",
+        color="#505050",
     )
 
     # Measure the actual renderer instead of assuming character counts imply fit.
