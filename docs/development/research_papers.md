@@ -8,13 +8,17 @@ Create `docs/manuscript/config.yaml`, `00_abstract.md`, numbered Markdown sectio
 
 ```yaml
 title: Counting observations in two bins
-author: Example Research Team
+author: Daniel Ari Friedman
+affiliation: Active Inference Institute
+orcid: "0000-0001-6232-9096"
 evidence:
   - examples/observations.json
 variables: examples/counts.json
 ```
 
-The title is required. The author can be a string or a list of names. Evidence files and the optional variables file are relative to the repository root. Variables are a flat JSON object of strings, numbers or booleans. For example, `{"OBSERVATIONS": 2}` supplies `{{OBSERVATIONS}}` in the manuscript. Regenerate evidence using the project's own scientific checks before rendering.
+The title is required. Use a single author name or an ordered list of coauthors. For one author, the optional `affiliation` and `orcid` fields appear on the PDF and HTML alongside the byline. The author metadata contains only names. Enter the Institute as the affiliation. Use the hyphenated ORCID with its check digit. The check validates the identifier format and checksum, without contacting the registry.
+
+Evidence files and the optional variables file are relative to the repository root. Variables are a flat JSON object of strings, numbers or booleans. For example, `{"OBSERVATIONS": 2}` supplies `{{OBSERVATIONS}}` in the manuscript. Regenerate evidence using the project's own scientific checks before rendering.
 
 Use Pandoc Markdown, `[@source]` citations with corresponding BibTeX records, and captioned figures such as `![Counts observed in the two bins.](figures/counts.svg)`. Use self-contained SVG, PNG or JPEG files under the manuscript directory. Static DOI links and internal section links work in both outputs. A repository-relative evidence filename can appear as inline code in the text and in the configuration's evidence list. Each paper needs at least one figure and one citation. Standard math uses `$...$` or `$$...$$`.
 
@@ -33,7 +37,7 @@ pdftotext build/paper/paper.pdf -
 
 The dedicated output directory receives `paper.pdf`, `index.html` and `manifest.json` after both formats build. Open the HTML locally in a current browser. It can also be hosted below a nested path with outbound network disabled. Existing files with these three names are replaced on success.
 
-The manifest identifies the ordered sections, citation keys, figures, recorded evidence and renderer versions. SHA-256 digests bind the actual builder, manuscript inputs and output bytes. An input digest identifies the exact data used. Independent reproduction still requires running the experiment or evidence generator described by the paper. Compare the digests with `sha256sum` when transferring artifacts.
+The manifest identifies the ordered authors and sections, citation keys, figures, recorded evidence and renderer versions. SHA-256 digests bind the actual builder, manuscript inputs and output bytes. An input digest identifies the exact data used. Independent reproduction still requires running the experiment or evidence generator described by the paper. Compare the digests with `sha256sum` when transferring artifacts.
 
 ## A cover and four graphical abstracts
 
