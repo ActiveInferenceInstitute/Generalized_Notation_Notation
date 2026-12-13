@@ -52,7 +52,7 @@ Each joint bar in [@fig:atlas_conditioning] is a row of $A\,\mathrm{diag}(D)$. D
 
 ![A Gaussian update projected onto position and bias.](../../output/figures/gnn_atlas_landscape.png){#fig:atlas_landscape width=68%}
 
-For [@fig:atlas_landscape] set $y=(1,-1/2)^\top$. Expand the joint quadratic in the exponent and complete the square. The posterior precision is $\Lambda=P^{-1}+H^\top R^{-1}H$ and its mean solves $\Lambda m^+=P^{-1}m+H^\top R^{-1}y$. Compare this result with [@eq:gaussian_update]. For either ellipse, select position and bias from the mean and the corresponding principal covariance submatrix. Applying its Cholesky factor to the unit circle and translating by the selected mean traces the boundary. The outline represents a fixed distance, with no implied confidence percentage.
+For [@fig:atlas_landscape] set $y=(1,-\tfrac{1}{2})^\top$. Expand the joint quadratic in the exponent and complete the square. Write $J_P P=I$ and $J_R R=I$ for the two precision matrices. The posterior precision is $\Lambda=J_P+H^\top J_R H$ and its mean solves $\Lambda m^+=J_P m+H^\top J_R y$. Compare this result with [@eq:gaussian_update]. For either ellipse, select position and bias from the mean and the corresponding principal covariance submatrix. Applying its Cholesky factor to the unit circle and translating by the selected mean traces the boundary. The outline represents a fixed distance, with no implied confidence percentage.
 
 ![A difference hidden at the initial sample becomes visible to both sensors.](../../output/figures/gnn_atlas_information.png){#fig:atlas_information width=68%}
 

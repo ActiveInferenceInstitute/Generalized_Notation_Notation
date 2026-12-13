@@ -139,7 +139,7 @@ J=GeneralizedFreeEnergy
 | ExpectedFreeEnergy | Policy, horizon, predicted states, likelihood, preferences, information terms and sign. A linear payoff and a log preference require an explicit mapping. |
 | GeneralizedFreeEnergy | Boundary between observed and future outcomes, candidate state laws, likelihood, outcome priors, policy weights and policy prior. Generalized coordinates describe a separate concept. |
 
-The [manuscript derivation](../../../docs/manuscript/02_system_context.md#three-distinct-free-energy-functionals)
+The [manuscript derivation](../../../docs/manuscript/02_system_context.md#when-two-future-contributions-coincide)
 explains when a future contribution reduces to an EFE term. For a numerical
 counterexample use a perfect binary sensor with uniform prediction and
 uniform preferences. The predictive EFE is zero. A candidate concentrated

@@ -53,11 +53,11 @@ $$ {#eq:lgssm_obs}
 
 The model takes $w_t$ and $v_t$ independent across time and between the two processes, and independent of the initial state. Entries within a noise vector can be correlated. The passive case has $u_t=0$. The additive input above is in state coordinates. An actuator described in other units would require an explicit map into those coordinates.
 
-In the oscillator example, `input/gnn_files/continuous/damped_oscillator_bias.md`, the components of $x$ are position, velocity and sensor bias. The sampling interval in the source defines a discrete transition. A continuous state space does not imply continuous time. The observation equation is
+In the oscillator example, `input/gnn_files/continuous/damped_oscillator_bias.md`, the components of $x$ are position, velocity and sensor bias. The sampling interval in the source defines a discrete transition. A continuous state space does not imply continuous time. Write $h$ for the sample interval, $k$ for restoring acceleration per unit displacement, $c$ for damping per unit velocity and $\rho$ for the bias persistence per sample. The readout and the Euler transition are
 
 $$
 H=\begin{pmatrix}1&0&1\\0&1&1/2\end{pmatrix},\qquad
-F=\begin{pmatrix}1&0.1&0\\-0.09&0.99&0\\0&0&0.95\end{pmatrix}.
+F=\begin{pmatrix}1&h&0\\-hk&1-hc&0\\0&0&\rho\end{pmatrix}.
 $$ {#eq:oscillator}
 
 The coefficients convert each coordinate to its channel's units. In particular, the second sensor's bias coefficient converts a bias increment into a velocity readout. `Q` describes variability in the next state and `R` describes variability in the measurement. Dropping the off-diagonal entries changes their joint laws while preserving every marginal variance.
@@ -68,7 +68,7 @@ Let $(m,P)$ be the predicted mean and covariance. At the first reading these are
 
 $$
 \begin{aligned}
-S &= HPH^\top+R, & K &= PH^\top S^{-1},\\
+S &= HPH^\top+R, & KS &= PH^\top,\\
 m^+ &= m+K(y-Hm), & U &= I-KH,\\
 P^+ &= UPU^\top+KRK^\top,\\
 m^-_{\rm next} &= Fm^++u, & P^-_{\rm next} &= FP^+F^\top+Q .
@@ -83,7 +83,7 @@ The illustration in [@fig:atlas_landscape] conditions on a chosen reading and ma
 
 The vector $d=(-1,-1/2,1)^\top$ spans the null space of $H$ in [@eq:oscillator]. Two initial means separated by $d$ therefore give the same first expected observation. After one transition their difference is $HFd$, which is nonzero. To see why this settles the rank question, any vector annihilated by the stacked matrix $[H^\top,(HF)^\top]^\top$ must first be a multiple of $d$. The second block forces that multiple to vanish.
 
-This is finite-horizon observability of the known, noiseless linear system [@kalman1963]. With random disturbances, overlapping likelihoods remain. Full rank alone gives no lower bound on signal relative to noise. For a counterexample to the rank conclusion, replace $F$ by the identity. Every repeated measurement then has the same null direction, even if averaging reduces sensor noise. Observability under a known parameterisation and identification of unknown parameters from data are separate questions.
+For the values in the file, the first component of $HFd$ is $\rho-1-h/2$. The bias decays while the initial velocity difference moves position in the opposite direction to the bias increment. This is finite-horizon observability of the known, noiseless linear system [@kalman1963]. With random disturbances, overlapping likelihoods remain. Full rank alone gives no lower bound on signal relative to noise. For a counterexample to the rank conclusion, replace $F$ by the identity. Every repeated measurement then has the same null direction, even if averaging reduces sensor noise. Observability under a known parameterisation and identification of unknown parameters from data are separate questions.
 
 The kind also carries an optional closed-loop control structure. When a specification declares `goal_mean` ($\mu^\star$, the preferred state) and `control_gain` ($k$, a scalar proportional gain) alongside a control input $u_t$, the rendered model closes the loop on beliefs: the controller steers the filtered posterior mean toward the preferred state.
 
@@ -164,7 +164,7 @@ from above. The prospective score in [@eq:efe] uses predictive beliefs.
 A backend that maximizes a negative score must declare its sign, preference
 scale and information terms before its output can be compared with that score.
 
-For a finite GFE example following [@parr2019generalised, eqs. 19–20], fix
+For a finite GFE example following the future risk and ambiguity decomposition of [@parr2019generalised], fix
 a policy and a future step. Let $r$ be the predicted state law, $q$ a
 candidate state law, $A$ the likelihood and $c$ a preferred outcome law.
 Use natural logarithms and assume $q$ has support within that of $r$ and

@@ -184,3 +184,20 @@ def test_oscillator_rejects_broken_assumptions(
     path.write_text(source.replace(old, new, 1), encoding="utf-8")
     with pytest.raises(ValueError):
         Oscillator.read(path)
+
+
+def test_publication_palette_preserves_prose_and_fragment_links() -> None:
+    from gnn.manuscript.print_style import slide_source, web_source
+
+    text = '<style>body{background:#0f1420;color:#e6eaf2}</style><a href="#2563eb">#abcdef</a>'
+    styled = web_source(text)
+    assert 'href="#2563eb">#abcdef</a>' in styled
+    assert "background:#101010;color:#eeeeee" in styled
+    assert styled == web_source(styled)
+    source = "\\documentclass[]{beamer}\n\\begin{document}\nA\n\\end{document}"
+    tex = slide_source(source)
+    assert tex == slide_source(tex)
+    assert tex.endswith(source[source.index(r"\begin{document}") :])
+    assert r"\setbeamercolor{structure}" in tex
+    with pytest.raises(ValueError):
+        slide_source("missing document")
