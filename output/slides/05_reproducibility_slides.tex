@@ -129,6 +129,10 @@
 \usepackage{amsmath}
 \usepackage{amssymb}
 \usepackage{booktabs}
+% The template owns the title, author, DOI and page geometry. Apply colours
+% only inside its title page. Place fixed (non-floating) visual abstracts
+% before the contents so the first numbered text section remains the Abstract.
+  \providecommand{\Huge}{\fontsize{21}{25}\selectfont}%
 % Contents listing: article.cls prefixes every \l@section entry with
 % \addvspace{1.0em}, which across ten sections costs about ten lines and pushed
 % the ~40-entry listing one line past page 2 — leaving a third sheet carrying a
@@ -551,9 +555,9 @@ than failing the build.
 
 Because the variables file is regenerated before rendering, the counts
 in the rendered PDF track the repository state at the commit recorded in
-\breaktt{output/data/manuscript\_variables.json} (\texttt{25d441265}): a
-code change that alters, for example, the test inventory (788 test
-files, 8039 test functions) propagates into the prose on the next
+\breaktt{output/data/manuscript\_variables.json} (\texttt{0c3069ae2}): a
+code change that alters, for example, the test inventory (789 test
+files, 8047 test functions) propagates into the prose on the next
 regeneration without any manual editing.
 \end{frame}
 

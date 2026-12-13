@@ -1,2 +1,9 @@
-\frametitle{Authored Source Versus Generated Output}
-private or unpublished material.
+\frametitle{Recomputing the graphical abstracts}
+
+For fig.~12 the generator computes
+\(H(O)-H(O\mid S)\) from the sensor columns. The posterior update
+supplies an independent calculation as a weighted sum of relative
+entropies. The change of variable matters here. In the free energy plot
+\(x\) indexes trial beliefs at a fixed prior. In the information plot it
+varies the prior itself. All logarithms are natural, so both quantities
+are in nats.

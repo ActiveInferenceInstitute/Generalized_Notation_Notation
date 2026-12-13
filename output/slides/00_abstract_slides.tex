@@ -106,6 +106,10 @@
 \usepackage{amsmath}
 \usepackage{amssymb}
 \usepackage{booktabs}
+% The template owns the title, author, DOI and page geometry. Apply colours
+% only inside its title page. Place fixed (non-floating) visual abstracts
+% before the contents so the first numbered text section remains the Abstract.
+  \providecommand{\Huge}{\fontsize{21}{25}\selectfont}%
 % Contents listing: article.cls prefixes every \l@section entry with
 % \addvspace{1.0em}, which across ten sections costs about ten lines and pushed
 % the ~40-entry listing one line past page 2 — leaving a third sheet carrying a
@@ -274,7 +278,7 @@
 
 \includegraphics[width=1\linewidth,height=0.40\textheight,keepaspectratio,alt={The
 GeneralizedNotationNotation (GNN) pipeline at a glance, generated from
-the producer's token map at commit 25d441265. A plain-text specification
+the producer's token map at commit 0c3069ae2. A plain-text specification
 --- the StateSpaceBlock declaring the model's tensors, A, B, C, D, and E
 for the discrete categorical kind of eq.~ through eq.~ and its own
 matrix vocabulary for the other model kinds --- is parsed (Step 3),
@@ -305,7 +309,7 @@ tools.}]{../figures/gnn_graphical_abstract.png}
 
 \figurename~1:\ The
 GeneralizedNotationNotation (GNN) pipeline at a glance, generated from
-the producer's token map at commit \texttt{25d441265}. A plain-text
+the producer's token map at commit \texttt{0c3069ae2}. A plain-text
 specification --- the \texttt{StateSpaceBlock} declaring the model's
 tensors, \texttt{A}, \texttt{B}, \texttt{C}, \texttt{D}, and \texttt{E}
 for the discrete categorical kind of eq.~1

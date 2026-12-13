@@ -8,6 +8,8 @@ A standardized text-based language and processing pipeline for Active Inference 
 
 ## Read the manuscript
 
+The cover and the next four pages follow one [static perception model](../../input/gnn_files/basics/static_perception.md) from joint probability through tensor orientation, conditioning, variational free energy and expected information gain. The [source supplement](S01_source_surface.md) explains the calculations. See the [graphical abstract guide](../development/manuscript_atlas.md) for reproduction and page checks.
+
 - [Combined manuscript PDF](../../output/pdf/GeneralizedNotationNotation_combined.pdf)
 - [HTML manuscript index](../../output/web/index.html). Open it locally with the rest of the web directory to retain section navigation and figures.
 - [Section slide decks](../../output/slides/), with a PDF for each section.
