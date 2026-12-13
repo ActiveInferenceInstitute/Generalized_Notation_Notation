@@ -291,7 +291,7 @@ separately so that the boundary between hand-written source and
 reproducible output stays explicit.
 
 The \texttt{src/} tree is the executable core of GNN. It is organized
-into 45 Python packages spanning 834 source files and roughly 249573
+into 45 Python packages spanning 834 source files and roughly 249636
 lines of code. Alongside these packages sit the 25 top-level step
 modules (0--24) that implement the numbered pipeline as thin
 orchestrators delegating into the packages, each module owning one stage
@@ -349,7 +349,7 @@ syntax or semantics matches the documented language rather than a
 convenient paraphrase.
 
 The \texttt{output/} tree collects per-step pipeline artifacts: the data
-dumps, intermediate representations, validation reports, and the 12
+dumps, intermediate representations, validation reports, and the 13
 figure artifacts committed under it. Generated build artifacts can be
 regenerated from bound inputs, while raw receipts and numerical results
 preserve evidence of particular runs. Reproduction requires their source
@@ -423,7 +423,7 @@ contains token-substituted copies of the authored
 \breaktt{docs/manuscript/} sections. Regenerate build artifacts when
 their inputs change and retain the receipts that document historical
 outcomes. The commands in sec.~6 reproduce
-per-stage artifacts, the token map and hydrated sections, the 12
+per-stage artifacts, the token map and hydrated sections, the 13
 manuscript figures, and the template's PDF, HTML, slides, and validation
 reports. \breaktt{scripts/check\_manuscript\_tokens.py} checks that
 derived quantities use tokens. The resulting 97-entry map is committed
@@ -435,6 +435,27 @@ cross-checks the citation keys in the prose against
 \begin{frame}[fragile,allowframebreaks]{Which files a reader should
 edit}
 private or unpublished material.
+
+\textbf{Checking the choice between two readouts.} The clocked
+projection in \breaktt{docs/gnn/advanced/clocked\_projection.md} gives
+the earlier report likelihoods and a prior on the future sign and link.
+Multiplying the appropriate row by the prior and normalizing produces
+the masses for eq.~30. The policy comparison uses a
+separate pair of future observation laws. The projection's uniform
+preferences concern only its earlier records.
+
+\end{frame}
+
+\begin{frame}[fragile,allowframebreaks]{Which files a reader should
+edit}
+The calculation in \breaktt{src/gnn/analysis/clocked\_detector.py}
+evaluates the remaining entropy after silence. The tests in
+\breaktt{tests/analysis/test\_sign\_readout.py} instead form a joint
+table of signs and reports for each policy, compute mutual information
+directly, and subtract the prior penalty. The diagram in
+fig.~6 reads the clock from the parsed GNN
+source. Holding the forecast time fixed isolates the effect of the model
+reduction.
 \end{frame}
 
 \begin{frame}[fragile,allowframebreaks]{Recomputing the graphical
@@ -470,7 +491,7 @@ abstracts}
 
 \begin{archivecaptionframe}
 
-\figurename~8:\ A
+\figurename~9:\ A
 common time graph and two predictive laws at the first measurement.
 
 \end{archivecaptionframe}
@@ -480,7 +501,7 @@ common time graph and two predictive laws at the first measurement.
 \begin{frame}[fragile,allowframebreaks]{Recomputing the graphical
 abstracts}
 
-The bars in fig.~8 are the entries of \(AD\). The
+The bars in fig.~9 are the entries of \(AD\). The
 curve is the first marginal of the Gaussian with mean \(Hm\) and
 covariance \(HPH^\top+R\). Its area integrates to one in measurement
 units. Its height has different units from the bars. The arrows describe
@@ -509,7 +530,7 @@ abstracts}
 
 \begin{archivecaptionframe}
 
-\figurename~9:\ A
+\figurename~10:\ A
 conditional distribution beside the oscillator readout.
 
 \end{archivecaptionframe}
@@ -519,7 +540,7 @@ conditional distribution beside the oscillator readout.
 \begin{frame}[fragile,allowframebreaks]{Recomputing the graphical
 abstracts}
 
-For fig.~9, multiply each matrix by its last
+For fig.~10, multiply each matrix by its last
 coordinate vector. One result gives a categorical distribution and the
 other the change in two expected readings per unit of bias. Testing the
 effect of a named coordinate also diagnoses an ordering error that can
@@ -547,7 +568,7 @@ abstracts}
 
 \begin{archivecaptionframe}
 
-\figurename~10:\ Joint
+\figurename~11:\ Joint
 mass and posterior mass for alternative readings.
 
 \end{archivecaptionframe}
@@ -557,7 +578,7 @@ mass and posterior mass for alternative readings.
 \begin{frame}[fragile,allowframebreaks]{Recomputing the graphical
 abstracts}
 
-Each joint bar in fig.~10 is a row of
+Each joint bar in fig.~11 is a row of
 \(A\,\mathrm{diag}(D)\). Divide by its sum to recover the corresponding
 posterior. Weight those posteriors by their respective row sums and add.
 Each component reduces to \(D_j\sum_i A_{ij}=D_j\). The same example
@@ -588,7 +609,7 @@ abstracts}
 
 \begin{archivecaptionframe}
 
-\figurename~11:\ A
+\figurename~12:\ A
 Gaussian update projected onto position and bias.
 
 \end{archivecaptionframe}
@@ -598,7 +619,7 @@ Gaussian update projected onto position and bias.
 \begin{frame}[fragile,allowframebreaks]{Recomputing the graphical
 abstracts}
 
-For fig.~11 set \(y=(1,-\tfrac{1}{2})^\top\).
+For fig.~12 set \(y=(1,-\tfrac{1}{2})^\top\).
 Expand the joint quadratic in the exponent and complete the square.
 Write \(J_P P=I\) and \(J_R R=I\) for the two precision matrices. The
 posterior precision is \(\Lambda=J_P+H^\top J_R H\) and its mean solves
@@ -631,7 +652,7 @@ abstracts}
 
 \begin{archivecaptionframe}
 
-\figurename~12:\ A
+\figurename~13:\ A
 difference hidden at the initial sample becomes visible to both sensors.
 
 \end{archivecaptionframe}
@@ -641,7 +662,7 @@ difference hidden at the initial sample becomes visible to both sensors.
 \begin{frame}[fragile,allowframebreaks]{Recomputing the graphical
 abstracts}
 
-For fig.~12, initialise the mean difference at
+For fig.~13, initialise the mean difference at
 \(d\) from eq.~5's null-space example. At each sample,
 record the product with \(H\) before multiplying the difference by
 \(F\). This yields \(HF^{t-1}d\) without drawing noise. The first zero
