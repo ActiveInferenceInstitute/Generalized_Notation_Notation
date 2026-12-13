@@ -335,33 +335,25 @@ actually taken.
 
 ## `fep_formal` and the Lean boundary
 
-`fep_formal` stays a row of its own, and not as a GNN `spec` row. Three facts
-decide it:
+The importer registry classifies `fep_formal` as a `content-hash`
+consumer. Its pin covers two repositories. Select `--pin-party gnn`
+to read the GNN entry in the nested owner record.
 
-1. Its custody record is a content-addressed two-party pin, not a discovery
-   target. `source-pin.json` has `schema_version: 1` and two sub-objects,
-   `fep_lean` and `gnn`; the `gnn` sub-object names GNN main commit
-   `75d38fc78cda06c8e72966c15b4fc99b4e8df291` with six SHA-256 owner
-   digests, and the Q7 receipt
-   `native_receipt_20261209_fepe931968_gnn75d38fc.json` binds that pair. The
-   reader still takes `--pin-party gnn` because discovery cannot
-   find a nested, differently named custody record — the two-argument
-   bootstrap. It previously named `2778e65c` with no tag, which is why
-   `pin-schema-unversioned` was the earlier finding.
-2. Its evidence is a Lean proof surface, not a parser run. The conformance job
-   runs `bash scripts/gate.sh gnn`, which drives `generate_probe.py --check`,
-   `check_geo_notation_bridge.py --check`, `validate_retained.py` and
-   `test_composition.py`; the only `*.gnn.md` it reads is the Cascadia fixture.
-3. The bridge is mirrored in both directions. This repository pins `fep_formal`
-   at `8f60e65d2aa18e6f45e78204b12242ff023167ad` in
-   `.github/fep-lean-pair.json` and names the bridge contract
-   among the files a paired revision re-drifts.
+1. [The reciprocal pair](../../.github/fep-lean-pair.json) selects
+   `fep_formal` revision `db23f076f468a4895c7040d85b0cac5657f30727`.
+   At that revision the [source pin](https://github.com/ActiveInferenceInstitute/fep_formal/blob/db23f076f468a4895c7040d85b0cac5657f30727/specs/gnn-bridge-w2-source-custody/source-pin.json)
+   records the two descriptive commits and the hashes of their owner files.
+2. The [Q7 receipt](https://github.com/ActiveInferenceInstitute/fep_formal/blob/db23f076f468a4895c7040d85b0cac5657f30727/specs/gnn-bridge-q7-continuous-ou-proof/native_receipt_20261212_fep68cf757_gnnaaa1976.json)
+   records a native run against FEP `68cf757` and GNN `aaa1976`. The later
+   reciprocal reference selects a revision containing that evidence.
+3. The importer checks pin structure and the syntax of the input fixtures.
+   FEP's own checks cover the owner hashes, generated artifacts and Lean
+   results. A new pair needs fresh verification even if the mathematical
+   content of the model documents stays fixed.
 
-So: one row, `pin.kind` `content-hash`, party `gnn`, and no `spec` kind. The
-reader validates the pin's shape and the fixture's syntax; the Lean boundary,
-its owner digests and its paired-revision procedure stay `fep_formal`'s own
-gates. Treating it as a GNN specification row would claim that a Lean theorem
-catalogue is validated by a Markdown parser, which it is not.
+When comparing default branches with the recorded pair, follow the
+[bridge procedure](https://github.com/ActiveInferenceInstitute/fep_formal/blob/db23f076f468a4895c7040d85b0cac5657f30727/docs/design/gnn-bridge/README.md).
+Keep old receipts tied to the revisions that produced them.
 
 ## Migration: the step every member takes
 
