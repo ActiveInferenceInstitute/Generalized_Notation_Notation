@@ -1,0 +1,131 @@
+"""Finite channel behind the manuscript's visual introduction.
+
+The public Markdown parser supplies A[o,s], B[next,previous,action] and D[s].
+All entropies use natural logarithms. This is exact enumeration of a binary
+model and a one-dimensional variational family, with no backend dispatch.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from math import fsum, isclose, isfinite, log
+from pathlib import Path
+
+from gnn.parsers import GNNParsingSystem
+
+SOURCE = Path("input/gnn_files/basics/static_perception.md")
+Pair = tuple[float, float]
+
+
+def _probability(value: float) -> float:
+    if not isfinite(value) or not 0 <= value <= 1:
+        raise ValueError(f"Expected a probability in [0,1], got {value!r}")
+    return value
+
+
+def _binary(x: float) -> Pair:
+    return _probability(x), 1 - x
+
+
+def _pair(row: list[float]) -> Pair:
+    x, y = row
+    return _probability(x), _probability(y)
+
+
+def _unit(row: Pair) -> None:
+    if not isclose(fsum(row), 1.0, rel_tol=0, abs_tol=1e-12):
+        raise ValueError(f"Non-stochastic vector {row!r}")
+
+
+def entropy(x: float) -> float:
+    """Binary Shannon entropy, using the continuous limit at both endpoints."""
+    return -fsum(p * log(p) for p in _binary(x) if p)
+
+
+@dataclass(frozen=True)
+class BinaryChannel:
+    """Strictly positive sensor and prior keep displayed ratios finite."""
+
+    likelihood: tuple[Pair, Pair]
+    transitions: tuple[tuple[Pair, Pair], tuple[Pair, Pair]]
+    prior: Pair
+
+    @classmethod
+    def read(cls, path: Path) -> BinaryChannel:
+        result = GNNParsingSystem().parse_file(path)
+        if not result.success or result.model is None:
+            raise ValueError(f"Could not parse {path}: {result.errors}")
+        model = result.model
+
+        def parameter(name: str, dimensions: list[int]) -> list:
+            matches = [p for p in model.parameters if p.name == name]
+            variables = [v for v in model.variables if v.name == name]
+            if (
+                len(variables) != 1
+                or variables[0].dimensions != dimensions
+                or len(matches) != 1
+            ):
+                raise ValueError(
+                    f"Expected one {name} declaration of shape {dimensions}"
+                )
+            return matches[0].value
+
+        first, second = parameter("A", [2, 2])
+        top, bottom = parameter("B", [2, 2, 2])
+        a, b = top
+        c, d = bottom
+        channel = cls(
+            (_pair(first), _pair(second)),
+            ((_pair(a), _pair(b)), (_pair(c), _pair(d))),
+            _pair(parameter("D", [2, 1])),
+        )
+        _unit(channel.prior)
+        for state in (0, 1):
+            column = (channel.likelihood[0][state], channel.likelihood[1][state])
+            _unit(column)
+            if min(column) == 0 or channel.prior[state] == 0:
+                raise ValueError(
+                    "The graphical example requires a positive likelihood and prior"
+                )
+            for action in (0, 1):
+                _unit(
+                    (
+                        channel.transitions[0][state][action],
+                        channel.transitions[1][state][action],
+                    )
+                )
+        return channel
+
+    def joint(self, observation: int) -> Pair:
+        """Joint masses for the two states and one observation."""
+        a, b = self.likelihood[observation]
+        return self.prior[0] * a, self.prior[1] * b
+
+    def evidence(self, observation: int) -> float:
+        return fsum(self.joint(observation))
+
+    def posterior(self, observation: int) -> Pair:
+        a, b = self.joint(observation)
+        z = a + b
+        return a / z, b / z
+
+    def free_energy(self, x: float, observation: int) -> float:
+        """Sum q(s) log(q(s) / p(s,o)) for q = (x, 1 - x)."""
+        return fsum(
+            q * log(q / p)
+            for q, p in zip(_binary(x), self.joint(observation), strict=True)
+            if q
+        )
+
+    def information(self, x: float) -> float:
+        """I(S;O) from the output entropy minus the expected column entropy."""
+        p, q = _binary(x)
+        a, b = self.likelihood[0]
+        return entropy(p * a + q * b) - p * entropy(a) - q * entropy(b)
+
+    def gain(self, observation: int) -> float:
+        """Posterior-to-prior relative entropy for one observation."""
+        return fsum(
+            q * log(q / d)
+            for q, d in zip(self.posterior(observation), self.prior, strict=True)
+        )

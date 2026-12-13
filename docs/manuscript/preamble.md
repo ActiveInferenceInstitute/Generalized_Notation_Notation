@@ -31,6 +31,93 @@ which emits plain `\ref`. Reinstating it means guarding it AND converting the
 \usepackage{hyperref}
 \usepackage{natbib}
 
+% The template owns the title, author, DOI and page geometry. Apply colours
+% only inside its title page. Place fixed (non-floating) visual abstracts
+% before the contents so the first numbered text section remains the Abstract.
+\definecolor{GNNMidnight}{HTML}{0C2039}
+\definecolor{GNNInk}{HTML}{102841}
+\definecolor{GNNSea}{HTML}{007269}
+\definecolor{GNNRust}{HTML}{BF4625}
+\definecolor{GNNSky}{HTML}{AEEBF0}
+\AddToHook{env/titlepage/begin}{%
+  \pagecolor{GNNMidnight}\color{white}%
+  \renewcommand{\Huge}{\fontsize{21}{25}\selectfont}%
+  \hypersetup{urlcolor=GNNSky}%
+}
+\AddToHook{env/titlepage/after}{\nopagecolor}
+\newcommand{\GNNplate}[8]{%
+  \thispagestyle{empty}%
+  \noindent\begin{minipage}[t][0.97\textheight][s]{\linewidth}
+  \setlength{\parindent}{0pt}\setlength{\parskip}{0pt}%
+  \color{GNNInk}\raggedright
+  {\sffamily\bfseries\fontsize{10}{12}\selectfont\color{GNNSea}%
+    GNN\quad / \quad GRAPHICAL ABSTRACT\hfill #1\par}%
+  \vspace{5pt}{\color{GNNSea}\rule{\linewidth}{0.8pt}\par}%
+  \vspace{14pt}%
+  {\sffamily\bfseries\fontsize{24}{28}\selectfont #2\par}%
+  \vspace{7pt}%
+  {\fontsize{13}{17}\selectfont #3\par}%
+  \vfill
+  \includegraphics[width=\linewidth,alt={#5}]{../figures/gnn_atlas_#4.png}\par
+  \vfill
+  {\centering\fontsize{15}{20}\selectfont\color{GNNSea}$\displaystyle #6$\par}%
+  \vspace{12pt}%
+  {\fontsize{12}{16}\selectfont #7\par}%
+  \vfill
+  {\color{GNNSea}\rule{\linewidth}{0.5pt}\par}%
+  \vspace{6pt}%
+  {\sffamily\fontsize{10}{13}\selectfont\textbf{\color{GNNRust}#8}\hfill
+    Static perception\quad / \quad\thepage\par}%
+  \end{minipage}\par\clearpage}
+\newcommand{\GNNatlas}{%
+  \setcounter{page}{2}%
+  \GNNplate{I\quad / \quad MODEL}
+    {Read down each column}
+    {In a GNN specification, the order of tensor indices carries meaning.
+    The same state can predict a sensor reading or a future state.}
+    {matrices}
+    {Likelihood columns favour matching observations. The two action slices favour staying and switching respectively.}
+    {A_{os}=p(o\mid s)\qquad B_{s'su}=p(s'\mid s,u)}
+    {Fix a state \(s\). Its column in \(A\) distributes probability over observations
+    \(o\). Fixing an action \(u\) selects a slice of \(B\), whose columns distribute
+    probability over next states \(s'\). Each column sums to one.}
+    {Next\quad Condition on a reading}
+  \GNNplate{II\quad / \quad INFERENCE}
+    {What did the sensor reveal?}
+    {Start with equal prior weights \(D_s\). A reading selects a row of \(A\).
+    Multiplying that row by the prior gives the joint masses shown below.}
+    {conditioning}
+    {The first observation favours state zero. The second favours state one more strongly.}
+    {p(s\mid o)=\frac{A_{os}D_s}{p(o)}\qquad p(o)=\sum_j A_{oj}D_j}
+    {Divide each joint mass by the total for its reading. This keeps the ratio
+    between the two states and restores unit mass. The sensor's asymmetry makes
+    the two posterior distributions differ even after swapping state labels.}
+    {Next\quad Recover the update by minimisation}
+  \GNNplate{III\quad / \quad VARIATIONAL FREE ENERGY}
+    {Where free energy is lowest}
+    {Keep the first reading fixed. Every point on this curve represents a
+    candidate belief \(q=(x,1-x)\) about the same hidden state.}
+    {landscape}
+    {A convex free energy curve touches the surprise line at the posterior. The shaded gap is relative entropy.}
+    {F(q,o)=-\log p(o)+D_{\mathrm{KL}}\!\left(q\,\Vert\,p(s\mid o)\right)}
+    {The shaded gap is the divergence from the trial belief to the exact
+    posterior. It is nonnegative and vanishes only at that posterior. Here the
+    trial family contains every binary belief, so it can reach the bound.}
+    {Next\quad Average over possible readings}
+  \GNNplate{IV\quad / \quad INFORMATION}
+    {How much can a sensor teach?}
+    {Now vary the prior while keeping the sensor fixed. At each prior, average
+    the change in belief over both possible readings, weighted by their probabilities.}
+    {information}
+    {The entropy curve bounds the expected gain. Their separation is conditional entropy. The marked values use a uniform prior.}
+    {I(S;O)=\sum_o p(o)\,D_{\mathrm{KL}}\!\left(p(s\mid o)\,\Vert\,D\right)}
+    {The annotations use the uniform prior from the model. At either extreme the
+    state is known, so there is nothing to learn. This calculation concerns a
+    single reading before any action or policy selection.}
+    {Methods\quad See the supplemental source surface}
+  \thispagestyle{empty}}
+
+
 % Contents listing: article.cls prefixes every \l@section entry with
 % \addvspace{1.0em}, which across ten sections costs about ten lines and pushed
 % the ~40-entry listing one line past page 2 — leaving a third sheet carrying a
@@ -40,6 +127,7 @@ which emits plain `\ref`. Reinstating it means guarding it AND converting the
 \makeatletter
 \let\GNNoriginaltableofcontents\tableofcontents
 \renewcommand{\tableofcontents}{%
+  \GNNatlas
   \begingroup
   \setlength{\parskip}{0pt}%
   \renewcommand{\addvspace}[1]{\vskip 2\p@}%
