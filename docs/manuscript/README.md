@@ -14,6 +14,8 @@ The first five pages pair [binary perception](../../input/gnn_files/basics/stati
 - [HTML manuscript index](../../output/web/index.html). Open it locally with the rest of the web directory to retain section navigation and figures.
 - [Section slide decks](../../output/slides/), with a PDF for each section.
 
+Pandoc reads each section separately for Beamer. The YAML header at the start of each numbered source uses the manuscript author and affiliation from `config.yaml` through the generated variable map. Keep these fields on new sections so PDF readers can identify the author even when a deck is distributed by itself.
+
 Published editions have a PDF fixed to their release version.
 
 - [v5.4.0 manuscript PDF](https://raw.githubusercontent.com/ActiveInferenceInstitute/Generalized_Notation_Notation/e0ea668cb11c2d941675c24f2c91a91368258901/GNN-v5.4.0-manuscript.pdf) · [Release notes](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/releases/tag/v5.4.0)
