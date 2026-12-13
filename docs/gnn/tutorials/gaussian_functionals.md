@@ -15,6 +15,11 @@ readout. We will choose simple numbers to check by hand. This scalar
 example uses the observation mechanism of that model. It does not fit a
 trajectory or copy the example file's parameter values.
 
+[Download the interactive example](gaussian_functionals.html) with GitHub's
+**Download raw file** button and open it locally. Move the reading while
+holding the preferred outcome fixed, then reverse those roles. The
+simulation runs offline. Print it for a two-page record of your settings.
+
 ## Specify the forecast, sensor and preference separately
 
 Write the state forecast as $r=N(m,P)$, the observation law as
