@@ -121,6 +121,50 @@ Prebuilt case-insensitive index over a vocabulary for batch callers: `OntologyTe
 - **Processes**: Inference, learning, planning
 - **Measures**: Free energy, surprise, uncertainty
 
+## Free energy functionals
+
+Bind each objective to a separate variable. The variable name alone cannot
+identify the functional. Here `J` denotes the full generalized objective.
+
+```markdown
+## ActInfOntologyAnnotation
+F=VariationalFreeEnergy
+G=ExpectedFreeEnergy
+J=GeneralizedFreeEnergy
+```
+
+| Label | Inputs to record for scientific comparison |
+| --- | --- |
+| VariationalFreeEnergy | Observations, generative model and variational beliefs. Minimization tightens an upper bound on negative log evidence. |
+| ExpectedFreeEnergy | Policy, horizon, predicted states, likelihood, preferences, information terms and sign. A linear payoff and a log preference require an explicit mapping. |
+| GeneralizedFreeEnergy | Boundary between observed and future outcomes, candidate state laws, likelihood, outcome priors, policy weights and policy prior. Generalized coordinates describe a separate concept. |
+
+The [manuscript derivation](../../../docs/manuscript/02_system_context.md#three-distinct-free-energy-functionals)
+explains when a future contribution reduces to an EFE term. For a numerical
+counterexample use a perfect binary sensor with uniform prediction and
+uniform preferences. The predictive EFE is zero. A candidate concentrated
+on one state has complexity and risk of one bit each, giving two bits
+for that GFE contribution. Both ambiguities vanish. This calculation
+illustrates [Parr and Friston (2019), equation 20](https://doi.org/10.1007/s00422-019-00805-w).
+
+```python
+from gnn.ontology import validate_annotations
+
+result = validate_annotations(["J=GeneralizedFreeEnergy", "G=ExpectedFreeEnergy"])
+j = result["matched_terms"]["J"]
+assert j["energy_functional"]["id"] == "term-generalized-free-energy"
+assert j["ontology_status"] == "not_declared"
+```
+
+The default profile accepts 65 labels. The audited survey still contains
+64 and does not declare GFE. Step 10 reports its original `ontology_id`
+and `ontology_status` independently of the additive `energy_functional`
+record. The latter exposes the abbreviation, term and identifier only
+for a named functional. Its ID is null unless the selected ontology
+catalogue contains the expected published name and ID. Explicit vocabulary
+files stay authoritative. Conflicting annotations on one key fail validation.
+No renderer gains a numerical GFE implementation through these labels.
+
 ## Usage Examples
 
 ### Basic Ontology Processing

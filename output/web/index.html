@@ -843,21 +843,25 @@ class="toc-section-number">3.2</span> Model Kinds</a>
 id="toc-the-discrete-categorical-kind"><span
 class="toc-section-number">3.2.1</span> The Discrete Categorical
 Kind</a></li>
+<li><a href="#three-distinct-free-energy-functionals"
+id="toc-three-distinct-free-energy-functionals"><span
+class="toc-section-number">3.2.2</span> Three distinct free energy
+functionals</a></li>
 <li><a href="#the-continuous-linear-gaussian-kind"
 id="toc-the-continuous-linear-gaussian-kind"><span
-class="toc-section-number">3.2.2</span> The Continuous Linear-Gaussian
+class="toc-section-number">3.2.3</span> The Continuous Linear-Gaussian
 Kind</a></li>
 <li><a href="#sec:structural_variants"
 id="toc-sec:structural_variants"><span
-class="toc-section-number">3.2.3</span> Multi-Agent, Hierarchical, and
+class="toc-section-number">3.2.4</span> Multi-Agent, Hierarchical, and
 Structural Kinds</a></li>
 <li><a href="#reading-exemplars-by-kind"
 id="toc-reading-exemplars-by-kind"><span
-class="toc-section-number">3.2.4</span> Reading Exemplars by
+class="toc-section-number">3.2.5</span> Reading Exemplars by
 Kind</a></li>
 <li><a href="#what-the-kind-classification-governs"
 id="toc-what-the-kind-classification-governs"><span
-class="toc-section-number">3.2.5</span> What the Kind Classification
+class="toc-section-number">3.2.6</span> What the Kind Classification
 Governs</a></li>
 </ul></li>
 <li><a href="#the-processing-pipeline"
@@ -1006,7 +1010,7 @@ style="width:100.0%"
 alt="End-to-end summary panel of the GNN pipeline in seven left-to-right stage cards: a plain-text GNN document declaring A, B, C, D and E; parsing; validation and type checking with the B-tensor orientation check; code rendering to the registered backends; supervised dispatch through execution adapters including the bnlearn lane; analysis; and cross-repository interchange with GEO-INFER and fep_lean. Step pills name the pipeline step behind each stage, a callout states the two newest capabilities, and a footer strip carries the producer&#x27;s scale counts for steps, families, backends and MCP tools." /><span class="figure-full-size-label" aria-hidden="true">Open full-size figure</span></a>
 <figcaption>Figure 1: The GeneralizedNotationNotation
 (GNN) pipeline at a glance, generated from the producer’s token map at
-commit <code>77901aa5e</code>. A plain-text specification — the
+commit <code>7b21c38ae</code>. A plain-text specification — the
 <code>StateSpaceBlock</code> declaring the model’s tensors,
 <code>A</code>, <code>B</code>, <code>C</code>, <code>D</code>, and
 <code>E</code> for the discrete categorical kind of eq. <a
@@ -1206,8 +1210,8 @@ objectives as explicit equations (eq. <a
 href="#eq:generative_model">1</a> through eq. <a
 href="#eq:policy">8</a>), the continuous linear-Gaussian state-space
 kind with its optional closed-loop control structure (eq. <a
-href="#eq:lgssm_state">9</a> through eq. <a
-href="#eq:closed_loop">11</a>), and the multi-agent, hierarchical,
+href="#eq:lgssm_state">10</a> through eq. <a
+href="#eq:closed_loop">12</a>), and the multi-agent, hierarchical,
 learning, and structural compositions — and it presents the model-kind
 table (tbl. <a href="#tbl:model_kinds">1</a>), the pipeline structure
 (fig. <a href="#fig:pipeline">2</a>), the Triple Play (fig. <a
@@ -1482,7 +1486,7 @@ core set — from minimal <code>markov_chain.md</code> and
 populate the basics, precision, structured, gridworld, and scaling-study
 corpora. The kind composes upward as well: multiple independent state
 factors (a factored model), per-level and per-agent matrix declarations
-(sec. <a href="#sec:structural_variants">3.2.3</a>), and Dirichlet
+(sec. <a href="#sec:structural_variants">3.2.4</a>), and Dirichlet
 priors that turn a declared matrix into a learned latent (sec. <a
 href="#sec:limitations_next_steps">7</a>) are all extensions of this
 same categorical substrate.</p>
@@ -1508,8 +1512,48 @@ once human-readable, diffable under version control, and unambiguous to
 a parser — the property that makes the declared source contract
 inspectable; numerical replay also depends on the chosen inference and
 runtime configuration.</p>
-<h3 data-number="3.2.2" id="the-continuous-linear-gaussian-kind"><span
-class="header-section-number">3.2.2</span> The Continuous
+<h3 data-number="3.2.2"
+id="three-distinct-free-energy-functionals"><span
+class="header-section-number">3.2.2</span> Three distinct free energy
+functionals</h3>
+<p>The Step 10 vocabulary distinguishes
+<code>VariationalFreeEnergy</code> (VFE),
+<code>ExpectedFreeEnergy</code> (EFE) and
+<code>GeneralizedFreeEnergy</code> (GFE). For fixed observations with
+positive evidence, eq. <a href="#eq:vfe">6</a> bounds negative log
+evidence from above. The prospective score in eq. <a
+href="#eq:efe">7</a> uses predictive beliefs. A backend that maximizes a
+negative score must declare its sign, preference scale and information
+terms before its output can be compared with that score.</p>
+<p>For a finite GFE example following <span class="citation"
+data-cites="parr2019generalised">(<a href="#ref-parr2019generalised"
+role="doc-biblioref">Parr and Friston 2019</a>, eqs. 19–20)</span>, fix
+a policy and a future step. Let <span class="math inline">\(r\)</span>
+be the predicted state law, <span class="math inline">\(q\)</span> a
+candidate state law, <span class="math inline">\(A\)</span> the
+likelihood and <span class="math inline">\(c\)</span> a preferred
+outcome law. Use natural logarithms and assume <span
+class="math inline">\(q\)</span> has support within that of <span
+class="math inline">\(r\)</span> and <span
+class="math inline">\(Aq\)</span> within that of <span
+class="math inline">\(c\)</span>. The future contribution is</p>
+<p><span id="eq:gfe_future"><span class="math display">\[J_{\pi,\tau}(q)
+= D_{\mathrm{KL}}(q\|r)
++ D_{\mathrm{KL}}(Aq\|c) + \sum_s q(s) H(A_{\cdot
+s}).\qquad{(9)}\]</span></span></p>
+<p>The first term measures state complexity. Risk and ambiguity use the
+candidate <span class="math inline">\(q\)</span>. At <span
+class="math inline">\(q=r\)</span>, with the same likelihood and
+preferences, this contribution equals the corresponding EFE term in
+eq. <a href="#eq:efe">7</a> when the information term uses the
+conditional law induced by <span class="math inline">\(r\)</span> and
+<span class="math inline">\(A\)</span>. The full GFE also combines
+observed contributions and future contributions under the policy weights
+and includes the divergence of those weights from the policy prior. An
+ontology annotation identifies the objective. It makes no assertion that
+a backend evaluates it.</p>
+<h3 data-number="3.2.3" id="the-continuous-linear-gaussian-kind"><span
+class="header-section-number">3.2.3</span> The Continuous
 Linear-Gaussian Kind</h3>
 <p>A file whose <code>StateSpaceBlock</code> declares <code>F</code>,
 <code>H</code>, <code>Q</code>, <code>R</code> together with
@@ -1521,9 +1565,9 @@ class="math inline">\(y_t \in \mathbb{R}^m\)</span> reads it out
 linearly.</p>
 <p><span id="eq:lgssm_state"><span class="math display">\[x_1 \sim
 \mathcal{N}(\mu_0,\, \Sigma_0), \qquad x_t = F\, x_{t-1} + u_{t-1} +
-w_t, \qquad w_t \sim \mathcal{N}(0,\, Q)\qquad{(9)}\]</span></span></p>
+w_t, \qquad w_t \sim \mathcal{N}(0,\, Q)\qquad{(10)}\]</span></span></p>
 <p><span id="eq:lgssm_obs"><span class="math display">\[y_t = H\, x_t +
-v_t, \qquad v_t \sim \mathcal{N}(0,\, R)\qquad{(10)}\]</span></span></p>
+v_t, \qquad v_t \sim \mathcal{N}(0,\, R)\qquad{(11)}\]</span></span></p>
 <p>Here <code>F</code> is the state-transition matrix, <code>H</code>
 the observation matrix, <code>Q</code> the process-noise covariance, and
 <code>R</code> the observation-noise covariance; <code>prior_mean</code>
@@ -1548,7 +1592,7 @@ on beliefs: the controller steers the filtered posterior mean toward the
 preferred state.</p>
 <p><span id="eq:closed_loop"><span class="math display">\[u_t \;=\; k
 \,\bigl(\mu^\star - \mu_t\bigr), \qquad \mu_t = \mathbb{E}\!\left[x_t
-\,\middle|\, y_{1:t}\right]\qquad{(11)}\]</span></span></p>
+\,\middle|\, y_{1:t}\right]\qquad{(12)}\]</span></span></p>
 <p>This is how
 <code>input/gnn_files/continuous/continuous_navigation.md</code> is
 built: a two-dimensional navigator whose position persists between steps
@@ -1565,8 +1609,8 @@ which names the state-transition matrix here and the variational free
 energy in eq. <a href="#eq:vfe">6</a> — and sec. <a
 href="#sec:symbols_glossary">9</a> resolves that collision by scoping
 each symbol table to its kind.</p>
-<h3 data-number="3.2.3" id="sec:structural_variants"><span
-class="header-section-number">3.2.3</span> Multi-Agent, Hierarchical,
+<h3 data-number="3.2.4" id="sec:structural_variants"><span
+class="header-section-number">3.2.4</span> Multi-Agent, Hierarchical,
 and Structural Kinds</h3>
 <p>The remaining kinds are structural compositions of the two
 parameterization vocabularies above, and the classifier recognizes each
@@ -1635,8 +1679,8 @@ above — rather than as a separately renderable kind. The corpus
 directory is part of the tree so that autonomous runs have a bounded,
 inspectable home, and its emptiness is a fact of the current release
 rather than an omission of the documentation.</p>
-<h3 data-number="3.2.4" id="reading-exemplars-by-kind"><span
-class="header-section-number">3.2.4</span> Reading Exemplars by
+<h3 data-number="3.2.5" id="reading-exemplars-by-kind"><span
+class="header-section-number">3.2.5</span> Reading Exemplars by
 Kind</h3>
 <p>Each kind is best understood through a specification that exercises
 it, and the corpus pairs every kind with at least one canonical
@@ -1663,8 +1707,8 @@ reads as a literal transcription of eq. <a href="#eq:vfe">6</a> and
 eq. <a href="#eq:efe">7</a> into declared variables and edges.</p>
 <p>The continuous canonical is
 <code>input/gnn_files/continuous/continuous_navigation.md</code> (eq. <a
-href="#eq:lgssm_state">9</a> through eq. <a
-href="#eq:closed_loop">11</a>). Its <code>StateSpaceBlock</code>
+href="#eq:lgssm_state">10</a> through eq. <a
+href="#eq:closed_loop">12</a>). Its <code>StateSpaceBlock</code>
 declares no categorical tensors at all: <code>x[2,1]</code> and
 <code>y[2,1]</code> are the Gaussian state and observation,
 <code>F[2,2]</code>, <code>H[2,2]</code>, <code>Q[2,2]</code>, and
@@ -1676,12 +1720,12 @@ initial belief, and <code>goal_mean[2]</code> and
 identity dynamics and identity readout, diagonal process and observation
 noise, a prior centered on the origin, a preferred position, and the
 proportional gain — and the <code>Equations</code> section restates
-eq. <a href="#eq:lgssm_state">9</a>, eq. <a href="#eq:lgssm_obs">10</a>,
-and eq. <a href="#eq:closed_loop">11</a> as the model’s declared
-dynamics. Nothing about the file is a discretized stand-in for a POMDP;
-it is a linear-Gaussian model by declaration, which is what lets the
-classifier label it <code>CONTINUOUS</code> and the continuous-capable
-backends render it natively.</p>
+eq. <a href="#eq:lgssm_state">10</a>, eq. <a
+href="#eq:lgssm_obs">11</a>, and eq. <a href="#eq:closed_loop">12</a> as
+the model’s declared dynamics. Nothing about the file is a discretized
+stand-in for a POMDP; it is a linear-Gaussian model by declaration,
+which is what lets the classifier label it <code>CONTINUOUS</code> and
+the continuous-capable backends render it natively.</p>
 <p>The composed kinds show their structure in their key names.
 <code>input/gnn_files/multiagent/stigmergic_swarm.md</code> declares
 <code>A_agent1[4,9]</code>, <code>B_agent1[9,9,4]</code>,
@@ -1700,8 +1744,8 @@ through RxInfer.jl. In every case the classification is a mechanical
 reading of the declared names, which is the property that keeps the
 taxonomy honest: a file is its kind because of what it declares, not
 because of where it sits.</p>
-<h3 data-number="3.2.5" id="what-the-kind-classification-governs"><span
-class="header-section-number">3.2.5</span> What the Kind Classification
+<h3 data-number="3.2.6" id="what-the-kind-classification-governs"><span
+class="header-section-number">3.2.6</span> What the Kind Classification
 Governs</h3>
 <p>The classification is not an annotation a report displays and
 forgets; it governs observable pipeline behavior at each stage that
@@ -1756,7 +1800,7 @@ of <code>src/gnn/STEP_INDEX.md</code>, which mirrors the live step
 registry. Parsing (Step 3) precedes many later steps. Optional artifact
 enrichments are documented separately and are not shown as required
 edges. The figure is generated from <code>src/gnn/STEP_INDEX.md</code>
-at commit <code>77901aa5e</code>; its footer restates the step count,
+at commit <code>7b21c38ae</code>; its footer restates the step count,
 the number of required prerequisites, and the layout rule.</figcaption>
 </figure>
 <p>The per-step responsibilities are enumerated in tbl. <a
@@ -1951,7 +1995,7 @@ projections. The executable node summarizes 12 of 12 registered render
 targets with implemented Step 12 execution adapters and previews three
 by name; execution depends on runtime readiness, admitted model kind,
 and a successful source-bound run receipt. Counts are producer tokens at
-commit <code>77901aa5e</code>, and the panel is generated by
+commit <code>7b21c38ae</code>, and the panel is generated by
 <code>scripts/manuscript_fig_triple_play.py</code>. Take-away: a model
 is authored once and then read, seen, and run from that single
 source.</figcaption>
@@ -2079,8 +2123,8 @@ state factor, and flipped slice indices named, and the opt-in
 order at load time instead of failing them, recording the transposition
 per tensor.</p>
 <p>For a continuous linear-Gaussian specification, validation enforces
-the Gaussian shape contract of eq. <a href="#eq:lgssm_state">9</a> and
-eq. <a href="#eq:lgssm_obs">10</a>: <code>prior_mean</code> must carry
+the Gaussian shape contract of eq. <a href="#eq:lgssm_state">10</a> and
+eq. <a href="#eq:lgssm_obs">11</a>: <code>prior_mean</code> must carry
 exactly as many entries as the latent state, <code>Q</code> and
 <code>prior_cov</code> must be square in the state dimension, and
 <code>R</code> must be square in the observation dimension. A covariance
@@ -2303,7 +2347,7 @@ the reliability gate profiles for the continuous family; the tan row
 maintained set, so it is never profiled; a red Render-Subdir cell would
 mean a registry entry with no subdirectory. The table is read directly
 from <code>src/gnn/render/framework_registry.py</code> and the
-model-family manifest at commit <code>77901aa5e</code>, and its footer
+model-family manifest at commit <code>7b21c38ae</code>, and its footer
 summarizes the row counts. Take-away: registration, render presence, and
 profiling status are three different claims, and the table keeps them
 apart.</figcaption>
@@ -2328,7 +2372,7 @@ continuous strategies that emit reactive message-passing code over the
 Gaussian state-space model; the JAX, PyTorch, and NumPyro renderers
 generate standalone scripts that filter the belief state numerically —
 and, when the closed-loop declarations of eq. <a
-href="#eq:closed_loop">11</a> are present, steer it toward the preferred
+href="#eq:closed_loop">12</a> are present, steer it toward the preferred
 state — with the JAX lane enabling 64-bit precision for the covariance
 arithmetic; and the Stan renderer emits the model as a probabilistic
 program. The categorical-only backends — pymdp, ActiveInference.jl,
@@ -2530,7 +2574,7 @@ class="header-section-number">4.7</span> Reproducibility and
 Auto-Injection</h2>
 <p>Every count reported in this manuscript is emitted by the producer
 <code>scripts/z_generate_manuscript_variables.py</code> from the
-repository state at commit <code>77901aa5e</code>, not typed by hand.
+repository state at commit <code>7b21c38ae</code>, not typed by hand.
 The producer reads that commit’s source surfaces directly — the step
 modules, the source tree, the model-family manifest, and the framework
 registry — together with the project’s maintained ledgers, notably the
@@ -2580,7 +2624,7 @@ class="header-section-number">5</span> Artifacts and Evidence</h1>
 <p>This section reports what the project has actually produced and how
 each quantitative claim is grounded. Every number below is substituted
 at render time from the deterministic producer, which reads the
-repository state at commit <code>77901aa5e</code>, so each figure here
+repository state at commit <code>7b21c38ae</code>, so each figure here
 is regenerated from the artifacts it describes rather than
 transcribed.</p>
 <h2 data-number="5.1" id="model-family-coverage"><span
@@ -2724,7 +2768,7 @@ declares; the grid is deliberately sparse — most families declare a
 single backend, and only continuous, discrete, and gridworld declare
 several. Read it as declared intent, not as profiled outcomes: the gates
 described below supply the outcomes. The matrix is generated from the
-two registries at commit <code>77901aa5e</code>.</figcaption>
+two registries at commit <code>7b21c38ae</code>.</figcaption>
 </figure>
 <p>These families are not illustrative prose: they are the inputs over
 which the parser, the type checker, and the cross-framework code
@@ -2876,7 +2920,7 @@ class="header-section-number">5.4</span> Repository Scale</h2>
 <p>The repository’s scale is itself evidence of the surface that the
 gates and pipeline cover, and it is reported in fig. <a
 href="#fig:repo_metrics">7</a> directly from the tracked files at commit
-<code>77901aa5e</code>.</p>
+<code>7b21c38ae</code>.</p>
 <figure id="fig:repo_metrics">
 <a class="figure-full-size-link" href="../figures/gnn_repo_metrics.png" target="_blank" rel="noopener" aria-label="Open full-size Figure 7, Repository-scale counts on a logarithmic axis: pipeline steps, model families, registered…"><img src="../figures/gnn_repo_metrics.png" style="width:80.0%"
 alt="Horizontal bar chart on a logarithmic axis of repository-scale counts: pipeline steps, model families, registered backends, render-target adapters, MCP tools, source packages, test files, example models and documentation files. Each bar is annotated with its exact value; all values come from output/data/manuscript_variables.json." /><span class="figure-full-size-label" aria-hidden="true">Open full-size figure</span></a>
@@ -2886,7 +2930,7 @@ render-target execution adapters, Model Context Protocol tools, source
 packages, test files, example models, and documentation files. Every bar
 is annotated with its exact value, and every value is a producer token
 read from <code>output/data/manuscript_variables.json</code> at commit
-<code>77901aa5e</code> — the same token map that substitutes the prose
+<code>7b21c38ae</code> — the same token map that substitutes the prose
 counts. The figure-freshness suite binds the committed image digest and
 its recorded producer inputs and counts; semantic content and visual
 correctness require their own review. The two backend bars are
@@ -2897,9 +2941,9 @@ separate execution-only Lean bridge and is not a count of observed
 native runs. Read the chart as the scale of the surface the pipeline
 maintains, not as a quality measure.</figcaption>
 </figure>
-<p>The test suite comprises 789 test files containing 8050 test
-functions, exercising a source base of 829 Python files across 45
-packages (248626 lines of source). The pipeline’s step modules — the
+<p>The test suite comprises 790 test files containing 8053 test
+functions, exercising a source base of 830 Python files across 45
+packages (248703 lines of source). The pipeline’s step modules — the
 thin orchestrators named in tbl. <a href="#tbl:pipeline_steps">2</a> —
 number 25, one per numbered step. The Model Context Protocol surface —
 which exposes GNN’s capabilities to external agents and tools — provides
@@ -3101,8 +3145,8 @@ failing the build.</p>
 <p>Because the variables file is regenerated before rendering, the
 counts in the rendered PDF track the repository state at the commit
 recorded in <code>output/data/manuscript_variables.json</code>
-(<code>77901aa5e</code>): a code change that alters, for example, the
-test inventory (789 test files, 8050 test functions) propagates into the
+(<code>7b21c38ae</code>): a code change that alters, for example, the
+test inventory (790 test files, 8053 test functions) propagates into the
 prose on the next regeneration without any manual editing.</p>
 <h2 data-number="6.4" id="reproducibility-contract"><span
 class="header-section-number">6.4</span> Reproducibility Contract</h2>
@@ -3289,8 +3333,8 @@ version control; the generated artifacts it produces are described
 separately so that the boundary between hand-written source and
 reproducible output stays explicit.</p>
 <p>The <code>src/</code> tree is the executable core of GNN. It is
-organized into 45 Python packages spanning 829 source files and roughly
-248626 lines of code. Alongside these packages sit the 25 top-level step
+organized into 45 Python packages spanning 830 source files and roughly
+248703 lines of code. Alongside these packages sit the 25 top-level step
 modules (0–24) that implement the numbered pipeline as thin
 orchestrators delegating into the packages, each module owning one stage
 of the progression from a parsed GNN text model through visualization,
@@ -3644,7 +3688,7 @@ spans model kinds, the same letter can name different objects in
 different kinds — most prominently <code>F</code>, which is the
 variational free energy of eq. <a href="#eq:vfe">6</a> in the discrete
 kind and the state-transition matrix of eq. <a
-href="#eq:lgssm_state">9</a> in the continuous kind — so each row of
+href="#eq:lgssm_state">10</a> in the continuous kind — so each row of
 tbl. <a href="#tbl:actinf_symbols">7</a> names the kind its reading
 belongs to and the equation in sec. <a href="#sec:system_context">3</a>
 that fixes it. These authored cross-references support review of
@@ -3663,7 +3707,7 @@ minimized at eq. <a href="#eq:vfe">6</a> and eq. <a
 href="#eq:efe">7</a>; read the continuous-kind rows as the
 linear-Gaussian parameterization — system matrices, covariances,
 Gaussian prior, and the optional closed-loop declarations of eq. <a
-href="#eq:closed_loop">11</a>. The rows where one letter carries two
+href="#eq:closed_loop">12</a>. The rows where one letter carries two
 kind-scoped readings (<code>F</code>, <code>u</code>, <code>t</code>)
 are deliberate: the notation reuses a compact alphabet across kinds, and
 the declared matrix vocabulary of the <code>StateSpaceBlock</code> — not
@@ -3737,7 +3781,8 @@ href="#eq:policy">8</a>).</td>
 <td><code>u</code></td>
 <td>Discrete kind: a control action. The policy posterior induces a
 distribution over the current action. Continuous kind: the control input
-added to the state each step (eq. <a href="#eq:lgssm_state">9</a>).</td>
+added to the state each step (eq. <a
+href="#eq:lgssm_state">10</a>).</td>
 </tr>
 <tr>
 <td><code>F</code></td>
@@ -3746,7 +3791,7 @@ inference (eq. <a href="#eq:vfe">6</a>) <span class="citation"
 data-cites="friston2010">(<a href="#ref-friston2010"
 role="doc-biblioref">Friston 2010</a>)</span>. Continuous kind: the
 state-transition matrix of the linear-Gaussian model (eq. <a
-href="#eq:lgssm_state">9</a>).</td>
+href="#eq:lgssm_state">10</a>).</td>
 </tr>
 <tr>
 <td><code>G</code></td>
@@ -3754,6 +3799,11 @@ href="#eq:lgssm_state">9</a>).</td>
 planning horizon (eq. <a href="#eq:efe">7</a>) <span class="citation"
 data-cites="dacosta2020">(<a href="#ref-dacosta2020"
 role="doc-biblioref">Da Costa et al. 2020</a>)</span>.</td>
+</tr>
+<tr>
+<td><span class="math inline">\(J_{\pi,\tau}\)</span></td>
+<td>Discrete kind. One future contribution to generalized free energy at
+a given policy and time (eq. <a href="#eq:gfe_future">9</a>).</td>
 </tr>
 <tr>
 <td><code>γ</code></td>
@@ -3770,17 +3820,17 @@ the state-space model.</td>
 <tr>
 <td><code>H</code></td>
 <td>Continuous kind: observation matrix mapping the latent state to the
-observation (eq. <a href="#eq:lgssm_obs">10</a>).</td>
+observation (eq. <a href="#eq:lgssm_obs">11</a>).</td>
 </tr>
 <tr>
 <td><code>Q</code></td>
 <td>Continuous kind: process-noise covariance of the state evolution
-(eq. <a href="#eq:lgssm_state">9</a>).</td>
+(eq. <a href="#eq:lgssm_state">10</a>).</td>
 </tr>
 <tr>
 <td><code>R</code></td>
 <td>Continuous kind: observation-noise covariance of the readout (eq. <a
-href="#eq:lgssm_obs">10</a>).</td>
+href="#eq:lgssm_obs">11</a>).</td>
 </tr>
 <tr>
 <td><code>x</code></td>
@@ -3791,31 +3841,31 @@ the navigation exemplar declares a two-dimensional position.</td>
 <tr>
 <td><code>y</code></td>
 <td>Continuous kind: the continuous observation read out linearly from
-the state (eq. <a href="#eq:lgssm_obs">10</a>).</td>
+the state (eq. <a href="#eq:lgssm_obs">11</a>).</td>
 </tr>
 <tr>
 <td><code>prior_mean</code></td>
 <td>Continuous kind: prior mean <span
 class="math inline">\(\mu_0\)</span> over the initial latent state
-(eq. <a href="#eq:lgssm_state">9</a>).</td>
+(eq. <a href="#eq:lgssm_state">10</a>).</td>
 </tr>
 <tr>
 <td><code>prior_cov</code></td>
 <td>Continuous kind: prior covariance <span
 class="math inline">\(\Sigma_0\)</span> over the initial latent state
-(eq. <a href="#eq:lgssm_state">9</a>).</td>
+(eq. <a href="#eq:lgssm_state">10</a>).</td>
 </tr>
 <tr>
 <td><code>goal_mean</code></td>
 <td>Continuous kind: preferred state <span
 class="math inline">\(\mu^\star\)</span> the closed-loop controller
-steers toward (eq. <a href="#eq:closed_loop">11</a>).</td>
+steers toward (eq. <a href="#eq:closed_loop">12</a>).</td>
 </tr>
 <tr>
 <td><code>control_gain</code></td>
 <td>Continuous kind: scalar proportional gain <span
 class="math inline">\(k\)</span> on the belief error in the closed loop
-(eq. <a href="#eq:closed_loop">11</a>).</td>
+(eq. <a href="#eq:closed_loop">12</a>).</td>
 </tr>
 </tbody>
 </table></div>
@@ -3935,6 +3985,12 @@ role="listitem">
 Nuijten, Wouter W. L., Mykola Lukashchuk, Thijs van de Laar, and Bert de
 Vries. 2026. <em>What Type of Inference Is Active Inference?</em> <a
 href="https://arxiv.org/abs/2606.04935">https://arxiv.org/abs/2606.04935</a>.
+</div>
+<div id="ref-parr2019generalised" class="csl-entry" role="listitem">
+Parr, Thomas, and Karl J. Friston. 2019. <span>“Generalised Free Energy
+and Active Inference.”</span> <em>Biological Cybernetics</em> 113:
+495–513. <a
+href="https://doi.org/10.1007/s00422-019-00805-w">https://doi.org/10.1007/s00422-019-00805-w</a>.
 </div>
 <div id="ref-parr2022" class="csl-entry" role="listitem">
 Parr, Thomas, Giovanni Pezzulo, and Karl J. Friston. 2022. <em>Active

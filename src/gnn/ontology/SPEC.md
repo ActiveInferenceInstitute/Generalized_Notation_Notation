@@ -7,6 +7,7 @@ Ontology processing and validation for GNN models.
 
 ### Core
 - `processor.py` - Ontology processor (pure composable primitives + pipeline entry points)
+- [`functionals.py`](functionals.py) - Distinct VFE, EFE and GFE definitions and independently checked published term identities. See the [annotation guide](README.md#free-energy-functionals).
 - `utils.py` - Module metadata helpers (`get_module_info`, `get_ontology_processing_options`, `get_mcp_interface`)
 - `mcp.py` - MCP tool registration (4 tools, validated against the real vocabulary)
 - `act_inf_ontology_terms.json` - Active Inference ontology vocabulary (64 declared labels; `uri` values are declared metadata, never emitted as identifiers)

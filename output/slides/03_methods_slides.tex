@@ -378,8 +378,8 @@ order at load time instead of failing them, recording the transposition
 per tensor.
 
 For a continuous linear-Gaussian specification, validation enforces the
-Gaussian shape contract of eq.~9 and
-eq.~10: \texttt{prior\_mean} must carry exactly as many
+Gaussian shape contract of eq.~10 and
+eq.~11: \texttt{prior\_mean} must carry exactly as many
 entries as the latent state, \texttt{Q} and \texttt{prior\_cov} must be
 square in the state dimension, and \texttt{R} must be square in the
 observation dimension. A covariance whose shape disagrees with the state
@@ -588,7 +588,7 @@ tan row (Stan, ngc-learn) is declared by that family but sits outside
 the maintained set, so it is never profiled; a red Render-Subdir cell
 would mean a registry entry with no subdirectory. The table is read
 directly from src/gnn/render/framework\_registry.py and the model-family
-manifest at commit 77901aa5e, and its footer summarizes the row counts.
+manifest at commit 7b21c38ae, and its footer summarizes the row counts.
 Take-away: registration, render presence, and profiling status are three
 different claims, and the table keeps them
 apart.}]{../figures/gnn_backend_capability_matrix.png}
@@ -622,7 +622,7 @@ family but sits outside the maintained set, so it is never profiled; a
 red Render-Subdir cell would mean a registry entry with no subdirectory.
 The table is read directly from
 \breaktt{src/gnn/render/framework\_registry.py} and the model-family
-manifest at commit \texttt{77901aa5e}, and its footer summarizes the row
+manifest at commit \texttt{7b21c38ae}, and its footer summarizes the row
 counts. Take-away: registration, render presence, and profiling status
 are three different claims, and
 
@@ -662,7 +662,7 @@ for them. The RxInfer.jl renderer carries dedicated continuous
 strategies that emit reactive message-passing code over the Gaussian
 state-space model; the JAX, PyTorch, and NumPyro renderers generate
 standalone scripts that filter the belief state numerically --- and,
-when the closed-loop declarations of eq.~11 are
+when the closed-loop declarations of eq.~12 are
 present, steer it toward the preferred state --- with the JAX lane
 enabling 64-bit precision for the covariance arithmetic; and the Stan
 renderer emits the model as a probabilistic program. The
@@ -963,7 +963,7 @@ Auto-Injection}\label{reproducibility-and-auto-injection}
 Auto-Injection}
 Every count reported in this manuscript is emitted by the producer
 \breaktt{scripts/z\_generate\_manuscript\_variables.py} from the
-repository state at commit \texttt{77901aa5e}, not typed by hand. The
+repository state at commit \texttt{7b21c38ae}, not typed by hand. The
 producer reads that commit's source surfaces directly --- the step
 modules, the source tree, the model-family manifest, and the framework
 registry --- together with the project's maintained ledgers, notably the

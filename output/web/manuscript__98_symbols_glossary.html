@@ -975,7 +975,7 @@ spans model kinds, the same letter can name different objects in
 different kinds — most prominently <code>F</code>, which is the
 variational free energy of eq. <a href="manuscript__02_system_context.html#eq:vfe">6</a> in the discrete
 kind and the state-transition matrix of eq. <a
-href="manuscript__02_system_context.html#eq:lgssm_state">9</a> in the continuous kind — so each row of
+href="manuscript__02_system_context.html#eq:lgssm_state">10</a> in the continuous kind — so each row of
 tbl. <a href="#tbl:actinf_symbols">7</a> names the kind its reading
 belongs to and the equation in sec. <a href="manuscript__02_system_context.html#sec:system_context">3</a>
 that fixes it. These authored cross-references support review of
@@ -994,7 +994,7 @@ minimized at eq. <a href="manuscript__02_system_context.html#eq:vfe">6</a> and 
 href="manuscript__02_system_context.html#eq:efe">7</a>; read the continuous-kind rows as the
 linear-Gaussian parameterization — system matrices, covariances,
 Gaussian prior, and the optional closed-loop declarations of eq. <a
-href="manuscript__02_system_context.html#eq:closed_loop">11</a>. The rows where one letter carries two
+href="manuscript__02_system_context.html#eq:closed_loop">12</a>. The rows where one letter carries two
 kind-scoped readings (<code>F</code>, <code>u</code>, <code>t</code>)
 are deliberate: the notation reuses a compact alphabet across kinds, and
 the declared matrix vocabulary of the <code>StateSpaceBlock</code> — not
@@ -1068,7 +1068,8 @@ href="manuscript__02_system_context.html#eq:policy">8</a>).</td>
 <td><code>u</code></td>
 <td>Discrete kind: a control action. The policy posterior induces a
 distribution over the current action. Continuous kind: the control input
-added to the state each step (eq. <a href="manuscript__02_system_context.html#eq:lgssm_state">9</a>).</td>
+added to the state each step (eq. <a
+href="manuscript__02_system_context.html#eq:lgssm_state">10</a>).</td>
 </tr>
 <tr>
 <td><code>F</code></td>
@@ -1077,7 +1078,7 @@ inference (eq. <a href="manuscript__02_system_context.html#eq:vfe">6</a>) <span
 data-cites="friston2010">(<a href="index.html#ref-friston2010"
 role="doc-biblioref">Friston 2010</a>)</span>. Continuous kind: the
 state-transition matrix of the linear-Gaussian model (eq. <a
-href="manuscript__02_system_context.html#eq:lgssm_state">9</a>).</td>
+href="manuscript__02_system_context.html#eq:lgssm_state">10</a>).</td>
 </tr>
 <tr>
 <td><code>G</code></td>
@@ -1085,6 +1086,11 @@ href="manuscript__02_system_context.html#eq:lgssm_state">9</a>).</td>
 planning horizon (eq. <a href="manuscript__02_system_context.html#eq:efe">7</a>) <span class="citation"
 data-cites="dacosta2020">(<a href="index.html#ref-dacosta2020"
 role="doc-biblioref">Da Costa et al. 2020</a>)</span>.</td>
+</tr>
+<tr>
+<td><span class="math inline">\(J_{\pi,\tau}\)</span></td>
+<td>Discrete kind. One future contribution to generalized free energy at
+a given policy and time (eq. <a href="manuscript__02_system_context.html#eq:gfe_future">9</a>).</td>
 </tr>
 <tr>
 <td><code>γ</code></td>
@@ -1101,17 +1107,17 @@ the state-space model.</td>
 <tr>
 <td><code>H</code></td>
 <td>Continuous kind: observation matrix mapping the latent state to the
-observation (eq. <a href="manuscript__02_system_context.html#eq:lgssm_obs">10</a>).</td>
+observation (eq. <a href="manuscript__02_system_context.html#eq:lgssm_obs">11</a>).</td>
 </tr>
 <tr>
 <td><code>Q</code></td>
 <td>Continuous kind: process-noise covariance of the state evolution
-(eq. <a href="manuscript__02_system_context.html#eq:lgssm_state">9</a>).</td>
+(eq. <a href="manuscript__02_system_context.html#eq:lgssm_state">10</a>).</td>
 </tr>
 <tr>
 <td><code>R</code></td>
 <td>Continuous kind: observation-noise covariance of the readout (eq. <a
-href="manuscript__02_system_context.html#eq:lgssm_obs">10</a>).</td>
+href="manuscript__02_system_context.html#eq:lgssm_obs">11</a>).</td>
 </tr>
 <tr>
 <td><code>x</code></td>
@@ -1122,31 +1128,31 @@ the navigation exemplar declares a two-dimensional position.</td>
 <tr>
 <td><code>y</code></td>
 <td>Continuous kind: the continuous observation read out linearly from
-the state (eq. <a href="manuscript__02_system_context.html#eq:lgssm_obs">10</a>).</td>
+the state (eq. <a href="manuscript__02_system_context.html#eq:lgssm_obs">11</a>).</td>
 </tr>
 <tr>
 <td><code>prior_mean</code></td>
 <td>Continuous kind: prior mean <span
 class="math inline">\(\mu_0\)</span> over the initial latent state
-(eq. <a href="manuscript__02_system_context.html#eq:lgssm_state">9</a>).</td>
+(eq. <a href="manuscript__02_system_context.html#eq:lgssm_state">10</a>).</td>
 </tr>
 <tr>
 <td><code>prior_cov</code></td>
 <td>Continuous kind: prior covariance <span
 class="math inline">\(\Sigma_0\)</span> over the initial latent state
-(eq. <a href="manuscript__02_system_context.html#eq:lgssm_state">9</a>).</td>
+(eq. <a href="manuscript__02_system_context.html#eq:lgssm_state">10</a>).</td>
 </tr>
 <tr>
 <td><code>goal_mean</code></td>
 <td>Continuous kind: preferred state <span
 class="math inline">\(\mu^\star\)</span> the closed-loop controller
-steers toward (eq. <a href="manuscript__02_system_context.html#eq:closed_loop">11</a>).</td>
+steers toward (eq. <a href="manuscript__02_system_context.html#eq:closed_loop">12</a>).</td>
 </tr>
 <tr>
 <td><code>control_gain</code></td>
 <td>Continuous kind: scalar proportional gain <span
 class="math inline">\(k\)</span> on the belief error in the closed loop
-(eq. <a href="manuscript__02_system_context.html#eq:closed_loop">11</a>).</td>
+(eq. <a href="manuscript__02_system_context.html#eq:closed_loop">12</a>).</td>
 </tr>
 </tbody>
 </table></div>
