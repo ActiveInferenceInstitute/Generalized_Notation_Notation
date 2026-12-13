@@ -89,10 +89,28 @@ print(result.first_action)
 
 The modal plan is AB with probability 0.415551. The probability of starting with B is 0.532962. The prior breaks the information tie between AB and BA. A controller selecting the modal plan, a controller selecting the marginal mode and one sampling from the posterior implement distinct decisions. Choosing the second instrument after seeing the first report would require a contingent policy.
 
+## Verify what a finite representation preserves
+
+The native GNN models for [AA](sign_aa.md), [AB](sign_ab.md), [BA](sign_ba.md) and [BB](sign_bb.md) encode the experiment at $\rho=0.75$. The letters name instruments. Within each file `A` denotes a likelihood and `B` denotes a transition. The state is a sign and the observation is a **pair** of reports. Each likelihood column represents the entire joint distribution of the pair for one sign. Treating the reports as independent given the sign would lose their dependence through the magnitude of the state and, for repeats, through shared noise.
+
+The fixed action in each file leaves the sign unchanged. Plan selection happens outside these four observation models. Extract one file directly and check the declared probabilities.
+
+```sh
+uv run --frozen --no-sync python -m gnn.extract \
+    docs/gnn/advanced/sign_ab.md --strict --strict-probabilities
+```
+
+These finite models recover sign posteriors, joint information and the expected free energy for a uniform preference. They discard the continuous magnitude. The [projection tests](../../../tests/analysis/test_sign_projection.py) verify seven ontology identifiers, matrix provenance, both conditional columns and two independent evaluations of the objective. They compute the gain from the posterior over signs, then compute risk plus ambiguity directly from the outcome marginal and the conditional likelihood. With uniform preference $U$ and the joint report $Y$, the identity is
+
+$$
+D_{\mathrm{KL}}(P(Y)\Vert U)+H(Y\mid S)=\ln4-I(S;Y).
+$$
+
 ## Verify the calculations
 
 ```sh
-uv run --frozen --no-sync python -m pytest tests/analysis/test_threshold_sensor.py -q
+uv run --frozen --no-sync python -m pytest tests/analysis/test_threshold_sensor.py \
+    tests/analysis/test_sign_projection.py -q
 ```
 
 The tests integrate the continuous likelihood against the prior and use two-dimensional quadrature to check the joint sign cells. They include a rare-event calculation, total variance across reports, impossible alarms and perfectly shared errors. The Python API takes explicit parameters. This exercise leaves the GNN syntax, masks, generated executors and model corpus unchanged.
