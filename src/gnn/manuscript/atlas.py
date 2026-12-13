@@ -18,7 +18,12 @@ Pair = tuple[float, float]
 
 
 def _probability(value: float) -> float:
-    if type(value) not in (float, int) or not isfinite(value) or not 0 <= value <= 1:
+    if (
+        isinstance(value, bool)
+        or not isinstance(value, (float, int))
+        or not isfinite(value)
+        or not 0 <= value <= 1
+    ):
         raise ValueError(f"Expected a probability in [0,1], got {value!r}")
     return value
 
