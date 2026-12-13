@@ -81,6 +81,14 @@ success = process_ontology(
 
 **Returns**: `Dict[str, Any]` - Term-name -> `{"description", "uri"?}` mapping.
 
+#### Energy functional profile
+
+The default vocabulary combines the frozen survey with the definitions in
+[`functionals.py`](functionals.py). Preserve the audited file and surveyed
+status when updating the [functional metadata](README.md#free-energy-functionals).
+Exercise strict processing, term identity and conflicting keys in
+[`test_energy_functionals.py`](../../../tests/ontology/test_energy_functionals.py).
+
 #### `validate_annotations(annotations: List[str], ontology_terms: Dict[str, Any] | None = None, *, ontology_bridge: Dict[str, Any] | None = None) -> Dict[str, Any]`
 **Description**: Validate ontology annotations (e.g. `A=LikelihoodMatrix`) against the known ontology term set, then resolve each matched label through the pinned vocabulary bridge.
 

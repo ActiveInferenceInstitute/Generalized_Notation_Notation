@@ -415,7 +415,7 @@ Active Inference, mapping each GNN variable to its probabilistic meaning
 notation spans model kinds, the same letter can name different objects
 in different kinds --- most prominently \texttt{F}, which is the
 variational free energy of eq.~6 in the discrete kind and the
-state-transition matrix of eq.~9 in the continuous
+state-transition matrix of eq.~10 in the continuous
 kind --- so each row of tbl.~\ref{tbl:actinf_symbols} names the kind its
 reading belongs to and the equation in sec.~3
 that fixes it. These authored cross-references support review of
@@ -439,7 +439,7 @@ and \protect\texttt{F} and \protect\texttt{G} as the two free-energy
 functionals minimized at eq.~6 and eq.~7; read the
 continuous-kind rows as the linear-Gaussian parameterization --- system
 matrices, covariances, Gaussian prior, and the optional closed-loop
-declarations of eq.~11. The rows where one letter
+declarations of eq.~12. The rows where one letter
 carries two kind-scoped readings (\protect\texttt{F},
 \protect\texttt{u}, \protect\texttt{t}) are deliberate: the notation
 reuses a compact alphabet across kinds, and the declared matrix
@@ -492,37 +492,39 @@ posterior (eq.~8). \\
 \texttt{u} & Discrete kind: a control action. The policy posterior
 induces a distribution over the current action. Continuous kind: the
 control input added to the state each step
-(eq.~9). \\
+(eq.~10). \\
 \texttt{F} & Discrete kind: variational free energy, minimized during
 state inference (eq.~6) (Friston 2010). Continuous kind: the
 state-transition matrix of the linear-Gaussian model
-(eq.~9). \\
+(eq.~10). \\
 \texttt{G} & Discrete kind: a policy's total expected free energy over
 the planning horizon (eq.~7) (Da Costa et al. 2020). \\
+\(J_{\pi,\tau}\) & Discrete kind. One future contribution to generalized
+free energy at a given policy and time (eq.~9). \\
 \texttt{\texorpdfstring{\ensuremath{\gamma}}{gamma}} & Discrete kind: policy precision, scaling the expected free
 energy term in the policy posterior (eq.~8). \\
 \texttt{t} & Discrete time step; the horizon \(T\) bounds the product in
 eq.~1. Continuous kind: the time index of the
 state-space model. \\
 \texttt{H} & Continuous kind: observation matrix mapping the latent
-state to the observation (eq.~10). \\
+state to the observation (eq.~11). \\
 \texttt{Q} & Continuous kind: process-noise covariance of the state
-evolution (eq.~9). \\
+evolution (eq.~10). \\
 \texttt{R} & Continuous kind: observation-noise covariance of the
-readout (eq.~10). \\
+readout (eq.~11). \\
 \texttt{x} & Continuous kind: the Gaussian latent state \(x_t\);
 \texttt{x{[}2,1,type=float{]}} in the navigation exemplar declares a
 two-dimensional position. \\
 \texttt{y} & Continuous kind: the continuous observation read out
-linearly from the state (eq.~10). \\
+linearly from the state (eq.~11). \\
 \texttt{prior\_mean} & Continuous kind: prior mean \(\mu_0\) over the
-initial latent state (eq.~9). \\
+initial latent state (eq.~10). \\
 \texttt{prior\_cov} & Continuous kind: prior covariance \(\Sigma_0\)
-over the initial latent state (eq.~9). \\
+over the initial latent state (eq.~10). \\
 \texttt{goal\_mean} & Continuous kind: preferred state \(\mu^\star\) the
-closed-loop controller steers toward (eq.~11). \\
+closed-loop controller steers toward (eq.~12). \\
 \texttt{control\_gain} & Continuous kind: scalar proportional gain \(k\)
-on the belief error in the closed loop (eq.~11). \\
+on the belief error in the closed loop (eq.~12). \\
 \bottomrule\noalign{}
 \end{longtable}
 \end{frame}
