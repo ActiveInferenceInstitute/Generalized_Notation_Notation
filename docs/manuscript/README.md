@@ -2,6 +2,8 @@
 
 The [state-space guide](../gnn/state_space_models.md) introduces the examples. The [mathematical chapter](02_system_context.md) follows a common filtering equation into finite and Gaussian models, observability and policy selection. [Methods](03_methods.md) and [implementation evidence](04_artifacts_and_evidence.md) explain which results a run can support.
 
+The [clocked detector](../gnn/advanced/clocked_detector.md) and its [finite GNN projection](../gnn/advanced/clocked_projection.md) show how a reduction can preserve the distribution of observations yet change the forecast.
+
 The [threshold guide](../gnn/advanced/threshold_observations.md) and [interactive experiments](../gnn/advanced/threshold_observations.html) explore when silence is informative, when a second instrument helps and how plan probabilities imply action probabilities.
 
 ## Read the manuscript
