@@ -11,6 +11,8 @@ neurosymbolic LLM integration, and the Active Inference ontology system.
 | `README.md` | Entry point + navigation |
 | `irregular_sampling.md` | Derivation and reproducible Python example for a passive linear diffusion |
 | `irregular_sampling.html` | Offline comparison of filtering and smoothing across a missing reading |
+| `threshold_observations.md` | Scheduled silence and conditional information from a second report |
+| `threshold_observations.html` | Offline comparison of loss rates, correlated readings and action probabilities |
 | `advanced_modeling_patterns.md` | Patterns: hierarchical, multi-modal, coupled agents |
 | `gnn_multiagent.md` | Multi-agent GNN specification and encoding |
 | `gnn_ontology.md` | Active Inference ontology mapping rules |

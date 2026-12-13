@@ -47,6 +47,17 @@ uv run --frozen --no-sync python -m pytest tests/analysis/test_linear_diffusion.
 
 The accompanying guide `docs/gnn/advanced/irregular_sampling.md` gives the inputs and the expected scalar update. The interactive example in the same directory evaluates the closed form. Vary the sign of the final reading and check that the smoothed mean changes sign while its variance stays fixed.
 
+### Reproducing the threshold and sensor-choice experiments
+
+The calculations in [@sec:threshold_detector] and [@sec:sign_plans] use explicit inputs to the analysis module `threshold_sensor.py`. Run the following from the repository root.
+
+```bash
+uv run --frozen --no-sync python -m pytest \
+    tests/analysis/test_threshold_sensor.py -q
+```
+
+The tests integrate the continuous likelihood against the forecast and independently integrate the conditional report probabilities for correlated sensors. They check the crossing by bracketing it, test perfectly shared errors and compare the modal sequence to the first-action probabilities. The guide `docs/gnn/advanced/threshold_observations.md` includes a Python replay. Open the adjacent HTML file offline to vary delivery loss, correlation and precision. Both examples exercise analysis routines outside the model parser and generated executors.
+
 ## Checking declarations, translations and execution
 
 GNN provides strict gates with distinct verification scopes. The model-family acceptance gate runs the selected manifest families and evaluates their declared acceptance profiles; its receipt must record actual execution, unsupported and skipped work, and failures:

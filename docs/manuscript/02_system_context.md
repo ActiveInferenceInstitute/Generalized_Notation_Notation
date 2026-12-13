@@ -151,6 +151,17 @@ $$
 Q(\pi) \;=\; \frac{E_\pi \exp\!\left[-\gamma G(\pi)\right]}{\sum_{\pi'} E_{\pi'} \exp\!\left[-\gamma G(\pi')\right]}
 $$ {#eq:policy}
 
+Two choices affect the interpretation of these equations. First, when several observations answer a single question about a fixed target $S$, the information in their joint law is
+
+$$
+I(S\,;\,Y_1,Y_2\mid\pi)
+=I(S\,;\,Y_1\mid\pi)+I(S\,;\,Y_2\mid Y_1,\pi).
+$$ {#eq:joint_gain}
+
+Adding marginal gains as in a sum of separate time scores answers a different question. It can credit one piece of information twice. The conditional term in [@eq:joint_gain] prices only what the second observation adds. Expected log-preferences still add when the preferred joint law factorizes.
+
+Second, for fixed action sequences the first-action probability is $Q(u_t=u)=\sum_{\pi:\,\pi_1=u}Q(\pi)$. Selecting the most probable plan and taking its first action can give a different answer from maximizing this marginal. Section [@sec:sign_plans] exhibits both effects.
+
 The discrete categorical kind is the language's original and most densely exercised target: {{GNN_DISCRETE_EXEMPLAR_COUNT}} of the {{GNN_EXAMPLE_COUNT}} exemplar specifications in the corpus are discrete-state. The discrete family folder holds the kind's core set — from minimal `markov_chain.md` and `hmm_baseline.md` fixtures through epistemic planning (`tmaze_epistemic.md`) and deep planning horizons (`deep_planning_horizon.md`) to the canonical full agent (`actinf_pomdp_agent.md`) — and further categorical fixtures populate the basics, precision, structured, gridworld, and scaling-study corpora. The kind composes upward as well: multiple independent state factors (a factored model), per-level and per-agent matrix declarations ([@sec:structural_variants]), and Dirichlet priors that turn a declared matrix into a learned latent ([@sec:limitations_next_steps]) are all extensions of this same categorical substrate.
 
 Recent work continues to refine how expected-free-energy objectives relate to variational inference and to alternative but equivalent formulations, which is why GNN keeps the objects of [@eq:generative_model] through [@eq:policy] explicit in the notation rather than burying them in backend-specific code [@champion2024reframingEfe;@nuijten2026typeInference;@nuijten2026efePlanningVariational]. A `ModelParameters` section fixes the scalars those objects depend on — factor cardinalities and precision terms — while a `Time` section declares whether the model is static or dynamic and, if dynamic, how the horizon $T$ and its discretization are organized. Because every one of these sections is explicit text, a GNN file is at once human-readable, diffable under version control, and unambiguous to a parser — the property that makes the declared source contract inspectable; numerical replay also depends on the chosen inference and runtime configuration.

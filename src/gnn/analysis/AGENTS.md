@@ -16,6 +16,8 @@
 
 ---
 
+When changing [threshold inference](threshold_sensor.py), keep the [worked example](../../../docs/gnn/advanced/threshold_observations.md) aligned with [independent quadrature tests](../../../tests/analysis/test_threshold_sensor.py). Keep scheduled silence separate from an observation mask.
+
 ## Core Functionality
 
 ### Primary Responsibilities
