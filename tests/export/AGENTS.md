@@ -23,6 +23,9 @@ provenance, and rejects missing or duplicate physical metadata.
 in `cascadia/` (byte copies of the GEO-INFER-ACT example fixtures), compares
 it with the golden artifact through the API and the CLI, and checks B-axis
 evidence, exact dyadic literals, H3 locality and notation-declared metadata.
+It also reconstructs the Homeward habit, cue and movement variants in
+memory. The 1/64 denominator bound applies to the reference. A custom
+combination of two independent cues can have denominator 4,096.
 
 `test_export_single_writer_family.py` checks that every `format_exporters`
 entry point writes through the `formatters` writer family, that the Markdown

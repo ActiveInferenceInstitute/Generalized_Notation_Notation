@@ -94,7 +94,7 @@ jobs:
         uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
         with:
           # GEO owns its exact toolchain independently of GNN.
-          version: "0.13.1"
+          version: "0.13.7"
           enable-cache: false
           cache-dependency-glob: geo-infer/uv.lock
           cache-suffix: gnn-interchange-core
@@ -117,7 +117,7 @@ jobs:
       - name: Install GNN uv
         uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
         with:
-          # Match exact uv 0.13.6 in GNN's uv.toml and Docker bootstrap.
+          # Keep the GNN CI pin within the range declared in uv.toml.
           version: "0.13.6"
           enable-cache: false
           cache-dependency-glob: gnn/uv.lock
@@ -133,7 +133,10 @@ jobs:
         working-directory: gnn
         env:
           GNN_PYTHON: ${{ matrix.python }}
-        run: uv run --frozen --no-sync --python "$GNN_PYTHON" python -m pytest docs/other/geo_infer/test_qualify_export.py -q --no-cov
+        run: |
+          uv run --frozen --no-sync --python "$GNN_PYTHON" python -m pytest \
+            docs/other/geo_infer/test_qualify_export.py \
+            tests/export/test_geo_infer_cascadia.py -q --no-cov
       - name: Paired categorical, H3, Gaussian and factored round trips
         run: |
           gnn/.venv/bin/python gnn/scripts/run_geo_interchange_checks.py \

@@ -8,7 +8,7 @@ compatibility or evidence profiles. Existing acceptance receipts retain their
 original source, runtime and tool identities; this configuration change does
 not renew those receipts.
 
-The GEO pair installs each repository with its own exact tool: uv 0.13.1 is
+The GEO pair installs each repository with its own exact tool: uv 0.13.7 is
 a companion-only exception for GEO_INFER, while GNN retains uv 0.13.6.
 Separate pinned setup steps install GEO first and GNN last, so the later GNN
 qualification controls also use uv 0.13.6. These controls reuse the installed

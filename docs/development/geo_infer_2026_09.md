@@ -85,19 +85,17 @@ including the local run recorded above — does not establish hosted success.
 
 ## Independent uv toolchains
 
-GNN requires exact uv 0.13.4. The GEO companion has a named installation-only
-exception, exact uv 0.13.1, required by its own `uv.toml`. Do not use one uv
-version to install both repositories. The GNN paired workflow installs GEO
-first with uv 0.13.1, then GNN with uv 0.13.4; its later GNN qualification
-commands retain uv 0.13.4. Each setup action remains pinned independently.
+The hosted job uses Python 3.12 for both checkouts. The pinned GEO
+revision requires uv 0.13.7. Install GEO with that version, its lockfile,
+`--no-default-groups` and the three packages `geo-infer-act`, `geo-infer-space`
+and `geo-infer-test`. The GNN setup action then selects uv 0.13.6, within
+the range declared by GNN's `uv.toml`. Install GNN with its own lockfile
+and the dev and geo-infer extras. Run the Cascadia H3 and qualification
+checks in this environment with `--frozen --no-sync`.
 
-For a local paired run, select both executable paths explicitly and use a real
-GEO checkout of the revision in GNN's committed pair pin. Install the GEO
-workspace with its uv 0.13.1 executable, locked dependencies, all packages and
-extras, and the existing cupy, mayavi, vaex and vaex-core exclusions. Select
-Python 3.12 to match the hosted row. Install GNN with its uv 0.13.6
-executable, locked dependencies, the same Python 3.12, and the dev and
-geo-infer extras.
+For local paired runs, point each command at its own environment and
+select the GEO revision from GNN's committed pair pin. Record both Git
+commits, including the pinned GEO revision, with the validation receipts.
 
 The [paired workflow](../../.github/workflows/geo-infer-interchange.yml) owns
 the exact installation and runner command lines. Those options belong to uv
