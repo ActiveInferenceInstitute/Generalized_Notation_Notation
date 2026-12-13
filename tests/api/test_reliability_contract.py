@@ -168,14 +168,20 @@ def test_worker_limit_defaults_and_argv_preserve_requested_limits() -> None:
 
 
 def test_summary_ignores_previous_invocation(tmp_path: Path) -> None:
+    import os
     import time
 
     path = tmp_path / PIPELINE_SUMMARY
     path.parent.mkdir()
-    path.write_text(json.dumps({"steps": [{"status": "SUCCESS", "step_num": 3}]}))
     started = time.time_ns()
+    # Keep each fixture mtime away from the cutoff even on coarse file clocks.
+    previous_mtime = started - 2_000_000_000
+    current_mtime = started + 2_000_000_000
+    path.write_text(json.dumps({"steps": [{"status": "SUCCESS", "step_num": 3}]}))
+    os.utime(path, ns=(previous_mtime, previous_mtime))
     assert read_pipeline_summary(tmp_path, not_before_ns=started) is None
     path.write_text(json.dumps({"steps": [{"status": "FAILED", "step_num": 3}]}))
+    os.utime(path, ns=(current_mtime, current_mtime))
     summary = read_pipeline_summary(tmp_path, not_before_ns=started)
     assert summary is not None
     assert summary[0]["status"] == "FAILED"
