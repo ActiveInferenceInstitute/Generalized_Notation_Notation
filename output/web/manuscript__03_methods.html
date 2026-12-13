@@ -1339,7 +1339,7 @@ role="doc-biblioref">Van Loan 1978</a>; <a href="index.html#ref-sarkkasolin2019"
 role="doc-biblioref">Särkkä and Solin 2019</a>)</span></p>
 <p><span id="eq:diffusion"><span
 class="math display">\[F_h=\exp(Mh),\qquad Q_h=\int_0^h \exp(Ms) W
-\exp(M^\top s)\,ds .\qquad{(17)}\]</span></span></p>
+\exp(M^\top s)\,ds .\qquad{(18)}\]</span></span></p>
 <p>The upper blocks of the matrix exponential of <span
 class="math inline">\(h\left(\begin{smallmatrix}M&amp;W\\0&amp;-M^\top\end{smallmatrix}\right)\)</span>
 are <span class="math inline">\(F_h\)</span> and a matrix <span
@@ -1351,7 +1351,7 @@ interval, then repeatedly doubles the transition. Independent increments
 imply the more general composition law</p>
 <p><span id="eq:diffusion_composition"><span
 class="math display">\[F_{a+b}=F_bF_a,\qquad Q_{a+b}=F_b Q_a
-F_b^\top+Q_b .\qquad{(18)}\]</span></span></p>
+F_b^\top+Q_b .\qquad{(19)}\]</span></span></p>
 <p>The first noise increment evolves during the second interval. Adding
 the two covariances directly discards this effect. The routine takes
 <span class="math inline">\(M\)</span> and <span
@@ -1369,6 +1369,63 @@ role="doc-biblioref">Rauch et al. 1965</a>)</span>. This analysis
 assumes that the schedule itself carries no information about the state.
 A detector that stops reporting when a signal crosses a threshold would
 require a different likelihood.</p>
+<h3 data-number="4.4.4" id="sec:threshold_detector"><span
+class="header-section-number">4.4.4</span> What a silent detector
+reveals about a continuous state</h3>
+<p>Suppose a measurement was scheduled. A working detector sends an
+alarm exactly when <span
+class="math inline">\(V=X+\epsilon&gt;T\)</span>. The forecast <span
+class="math inline">\(X\sim\mathcal{N}(m,s^2)\)</span> and the
+measurement noise <span
+class="math inline">\(\epsilon\sim\mathcal{N}(0,r^2)\)</span> are
+independent, with <span class="math inline">\(s,r&gt;0\)</span>. The
+channel fails independently with probability <span
+class="math inline">\(p\)</span>. We observe only whether an alarm
+arrived. Write <span class="math inline">\(\Phi\)</span> and <span
+class="math inline">\(\phi\)</span> for the standard normal distribution
+function and density. The probability of silence at a given state and
+its marginal probability are</p>
+<p><span id="eq:silence"><span class="math display">\[\begin{aligned}
+P(\text{silence}\mid X=x)&amp;=p+(1-p)\Phi((T-x)/r),\\
+Z=P(\text{silence})&amp;=p+(1-p)\Phi(a),\quad
+a=(T-m)/L,\quad L=\sqrt{s^2+r^2}.
+\end{aligned}\qquad{(20)}\]</span></span></p>
+<p>The probability that the channel worked given silence is <span
+class="math inline">\(w=(1-p)\Phi(a)/Z\)</span>. In this component the
+analogue value lies below the threshold. To recover state moments,
+regress <span class="math inline">\(X\)</span> on <span
+class="math inline">\(V\)</span> with slope <span
+class="math inline">\(s^2/L^2\)</span>. The residual is independent of
+<span class="math inline">\(V\)</span>. Truncation shifts the
+conditional mean of <span class="math inline">\(V\)</span> by <span
+class="math inline">\(-L\lambda\)</span> and multiplies its variance by
+<span class="math inline">\(1-\lambda(\lambda+a)\)</span>, where <span
+class="math inline">\(\lambda=\phi(a)/\Phi(a)\)</span> <span
+class="citation" data-cites="tallis1961">(<a href="index.html#ref-tallis1961"
+role="doc-biblioref">Tallis 1961</a>)</span>. Channel failure leaves the
+forecast intact. Mixing the two components gives</p>
+<p><span id="eq:silence_moments"><span
+class="math display">\[\begin{aligned}
+\delta &amp;=-s^2\lambda/L, \qquad
+v_-=s^2-(s^4/L^2)\lambda(\lambda+a),\\
+\mathbb{E}[X\mid\text{silence}]&amp;=m+w\delta,\\
+\operatorname{Var}(X\mid\text{silence})&amp;=wv_-+(1-w)s^2+w(1-w)\delta^2
+.
+\end{aligned}\qquad{(21)}\]</span></span></p>
+<p>The final term captures uncertainty about which component produced
+the silence. An alarm resolves that uncertainty. Conditional on
+delivery, reflecting both state and threshold reduces the upper event to
+the lower truncation above. For rare events, the implementation computes
+the tail ratio and its derivative by a continued fraction <span
+class="citation" data-cites="lee1992">(<a href="index.html#ref-lee1992"
+role="doc-biblioref">Lee 1992</a>)</span>, avoiding cancellation in the
+variance.</p>
+<p>The resulting density is generally non-Gaussian. A later Gaussian
+update using these moments would introduce an approximation. The
+reporting rule matters here. Carefully chosen stochastic triggers can
+instead preserve Gaussian filtering distributions <span class="citation"
+data-cites="han2015">(<a href="index.html#ref-han2015" role="doc-biblioref">Han et
+al. 2015</a>)</span>.</p>
 <h2 data-number="4.5"
 id="recording-long-runs-checkpoints-and-recovery"><span
 class="header-section-number">4.5</span> Recording long runs,
@@ -1433,20 +1490,19 @@ failed, and the reports keep those situations apart.</p>
 id="binding-manuscript-claims-to-source-revisions"><span
 class="header-section-number">4.7</span> Binding manuscript claims to
 source revisions</h2>
-<p>Every count reported in this manuscript is emitted by the producer
-<code>scripts/z_generate_manuscript_variables.py</code> from the
-repository state at commit <code>4140e8acb</code>, not typed by hand.
-The producer reads that commit’s source surfaces directly — the step
-modules, the source tree, the model-family manifest, and the framework
-registry — together with the project’s maintained ledgers, notably the
-Model Context Protocol tool audit
-(<code>src/gnn/mcp/audit_report.json</code>, itself regenerated by the
-test suite). From these it emits a manifest of named tokens — counts of
-pipeline steps and their modules, source packages and files, model
-families, backends, example files partitioned by model kind, tests, and
-tools — plus the two capability tables this manuscript injects: the
-model-kind table (tbl. <a href="manuscript__02_system_context.html#tbl:model_kinds">1</a>) and the
-framework capability matrix (tbl. <a
+<p>The repository counts in this manuscript come from
+<code>scripts/z_generate_manuscript_variables.py</code> using the
+repository state at commit <code>873289e9e</code>. The producer reads
+that commit’s source surfaces directly — the step modules, the source
+tree, the model-family manifest, and the framework registry — together
+with the project’s maintained ledgers, notably the Model Context
+Protocol tool audit (<code>src/gnn/mcp/audit_report.json</code>, itself
+regenerated by the test suite). From these it emits a manifest of named
+tokens — counts of pipeline steps and their modules, source packages and
+files, model families, backends, example files partitioned by model
+kind, tests, and tools — plus the two capability tables this manuscript
+injects: the model-kind table (tbl. <a href="manuscript__02_system_context.html#tbl:model_kinds">1</a>)
+and the framework capability matrix (tbl. <a
 href="#tbl:framework_capability">4</a>). The renderer substitutes the
 tokens into the prose at build time. Filesystem-derived counts are
 recomputed on every run; ledger-derived counts (such as the backend

@@ -1,5 +1,1 @@
 \beamer@sectionintoc {1}{Reproducing a model and its published results}{1}{0}{1}
-\beamer@subsectionintoc {1}{1}{A minimal run from a clean checkout}{4}{0}{1}
-\beamer@subsectionintoc {1}{2}{Checking declarations, translations and execution}{11}{0}{1}
-\beamer@subsectionintoc {1}{3}{Rebuilding the manuscript from a recorded revision}{17}{0}{1}
-\beamer@subsectionintoc {1}{4}{What to preserve with a reported result}{24}{0}{1}
