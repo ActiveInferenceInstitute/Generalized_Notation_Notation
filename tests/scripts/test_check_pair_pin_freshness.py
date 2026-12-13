@@ -97,7 +97,13 @@ def _gnn_tree(tmp_path: Path) -> tuple[Path, dict[str, str]]:
 def _source_pin(tmp_path: Path, owners: object, schema_version: int = 1) -> Path:
     path = tmp_path / "source-pin.json"
     path.write_text(
-        json.dumps({"schema_version": schema_version, "gnn": {"owners": owners}}),
+        json.dumps(
+            {
+                "schema_version": schema_version,
+                "gnn": {"owners": owners},
+                "fep_lean": {"owners": {"tip.txt": hashlib.sha256(b"tip").hexdigest()}},
+            }
+        ),
         encoding="utf-8",
     )
     return path
@@ -167,6 +173,8 @@ def test_unknown_pin_is_stale_not_fresh(
     [
         {"repository": FEP},
         {"repository": FEP, "revision": "abc123"},
+        {"repository": FEP, "revision": None},
+        {"repository": 12, "revision": "0" * 40},
         {"repository": "not a slug", "revision": "0" * 40},
         {"repository": FEP, "revision": "0" * 40, "extra": "key"},
     ],
@@ -225,7 +233,11 @@ def test_matching_fep_owner_content_is_fresh(
         str(receipts),
     )
     assert code == 0
-    content = _receipt(receipts)["checks"][0]["content"]
+    check = _receipt(receipts)["checks"][0]
+    companion_content = check["fep_content"]
+    assert companion_content["matched"] == companion_content["checked"] == 1
+    assert companion_content["mismatches"] == []
+    content = check["content"]
     assert (content["checked"], content["matched"], content["mismatches"]) == (2, 2, [])
 
 
@@ -326,3 +338,125 @@ def test_committed_pair_files_are_well_formed() -> None:
     for name in ("fep-lean-pair.json", "gnn-pair.json"):
         pair = gate._load_pair(REPO_ROOT / ".github" / name)
         assert pair["repository"].startswith("ActiveInferenceInstitute/")
+
+
+@pytest.mark.parametrize("gnn_drift", [False, True])
+def test_companion_drift_is_stale_even_with_a_reachable_pin(
+    tmp_path: Path,
+    companion: dict,
+    monkeypatch: pytest.MonkeyPatch,
+    gnn_drift: bool,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    root, digests = _gnn_tree(tmp_path)
+    if gnn_drift:
+        (root / "src/main.py").unlink()
+    receipts = tmp_path / "receipts"
+    (companion["dir"] / "tip.txt").write_bytes(b"changed")
+    code = _main(
+        monkeypatch,
+        "--check",
+        str(_pair(tmp_path, companion["base"])),
+        str(companion["dir"]),
+        "--source-pin",
+        str(_source_pin(tmp_path, digests)),
+        "--gnn-root",
+        str(root),
+        "--receipts-dir",
+        str(receipts),
+    )
+    assert code == 2
+    check = _receipt(receipts)["checks"][0]
+    assert check["behind"] == 1
+    assert check["status"] == "stale"
+    assert check["content"]["matched"] == (1 if gnn_drift else 2)
+    assert check["fep_content"]["mismatches"] == [
+        {
+            "owner": "tip.txt",
+            "recorded": hashlib.sha256(b"tip").hexdigest(),
+            "actual": hashlib.sha256(b"changed").hexdigest(),
+        }
+    ]
+    captured = capsys.readouterr()
+    assert "FEP owner drift: tip.txt" in captured.out
+    assert ("GNN owner drift: src/main.py" in captured.out) == gnn_drift
+    assert "RE-FREEZE REQUIRED" in captured.err
+
+
+@pytest.mark.parametrize(
+    "bad", ["absent", "empty", "bad_digest", "outside", "absolute", "symlink"]
+)
+def test_invalid_companion_binding_is_rejected(
+    tmp_path: Path, companion: dict, monkeypatch: pytest.MonkeyPatch, bad: str
+) -> None:
+    root, digests = _gnn_tree(tmp_path)
+    pin = _source_pin(tmp_path, digests)
+    doc = json.loads(pin.read_text(encoding="utf-8"))
+    owners = doc["fep_lean"]["owners"]
+    if bad == "absent":
+        del doc["fep_lean"]
+    elif bad == "empty":
+        owners.clear()
+    elif bad == "bad_digest":
+        owners["tip.txt"] = "wrong"
+    else:
+        external = tmp_path / "external.txt"
+        external.write_bytes(b"tip")
+        if bad == "symlink":
+            (companion["dir"] / "link").symlink_to(tmp_path, target_is_directory=True)
+        name = {
+            "absolute": str(external),
+            "outside": "../external.txt",
+            "symlink": "link/external.txt",
+        }[bad]
+        owners[name] = owners.pop("tip.txt")
+    pin.write_text(json.dumps(doc), encoding="utf-8")
+    receipts = tmp_path / "receipts"
+    assert (
+        _main(
+            monkeypatch,
+            "--check",
+            str(_pair(tmp_path, companion["tip"])),
+            str(companion["dir"]),
+            "--source-pin",
+            str(pin),
+            "--gnn-root",
+            str(root),
+            "--receipts-dir",
+            str(receipts),
+        )
+        == 2
+    )
+    check = _receipt(receipts)["checks"][0]
+    assert check["status"] == "usage"
+    assert "fep_lean" in check["note"]
+
+
+def test_duplicate_owner_is_rejected(
+    tmp_path: Path, companion: dict, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    root, digests = _gnn_tree(tmp_path)
+    pin = _source_pin(tmp_path, digests)
+    text = pin.read_text(encoding="utf-8").replace(
+        '"tip.txt":', '"tip.txt": "discarded", "tip.txt":'
+    )
+    pin.write_text(text, encoding="utf-8")
+    receipts = tmp_path / "receipts"
+    assert (
+        _main(
+            monkeypatch,
+            "--check",
+            str(_pair(tmp_path, companion["tip"])),
+            str(companion["dir"]),
+            "--source-pin",
+            str(pin),
+            "--gnn-root",
+            str(root),
+            "--receipts-dir",
+            str(receipts),
+        )
+        == 2
+    )
+    check = _receipt(receipts)["checks"][0]
+    assert check["status"] == "usage"
+    assert "duplicate JSON key 'tip.txt'" in check["note"]

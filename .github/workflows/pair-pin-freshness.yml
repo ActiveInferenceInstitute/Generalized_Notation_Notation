@@ -4,7 +4,7 @@ name: Pair pin freshness
 # pins (BC-12, scope-comp-consumers section 5.3): each pinned companion
 # revision must remain ancestor-or-equal of the companion repository's
 # default-branch HEAD, and the FEP bridge pair must also still match its
-# recorded GNN owner digests.
+# recorded GNN and FEP owner digests.
 #
 # The paired-revision workflows (`fep-lean-paired-revision.yml`,
 # `geo-infer-interchange.yml`) check out the companions at their *pinned*
@@ -16,9 +16,9 @@ name: Pair pin freshness
 #   - each companion is checked out at its default branch with full
 #     history (`fetch-depth: 0`) so ancestry is decidable,
 #   - scripts/check_pair_pin_freshness.py asserts ancestor-or-equal,
-#   - the FEP source pin's GNN owner digests are recomputed against this
-#     checkout; any mismatch exits 2 with the owner, recorded digest and
-#     actual digest, so a green nightly cannot hide content drift.
+#   - the checker recomputes the GNN and FEP owner digests from the same
+#     source pin, resolving each file in its own checkout. A mismatch
+#     exits 2 with the party, owner path and both digests.
 #
 # The check is git-only (stdlib + git), so the runner's system python3 is
 # used deliberately and the job needs no Python setup step.
@@ -28,21 +28,13 @@ name: Pair pin freshness
 # cancelling the nightly signal mid-run (deliberate deviation from the
 # SPEC's aggressive cancellation default).
 #
-# What this proves and does NOT prove (evidence-plane discipline): a green
-# run proves the pins name commits inside each companion default branch's
-# history AND that every GNN owner digest in the FEP source pin matches this
-# checkout. It does NOT prove native compilation, Q7 execution or release
-# acceptance; those remain the paired workflows' job. The optional "at most
-# N commits behind" lag bound from section 5.3 is intentionally not enforced
-# here: the measured lag is reported in the summary and receipts, but
-# ancestry and owner content are the contract.
-#
-# Merging this gate makes the nightly red until the re-freeze happens, by
-# design. Drift exists now (three owners: `docs/gnn/gnn_syntax.md`,
-# `pyproject.toml`, `uv.lock`), so a red is the gate reporting the truth. The
-# disposal is the trigger-gated obligation in FEP issue #244 /
-# `CUSTODY-GNN-1`, not a workflow fix. A nightly red between now and the next
-# `v[0-9]*` tag means the gate is working and the obligation is outstanding.
+# A passing check establishes ancestry and verifies the files declared
+# by the companion. It reports the commit lag without imposing a limit.
+# Bridge status checks the completeness of the owner lists. Native proof,
+# generated-runner execution and release acceptance need separate evidence.
+# Resolve content drift by reviewing the changed owners on both sides,
+# refreshing the FEP source pin and verifying the regenerated documents.
+# See docs/development/fep_lean_paired_revision.md.
 
 on:
   push:
