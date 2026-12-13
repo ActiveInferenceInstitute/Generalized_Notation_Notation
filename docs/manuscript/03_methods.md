@@ -1,3 +1,9 @@
+---
+author: "{{GNN_FIRST_AUTHOR}}"
+institute: "{{GNN_AUTHOR_AFFILIATION}}"
+subject: "{{GNN_AUTHOR_AFFILIATION}}"
+---
+
 # From written assumptions to executable models {#sec:methods}
 
 The GeneralizedNotationNotation (GNN) method carries a plain-text model specification through source-processing transformations, bounded execution, and reporting. Parsing and code generation can be deterministic for fixed inputs and configuration; inference may involve stochastic sampling and depends on the runtime, dtype, and seed. The processing pipeline is organized into {{GNN_STEP_COUNT}} numbered steps (steps {{GNN_STEP_RANGE}}), each implemented as a standalone module with a single responsibility. The methods below describe the path that a model travels from notation to executable cognitive model and back to analyzed results, and they state that path per model kind wherever the kinds part ways: the pipeline's plumbing is kind-agnostic, but rendering and execution are kind-aware by design. Every quantity reported in this section is produced from the live repository rather than asserted by hand; the closing subsection makes that contract explicit.

@@ -1,3 +1,9 @@
+---
+author: "Daniel Ari Friedman"
+institute: "Active Inference Institute"
+subject: "Active Inference Institute"
+---
+
 # Limits of the implementation and research directions {#sec:limitations_next_steps}
 
 ## Where comparisons remain incomplete

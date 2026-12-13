@@ -1,3 +1,9 @@
+---
+author: "{{GNN_FIRST_AUTHOR}}"
+institute: "{{GNN_AUTHOR_AFFILIATION}}"
+subject: "{{GNN_AUTHOR_AFFILIATION}}"
+---
+
 # What a state-space specification must preserve {#sec:introduction}
 
 ## When two explanations predict the same reading
