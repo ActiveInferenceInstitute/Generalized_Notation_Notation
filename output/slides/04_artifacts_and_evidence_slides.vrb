@@ -1,4 +1,4 @@
-\frametitle{Claim Discipline}
+\frametitle{How to qualify a scientific claim}
 The pipeline records its own evidence trail under \texttt{output/}. The
 run-level summary is written to \breaktt{output/PIPELINE\_REPORT.md}, and
 the per-step execution record --- including which steps ran, their

@@ -1,4 +1,4 @@
-\frametitle{Current Limitations}
+\frametitle{Where comparisons remain incomplete}
 Finally, several capabilities depend on optional dependencies that are
 not part of the minimal install. The simulation frameworks themselves,
 the audio sonification path, the LLM-enhanced analysis step, and the

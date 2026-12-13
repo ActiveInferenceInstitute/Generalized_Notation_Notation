@@ -1,5 +1,5 @@
-\beamer@slide {package-boundaries-and-downstream-importers}{6}
-\beamer@slide {authored-source-versus-generated-output}{9}
+\beamer@slide {how-packages-expose-their-interfaces}{6}
+\beamer@slide {which-files-a-reader-should-edit}{9}
 \beamer@slide {sec:atlas}{11}
 \beamer@slide {fig:atlas_cover}{12}
 \beamer@slide {fig:atlas_matrices}{15}

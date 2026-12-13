@@ -1,9 +1,9 @@
 \frametitle{Recomputing the graphical abstracts}
 
-For fig.~12 the generator computes
-\(H(O)-H(O\mid S)\) from the sensor columns. The posterior update
-supplies an independent calculation as a weighted sum of relative
-entropies. The change of variable matters here. In the free energy plot
-\(x\) indexes trial beliefs at a fixed prior. In the information plot it
-varies the prior itself. All logarithms are natural, so both quantities
-are in nats.
+For fig.~12, initialise the mean difference at
+\(d\) from eq.~5's null-space example. At each sample,
+record the product with \(H\) before multiplying the difference by
+\(F\). This yields \(HF^{t-1}d\) without drawing noise. The first zero
+and the next nonzero vector check the time convention.
+\breaktt{tests/main/test\_manuscript\_atlas.py} compares the recurrence
+with a matrix power and tests the identity-transition counterexample.

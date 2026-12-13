@@ -1,1 +1,1 @@
-\beamer@sectionintoc {1}{Reproducibility}{1}{0}{1}
+\beamer@sectionintoc {1}{Reproducing a model and its published results}{1}{0}{1}

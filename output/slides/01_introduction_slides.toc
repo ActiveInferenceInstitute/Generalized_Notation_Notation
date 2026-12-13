@@ -1,1 +1,1 @@
-\beamer@sectionintoc {1}{Introduction}{1}{0}{1}
+\beamer@sectionintoc {1}{What a state-space specification must preserve}{1}{0}{1}

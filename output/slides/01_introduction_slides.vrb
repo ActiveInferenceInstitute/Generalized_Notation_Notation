@@ -1,15 +1,15 @@
-\frametitle{The GNN Approach}
-The defining commitment of GNN is what the project calls the Triple
-Play: a single text specification is the common origin for three
-coordinated renderings of the same model. The text form is the
-authoritative, editable description. From it, GNN produces graphical
-visualizations that expose the model's factor and dependency structure
-for inspection and communication. And from the same source it produces
-executable cognitive models that can actually be run, so that the
-diagram, the equations, and the running code are all generated from one
-parsed document rather than three artifacts that merely claim to
-describe the same model. The Triple Play turns a model from a
-description scattered across media into one specification with traceable
-projections (see fig.~3). Shared source identity
-supports their comparison; parameter, orientation, model-kind, and
-numerical checks are still required to establish fidelity.
+\frametitle{How notation, graphs and programs divide the work}
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{x[3,1,type=float]}
+\NormalTok{y[2,1,type=float]}
+\NormalTok{H[2,3,type=float]}
+\end{Highlighting}
+\end{Shaded}
+
+The rectangular map has room to combine several coordinates into each
+reading. It cannot recover a general three-coordinate state from one
+pair of noiseless outputs. The next step is to inspect
+\breaktt{InitialParameterization} for the actual coefficients and
+\texttt{Time} for when the next sample arrives. That information makes
+the rank calculation in sec.~3 possible.

@@ -1,1 +1,3 @@
-\beamer@sectionintoc {1}{Limitations and Next Steps}{1}{0}{1}
+\beamer@sectionintoc {1}{Limits of the implementation and research directions}{1}{0}{1}
+\beamer@subsectionintoc {1}{1}{Where comparisons remain incomplete}{2}{0}{1}
+\beamer@subsectionintoc {1}{2}{What a new model family must demonstrate}{10}{0}{1}
