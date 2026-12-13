@@ -28,7 +28,7 @@ A discrete regime can select the matrices of a continuous process [@ghahramani20
 
 The calculation in [@sec:irregular_sampling] covers passive linear diffusions observed according to a fixed schedule. The analysis routine can evaluate an irregular sequence directly. For a regular interval it can supply a parameter mapping to the existing continuous extractor when the sampled covariance is positive definite. An irregular schedule has no equivalent single pair of transition and covariance matrices in general.
 
-Consider a sensor that reports only when a noisy measurement exceeds a threshold. Silence now provides a likelihood term. A useful extension would state the reporting law and test the posterior after an interval with no reports. Treating these absences as ordinary masked entries would lose information. Any future notation for sampling schedules must preserve the distinction between an externally scheduled omission and a state-dependent event.
+The threshold calculation in [@sec:threshold_detector] covers one scheduled attempt. Continuous monitoring raises a different question. An instrument may signal the first time a trajectory crosses a threshold. Even when the state at the end of the interval lies below that threshold, the path may have crossed it earlier. A continuous monitoring model needs a survival probability for the path and a law for missed transmissions. Repeated tests also require propagating the full conditional distribution or measuring the error introduced by an approximation. A fixed mask, a scheduled silent detector and a monitored interval therefore call for distinct observation models.
 
 ### Evidence for a shared implementation
 

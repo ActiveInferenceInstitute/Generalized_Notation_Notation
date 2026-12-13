@@ -811,16 +811,11 @@ mjx-container[display="true"] {
 <h1 data-number="5" id="sec:artifacts_evidence"><span
 class="header-section-number">5</span> What the implementation evidence
 establishes</h1>
-<p>This section reports what the project has actually produced and how
-each quantitative claim is grounded. Every number below is substituted
-at render time from the deterministic producer, which reads the
-repository state at commit <code>4140e8acb</code>, so each figure here
-is regenerated from the artifacts it describes rather than
-transcribed.</p>
-<h2 data-number="5.1"
-id="what-the-paired-sensor-calculations-test"><span
-class="header-section-number">5.1</span> What the paired sensor
-calculations test</h2>
+<p>The sensor experiments below use stated model parameters. We give
+their derivations and test the numerical results independently. The
+implementation survey uses a different source of evidence. Its counts
+and figures come from repository artifacts at commit
+<code>873289e9e</code>.</p>
 <p>In the finite example, summing the posterior vectors with their
 predictive weights recovers the prior. In the oscillator, an independent
 computation using precision matrices recovers both the updated mean and
@@ -835,8 +830,8 @@ structural check from a scientific test of the dynamics. The result
 concerns this pair of specified models. Establishing that a generated
 backend preserves it requires checking the same contrast after
 translation.</p>
-<h2 data-number="5.2" id="sec:missing_reading"><span
-class="header-section-number">5.2</span> What can be inferred at a time
+<h2 data-number="5.1" id="sec:missing_reading"><span
+class="header-section-number">5.1</span> What can be inferred at a time
 with no reading?</h2>
 <p>Take position <span class="math inline">\(p\)</span> and velocity
 <span class="math inline">\(v\)</span> with <span
@@ -847,11 +842,11 @@ position with independent Gaussian noise of variance <span
 class="math inline">\(1/4\)</span>. It reports zero at time zero and one
 at time one. What can we say about position at time <span
 class="math inline">\(1/4\)</span>?</p>
-<p>By eq. <a href="manuscript__03_methods.html#eq:diffusion">17</a>, a gap of duration <span
+<p>By eq. <a href="manuscript__03_methods.html#eq:diffusion">18</a>, a gap of duration <span
 class="math inline">\(h\)</span> gives</p>
 <p><span id="eq:integrated_acceleration"><span
 class="math display">\[F_h=\begin{pmatrix}1&amp;h\\0&amp;1\end{pmatrix},\qquad
-Q_h=\begin{pmatrix}2h^3/3&amp;h^2\\h^2&amp;2h\end{pmatrix}.\qquad{(19)}\]</span></span></p>
+Q_h=\begin{pmatrix}2h^3/3&amp;h^2\\h^2&amp;2h\end{pmatrix}.\qquad{(22)}\]</span></span></p>
 <p>The determinant of <span class="math inline">\(Q_h\)</span> is <span
 class="math inline">\(h^4/3\)</span>. Noise enters through velocity
 alone but produces a nonsingular joint covariance over any positive gap.
@@ -863,7 +858,7 @@ class="math inline">\(V_t=1/5+t^2+2t^3/3\)</span>. Its covariance with
 the final reading, conditional on the first reading, is</p>
 <p><span id="eq:cross_epoch"><span
 class="math display">\[C_t=\tfrac15+t+2\int_0^t(t-s)(1-s)\,ds=\tfrac15+t+t^2-t^3/3
-.\qquad{(20)}\]</span></span></p>
+.\qquad{(23)}\]</span></span></p>
 <p>The conditional variance of the final reading is <span
 class="math inline">\(S=V_1+1/4=127/60\)</span>. Scalar Gaussian
 conditioning now gives a smoothed mean <span
@@ -879,9 +874,112 @@ They also assemble a full joint Gaussian for a different schedule with
 correlated sensor noise, remove the unobserved coordinates and condition
 directly. That comparison tests the filtered moments, smoothed moments
 and observation log density independently of the sequential
-implementation. Removing a completely silent intermediate time must
+implementation. Removing an externally omitted measurement time must
 preserve the endpoint distribution by eq. <a
-href="manuscript__03_methods.html#eq:diffusion_composition">18</a>.</p>
+href="manuscript__03_methods.html#eq:diffusion_composition">19</a>.</p>
+<h2 data-number="5.2" id="sec:sign_plans"><span
+class="header-section-number">5.2</span> Comparing repeated and
+complementary measurements</h2>
+<p>Set <span class="math inline">\(m=T=0\)</span> and <span
+class="math inline">\(s=r=1\)</span> in eq. <a
+href="manuscript__03_methods.html#eq:silence">20</a>. No scheduled measurement leaves the mean at
+zero. A scheduled attempt with no alarm gives a posterior mean of <span
+class="math inline">\(-1/\sqrt{\pi}\)</span> if delivery is reliable. At
+<span class="math inline">\(p=1/3\)</span>, the silence probability is
+<span class="math inline">\(2/3\)</span>, and either cause of silence
+has posterior probability <span class="math inline">\(1/2\)</span>. The
+mean becomes <span class="math inline">\(-1/(2\sqrt{\pi})\)</span> and
+the variance <span class="math inline">\(1-1/(4\pi)\)</span>. Observing
+the reporting schedule changes the inference even when the record
+contains no numerical reading.</p>
+<p>Now suppose delivery is reliable and the question is whether <span
+class="math inline">\(X&gt;0\)</span>. We can take two binary readings
+of the same standard normal state. Each reports the sign of the state
+plus centred Gaussian noise. Instrument A has noise standard deviation
+<span class="math inline">\(1/\sqrt{3}\)</span> and B has standard
+deviation <span class="math inline">\(1\)</span>. The noise pair is
+jointly Gaussian and independent of <span
+class="math inline">\(X\)</span>. Repeating an instrument introduces a
+noise correlation <span class="math inline">\(\rho\in[0,1]\)</span>.
+Different instruments have independent errors in the analogue
+measurements, though the readings share a state. Each plan fixes both
+choices before either observation.</p>
+<p>For scales <span class="math inline">\(u,v\)</span>, put <span
+class="math inline">\(c=\rho\)</span> for a repeat and <span
+class="math inline">\(c=0\)</span> otherwise. Two centred Gaussian
+projections have different signs with probability equal to their angle
+divided by <span class="math inline">\(\pi\)</span>, by rotational
+symmetry in their span <span class="citation"
+data-cites="goemans1995">(<a href="index.html#ref-goemans1995"
+role="doc-biblioref">Goemans and Williamson 1995</a>)</span>. The first
+report’s sign error <span class="math inline">\(e_u\)</span> and the
+disagreement probability <span class="math inline">\(d\)</span>
+therefore satisfy</p>
+<p><span id="eq:sign_disagreement"><span
+class="math display">\[e_u=\frac{\arctan u}{\pi},\qquad
+d=\frac{1}{\pi}\arccos\!\left(
+\frac{1+cuv}{\sqrt{1+u^2}\sqrt{1+v^2}}\right).\qquad{(24)}\]</span></span></p>
+<p>By simultaneous sign symmetry these rates also hold given <span
+class="math inline">\(X&gt;0\)</span>. In the order <span
+class="math inline">\((++,+-,-+,--)\)</span>, the probability vector
+conditional on a positive state is</p>
+<p><span id="eq:sign_cells"><span
+class="math display">\[R=\tfrac{1}{2}(2-e_u-e_v-d,\ e_v-e_u+d,\
+e_u-e_v+d,\ e_u+e_v-d).\qquad{(25)}\]</span></span></p>
+<p>The row for a negative state is the reverse <span
+class="math inline">\(R^*\)</span>. Hence the information about <span
+class="math inline">\(S=\mathbf{1}_{X&gt;0}\)</span> in nats is <span
+class="math inline">\(I=D_{\mathrm{KL}}(R\Vert(R+R^*)/2)\)</span>. Under
+a uniform preference over the four report pairs, the joint expected free
+energy for this target is <span class="math inline">\(G=\ln
+4-I\)</span>.</p>
+<p>For AA, write <span class="math inline">\(b=1-2e_u=2/3\)</span> and
+<span class="math inline">\(q=1-d\)</span>. Discordant reports leave the
+sign equiprobable. Only agreement contributes to the gain. With binary
+entropy <span class="math inline">\(h\)</span> in nats,</p>
+<p><span id="eq:repeat_gain"><span
+class="math display">\[I_{\mathrm{AA}}=q[\ln 2-h((1-b/q)/2)],\qquad
+\frac{dI_{\mathrm{AA}}}{dq}=\tfrac{1}{2}\ln(1-b^2/q^2)&lt;0.\qquad{(26)}\]</span></span></p>
+<p>As <span class="math inline">\(\rho\)</span> increases, <span
+class="math inline">\(d\)</span> decreases strictly. The AA gain falls
+from <span class="math inline">\(0.344286\)</span> to <span
+class="math inline">\(0.242586\)</span> nats. The AB gain stays at <span
+class="math inline">\(0.290902\)</span>. There is exactly one crossing,
+at <span class="math inline">\(\rho\simeq0.652836\)</span>. A sum of
+single-report gains would prefer AA throughout. Even independent noise
+draws can produce redundant evidence about a shared target.</p>
+<p>At <span class="math inline">\(\rho=0.75\)</span>, take prior
+probabilities proportional to <span
+class="math inline">\((1,8,5,6)\)</span> in the order AA, AB, BA, BB.
+With unit precision, eq. <a href="manuscript__02_system_context.html#eq:policy">15</a> assigns these plans
+probabilities <span
+class="math inline">\((0.05149,0.41555,0.25972,0.27324)\)</span>. AB is
+the modal plan, yet the probability of starting with B is <span
+class="math inline">\(0.53296\)</span>. An executor must specify whether
+it selects a sequence, selects an action by marginal probability or
+samples. These calculations compare fixed plans. Allowing the second
+choice to depend on the first report would enlarge the decision
+problem.</p>
+<p>To test which claims carry over to a finite representation, encode
+each fixed plan as one GNN model. Use the sign as the hidden state and
+the entire report pair as one observation. Place <span
+class="math inline">\(R\)</span> and <span
+class="math inline">\(R^*\)</span> in the two columns of the likelihood
+matrix. The columns preserve the dependence of the two reports. Even
+independent measurement errors leave a shared, unknown magnitude after
+conditioning on the sign. A product of two separate sign likelihoods
+would generally change the experiment.</p>
+<p>A direct evaluation of the finite model gives an independent check.
+For <span class="math inline">\(Y=(Y_1,Y_2)\)</span> and uniform
+preference <span class="math inline">\(U\)</span>, risk plus ambiguity
+is</p>
+<p><span id="eq:sign_risk"><span
+class="math display">\[D_{\mathrm{KL}}(P(Y)\Vert U)+H(Y\mid S)
+=\ln4-H(Y)+H(Y\mid S)=\ln4-I(S;Y).\qquad{(27)}\]</span></span></p>
+<p>The finite representation thus preserves inference about the sign and
+the specified decision score. It discards the continuous magnitude. The
+four models each hold the instrument sequence fixed, so the comparison
+across plans remains external.</p>
 <h2 data-number="5.3"
 id="where-the-example-library-exercises-each-backend"><span
 class="header-section-number">5.3</span> Where the example library
@@ -1025,7 +1123,7 @@ declares; the grid is deliberately sparse — most families declare a
 single backend, and only continuous, discrete, and gridworld declare
 several. Read it as declared intent, not as profiled outcomes: the gates
 described below supply the outcomes. The matrix is generated from the
-two registries at commit <code>4140e8acb</code>.</figcaption>
+two registries at commit <code>873289e9e</code>.</figcaption>
 </figure>
 <p>These families are not illustrative prose: they are the inputs over
 which the parser, the type checker, and the cross-framework code
@@ -1179,7 +1277,7 @@ measure</h2>
 <p>The repository’s scale is itself evidence of the surface that the
 gates and pipeline cover, and it is reported in fig. <a
 href="#fig:repo_metrics">7</a> directly from the tracked files at commit
-<code>4140e8acb</code>.</p>
+<code>873289e9e</code>.</p>
 <figure id="fig:repo_metrics">
 <a class="figure-full-size-link" href="../figures/gnn_repo_metrics.png" target="_blank" rel="noopener" aria-label="Open full-size Figure 7, Repository-scale counts on a logarithmic axis: pipeline steps, model families, registered…"><img src="../figures/gnn_repo_metrics.png" style="width:80.0%"
 alt="Horizontal bar chart on a logarithmic axis of repository-scale counts: pipeline steps, model families, registered backends, render-target adapters, MCP tools, source packages, test files, example models and documentation files. Each bar is annotated with its exact value; all values come from output/data/manuscript_variables.json." /><span class="figure-full-size-label" aria-hidden="true">Open full-size figure</span></a>
@@ -1189,7 +1287,7 @@ render-target execution adapters, Model Context Protocol tools, source
 packages, test files, example models, and documentation files. Every bar
 is annotated with its exact value, and every value is a producer token
 read from <code>output/data/manuscript_variables.json</code> at commit
-<code>4140e8acb</code> — the same token map that substitutes the prose
+<code>873289e9e</code> — the same token map that substitutes the prose
 counts. The figure-freshness suite binds the committed image digest and
 its recorded producer inputs and counts; semantic content and visual
 correctness require their own review. The two backend bars are
@@ -1200,9 +1298,9 @@ separate execution-only Lean bridge and is not a count of observed
 native runs. Read the chart as the scale of the surface the pipeline
 maintains, not as a quality measure.</figcaption>
 </figure>
-<p>The test suite comprises 791 test files containing 8074 test
-functions, exercising a source base of 832 Python files across 45
-packages (249169 lines of source). The pipeline’s step modules — the
+<p>The test suite comprises 793 test files containing 8087 test
+functions, exercising a source base of 833 Python files across 45
+packages (249399 lines of source). The pipeline’s step modules — the
 thin orchestrators named in tbl. <a href="manuscript__02_system_context.html#tbl:pipeline_steps">2</a> —
 number 25, one per numbered step. The Model Context Protocol surface —
 which exposes GNN’s capabilities to external agents and tools — provides

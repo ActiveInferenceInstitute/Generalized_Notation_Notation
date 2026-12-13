@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What does silence tell us? · GNN state-space experiments</title>
+<style>
+:root { color-scheme:light; --ink:#181818; --red:#b21a20; --grey:#555; --rule:#d2d2d2; }
+* { box-sizing:border-box }
+body { margin:auto; width:min(96%,67rem); padding:2rem 1rem; color:var(--ink); background:white; font:1rem/1.48 system-ui,sans-serif; font-variant-numeric:tabular-nums }
+header,section { border-top:2px solid; padding:1.5rem 0 }
+h1,h2 { font-family:Georgia,serif; line-height:1.1; font-weight:normal; margin:0 0 1rem; text-wrap:balance }
+h1 { font-size:clamp(2.4rem,6vw,4.5rem) }
+h2 { font-size:clamp(1.9rem,4vw,2.6rem) }
+p { max-width:70ch; margin:.6rem 0 }
+.kicker { color:var(--red); font-size:.8rem; font-weight:bold; letter-spacing:.12em; text-transform:uppercase; margin:0 0 1rem }
+.grid { display:grid; grid-template-columns:1fr 1.1fr; gap:2rem; align-items:start }
+label { display:flex; justify-content:space-between; align-items:baseline; gap:.5rem; margin-top:1.1rem; font-weight:bold }
+output { color:var(--red) }
+input { accent-color:var(--red); width:100%; margin:.25rem 0; height:2rem }
+input:focus-visible,button:focus-visible { outline:2px solid var(--ink); outline-offset:2px }
+button { font:inherit; padding:.4rem .7rem; cursor:pointer; background:white; border:1px solid var(--ink); color:inherit; margin:.3rem .3rem .3rem 0 }
+button:hover { color:white; background:var(--ink) }
+table { border-collapse:collapse; width:100%; margin:.9rem 0; font-size:.94rem }
+th,td { padding:.46rem .25rem; border-bottom:1px solid var(--rule); text-align:right }
+th:first-child { text-align:left }
+thead th { border-bottom:1px solid var(--ink) }
+tfoot { color:var(--red) }
+figure { margin:0; min-width:0 }
+svg { display:block; width:100%; overflow:visible }
+figcaption,footer { font-size:.92rem; color:var(--grey) }
+strong { font-weight:650 }
+#choice,#cause { padding:.65rem 0; border-top:1px solid var(--ink) }
+footer { border-top:2px solid var(--ink); padding-top:1rem }
+@media (max-width:760px) { body { padding:1rem .65rem } .grid { grid-template-columns:minmax(0,1fr); gap:.65rem } table { font-size:clamp(.78rem,3.6vw,.94rem) } }
+@media print { body { padding:0 } button,input { display:none } section { break-inside:avoid } }
+</style>
+</head>
+<body>
+<header>
+<p class="kicker">GNN · State-space experiments</p>
+<h1>What does silence tell us?</h1>
+<p>A detector can fall silent because the signal was small or because the channel failed. Change the chance of failure, then explore a separate decision about which instrument to use twice.</p>
+<button id="reset">Reset both experiments</button>
+</header>
+<noscript>Enable JavaScript to evaluate the equations locally.</noscript>
+<main>
+<section>
+<p class="kicker">01 &nbsp; Conditioning on a report</p>
+<h2>A scheduled alarm never arrives</h2>
+<div class="grid">
+<div>
+<p>The state and independent sensor noise are standard normal. The detector sends an alarm when their sum exceeds zero. A channel failure prevents delivery independently of the measurement.</p>
+<label for="loss">Channel failure probability <output id="lossValue" for="loss"></output></label>
+<input id="loss" type="range" min="0" max="1" step="any" value="0.3333333333333333">
+<button id="third">Set exact ⅓</button>
+<button id="certain">Use reliable delivery</button>
+</div>
+<div>
+<table aria-label="State moments for the externally omitted attempt and scheduled silence">
+<thead><tr><th scope="col">Record</th><th scope="col">Mean</th><th scope="col">Variance</th></tr></thead>
+<tbody><tr><th scope="row">No attempt</th><td>0.00000</td><td>1.00000</td></tr>
+<tr><th scope="row">Silence</th><td id="mean"></td><td id="variance"></td></tr></tbody>
+</table>
+<p id="cause" aria-live="polite"></p>
+<p>For failure probability <i>p</i>, the working fraction given silence is <i>k</i> = (1 − <i>p</i>)/(1 + <i>p</i>). The mean is −<i>k</i>/√π and the variance is 1 − <i>k</i>²/π.</p>
+</div>
+</div>
+</section>
+<section>
+<p class="kicker">02 &nbsp; Choosing two measurements</p>
+<h2>Repeat the more accurate instrument or switch?</h2>
+<div class="grid">
+<div>
+<p>Start again with a standard normal state. Learn its sign from two binary reports with reliable delivery. Instrument A has noise standard deviation 1/√3 and B has 1. Gaussian errors are independent of the state. Only repeats share noise.</p>
+<label for="rho">Repeat noise correlation <output id="rhoValue" for="rho"></output></label>
+<input id="rho" type="range" min="0" max="1" step="0.001" value="0.75">
+<button id="independent">Independent errors</button>
+<button id="copy">Identical repeats</button>
+<p id="winner" aria-live="polite"></p>
+</div>
+<figure>
+<svg viewBox="0 0 430 226" role="img" aria-labelledby="title description">
+<title id="title">Information about the state sign in two reports</title>
+<desc id="description">As repeat noise correlation rises, AA falls from 0.344 to 0.243 nats. Its gain crosses the fixed mixed-pair gain of 0.291 nats near 0.653.</desc>
+<g fill="none" stroke="#ccc"><path d="M52 34H406 M52 86H406 M52 138H406 M52 190H406"/></g>
+<g font-family="system-ui,sans-serif" font-size="13" fill="#181818">
+<text x="52" y="18" font-weight="bold">Joint information (nats)</text>
+<text x="9" y="38">0.35</text><text x="9" y="90">0.31</text><text x="9" y="142">0.27</text><text x="9" y="194">0.23</text>
+<text x="50" y="213">0</text><text x="400" y="213">1</text><text x="229" y="213" text-anchor="middle">Repeat noise correlation</text>
+<text x="60" y="72" font-weight="bold">AA</text>
+<text x="326" y="103" fill="#b21a20">AB or BA</text>
+<text x="283" y="162" text-anchor="middle">0.653</text>
+</g>
+<g fill="none"><path id="curve" stroke="#181818" stroke-width="2.5"/>
+<path id="flat" stroke="#b21a20" stroke-dasharray="7 4" stroke-width="2.5"/>
+<path id="cut" stroke="#777" stroke-dasharray="2 3"/>
+<path id="cursor" stroke="#555"/></g>
+<circle id="repeatPoint" r="5" fill="#181818"/><circle id="switchPoint" r="4" fill="white" stroke="#b21a20" stroke-width="2"/>
+</svg>
+<figcaption>At the crossing, both plans reveal the same amount about the sign. A sum of single-report gains would favor AA for every correlation.</figcaption>
+</figure>
+</div>
+<div class="grid">
+<div>
+<h2>What should happen first?</h2>
+<p>Choose both instruments before either reading. Uniform preferences over report pairs give expected free energy ln 4 − joint information. Multiply each prior by the exponential of precision times joint information and normalize.</p>
+<label for="precision">Plan precision <output id="precisionValue" for="precision"></output></label>
+<input id="precision" type="range" min="0" max="20" step="0.1" value="1">
+</div>
+<div>
+<table aria-label="Information in nats and probability for each plan">
+<thead><tr><th scope="col">Plan</th><th scope="col">Joint</th><th scope="col">Sum</th><th scope="col">Prior</th><th scope="col">Posterior</th></tr></thead>
+<tbody id="plans"></tbody>
+</table>
+<p id="choice" aria-live="polite"></p>
+</div>
+</div>
+</section>
+</main>
+<footer>All calculations run locally. The sign experiment uses Gaussian projection angles and sign symmetry. “Sum” adds two separate sign gains. “Joint” counts the second report only to the extent that it adds evidence after the first. These are fixed plans for one state.</footer>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const pi = Math.PI, noise = [1/Math.sqrt(3), 1], prior = [0.05, 0.40, 0.25, 0.30];
+const names = ["AA","AB","BA","BB"], fmt = v => v.toFixed(5);
+const entropy = p => (p===0 || p===1) ? 0 : -p*Math.log(p)-(1-p)*Math.log1p(-p);
+function gain(i,j,rho) {
+  const x=noise[i], y=noise[j], a=Math.atan(x)/pi, b=Math.atan(y)/pi;
+  const d=i===j ? 2*Math.asin(x/Math.hypot(x,1)*Math.sqrt((1-rho)/2))/pi :
+    Math.acos(1/(Math.hypot(1,x)*Math.hypot(1,y)))/pi;
+  const agree = 1-d;
+  const joint = Math.log(2)-agree*entropy((a+b-d)/(2*agree))-
+    (d ? d*entropy((b-a+d)/(2*d)) : 0);
+  return {joint, sum:2*Math.log(2)-entropy(a)-entropy(b)};
+}
+const xAt = r => 52+354*r, yAt = n => 34+(0.35-n)*1300;
+const mixedY=yAt(gain(0,1,0).joint);
+$("flat").setAttribute("d","M52 "+mixedY+" H406");
+$("cut").setAttribute("d","M283 "+mixedY+" V149");
+$("curve").setAttribute("d",Array.from({length:401},(_,i)=>{
+  const r=1-(1-i/400)**2;
+  return (i===0?"M":"L")+xAt(r)+" "+yAt(gain(0,0,r).joint);
+}).join(" "));
+function silence(p) {
+  const k=(1-p)/(1+p);
+  $("lossValue").textContent=p===1/3 ? "⅓" : p.toFixed(3);
+  $("mean").textContent=fmt(-k/Math.sqrt(pi));
+  $("variance").textContent=fmt(1-k*k/pi);
+  $("cause").textContent="Probability of silence "+fmt((1+p)/2)+
+    ". Given silence, the probability the channel worked is "+fmt(k)+".";
+}
+function compare() {
+  const rho=Number($("rho").value), gamma=Number($("precision").value);
+  $("rhoValue").textContent=rho.toFixed(3);
+  $("precisionValue").textContent=gamma.toFixed(1);
+  const rows=names.map((_,k)=>gain(Math.floor(k/2),k%2,rho));
+  const weights=rows.map((v,k)=>prior[k]*Math.exp(gamma*v.joint));
+  const mass=weights.map(w=>w/weights.reduce((a,b)=>a+b,0));
+  const x=xAt(rho);
+  $("cursor").setAttribute("d","M"+x+" 34 V190");
+  for(const [id,y] of [["repeatPoint",yAt(rows[0].joint)],["switchPoint",mixedY]]){
+    $(id).setAttribute("cx",x); $(id).setAttribute("cy",y);
+  }
+  const delta=rows[0].joint-rows[1].joint;
+  $("winner").textContent=(delta>0?"Repeating A":"Switching instruments")+
+    " adds "+fmt(Math.abs(delta))+" nats compared with the other choice.";
+  $("plans").replaceChildren();
+  rows.forEach((v,k)=>{
+    const row=$("plans").insertRow();
+    const th=document.createElement("th"); th.scope="row"; th.textContent=names[k]; row.append(th);
+    for(const n of [fmt(v.joint),fmt(v.sum),prior[k].toFixed(2),fmt(mass[k])]){
+      row.insertCell().textContent=n;
+    }
+  });
+  const first=mass[0]+mass[1], mode=names[mass.indexOf(Math.max(...mass))];
+  $("choice").textContent="Most probable plan "+mode+". Starting probabilities are A "+
+    fmt(first)+" and B "+fmt(1-first)+". Summing by first action favors "+(first>.5?"A":"B")+".";
+}
+function third(){ $("loss").value=1/3; silence(1/3); }
+function setRho(r){ $("rho").value=r; compare(); }
+function reset(){ third(); $("precision").value=1; setRho(0.75); }
+$("loss").oninput=()=>silence(Number($("loss").value));
+$("rho").oninput=$("precision").oninput=compare;
+$("third").onclick=third;
+$("certain").onclick=()=>{ $("loss").value=0; silence(0); };
+$("independent").onclick=()=>setRho(0);
+$("copy").onclick=()=>setRho(1);
+$("reset").onclick=reset;
+reset();
+</script>
+</body>
+</html>

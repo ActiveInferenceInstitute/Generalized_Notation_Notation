@@ -164,14 +164,14 @@
   pdfcreator={LaTeX via pandoc}}
 
 \ifXeTeX
-\special{pdf:trailerid [ <7c2bb3f72c39ee6c5a8593379059c267> <7c2bb3f72c39ee6c5a8593379059c267> ]}
+\special{pdf:trailerid [ <5c88a48a3063be4e557ffcdc07452d1f> <5c88a48a3063be4e557ffcdc07452d1f> ]}
 \fi
 \ifPDFTeX
 \pdftrailerid{}
-\pdftrailer{/ID [ <7c2bb3f72c39ee6c5a8593379059c267> <7c2bb3f72c39ee6c5a8593379059c267> ]}
+\pdftrailer{/ID [ <5c88a48a3063be4e557ffcdc07452d1f> <5c88a48a3063be4e557ffcdc07452d1f> ]}
 \fi
 \ifLuaTeX
-\pdfvariable trailerid {[ <7c2bb3f72c39ee6c5a8593379059c267> <7c2bb3f72c39ee6c5a8593379059c267> ]}
+\pdfvariable trailerid {[ <5c88a48a3063be4e557ffcdc07452d1f> <5c88a48a3063be4e557ffcdc07452d1f> ]}
 \fi
 
 \title{GeneralizedNotationNotation for State-Space Models}
@@ -424,6 +424,12 @@ estimation and action. We then distinguish variational, expected and
 generalized free energy by the variables each functional takes as
 arguments.
 
+Two experiments extend the analysis beyond direct readings. We derive
+the posterior moments when a silent detector might have failed or
+measured a value below threshold. We then find the correlation at which
+two different instruments reveal more about the sign of a continuous
+state than two readings from the more accurate instrument.
+
 The implementation connects these specifications to diagrams, generated
 programs and run records. We examine 40 examples across 9 model families
 and distinguish the 12 registered renderers from the 12 targets with
@@ -436,10 +442,10 @@ additionally require evidence of the model, algorithm and runtime used.
 \includegraphics[width=1\linewidth,height=0.5\textheight,keepaspectratio,alt={From
 a model file to an inspectable run. The 25 pipeline steps are grouped by
 purpose at source revision
-4140e8acb.}]{../figures/gnn_graphical_abstract.png}
+873289e9e.}]{../figures/gnn_graphical_abstract.png}
 \caption{From a model file to an inspectable run. The 25 pipeline steps
 are grouped by purpose at source revision
-\protect\texttt{4140e8acb}.}\label{fig:graphical_abstract}
+\protect\texttt{873289e9e}.}\label{fig:graphical_abstract}
 \end{figure}
 
 \newpage
@@ -942,6 +948,25 @@ inference mode used for each run.
 
 \begin{equation}\protect\phantomsection\label{eq:policy}{Q(\pi) \;=\; \frac{E_\pi \exp\!\left[-\gamma G(\pi)\right]}{\sum_{\pi'} E_{\pi'} \exp\!\left[-\gamma G(\pi')\right]}}\end{equation}
 
+Two choices affect the interpretation of these equations. First, when
+several observations answer a single question about a fixed target
+\(S\), the information in their joint law is
+
+\begin{equation}\protect\phantomsection\label{eq:joint_gain}{I(S\,;\,Y_1,Y_2\mid\pi)
+=I(S\,;\,Y_1\mid\pi)+I(S\,;\,Y_2\mid Y_1,\pi).}\end{equation}
+
+Adding marginal gains as in a sum of separate time scores answers a
+different question. It can credit one piece of information twice. The
+conditional term in eq.~\ref{eq:joint_gain} prices only what the second
+observation adds. Expected log-preferences still add when the preferred
+joint law factorizes.
+
+Second, for fixed action sequences the first-action probability is
+\(Q(u_t=u)=\sum_{\pi:\,\pi_1=u}Q(\pi)\). Selecting the most probable
+plan and taking its first action can give a different answer from
+maximizing this marginal. Section sec.~\ref{sec:sign_plans} exhibits
+both effects.
+
 The discrete categorical kind is the language's original and most
 densely exercised target: 30 of the 40 exemplar specifications in the
 corpus are discrete-state. The discrete family folder holds the kind's
@@ -1201,7 +1226,7 @@ from the Data Dependency Graph block of src/gnn/STEP\_INDEX.md, which
 mirrors the live step registry. Parsing (Step 3) precedes many later
 steps. Optional artifact enrichments are documented separately and are
 not shown as required edges. The figure is generated from
-src/gnn/STEP\_INDEX.md at commit 4140e8acb; its footer restates the step
+src/gnn/STEP\_INDEX.md at commit 873289e9e; its footer restates the step
 count, the number of required prerequisites, and the layout
 rule.}]{../figures/gnn_pipeline_dag.png}
 \caption{The 25-step GNN processing pipeline as a directed acyclic
@@ -1214,7 +1239,7 @@ mirrors the live step registry. Parsing (Step 3) precedes many later
 steps. Optional artifact enrichments are documented separately and are
 not shown as required edges. The figure is generated from
 \protect\breaktt{src/gnn/STEP\_INDEX.md} at commit
-\protect\texttt{4140e8acb}; its footer restates the step count, the
+\protect\texttt{873289e9e}; its footer restates the step count, the
 number of required prerequisites, and the layout
 rule.}\label{fig:pipeline}
 \end{figure}
@@ -1302,7 +1327,7 @@ analysis \& executive reports \\
 
 This staged design keeps the architecture modular. The implementation is
 organized into 45 source packages, one cluster of responsibilities per
-concern, and is documented across 709 documentation files so that each
+concern, and is documented across 714 documentation files so that each
 step's contract, inputs, and outputs are specified independently of the
 others. New backends or analyses attach to the graph by declaring their
 dependencies rather than by editing a monolith, and deterministic step
@@ -1342,7 +1367,7 @@ provide evidence of agreement among the projections. The executable node
 summarizes 12 of 12 registered render targets with implemented Step 12
 execution adapters and previews three by name; execution depends on
 runtime readiness, admitted model kind, and a successful source-bound
-run receipt. Counts are producer tokens at commit 4140e8acb, and the
+run receipt. Counts are producer tokens at commit 873289e9e, and the
 panel is generated by scripts/manuscript\_fig\_triple\_play.py.
 Take-away: a model is authored once and then read, seen, and run from
 that single source.}]{../figures/gnn_triple_play.png}
@@ -1356,7 +1381,7 @@ projections. The executable node summarizes 12 of 12 registered render
 targets with implemented Step 12 execution adapters and previews three
 by name; execution depends on runtime readiness, admitted model kind,
 and a successful source-bound run receipt. Counts are producer tokens at
-commit \protect\texttt{4140e8acb}, and the panel is generated by
+commit \protect\texttt{873289e9e}, and the panel is generated by
 \protect\breaktt{scripts/manuscript\_fig\_triple\_play.py}. Take-away: a
 model is authored once and then read, seen, and run from that single
 source.}\label{fig:triple_play}
@@ -1853,6 +1878,52 @@ schedule itself carries no information about the state. A detector that
 stops reporting when a signal crosses a threshold would require a
 different likelihood.
 
+\subsubsection{What a silent detector reveals about a continuous
+state}\label{sec:threshold_detector}
+
+Suppose a measurement was scheduled. A working detector sends an alarm
+exactly when \(V=X+\epsilon>T\). The forecast
+\(X\sim\mathcal{N}(m,s^2)\) and the measurement noise
+\(\epsilon\sim\mathcal{N}(0,r^2)\) are independent, with \(s,r>0\). The
+channel fails independently with probability \(p\). We observe only
+whether an alarm arrived. Write \(\Phi\) and \(\phi\) for the standard
+normal distribution function and density. The probability of silence at
+a given state and its marginal probability are
+
+\begin{equation}\protect\phantomsection\label{eq:silence}{\begin{aligned}
+P(\text{silence}\mid X=x)&=p+(1-p)\Phi((T-x)/r),\\
+Z=P(\text{silence})&=p+(1-p)\Phi(a),\quad
+a=(T-m)/L,\quad L=\sqrt{s^2+r^2}.
+\end{aligned}}\end{equation}
+
+The probability that the channel worked given silence is
+\(w=(1-p)\Phi(a)/Z\). In this component the analogue value lies below
+the threshold. To recover state moments, regress \(X\) on \(V\) with
+slope \(s^2/L^2\). The residual is independent of \(V\). Truncation
+shifts the conditional mean of \(V\) by \(-L\lambda\) and multiplies its
+variance by \(1-\lambda(\lambda+a)\), where \(\lambda=\phi(a)/\Phi(a)\)
+\citep{tallis1961}. Channel failure leaves the forecast intact. Mixing
+the two components gives
+
+\begin{equation}\protect\phantomsection\label{eq:silence_moments}{\begin{aligned}
+\delta &=-s^2\lambda/L, \qquad
+v_-=s^2-(s^4/L^2)\lambda(\lambda+a),\\
+\mathbb{E}[X\mid\text{silence}]&=m+w\delta,\\
+\operatorname{Var}(X\mid\text{silence})&=wv_-+(1-w)s^2+w(1-w)\delta^2 .
+\end{aligned}}\end{equation}
+
+The final term captures uncertainty about which component produced the
+silence. An alarm resolves that uncertainty. Conditional on delivery,
+reflecting both state and threshold reduces the upper event to the lower
+truncation above. For rare events, the implementation computes the tail
+ratio and its derivative by a continued fraction \citep{lee1992},
+avoiding cancellation in the variance.
+
+The resulting density is generally non-Gaussian. A later Gaussian update
+using these moments would introduce an approximation. The reporting rule
+matters here. Carefully chosen stochastic triggers can instead preserve
+Gaussian filtering distributions \citep{han2015}.
+
 \subsection{Recording long runs, checkpoints and
 recovery}\label{recording-long-runs-checkpoints-and-recovery}
 
@@ -1930,31 +2001,31 @@ reports keep those situations apart.
 \subsection{Binding manuscript claims to source
 revisions}\label{binding-manuscript-claims-to-source-revisions}
 
-Every count reported in this manuscript is emitted by the producer
-\breaktt{scripts/z\_generate\_manuscript\_variables.py} from the
-repository state at commit \texttt{4140e8acb}, not typed by hand. The
-producer reads that commit's source surfaces directly --- the step
-modules, the source tree, the model-family manifest, and the framework
-registry --- together with the project's maintained ledgers, notably the
-Model Context Protocol tool audit
-(\breaktt{src/gnn/mcp/audit\_report.json}, itself regenerated by the test
-suite). From these it emits a manifest of named tokens --- counts of
-pipeline steps and their modules, source packages and files, model
-families, backends, example files partitioned by model kind, tests, and
-tools --- plus the two capability tables this manuscript injects: the
-model-kind table (tbl.~\ref{tbl:model_kinds}) and the framework
-capability matrix (tbl.~\ref{tbl:framework_capability}). The renderer
-substitutes the tokens into the prose at build time. Filesystem-derived
-counts are recomputed on every run; ledger-derived counts (such as the
-backend registry) are re-read from a fixed repository state, so a fixed
-repository state yields the same values, and authors are prohibited from
-hard-coding any number that has a corresponding token. This makes the
-manuscript a faithful, regenerable description of the system it
-documents: when the 25-step pipeline, the 12 rendering backends, or the
-40-file example corpus change --- or when the discrete-to-continuous
-exemplar balance shifts --- the reported numbers change with them on the
-next build, and \breaktt{scripts/check\_manuscript\_tokens.py} fails the
-build if a section reintroduces a literal that a token already owns.
+The repository counts in this manuscript come from
+\breaktt{scripts/z\_generate\_manuscript\_variables.py} using the
+repository state at commit \texttt{873289e9e}. The producer reads that
+commit's source surfaces directly --- the step modules, the source tree,
+the model-family manifest, and the framework registry --- together with
+the project's maintained ledgers, notably the Model Context Protocol
+tool audit (\breaktt{src/gnn/mcp/audit\_report.json}, itself regenerated
+by the test suite). From these it emits a manifest of named tokens ---
+counts of pipeline steps and their modules, source packages and files,
+model families, backends, example files partitioned by model kind,
+tests, and tools --- plus the two capability tables this manuscript
+injects: the model-kind table (tbl.~\ref{tbl:model_kinds}) and the
+framework capability matrix (tbl.~\ref{tbl:framework_capability}). The
+renderer substitutes the tokens into the prose at build time.
+Filesystem-derived counts are recomputed on every run; ledger-derived
+counts (such as the backend registry) are re-read from a fixed
+repository state, so a fixed repository state yields the same values,
+and authors are prohibited from hard-coding any number that has a
+corresponding token. This makes the manuscript a faithful, regenerable
+description of the system it documents: when the 25-step pipeline, the
+12 rendering backends, or the 40-file example corpus change --- or when
+the discrete-to-continuous exemplar balance shifts --- the reported
+numbers change with them on the next build, and
+\breaktt{scripts/check\_manuscript\_tokens.py} fails the build if a
+section reintroduces a literal that a token already owns.
 
 \subsubsection{Processing large collections in bounded
 batches}\label{processing-large-collections-in-bounded-batches}
@@ -1980,14 +2051,10 @@ unobserved worker internals.
 \section{What the implementation evidence
 establishes}\label{sec:artifacts_evidence}
 
-This section reports what the project has actually produced and how each
-quantitative claim is grounded. Every number below is substituted at
-render time from the deterministic producer, which reads the repository
-state at commit \texttt{4140e8acb}, so each figure here is regenerated
-from the artifacts it describes rather than transcribed.
-
-\subsection{What the paired sensor calculations
-test}\label{what-the-paired-sensor-calculations-test}
+The sensor experiments below use stated model parameters. We give their
+derivations and test the numerical results independently. The
+implementation survey uses a different source of evidence. Its counts
+and figures come from repository artifacts at commit \texttt{873289e9e}.
 
 In the finite example, summing the posterior vectors with their
 predictive weights recovers the prior. In the oscillator, an independent
@@ -2040,9 +2107,94 @@ also assemble a full joint Gaussian for a different schedule with
 correlated sensor noise, remove the unobserved coordinates and condition
 directly. That comparison tests the filtered moments, smoothed moments
 and observation log density independently of the sequential
-implementation. Removing a completely silent intermediate time must
+implementation. Removing an externally omitted measurement time must
 preserve the endpoint distribution by
 eq.~\ref{eq:diffusion_composition}.
+
+\subsection{Comparing repeated and complementary
+measurements}\label{sec:sign_plans}
+
+Set \(m=T=0\) and \(s=r=1\) in eq.~\ref{eq:silence}. No scheduled
+measurement leaves the mean at zero. A scheduled attempt with no alarm
+gives a posterior mean of \(-1/\sqrt{\pi}\) if delivery is reliable. At
+\(p=1/3\), the silence probability is \(2/3\), and either cause of
+silence has posterior probability \(1/2\). The mean becomes
+\(-1/(2\sqrt{\pi})\) and the variance \(1-1/(4\pi)\). Observing the
+reporting schedule changes the inference even when the record contains
+no numerical reading.
+
+Now suppose delivery is reliable and the question is whether \(X>0\). We
+can take two binary readings of the same standard normal state. Each
+reports the sign of the state plus centred Gaussian noise. Instrument A
+has noise standard deviation \(1/\sqrt{3}\) and B has standard deviation
+\(1\). The noise pair is jointly Gaussian and independent of \(X\).
+Repeating an instrument introduces a noise correlation \(\rho\in[0,1]\).
+Different instruments have independent errors in the analogue
+measurements, though the readings share a state. Each plan fixes both
+choices before either observation.
+
+For scales \(u,v\), put \(c=\rho\) for a repeat and \(c=0\) otherwise.
+Two centred Gaussian projections have different signs with probability
+equal to their angle divided by \(\pi\), by rotational symmetry in their
+span \citep{goemans1995}. The first report's sign error \(e_u\) and the
+disagreement probability \(d\) therefore satisfy
+
+\begin{equation}\protect\phantomsection\label{eq:sign_disagreement}{e_u=\frac{\arctan u}{\pi},\qquad
+d=\frac{1}{\pi}\arccos\!\left(
+\frac{1+cuv}{\sqrt{1+u^2}\sqrt{1+v^2}}\right).}\end{equation}
+
+By simultaneous sign symmetry these rates also hold given \(X>0\). In
+the order \((++,+-,-+,--)\), the probability vector conditional on a
+positive state is
+
+\begin{equation}\protect\phantomsection\label{eq:sign_cells}{R=\tfrac{1}{2}(2-e_u-e_v-d,\ e_v-e_u+d,\ e_u-e_v+d,\ e_u+e_v-d).}\end{equation}
+
+The row for a negative state is the reverse \(R^*\). Hence the
+information about \(S=\mathbf{1}_{X>0}\) in nats is
+\(I=D_{\mathrm{KL}}(R\Vert(R+R^*)/2)\). Under a uniform preference over
+the four report pairs, the joint expected free energy for this target is
+\(G=\ln 4-I\).
+
+For AA, write \(b=1-2e_u=2/3\) and \(q=1-d\). Discordant reports leave
+the sign equiprobable. Only agreement contributes to the gain. With
+binary entropy \(h\) in nats,
+
+\begin{equation}\protect\phantomsection\label{eq:repeat_gain}{I_{\mathrm{AA}}=q[\ln 2-h((1-b/q)/2)],\qquad
+\frac{dI_{\mathrm{AA}}}{dq}=\tfrac{1}{2}\ln(1-b^2/q^2)<0.}\end{equation}
+
+As \(\rho\) increases, \(d\) decreases strictly. The AA gain falls from
+\(0.344286\) to \(0.242586\) nats. The AB gain stays at \(0.290902\).
+There is exactly one crossing, at \(\rho\simeq0.652836\). A sum of
+single-report gains would prefer AA throughout. Even independent noise
+draws can produce redundant evidence about a shared target.
+
+At \(\rho=0.75\), take prior probabilities proportional to \((1,8,5,6)\)
+in the order AA, AB, BA, BB. With unit precision, eq.~\ref{eq:policy}
+assigns these plans probabilities \((0.05149,0.41555,0.25972,0.27324)\).
+AB is the modal plan, yet the probability of starting with B is
+\(0.53296\). An executor must specify whether it selects a sequence,
+selects an action by marginal probability or samples. These calculations
+compare fixed plans. Allowing the second choice to depend on the first
+report would enlarge the decision problem.
+
+To test which claims carry over to a finite representation, encode each
+fixed plan as one GNN model. Use the sign as the hidden state and the
+entire report pair as one observation. Place \(R\) and \(R^*\) in the
+two columns of the likelihood matrix. The columns preserve the
+dependence of the two reports. Even independent measurement errors leave
+a shared, unknown magnitude after conditioning on the sign. A product of
+two separate sign likelihoods would generally change the experiment.
+
+A direct evaluation of the finite model gives an independent check. For
+\(Y=(Y_1,Y_2)\) and uniform preference \(U\), risk plus ambiguity is
+
+\begin{equation}\protect\phantomsection\label{eq:sign_risk}{D_{\mathrm{KL}}(P(Y)\Vert U)+H(Y\mid S)
+=\ln4-H(Y)+H(Y\mid S)=\ln4-I(S;Y).}\end{equation}
+
+The finite representation thus preserves inference about the sign and
+the specified decision score. It discards the continuous magnitude. The
+four models each hold the instrument sequence fixed, so the comparison
+across plans remains external.
 
 \subsection{Where the example library exercises each
 backend}\label{where-the-example-library-exercises-each-backend}
@@ -2163,7 +2315,7 @@ deliberately sparse --- most families declare a single backend, and only
 continuous, discrete, and gridworld declare several. Read it as declared
 intent, not as profiled outcomes: the gates described below supply the
 outcomes. The matrix is generated from the two registries at commit
-4140e8acb.}]{../figures/gnn_family_framework_matrix.png}
+873289e9e.}]{../figures/gnn_family_framework_matrix.png}
 \caption{Model-family coverage across the registered rendering backends:
 one row per family from
 \protect\breaktt{input/model\_family\_manifest.json}, one column per
@@ -2175,7 +2327,7 @@ families declare a single backend, and only continuous, discrete, and
 gridworld declare several. Read it as declared intent, not as profiled
 outcomes: the gates described below supply the outcomes. The matrix is
 generated from the two registries at commit
-\protect\texttt{4140e8acb}.}\label{fig:family_matrix}
+\protect\texttt{873289e9e}.}\label{fig:family_matrix}
 \end{figure}
 
 These families are not illustrative prose: they are the inputs over
@@ -2337,7 +2489,7 @@ measure}\label{what-repository-counts-measure}
 
 The repository's scale is itself evidence of the surface that the gates
 and pipeline cover, and it is reported in fig.~\ref{fig:repo_metrics}
-directly from the tracked files at commit \texttt{4140e8acb}.
+directly from the tracked files at commit \texttt{873289e9e}.
 
 \begin{figure}
 \centering
@@ -2347,7 +2499,7 @@ backends, render-target execution adapters, Model Context Protocol
 tools, source packages, test files, example models, and documentation
 files. Every bar is annotated with its exact value, and every value is a
 producer token read from output/data/manuscript\_variables.json at
-commit 4140e8acb --- the same token map that substitutes the prose
+commit 873289e9e --- the same token map that substitutes the prose
 counts. The figure-freshness suite binds the committed image digest and
 its recorded producer inputs and counts; semantic content and visual
 correctness require their own review. The two backend bars are
@@ -2363,7 +2515,7 @@ Model Context Protocol tools, source packages, test files, example
 models, and documentation files. Every bar is annotated with its exact
 value, and every value is a producer token read from
 \protect\breaktt{output/data/manuscript\_variables.json} at commit
-\protect\texttt{4140e8acb} --- the same token map that substitutes the
+\protect\texttt{873289e9e} --- the same token map that substitutes the
 prose counts. The figure-freshness suite binds the committed image
 digest and its recorded producer inputs and counts; semantic content and
 visual correctness require their own review. The two backend bars are
@@ -2375,8 +2527,8 @@ native runs. Read the chart as the scale of the surface the pipeline
 maintains, not as a quality measure.}\label{fig:repo_metrics}
 \end{figure}
 
-The test suite comprises 791 test files containing 8074 test functions,
-exercising a source base of 832 Python files across 45 packages (249169
+The test suite comprises 793 test files containing 8087 test functions,
+exercising a source base of 833 Python files across 45 packages (249399
 lines of source). The pipeline's step modules --- the thin orchestrators
 named in tbl.~\ref{tbl:pipeline_steps} --- number 25, one per numbered
 step. The Model Context Protocol surface --- which exposes GNN's
@@ -2512,8 +2664,7 @@ two receipts sees the kind taxonomy behaving as described in
 sec.~\ref{sec:system_context}: same pipeline, same steps, per-kind
 rendering and execution reach.
 
-\subsubsection{Replaying the irregular observation
-example}\label{replaying-the-irregular-observation-example}
+\textbf{Replaying the irregular observation example}
 
 The calculation in sec.~\ref{sec:missing_reading} uses the analysis
 module \breaktt{src/gnn/analysis/linear\_diffusion.py}. With SciPy
@@ -2530,6 +2681,36 @@ gives the inputs and the expected scalar update. The interactive example
 in the same directory evaluates the closed form. Vary the sign of the
 final reading and check that the smoothed mean changes sign while its
 variance stays fixed.
+
+\textbf{Reproducing the threshold and sensor-choice experiments}
+
+The calculations in sec.~\ref{sec:threshold_detector} and
+sec.~\ref{sec:sign_plans} use explicit inputs to the analysis module
+\breaktt{threshold\_sensor.py}. Run the following from the repository
+root.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\ExtensionTok{uv}\NormalTok{ run }\AttributeTok{{-}{-}frozen} \AttributeTok{{-}{-}no{-}sync}\NormalTok{ python }\AttributeTok{{-}m}\NormalTok{ pytest }\DataTypeTok{\textbackslash{}}
+\NormalTok{    tests/analysis/test\_threshold\_sensor.py }\DataTypeTok{\textbackslash{}}
+\NormalTok{    tests/analysis/test\_sign\_projection.py }\AttributeTok{{-}q}
+\end{Highlighting}
+\end{Shaded}
+
+The tests integrate the continuous likelihood against the forecast and
+independently integrate the conditional report probabilities for
+correlated sensors. They check the crossing by bracketing it, test
+perfectly shared errors and compare the modal sequence to the
+first-action probabilities. The guide
+\breaktt{docs/gnn/advanced/threshold\_observations.md} includes a Python
+replay. Open the adjacent HTML file offline to vary delivery loss,
+correlation and precision. The continuous experiments use explicit
+parameters outside the parser. The finite models in the same directory
+pass through the strict GNN extractor. The projection test resolves each
+variable's ontology identifier, checks the source of every matrix and
+evaluates eq.~\ref{eq:sign_risk}. This test covers extraction and the
+mathematical calculation. Execution by generated programs requires
+separate evidence.
 
 \subsection{Checking declarations, translations and
 execution}\label{checking-declarations-translations-and-execution}
@@ -2680,9 +2861,9 @@ than failing the build.
 
 Because the variables file is regenerated before rendering, the counts
 in the rendered PDF track the repository state at the commit recorded in
-\breaktt{output/data/manuscript\_variables.json} (\texttt{4140e8acb}): a
-code change that alters, for example, the test inventory (791 test
-files, 8074 test functions) propagates into the prose on the next
+\breaktt{output/data/manuscript\_variables.json} (\texttt{873289e9e}): a
+code change that alters, for example, the test inventory (793 test
+files, 8087 test functions) propagates into the prose on the next
 regeneration without any manual editing.
 
 \subsection{What to preserve with a reported
@@ -2861,13 +3042,16 @@ extractor when the sampled covariance is positive definite. An irregular
 schedule has no equivalent single pair of transition and covariance
 matrices in general.
 
-Consider a sensor that reports only when a noisy measurement exceeds a
-threshold. Silence now provides a likelihood term. A useful extension
-would state the reporting law and test the posterior after an interval
-with no reports. Treating these absences as ordinary masked entries
-would lose information. Any future notation for sampling schedules must
-preserve the distinction between an externally scheduled omission and a
-state-dependent event.
+The threshold calculation in sec.~\ref{sec:threshold_detector} covers
+one scheduled attempt. Continuous monitoring raises a different
+question. An instrument may signal the first time a trajectory crosses a
+threshold. Even when the state at the end of the interval lies below
+that threshold, the path may have crossed it earlier. A continuous
+monitoring model needs a survival probability for the path and a law for
+missed transmissions. Repeated tests also require propagating the full
+conditional distribution or measuring the error introduced by an
+approximation. A fixed mask, a scheduled silent detector and a monitored
+interval therefore call for distinct observation models.
 
 \subsubsection{Evidence for a shared
 implementation}\label{evidence-for-a-shared-implementation}
@@ -2895,7 +3079,7 @@ separately so that the boundary between hand-written source and
 reproducible output stays explicit.
 
 The \texttt{src/} tree is the executable core of GNN. It is organized
-into 45 Python packages spanning 832 source files and roughly 249169
+into 45 Python packages spanning 833 source files and roughly 249399
 lines of code. Alongside these packages sit the 25 top-level step
 modules (0--24) that implement the numbered pipeline as thin
 orchestrators delegating into the packages, each module owning one stage
@@ -2934,7 +3118,7 @@ reproduction commands keeps reported numbers bound to what the code
 actually computes.
 
 The \texttt{docs/} tree is the prose and reference surface, comprising
-709 files of specification, tutorial, and design documentation for the
+714 files of specification, tutorial, and design documentation for the
 GNN language and its Active Inference grounding \citep{gnn2023}. It is
 the place to verify that a manuscript statement about GNN syntax or
 semantics matches the documented language rather than a convenient
