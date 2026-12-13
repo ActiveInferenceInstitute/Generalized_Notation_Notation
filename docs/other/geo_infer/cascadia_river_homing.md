@@ -233,6 +233,13 @@ law. The uninformative odor condition uses the same odor probabilities
 weight 1/4. The blocked environment sets both upstream and turn movement
 probabilities to zero. Each variant is a distinct model artifact.
 
+Read `exporter_status` for each model in the output of `homeward.py check`.
+In the December 12 design, `reference` and the custom `no_upstream` model
+use the `v2026.12.12` pin above. The `weak_odor` and `uniform_habit` presets
+retain their original exports at `15abd4b52c48a94390b421c75a145ab28c47de33`.
+The summary field `current_exporter` excludes these `retained_archive`
+entries. If every model is a retained preset, the field is `null`.
+
 For a mismatched pair, process A generates the cue and process B determines
 which moves can actually occur. The agent uses its own A and B to update its
 belief and its own C, D and E for preferences, initialization and habits.
