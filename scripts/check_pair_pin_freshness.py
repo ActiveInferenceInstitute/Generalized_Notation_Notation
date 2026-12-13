@@ -13,25 +13,26 @@ closes exactly that gap.
 
 The FEP bridge pair is content-checked, not just ancestry-checked. The FEP
 source pin (``specs/gnn-bridge-w2-source-custody/source-pin.json`` in the
-FEP companion checkout) records SHA-256 digests for GNN's declared
-notation-contract owners. The gate recomputes those digests at the GNN
-checkout and exits 2 when any owner differs. Ancestry remains a cheap
-pre-check for every pair; it cannot produce a green verdict over stale
-owner content.
+FEP companion checkout) records SHA-256 digests for both parties. With
+``--source-pin`` the gate recomputes each digest in the checkout that owns
+the file. The receipt keeps the GNN comparison under ``content`` and adds
+``fep_content`` for the companion. The ancestry check alone cannot detect
+changes to the listed files.
 
 Contract:
 
 1. every pair file must carry exactly ``repository``/``revision`` keys,
-   with a ``owner/repo`` slug and a 40-hex revision,
+   with an ``owner/repo`` slug and a 40-hex revision,
 2. the companion checkout must resolve a ``HEAD`` (the caller provides the
    checkout; this script performs no network access and no fetching),
 3. ``git merge-base --is-ancestor <pin> <head>`` is the ancestry pre-check:
    the pin may trail the companion default branch by any number of commits
    (the measured lag is reported, not enforced), but it must never leave
    the companion default branch's history,
-4. for the FEP bridge pair, every ``gnn.owners`` digest in the FEP source
-   pin must match the GNN checkout byte-for-byte; a mismatch names the
-   owner, the recorded digest and the actual digest,
+4. for a FEP bridge pair with ``--source-pin``, both ``gnn.owners`` and
+   ``fep_lean.owners`` must be nonempty. Each file must resolve inside its
+   own checkout and match the declared digest. Without a source pin the
+   check reports ancestry only,
 5. receipts are written even on failure, and the exit code is faithful:
    no retries, no fallbacks, no silent downgrades.
 
@@ -83,6 +84,16 @@ def _git(companion_dir: Path, *arguments: str) -> subprocess.CompletedProcess[st
     )
 
 
+def _unique_keys(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    """Refuse ambiguous declarations, including repeated owner paths."""
+    result: dict[str, Any] = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f"duplicate JSON key {key!r}")
+        result[key] = value
+    return result
+
+
 def _load_pair(pair_file: Path) -> dict[str, str]:
     """Load and validate one committed pair pin.
 
@@ -90,7 +101,9 @@ def _load_pair(pair_file: Path) -> dict[str, str]:
     pair file in the receipts before the process exits with code 2.
     """
     try:
-        pair = json.loads(pair_file.read_text(encoding="utf-8"))
+        pair = json.loads(
+            pair_file.read_text(encoding="utf-8"), object_pairs_hook=_unique_keys
+        )
     except (OSError, ValueError) as error:
         raise ValueError(f"pair file unreadable ({pair_file}): {error}") from error
     if not isinstance(pair, dict) or set(pair) != {"repository", "revision"}:
@@ -98,9 +111,13 @@ def _load_pair(pair_file: Path) -> dict[str, str]:
             f"pair file must have exactly repository/revision keys, "
             f"got {sorted(pair) if isinstance(pair, dict) else pair!r} ({pair_file})"
         )
-    if not _REPOSITORY_SLUG.fullmatch(pair["repository"]):
+    if not isinstance(pair["repository"], str) or not _REPOSITORY_SLUG.fullmatch(
+        pair["repository"]
+    ):
         raise ValueError(f"pair file has malformed repository slug ({pair_file})")
-    if not _REVISION.fullmatch(pair["revision"]):
+    if not isinstance(pair["revision"], str) or not _REVISION.fullmatch(
+        pair["revision"]
+    ):
         raise ValueError(f"pair file revision must be 40 hex characters ({pair_file})")
     return dict(repository=pair["repository"], revision=pair["revision"])
 
@@ -111,22 +128,19 @@ def _sha256(path: Path) -> str:
 
 
 def _check_owner_content(
-    gnn_root: Path, source_pin_path: Path
-) -> tuple[dict[str, Any], str | None]:
-    """Compare the FEP source pin's GNN owners with the GNN checkout bytes."""
-    try:
-        payload = json.loads(source_pin_path.read_text(encoding="utf-8"))
-    except (OSError, ValueError) as error:
-        return {}, f"source pin unreadable ({source_pin_path}): {error}"
-    if not isinstance(payload, dict) or payload.get("schema_version") != 1:
-        return {}, f"source pin has an unsupported schema ({source_pin_path})"
-    gnn = payload.get("gnn")
-    if not isinstance(gnn, dict):
-        return {}, f"source pin has no gnn binding ({source_pin_path})"
-    owners = gnn.get("owners")
+    root: Path, party: str, payload: dict[str, Any], source_pin_path: Path
+) -> dict[str, Any]:
+    """Check one party using only paths relative to its own checkout."""
+    binding = payload.get(party)
+    if not isinstance(binding, dict):
+        raise ValueError(f"source pin has no {party} binding ({source_pin_path})")
+    owners = binding.get("owners")
     if not isinstance(owners, dict) or not owners:
-        return {}, f"source pin has no gnn.owners mapping ({source_pin_path})"
+        raise ValueError(
+            f"source pin has no {party}.owners mapping ({source_pin_path})"
+        )
 
+    root = root.resolve()
     mismatches: list[dict[str, str]] = []
     matched = 0
     for owner, recorded in sorted(owners.items()):
@@ -135,10 +149,22 @@ def _check_owner_content(
             or not isinstance(recorded, str)
             or _DIGEST.fullmatch(recorded) is None
         ):
-            return {}, f"source pin has a malformed owner entry ({owner!r})"
+            raise ValueError(f"malformed {party} owner entry ({owner!r})")
         try:
-            actual = _sha256(gnn_root / owner)
-        except OSError as error:
+            path = root / owner
+            if (
+                not owner
+                or Path(owner).as_posix() != owner
+                or Path(owner).is_absolute()
+                or ".." in Path(owner).parts
+                or "\x00" in owner
+                or path.resolve() != path
+            ):
+                raise ValueError(f"invalid {party} owner path ({owner!r})")
+            if not path.is_file():
+                raise OSError("missing or not a regular file")
+            actual = _sha256(path)
+        except (OSError, RuntimeError) as error:
             mismatches.append(
                 {
                     "owner": owner,
@@ -151,15 +177,39 @@ def _check_owner_content(
             matched += 1
         else:
             mismatches.append({"owner": owner, "recorded": recorded, "actual": actual})
-    return (
-        {
-            "source_pin": str(source_pin_path),
-            "checked": len(owners),
-            "matched": matched,
-            "mismatches": mismatches,
-        },
-        None,
+    return {
+        "source_pin": str(source_pin_path),
+        "checked": len(owners),
+        "matched": matched,
+        "mismatches": mismatches,
+    }
+
+
+def _check_both_checkouts(
+    source_pin_path: Path, gnn_root: Path, companion_dir: Path
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    """Read the W2 manifest once so both checks use the same declaration."""
+    payload = json.loads(
+        source_pin_path.read_text(encoding="utf-8"), object_pairs_hook=_unique_keys
     )
+    if (
+        not isinstance(payload, dict)
+        or type(payload.get("schema_version")) is not int
+        or payload["schema_version"] != 1
+    ):
+        raise ValueError(f"source pin has an unsupported schema ({source_pin_path})")
+    return (
+        _check_owner_content(gnn_root, "gnn", payload, source_pin_path),
+        _check_owner_content(companion_dir, "fep_lean", payload, source_pin_path),
+    )
+
+
+def _comparisons(entry: dict[str, Any]) -> list[tuple[str, dict[str, Any]]]:
+    return [
+        (label, entry[key])
+        for label, key in (("GNN", "content"), ("FEP", "fep_content"))
+        if entry.get(key)
+    ]
 
 
 def _check_pair(
@@ -180,6 +230,7 @@ def _check_pair(
         "status": "operational",
         "note": None,
         "content": None,
+        "fep_content": None,
     }
     try:
         pair = _load_pair(pair_file)
@@ -224,23 +275,24 @@ def _check_pair(
         and source_pin_path is not None
         and gnn_root is not None
     ):
-        content, error = _check_owner_content(gnn_root, source_pin_path)
-        if error is not None:
+        try:
+            entry["content"], entry["fep_content"] = _check_both_checkouts(
+                source_pin_path, gnn_root, companion_dir
+            )
+        except (OSError, ValueError) as error:
             entry["status"] = "usage"
-            entry["note"] = error
+            entry["note"] = str(error)
         else:
-            entry["content"] = content
-            if content["mismatches"]:
+            drift = [
+                f"{label} {len(report['mismatches'])}/{report['checked']}"
+                for label, report in _comparisons(entry)
+                if report["mismatches"]
+            ]
+            if drift:
                 entry["status"] = "stale"
+                reason = "owner content drift: " + ", ".join(drift)
                 entry["note"] = (
-                    f"owner content drift: {len(content['mismatches'])} of "
-                    f"{content['checked']} GNN owners differ from the FEP "
-                    f"source pin"
-                )
-            elif entry["status"] == "stale":
-                entry["note"] = (
-                    "pinned revision is not an ancestor of companion HEAD; "
-                    "bound owner content matches"
+                    f"{entry['note']}. {reason}" if entry["note"] else reason
                 )
     return entry
 
@@ -269,15 +321,14 @@ def _print_entry(entry: dict[str, Any]) -> None:
     )
     if entry["note"]:
         print(f"             note: {entry['note']}")
-    content = entry.get("content")
-    if content:
+    for label, content in _comparisons(entry):
         print(
-            f"             content: {content['matched']}/{content['checked']} "
+            f"             {label} content: {content['matched']}/{content['checked']} "
             f"bound owners match"
         )
         for mismatch in content["mismatches"]:
             print(
-                f"             owner drift: {mismatch['owner']} "
+                f"             {label} owner drift: {mismatch['owner']} "
                 f"recorded={mismatch['recorded']} actual={mismatch['actual']}"
             )
 
@@ -307,8 +358,8 @@ def _parse_args() -> argparse.Namespace:
         type=Path,
         default=None,
         help=(
-            "FEP source-pin JSON whose gnn.owners digests are compared with "
-            "the GNN checkout; applies to the fep_formal pair"
+            "W2 source pin with gnn.owners and fep_lean.owners for "
+            "the fep_formal pair. Omit for ancestry only."
         ),
     )
     parser.add_argument(
@@ -366,13 +417,9 @@ def main() -> int:
 
     if stale:
         for entry in stale:
-            content = entry.get("content")
-            if content and content["mismatches"]:
+            if any(report["mismatches"] for _, report in _comparisons(entry)):
                 print(
-                    f"RE-FREEZE REQUIRED: {entry['pair_file']} owner content "
-                    f"disagrees with the FEP source pin "
-                    f"({len(content['mismatches'])} of {content['checked']} "
-                    f"GNN owners)",
+                    f"RE-FREEZE REQUIRED: {entry['pair_file']} {entry['note']}",
                     file=sys.stderr,
                 )
                 continue
@@ -405,9 +452,11 @@ def main() -> int:
         return EXIT_OPERATIONAL
     if receipt_error is not None:
         return EXIT_OPERATIONAL
+    checked = sum(
+        report["checked"] for entry in entries for _, report in _comparisons(entry)
+    )
     print(
-        f"exit 0: all {len(entries)} checked pair pin(s) are fresh and every "
-        f"bound owner matches"
+        f"exit 0: {len(entries)} pair pin(s) reachable, {checked} owner digest(s) verified"
     )
     return EXIT_FRESH
 
