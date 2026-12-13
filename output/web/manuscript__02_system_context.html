@@ -1051,7 +1051,7 @@ core set — from minimal <code>markov_chain.md</code> and
 populate the basics, precision, structured, gridworld, and scaling-study
 corpora. The kind composes upward as well: multiple independent state
 factors (a factored model), per-level and per-agent matrix declarations
-(sec. <a href="#sec:structural_variants">3.2.3</a>), and Dirichlet
+(sec. <a href="#sec:structural_variants">3.2.4</a>), and Dirichlet
 priors that turn a declared matrix into a learned latent (sec. <a
 href="manuscript__06_limitations_and_next_steps.html#sec:limitations_next_steps">7</a>) are all extensions of this
 same categorical substrate.</p>
@@ -1077,8 +1077,48 @@ once human-readable, diffable under version control, and unambiguous to
 a parser — the property that makes the declared source contract
 inspectable; numerical replay also depends on the chosen inference and
 runtime configuration.</p>
-<h3 data-number="3.2.2" id="the-continuous-linear-gaussian-kind"><span
-class="header-section-number">3.2.2</span> The Continuous
+<h3 data-number="3.2.2"
+id="three-distinct-free-energy-functionals"><span
+class="header-section-number">3.2.2</span> Three distinct free energy
+functionals</h3>
+<p>The Step 10 vocabulary distinguishes
+<code>VariationalFreeEnergy</code> (VFE),
+<code>ExpectedFreeEnergy</code> (EFE) and
+<code>GeneralizedFreeEnergy</code> (GFE). For fixed observations with
+positive evidence, eq. <a href="#eq:vfe">6</a> bounds negative log
+evidence from above. The prospective score in eq. <a
+href="#eq:efe">7</a> uses predictive beliefs. A backend that maximizes a
+negative score must declare its sign, preference scale and information
+terms before its output can be compared with that score.</p>
+<p>For a finite GFE example following <span class="citation"
+data-cites="parr2019generalised">(<a href="index.html#ref-parr2019generalised"
+role="doc-biblioref">Parr and Friston 2019</a>, eqs. 19–20)</span>, fix
+a policy and a future step. Let <span class="math inline">\(r\)</span>
+be the predicted state law, <span class="math inline">\(q\)</span> a
+candidate state law, <span class="math inline">\(A\)</span> the
+likelihood and <span class="math inline">\(c\)</span> a preferred
+outcome law. Use natural logarithms and assume <span
+class="math inline">\(q\)</span> has support within that of <span
+class="math inline">\(r\)</span> and <span
+class="math inline">\(Aq\)</span> within that of <span
+class="math inline">\(c\)</span>. The future contribution is</p>
+<p><span id="eq:gfe_future"><span class="math display">\[J_{\pi,\tau}(q)
+= D_{\mathrm{KL}}(q\|r)
++ D_{\mathrm{KL}}(Aq\|c) + \sum_s q(s) H(A_{\cdot
+s}).\qquad{(9)}\]</span></span></p>
+<p>The first term measures state complexity. Risk and ambiguity use the
+candidate <span class="math inline">\(q\)</span>. At <span
+class="math inline">\(q=r\)</span>, with the same likelihood and
+preferences, this contribution equals the corresponding EFE term in
+eq. <a href="#eq:efe">7</a> when the information term uses the
+conditional law induced by <span class="math inline">\(r\)</span> and
+<span class="math inline">\(A\)</span>. The full GFE also combines
+observed contributions and future contributions under the policy weights
+and includes the divergence of those weights from the policy prior. An
+ontology annotation identifies the objective. It makes no assertion that
+a backend evaluates it.</p>
+<h3 data-number="3.2.3" id="the-continuous-linear-gaussian-kind"><span
+class="header-section-number">3.2.3</span> The Continuous
 Linear-Gaussian Kind</h3>
 <p>A file whose <code>StateSpaceBlock</code> declares <code>F</code>,
 <code>H</code>, <code>Q</code>, <code>R</code> together with
@@ -1090,9 +1130,9 @@ class="math inline">\(y_t \in \mathbb{R}^m\)</span> reads it out
 linearly.</p>
 <p><span id="eq:lgssm_state"><span class="math display">\[x_1 \sim
 \mathcal{N}(\mu_0,\, \Sigma_0), \qquad x_t = F\, x_{t-1} + u_{t-1} +
-w_t, \qquad w_t \sim \mathcal{N}(0,\, Q)\qquad{(9)}\]</span></span></p>
+w_t, \qquad w_t \sim \mathcal{N}(0,\, Q)\qquad{(10)}\]</span></span></p>
 <p><span id="eq:lgssm_obs"><span class="math display">\[y_t = H\, x_t +
-v_t, \qquad v_t \sim \mathcal{N}(0,\, R)\qquad{(10)}\]</span></span></p>
+v_t, \qquad v_t \sim \mathcal{N}(0,\, R)\qquad{(11)}\]</span></span></p>
 <p>Here <code>F</code> is the state-transition matrix, <code>H</code>
 the observation matrix, <code>Q</code> the process-noise covariance, and
 <code>R</code> the observation-noise covariance; <code>prior_mean</code>
@@ -1117,7 +1157,7 @@ on beliefs: the controller steers the filtered posterior mean toward the
 preferred state.</p>
 <p><span id="eq:closed_loop"><span class="math display">\[u_t \;=\; k
 \,\bigl(\mu^\star - \mu_t\bigr), \qquad \mu_t = \mathbb{E}\!\left[x_t
-\,\middle|\, y_{1:t}\right]\qquad{(11)}\]</span></span></p>
+\,\middle|\, y_{1:t}\right]\qquad{(12)}\]</span></span></p>
 <p>This is how
 <code>input/gnn_files/continuous/continuous_navigation.md</code> is
 built: a two-dimensional navigator whose position persists between steps
@@ -1134,8 +1174,8 @@ which names the state-transition matrix here and the variational free
 energy in eq. <a href="#eq:vfe">6</a> — and sec. <a
 href="manuscript__98_symbols_glossary.html#sec:symbols_glossary">9</a> resolves that collision by scoping
 each symbol table to its kind.</p>
-<h3 data-number="3.2.3" id="sec:structural_variants"><span
-class="header-section-number">3.2.3</span> Multi-Agent, Hierarchical,
+<h3 data-number="3.2.4" id="sec:structural_variants"><span
+class="header-section-number">3.2.4</span> Multi-Agent, Hierarchical,
 and Structural Kinds</h3>
 <p>The remaining kinds are structural compositions of the two
 parameterization vocabularies above, and the classifier recognizes each
@@ -1204,8 +1244,8 @@ above — rather than as a separately renderable kind. The corpus
 directory is part of the tree so that autonomous runs have a bounded,
 inspectable home, and its emptiness is a fact of the current release
 rather than an omission of the documentation.</p>
-<h3 data-number="3.2.4" id="reading-exemplars-by-kind"><span
-class="header-section-number">3.2.4</span> Reading Exemplars by
+<h3 data-number="3.2.5" id="reading-exemplars-by-kind"><span
+class="header-section-number">3.2.5</span> Reading Exemplars by
 Kind</h3>
 <p>Each kind is best understood through a specification that exercises
 it, and the corpus pairs every kind with at least one canonical
@@ -1232,8 +1272,8 @@ reads as a literal transcription of eq. <a href="#eq:vfe">6</a> and
 eq. <a href="#eq:efe">7</a> into declared variables and edges.</p>
 <p>The continuous canonical is
 <code>input/gnn_files/continuous/continuous_navigation.md</code> (eq. <a
-href="#eq:lgssm_state">9</a> through eq. <a
-href="#eq:closed_loop">11</a>). Its <code>StateSpaceBlock</code>
+href="#eq:lgssm_state">10</a> through eq. <a
+href="#eq:closed_loop">12</a>). Its <code>StateSpaceBlock</code>
 declares no categorical tensors at all: <code>x[2,1]</code> and
 <code>y[2,1]</code> are the Gaussian state and observation,
 <code>F[2,2]</code>, <code>H[2,2]</code>, <code>Q[2,2]</code>, and
@@ -1245,12 +1285,12 @@ initial belief, and <code>goal_mean[2]</code> and
 identity dynamics and identity readout, diagonal process and observation
 noise, a prior centered on the origin, a preferred position, and the
 proportional gain — and the <code>Equations</code> section restates
-eq. <a href="#eq:lgssm_state">9</a>, eq. <a href="#eq:lgssm_obs">10</a>,
-and eq. <a href="#eq:closed_loop">11</a> as the model’s declared
-dynamics. Nothing about the file is a discretized stand-in for a POMDP;
-it is a linear-Gaussian model by declaration, which is what lets the
-classifier label it <code>CONTINUOUS</code> and the continuous-capable
-backends render it natively.</p>
+eq. <a href="#eq:lgssm_state">10</a>, eq. <a
+href="#eq:lgssm_obs">11</a>, and eq. <a href="#eq:closed_loop">12</a> as
+the model’s declared dynamics. Nothing about the file is a discretized
+stand-in for a POMDP; it is a linear-Gaussian model by declaration,
+which is what lets the classifier label it <code>CONTINUOUS</code> and
+the continuous-capable backends render it natively.</p>
 <p>The composed kinds show their structure in their key names.
 <code>input/gnn_files/multiagent/stigmergic_swarm.md</code> declares
 <code>A_agent1[4,9]</code>, <code>B_agent1[9,9,4]</code>,
@@ -1269,8 +1309,8 @@ through RxInfer.jl. In every case the classification is a mechanical
 reading of the declared names, which is the property that keeps the
 taxonomy honest: a file is its kind because of what it declares, not
 because of where it sits.</p>
-<h3 data-number="3.2.5" id="what-the-kind-classification-governs"><span
-class="header-section-number">3.2.5</span> What the Kind Classification
+<h3 data-number="3.2.6" id="what-the-kind-classification-governs"><span
+class="header-section-number">3.2.6</span> What the Kind Classification
 Governs</h3>
 <p>The classification is not an annotation a report displays and
 forgets; it governs observable pipeline behavior at each stage that
@@ -1325,7 +1365,7 @@ of <code>src/gnn/STEP_INDEX.md</code>, which mirrors the live step
 registry. Parsing (Step 3) precedes many later steps. Optional artifact
 enrichments are documented separately and are not shown as required
 edges. The figure is generated from <code>src/gnn/STEP_INDEX.md</code>
-at commit <code>77901aa5e</code>; its footer restates the step count,
+at commit <code>7b21c38ae</code>; its footer restates the step count,
 the number of required prerequisites, and the layout rule.</figcaption>
 </figure>
 <p>The per-step responsibilities are enumerated in tbl. <a
@@ -1520,7 +1560,7 @@ projections. The executable node summarizes 12 of 12 registered render
 targets with implemented Step 12 execution adapters and previews three
 by name; execution depends on runtime readiness, admitted model kind,
 and a successful source-bound run receipt. Counts are producer tokens at
-commit <code>77901aa5e</code>, and the panel is generated by
+commit <code>7b21c38ae</code>, and the panel is generated by
 <code>scripts/manuscript_fig_triple_play.py</code>. Take-away: a model
 is authored once and then read, seen, and run from that single
 source.</figcaption>
