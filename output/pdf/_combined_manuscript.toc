@@ -30,35 +30,38 @@
 \contentsline {subsection}{\numberline {4.4}Which models can a runtime execute?}{21}{subsection.4.4}%
 \contentsline {subsubsection}{\numberline {4.4.1}What a runtime receipt can establish}{21}{subsubsection.4.4.1}%
 \contentsline {subsubsection}{\numberline {4.4.2}Comparing a filter with a trajectory sampler}{22}{subsubsection.4.4.2}%
+\contentsline {subsubsection}{\numberline {4.4.3}Changing the observation schedule without changing the process}{22}{subsubsection.4.4.3}%
 \contentsline {subsection}{\numberline {4.5}Recording long runs, checkpoints and recovery}{22}{subsection.4.5}%
-\contentsline {subsection}{\numberline {4.6}Tracing results from execution to report}{23}{subsection.4.6}%
-\contentsline {subsection}{\numberline {4.7}Binding manuscript claims to source revisions}{23}{subsection.4.7}%
-\contentsline {subsubsection}{\numberline {4.7.1}Processing large collections in bounded batches}{23}{subsubsection.4.7.1}%
-\contentsline {section}{\numberline {5}What the implementation evidence establishes}{24}{section.5}%
-\contentsline {subsection}{\numberline {5.1}What the paired sensor calculations test}{24}{subsection.5.1}%
-\contentsline {subsection}{\numberline {5.2}Where the example library exercises each backend}{24}{subsection.5.2}%
-\contentsline {subsection}{\numberline {5.3}Testing semantic fidelity and numerical agreement}{26}{subsection.5.3}%
-\contentsline {subsection}{\numberline {5.4}Keeping generated commentary separate from source}{27}{subsection.5.4}%
-\contentsline {subsection}{\numberline {5.5}What repository counts measure}{27}{subsection.5.5}%
-\contentsline {subsection}{\numberline {5.6}How to qualify a scientific claim}{27}{subsection.5.6}%
-\contentsline {section}{\numberline {6}Reproducing a model and its published results}{29}{section.6}%
-\contentsline {subsection}{\numberline {6.1}A minimal run from a clean checkout}{29}{subsection.6.1}%
-\contentsline {subsection}{\numberline {6.2}Checking declarations, translations and execution}{29}{subsection.6.2}%
-\contentsline {subsection}{\numberline {6.3}Rebuilding the manuscript from a recorded revision}{30}{subsection.6.3}%
-\contentsline {subsection}{\numberline {6.4}What to preserve with a reported result}{31}{subsection.6.4}%
-\contentsline {section}{\numberline {7}Limits of the implementation and research directions}{32}{section.7}%
-\contentsline {subsection}{\numberline {7.1}Where comparisons remain incomplete}{32}{subsection.7.1}%
-\contentsline {subsection}{\numberline {7.2}What a new model family must demonstrate}{32}{subsection.7.2}%
-\contentsline {subsubsection}{\numberline {7.2.1}Nonlinear sensors and particle approximations}{33}{subsubsection.7.2.1}%
-\contentsline {subsubsection}{\numberline {7.2.2}Switching dynamics and coupled latent processes}{33}{subsubsection.7.2.2}%
-\contentsline {subsubsection}{\numberline {7.2.3}Sampling intervals and continuous time}{33}{subsubsection.7.2.3}%
-\contentsline {subsubsection}{\numberline {7.2.4}Evidence for a shared implementation}{33}{subsubsection.7.2.4}%
-\contentsline {section}{\numberline {8}Source files and independent calculations}{34}{section.8}%
-\contentsline {subsection}{\numberline {8.1}How packages expose their interfaces}{34}{subsection.8.1}%
-\contentsline {subsection}{\numberline {8.2}Which files a reader should edit}{35}{subsection.8.2}%
-\contentsline {subsection}{\numberline {8.3}Recomputing the graphical abstracts}{35}{subsection.8.3}%
-\contentsline {section}{\numberline {9}Notation across model families and objectives}{38}{section.9}%
-\contentsline {subsection}{\numberline {9.1}How written sections encode a model}{38}{subsection.9.1}%
-\contentsline {subsection}{\numberline {9.2}Distinguishing mathematical roles by context}{39}{subsection.9.2}%
-\contentsline {subsection}{\numberline {9.3}Connecting symbols to ontology terms and software}{40}{subsection.9.3}%
-\contentsline {section}{\numberline {10}References}{41}{section.10}%
+\contentsline {subsection}{\numberline {4.6}Tracing results from execution to report}{22}{subsection.4.6}%
+\contentsline {subsection}{\numberline {4.7}Binding manuscript claims to source revisions}{24}{subsection.4.7}%
+\contentsline {subsubsection}{\numberline {4.7.1}Processing large collections in bounded batches}{24}{subsubsection.4.7.1}%
+\contentsline {section}{\numberline {5}What the implementation evidence establishes}{25}{section.5}%
+\contentsline {subsection}{\numberline {5.1}What the paired sensor calculations test}{25}{subsection.5.1}%
+\contentsline {subsection}{\numberline {5.2}What can be inferred at a time with no reading?}{25}{subsection.5.2}%
+\contentsline {subsection}{\numberline {5.3}Where the example library exercises each backend}{25}{subsection.5.3}%
+\contentsline {subsection}{\numberline {5.4}Testing semantic fidelity and numerical agreement}{26}{subsection.5.4}%
+\contentsline {subsection}{\numberline {5.5}Keeping generated commentary separate from source}{28}{subsection.5.5}%
+\contentsline {subsection}{\numberline {5.6}What repository counts measure}{29}{subsection.5.6}%
+\contentsline {subsection}{\numberline {5.7}How to qualify a scientific claim}{29}{subsection.5.7}%
+\contentsline {section}{\numberline {6}Reproducing a model and its published results}{31}{section.6}%
+\contentsline {subsection}{\numberline {6.1}A minimal run from a clean checkout}{31}{subsection.6.1}%
+\contentsline {subsubsection}{\numberline {6.1.1}Replaying the irregular observation example}{31}{subsubsection.6.1.1}%
+\contentsline {subsection}{\numberline {6.2}Checking declarations, translations and execution}{31}{subsection.6.2}%
+\contentsline {subsection}{\numberline {6.3}Rebuilding the manuscript from a recorded revision}{32}{subsection.6.3}%
+\contentsline {subsection}{\numberline {6.4}What to preserve with a reported result}{33}{subsection.6.4}%
+\contentsline {section}{\numberline {7}Limits of the implementation and research directions}{34}{section.7}%
+\contentsline {subsection}{\numberline {7.1}Where comparisons remain incomplete}{34}{subsection.7.1}%
+\contentsline {subsection}{\numberline {7.2}What a new model family must demonstrate}{34}{subsection.7.2}%
+\contentsline {subsubsection}{\numberline {7.2.1}Nonlinear sensors and particle approximations}{35}{subsubsection.7.2.1}%
+\contentsline {subsubsection}{\numberline {7.2.2}Switching dynamics and coupled latent processes}{35}{subsubsection.7.2.2}%
+\contentsline {subsubsection}{\numberline {7.2.3}What changes when sampling depends on the state?}{35}{subsubsection.7.2.3}%
+\contentsline {subsubsection}{\numberline {7.2.4}Evidence for a shared implementation}{35}{subsubsection.7.2.4}%
+\contentsline {section}{\numberline {8}Source files and independent calculations}{36}{section.8}%
+\contentsline {subsection}{\numberline {8.1}How packages expose their interfaces}{36}{subsection.8.1}%
+\contentsline {subsection}{\numberline {8.2}Which files a reader should edit}{37}{subsection.8.2}%
+\contentsline {subsection}{\numberline {8.3}Recomputing the graphical abstracts}{37}{subsection.8.3}%
+\contentsline {section}{\numberline {9}Notation across model families and objectives}{40}{section.9}%
+\contentsline {subsection}{\numberline {9.1}How written sections encode a model}{40}{subsection.9.1}%
+\contentsline {subsection}{\numberline {9.2}Distinguishing mathematical roles by context}{41}{subsection.9.2}%
+\contentsline {subsection}{\numberline {9.3}Connecting symbols to ontology terms and software}{42}{subsection.9.3}%
+\contentsline {section}{\numberline {10}References}{43}{section.10}%

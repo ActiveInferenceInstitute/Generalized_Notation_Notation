@@ -1,4 +1,4 @@
-\begin{thebibliography}{26}
+\begin{thebibliography}{28}
 \providecommand{\natexlab}[1]{#1}
 \providecommand{\url}[1]{\texttt{#1}}
 \expandafter\ifx\csname urlstyle\endcsname\relax
@@ -141,6 +141,12 @@ Ryan Smith, Karl~J. Friston, and Christopher~J. Whyte.
 \newblock \emph{Journal of Mathematical Psychology}, 107:\penalty0 102632, 2022.
 \newblock \doi{10.1016/j.jmp.2021.102632}.
 
+\bibitem[Särkkä and Solin(2019)]{sarkkasolin2019}
+Simo Särkkä and Arno Solin.
+\newblock \emph{Applied Stochastic Differential Equations}.
+\newblock Cambridge University Press, 2019.
+\newblock \doi{10.1017/9781108186735}.
+
 \bibitem[Särkkä and Svensson(2023)]{sarkka2023}
 Simo Särkkä and Lennart Svensson.
 \newblock \emph{Bayesian Filtering and Smoothing}.
@@ -151,6 +157,12 @@ Simo Särkkä and Lennart Svensson.
 Sean Talts, Michael Betancourt, Daniel Simpson, Aki Vehtari, and Andrew Gelman.
 \newblock Validating {Bayesian} inference algorithms with simulation-based calibration, 2018.
 \newblock URL \url{https://arxiv.org/abs/1804.06788}.
+
+\bibitem[Van~Loan(1978)]{vanloan1978}
+Charles~F. Van~Loan.
+\newblock Computing integrals involving the matrix exponential.
+\newblock \emph{IEEE Transactions on Automatic Control}, 23\penalty0 (3):\penalty0 395--404, 1978.
+\newblock \doi{10.1109/TAC.1978.1101743}.
 
 \bibitem[Wilson et~al.(2017)Wilson, Bryan, Cranston, Kitzes, Nederbragt, and Teal]{wilson2017}
 Greg Wilson, Jennifer Bryan, Karen Cranston, Justin Kitzes, Lex Nederbragt, and Tracy~K. Teal.

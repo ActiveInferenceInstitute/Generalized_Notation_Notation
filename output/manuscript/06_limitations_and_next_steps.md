@@ -24,15 +24,11 @@ Consider $y_t=x_t^2+v_t$ with a symmetric state prior and independent Gaussian n
 
 A discrete regime can select the matrices of a continuous process [@ghahramani2000]. State whether the incoming or outgoing regime chooses the transition and whether it also switches the observation noise. For a short sequence, enumerate regime paths, run conditional Gaussian filters and sum the path likelihoods with their prior weights. Interchanging the regime timing should change an asymmetric example. A classification that recognises both kinds of variable is insufficient evidence that a renderer preserves this coupling.
 
-### Sampling intervals and continuous time
+### What changes when sampling depends on the state?
 
-A model written at one sampling interval needs a rule for changing the interval. For a time-homogeneous diffusion with linear drift matrix $M$ and instantaneous noise covariance $W$, the exact discrete transition over an interval $h$ has
+The calculation in [@sec:irregular_sampling] covers passive linear diffusions observed according to a fixed schedule. The analysis routine can evaluate an irregular sequence directly. For a regular interval it can supply a parameter mapping to the existing continuous extractor when the sampled covariance is positive definite. An irregular schedule has no equivalent single pair of transition and covariance matrices in general.
 
-$$
-F_h=\exp(Mh),\qquad Q_h=\int_0^h \exp(Ms)\,W\,\exp(M^\top s)\,ds .
-$$ {#eq:diffusion}
-
-With independent increments, composing two steps of duration $h$ gives $F_{2h}=F_h^2$ and $Q_{2h}=F_h Q_h F_h^\top+Q_h$ [@sarkka2023]. The oscillator in [@eq:oscillator] uses a specified Euler step. Treating that step as an exact flow would impose a different model. An extension for irregular sampling would need to record the discretisation choice, time units and treatment of missing measurements.
+Consider a sensor that reports only when a noisy measurement exceeds a threshold. Silence now provides a likelihood term. A useful extension would state the reporting law and test the posterior after an interval with no reports. Treating these absences as ordinary masked entries would lose information. Any future notation for sampling schedules must preserve the distinction between an externally scheduled omission and a state-dependent event.
 
 ### Evidence for a shared implementation
 

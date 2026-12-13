@@ -953,29 +953,23 @@ regime timing should change an asymmetric example. A classification that
 recognises both kinds of variable is insufficient evidence that a
 renderer preserves this coupling.</p>
 <h3 data-number="7.2.3"
-id="sampling-intervals-and-continuous-time"><span
-class="header-section-number">7.2.3</span> Sampling intervals and
-continuous time</h3>
-<p>A model written at one sampling interval needs a rule for changing
-the interval. For a time-homogeneous diffusion with linear drift matrix
-<span class="math inline">\(M\)</span> and instantaneous noise
-covariance <span class="math inline">\(W\)</span>, the exact discrete
-transition over an interval <span class="math inline">\(h\)</span>
-has</p>
-<p><span id="eq:diffusion"><span
-class="math display">\[F_h=\exp(Mh),\qquad Q_h=\int_0^h
-\exp(Ms)\,W\,\exp(M^\top s)\,ds .\qquad{(17)}\]</span></span></p>
-<p>With independent increments, composing two steps of duration <span
-class="math inline">\(h\)</span> gives <span
-class="math inline">\(F_{2h}=F_h^2\)</span> and <span
-class="math inline">\(Q_{2h}=F_h Q_h F_h^\top+Q_h\)</span> <span
-class="citation" data-cites="sarkka2023">(<a href="index.html#ref-sarkka2023"
-role="doc-biblioref">Särkkä and Svensson 2023</a>)</span>. The
-oscillator in eq. <a href="manuscript__02_system_context.html#eq:oscillator">5</a> uses a specified Euler
-step. Treating that step as an exact flow would impose a different
-model. An extension for irregular sampling would need to record the
-discretisation choice, time units and treatment of missing
-measurements.</p>
+id="what-changes-when-sampling-depends-on-the-state"><span
+class="header-section-number">7.2.3</span> What changes when sampling
+depends on the state?</h3>
+<p>The calculation in sec. <a href="manuscript__03_methods.html#sec:irregular_sampling">4.4.3</a>
+covers passive linear diffusions observed according to a fixed schedule.
+The analysis routine can evaluate an irregular sequence directly. For a
+regular interval it can supply a parameter mapping to the existing
+continuous extractor when the sampled covariance is positive definite.
+An irregular schedule has no equivalent single pair of transition and
+covariance matrices in general.</p>
+<p>Consider a sensor that reports only when a noisy measurement exceeds
+a threshold. Silence now provides a likelihood term. A useful extension
+would state the reporting law and test the posterior after an interval
+with no reports. Treating these absences as ordinary masked entries
+would lose information. Any future notation for sampling schedules must
+preserve the distinction between an externally scheduled omission and a
+state-dependent event.</p>
 <h3 data-number="7.2.4" id="evidence-for-a-shared-implementation"><span
 class="header-section-number">7.2.4</span> Evidence for a shared
 implementation</h3>
