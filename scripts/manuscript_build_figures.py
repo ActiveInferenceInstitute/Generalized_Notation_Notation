@@ -93,6 +93,13 @@ _FIGURES = [
         "The two initial states have equal expected sensor readings at first. After one transition, one difference falls below zero and the other rises above it.",
     ),
     (
+        "fig:readout_choice",
+        "manuscript_fig_sign_readout.py",
+        "gnn_atlas_readout.png",
+        "The continuous model crosses indifference before the sign chain. At twice the alarm weight, "
+        "the red line favors the bypass while the dashed black line favors the ordinary link.",
+    ),
+    (
         "fig:graphical_abstract",
         "manuscript_fig_graphical_abstract.py",
         "gnn_graphical_abstract.png",
@@ -180,6 +187,11 @@ _FIGURES = [
 # against HEAD (``check_manuscript_tokens --strict``) — a figure built from a
 # source the prose does not describe fails instead of shipping.
 _FIGURE_SOURCES: dict[str, tuple[str, ...]] = {
+    "fig:readout_choice": (
+        "docs/gnn/advanced/clocked_projection.md",
+        "src/gnn/analysis/clocked_detector.py",
+        "scripts/manuscript_fig_sign_readout.py",
+    ),
     "fig:atlas_cover": (
         "input/gnn_files/basics/static_perception.md",
         "input/gnn_files/continuous/damped_oscillator_bias.md",

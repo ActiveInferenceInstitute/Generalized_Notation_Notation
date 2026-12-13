@@ -1,3 +1,9 @@
+---
+author: "Daniel Ari Friedman"
+institute: "Active Inference Institute"
+subject: "Active Inference Institute"
+---
+
 # Notation across model families and objectives {#sec:symbols_glossary}
 
 This glossary defines the Generalized Notation Notation (GNN) language constructs

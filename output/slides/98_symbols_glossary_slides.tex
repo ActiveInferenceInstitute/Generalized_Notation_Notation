@@ -243,11 +243,14 @@
 \@ifundefined{xmpquote}{\newcommand{\xmpquote}[1]{#1}}{}
 \makeatother
 \hypersetup{
+  pdfauthor={Daniel Ari Friedman},
+  pdfsubject={Active Inference Institute},
   hidelinks,
   pdfcreator={LaTeX via pandoc}}
 
-\author{\texorpdfstring{}{}}
+\author{\texorpdfstring{Daniel Ari Friedman}{Daniel Ari Friedman}}
 \date{}
+\institute{Active Inference Institute}
 
 % GNN print palette
 \definecolor{GNNInk}{HTML}{131313}
@@ -527,7 +530,7 @@ state-transition matrix of the linear-Gaussian model
 \texttt{G} & Discrete kind: a policy's total expected free energy over
 the planning horizon (eq.~14) (Da Costa et al. 2020). \\
 \(J_{\pi,\tau}\) & Discrete kind. One future contribution to generalized
-free energy at a given policy and time (eq.~16). \\
+free energy at a given policy and time (eq.~17). \\
 \texttt{\texorpdfstring{\ensuremath{\gamma}}{gamma}} & Discrete kind: policy precision, scaling the expected free
 energy term in the policy posterior (eq.~15). \\
 \texttt{t} & Discrete time step; the horizon \(T\) bounds the product in

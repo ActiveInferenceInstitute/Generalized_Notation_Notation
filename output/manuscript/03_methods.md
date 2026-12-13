@@ -1,3 +1,9 @@
+---
+author: "Daniel Ari Friedman"
+institute: "Active Inference Institute"
+subject: "Active Inference Institute"
+---
+
 # From written assumptions to executable models {#sec:methods}
 
 The GeneralizedNotationNotation (GNN) method carries a plain-text model specification through source-processing transformations, bounded execution, and reporting. Parsing and code generation can be deterministic for fixed inputs and configuration; inference may involve stochastic sampling and depends on the runtime, dtype, and seed. The processing pipeline is organized into 25 numbered steps (steps 0–24), each implemented as a standalone module with a single responsibility. The methods below describe the path that a model travels from notation to executable cognitive model and back to analyzed results, and they state that path per model kind wherever the kinds part ways: the pipeline's plumbing is kind-agnostic, but rendering and execution are kind-aware by design. Every quantity reported in this section is produced from the live repository rather than asserted by hand; the closing subsection makes that contract explicit.
@@ -144,6 +150,47 @@ The first noise increment evolves during the second interval. Adding the two cov
 
 For measurements at increasing times, we apply [@eq:filter] with the sampled transition for each gap. A fixed observation mask selects rows of the observation matrix and the corresponding principal submatrix of the sensor covariance. With no reading, the prediction becomes the filtered distribution. A backward pass then conditions earlier states on the subsequent data [@rauch1965]. This analysis assumes that the schedule itself carries no information about the state. A detector that stops reporting when a signal crosses a threshold would require a different likelihood.
 
+### What a silent detector reveals about a continuous state {#sec:threshold_detector}
+
+Suppose a measurement was scheduled. A working detector sends an alarm exactly when $V=X+\epsilon>T$. The forecast $X\sim\mathcal{N}(m,s^2)$ and the measurement noise $\epsilon\sim\mathcal{N}(0,r^2)$ are independent, with $s,r>0$. The channel fails independently with probability $p$. We observe only whether an alarm arrived. Write $\Phi$ and $\phi$ for the standard normal distribution function and density. The probability of silence at a given state and its marginal probability are
+
+$$
+\begin{aligned}
+P(\text{silence}\mid X=x)&=p+(1-p)\Phi((T-x)/r),\\
+Z=P(\text{silence})&=p+(1-p)\Phi(a),\quad
+a=(T-m)/L,\quad L=\sqrt{s^2+r^2}.
+\end{aligned}
+$$ {#eq:silence}
+
+The probability that the channel worked given silence is $w=(1-p)\Phi(a)/Z$. In this component the analogue value lies below the threshold. To recover state moments, regress $X$ on $V$ with slope $s^2/L^2$. The residual is independent of $V$. Truncation shifts the conditional mean of $V$ by $-L\lambda$ and multiplies its variance by $1-\lambda(\lambda+a)$, where $\lambda=\phi(a)/\Phi(a)$ [@tallis1961]. Channel failure leaves the forecast intact. Mixing the two components gives
+
+$$
+\begin{aligned}
+\delta &=-s^2\lambda/L, \qquad
+v_-=s^2-(s^4/L^2)\lambda(\lambda+a),\\
+\mathbb{E}[X\mid\text{silence}]&=m+w\delta,\\
+\operatorname{Var}(X\mid\text{silence})&=wv_-+(1-w)s^2+w(1-w)\delta^2 .
+\end{aligned}
+$$ {#eq:silence_moments}
+
+The final term captures uncertainty about which component produced the silence. An alarm resolves that uncertainty. Conditional on delivery, reflecting both state and threshold reduces the upper event to the lower truncation above. For rare events, the implementation computes the tail ratio and its derivative by a continued fraction [@lee1992], avoiding cancellation in the variance.
+
+The resulting density is generally non-Gaussian. A later Gaussian update using these moments would introduce an approximation. The reporting rule matters here. Carefully chosen stochastic triggers can instead preserve Gaussian filtering distributions [@han2015].
+
+## Forecasting a continuous signal through a switching link {#sec:clocked_detector}
+
+A signal can evolve while its instrument is unavailable. Choose two record times $t_0<t_1$ and a forecast time $t_2>t_1$. Let $X$ be a stationary, unit-variance Ornstein--Uhlenbeck process with positive decay rate $\lambda$ [@sarkkasolin2019]. Over a gap $h$ the conditional mean is $e^{-\lambda h}X_t$ and the conditional variance is $1-e^{-2\lambda h}$. Independently, a stationary binary link $U$ copies its current state with probability $e^{-\kappa h}$ and otherwise redraws with availability $a$. Both processes advance across idle slots.
+
+An alarm requires a positive signal and a working link. Silence in this binary protocol includes an undiagnosed outage. A diagnostic identifying an outage gives different evidence. A poll omitted by design and a record erased independently each contribute unit likelihood conditional on the schedule and mask. These assumptions would fail if a controller suppressed records in response to their values.
+
+Write $S_i=\operatorname{sign}(X_{t_i})$ and $c_{i,j}=2\arcsin(e^{-\lambda|t_i-t_j|})/\pi$ for the sign correlation [@goemans1995]. Expand the product of indicators $(1+s_i S_i)/2$ for $s_i\in\{-1,1\}$. Reflection symmetry cancels odd moments and leaves
+
+$$
+P(S=s)=\frac{1+c_{0,1}s_0s_1+c_{1,2}s_1s_2+c_{0,2}s_0s_2}{8}.
+$$ {#eq:clocked_signs}
+
+Multiplying this expression by the link path probabilities and summing compatible paths gives the posterior of $(S_2,U_2)$. Its positive, online cell gives the probability of another alarm. After silence, the signal and link can be dependent under the posterior even though their priors were independent.
+
 ## Recording long runs, checkpoints and recovery
 
 GNN 3.0.0 extended the pipeline with three safe-by-design orchestration contracts that let an extended run be observed, paused, resumed, and audited without ever mutating live infrastructure. *Durable observation streams* record file- and array-backed stream manifests with content checksums and replayable execution traces, so that a long run can be re-derived deterministically before any live sensor or device-backed stream is introduced. *Resumable run sessions* carry run-session manifests with atomic checkpoint and resume, status inspection, and cancellation-safe cleanup, so that an extended model-family acceptance run can be interrupted and resumed without corrupting partial state. *Auditable container plans* generate hardened container plans together with an explicit static security review and a rollback descriptor, deliberately stopping short of touching any real cluster. Each contract only generates and validates data; none performs live mutation, and each is governed by a strict acceptance gate and exercised through dedicated Model Context Protocol tools. @fig:orchestration shows how the three contracts compose into one inspectable orchestration surface.
@@ -156,7 +203,7 @@ The final group of stages turns execution results into interpretable evidence. A
 
 ## Binding manuscript claims to source revisions
 
-Every count reported in this manuscript is emitted by the producer `scripts/z_generate_manuscript_variables.py` from the repository state at commit `4140e8acb`, not typed by hand. The producer reads that commit's source surfaces directly — the step modules, the source tree, the model-family manifest, and the framework registry — together with the project's maintained ledgers, notably the Model Context Protocol tool audit (`src/gnn/mcp/audit_report.json`, itself regenerated by the test suite). From these it emits a manifest of named tokens — counts of pipeline steps and their modules, source packages and files, model families, backends, example files partitioned by model kind, tests, and tools — plus the two capability tables this manuscript injects: the model-kind table ([@tbl:model_kinds]) and the framework capability matrix ([@tbl:framework_capability]). The renderer substitutes the tokens into the prose at build time. Filesystem-derived counts are recomputed on every run; ledger-derived counts (such as the backend registry) are re-read from a fixed repository state, so a fixed repository state yields the same values, and authors are prohibited from hard-coding any number that has a corresponding token. This makes the manuscript a faithful, regenerable description of the system it documents: when the 25-step pipeline, the 12 rendering backends, or the 40-file example corpus change — or when the discrete-to-continuous exemplar balance shifts — the reported numbers change with them on the next build, and `scripts/check_manuscript_tokens.py` fails the build if a section reintroduces a literal that a token already owns.
+The repository counts in this manuscript come from `scripts/z_generate_manuscript_variables.py` using the repository state at commit `7a77b1876`. The producer reads that commit's source surfaces directly — the step modules, the source tree, the model-family manifest, and the framework registry — together with the project's maintained ledgers, notably the Model Context Protocol tool audit (`src/gnn/mcp/audit_report.json`, itself regenerated by the test suite). From these it emits a manifest of named tokens — counts of pipeline steps and their modules, source packages and files, model families, backends, example files partitioned by model kind, tests, and tools — plus the two capability tables this manuscript injects: the model-kind table ([@tbl:model_kinds]) and the framework capability matrix ([@tbl:framework_capability]). The renderer substitutes the tokens into the prose at build time. Filesystem-derived counts are recomputed on every run; ledger-derived counts (such as the backend registry) are re-read from a fixed repository state, so a fixed repository state yields the same values, and authors are prohibited from hard-coding any number that has a corresponding token. This makes the manuscript a faithful, regenerable description of the system it documents: when the 25-step pipeline, the 12 rendering backends, or the 40-file example corpus change — or when the discrete-to-continuous exemplar balance shifts — the reported numbers change with them on the next build, and `scripts/check_manuscript_tokens.py` fails the build if a section reintroduces a literal that a token already owns.
 
 ### Processing large collections in bounded batches
 

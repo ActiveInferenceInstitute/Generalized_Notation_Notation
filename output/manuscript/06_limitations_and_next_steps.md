@@ -1,3 +1,9 @@
+---
+author: "Daniel Ari Friedman"
+institute: "Active Inference Institute"
+subject: "Active Inference Institute"
+---
+
 # Limits of the implementation and research directions {#sec:limitations_next_steps}
 
 ## Where comparisons remain incomplete
@@ -22,13 +28,15 @@ Consider $y_t=x_t^2+v_t$ with a symmetric state prior and independent Gaussian n
 
 ### Switching dynamics and coupled latent processes
 
+In [@sec:clocked_detector] a binary regime controls delivery. The finite likelihood answers one fixed prediction query. Iterating its identity transition would hold the forecast category constant. Extending that construction to longer histories requires a new joint law or an explicit approximation with an error criterion.
+
 A discrete regime can select the matrices of a continuous process [@ghahramani2000]. State whether the incoming or outgoing regime chooses the transition and whether it also switches the observation noise. For a short sequence, enumerate regime paths, run conditional Gaussian filters and sum the path likelihoods with their prior weights. Interchanging the regime timing should change an asymmetric example. A classification that recognises both kinds of variable is insufficient evidence that a renderer preserves this coupling.
 
 ### What changes when sampling depends on the state?
 
 The calculation in [@sec:irregular_sampling] covers passive linear diffusions observed according to a fixed schedule. The analysis routine can evaluate an irregular sequence directly. For a regular interval it can supply a parameter mapping to the existing continuous extractor when the sampled covariance is positive definite. An irregular schedule has no equivalent single pair of transition and covariance matrices in general.
 
-Consider a sensor that reports only when a noisy measurement exceeds a threshold. Silence now provides a likelihood term. A useful extension would state the reporting law and test the posterior after an interval with no reports. Treating these absences as ordinary masked entries would lose information. Any future notation for sampling schedules must preserve the distinction between an externally scheduled omission and a state-dependent event.
+The threshold calculation in [@sec:threshold_detector] covers one scheduled attempt. Continuous monitoring raises a different question. An instrument may signal the first time a trajectory crosses a threshold. Even when the state at the end of the interval lies below that threshold, the path may have crossed it earlier. A continuous monitoring model needs a survival probability for the path and a law for missed transmissions. Repeated tests also require propagating the full conditional distribution or measuring the error introduced by an approximation. A fixed mask, a scheduled silent detector and a monitored interval therefore call for distinct observation models.
 
 ### Evidence for a shared implementation
 

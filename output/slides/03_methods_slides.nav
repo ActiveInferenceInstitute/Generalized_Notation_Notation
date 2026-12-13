@@ -85,44 +85,62 @@
 \headcommand {\beamer@framepages {37}{37}}
 \headcommand {\slideentry {1}{4}{8}{38/38}{Which models can a runtime execute?}{0}}
 \headcommand {\beamer@framepages {38}{38}}
-\headcommand {\beamer@subsectionpages {31}{38}}
-\headcommand {\beamer@subsectionentry {0}{1}{5}{39}{Recording long runs, checkpoints and recovery}}
-\headcommand {\slideentry {1}{5}{1}{39/39}{Recording long runs, checkpoints and recovery}{0}}
+\headcommand {\slideentry {1}{4}{9}{39/39}{Which models can a runtime execute?}{0}}
 \headcommand {\beamer@framepages {39}{39}}
-\headcommand {\slideentry {1}{5}{2}{40/40}{Recording long runs, checkpoints and recovery}{0}}
+\headcommand {\slideentry {1}{4}{10}{40/40}{Which models can a runtime execute?}{0}}
 \headcommand {\beamer@framepages {40}{40}}
-\headcommand {\slideentry {1}{5}{3}{41/41}{Recording long runs, checkpoints and recovery}{0}}
+\headcommand {\slideentry {1}{4}{11}{41/41}{Which models can a runtime execute?}{0}}
 \headcommand {\beamer@framepages {41}{41}}
-\headcommand {\slideentry {1}{5}{4}{42/42}{Recording long runs, checkpoints and recovery}{0}}
+\headcommand {\slideentry {1}{4}{12}{42/42}{Which models can a runtime execute?}{0}}
 \headcommand {\beamer@framepages {42}{42}}
-\headcommand {\slideentry {1}{5}{5}{43/43}{Recording long runs, checkpoints and recovery}{0}}
+\headcommand {\beamer@subsectionpages {31}{42}}
+\headcommand {\beamer@subsectionentry {0}{1}{5}{43}{Forecasting a continuous signal through a switching link}}
+\headcommand {\slideentry {1}{5}{1}{43/43}{Forecasting a continuous signal through a switching link}{0}}
 \headcommand {\beamer@framepages {43}{43}}
-\headcommand {\slideentry {1}{5}{6}{44/44}{Recording long runs, checkpoints and recovery}{0}}
+\headcommand {\slideentry {1}{5}{2}{44/44}{Forecasting a continuous signal through a switching link}{0}}
 \headcommand {\beamer@framepages {44}{44}}
-\headcommand {\slideentry {1}{5}{7}{45/45}{Recording long runs, checkpoints and recovery}{0}}
+\headcommand {\slideentry {1}{5}{3}{45/45}{Forecasting a continuous signal through a switching link}{0}}
 \headcommand {\beamer@framepages {45}{45}}
-\headcommand {\beamer@subsectionpages {39}{45}}
-\headcommand {\beamer@subsectionentry {0}{1}{6}{46}{Tracing results from execution to report}}
-\headcommand {\slideentry {1}{6}{1}{46/46}{Tracing results from execution to report}{0}}
+\headcommand {\slideentry {1}{5}{4}{46/46}{Forecasting a continuous signal through a switching link}{0}}
 \headcommand {\beamer@framepages {46}{46}}
-\headcommand {\slideentry {1}{6}{2}{47/47}{Tracing results from execution to report}{0}}
+\headcommand {\beamer@subsectionpages {43}{46}}
+\headcommand {\beamer@subsectionentry {0}{1}{6}{47}{Recording long runs, checkpoints and recovery}}
+\headcommand {\slideentry {1}{6}{1}{47/47}{Recording long runs, checkpoints and recovery}{0}}
 \headcommand {\beamer@framepages {47}{47}}
-\headcommand {\slideentry {1}{6}{3}{48/48}{Tracing results from execution to report}{0}}
+\headcommand {\slideentry {1}{6}{2}{48/48}{Recording long runs, checkpoints and recovery}{0}}
 \headcommand {\beamer@framepages {48}{48}}
-\headcommand {\beamer@subsectionpages {46}{48}}
-\headcommand {\beamer@subsectionentry {0}{1}{7}{49}{Binding manuscript claims to source revisions}}
-\headcommand {\slideentry {1}{7}{1}{49/49}{Binding manuscript claims to source revisions}{0}}
+\headcommand {\slideentry {1}{6}{3}{49/49}{Recording long runs, checkpoints and recovery}{0}}
 \headcommand {\beamer@framepages {49}{49}}
-\headcommand {\slideentry {1}{7}{2}{50/50}{Binding manuscript claims to source revisions}{0}}
+\headcommand {\slideentry {1}{6}{4}{50/50}{Recording long runs, checkpoints and recovery}{0}}
 \headcommand {\beamer@framepages {50}{50}}
-\headcommand {\slideentry {1}{7}{3}{51/51}{Binding manuscript claims to source revisions}{0}}
+\headcommand {\slideentry {1}{6}{5}{51/51}{Recording long runs, checkpoints and recovery}{0}}
 \headcommand {\beamer@framepages {51}{51}}
-\headcommand {\slideentry {1}{7}{4}{52/52}{Binding manuscript claims to source revisions}{0}}
+\headcommand {\slideentry {1}{6}{6}{52/52}{Recording long runs, checkpoints and recovery}{0}}
 \headcommand {\beamer@framepages {52}{52}}
-\headcommand {\slideentry {1}{7}{5}{53/53}{Binding manuscript claims to source revisions}{0}}
+\headcommand {\slideentry {1}{6}{7}{53/53}{Recording long runs, checkpoints and recovery}{0}}
 \headcommand {\beamer@framepages {53}{53}}
-\headcommand {\beamer@partpages {1}{53}}
-\headcommand {\beamer@subsectionpages {49}{53}}
-\headcommand {\beamer@sectionpages {1}{53}}
-\headcommand {\beamer@documentpages {53}}
-\headcommand {\gdef \inserttotalframenumber {53}}
+\headcommand {\beamer@subsectionpages {47}{53}}
+\headcommand {\beamer@subsectionentry {0}{1}{7}{54}{Tracing results from execution to report}}
+\headcommand {\slideentry {1}{7}{1}{54/54}{Tracing results from execution to report}{0}}
+\headcommand {\beamer@framepages {54}{54}}
+\headcommand {\slideentry {1}{7}{2}{55/55}{Tracing results from execution to report}{0}}
+\headcommand {\beamer@framepages {55}{55}}
+\headcommand {\slideentry {1}{7}{3}{56/56}{Tracing results from execution to report}{0}}
+\headcommand {\beamer@framepages {56}{56}}
+\headcommand {\beamer@subsectionpages {54}{56}}
+\headcommand {\beamer@subsectionentry {0}{1}{8}{57}{Binding manuscript claims to source revisions}}
+\headcommand {\slideentry {1}{8}{1}{57/57}{Binding manuscript claims to source revisions}{0}}
+\headcommand {\beamer@framepages {57}{57}}
+\headcommand {\slideentry {1}{8}{2}{58/58}{Binding manuscript claims to source revisions}{0}}
+\headcommand {\beamer@framepages {58}{58}}
+\headcommand {\slideentry {1}{8}{3}{59/59}{Binding manuscript claims to source revisions}{0}}
+\headcommand {\beamer@framepages {59}{59}}
+\headcommand {\slideentry {1}{8}{4}{60/60}{Binding manuscript claims to source revisions}{0}}
+\headcommand {\beamer@framepages {60}{60}}
+\headcommand {\slideentry {1}{8}{5}{61/61}{Binding manuscript claims to source revisions}{0}}
+\headcommand {\beamer@framepages {61}{61}}
+\headcommand {\beamer@partpages {1}{61}}
+\headcommand {\beamer@subsectionpages {57}{61}}
+\headcommand {\beamer@sectionpages {1}{61}}
+\headcommand {\beamer@documentpages {61}}
+\headcommand {\gdef \inserttotalframenumber {61}}

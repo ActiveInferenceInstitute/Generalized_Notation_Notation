@@ -1,8 +1,12 @@
+---
+author: "{{GNN_FIRST_AUTHOR}}"
+institute: "{{GNN_AUTHOR_AFFILIATION}}"
+subject: "{{GNN_AUTHOR_AFFILIATION}}"
+---
+
 # What the implementation evidence establishes {#sec:artifacts_evidence}
 
-This section reports what the project has actually produced and how each quantitative claim is grounded. Every number below is substituted at render time from the deterministic producer, which reads the repository state at commit `{{GNN_GIT_COMMIT}}`, so each figure here is regenerated from the artifacts it describes rather than transcribed.
-
-## What the paired sensor calculations test
+The sensor experiments below use stated model parameters. We give their derivations and test the numerical results independently. The implementation survey uses a different source of evidence. Its counts and figures come from repository artifacts at commit `{{GNN_GIT_COMMIT}}`.
 
 In the finite example, summing the posterior vectors with their predictive weights recovers the prior. In the oscillator, an independent computation using precision matrices recovers both the updated mean and covariance. The first identity tests normalisation. The second is sensitive to the order of prediction and observation and to correlations between measurements. [@sec:atlas] gives the calculations and the implementation paths.
 
@@ -27,7 +31,81 @@ $$ {#eq:cross_epoch}
 
 The conditional variance of the final reading is $S=V_1+1/4=127/60$. Scalar Gaussian conditioning now gives a smoothed mean $C_t/S$ and variance $V_t-C_t^2/S$. At $t=1/4$ the filtered mean is zero, while $C_t=487/960$ gives the smoothed mean $487/2032$. The improvement in precision depends on the measurement times and covariances. The direction of the correction depends on the reading.
 
-The numerical tests compare this fraction with the backward pass. They also assemble a full joint Gaussian for a different schedule with correlated sensor noise, remove the unobserved coordinates and condition directly. That comparison tests the filtered moments, smoothed moments and observation log density independently of the sequential implementation. Removing a completely silent intermediate time must preserve the endpoint distribution by [@eq:diffusion_composition].
+The numerical tests compare this fraction with the backward pass. They also assemble a full joint Gaussian for a different schedule with correlated sensor noise, remove the unobserved coordinates and condition directly. That comparison tests the filtered moments, smoothed moments and observation log density independently of the sequential implementation. Removing an externally omitted measurement time must preserve the endpoint distribution by [@eq:diffusion_composition].
+
+## Comparing repeated and complementary measurements {#sec:sign_plans}
+
+Set $m=T=0$ and $s=r=1$ in [@eq:silence]. No scheduled measurement leaves the mean at zero. A scheduled attempt with no alarm gives a posterior mean of $-1/\sqrt{\pi}$ if delivery is reliable. At $p=1/3$, the silence probability is $2/3$, and either cause of silence has posterior probability $1/2$. The mean becomes $-1/(2\sqrt{\pi})$ and the variance $1-1/(4\pi)$. Observing the reporting schedule changes the inference even when the record contains no numerical reading.
+
+Now suppose delivery is reliable and the question is whether $X>0$. We can take two binary readings of the same standard normal state. Each reports the sign of the state plus centred Gaussian noise. Instrument A has noise standard deviation $1/\sqrt{3}$ and B has standard deviation $1$. The noise pair is jointly Gaussian and independent of $X$. Repeating an instrument introduces a noise correlation $\rho\in[0,1]$. Different instruments have independent errors in the analogue measurements, though the readings share a state. Each plan fixes both choices before either observation.
+
+For scales $u,v$, put $c=\rho$ for a repeat and $c=0$ otherwise. Two centred Gaussian projections have different signs with probability equal to their angle divided by $\pi$, by rotational symmetry in their span [@goemans1995]. The first report's sign error $e_u$ and the disagreement probability $d$ therefore satisfy
+
+$$
+e_u=\frac{\arctan u}{\pi},\qquad
+d=\frac{1}{\pi}\arccos\!\left(
+\frac{1+cuv}{\sqrt{1+u^2}\sqrt{1+v^2}}\right).
+$$ {#eq:sign_disagreement}
+
+By simultaneous sign symmetry these rates also hold given $X>0$. In the order $(++,+-,-+,--)$, the probability vector conditional on a positive state is
+
+$$
+R=\tfrac{1}{2}(2-e_u-e_v-d,\ e_v-e_u+d,\ e_u-e_v+d,\ e_u+e_v-d).
+$$ {#eq:sign_cells}
+
+The row for a negative state is the reverse $R^*$. Hence the information about $S=\mathbf{1}_{X>0}$ in nats is $I=D_{\mathrm{KL}}(R\Vert(R+R^*)/2)$. Under a uniform preference over the four report pairs, the joint expected free energy for this target is $G=\ln 4-I$.
+
+For AA, write $b=1-2e_u=2/3$ and $q=1-d$. Discordant reports leave the sign equiprobable. Only agreement contributes to the gain. With binary entropy $h$ in nats,
+
+$$
+I_{\mathrm{AA}}=q[\ln 2-h((1-b/q)/2)],\qquad
+\frac{dI_{\mathrm{AA}}}{dq}=\tfrac{1}{2}\ln(1-b^2/q^2)<0.
+$$ {#eq:repeat_gain}
+
+As $\rho$ increases, $d$ decreases strictly. The AA gain falls from $0.344286$ to $0.242586$ nats. The AB gain stays at $0.290902$. There is exactly one crossing, at $\rho\simeq0.652836$. A sum of single-report gains would prefer AA throughout. Even independent noise draws can produce redundant evidence about a shared target.
+
+At $\rho=0.75$, take prior probabilities proportional to $(1,8,5,6)$ in the order AA, AB, BA, BB. With unit precision, [@eq:policy] assigns these plans probabilities $(0.05149,0.41555,0.25972,0.27324)$. AB is the modal plan, yet the probability of starting with B is $0.53296$. An executor must specify whether it selects a sequence, selects an action by marginal probability or samples. These calculations compare fixed plans. Allowing the second choice to depend on the first report would enlarge the decision problem.
+
+To test which claims carry over to a finite representation, encode each fixed plan as one GNN model. Use the sign as the hidden state and the entire report pair as one observation. Place $R$ and $R^*$ in the two columns of the likelihood matrix. The columns preserve the dependence of the two reports. Even independent measurement errors leave a shared, unknown magnitude after conditioning on the sign. A product of two separate sign likelihoods would generally change the experiment.
+
+A direct evaluation of the finite model gives an independent check. For $Y=(Y_1,Y_2)$ and uniform preference $U$, risk plus ambiguity is
+
+$$
+D_{\mathrm{KL}}(P(Y)\Vert U)+H(Y\mid S)
+=\ln4-H(Y)+H(Y\mid S)=\ln4-I(S;Y).
+$$ {#eq:sign_risk}
+
+The finite representation thus preserves inference about the sign and the specified decision score. It discards the continuous magnitude. The four models each hold the instrument sequence fixed, so the comparison across plans remains external.
+
+## Can a correct observation law conceal a forecast error? {#sec:clocked_forecast}
+
+Consider a reduction of [@sec:clocked_detector] that retains only a first-order sign chain with the correct adjacent sign transitions. It preserves every probability of the first two binary reports. It also makes the endpoint signs conditionally independent given the middle sign. In [@eq:clocked_signs] this replaces $c_{0,2}$ by $c_{0,1}c_{1,2}$. Define $\Delta=c_{0,2}-c_{0,1}c_{1,2}$.
+
+For positive finite gaps, $\Delta>0$. Given the middle signal value the endpoints are independent. Their conditional sign means are strictly increasing functions of that value. Conditioning on the middle sign alone leaves a continuous distribution of magnitudes, hence a strictly positive covariance between these functions. By symmetry this conditional covariance equals $\Delta$.
+
+Let $P$ and $Q$ denote the exact and reduced joint laws of the two reports and the future sign and link. Each sign path contributes a signed difference $\Delta s_0s_2/8$ before weighting by the link law. When the first link is down, summing over $s_0$ cancels the difference. When it is up, the first report fixes $s_0$ and the target includes $s_2$. All surviving contributions within a cell therefore have the same sign. Summing absolute differences gives
+
+$$
+\lVert P-Q\rVert_{\mathrm{TV}}=\frac{a\Delta}{2}.
+$$ {#eq:clocked_tv}
+
+For a concrete check, set both correlation half-lives to one time unit, $a=2/3$ and the times to $(0,1,3)$. Under both models the probability of an alarm followed by silence is $4/27$. The exact model assigns a larger probability to a third alarm. In the finite GNN representation the hidden categories are the four future sign and link combinations. Each likelihood column gives the earlier record pair conditional on one category. Bayes' rule then recovers the exact forecast at the chosen time. Changing the clock requires a new likelihood.
+
+**When the forecast changes the preferred instrument.** Keep the forecast time fixed. An ordinary link sends an alarm only for a positive sign with a working channel. A bypass reports the sign perfectly. Neither option changes the signal. Our inference target is the future sign alone, so we marginalize the channel state. A decision maker trying to diagnose the channel would face a different problem.
+
+Write $b=P(S_2=+,U_2=0\mid r)$ for a missed positive and $n=P(S_2=-\mid r)$ for a negative sign, given the two earlier records $r$. An ordinary alarm identifies the sign. Ordinary silence leaves masses $b$ and $n$ to distinguish. The bypass therefore adds $(b+n)h(b/(b+n))$ nats of information about the sign, where $h$ is binary entropy in natural units. The contribution is zero when silence is impossible.
+
+Let $\beta$ be the log preference odds of an alarm over silence, shared by both instruments. The bypass raises the chance of an alarm by $b$, so the common log normalizer cancels in [@eq:efe]. Give the bypass prior odds $\exp(-c)$ against the ordinary link. At unit policy precision, [@eq:policy] gives the posterior log odds
+
+$$
+L(\beta) = (b+n)h\!\left(\frac{b}{b+n}\right) + \beta b - c .
+$$ {#eq:readout_odds}
+
+The posterior favors the bypass for $L>0$. If $b>0$, the line crosses zero exactly once. If $b=0$, the instruments agree on every outcome with positive mass, and only the prior odds remain. We can now ask which scientific conclusions survive replacing the continuous signal with a sign chain.
+
+Use the alarm and silence history above. Set $c=1/2$ and $\beta=\ln 2$, so an alarm receives twice the preference weight of silence. The preference lies between the two crossings in @fig:readout_choice. The continuous model favors the bypass and the sign chain favors the ordinary link. Both margins are small. The reversal matters because a comparison of the report likelihoods alone would have found exact agreement.
+
+![Posterior log odds of choosing the bypass after an alarm followed by silence. Open circles mark indifference. Filled circles compare the two forecasts at the same preference. The dotted line fixes the preference odds at two to one.](../../output/figures/gnn_atlas_readout.png){#fig:readout_choice width=98%}
 
 ## Where the example library exercises each backend
 

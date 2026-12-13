@@ -281,11 +281,14 @@
 \@ifundefined{xmpquote}{\newcommand{\xmpquote}[1]{#1}}{}
 \makeatother
 \hypersetup{
+  pdfauthor={Daniel Ari Friedman},
+  pdfsubject={Active Inference Institute},
   hidelinks,
   pdfcreator={LaTeX via pandoc}}
 
-\author{\texorpdfstring{}{}}
+\author{\texorpdfstring{Daniel Ari Friedman}{Daniel Ari Friedman}}
 \date{}
+\institute{Active Inference Institute}
 
 % GNN print palette
 \definecolor{GNNInk}{HTML}{131313}
@@ -326,11 +329,9 @@ candidate dependencies. Attribute any difference to the first stage at
 which a recorded intermediate changes.
 \end{frame}
 
-\subsection{A minimal run from a clean
-checkout}\label{a-minimal-run-from-a-clean-checkout}
-
 \begin{frame}[fragile,allowframebreaks]{A minimal run from a clean
 checkout}
+\protect\phantomsection\label{a-minimal-run-from-a-clean-checkout}
 A bounded smoke run parses and validates the discrete examples. From the
 GNN checkout, install the locked development environment and select the
 parsing, type-checking, and validation stages:
@@ -407,12 +408,14 @@ and budget failures retain their own outcomes. A reader comparing the
 two receipts sees the kind taxonomy behaving as described in
 sec.~3: same pipeline, same steps, per-kind
 rendering and execution reach.
+
 \end{frame}
 
-\begin{frame}[fragile,allowframebreaks]{Replaying the irregular
-observation example}
-\protect\phantomsection\label{replaying-the-irregular-observation-example}
-The calculation in sec.~5.2 uses the analysis
+\begin{frame}[fragile,allowframebreaks]{A minimal run from a clean
+checkout}
+\textbf{Replaying the irregular observation example}
+
+The calculation in sec.~5.1 uses the analysis
 module \breaktt{src/gnn/analysis/linear\_diffusion.py}. With SciPy
 installed in the development environment, run
 
@@ -427,13 +430,72 @@ gives the inputs and the expected scalar update. The interactive example
 in the same directory evaluates the closed form. Vary the sign of the
 final reading and check that the smoothed mean changes sign while its
 variance stays fixed.
+
 \end{frame}
 
-\subsection{Checking declarations, translations and
-execution}\label{checking-declarations-translations-and-execution}
+\begin{frame}[fragile,allowframebreaks]{A minimal run from a clean
+checkout}
+\textbf{Checking the forecast as well as the observations}
+
+For sec.~5.3, run
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\ExtensionTok{uv}\NormalTok{ run }\AttributeTok{{-}{-}frozen} \AttributeTok{{-}{-}no{-}sync}\NormalTok{ python }\AttributeTok{{-}m}\NormalTok{ pytest tests/analysis/test\_clocked\_detector.py }\AttributeTok{{-}q}
+\end{Highlighting}
+\end{Shaded}
+
+The test integrates over the middle Gaussian value and compares the
+resulting joint law with eq.~22. It parses the
+finite model in \breaktt{docs/gnn/advanced/clocked\_projection.md} and
+checks every conditional forecast. A separate comparison verifies
+eq.~29. The private clock section carries the schedule
+as data for this example. The format checks compare selected
+mathematical fields and extension text. They leave raw formatting and
+full document identity outside the claim.
+
+\end{frame}
+
+\begin{frame}[fragile,allowframebreaks]{A minimal run from a clean
+checkout}
+\textbf{Reproducing the threshold and sensor-choice experiments}
+
+The calculations in sec.~4.4.4 and
+sec.~5.2 use explicit inputs to the analysis module
+\breaktt{threshold\_sensor.py}. Run the following from the repository
+root.
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\ExtensionTok{uv}\NormalTok{ run }\AttributeTok{{-}{-}frozen} \AttributeTok{{-}{-}no{-}sync}\NormalTok{ python }\AttributeTok{{-}m}\NormalTok{ pytest }\DataTypeTok{\textbackslash{}}
+\NormalTok{    tests/analysis/test\_threshold\_sensor.py }\DataTypeTok{\textbackslash{}}
+\NormalTok{    tests/analysis/test\_sign\_projection.py }\AttributeTok{{-}q}
+\end{Highlighting}
+\end{Shaded}
+
+\end{frame}
+
+\begin{frame}[fragile,allowframebreaks]{A minimal run from a clean
+checkout}
+The tests integrate the continuous likelihood against the forecast and
+independently integrate the conditional report probabilities for
+correlated sensors. They check the crossing by bracketing it, test
+perfectly shared errors and compare the modal sequence to the
+first-action probabilities. The guide
+\breaktt{docs/gnn/advanced/threshold\_observations.md} includes a Python
+replay. Open the adjacent HTML file offline to vary delivery loss,
+correlation and precision. The continuous experiments use explicit
+parameters outside the parser. The finite models in the same directory
+pass through the strict GNN extractor. The projection test resolves each
+variable's ontology identifier, checks the source of every matrix and
+evaluates eq.~28. This test covers extraction and the
+mathematical calculation. Execution by generated programs requires
+separate evidence.
+\end{frame}
 
 \begin{frame}[fragile,allowframebreaks]{Checking declarations,
 translations and execution}
+\protect\phantomsection\label{checking-declarations-translations-and-execution}
 GNN provides strict gates with distinct verification scopes. The
 model-family acceptance gate runs the selected manifest families and
 evaluates their declared acceptance profiles; its receipt must record
@@ -511,11 +573,9 @@ Ruff linter over \texttt{src} and \texttt{scripts}, and the broader
 documentation, type, and security checks for a full pre-commit gate.
 \end{frame}
 
-\subsection{Rebuilding the manuscript from a recorded
-revision}\label{rebuilding-the-manuscript-from-a-recorded-revision}
-
 \begin{frame}[fragile,allowframebreaks]{Rebuilding the manuscript from a
 recorded revision}
+\protect\phantomsection\label{rebuilding-the-manuscript-from-a-recorded-revision}
 The producer derives repository counts and capability claims from
 tracked files at the current commit. It writes the token map and table
 claim ledger under \texttt{output/data/}. The template invokes that
@@ -619,17 +679,15 @@ than failing the build.
 
 Because the variables file is regenerated before rendering, the counts
 in the rendered PDF track the repository state at the commit recorded in
-\breaktt{output/data/manuscript\_variables.json} (\texttt{4140e8acb}): a
-code change that alters, for example, the test inventory (791 test
-files, 8074 test functions) propagates into the prose on the next
+\breaktt{output/data/manuscript\_variables.json} (\texttt{7a77b1876}): a
+code change that alters, for example, the test inventory (795 test
+files, 8105 test functions) propagates into the prose on the next
 regeneration without any manual editing.
 \end{frame}
 
-\subsection{What to preserve with a reported
-result}\label{what-to-preserve-with-a-reported-result}
-
 \begin{frame}[fragile,allowframebreaks]{What to preserve with a reported
 result}
+\protect\phantomsection\label{what-to-preserve-with-a-reported-result}
 \begin{itemize}
 \tightlist
 \item
