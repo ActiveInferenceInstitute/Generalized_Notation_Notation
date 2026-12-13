@@ -82,7 +82,7 @@ def draw_box(
     )
 
 
-def draw_arrow(ax, start, end, color="#334155"):
+def draw_arrow(ax, start, end, color="#363636"):
     arrow = FancyArrowPatch(
         start,
         end,
@@ -125,8 +125,8 @@ def main() -> Path:
         2.6,
         2.0,
         "GNN\nText Specification\n(single source of truth)",
-        facecolor="#1e3a8a",
-        edgecolor="#0f172a",
+        facecolor="#131313",
+        edgecolor="#131313",
         fontsize=12,
     )
 
@@ -141,8 +141,8 @@ def main() -> Path:
         4.0,
         1.5,
         "1. Human-Readable\nText / Markdown\nrendered documentation",
-        facecolor="#0f766e",
-        edgecolor="#0f172a",
+        facecolor="#991313",
+        edgecolor="#131313",
         fontsize=11,
     )
     draw_box(
@@ -151,8 +151,8 @@ def main() -> Path:
         4.0,
         1.5,
         f"2. Graphical Model\nfactor-graph & matrix\nvisualizations ({family_count} families)",
-        facecolor="#7c3aed",
-        edgecolor="#0f172a",
+        facecolor="#505050",
+        edgecolor="#131313",
         fontsize=11,
     )
     draw_box(
@@ -161,8 +161,8 @@ def main() -> Path:
         4.0,
         1.5,
         f"3. Executable Cognitive Model\n{exec_count}/{backend_count} targets: Step {exec_step} adapters\n{backend_preview}",
-        facecolor="#b45309",
-        edgecolor="#0f172a",
+        facecolor="#891111",
+        edgecolor="#131313",
         fontsize=10,
     )
 
@@ -176,7 +176,7 @@ def main() -> Path:
     )
 
     ax.set_title(
-        "The GNN Triple Play", fontsize=18, fontweight="bold", color="#0f172a", pad=14
+        "The GNN Triple Play", fontsize=18, fontweight="bold", color="#131313", pad=14
     )
     ax.text(
         5.0,
@@ -186,7 +186,7 @@ def main() -> Path:
         va="center",
         fontsize=10,
         style="italic",
-        color="#334155",
+        color="#363636",
     )
 
     fig.tight_layout()

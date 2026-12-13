@@ -13,10 +13,10 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parents[1]
 PLATES = (
     ("cover", "GeneralizedNotationNotation"),
-    ("matrices", "Read down each column"),
-    ("conditioning", "What did the sensor reveal?"),
-    ("landscape", "Where free energy is lowest"),
-    ("information", "How much can a sensor teach?"),
+    ("matrices", "What does a column mean?"),
+    ("conditioning", "How does a reading change belief?"),
+    ("landscape", "Is it position or sensor bias?"),
+    ("information", "What can time reveal?"),
 )
 
 
@@ -79,6 +79,12 @@ def verify(root: Path = ROOT) -> None:
                         images.append(path)
             if len(images) != 1 or not _same_pixels(expected, images[0]):
                 raise ValueError(f"Embedded pixels differ on page {page} ({key})")
+        with Image.open(expected) as plate:
+            red, green, blue = plate.convert("RGB").split()
+            if green.tobytes() != blue.tobytes() or any(
+                r < g for r, g in zip(red.tobytes(), green.tobytes(), strict=True)
+            ):
+                raise ValueError(f"Expected only grayscale and red on page {page}")
         print(f"Page {page} matches {entry['filename']} and its registry digest")
     if "Contents" not in _page_text(pdf, 6) or "Abstract" not in _page_text(pdf, 7):
         raise ValueError(

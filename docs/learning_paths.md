@@ -8,6 +8,8 @@ This document outlines structured learning paths for users of varying expertise 
 
 ## Research-focused path
 
+- [Choose a state-space model and check its first observation](gnn/state_space_models.md)
+
 Theory-first track: see [Advanced Path: Research and Custom Extensions](#advanced-path-research-and-custom-extensions) and the [Research](CROSS_REFERENCE_INDEX.md#research) entry in the cross-reference index.
 
 ## Developer-focused path
