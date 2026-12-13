@@ -82,6 +82,8 @@ def test_static_scan_covers_every_orchestrator_step() -> None:
         "--transport",
         "--validate",
     } <= dynamic
+    # The nightly comparison reads both repositories from a single manifest.
+    assert {"--check", "--source-pin", "--gnn-root", "--receipts-dir"} <= dynamic
     # and the union equals dynamic | static by construction
     static = gate.static_registered_flags(set(ArgumentParser.ARGUMENT_DEFINITIONS))
     assert gate.registered_flags() == dynamic | static
