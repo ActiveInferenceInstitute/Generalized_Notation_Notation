@@ -85,9 +85,12 @@ lists the registered sections.
 
 An existing `## BoundaryAnnotation` heading is an unregistered extension. It
 can coexist with a private heading such as `## X-NEST-BoundaryAnnotation`.
-GNN preserves the two bodies separately through its registered formats. An
-integration can opt in by reading its private section and validating that
-body against its own versioned contract.
+GNN preserves the two bodies separately through its registered formats.
+An empty extension heading still creates an entry with the empty string as
+its value. Omitting that heading removes the entry and changes the semantic
+digest. An integration can opt in by reading its private section and validating
+that body against its own versioned contract. Check for the key before
+validating its value so an empty section reaches the validator.
 
 For native simulation, supply the concrete parameters required by the chosen
 execution contract. Include `ActInfOntologyAnnotation` when you want downstream
