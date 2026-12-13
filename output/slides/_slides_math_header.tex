@@ -2,6 +2,10 @@
 \usepackage{amsmath}
 \usepackage{amssymb}
 \usepackage{booktabs}
+% The template owns the title, author, DOI and page geometry. Apply colours
+% only inside its title page. Place fixed (non-floating) visual abstracts
+% before the contents so the first numbered text section remains the Abstract.
+  \providecommand{\Huge}{\fontsize{21}{25}\selectfont}%
 % Contents listing: article.cls prefixes every \l@section entry with
 % \addvspace{1.0em}, which across ten sections costs about ten lines and pushed
 % the ~40-entry listing one line past page 2 — leaving a third sheet carrying a
