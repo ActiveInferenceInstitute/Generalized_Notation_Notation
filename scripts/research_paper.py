@@ -7,6 +7,7 @@ import json
 import math
 import os
 import re
+import shutil
 import subprocess
 import sys
 import xml.etree.ElementTree as ET
@@ -84,6 +85,187 @@ def check_svg(path: Path) -> None:
                 raise PaperError(
                     f"SVG styles require a non-embedded resource: {path.name}"
                 )
+
+
+TEMPLATE_REVISION = "c8f4a979978f103d7ab4631b6fc8a38dee36a34f"
+ADAPTER = Path(__file__).with_name("research_template.py")
+
+
+def illustrated_pages(manuscript, pages, inputs):
+    """Admit a cover and four independent, local, captioned graphics in order."""
+    if not isinstance(pages, list) or len(pages) != 5:
+        raise PaperError("front_matter requires one cover and four graphical abstracts")
+    seen = set()
+    for index, page in enumerate(pages):
+        fields = {"image", "alt", "heading"} if index else {"image", "alt"}
+        if not isinstance(page, dict) or set(page) != fields:
+            raise PaperError(f"Expected {sorted(fields)} on page {index + 1}")
+        for field, value in page.items():
+            if (
+                not isinstance(value, str)
+                or not value.strip()
+                or not value.isprintable()
+            ):
+                raise PaperError(f"Expected one nonempty line for {field}")
+            if field != "image" and re.search(r"[\[\]\\$\x60{}<>]", value):
+                raise PaperError(f"Use plain text for {field}")
+        name = page["image"]
+        if (
+            not re.fullmatch(r"[a-zA-Z0-9_./-]+\.(?:png|jpe?g|svg)", name)
+            or ".." in Path(name).parts
+        ):
+            raise PaperError(f"Expected a local graphic for page {index + 1}")
+        image = local_file(manuscript, name)
+        if image != manuscript / name:
+            raise PaperError("A front matter image cannot be a symlink")
+        if image.suffix == ".svg":
+            check_svg(image)
+        fingerprint = digest(image)
+        if fingerprint in seen:
+            raise PaperError("Each opening page must have a distinct graphic")
+        seen.add(fingerprint)
+        inputs.add(image)
+    return pages
+
+
+def html_pages(pages):
+    """Construct Pandoc blocks without parsing captions as author markup."""
+    blocks = []
+    for page in pages:
+        if "heading" in page:
+            blocks.append(
+                {
+                    "t": "Header",
+                    "c": [1, ["", [], []], [{"t": "Str", "c": page["heading"]}]],
+                }
+            )
+        alt = [{"t": "Str", "c": page["alt"]}]
+        blocks.append(
+            {
+                "t": "Para",
+                "c": [{"t": "Image", "c": [["", [], []], alt, [page["image"], ""]]}],
+            }
+        )
+        blocks.append({"t": "Para", "c": alt})
+    return blocks
+
+
+def template_pdf(stage, document, manuscript, bibliography, figures, author, record):
+    """Run the native combined PDF renderer against a confined, hydrated project."""
+    if not os.environ.get("TEMPLATE_ROOT"):
+        raise PaperError("Set TEMPLATE_ROOT to a locked docxology/template checkout")
+    root = Path(os.environ["TEMPLATE_ROOT"]).resolve()
+    interpreter = root / ".venv/bin/python"
+    if not interpreter.is_file():
+        raise PaperError("Run uv sync --locked in TEMPLATE_ROOT")
+    env = {k: v for k, v in os.environ.items() if not k.startswith(("GIT_", "PYTHON"))}
+
+    def git(*args):
+        return subprocess.check_output(
+            ["git", "-C", root, *args], env=env, text=True
+        ).strip()
+
+    if git("rev-parse", "HEAD") != TEMPLATE_REVISION or git(
+        "status", "--porcelain", "--", "infrastructure", "pyproject.toml", "uv.lock"
+    ):
+        raise PaperError(f"Expected clean docxology/template at {TEMPLATE_REVISION}")
+    pages = record["front_matter"]
+    with TemporaryDirectory(dir=root, prefix=".gnn-paper-") as tmp:
+        work = Path(tmp)
+        source, assets = work / "manuscript", work / "output/figures"
+        source.mkdir()
+        assets.mkdir(parents=True)
+
+        def export(path, name):
+            if path.suffix.lower() == ".svg":
+                dest = assets / (name + ".png")
+                run(
+                    "rsvg-convert",
+                    "--width",
+                    "2000",
+                    "--keep-aspect-ratio",
+                    "--output",
+                    dest,
+                    path,
+                )
+                record["svg_converter"] = run("rsvg-convert", "--version").strip()
+            else:
+                dest = assets / (name + path.suffix.lower())
+                dest.write_bytes(path.read_bytes())
+            return "../figures/" + dest.name
+
+        targets = {
+            target: export(path, f"body-{i}")
+            for i, (target, path) in enumerate(figures.items())
+        }
+        for node in nodes(document["blocks"]):
+            if node["t"] == "Image":
+                link = node["c"][2]
+                link[0] = targets[link[0]]
+        body = run(
+            "pandoc",
+            "-f",
+            "json",
+            "-t",
+            "markdown-raw_tex-raw_html",
+            "--wrap=none",
+            source=json.dumps(document),
+        )
+        (source / "body.md").write_text(body, encoding="utf-8")
+        (source / "references.bib").write_bytes(bibliography.read_bytes())
+        plates = []
+        cover = export(local_file(manuscript, pages[0]["image"]), "cover")
+        for number, page in enumerate(pages[1:], 1):
+            image = export(local_file(manuscript, page["image"]), f"abstract-{number}")
+            plates.append(f"plate-{number}.md")
+            (source / plates[-1]).write_text(
+                f"# {page['heading']}\n\n![{page['alt']}]({image}){{#fig:abstract-{number}}}\n",
+                encoding="utf-8",
+            )
+        settings = {
+            "paper": {
+                "title": record["title"],
+                "frontmatter": plates,
+                "cover": {
+                    "image": "output/figures/" + Path(cover).name,
+                    "alt": pages[0]["alt"],
+                },
+            },
+            "authors": [
+                {"name": name, "orcid_status": "not applicable to a group author"}
+                if name == "Active Inference Institute"
+                else {"name": name}
+                for name in author
+            ],
+            "metadata": {
+                "geometry": "margin=0.8in",
+                "fontsize": "11pt",
+                "language": "en",
+            },
+            "rendering": {
+                "section_breaks": False,
+                "include_date": False,
+                "cover_height_fraction": 0.63,
+                "front_matter_figure_height_fraction": 0.72,
+            },
+        }
+        (source / "config.yaml").write_text(yaml.safe_dump(settings), encoding="utf-8")
+        result = subprocess.run(
+            [interpreter, "-B", "-I", ADAPTER, work],
+            cwd=root,
+            env=env,
+            capture_output=True,
+            text=True,
+            timeout=900,
+        )
+        if result.returncode:
+            raise PaperError((result.stdout + result.stderr)[-3500:])
+        (stage / "paper.pdf").write_bytes((work / "paper.pdf").read_bytes())
+        record["template"] = {
+            "revision": TEMPLATE_REVISION,
+            "adapter_sha256": digest(ADAPTER),
+            **json.loads((work / "render.json").read_text()),
+        }
 
 
 def load_paper(repo: Path):
@@ -173,6 +355,11 @@ def load_paper(repo: Path):
         raise PaperError("Expected at least one cited source and one captioned figure")
     if missing := sorted(cited - known):
         raise PaperError("Unresolved citations: " + ", ".join(missing))
+    pages = (
+        illustrated_pages(manuscript, config["front_matter"], inputs)
+        if "front_matter" in config
+        else []
+    )
     record = {
         "format": "standalone-research-paper-v1",
         "title": config["title"],
@@ -184,7 +371,46 @@ def load_paper(repo: Path):
         "builder_sha256": digest(Path(__file__)),
         "pandoc": run("pandoc", "--version").splitlines()[0],
     }
+    if pages:
+        record["front_matter"] = pages
+        record["format"] = "illustrated-research-paper-v1"
     return manuscript, bibliography, document, figures, author, record
+
+
+def font_options():
+    """XeTeX on macOS can see TeX Live font files without system registration."""
+    options = []
+    for key, family, slant in [
+        ("mainfont", "DejaVu Serif", "Italic"),
+        ("monofont", "DejaVu Sans Mono", "Oblique"),
+    ]:
+        stem = family.replace(" ", "")
+        if (
+            sys.platform == "darwin"
+            and shutil.which("kpsewhich")
+            and all(
+                subprocess.run(
+                    ["kpsewhich", stem + suffix + ".ttf"], capture_output=True
+                ).returncode
+                == 0
+                for suffix in ("", "-Bold", "-" + slant, "-Bold" + slant)
+            )
+        ):
+            options.extend(
+                [
+                    "-V",
+                    key + ":" + stem,
+                    "-V",
+                    key
+                    + "options:Extension=.ttf,BoldFont=*-Bold,ItalicFont=*-"
+                    + slant
+                    + ",BoldItalicFont=*-Bold"
+                    + slant,
+                ]
+            )
+        else:
+            options.extend(["-V", key + ":" + family])
+    return options
 
 
 def render(repo: Path, out: Path) -> dict:
@@ -218,6 +444,10 @@ def render(repo: Path, out: Path) -> dict:
             "--bibliography",
             bibliography,
         ]
+        html = {
+            **document,
+            "blocks": html_pages(record.get("front_matter", [])) + document["blocks"],
+        }
         run(
             *args,
             "--to=html5",
@@ -225,37 +455,48 @@ def render(repo: Path, out: Path) -> dict:
             "--embed-resources",
             "--output",
             stage / "index.html",
-            source=json.dumps(document),
+            source=json.dumps(html),
             cwd=manuscript,
         )
 
-        # Give the two writers the same figure, in a format each natively supports.
-        pdf_figures = {}
-        for index, (target, path) in enumerate(figures.items()):
-            if path.suffix.lower() == ".svg":
-                pdf = stage / f"figure-{index}.pdf"
-                run("inkscape", path, "--export-type=pdf", f"--export-filename={pdf}")
-                pdf_figures[target] = str(pdf)
-        if pdf_figures:
-            record["svg_converter"] = run("inkscape", "--version").strip()
-        for node in nodes(document["blocks"]):
-            if node["t"] == "Image":
-                link = node["c"][2]
-                link[0] = pdf_figures.get(link[0], str(figures[link[0]]))
-        run(
-            *args,
-            "--pdf-engine=xelatex",
-            "-V",
-            "geometry:margin=22mm",
-            "-V",
-            "mainfont:DejaVu Serif",
-            "-V",
-            "monofont:DejaVu Sans Mono",
-            "--output",
-            stage / "paper.pdf",
-            source=json.dumps(document),
-            cwd=manuscript,
-        )
+        if "front_matter" in record:
+            template_pdf(
+                stage, document, manuscript, bibliography, figures, author, record
+            )
+        else:
+            # Give the two writers the same figure, in a format each natively supports.
+            converter = "inkscape" if shutil.which("inkscape") else "rsvg-convert"
+            pdf_figures = {}
+            for index, (target, path) in enumerate(figures.items()):
+                if path.suffix.lower() == ".svg":
+                    pdf = stage / f"figure-{index}.pdf"
+                    if converter == "inkscape":
+                        run(
+                            converter,
+                            path,
+                            "--export-type=pdf",
+                            f"--export-filename={pdf}",
+                        )
+                    else:
+                        run(converter, "--format=pdf", "--output", pdf, path)
+                    pdf_figures[target] = str(pdf)
+            if pdf_figures:
+                record["svg_converter"] = run(converter, "--version").strip()
+            for node in nodes(document["blocks"]):
+                if node["t"] == "Image":
+                    link = node["c"][2]
+                    link[0] = pdf_figures.get(link[0], str(figures[link[0]]))
+            run(
+                *args,
+                "--pdf-engine=xelatex",
+                "-V",
+                "geometry:margin=22mm",
+                *font_options(),
+                "--output",
+                stage / "paper.pdf",
+                source=json.dumps(document),
+                cwd=manuscript,
+            )
         record["pdf_engine"] = run("xelatex", "--version").splitlines()[0]
         record["outputs"] = {
             name: digest(stage / name) for name in ("index.html", "paper.pdf")
@@ -295,7 +536,7 @@ def main() -> int:
             else load_paper(repo)[-1]
         )
         print(json.dumps(record, indent=2))
-    except (OSError, ValueError, yaml.YAMLError) as exc:
+    except (OSError, ValueError, yaml.YAMLError, subprocess.SubprocessError) as exc:
         print(f"research paper: {exc}", file=sys.stderr)
         return 1
     return 0

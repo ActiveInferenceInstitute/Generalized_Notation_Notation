@@ -20,7 +20,7 @@ Use Pandoc Markdown, `[@source]` citations with corresponding BibTeX records, an
 
 ## Render and verify on Linux
 
-Checking requires Python 3.11 or newer with PyYAML and Pandoc 3 on the executable search path. The PDF build also uses XeLaTeX with the standard Pandoc template packages (including `unicode-math`), DejaVu Serif and DejaVu Sans Mono. SVG figures use the Inkscape command-line exporter for PDF. HTML embeds its figures and uses the browser's native MathML support.
+Checking requires Python 3.11 or newer with PyYAML and Pandoc 3 on the executable search path. The PDF build also uses XeLaTeX with the standard Pandoc template packages (including `unicode-math`), DejaVu Serif and DejaVu Sans Mono. SVG figures use the Inkscape command-line exporter for PDF, falling back to librsvg when Inkscape is unavailable. HTML embeds its figures and uses the browser's native MathML support.
 
 From the manuscript repository, run the following with `CORE` set to the absolute path of the checkout containing the builder.
 
@@ -34,3 +34,44 @@ pdftotext build/paper/paper.pdf -
 The dedicated output directory receives `paper.pdf`, `index.html` and `manifest.json` after both formats build. Open the HTML locally in a current browser. It can also be hosted below a nested path with outbound network disabled. Existing files with these three names are replaced on success.
 
 The manifest identifies the ordered sections, citation keys, figures, recorded evidence and renderer versions. SHA-256 digests bind the actual builder, manuscript inputs and output bytes. An input digest identifies the exact data used. Independent reproduction still requires running the experiment or evidence generator described by the paper. Compare the digests with `sha256sum` when transferring artifacts.
+
+## A cover and four graphical abstracts
+
+For an illustrated paper, add five ordered local images under `front_matter` in the same configuration. The first image sits below the title and byline. Each subsequent image gets its own numbered heading and caption on pages 2–5. The contents and full manuscript follow. HTML embeds the same graphics in reading order and includes the captions as text.
+
+```yaml
+front_matter:
+  - image: figures/cover.svg
+    alt: A pair of observation bins with equal probability.
+  - image: figures/model.svg
+    heading: Observation model
+    alt: Two states predict three possible readings.
+  - image: figures/update.png
+    heading: Conditioning
+    alt: Reading one moves probability toward the second state.
+  - image: figures/result.png
+    heading: Agreement
+    alt: Native and reference posteriors agree within tolerance.
+  - image: figures/limits.png
+    heading: Limits
+    alt: A second observation modality lies outside the tested family.
+```
+
+Use short plain-text headings, single-line descriptions and distinct, self-contained graphics. Nearly square diagrams fit well. Include the generating script and numeric inputs under `evidence`. The optional [SVG helpers](../../scripts/research_graphics.py) expose deterministic marks and a byte comparison mode for scripts that regenerate their figures. Use the exact same core checkout for generation and publication.
+
+### Native PDF and offline HTML
+
+Install Pandoc 3, pandoc-crossref, XeLaTeX, BibTeX, Poppler, Git and uv. Install librsvg's `rsvg-convert` for SVG inputs. Set up a dedicated [docxology/template checkout](https://github.com/docxology/template/tree/c8f4a979978f103d7ab4631b6fc8a38dee36a34f) once, keeping its tracked infrastructure clean. From the paper repository run the following commands with an absolute path to the checked-out core in `CORE`.
+
+```sh
+export TEMPLATE_ROOT="$HOME/gnn-paper-template"
+git clone https://github.com/docxology/template.git "$TEMPLATE_ROOT"
+git -C "$TEMPLATE_ROOT" checkout --detach c8f4a979978f103d7ab4631b6fc8a38dee36a34f
+(cd "$TEMPLATE_ROOT" && uv sync --locked)
+PY="$TEMPLATE_ROOT/.venv/bin/python"
+"$PY" "$CORE/scripts/research_paper.py" check --repo .
+"$PY" "$CORE/scripts/research_paper.py" build --repo . --out build/paper
+pdftoppm -f 1 -l 6 -scale-to 1100 -png build/paper/paper.pdf build/paper/page
+```
+
+The check validates inputs without compiling. The build stages hydrated Markdown, a bibliography and local figures in a temporary template project. It maps the cover to `paper.cover` and the four ordered sections to `paper.frontmatter`. The [isolated worker](../../scripts/research_template.py) runs the template's combined PDF renderer. SVG graphics are rasterized at 2,000 pixels wide for the PDF and embedded as vectors for HTML. Inspect the first six pages, the quantitative results, references and output hashes. The illustrated manifest adds the template revision, worker digest, page count and ordered page descriptions. A missing renderer, a dirty renderer tree or an incomplete layout stops publication. Papers without this opt-in retain the original Pandoc workflow.
