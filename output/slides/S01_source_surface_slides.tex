@@ -84,6 +84,21 @@
 \makeatletter
 \def\fnum@table{\tablename~\thetable}
 \makeatother
+\usepackage{graphicx}
+\makeatletter
+\newsavebox\pandoc@box
+\newcommand*\pandocbounded[1]{% scales image to fit in text height/width
+  \sbox\pandoc@box{#1}%
+  \Gscale@div\@tempa{\textheight}{\dimexpr\ht\pandoc@box+\dp\pandoc@box\relax}%
+  \Gscale@div\@tempb{\linewidth}{\wd\pandoc@box}%
+  \ifdim\@tempb\p@<\@tempa\p@\let\@tempa\@tempb\fi% select the smaller of both
+  \ifdim\@tempa\p@<\p@\scalebox{\@tempa}{\usebox\pandoc@box}%
+  \else\usebox{\pandoc@box}%
+  \fi%
+}
+% Set default figure placement to htbp
+\def\fps@figure{htbp}
+\makeatother
 \setlength{\emergencystretch}{3em} % prevent overfull lines
 \providecommand{\tightlist}{%
   \setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
@@ -91,6 +106,10 @@
 \usepackage{amsmath}
 \usepackage{amssymb}
 \usepackage{booktabs}
+% The template owns the title, author, DOI and page geometry. Apply colours
+% only inside its title page. Place fixed (non-floating) visual abstracts
+% before the contents so the first numbered text section remains the Abstract.
+  \providecommand{\Huge}{\fontsize{21}{25}\selectfont}%
 % Contents listing: article.cls prefixes every \l@section entry with
 % \addvspace{1.0em}, which across ten sections costs about ten lines and pushed
 % the ~40-entry listing one line past page 2 — leaving a third sheet carrying a
@@ -260,7 +279,7 @@ separately so that the boundary between hand-written source and
 reproducible output stays explicit.
 
 The \texttt{src/} tree is the executable core of GNN. It is organized
-into 45 Python packages spanning 828 source files and roughly 248487
+into 45 Python packages spanning 829 source files and roughly 248626
 lines of code. Alongside these packages sit the 25 top-level step
 modules (0--24) that implement the numbered pipeline as thin
 orchestrators delegating into the packages, each module owning one stage
@@ -308,14 +327,14 @@ actually computes.
 
 \begin{frame}[fragile,allowframebreaks]{Supplemental Source Surface}
 The \texttt{docs/} tree is the prose and reference surface, comprising
-704 files of specification, tutorial, and design documentation for the
+705 files of specification, tutorial, and design documentation for the
 GNN language and its Active Inference grounding (Smékal and Friedman
 2023). It is the place to verify that a manuscript statement about GNN
 syntax or semantics matches the documented language rather than a
 convenient paraphrase.
 
 The \texttt{output/} tree collects per-step pipeline artifacts: the data
-dumps, intermediate representations, validation reports, and the 7
+dumps, intermediate representations, validation reports, and the 12
 figure artifacts committed under it. Generated build artifacts can be
 regenerated from bound inputs, while raw receipts and numerical results
 preserve evidence of particular runs. Reproduction requires their source
@@ -389,7 +408,7 @@ contains token-substituted copies of the authored
 \breaktt{docs/manuscript/} sections. Regenerate build artifacts when
 their inputs change and retain the receipts that document historical
 outcomes. The commands in sec.~6 reproduce
-per-stage artifacts, the token map and hydrated sections, the 7
+per-stage artifacts, the token map and hydrated sections, the 12
 manuscript figures, and the template's PDF, HTML, slides, and validation
 reports. \breaktt{scripts/check\_manuscript\_tokens.py} checks that
 derived quantities use tokens. The resulting 97-entry map is committed
@@ -401,6 +420,204 @@ cross-checks the citation keys in the prose against
 \begin{frame}[fragile,allowframebreaks]{Authored Source Versus Generated
 Output}
 private or unpublished material.
+\end{frame}
+
+\begin{frame}[fragile,allowframebreaks]{Recomputing the graphical
+abstracts}
+\protect\phantomsection\label{sec:atlas}
+The visual introduction follows the static perception example in
+\breaktt{input/gnn\_files/basics/static\_perception.md}. Its state \(s\)
+and outcome \(o\) are binary. The calculations below enumerate the model
+directly. They require neither a fitted parameter nor a simulation
+backend.
+
+\end{frame}
+
+\begin{frame}[fragile,allowframebreaks]{Recomputing the graphical
+abstracts}
+
+\refstepcounter{figure}\label{fig:atlas_cover}
+
+\begin{archiveimageframe}
+
+\includegraphics[width=0.43\linewidth,height=0.40\textheight,keepaspectratio,alt={Joint
+mass at the two ends of the sensor
+channel.}]{../figures/gnn_atlas_cover.png}
+
+\end{archiveimageframe}
+
+\end{frame}
+
+\begin{frame}[fragile,allowframebreaks]{Recomputing the graphical
+abstracts}
+
+\begin{archivecaptionframe}
+
+\figurename~8:\ Joint
+mass at the two ends of the sensor channel.
+
+\end{archivecaptionframe}
+
+\end{frame}
+
+\begin{frame}[fragile,allowframebreaks]{Recomputing the graphical
+abstracts}
+
+In fig.~8 each ribbon carries \(D_s A_{os}\). The
+right-hand outcomes appear in reverse order to make the crossing
+visible. Summing at the left recovers the prior. Summing at the right
+predicts the readings.
+
+\end{frame}
+
+\begin{frame}[fragile,allowframebreaks]{Recomputing the graphical
+abstracts}
+
+\refstepcounter{figure}\label{fig:atlas_matrices}
+
+\begin{archiveimageframe}
+
+\includegraphics[width=0.5\linewidth,height=0.40\textheight,keepaspectratio,alt={Column
+checks for the likelihood and both transition
+slices.}]{../figures/gnn_atlas_matrices.png}
+
+\end{archiveimageframe}
+
+\end{frame}
+
+\begin{frame}[fragile,allowframebreaks]{Recomputing the graphical
+abstracts}
+
+\begin{archivecaptionframe}
+
+\figurename~9:\ Column
+checks for the likelihood and both transition slices.
+
+\end{archivecaptionframe}
+
+\end{frame}
+
+\begin{frame}[fragile,allowframebreaks]{Recomputing the graphical
+abstracts}
+
+The normalisation in fig.~9 fixes the last index
+of the transition tensor before summing over the next state. An
+independent test uses asymmetric slices because swapping indices of the
+symmetric example can leave its values unchanged.
+
+\end{frame}
+
+\begin{frame}[fragile,allowframebreaks]{Recomputing the graphical
+abstracts}
+
+\refstepcounter{figure}\label{fig:atlas_conditioning}
+
+\begin{archiveimageframe}
+
+\includegraphics[width=0.5\linewidth,height=0.40\textheight,keepaspectratio,alt={The
+same joint masses rescaled within each
+outcome.}]{../figures/gnn_atlas_conditioning.png}
+
+\end{archiveimageframe}
+
+\end{frame}
+
+\begin{frame}[fragile,allowframebreaks]{Recomputing the graphical
+abstracts}
+
+\begin{archivecaptionframe}
+
+\figurename~10:\ The
+same joint masses rescaled within each outcome.
+
+\end{archivecaptionframe}
+
+\end{frame}
+
+\begin{frame}[fragile,allowframebreaks]{Recomputing the graphical
+abstracts}
+
+Each posterior in fig.~10 comes from
+normalising the corresponding row of \(A\,\mathrm{diag}(D)\). Averaging
+these posteriors with their evidence weights gives back \(D\), a direct
+check of the update.
+
+\end{frame}
+
+\begin{frame}[fragile,allowframebreaks]{Recomputing the graphical
+abstracts}
+
+\refstepcounter{figure}\label{fig:atlas_landscape}
+
+\begin{archiveimageframe}
+
+\includegraphics[width=0.5\linewidth,height=0.40\textheight,keepaspectratio,alt={The
+free energy gap for the first
+reading.}]{../figures/gnn_atlas_landscape.png}
+
+\end{archiveimageframe}
+
+\end{frame}
+
+\begin{frame}[fragile,allowframebreaks]{Recomputing the graphical
+abstracts}
+
+\begin{archivecaptionframe}
+
+\figurename~11:\ The
+free energy gap for the first reading.
+
+\end{archivecaptionframe}
+
+\end{frame}
+
+\begin{frame}[fragile,allowframebreaks]{Recomputing the graphical
+abstracts}
+
+For fig.~11 the generator evaluates
+\(F(q,o)=\sum_s q_s\log(q_s/(A_{os}D_s))\) directly. A separate check
+uses surprise plus the divergence to the posterior. The two expressions
+agree at both endpoints under the convention \(0\log 0=0\).
+
+\end{frame}
+
+\begin{frame}[fragile,allowframebreaks]{Recomputing the graphical
+abstracts}
+
+\refstepcounter{figure}\label{fig:atlas_information}
+
+\begin{archiveimageframe}
+
+\includegraphics[width=0.5\linewidth,height=0.40\textheight,keepaspectratio,alt={Expected
+information gain under a changing
+prior.}]{../figures/gnn_atlas_information.png}
+
+\end{archiveimageframe}
+
+\end{frame}
+
+\begin{frame}[fragile,allowframebreaks]{Recomputing the graphical
+abstracts}
+
+\begin{archivecaptionframe}
+
+\figurename~12:\ Expected
+information gain under a changing prior.
+
+\end{archivecaptionframe}
+
+\end{frame}
+
+\begin{frame}[fragile,allowframebreaks]{Recomputing the graphical
+abstracts}
+
+For fig.~12 the generator computes
+\(H(O)-H(O\mid S)\) from the sensor columns. The posterior update
+supplies an independent calculation as a weighted sum of relative
+entropies. The change of variable matters here. In the free energy plot
+\(x\) indexes trial beliefs at a fixed prior. In the information plot it
+varies the prior itself. All logarithms are natural, so both quantities
+are in nats.
 \end{frame}
 
 \end{document}

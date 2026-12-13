@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Deterministic generator for the manuscript's graphical abstract (cover figure).
+"""Deterministic generator for the manuscript's pipeline overview (text abstract).
 
 One comprehensive panel summarizing GNN end-to-end: a plain-text specification
 enters the numbered pipeline (parse, type-check + validate with the B-tensor
@@ -47,7 +47,7 @@ from scripts.lib.manuscript_figure_tokens import load_tokens  # noqa: E402
 OUT_PATH = PROJECT_ROOT / "output" / "figures" / "gnn_graphical_abstract.png"
 
 # Stage palette — the same hue families the DAG and Triple Play figures use, so
-# the cover panel reads as part of one figure system: navy for the document,
+# the overview reads as part of one figure system: navy for the document,
 # the DAG's Core blue for parse/validate, Simulation red for render/execute,
 # Analysis purple, Output green for interchange.
 _NAVY = "#1E3A8A"
