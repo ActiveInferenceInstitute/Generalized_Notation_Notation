@@ -261,14 +261,20 @@ TOOLCHAIN_MARKERS: dict[str, tuple[Callable[[], bool], str]] = {
             bool(os.environ.get("TEMPLATE_ROOT"))
             and all(
                 shutil.which(tool)
-                for tool in ("xelatex", "rsvg-convert", "pdftotext", "pandoc-crossref")
+                for tool in (
+                    "xelatex",
+                    "rsvg-convert",
+                    "pdftotext",
+                    "pdfinfo",
+                    "pandoc-crossref",
+                )
             )
         ),
         "illustrated papers need TEMPLATE_ROOT, XeLaTeX, librsvg, Poppler and pandoc-crossref",
     ),
     "needs_manuscript_pdf": (
         lambda: (
-            all(shutil.which(tool) for tool in ("xelatex", "pdftotext"))
+            all(shutil.which(tool) for tool in ("xelatex", "pdftotext", "pdfinfo"))
             and bool(shutil.which("inkscape") or shutil.which("rsvg-convert"))
         ),
         "manuscript PDF checks need XeLaTeX, pdftotext and Inkscape or librsvg",

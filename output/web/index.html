@@ -952,23 +952,30 @@ trajectory sampler</a></li>
 id="toc-sec:irregular_sampling"><span
 class="toc-section-number">4.4.3</span> Changing the observation
 schedule without changing the process</a></li>
+<li><a href="#sec:threshold_detector"
+id="toc-sec:threshold_detector"><span
+class="toc-section-number">4.4.4</span> What a silent detector reveals
+about a continuous state</a></li>
 </ul></li>
+<li><a href="#sec:clocked_detector" id="toc-sec:clocked_detector"><span
+class="toc-section-number">4.5</span> Forecasting a continuous signal
+through a switching link</a></li>
 <li><a href="#recording-long-runs-checkpoints-and-recovery"
 id="toc-recording-long-runs-checkpoints-and-recovery"><span
-class="toc-section-number">4.5</span> Recording long runs, checkpoints
+class="toc-section-number">4.6</span> Recording long runs, checkpoints
 and recovery</a></li>
 <li><a href="#tracing-results-from-execution-to-report"
 id="toc-tracing-results-from-execution-to-report"><span
-class="toc-section-number">4.6</span> Tracing results from execution to
+class="toc-section-number">4.7</span> Tracing results from execution to
 report</a></li>
 <li><a href="#binding-manuscript-claims-to-source-revisions"
 id="toc-binding-manuscript-claims-to-source-revisions"><span
-class="toc-section-number">4.7</span> Binding manuscript claims to
+class="toc-section-number">4.8</span> Binding manuscript claims to
 source revisions</a>
 <ul>
 <li><a href="#processing-large-collections-in-bounded-batches"
 id="toc-processing-large-collections-in-bounded-batches"><span
-class="toc-section-number">4.7.1</span> Processing large collections in
+class="toc-section-number">4.8.1</span> Processing large collections in
 bounded batches</a></li>
 </ul></li>
 </ul></li>
@@ -977,32 +984,34 @@ id="toc-sec:artifacts_evidence"><span
 class="toc-section-number">5</span> What the implementation evidence
 establishes</a>
 <ul>
-<li><a href="#what-the-paired-sensor-calculations-test"
-id="toc-what-the-paired-sensor-calculations-test"><span
-class="toc-section-number">5.1</span> What the paired sensor
-calculations test</a></li>
 <li><a href="#sec:missing_reading" id="toc-sec:missing_reading"><span
-class="toc-section-number">5.2</span> What can be inferred at a time
+class="toc-section-number">5.1</span> What can be inferred at a time
 with no reading?</a></li>
+<li><a href="#sec:sign_plans" id="toc-sec:sign_plans"><span
+class="toc-section-number">5.2</span> Comparing repeated and
+complementary measurements</a></li>
+<li><a href="#sec:clocked_forecast" id="toc-sec:clocked_forecast"><span
+class="toc-section-number">5.3</span> Can a correct observation law
+conceal a forecast error?</a></li>
 <li><a href="#where-the-example-library-exercises-each-backend"
 id="toc-where-the-example-library-exercises-each-backend"><span
-class="toc-section-number">5.3</span> Where the example library
+class="toc-section-number">5.4</span> Where the example library
 exercises each backend</a></li>
 <li><a href="#testing-semantic-fidelity-and-numerical-agreement"
 id="toc-testing-semantic-fidelity-and-numerical-agreement"><span
-class="toc-section-number">5.4</span> Testing semantic fidelity and
+class="toc-section-number">5.5</span> Testing semantic fidelity and
 numerical agreement</a></li>
 <li><a href="#keeping-generated-commentary-separate-from-source"
 id="toc-keeping-generated-commentary-separate-from-source"><span
-class="toc-section-number">5.5</span> Keeping generated commentary
+class="toc-section-number">5.6</span> Keeping generated commentary
 separate from source</a></li>
 <li><a href="#what-repository-counts-measure"
 id="toc-what-repository-counts-measure"><span
-class="toc-section-number">5.6</span> What repository counts
+class="toc-section-number">5.7</span> What repository counts
 measure</a></li>
 <li><a href="#how-to-qualify-a-scientific-claim"
 id="toc-how-to-qualify-a-scientific-claim"><span
-class="toc-section-number">5.7</span> How to qualify a scientific
+class="toc-section-number">5.8</span> How to qualify a scientific
 claim</a></li>
 </ul></li>
 <li><a href="#sec:reproducibility" id="toc-sec:reproducibility"><span
@@ -1012,13 +1021,7 @@ published results</a>
 <li><a href="#a-minimal-run-from-a-clean-checkout"
 id="toc-a-minimal-run-from-a-clean-checkout"><span
 class="toc-section-number">6.1</span> A minimal run from a clean
-checkout</a>
-<ul>
-<li><a href="#replaying-the-irregular-observation-example"
-id="toc-replaying-the-irregular-observation-example"><span
-class="toc-section-number">6.1.1</span> Replaying the irregular
-observation example</a></li>
-</ul></li>
+checkout</a></li>
 <li><a href="#checking-declarations-translations-and-execution"
 id="toc-checking-declarations-translations-and-execution"><span
 class="toc-section-number">6.2</span> Checking declarations,
@@ -1122,6 +1125,14 @@ Gaussian forms, and separate the assumptions needed for prediction,
 estimation and action. We then distinguish variational, expected and
 generalized free energy by the variables each functional takes as
 arguments.</p>
+<p>Three experiments extend the analysis beyond direct readings. We
+derive the posterior moments when a silent detector might have failed or
+measured a value below threshold. We then find the correlation at which
+two different instruments reveal more about the sign of a continuous
+state than two readings from the more accurate instrument. Finally, two
+forecasts that agree on the probability of the same reports lead to
+opposite choices between an ordinary sensor link and a reliable
+bypass.</p>
 <p>The implementation connects these specifications to diagrams,
 generated programs and run records. We examine 40 examples across 9
 model families and distinguish the 12 registered renderers from the 12
@@ -1135,7 +1146,7 @@ style="width:100.0%"
 alt="End-to-end summary panel of the GNN pipeline in seven left-to-right stage cards: a plain-text GNN document declaring states and sensors; parsing; validation and type checking including tensor checks; code rendering to the registered backends; supervised dispatch through execution adapters, analysis; and cross-repository interchange with GEO-INFER and fep_lean. Step pills name the pipeline step behind each stage, a note contrasts observation models, and a footer strip carries the producer&#x27;s scale counts for steps, families, backends and MCP tools." /><span class="figure-full-size-label" aria-hidden="true">Open full-size figure</span></a>
 <figcaption>Figure 1: From a model file to an
 inspectable run. The 25 pipeline steps are grouped by purpose at source
-revision <code>4140e8acb</code>.</figcaption>
+revision <code>7a77b1876</code>.</figcaption>
 </figure>
 
 <hr />
@@ -1511,7 +1522,7 @@ class="math inline">\(U(x-m)-Kv\)</span> and expanding its second
 moment. This Joseph form preserves the two positive semidefinite
 contributions explicitly. Singular observations require a separate
 treatment of their support.</p>
-<p>The illustration in fig. <a href="#fig:atlas_landscape">11</a>
+<p>The illustration in fig. <a href="#fig:atlas_landscape">12</a>
 conditions on a chosen reading and marginalises out velocity. The narrow
 direction of the posterior ellipse reflects an accurate measurement of a
 sum. The longer direction records the remaining trade-off between its
@@ -1692,6 +1703,25 @@ used for each run.</p>
 \frac{E_\pi \exp\!\left[-\gamma G(\pi)\right]}{\sum_{\pi&#39;}
 E_{\pi&#39;} \exp\!\left[-\gamma
 G(\pi&#39;)\right]}\qquad{(15)}\]</span></span></p>
+<p>Two choices affect the interpretation of these equations. First, when
+several observations answer a single question about a fixed target <span
+class="math inline">\(S\)</span>, the information in their joint law
+is</p>
+<p><span id="eq:joint_gain"><span
+class="math display">\[I(S\,;\,Y_1,Y_2\mid\pi)
+=I(S\,;\,Y_1\mid\pi)+I(S\,;\,Y_2\mid
+Y_1,\pi).\qquad{(16)}\]</span></span></p>
+<p>Adding marginal gains as in a sum of separate time scores answers a
+different question. It can credit one piece of information twice. The
+conditional term in eq. <a href="#eq:joint_gain">16</a> prices only what
+the second observation adds. Expected log-preferences still add when the
+preferred joint law factorizes.</p>
+<p>Second, for fixed action sequences the first-action probability is
+<span
+class="math inline">\(Q(u_t=u)=\sum_{\pi:\,\pi_1=u}Q(\pi)\)</span>.
+Selecting the most probable plan and taking its first action can give a
+different answer from maximizing this marginal. Section sec. <a
+href="#sec:sign_plans">5.2</a> exhibits both effects.</p>
 <p>The discrete categorical kind is the language’s original and most
 densely exercised target: 30 of the 40 exemplar specifications in the
 corpus are discrete-state. The discrete family folder holds the kind’s
@@ -1757,7 +1787,7 @@ class="math inline">\(c\)</span>. The future contribution is</p>
 <p><span id="eq:gfe_future"><span class="math display">\[J_{\pi,\tau}(q)
 = D_{\mathrm{KL}}(q\|r)
 + D_{\mathrm{KL}}(Aq\|c) + \sum_s q(s) H(A_{\cdot
-s}).\qquad{(16)}\]</span></span></p>
+s}).\qquad{(17)}\]</span></span></p>
 <p>The first term measures state complexity. Risk and ambiguity use the
 candidate <span class="math inline">\(q\)</span>. At <span
 class="math inline">\(q=r\)</span>, with the same likelihood and
@@ -1961,7 +1991,7 @@ of <code>src/gnn/STEP_INDEX.md</code>, which mirrors the live step
 registry. Parsing (Step 3) precedes many later steps. Optional artifact
 enrichments are documented separately and are not shown as required
 edges. The figure is generated from <code>src/gnn/STEP_INDEX.md</code>
-at commit <code>4140e8acb</code>; its footer restates the step count,
+at commit <code>7a77b1876</code>; its footer restates the step count,
 the number of required prerequisites, and the layout rule.</figcaption>
 </figure>
 <p>The per-step responsibilities are enumerated in tbl. <a
@@ -2117,7 +2147,7 @@ describes.</caption>
 </table></div>
 <p>This staged design keeps the architecture modular. The implementation
 is organized into 45 source packages, one cluster of responsibilities
-per concern, and is documented across 709 documentation files so that
+per concern, and is documented across 716 documentation files so that
 each step’s contract, inputs, and outputs are specified independently of
 the others. New backends or analyses attach to the graph by declaring
 their dependencies rather than by editing a monolith, and deterministic
@@ -2158,7 +2188,7 @@ projections. The executable node summarizes 12 of 12 registered render
 targets with implemented Step 12 execution adapters and previews three
 by name; execution depends on runtime readiness, admitted model kind,
 and a successful source-bound run receipt. Counts are producer tokens at
-commit <code>4140e8acb</code>, and the panel is generated by
+commit <code>7a77b1876</code>, and the panel is generated by
 <code>scripts/manuscript_fig_triple_play.py</code>. Take-away: a model
 is authored once and then read, seen, and run from that single
 source.</figcaption>
@@ -2515,7 +2545,7 @@ groups the same flags by model kind.</caption>
 implementation language, and which of them the cross-framework gate
 compares — is summarized in fig. <a href="#fig:backend_matrix">4</a>;
 the family-by-backend coverage itself is shown in fig. <a
-href="#fig:family_matrix">6</a>.</p>
+href="#fig:family_matrix">7</a>.</p>
 <figure id="fig:backend_matrix">
 <a class="figure-full-size-link" href="../figures/gnn_backend_capability_matrix.png" target="_blank" rel="noopener" aria-label="Open full-size Figure 4, A row records a backend’s language, implementation directory"><img src="../figures/gnn_backend_capability_matrix.png"
 style="width:85.0%"
@@ -2721,7 +2751,7 @@ role="doc-biblioref">Van Loan 1978</a>; <a href="#ref-sarkkasolin2019"
 role="doc-biblioref">Särkkä and Solin 2019</a>)</span></p>
 <p><span id="eq:diffusion"><span
 class="math display">\[F_h=\exp(Mh),\qquad Q_h=\int_0^h \exp(Ms) W
-\exp(M^\top s)\,ds .\qquad{(17)}\]</span></span></p>
+\exp(M^\top s)\,ds .\qquad{(18)}\]</span></span></p>
 <p>The upper blocks of the matrix exponential of <span
 class="math inline">\(h\left(\begin{smallmatrix}M&amp;W\\0&amp;-M^\top\end{smallmatrix}\right)\)</span>
 are <span class="math inline">\(F_h\)</span> and a matrix <span
@@ -2733,7 +2763,7 @@ interval, then repeatedly doubles the transition. Independent increments
 imply the more general composition law</p>
 <p><span id="eq:diffusion_composition"><span
 class="math display">\[F_{a+b}=F_bF_a,\qquad Q_{a+b}=F_b Q_a
-F_b^\top+Q_b .\qquad{(18)}\]</span></span></p>
+F_b^\top+Q_b .\qquad{(19)}\]</span></span></p>
 <p>The first noise increment evolves during the second interval. Adding
 the two covariances directly discards this effect. The routine takes
 <span class="math inline">\(M\)</span> and <span
@@ -2751,9 +2781,110 @@ role="doc-biblioref">Rauch et al. 1965</a>)</span>. This analysis
 assumes that the schedule itself carries no information about the state.
 A detector that stops reporting when a signal crosses a threshold would
 require a different likelihood.</p>
-<h2 data-number="4.5"
+<h3 data-number="4.4.4" id="sec:threshold_detector"><span
+class="header-section-number">4.4.4</span> What a silent detector
+reveals about a continuous state</h3>
+<p>Suppose a measurement was scheduled. A working detector sends an
+alarm exactly when <span
+class="math inline">\(V=X+\epsilon&gt;T\)</span>. The forecast <span
+class="math inline">\(X\sim\mathcal{N}(m,s^2)\)</span> and the
+measurement noise <span
+class="math inline">\(\epsilon\sim\mathcal{N}(0,r^2)\)</span> are
+independent, with <span class="math inline">\(s,r&gt;0\)</span>. The
+channel fails independently with probability <span
+class="math inline">\(p\)</span>. We observe only whether an alarm
+arrived. Write <span class="math inline">\(\Phi\)</span> and <span
+class="math inline">\(\phi\)</span> for the standard normal distribution
+function and density. The probability of silence at a given state and
+its marginal probability are</p>
+<p><span id="eq:silence"><span class="math display">\[\begin{aligned}
+P(\text{silence}\mid X=x)&amp;=p+(1-p)\Phi((T-x)/r),\\
+Z=P(\text{silence})&amp;=p+(1-p)\Phi(a),\quad
+a=(T-m)/L,\quad L=\sqrt{s^2+r^2}.
+\end{aligned}\qquad{(20)}\]</span></span></p>
+<p>The probability that the channel worked given silence is <span
+class="math inline">\(w=(1-p)\Phi(a)/Z\)</span>. In this component the
+analogue value lies below the threshold. To recover state moments,
+regress <span class="math inline">\(X\)</span> on <span
+class="math inline">\(V\)</span> with slope <span
+class="math inline">\(s^2/L^2\)</span>. The residual is independent of
+<span class="math inline">\(V\)</span>. Truncation shifts the
+conditional mean of <span class="math inline">\(V\)</span> by <span
+class="math inline">\(-L\lambda\)</span> and multiplies its variance by
+<span class="math inline">\(1-\lambda(\lambda+a)\)</span>, where <span
+class="math inline">\(\lambda=\phi(a)/\Phi(a)\)</span> <span
+class="citation" data-cites="tallis1961">(<a href="#ref-tallis1961"
+role="doc-biblioref">Tallis 1961</a>)</span>. Channel failure leaves the
+forecast intact. Mixing the two components gives</p>
+<p><span id="eq:silence_moments"><span
+class="math display">\[\begin{aligned}
+\delta &amp;=-s^2\lambda/L, \qquad
+v_-=s^2-(s^4/L^2)\lambda(\lambda+a),\\
+\mathbb{E}[X\mid\text{silence}]&amp;=m+w\delta,\\
+\operatorname{Var}(X\mid\text{silence})&amp;=wv_-+(1-w)s^2+w(1-w)\delta^2
+.
+\end{aligned}\qquad{(21)}\]</span></span></p>
+<p>The final term captures uncertainty about which component produced
+the silence. An alarm resolves that uncertainty. Conditional on
+delivery, reflecting both state and threshold reduces the upper event to
+the lower truncation above. For rare events, the implementation computes
+the tail ratio and its derivative by a continued fraction <span
+class="citation" data-cites="lee1992">(<a href="#ref-lee1992"
+role="doc-biblioref">Lee 1992</a>)</span>, avoiding cancellation in the
+variance.</p>
+<p>The resulting density is generally non-Gaussian. A later Gaussian
+update using these moments would introduce an approximation. The
+reporting rule matters here. Carefully chosen stochastic triggers can
+instead preserve Gaussian filtering distributions <span class="citation"
+data-cites="han2015">(<a href="#ref-han2015" role="doc-biblioref">Han et
+al. 2015</a>)</span>.</p>
+<h2 data-number="4.5" id="sec:clocked_detector"><span
+class="header-section-number">4.5</span> Forecasting a continuous signal
+through a switching link</h2>
+<p>A signal can evolve while its instrument is unavailable. Choose two
+record times <span class="math inline">\(t_0&lt;t_1\)</span> and a
+forecast time <span class="math inline">\(t_2&gt;t_1\)</span>. Let <span
+class="math inline">\(X\)</span> be a stationary, unit-variance
+Ornstein–Uhlenbeck process with positive decay rate <span
+class="math inline">\(\lambda\)</span> <span class="citation"
+data-cites="sarkkasolin2019">(<a href="#ref-sarkkasolin2019"
+role="doc-biblioref">Särkkä and Solin 2019</a>)</span>. Over a gap <span
+class="math inline">\(h\)</span> the conditional mean is <span
+class="math inline">\(e^{-\lambda h}X_t\)</span> and the conditional
+variance is <span class="math inline">\(1-e^{-2\lambda h}\)</span>.
+Independently, a stationary binary link <span
+class="math inline">\(U\)</span> copies its current state with
+probability <span class="math inline">\(e^{-\kappa h}\)</span> and
+otherwise redraws with availability <span
+class="math inline">\(a\)</span>. Both processes advance across idle
+slots.</p>
+<p>An alarm requires a positive signal and a working link. Silence in
+this binary protocol includes an undiagnosed outage. A diagnostic
+identifying an outage gives different evidence. A poll omitted by design
+and a record erased independently each contribute unit likelihood
+conditional on the schedule and mask. These assumptions would fail if a
+controller suppressed records in response to their values.</p>
+<p>Write <span
+class="math inline">\(S_i=\operatorname{sign}(X_{t_i})\)</span> and
+<span
+class="math inline">\(c_{i,j}=2\arcsin(e^{-\lambda|t_i-t_j|})/\pi\)</span>
+for the sign correlation <span class="citation"
+data-cites="goemans1995">(<a href="#ref-goemans1995"
+role="doc-biblioref">Goemans and Williamson 1995</a>)</span>. Expand the
+product of indicators <span class="math inline">\((1+s_i S_i)/2\)</span>
+for <span class="math inline">\(s_i\in\{-1,1\}\)</span>. Reflection
+symmetry cancels odd moments and leaves</p>
+<p><span id="eq:clocked_signs"><span
+class="math display">\[P(S=s)=\frac{1+c_{0,1}s_0s_1+c_{1,2}s_1s_2+c_{0,2}s_0s_2}{8}.\qquad{(22)}\]</span></span></p>
+<p>Multiplying this expression by the link path probabilities and
+summing compatible paths gives the posterior of <span
+class="math inline">\((S_2,U_2)\)</span>. Its positive, online cell
+gives the probability of another alarm. After silence, the signal and
+link can be dependent under the posterior even though their priors were
+independent.</p>
+<h2 data-number="4.6"
 id="recording-long-runs-checkpoints-and-recovery"><span
-class="header-section-number">4.5</span> Recording long runs,
+class="header-section-number">4.6</span> Recording long runs,
 checkpoints and recovery</h2>
 <p>GNN 3.0.0 extended the pipeline with three safe-by-design
 orchestration contracts that let an extended run be observed, paused,
@@ -2792,9 +2923,9 @@ the Model Context Protocol tools that exercise them are described in the
 text above. Take-away: long-running orchestration gains capability only
 as fast as it becomes inspectable.</figcaption>
 </figure>
-<h2 data-number="4.6"
+<h2 data-number="4.7"
 id="tracing-results-from-execution-to-report"><span
-class="header-section-number">4.6</span> Tracing results from execution
+class="header-section-number">4.7</span> Tracing results from execution
 to report</h2>
 <p>The final group of stages turns execution results into interpretable
 evidence. Analysis (step 16) processes the outputs of execution into
@@ -2811,24 +2942,23 @@ rendering and execution receipts as well: a continuous model whose
 categorical-only lanes report <code>unsupported</code> yields a
 different evidence profile than one whose continuous-capable lanes
 failed, and the reports keep those situations apart.</p>
-<h2 data-number="4.7"
+<h2 data-number="4.8"
 id="binding-manuscript-claims-to-source-revisions"><span
-class="header-section-number">4.7</span> Binding manuscript claims to
+class="header-section-number">4.8</span> Binding manuscript claims to
 source revisions</h2>
-<p>Every count reported in this manuscript is emitted by the producer
-<code>scripts/z_generate_manuscript_variables.py</code> from the
-repository state at commit <code>4140e8acb</code>, not typed by hand.
-The producer reads that commit’s source surfaces directly — the step
-modules, the source tree, the model-family manifest, and the framework
-registry — together with the project’s maintained ledgers, notably the
-Model Context Protocol tool audit
-(<code>src/gnn/mcp/audit_report.json</code>, itself regenerated by the
-test suite). From these it emits a manifest of named tokens — counts of
-pipeline steps and their modules, source packages and files, model
-families, backends, example files partitioned by model kind, tests, and
-tools — plus the two capability tables this manuscript injects: the
-model-kind table (tbl. <a href="#tbl:model_kinds">1</a>) and the
-framework capability matrix (tbl. <a
+<p>The repository counts in this manuscript come from
+<code>scripts/z_generate_manuscript_variables.py</code> using the
+repository state at commit <code>7a77b1876</code>. The producer reads
+that commit’s source surfaces directly — the step modules, the source
+tree, the model-family manifest, and the framework registry — together
+with the project’s maintained ledgers, notably the Model Context
+Protocol tool audit (<code>src/gnn/mcp/audit_report.json</code>, itself
+regenerated by the test suite). From these it emits a manifest of named
+tokens — counts of pipeline steps and their modules, source packages and
+files, model families, backends, example files partitioned by model
+kind, tests, and tools — plus the two capability tables this manuscript
+injects: the model-kind table (tbl. <a href="#tbl:model_kinds">1</a>)
+and the framework capability matrix (tbl. <a
 href="#tbl:framework_capability">4</a>). The renderer substitutes the
 tokens into the prose at build time. Filesystem-derived counts are
 recomputed on every run; ledger-derived counts (such as the backend
@@ -2842,9 +2972,9 @@ exemplar balance shifts — the reported numbers change with them on the
 next build, and <code>scripts/check_manuscript_tokens.py</code> fails
 the build if a section reintroduces a literal that a token already
 owns.</p>
-<h3 data-number="4.7.1"
+<h3 data-number="4.8.1"
 id="processing-large-collections-in-bounded-batches"><span
-class="header-section-number">4.7.1</span> Processing large collections
+class="header-section-number">4.8.1</span> Processing large collections
 in bounded batches</h3>
 <p>Parsing/serialization and type checking accept an explicit per-step
 file-worker limit. Spawned processes compute file outcomes while the
@@ -2867,16 +2997,11 @@ unobserved worker internals.</p>
 <h1 data-number="5" id="sec:artifacts_evidence"><span
 class="header-section-number">5</span> What the implementation evidence
 establishes</h1>
-<p>This section reports what the project has actually produced and how
-each quantitative claim is grounded. Every number below is substituted
-at render time from the deterministic producer, which reads the
-repository state at commit <code>4140e8acb</code>, so each figure here
-is regenerated from the artifacts it describes rather than
-transcribed.</p>
-<h2 data-number="5.1"
-id="what-the-paired-sensor-calculations-test"><span
-class="header-section-number">5.1</span> What the paired sensor
-calculations test</h2>
+<p>The sensor experiments below use stated model parameters. We give
+their derivations and test the numerical results independently. The
+implementation survey uses a different source of evidence. Its counts
+and figures come from repository artifacts at commit
+<code>7a77b1876</code>.</p>
 <p>In the finite example, summing the posterior vectors with their
 predictive weights recovers the prior. In the oscillator, an independent
 computation using precision matrices recovers both the updated mean and
@@ -2891,8 +3016,8 @@ structural check from a scientific test of the dynamics. The result
 concerns this pair of specified models. Establishing that a generated
 backend preserves it requires checking the same contrast after
 translation.</p>
-<h2 data-number="5.2" id="sec:missing_reading"><span
-class="header-section-number">5.2</span> What can be inferred at a time
+<h2 data-number="5.1" id="sec:missing_reading"><span
+class="header-section-number">5.1</span> What can be inferred at a time
 with no reading?</h2>
 <p>Take position <span class="math inline">\(p\)</span> and velocity
 <span class="math inline">\(v\)</span> with <span
@@ -2903,11 +3028,11 @@ position with independent Gaussian noise of variance <span
 class="math inline">\(1/4\)</span>. It reports zero at time zero and one
 at time one. What can we say about position at time <span
 class="math inline">\(1/4\)</span>?</p>
-<p>By eq. <a href="#eq:diffusion">17</a>, a gap of duration <span
+<p>By eq. <a href="#eq:diffusion">18</a>, a gap of duration <span
 class="math inline">\(h\)</span> gives</p>
 <p><span id="eq:integrated_acceleration"><span
 class="math display">\[F_h=\begin{pmatrix}1&amp;h\\0&amp;1\end{pmatrix},\qquad
-Q_h=\begin{pmatrix}2h^3/3&amp;h^2\\h^2&amp;2h\end{pmatrix}.\qquad{(19)}\]</span></span></p>
+Q_h=\begin{pmatrix}2h^3/3&amp;h^2\\h^2&amp;2h\end{pmatrix}.\qquad{(23)}\]</span></span></p>
 <p>The determinant of <span class="math inline">\(Q_h\)</span> is <span
 class="math inline">\(h^4/3\)</span>. Noise enters through velocity
 alone but produces a nonsingular joint covariance over any positive gap.
@@ -2919,7 +3044,7 @@ class="math inline">\(V_t=1/5+t^2+2t^3/3\)</span>. Its covariance with
 the final reading, conditional on the first reading, is</p>
 <p><span id="eq:cross_epoch"><span
 class="math display">\[C_t=\tfrac15+t+2\int_0^t(t-s)(1-s)\,ds=\tfrac15+t+t^2-t^3/3
-.\qquad{(20)}\]</span></span></p>
+.\qquad{(24)}\]</span></span></p>
 <p>The conditional variance of the final reading is <span
 class="math inline">\(S=V_1+1/4=127/60\)</span>. Scalar Gaussian
 conditioning now gives a smoothed mean <span
@@ -2935,12 +3060,208 @@ They also assemble a full joint Gaussian for a different schedule with
 correlated sensor noise, remove the unobserved coordinates and condition
 directly. That comparison tests the filtered moments, smoothed moments
 and observation log density independently of the sequential
-implementation. Removing a completely silent intermediate time must
+implementation. Removing an externally omitted measurement time must
 preserve the endpoint distribution by eq. <a
-href="#eq:diffusion_composition">18</a>.</p>
-<h2 data-number="5.3"
+href="#eq:diffusion_composition">19</a>.</p>
+<h2 data-number="5.2" id="sec:sign_plans"><span
+class="header-section-number">5.2</span> Comparing repeated and
+complementary measurements</h2>
+<p>Set <span class="math inline">\(m=T=0\)</span> and <span
+class="math inline">\(s=r=1\)</span> in eq. <a
+href="#eq:silence">20</a>. No scheduled measurement leaves the mean at
+zero. A scheduled attempt with no alarm gives a posterior mean of <span
+class="math inline">\(-1/\sqrt{\pi}\)</span> if delivery is reliable. At
+<span class="math inline">\(p=1/3\)</span>, the silence probability is
+<span class="math inline">\(2/3\)</span>, and either cause of silence
+has posterior probability <span class="math inline">\(1/2\)</span>. The
+mean becomes <span class="math inline">\(-1/(2\sqrt{\pi})\)</span> and
+the variance <span class="math inline">\(1-1/(4\pi)\)</span>. Observing
+the reporting schedule changes the inference even when the record
+contains no numerical reading.</p>
+<p>Now suppose delivery is reliable and the question is whether <span
+class="math inline">\(X&gt;0\)</span>. We can take two binary readings
+of the same standard normal state. Each reports the sign of the state
+plus centred Gaussian noise. Instrument A has noise standard deviation
+<span class="math inline">\(1/\sqrt{3}\)</span> and B has standard
+deviation <span class="math inline">\(1\)</span>. The noise pair is
+jointly Gaussian and independent of <span
+class="math inline">\(X\)</span>. Repeating an instrument introduces a
+noise correlation <span class="math inline">\(\rho\in[0,1]\)</span>.
+Different instruments have independent errors in the analogue
+measurements, though the readings share a state. Each plan fixes both
+choices before either observation.</p>
+<p>For scales <span class="math inline">\(u,v\)</span>, put <span
+class="math inline">\(c=\rho\)</span> for a repeat and <span
+class="math inline">\(c=0\)</span> otherwise. Two centred Gaussian
+projections have different signs with probability equal to their angle
+divided by <span class="math inline">\(\pi\)</span>, by rotational
+symmetry in their span <span class="citation"
+data-cites="goemans1995">(<a href="#ref-goemans1995"
+role="doc-biblioref">Goemans and Williamson 1995</a>)</span>. The first
+report’s sign error <span class="math inline">\(e_u\)</span> and the
+disagreement probability <span class="math inline">\(d\)</span>
+therefore satisfy</p>
+<p><span id="eq:sign_disagreement"><span
+class="math display">\[e_u=\frac{\arctan u}{\pi},\qquad
+d=\frac{1}{\pi}\arccos\!\left(
+\frac{1+cuv}{\sqrt{1+u^2}\sqrt{1+v^2}}\right).\qquad{(25)}\]</span></span></p>
+<p>By simultaneous sign symmetry these rates also hold given <span
+class="math inline">\(X&gt;0\)</span>. In the order <span
+class="math inline">\((++,+-,-+,--)\)</span>, the probability vector
+conditional on a positive state is</p>
+<p><span id="eq:sign_cells"><span
+class="math display">\[R=\tfrac{1}{2}(2-e_u-e_v-d,\ e_v-e_u+d,\
+e_u-e_v+d,\ e_u+e_v-d).\qquad{(26)}\]</span></span></p>
+<p>The row for a negative state is the reverse <span
+class="math inline">\(R^*\)</span>. Hence the information about <span
+class="math inline">\(S=\mathbf{1}_{X&gt;0}\)</span> in nats is <span
+class="math inline">\(I=D_{\mathrm{KL}}(R\Vert(R+R^*)/2)\)</span>. Under
+a uniform preference over the four report pairs, the joint expected free
+energy for this target is <span class="math inline">\(G=\ln
+4-I\)</span>.</p>
+<p>For AA, write <span class="math inline">\(b=1-2e_u=2/3\)</span> and
+<span class="math inline">\(q=1-d\)</span>. Discordant reports leave the
+sign equiprobable. Only agreement contributes to the gain. With binary
+entropy <span class="math inline">\(h\)</span> in nats,</p>
+<p><span id="eq:repeat_gain"><span
+class="math display">\[I_{\mathrm{AA}}=q[\ln 2-h((1-b/q)/2)],\qquad
+\frac{dI_{\mathrm{AA}}}{dq}=\tfrac{1}{2}\ln(1-b^2/q^2)&lt;0.\qquad{(27)}\]</span></span></p>
+<p>As <span class="math inline">\(\rho\)</span> increases, <span
+class="math inline">\(d\)</span> decreases strictly. The AA gain falls
+from <span class="math inline">\(0.344286\)</span> to <span
+class="math inline">\(0.242586\)</span> nats. The AB gain stays at <span
+class="math inline">\(0.290902\)</span>. There is exactly one crossing,
+at <span class="math inline">\(\rho\simeq0.652836\)</span>. A sum of
+single-report gains would prefer AA throughout. Even independent noise
+draws can produce redundant evidence about a shared target.</p>
+<p>At <span class="math inline">\(\rho=0.75\)</span>, take prior
+probabilities proportional to <span
+class="math inline">\((1,8,5,6)\)</span> in the order AA, AB, BA, BB.
+With unit precision, eq. <a href="#eq:policy">15</a> assigns these plans
+probabilities <span
+class="math inline">\((0.05149,0.41555,0.25972,0.27324)\)</span>. AB is
+the modal plan, yet the probability of starting with B is <span
+class="math inline">\(0.53296\)</span>. An executor must specify whether
+it selects a sequence, selects an action by marginal probability or
+samples. These calculations compare fixed plans. Allowing the second
+choice to depend on the first report would enlarge the decision
+problem.</p>
+<p>To test which claims carry over to a finite representation, encode
+each fixed plan as one GNN model. Use the sign as the hidden state and
+the entire report pair as one observation. Place <span
+class="math inline">\(R\)</span> and <span
+class="math inline">\(R^*\)</span> in the two columns of the likelihood
+matrix. The columns preserve the dependence of the two reports. Even
+independent measurement errors leave a shared, unknown magnitude after
+conditioning on the sign. A product of two separate sign likelihoods
+would generally change the experiment.</p>
+<p>A direct evaluation of the finite model gives an independent check.
+For <span class="math inline">\(Y=(Y_1,Y_2)\)</span> and uniform
+preference <span class="math inline">\(U\)</span>, risk plus ambiguity
+is</p>
+<p><span id="eq:sign_risk"><span
+class="math display">\[D_{\mathrm{KL}}(P(Y)\Vert U)+H(Y\mid S)
+=\ln4-H(Y)+H(Y\mid S)=\ln4-I(S;Y).\qquad{(28)}\]</span></span></p>
+<p>The finite representation thus preserves inference about the sign and
+the specified decision score. It discards the continuous magnitude. The
+four models each hold the instrument sequence fixed, so the comparison
+across plans remains external.</p>
+<h2 data-number="5.3" id="sec:clocked_forecast"><span
+class="header-section-number">5.3</span> Can a correct observation law
+conceal a forecast error?</h2>
+<p>Consider a reduction of sec. <a href="#sec:clocked_detector">4.5</a>
+that retains only a first-order sign chain with the correct adjacent
+sign transitions. It preserves every probability of the first two binary
+reports. It also makes the endpoint signs conditionally independent
+given the middle sign. In eq. <a href="#eq:clocked_signs">22</a> this
+replaces <span class="math inline">\(c_{0,2}\)</span> by <span
+class="math inline">\(c_{0,1}c_{1,2}\)</span>. Define <span
+class="math inline">\(\Delta=c_{0,2}-c_{0,1}c_{1,2}\)</span>.</p>
+<p>For positive finite gaps, <span
+class="math inline">\(\Delta&gt;0\)</span>. Given the middle signal
+value the endpoints are independent. Their conditional sign means are
+strictly increasing functions of that value. Conditioning on the middle
+sign alone leaves a continuous distribution of magnitudes, hence a
+strictly positive covariance between these functions. By symmetry this
+conditional covariance equals <span
+class="math inline">\(\Delta\)</span>.</p>
+<p>Let <span class="math inline">\(P\)</span> and <span
+class="math inline">\(Q\)</span> denote the exact and reduced joint laws
+of the two reports and the future sign and link. Each sign path
+contributes a signed difference <span class="math inline">\(\Delta
+s_0s_2/8\)</span> before weighting by the link law. When the first link
+is down, summing over <span class="math inline">\(s_0\)</span> cancels
+the difference. When it is up, the first report fixes <span
+class="math inline">\(s_0\)</span> and the target includes <span
+class="math inline">\(s_2\)</span>. All surviving contributions within a
+cell therefore have the same sign. Summing absolute differences
+gives</p>
+<p><span id="eq:clocked_tv"><span class="math display">\[\lVert
+P-Q\rVert_{\mathrm{TV}}=\frac{a\Delta}{2}.\qquad{(29)}\]</span></span></p>
+<p>For a concrete check, set both correlation half-lives to one time
+unit, <span class="math inline">\(a=2/3\)</span> and the times to <span
+class="math inline">\((0,1,3)\)</span>. Under both models the
+probability of an alarm followed by silence is <span
+class="math inline">\(4/27\)</span>. The exact model assigns a larger
+probability to a third alarm. In the finite GNN representation the
+hidden categories are the four future sign and link combinations. Each
+likelihood column gives the earlier record pair conditional on one
+category. Bayes’ rule then recovers the exact forecast at the chosen
+time. Changing the clock requires a new likelihood.</p>
+<p><strong>When the forecast changes the preferred instrument.</strong>
+Keep the forecast time fixed. An ordinary link sends an alarm only for a
+positive sign with a working channel. A bypass reports the sign
+perfectly. Neither option changes the signal. Our inference target is
+the future sign alone, so we marginalize the channel state. A decision
+maker trying to diagnose the channel would face a different problem.</p>
+<p>Write <span class="math inline">\(b=P(S_2=+,U_2=0\mid r)\)</span> for
+a missed positive and <span class="math inline">\(n=P(S_2=-\mid
+r)\)</span> for a negative sign, given the two earlier records <span
+class="math inline">\(r\)</span>. An ordinary alarm identifies the sign.
+Ordinary silence leaves masses <span class="math inline">\(b\)</span>
+and <span class="math inline">\(n\)</span> to distinguish. The bypass
+therefore adds <span class="math inline">\((b+n)h(b/(b+n))\)</span> nats
+of information about the sign, where <span
+class="math inline">\(h\)</span> is binary entropy in natural units. The
+contribution is zero when silence is impossible.</p>
+<p>Let <span class="math inline">\(\beta\)</span> be the log preference
+odds of an alarm over silence, shared by both instruments. The bypass
+raises the chance of an alarm by <span class="math inline">\(b\)</span>,
+so the common log normalizer cancels in eq. <a href="#eq:efe">14</a>.
+Give the bypass prior odds <span class="math inline">\(\exp(-c)\)</span>
+against the ordinary link. At unit policy precision, eq. <a
+href="#eq:policy">15</a> gives the posterior log odds</p>
+<p><span id="eq:readout_odds"><span class="math display">\[L(\beta) =
+(b+n)h\!\left(\frac{b}{b+n}\right) + \beta b - c
+.\qquad{(30)}\]</span></span></p>
+<p>The posterior favors the bypass for <span
+class="math inline">\(L&gt;0\)</span>. If <span
+class="math inline">\(b&gt;0\)</span>, the line crosses zero exactly
+once. If <span class="math inline">\(b=0\)</span>, the instruments agree
+on every outcome with positive mass, and only the prior odds remain. We
+can now ask which scientific conclusions survive replacing the
+continuous signal with a sign chain.</p>
+<p>Use the alarm and silence history above. Set <span
+class="math inline">\(c=1/2\)</span> and <span
+class="math inline">\(\beta=\ln 2\)</span>, so an alarm receives twice
+the preference weight of silence. The preference lies between the two
+crossings in fig. <a href="#fig:readout_choice">6</a>. The continuous
+model favors the bypass and the sign chain favors the ordinary link.
+Both margins are small. The reversal matters because a comparison of the
+report likelihoods alone would have found exact agreement.</p>
+<figure id="fig:readout_choice">
+<a class="figure-full-size-link" href="../figures/gnn_atlas_readout.png" target="_blank" rel="noopener" aria-label="Open full-size Figure 6, Posterior log odds of choosing the bypass after an alarm followed by silence."><img src="../figures/gnn_atlas_readout.png"
+style="width:98.0%"
+alt="The continuous model crosses indifference before the sign chain. At twice the alarm weight, the red line favors the bypass while the dashed black line favors the ordinary link." /><span class="figure-full-size-label" aria-hidden="true">Open full-size figure</span></a>
+<figcaption>Figure 6: Posterior log odds of choosing
+the bypass after an alarm followed by silence. Open circles mark
+indifference. Filled circles compare the two forecasts at the same
+preference. The dotted line fixes the preference odds at two to
+one.</figcaption>
+</figure>
+<h2 data-number="5.4"
 id="where-the-example-library-exercises-each-backend"><span
-class="header-section-number">5.3</span> Where the example library
+class="header-section-number">5.4</span> Where the example library
 exercises each backend</h2>
 <p>GNN ships a curated corpus of model families that exercise the
 language across the difficulty gradient from minimal parser fixtures to
@@ -2992,7 +3313,7 @@ from the manifest; the capability splits appended to some descriptions
 are generated from <code>src/gnn/render/framework_registry.py</code>
 flags, not authored in the manifest, so they cannot disagree with the
 registry. Read with tbl. <a href="#tbl:backend_registry">3</a> (what
-each backend is) and fig. <a href="#fig:family_matrix">6</a> (the same
+each backend is) and fig. <a href="#fig:family_matrix">7</a> (the same
 coverage as a matrix).</caption>
 <colgroup>
 <col style="width: 33%" />
@@ -3064,14 +3385,14 @@ acceptance.</td>
 </tbody>
 </table></div>
 <p>The family-by-framework structure is shown in fig. <a
-href="#fig:family_matrix">6</a>, which renders the coverage matrix
+href="#fig:family_matrix">7</a>, which renders the coverage matrix
 directly from the family registry rather than from a hand-maintained
 table.</p>
 <figure id="fig:family_matrix">
-<a class="figure-full-size-link" href="../figures/gnn_family_framework_matrix.png" target="_blank" rel="noopener" aria-label="Open full-size Figure 6, Model-family coverage across the registered rendering backends: one row per family from…"><img src="../figures/gnn_family_framework_matrix.png"
+<a class="figure-full-size-link" href="../figures/gnn_family_framework_matrix.png" target="_blank" rel="noopener" aria-label="Open full-size Figure 7, Model-family coverage across the registered rendering backends: one row per family from…"><img src="../figures/gnn_family_framework_matrix.png"
 style="width:85.0%"
 alt="Grid of model families (rows) against rendering backends (columns). A filled cell means the family declares that backend in input/model_family_manifest.json. The grid is sparse: most families declare a single backend, and only the continuous, discrete and gridworld families declare several. Cells record declared coverage, not profiled outcomes." /><span class="figure-full-size-label" aria-hidden="true">Open full-size figure</span></a>
-<figcaption>Figure 6: Model-family coverage across
+<figcaption>Figure 7: Model-family coverage across
 the registered rendering backends: one row per family from
 <code>input/model_family_manifest.json</code>, one column per backend
 from <code>src/gnn/render/framework_registry.py</code>, and a red cell
@@ -3081,15 +3402,15 @@ declares; the grid is deliberately sparse — most families declare a
 single backend, and only continuous, discrete, and gridworld declare
 several. Read it as declared intent, not as profiled outcomes: the gates
 described below supply the outcomes. The matrix is generated from the
-two registries at commit <code>4140e8acb</code>.</figcaption>
+two registries at commit <code>7a77b1876</code>.</figcaption>
 </figure>
 <p>These families are not illustrative prose: they are the inputs over
 which the parser, the type checker, and the cross-framework code
 generators are exercised, and they are the substrate for the reliability
 gates described next.</p>
-<h2 data-number="5.4"
+<h2 data-number="5.5"
 id="testing-semantic-fidelity-and-numerical-agreement"><span
-class="header-section-number">5.4</span> Testing semantic fidelity and
+class="header-section-number">5.5</span> Testing semantic fidelity and
 numerical agreement</h2>
 <p>Two command-defined gates check distinct parts of GNN’s shared-source
 contract on selected family fixtures. Both live under
@@ -3202,9 +3523,9 @@ writing its receipts even on failure. Like the gates above it is stated
 as a command, not as a pass count, and its pinned pair
 (<code>ActiveInferenceInstitute/GEO_INFER</code> at a recorded revision)
 is what makes “interchange” a checkable claim rather than a promise.</p>
-<h2 data-number="5.5"
+<h2 data-number="5.6"
 id="keeping-generated-commentary-separate-from-source"><span
-class="header-section-number">5.5</span> Keeping generated commentary
+class="header-section-number">5.6</span> Keeping generated commentary
 separate from source</h2>
 <p>The LLM analysis step retains exact UTF-8 source parts, task
 identities, native responses and resumable checkpoints. Its opt-in
@@ -3229,23 +3550,23 @@ recovery and a resume with no new generations; they do not establish
 general scientific interpretation, arbitrarily large source coverage or
 another model’s completion quality. The website presents retained
 evidence without strengthening those claims.</p>
-<h2 data-number="5.6" id="what-repository-counts-measure"><span
-class="header-section-number">5.6</span> What repository counts
+<h2 data-number="5.7" id="what-repository-counts-measure"><span
+class="header-section-number">5.7</span> What repository counts
 measure</h2>
 <p>The repository’s scale is itself evidence of the surface that the
 gates and pipeline cover, and it is reported in fig. <a
-href="#fig:repo_metrics">7</a> directly from the tracked files at commit
-<code>4140e8acb</code>.</p>
+href="#fig:repo_metrics">8</a> directly from the tracked files at commit
+<code>7a77b1876</code>.</p>
 <figure id="fig:repo_metrics">
-<a class="figure-full-size-link" href="../figures/gnn_repo_metrics.png" target="_blank" rel="noopener" aria-label="Open full-size Figure 7, Repository-scale counts on a logarithmic axis: pipeline steps, model families, registered…"><img src="../figures/gnn_repo_metrics.png" style="width:80.0%"
+<a class="figure-full-size-link" href="../figures/gnn_repo_metrics.png" target="_blank" rel="noopener" aria-label="Open full-size Figure 8, Repository-scale counts on a logarithmic axis: pipeline steps, model families, registered…"><img src="../figures/gnn_repo_metrics.png" style="width:80.0%"
 alt="Horizontal bar chart on a logarithmic axis of repository-scale counts: pipeline steps, model families, registered backends, render-target adapters, MCP tools, source packages, test files, example models and documentation files. Each bar is annotated with its exact value; all values come from output/data/manuscript_variables.json." /><span class="figure-full-size-label" aria-hidden="true">Open full-size figure</span></a>
-<figcaption>Figure 7: Repository-scale counts on a
+<figcaption>Figure 8: Repository-scale counts on a
 logarithmic axis: pipeline steps, model families, registered backends,
 render-target execution adapters, Model Context Protocol tools, source
 packages, test files, example models, and documentation files. Every bar
 is annotated with its exact value, and every value is a producer token
 read from <code>output/data/manuscript_variables.json</code> at commit
-<code>4140e8acb</code> — the same token map that substitutes the prose
+<code>7a77b1876</code> — the same token map that substitutes the prose
 counts. The figure-freshness suite binds the committed image digest and
 its recorded producer inputs and counts; semantic content and visual
 correctness require their own review. The two backend bars are
@@ -3256,18 +3577,18 @@ separate execution-only Lean bridge and is not a count of observed
 native runs. Read the chart as the scale of the surface the pipeline
 maintains, not as a quality measure.</figcaption>
 </figure>
-<p>The test suite comprises 791 test files containing 8074 test
-functions, exercising a source base of 832 Python files across 45
-packages (249169 lines of source). The pipeline’s step modules — the
+<p>The test suite comprises 795 test files containing 8105 test
+functions, exercising a source base of 834 Python files across 45
+packages (249636 lines of source). The pipeline’s step modules — the
 thin orchestrators named in tbl. <a href="#tbl:pipeline_steps">2</a> —
 number 25, one per numbered step. The Model Context Protocol surface —
 which exposes GNN’s capabilities to external agents and tools — provides
 165 tools across 36 modules. The pipeline itself runs as 25 steps
-(0–24), and 12 figure artifacts from the rendering of figures, models,
-and reports are committed under <code>output/</code>, of which 12 are
+(0–24), and 13 figure artifacts from the rendering of figures, models,
+and reports are committed under <code>output/</code>, of which 13 are
 the manuscript’s own.</p>
-<h2 data-number="5.7" id="how-to-qualify-a-scientific-claim"><span
-class="header-section-number">5.7</span> How to qualify a scientific
+<h2 data-number="5.8" id="how-to-qualify-a-scientific-claim"><span
+class="header-section-number">5.8</span> How to qualify a scientific
 claim</h2>
 <p>A claim is manuscript-ready only when it is bound to a verifiable
 artifact. Concretely, every claim in this manuscript must rest on one of
@@ -3373,11 +3694,8 @@ readiness and budget failures retain their own outcomes. A reader
 comparing the two receipts sees the kind taxonomy behaving as described
 in sec. <a href="#sec:system_context">3</a>: same pipeline, same steps,
 per-kind rendering and execution reach.</p>
-<h3 data-number="6.1.1"
-id="replaying-the-irregular-observation-example"><span
-class="header-section-number">6.1.1</span> Replaying the irregular
-observation example</h3>
-<p>The calculation in sec. <a href="#sec:missing_reading">5.2</a> uses
+<p><strong>Replaying the irregular observation example</strong></p>
+<p>The calculation in sec. <a href="#sec:missing_reading">5.1</a> uses
 the analysis module <code>src/gnn/analysis/linear_diffusion.py</code>.
 With SciPy installed in the development environment, run</p>
 <div class="sourceCode" id="cb5"><pre
@@ -3388,6 +3706,44 @@ and the expected scalar update. The interactive example in the same
 directory evaluates the closed form. Vary the sign of the final reading
 and check that the smoothed mean changes sign while its variance stays
 fixed.</p>
+<p><strong>Checking the forecast as well as the
+observations</strong></p>
+<p>For sec. <a href="#sec:clocked_forecast">5.3</a>, run</p>
+<div class="sourceCode" id="cb6"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run <span class="at">--frozen</span> <span class="at">--no-sync</span> python <span class="at">-m</span> pytest tests/analysis/test_clocked_detector.py <span class="at">-q</span></span></code></pre></div>
+<p>The test integrates over the middle Gaussian value and compares the
+resulting joint law with eq. <a href="#eq:clocked_signs">22</a>. It
+parses the finite model in
+<code>docs/gnn/advanced/clocked_projection.md</code> and checks every
+conditional forecast. A separate comparison verifies eq. <a
+href="#eq:clocked_tv">29</a>. The private clock section carries the
+schedule as data for this example. The format checks compare selected
+mathematical fields and extension text. They leave raw formatting and
+full document identity outside the claim.</p>
+<p><strong>Reproducing the threshold and sensor-choice
+experiments</strong></p>
+<p>The calculations in sec. <a href="#sec:threshold_detector">4.4.4</a>
+and sec. <a href="#sec:sign_plans">5.2</a> use explicit inputs to the
+analysis module <code>threshold_sensor.py</code>. Run the following from
+the repository root.</p>
+<div class="sourceCode" id="cb7"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run <span class="at">--frozen</span> <span class="at">--no-sync</span> python <span class="at">-m</span> pytest <span class="dt">\</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>    tests/analysis/test_threshold_sensor.py <span class="dt">\</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>    tests/analysis/test_sign_projection.py <span class="at">-q</span></span></code></pre></div>
+<p>The tests integrate the continuous likelihood against the forecast
+and independently integrate the conditional report probabilities for
+correlated sensors. They check the crossing by bracketing it, test
+perfectly shared errors and compare the modal sequence to the
+first-action probabilities. The guide
+<code>docs/gnn/advanced/threshold_observations.md</code> includes a
+Python replay. Open the adjacent HTML file offline to vary delivery
+loss, correlation and precision. The continuous experiments use explicit
+parameters outside the parser. The finite models in the same directory
+pass through the strict GNN extractor. The projection test resolves each
+variable’s ontology identifier, checks the source of every matrix and
+evaluates eq. <a href="#eq:sign_risk">28</a>. This test covers
+extraction and the mathematical calculation. Execution by generated
+programs requires separate evidence.</p>
 <h2 data-number="6.2"
 id="checking-declarations-translations-and-execution"><span
 class="header-section-number">6.2</span> Checking declarations,
@@ -3396,15 +3752,15 @@ translations and execution</h2>
 model-family acceptance gate runs the selected manifest families and
 evaluates their declared acceptance profiles; its receipt must record
 actual execution, unsupported and skipped work, and failures:</p>
-<div class="sourceCode" id="cb6"><pre
-class="sourceCode bash"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run python scripts/run_model_family_acceptance.py <span class="dt">\</span></span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">--manifest</span> input/model_family_manifest.json <span class="dt">\</span></span>
-<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">--output-dir</span> output/model_family_acceptance <span class="at">--strict</span></span></code></pre></div>
+<div class="sourceCode" id="cb8"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run python scripts/run_model_family_acceptance.py <span class="dt">\</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">--manifest</span> input/model_family_manifest.json <span class="dt">\</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">--output-dir</span> output/model_family_acceptance <span class="at">--strict</span></span></code></pre></div>
 <p>The following checks isolate representation errors before running an
 inference backend.</p>
-<div class="sourceCode" id="cb7"><pre
-class="sourceCode bash"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run python <span class="at">-m</span> pytest <span class="at">-q</span> tests/parsers/test_formal_serializer_shapes.py <span class="dt">\</span></span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>  tests/gnn/test_matrix_literal.py tests/parsers/test_markdown_section_headings.py</span></code></pre></div>
+<div class="sourceCode" id="cb9"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run python <span class="at">-m</span> pytest <span class="at">-q</span> tests/parsers/test_formal_serializer_shapes.py <span class="dt">\</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>  tests/gnn/test_matrix_literal.py tests/parsers/test_markdown_section_headings.py</span></code></pre></div>
 <p>The first suite inspects declarations, recovers the model and checks
 format detection without a filename extension. The matrix suite compares
 numeric arrays across readers using the same example files. Its small
@@ -3421,13 +3777,13 @@ ActiveInference.jl, DisCoPy) — refusing any framework outside that set —
 and records explicit compatible and unsupported statuses rather than
 silently degrading. Both write their ledgers to an output directory of
 your choosing:</p>
-<div class="sourceCode" id="cb8"><pre
-class="sourceCode bash"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run python scripts/run_semantic_fidelity_gate.py <span class="dt">\</span></span>
-<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">--manifest</span> input/model_family_manifest.json <span class="dt">\</span></span>
-<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">--output-dir</span> output/semantic_fidelity <span class="at">--strict</span></span>
-<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run python scripts/run_cross_framework_reliability.py <span class="dt">\</span></span>
-<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">--manifest</span> input/model_family_manifest.json <span class="dt">\</span></span>
-<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">--output-dir</span> output/cross_framework <span class="at">--strict</span></span></code></pre></div>
+<div class="sourceCode" id="cb10"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run python scripts/run_semantic_fidelity_gate.py <span class="dt">\</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">--manifest</span> input/model_family_manifest.json <span class="dt">\</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">--output-dir</span> output/semantic_fidelity <span class="at">--strict</span></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run python scripts/run_cross_framework_reliability.py <span class="dt">\</span></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">--manifest</span> input/model_family_manifest.json <span class="dt">\</span></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">--output-dir</span> output/cross_framework <span class="at">--strict</span></span></code></pre></div>
 <p>Under <code>--strict</code>, required mismatches make these gates
 exit non-zero, so these commands double as assertions in an automated
 reproduction run. Code-quality reproducibility is enforced separately
@@ -3446,9 +3802,9 @@ producer and hydrates the manuscript into
 <code>output/manuscript/</code>. From the GNN checkout, check the
 existing publication custody before rebuilding and regenerate the
 figures:</p>
-<div class="sourceCode" id="cb9"><pre
-class="sourceCode bash"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run <span class="at">--frozen</span> <span class="at">--no-sync</span> python scripts/z_verify_fresh_render.py <span class="at">--committed-only</span></span>
-<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run <span class="at">--frozen</span> <span class="at">--no-sync</span> python <span class="at">-m</span> scripts.manuscript_build_figures</span></code></pre></div>
+<div class="sourceCode" id="cb11"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run <span class="at">--frozen</span> <span class="at">--no-sync</span> python scripts/z_verify_fresh_render.py <span class="at">--committed-only</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run <span class="at">--frozen</span> <span class="at">--no-sync</span> python <span class="at">-m</span> scripts.manuscript_build_figures</span></code></pre></div>
 <p>Use the template revision declared in
 <code>docs/releases/receipts/manuscript_render_manifest.json</code> to
 reproduce the publication. From a separate checkout of the template
@@ -3456,32 +3812,32 @@ containing this repository as a real directory at
 <code>projects/active/GeneralizedNotationNotation</code>, export the
 measured template revision and build epoch and render the PDF, HTML, and
 slide decks:</p>
-<div class="sourceCode" id="cb10"><pre
-class="sourceCode bash"><code class="sourceCode bash"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">GNN_TEMPLATE_REVISION</span><span class="op">=</span><span class="st">&quot;</span><span class="va">$(</span><span class="fu">git</span> rev-parse HEAD<span class="va">)</span><span class="st">&quot;</span></span>
-<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">SOURCE_DATE_EPOCH</span><span class="op">=</span><span class="st">&quot;</span><span class="va">$(</span><span class="fu">git</span> log <span class="at">-1</span> <span class="at">--format</span><span class="op">=</span>%ct<span class="va">)</span><span class="st">&quot;</span></span>
-<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> sync <span class="at">--frozen</span></span>
-<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run <span class="at">--frozen</span> <span class="at">--no-sync</span> python scripts/pipeline/stage_03_render.py <span class="dt">\</span></span>
-<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">--project</span> GeneralizedNotationNotation</span></code></pre></div>
+<div class="sourceCode" id="cb12"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">GNN_TEMPLATE_REVISION</span><span class="op">=</span><span class="st">&quot;</span><span class="va">$(</span><span class="fu">git</span> rev-parse HEAD<span class="va">)</span><span class="st">&quot;</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">SOURCE_DATE_EPOCH</span><span class="op">=</span><span class="st">&quot;</span><span class="va">$(</span><span class="fu">git</span> log <span class="at">-1</span> <span class="at">--format</span><span class="op">=</span>%ct<span class="va">)</span><span class="st">&quot;</span></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> sync <span class="at">--frozen</span></span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run <span class="at">--frozen</span> <span class="at">--no-sync</span> python scripts/pipeline/stage_03_render.py <span class="dt">\</span></span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">--project</span> GeneralizedNotationNotation</span></code></pre></div>
 <p>From the GNN checkout, prepare the rendered evidence by removing
 personal path prefixes:</p>
-<div class="sourceCode" id="cb11"><pre
-class="sourceCode bash"><code class="sourceCode bash"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run <span class="at">--frozen</span> <span class="at">--no-sync</span> python scripts/z_record_manuscript_render_manifest.py <span class="at">--prepare</span></span></code></pre></div>
+<div class="sourceCode" id="cb13"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run <span class="at">--frozen</span> <span class="at">--no-sync</span> python scripts/z_record_manuscript_render_manifest.py <span class="at">--prepare</span></span></code></pre></div>
 <p>From the same template root, validate the publication and write the
 Stage 04 reports:</p>
-<div class="sourceCode" id="cb12"><pre
-class="sourceCode bash"><code class="sourceCode bash"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run <span class="at">--frozen</span> <span class="at">--no-sync</span> python scripts/pipeline/stage_04_validate.py <span class="dt">\</span></span>
-<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">--project</span> GeneralizedNotationNotation</span></code></pre></div>
+<div class="sourceCode" id="cb14"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run <span class="at">--frozen</span> <span class="at">--no-sync</span> python scripts/pipeline/stage_04_validate.py <span class="dt">\</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">--project</span> GeneralizedNotationNotation</span></code></pre></div>
 <p>The validation stage checks the rendered outputs and their evidence,
 including the generated tables and their claims. From the GNN checkout,
 compare the fresh evidence with the existing custody manifest:</p>
-<div class="sourceCode" id="cb13"><pre
-class="sourceCode bash"><code class="sourceCode bash"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run <span class="at">--frozen</span> <span class="at">--no-sync</span> python scripts/z_verify_fresh_render.py</span></code></pre></div>
+<div class="sourceCode" id="cb15"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run <span class="at">--frozen</span> <span class="at">--no-sync</span> python scripts/z_verify_fresh_render.py</span></code></pre></div>
 <p>For an intentional source or template update, run the rendering and
 validation commands and explicitly record the renewed custody manifest
 from the project checkout:</p>
-<div class="sourceCode" id="cb14"><pre
-class="sourceCode bash"><code class="sourceCode bash"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run <span class="at">--frozen</span> <span class="at">--no-sync</span> python scripts/z_record_manuscript_render_manifest.py</span>
-<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run <span class="at">--frozen</span> <span class="at">--no-sync</span> python scripts/z_verify_fresh_render.py <span class="at">--committed-only</span></span></code></pre></div>
+<div class="sourceCode" id="cb16"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run <span class="at">--frozen</span> <span class="at">--no-sync</span> python scripts/z_record_manuscript_render_manifest.py</span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run <span class="at">--frozen</span> <span class="at">--no-sync</span> python scripts/z_verify_fresh_render.py <span class="at">--committed-only</span></span></code></pre></div>
 <p>Commit the manifest with the new publication and Stage 04 evidence.
 The scheduled custody check leaves the baseline manifest intact.</p>
 <p>The render needs a LaTeX installation providing the packages listed
@@ -3492,8 +3848,8 @@ failing the build.</p>
 <p>Because the variables file is regenerated before rendering, the
 counts in the rendered PDF track the repository state at the commit
 recorded in <code>output/data/manuscript_variables.json</code>
-(<code>4140e8acb</code>): a code change that alters, for example, the
-test inventory (791 test files, 8074 test functions) propagates into the
+(<code>7a77b1876</code>): a code change that alters, for example, the
+test inventory (795 test files, 8105 test functions) propagates into the
 prose on the next regeneration without any manual editing.</p>
 <h2 data-number="6.4" id="what-to-preserve-with-a-reported-result"><span
 class="header-section-number">6.4</span> What to preserve with a
@@ -3653,6 +4009,12 @@ poor approximation from an incorrectly translated likelihood.</p>
 id="switching-dynamics-and-coupled-latent-processes"><span
 class="header-section-number">7.2.2</span> Switching dynamics and
 coupled latent processes</h3>
+<p>In sec. <a href="#sec:clocked_detector">4.5</a> a binary regime
+controls delivery. The finite likelihood answers one fixed prediction
+query. Iterating its identity transition would hold the forecast
+category constant. Extending that construction to longer histories
+requires a new joint law or an explicit approximation with an error
+criterion.</p>
 <p>A discrete regime can select the matrices of a continuous process
 <span class="citation" data-cites="ghahramani2000">(<a
 href="#ref-ghahramani2000" role="doc-biblioref">Ghahramani and Hinton
@@ -3674,13 +4036,17 @@ regular interval it can supply a parameter mapping to the existing
 continuous extractor when the sampled covariance is positive definite.
 An irregular schedule has no equivalent single pair of transition and
 covariance matrices in general.</p>
-<p>Consider a sensor that reports only when a noisy measurement exceeds
-a threshold. Silence now provides a likelihood term. A useful extension
-would state the reporting law and test the posterior after an interval
-with no reports. Treating these absences as ordinary masked entries
-would lose information. Any future notation for sampling schedules must
-preserve the distinction between an externally scheduled omission and a
-state-dependent event.</p>
+<p>The threshold calculation in sec. <a
+href="#sec:threshold_detector">4.4.4</a> covers one scheduled attempt.
+Continuous monitoring raises a different question. An instrument may
+signal the first time a trajectory crosses a threshold. Even when the
+state at the end of the interval lies below that threshold, the path may
+have crossed it earlier. A continuous monitoring model needs a survival
+probability for the path and a law for missed transmissions. Repeated
+tests also require propagating the full conditional distribution or
+measuring the error introduced by an approximation. A fixed mask, a
+scheduled silent detector and a monitored interval therefore call for
+distinct observation models.</p>
 <h3 data-number="7.2.4" id="evidence-for-a-shared-implementation"><span
 class="header-section-number">7.2.4</span> Evidence for a shared
 implementation</h3>
@@ -3708,8 +4074,8 @@ version control; the generated artifacts it produces are described
 separately so that the boundary between hand-written source and
 reproducible output stays explicit.</p>
 <p>The <code>src/</code> tree is the executable core of GNN. It is
-organized into 45 Python packages spanning 832 source files and roughly
-249169 lines of code. Alongside these packages sit the 25 top-level step
+organized into 45 Python packages spanning 834 source files and roughly
+249636 lines of code. Alongside these packages sit the 25 top-level step
 modules (0–24) that implement the numbered pipeline as thin
 orchestrators delegating into the packages, each module owning one stage
 of the progression from a parsed GNN text model through visualization,
@@ -3745,7 +4111,7 @@ throughout the manuscript. Treating these scripts as the source of
 reproduction commands keeps reported numbers bound to what the code
 actually computes.</p>
 <p>The <code>docs/</code> tree is the prose and reference surface,
-comprising 709 files of specification, tutorial, and design
+comprising 716 files of specification, tutorial, and design
 documentation for the GNN language and its Active Inference grounding
 <span class="citation" data-cites="gnn2023">(<a href="#ref-gnn2023"
 role="doc-biblioref">Smékal and Friedman 2023</a>)</span>. It is the
@@ -3754,7 +4120,7 @@ semantics matches the documented language rather than a convenient
 paraphrase.</p>
 <p>The <code>output/</code> tree collects per-step pipeline artifacts:
 the data dumps, intermediate representations, validation reports, and
-the 12 figure artifacts committed under it. Generated build artifacts
+the 13 figure artifacts committed under it. Generated build artifacts
 can be regenerated from bound inputs, while raw receipts and numerical
 results preserve evidence of particular runs. Reproduction requires
 their source and environment bindings; the directory location alone does
@@ -3815,7 +4181,7 @@ the authored <code>docs/manuscript/</code> sections. Regenerate build
 artifacts when their inputs change and retain the receipts that document
 historical outcomes. The commands in sec. <a
 href="#sec:reproducibility">6</a> reproduce per-stage artifacts, the
-token map and hydrated sections, the 12 manuscript figures, and the
+token map and hydrated sections, the 13 manuscript figures, and the
 template’s PDF, HTML, slides, and validation reports.
 <code>scripts/check_manuscript_tokens.py</code> checks that derived
 quantities use tokens. The resulting 97-entry map is committed at
@@ -3823,6 +4189,22 @@ quantities use tokens. The resulting 97-entry map is committed at
 cross-checks the citation keys in the prose against
 <code>docs/manuscript/references.bib</code>. This manuscript quotes no
 private or unpublished material.</p>
+<p><strong>Checking the choice between two readouts.</strong> The
+clocked projection in
+<code>docs/gnn/advanced/clocked_projection.md</code> gives the earlier
+report likelihoods and a prior on the future sign and link. Multiplying
+the appropriate row by the prior and normalizing produces the masses for
+eq. <a href="#eq:readout_odds">30</a>. The policy comparison uses a
+separate pair of future observation laws. The projection’s uniform
+preferences concern only its earlier records.</p>
+<p>The calculation in <code>src/gnn/analysis/clocked_detector.py</code>
+evaluates the remaining entropy after silence. The tests in
+<code>tests/analysis/test_sign_readout.py</code> instead form a joint
+table of signs and reports for each policy, compute mutual information
+directly, and subtract the prior penalty. The diagram in fig. <a
+href="#fig:readout_choice">6</a> reads the clock from the parsed GNN
+source. Holding the forecast time fixed isolates the effect of the model
+reduction.</p>
 <h2 data-number="8.3" id="sec:atlas"><span
 class="header-section-number">8.3</span> Recomputing the graphical
 abstracts</h2>
@@ -3834,12 +4216,12 @@ public parser supplies both parameter sets to
 deterministic. The observation below is illustrative and carries no
 claim of experimental measurement.</p>
 <figure id="fig:atlas_cover">
-<a class="figure-full-size-link" href="../figures/gnn_atlas_cover.png" target="_blank" rel="noopener" aria-label="Open full-size Figure 8, A common time graph and two predictive laws at the first measurement."><img src="../figures/gnn_atlas_cover.png" style="width:58.0%"
+<a class="figure-full-size-link" href="../figures/gnn_atlas_cover.png" target="_blank" rel="noopener" aria-label="Open full-size Figure 9, A common time graph and two predictive laws at the first measurement."><img src="../figures/gnn_atlas_cover.png" style="width:58.0%"
 alt="Three latent nodes emit readings over time. The first binary reading has unequal masses. The first oscillator sensor has a Gaussian density." /><span class="figure-full-size-label" aria-hidden="true">Open full-size figure</span></a>
-<figcaption>Figure 8: A common time graph and two
+<figcaption>Figure 9: A common time graph and two
 predictive laws at the first measurement.</figcaption>
 </figure>
-<p>The bars in fig. <a href="#fig:atlas_cover">8</a> are the entries of
+<p>The bars in fig. <a href="#fig:atlas_cover">9</a> are the entries of
 <span class="math inline">\(AD\)</span>. The curve is the first marginal
 of the Gaussian with mean <span class="math inline">\(Hm\)</span> and
 covariance <span class="math inline">\(HPH^\top+R\)</span>. Its area
@@ -3848,25 +4230,25 @@ from the bars. The arrows describe the time structure shared by the
 examples, with the single-reading calculation using just the first
 slice.</p>
 <figure id="fig:atlas_matrices">
-<a class="figure-full-size-link" href="../figures/gnn_atlas_matrices.png" target="_blank" rel="noopener" aria-label="Open full-size Figure 9, A conditional distribution beside the oscillator readout."><img src="../figures/gnn_atlas_matrices.png"
+<a class="figure-full-size-link" href="../figures/gnn_atlas_matrices.png" target="_blank" rel="noopener" aria-label="Open full-size Figure 10, A conditional distribution beside the oscillator readout."><img src="../figures/gnn_atlas_matrices.png"
 style="width:66.0%"
 alt="The highlighted column of A is an outcome distribution. The highlighted column of H gives the different gains with which the same bias enters the two sensors." /><span class="figure-full-size-label" aria-hidden="true">Open full-size figure</span></a>
-<figcaption>Figure 9: A conditional distribution
+<figcaption>Figure 10: A conditional distribution
 beside the oscillator readout.</figcaption>
 </figure>
-<p>For fig. <a href="#fig:atlas_matrices">9</a>, multiply each matrix by
-its last coordinate vector. One result gives a categorical distribution
-and the other the change in two expected readings per unit of bias.
-Testing the effect of a named coordinate also diagnoses an ordering
-error that can leave dimensions unchanged.</p>
+<p>For fig. <a href="#fig:atlas_matrices">10</a>, multiply each matrix
+by its last coordinate vector. One result gives a categorical
+distribution and the other the change in two expected readings per unit
+of bias. Testing the effect of a named coordinate also diagnoses an
+ordering error that can leave dimensions unchanged.</p>
 <figure id="fig:atlas_conditioning">
-<a class="figure-full-size-link" href="../figures/gnn_atlas_conditioning.png" target="_blank" rel="noopener" aria-label="Open full-size Figure 10, Joint mass and posterior mass for alternative readings."><img src="../figures/gnn_atlas_conditioning.png"
+<a class="figure-full-size-link" href="../figures/gnn_atlas_conditioning.png" target="_blank" rel="noopener" aria-label="Open full-size Figure 11, Joint mass and posterior mass for alternative readings."><img src="../figures/gnn_atlas_conditioning.png"
 style="width:68.0%"
 alt="Two alternative readings favour opposite states. In each pair the shorter bar gives joint masses and the full bar preserves their ratio after conditioning." /><span class="figure-full-size-label" aria-hidden="true">Open full-size figure</span></a>
-<figcaption>Figure 10: Joint mass and posterior mass
+<figcaption>Figure 11: Joint mass and posterior mass
 for alternative readings.</figcaption>
 </figure>
-<p>Each joint bar in fig. <a href="#fig:atlas_conditioning">10</a> is a
+<p>Each joint bar in fig. <a href="#fig:atlas_conditioning">11</a> is a
 row of <span class="math inline">\(A\,\mathrm{diag}(D)\)</span>. Divide
 by its sum to recover the corresponding posterior. Weight those
 posteriors by their respective row sums and add. Each component reduces
@@ -3877,13 +4259,13 @@ href="#eq:vfe">13</a> over surprise is the divergence to this posterior.
 Averaging the posterior-to-prior divergences over observations yields
 mutual information, a different quantity from this excess.</p>
 <figure id="fig:atlas_landscape">
-<a class="figure-full-size-link" href="../figures/gnn_atlas_landscape.png" target="_blank" rel="noopener" aria-label="Open full-size Figure 11, A Gaussian update projected onto position and bias."><img src="../figures/gnn_atlas_landscape.png"
+<a class="figure-full-size-link" href="../figures/gnn_atlas_landscape.png" target="_blank" rel="noopener" aria-label="Open full-size Figure 12, A Gaussian update projected onto position and bias."><img src="../figures/gnn_atlas_landscape.png"
 style="width:68.0%"
 alt="The initially axis-aligned ellipse contracts and tilts downwards after the observation, indicating a negative posterior covariance between position and bias." /><span class="figure-full-size-label" aria-hidden="true">Open full-size figure</span></a>
-<figcaption>Figure 11: A Gaussian update projected
+<figcaption>Figure 12: A Gaussian update projected
 onto position and bias.</figcaption>
 </figure>
-<p>For fig. <a href="#fig:atlas_landscape">11</a> set <span
+<p>For fig. <a href="#fig:atlas_landscape">12</a> set <span
 class="math inline">\(y=(1,-\tfrac{1}{2})^\top\)</span>. Expand the
 joint quadratic in the exponent and complete the square. Write <span
 class="math inline">\(J_P P=I\)</span> and <span
@@ -3898,13 +4280,13 @@ submatrix. Applying its Cholesky factor to the unit circle and
 translating by the selected mean traces the boundary. The outline
 represents a fixed distance, with no implied confidence percentage.</p>
 <figure id="fig:atlas_information">
-<a class="figure-full-size-link" href="../figures/gnn_atlas_information.png" target="_blank" rel="noopener" aria-label="Open full-size Figure 12, A difference hidden at the initial sample becomes visible to both sensors."><img src="../figures/gnn_atlas_information.png"
+<a class="figure-full-size-link" href="../figures/gnn_atlas_information.png" target="_blank" rel="noopener" aria-label="Open full-size Figure 13, A difference hidden at the initial sample becomes visible to both sensors."><img src="../figures/gnn_atlas_information.png"
 style="width:68.0%"
 alt="The two initial states have equal expected sensor readings at first. After one transition, one difference falls below zero and the other rises above it." /><span class="figure-full-size-label" aria-hidden="true">Open full-size figure</span></a>
-<figcaption>Figure 12: A difference hidden at the
+<figcaption>Figure 13: A difference hidden at the
 initial sample becomes visible to both sensors.</figcaption>
 </figure>
-<p>For fig. <a href="#fig:atlas_information">12</a>, initialise the mean
+<p>For fig. <a href="#fig:atlas_information">13</a>, initialise the mean
 difference at <span class="math inline">\(d\)</span> from eq. <a
 href="#eq:oscillator">5</a>’s null-space example. At each sample, record
 the product with <span class="math inline">\(H\)</span> before
@@ -4216,7 +4598,7 @@ role="doc-biblioref">Da Costa et al. 2020</a>)</span>.</td>
 <tr>
 <td><span class="math inline">\(J_{\pi,\tau}\)</span></td>
 <td>Discrete kind. One future contribution to generalized free energy at
-a given policy and time (eq. <a href="#eq:gfe_future">16</a>).</td>
+a given policy and time (eq. <a href="#eq:gfe_future">17</a>).</td>
 </tr>
 <tr>
 <td><code>γ</code></td>
@@ -4385,12 +4767,26 @@ Learning for Switching State-Space Models.”</span> <em>Neural
 Computation</em> 12 (4): 831–64. <a
 href="https://doi.org/10.1162/089976600300015619">https://doi.org/10.1162/089976600300015619</a>.
 </div>
+<div id="ref-goemans1995" class="csl-entry" role="listitem">
+Goemans, Michel X., and David P. Williamson. 1995. <span>“Improved
+Approximation Algorithms for Maximum Cut and Satisfiability Problems
+Using Semidefinite Programming.”</span> <em>Journal of the ACM</em> 42
+(6): 1115–45. <a
+href="https://doi.org/10.1145/227683.227684">https://doi.org/10.1145/227683.227684</a>.
+</div>
 <div id="ref-gordon1993" class="csl-entry" role="listitem">
 Gordon, N. J., D. J. Salmond, and A. F. M. Smith. 1993. <span>“Novel
 Approach to Nonlinear/Non-<span>Gaussian</span> <span>Bayesian</span>
 State Estimation.”</span> <em>IEE Proceedings F (Radar and Signal
 Processing)</em> 140 (2): 107–13. <a
 href="https://doi.org/10.1049/ip-f-2.1993.0015">https://doi.org/10.1049/ip-f-2.1993.0015</a>.
+</div>
+<div id="ref-han2015" class="csl-entry" role="listitem">
+Han, Duo, Yilin Mo, Junfeng Wu, Sean Weerakkody, Bruno Sinopoli, and
+Ling Shi. 2015. <span>“Stochastic Event-Triggered Sensor Schedule for
+Remote State Estimation.”</span> <em>IEEE Transactions on Automatic
+Control</em> 60 (10): 2661–75. <a
+href="https://doi.org/10.1109/TAC.2015.2406975">https://doi.org/10.1109/TAC.2015.2406975</a>.
 </div>
 <div id="ref-heins2022" class="csl-entry" role="listitem">
 Heins, Conor, Beren Millidge, Daphne Demekas, et al. 2022. <span>“Pymdp:
@@ -4421,6 +4817,12 @@ Kschischang, Frank R., Brendan J. Frey, and Hans-Andrea Loeliger. 2001.
 <span>“Factor Graphs and the Sum-Product Algorithm.”</span> <em>IEEE
 Transactions on Information Theory</em> 47 (2): 498–519. <a
 href="https://doi.org/10.1109/18.910572">https://doi.org/10.1109/18.910572</a>.
+</div>
+<div id="ref-lee1992" class="csl-entry" role="listitem">
+Lee, Chu-In Charles. 1992. <span>“On <span>Laplace</span> Continued
+Fraction for the Normal Integral.”</span> <em>Annals of the Institute of
+Statistical Mathematics</em> 44 (1): 107–20. <a
+href="https://www.ism.ac.jp/editsec/aism/pdf/044_1_0107.pdf">https://www.ism.ac.jp/editsec/aism/pdf/044_1_0107.pdf</a>.
 </div>
 <div id="ref-nuijten2026efePlanningVariational" class="csl-entry"
 role="listitem">
@@ -4488,6 +4890,12 @@ Step-by-Step Tutorial on Active Inference and Its Application to
 Empirical Data.”</span> <em>Journal of Mathematical Psychology</em> 107:
 102632. <a
 href="https://doi.org/10.1016/j.jmp.2021.102632">https://doi.org/10.1016/j.jmp.2021.102632</a>.
+</div>
+<div id="ref-tallis1961" class="csl-entry" role="listitem">
+Tallis, G. M. 1961. <span>“The Moment Generating Function of the
+Truncated Multi-Normal Distribution.”</span> <em>Journal of the Royal
+Statistical Society, Series B (Methodological)</em> 23 (1): 223–29. <a
+href="https://doi.org/10.1111/j.2517-6161.1961.tb00408.x">https://doi.org/10.1111/j.2517-6161.1961.tb00408.x</a>.
 </div>
 <div id="ref-talts2018" class="csl-entry" role="listitem">
 Talts, Sean, Michael Betancourt, Daniel Simpson, Aki Vehtari, and Andrew

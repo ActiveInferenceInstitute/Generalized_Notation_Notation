@@ -9,6 +9,7 @@ Begin with what you expect to observe. Can only one outcome occur at a time, or 
 | What can a single reading tell us? | [Binary perception](../../input/gnn_files/basics/static_perception.md) | Weight a likelihood row by the prior and divide by its sum. |
 | How does an unseen finite state evolve? | [Hidden Markov model](../../input/gnn_files/discrete/hmm_baseline.md) | Fix the action slice and check the update against a short enumerated path. |
 | Can motion explain an apparent sensor offset? | [Oscillator with drifting bias](../../input/gnn_files/continuous/damped_oscillator_bias.md) | Compare what the first and second readings can distinguish. |
+| Does the same observation law imply the same forecast? | [Continuous signal with a switching link](advanced/clocked_detector.md) | Recover each forecast from the [finite likelihood](advanced/clocked_projection.md) at the specified times. |
 | What happens when an estimate drives the next input? | [Continuous navigation](../../input/gnn_files/continuous/continuous_navigation.md) | Confirm when the controller sees the observation and which posterior it uses. |
 | How do preferences change a choice? | [Discrete planning](../../input/gnn_files/discrete/actinf_pomdp_agent.md) | Hold dynamics fixed and vary the preference distribution. |
 | Which variables couple multiple agents? | [Stigmergic swarm](../../input/gnn_files/multiagent/stigmergic_swarm.md) | Identify the shared environment and the per-agent declarations. |
@@ -49,6 +50,8 @@ The [independent tests](../../tests/main/test_manuscript_atlas.py) check the Gau
 ## Change the observation schedule
 
 If the time between readings varies, specify how the process evolves during the gap. The [irregular sampling guide](advanced/irregular_sampling.md) derives a two-coordinate example from a continuous generator. Use the [sensor experiment](advanced/irregular_sampling.html) to compare a prediction with the smoothed estimate at a missing observation. Reverse the last reading and check which quantities change.
+
+When a working instrument sends only alarms, silence can change the state estimate. Use the [threshold observation guide](advanced/threshold_observations.md) to model a failed channel, derive the resulting non-Gaussian update and compare plans when repeated measurements share noise.
 
 ## Separate three uses of free energy
 

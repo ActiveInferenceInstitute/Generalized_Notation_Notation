@@ -1,3 +1,9 @@
+---
+author: "Daniel Ari Friedman"
+institute: "Active Inference Institute"
+subject: "Active Inference Institute"
+---
+
 # Reproducing a model and its published results {#sec:reproducibility}
 
 Reproducibility in GNN is a source- and run-binding contract across the 0–24 processing steps. Fixed-source parsing and token production are distinct from stochastic inference, dependency provisioning, and environment-dependent execution. Reproducing a reported outcome requires the selected inputs, configuration, source revision, dependencies, dtype, seed, and retained command and artifact receipts. The commands below reproduce the pipeline, the validation gates, and the manuscript from clean checkouts of GNN and its render template.
@@ -37,7 +43,7 @@ uv run --frozen --no-sync python src/gnn/main.py \
 
 This selects the continuous specifications for the same pipeline. Admitted, ready continuous-capable lanes can render and execute filtering (and, for the closed-loop exemplar, belief-steering) programs; categorical-only targets record `unsupported`, while readiness and budget failures retain their own outcomes. A reader comparing the two receipts sees the kind taxonomy behaving as described in [@sec:system_context]: same pipeline, same steps, per-kind rendering and execution reach.
 
-### Replaying the irregular observation example
+**Replaying the irregular observation example**
 
 The calculation in [@sec:missing_reading] uses the analysis module `src/gnn/analysis/linear_diffusion.py`. With SciPy installed in the development environment, run
 
@@ -46,6 +52,28 @@ uv run --frozen --no-sync python -m pytest tests/analysis/test_linear_diffusion.
 ```
 
 The accompanying guide `docs/gnn/advanced/irregular_sampling.md` gives the inputs and the expected scalar update. The interactive example in the same directory evaluates the closed form. Vary the sign of the final reading and check that the smoothed mean changes sign while its variance stays fixed.
+
+**Checking the forecast as well as the observations**
+
+For [@sec:clocked_forecast], run
+
+```bash
+uv run --frozen --no-sync python -m pytest tests/analysis/test_clocked_detector.py -q
+```
+
+The test integrates over the middle Gaussian value and compares the resulting joint law with [@eq:clocked_signs]. It parses the finite model in `docs/gnn/advanced/clocked_projection.md` and checks every conditional forecast. A separate comparison verifies [@eq:clocked_tv]. The private clock section carries the schedule as data for this example. The format checks compare selected mathematical fields and extension text. They leave raw formatting and full document identity outside the claim.
+
+**Reproducing the threshold and sensor-choice experiments**
+
+The calculations in [@sec:threshold_detector] and [@sec:sign_plans] use explicit inputs to the analysis module `threshold_sensor.py`. Run the following from the repository root.
+
+```bash
+uv run --frozen --no-sync python -m pytest \
+    tests/analysis/test_threshold_sensor.py \
+    tests/analysis/test_sign_projection.py -q
+```
+
+The tests integrate the continuous likelihood against the forecast and independently integrate the conditional report probabilities for correlated sensors. They check the crossing by bracketing it, test perfectly shared errors and compare the modal sequence to the first-action probabilities. The guide `docs/gnn/advanced/threshold_observations.md` includes a Python replay. Open the adjacent HTML file offline to vary delivery loss, correlation and precision. The continuous experiments use explicit parameters outside the parser. The finite models in the same directory pass through the strict GNN extractor. The projection test resolves each variable’s ontology identifier, checks the source of every matrix and evaluates [@eq:sign_risk]. This test covers extraction and the mathematical calculation. Execution by generated programs requires separate evidence.
 
 ## Checking declarations, translations and execution
 
@@ -135,7 +163,7 @@ Commit the manifest with the new publication and Stage 04 evidence. The schedule
 
 The render needs a LaTeX installation providing the packages listed in `docs/manuscript/preamble.md` plus `seqsplit`; the template guards `seqsplit` with `\IfFileExists`, so a missing copy degrades rather than failing the build.
 
-Because the variables file is regenerated before rendering, the counts in the rendered PDF track the repository state at the commit recorded in `output/data/manuscript_variables.json` (`4140e8acb`): a code change that alters, for example, the test inventory (791 test files, 8074 test functions) propagates into the prose on the next regeneration without any manual editing.
+Because the variables file is regenerated before rendering, the counts in the rendered PDF track the repository state at the commit recorded in `output/data/manuscript_variables.json` (`7a77b1876`): a code change that alters, for example, the test inventory (795 test files, 8105 test functions) propagates into the prose on the next regeneration without any manual editing.
 
 ## What to preserve with a reported result
 

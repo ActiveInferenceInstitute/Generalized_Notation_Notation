@@ -1,3 +1,9 @@
+---
+author: "{{GNN_FIRST_AUTHOR}}"
+institute: "{{GNN_AUTHOR_AFFILIATION}}"
+subject: "{{GNN_AUTHOR_AFFILIATION}}"
+---
+
 # State-space laws, Bayesian inference and control {#sec:system_context}
 
 ## What the model declares and what the analyst asks
@@ -150,6 +156,17 @@ In this formulation, the posterior combines the habit prior $E_\pi$ with the sco
 $$
 Q(\pi) \;=\; \frac{E_\pi \exp\!\left[-\gamma G(\pi)\right]}{\sum_{\pi'} E_{\pi'} \exp\!\left[-\gamma G(\pi')\right]}
 $$ {#eq:policy}
+
+Two choices affect the interpretation of these equations. First, when several observations answer a single question about a fixed target $S$, the information in their joint law is
+
+$$
+I(S\,;\,Y_1,Y_2\mid\pi)
+=I(S\,;\,Y_1\mid\pi)+I(S\,;\,Y_2\mid Y_1,\pi).
+$$ {#eq:joint_gain}
+
+Adding marginal gains as in a sum of separate time scores answers a different question. It can credit one piece of information twice. The conditional term in [@eq:joint_gain] prices only what the second observation adds. Expected log-preferences still add when the preferred joint law factorizes.
+
+Second, for fixed action sequences the first-action probability is $Q(u_t=u)=\sum_{\pi:\,\pi_1=u}Q(\pi)$. Selecting the most probable plan and taking its first action can give a different answer from maximizing this marginal. Section [@sec:sign_plans] exhibits both effects.
 
 The discrete categorical kind is the language's original and most densely exercised target: {{GNN_DISCRETE_EXEMPLAR_COUNT}} of the {{GNN_EXAMPLE_COUNT}} exemplar specifications in the corpus are discrete-state. The discrete family folder holds the kind's core set — from minimal `markov_chain.md` and `hmm_baseline.md` fixtures through epistemic planning (`tmaze_epistemic.md`) and deep planning horizons (`deep_planning_horizon.md`) to the canonical full agent (`actinf_pomdp_agent.md`) — and further categorical fixtures populate the basics, precision, structured, gridworld, and scaling-study corpora. The kind composes upward as well: multiple independent state factors (a factored model), per-level and per-agent matrix declarations ([@sec:structural_variants]), and Dirichlet priors that turn a declared matrix into a learned latent ([@sec:limitations_next_steps]) are all extensions of this same categorical substrate.
 

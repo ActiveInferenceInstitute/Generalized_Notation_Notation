@@ -1,3 +1,9 @@
+---
+author: "Daniel Ari Friedman"
+institute: "Active Inference Institute"
+subject: "Active Inference Institute"
+---
+
 # What a state-space specification must preserve {#sec:introduction}
 
 ## When two explanations predict the same reading

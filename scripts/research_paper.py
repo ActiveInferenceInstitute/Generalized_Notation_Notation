@@ -11,6 +11,7 @@ import shutil
 import subprocess
 import sys
 import xml.etree.ElementTree as ET
+from html import escape
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from urllib.parse import unquote, urlsplit
@@ -128,6 +129,78 @@ def illustrated_pages(manuscript, pages, inputs):
     return pages
 
 
+def byline(config):
+    """Keep author names separate from institutional and identifier metadata."""
+    names = config.get("author", [])
+    if isinstance(names, str):
+        names = [names]
+    if not isinstance(names, list):
+        raise PaperError("The byline needs a name or list of names")
+
+    def text(value):
+        if (
+            not isinstance(value, str)
+            or not value.strip()
+            or len(value.splitlines()) != 1
+        ):
+            raise PaperError("Each byline field must be a non-empty single line")
+        return value.strip()
+
+    people = [{"name": text(name)} for name in names]
+    if any(
+        " ".join(p["name"].casefold().split()) == "active inference institute"
+        for p in people
+    ):
+        raise PaperError(
+            "Active Inference Institute belongs in the byline as an affiliation"
+        )
+    for field in ("affiliation", "orcid"):
+        if field in config:
+            if len(people) != 1:
+                raise PaperError(f"The byline needs exactly one author for {field}")
+            people[0][field] = text(config[field])
+    if "orcid" in config:
+        identifier = people[0]["orcid"]
+        if not re.fullmatch(r"[0-9]{4}(?:-[0-9]{4}){2}-[0-9]{3}[0-9X]", identifier):
+            raise PaperError("Expected a hyphenated ORCID in the byline")
+        # ISO 7064 MOD 11-2, with X representing a check digit of ten.
+        total = 0
+        for digit in identifier.replace("-", "")[:-1]:
+            total = (total + int(digit)) * 2
+        if identifier[-1] != "0123456789X"[(12 - total % 11) % 11]:
+            raise PaperError("Invalid ORCID check digit in the byline")
+    return people
+
+
+def byline_details(people):
+    """Use literal Pandoc nodes so identifiers and affiliations stay out of author tags."""
+    blocks, tags = [], []
+    for person in people:
+        tags.append(
+            f'<meta name="citation_author" content="{escape(person["name"])}" />'
+        )
+        if "affiliation" in person:
+            institute = person["affiliation"]
+            tags.append(
+                f'<meta name="citation_author_institution" content="{escape(institute)}" />'
+            )
+            blocks.append({"t": "Para", "c": [{"t": "Str", "c": institute}]})
+        if "orcid" in person:
+            identifier = person["orcid"]
+            target = f"https://orcid.org/{identifier}"
+            tags.append(f'<meta name="citation_author_orcid" content="{target}" />')
+            link = {
+                "t": "Link",
+                "c": [
+                    ["", [], []],
+                    [{"t": "Str", "c": "ORCID " + identifier}],
+                    [target, ""],
+                ],
+            }
+            blocks.append({"t": "Para", "c": [link]})
+    return blocks, "\n".join(tags)
+
+
 def html_pages(pages):
     """Construct Pandoc blocks without parsing captions as author markup."""
     blocks = []
@@ -231,12 +304,7 @@ def template_pdf(stage, document, manuscript, bibliography, figures, author, rec
                     "alt": pages[0]["alt"],
                 },
             },
-            "authors": [
-                {"name": name, "orcid_status": "not applicable to a group author"}
-                if name == "Active Inference Institute"
-                else {"name": name}
-                for name in author
-            ],
+            "authors": author,
             "metadata": {
                 "geometry": "margin=0.8in",
                 "fontsize": "11pt",
@@ -281,13 +349,7 @@ def load_paper(repo: Path):
         or not config["title"].strip()
     ):
         raise PaperError("config.yaml must supply a non-empty title")
-    author = config.get("author", [])
-    if isinstance(author, str):
-        author = [author]
-    if not isinstance(author, list) or any(
-        not isinstance(a, str) or not a.strip() for a in author
-    ):
-        raise PaperError("author must be a name or list of names")
+    author = byline(config)
     evidence = config.get("evidence", [])
     if not isinstance(evidence, list):
         raise PaperError("evidence must be a list of repository-relative files")
@@ -363,6 +425,7 @@ def load_paper(repo: Path):
     record = {
         "format": "standalone-research-paper-v1",
         "title": config["title"],
+        "authors": author,
         "sections": [p.name for p in sections],
         "citations": sorted(cited),
         "figures": sorted(figures),
@@ -425,7 +488,7 @@ def render(repo: Path, out: Path) -> dict:
             yaml.safe_dump(
                 {
                     "title": record["title"],
-                    "author": author,
+                    "author": [person["name"] for person in author],
                     "lang": "en",
                     "reference-section-title": "References",
                     "link-citations": True,
@@ -444,13 +507,20 @@ def render(repo: Path, out: Path) -> dict:
             "--bibliography",
             bibliography,
         ]
+        details, tags = byline_details(author)
+        header = stage / "byline.html"
+        header.write_text(tags, encoding="utf-8")
         html = {
             **document,
-            "blocks": html_pages(record.get("front_matter", [])) + document["blocks"],
+            "blocks": details
+            + html_pages(record.get("front_matter", []))
+            + document["blocks"],
         }
         run(
             *args,
             "--to=html5",
+            "--include-in-header",
+            header,
             "--mathml",
             "--embed-resources",
             "--output",
@@ -464,6 +534,7 @@ def render(repo: Path, out: Path) -> dict:
                 stage, document, manuscript, bibliography, figures, author, record
             )
         else:
+            document["blocks"] = details + document["blocks"]
             # Give the two writers the same figure, in a format each natively supports.
             converter = "inkscape" if shutil.which("inkscape") else "rsvg-convert"
             pdf_figures = {}

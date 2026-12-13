@@ -1,3 +1,9 @@
+---
+author: "{{GNN_FIRST_AUTHOR}}"
+institute: "{{GNN_AUTHOR_AFFILIATION}}"
+subject: "{{GNN_AUTHOR_AFFILIATION}}"
+---
+
 # Notation across model families and objectives {#sec:symbols_glossary}
 
 This glossary defines the Generalized Notation Notation (GNN) language constructs

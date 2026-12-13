@@ -9,6 +9,9 @@
 ## Contained Indices
 
 - [Irregular sampling derivation](irregular_sampling.md) and [interactive check](irregular_sampling.html). Keep the closed form aligned with the independently tested Gaussian smoother.
+- [Clocked forecast](clocked_detector.md) and [finite projection](clocked_projection.md). Compare the report law and the conditional forecast separately.
+- [Threshold reports and sensor choice](threshold_observations.md) with [interactive experiments](threshold_observations.html). Check the reporting rule, dependence and policy prior separately.
+- Fixed instrument sequences with checked joint likelihoods. [AA](sign_aa.md) · [AB](sign_ab.md) · [BA](sign_ba.md) · [BB](sign_bb.md).
 - [GNN Ontology System Documentation](ontology_system.md)
 - [GNN Multi-Agent Simulation Specification](gnn_multiagent.md)
 - [Advanced GNN Modeling Patterns](advanced_modeling_patterns.md)

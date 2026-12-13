@@ -243,11 +243,14 @@
 \@ifundefined{xmpquote}{\newcommand{\xmpquote}[1]{#1}}{}
 \makeatother
 \hypersetup{
+  pdfauthor={Daniel Ari Friedman},
+  pdfsubject={Active Inference Institute},
   hidelinks,
   pdfcreator={LaTeX via pandoc}}
 
-\author{\texorpdfstring{}{}}
+\author{\texorpdfstring{Daniel Ari Friedman}{Daniel Ari Friedman}}
 \date{}
+\institute{Active Inference Institute}
 
 % GNN print palette
 \definecolor{GNNInk}{HTML}{131313}
@@ -418,6 +421,12 @@ incorrectly translated likelihood.
 \begin{frame}[allowframebreaks]{Switching dynamics and coupled latent
 processes}
 \protect\phantomsection\label{switching-dynamics-and-coupled-latent-processes}
+In sec.~4.5 a binary regime controls delivery.
+The finite likelihood answers one fixed prediction query. Iterating its
+identity transition would hold the forecast category constant. Extending
+that construction to longer histories requires a new joint law or an
+explicit approximation with an error criterion.
+
 A discrete regime can select the matrices of a continuous process
 (Ghahramani and Hinton 2000). State whether the incoming or outgoing
 regime chooses the transition and whether it also switches the
@@ -440,13 +449,20 @@ extractor when the sampled covariance is positive definite. An irregular
 schedule has no equivalent single pair of transition and covariance
 matrices in general.
 
-Consider a sensor that reports only when a noisy measurement exceeds a
-threshold. Silence now provides a likelihood term. A useful extension
-would state the reporting law and test the posterior after an interval
-with no reports. Treating these absences as ordinary masked entries
-would lose information. Any future notation for sampling schedules must
-preserve the distinction between an externally scheduled omission and a
-state-dependent event.
+The threshold calculation in sec.~4.4.4 covers
+one scheduled attempt. Continuous monitoring raises a different
+question. An instrument may signal the first time a trajectory crosses a
+threshold. Even when the state at the end of the interval lies below
+that threshold, the path may have crossed it earlier. A continuous
+monitoring model needs a survival probability for the path and a law for
+missed transmissions. Repeated tests also require propagating the full
+conditional distribution or measuring the error introduced by an
+\end{frame}
+
+\begin{frame}[allowframebreaks]{What changes when sampling depends on
+the state?}
+approximation. A fixed mask, a scheduled silent detector and a monitored
+interval therefore call for distinct observation models.
 \end{frame}
 
 \begin{frame}[allowframebreaks]{Evidence for a shared implementation}

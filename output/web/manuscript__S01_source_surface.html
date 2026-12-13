@@ -818,8 +818,8 @@ version control; the generated artifacts it produces are described
 separately so that the boundary between hand-written source and
 reproducible output stays explicit.</p>
 <p>The <code>src/</code> tree is the executable core of GNN. It is
-organized into 45 Python packages spanning 832 source files and roughly
-249169 lines of code. Alongside these packages sit the 25 top-level step
+organized into 45 Python packages spanning 834 source files and roughly
+249636 lines of code. Alongside these packages sit the 25 top-level step
 modules (0–24) that implement the numbered pipeline as thin
 orchestrators delegating into the packages, each module owning one stage
 of the progression from a parsed GNN text model through visualization,
@@ -855,7 +855,7 @@ throughout the manuscript. Treating these scripts as the source of
 reproduction commands keeps reported numbers bound to what the code
 actually computes.</p>
 <p>The <code>docs/</code> tree is the prose and reference surface,
-comprising 709 files of specification, tutorial, and design
+comprising 716 files of specification, tutorial, and design
 documentation for the GNN language and its Active Inference grounding
 <span class="citation" data-cites="gnn2023">(<a href="index.html#ref-gnn2023"
 role="doc-biblioref">Smékal and Friedman 2023</a>)</span>. It is the
@@ -864,7 +864,7 @@ semantics matches the documented language rather than a convenient
 paraphrase.</p>
 <p>The <code>output/</code> tree collects per-step pipeline artifacts:
 the data dumps, intermediate representations, validation reports, and
-the 12 figure artifacts committed under it. Generated build artifacts
+the 13 figure artifacts committed under it. Generated build artifacts
 can be regenerated from bound inputs, while raw receipts and numerical
 results preserve evidence of particular runs. Reproduction requires
 their source and environment bindings; the directory location alone does
@@ -925,7 +925,7 @@ the authored <code>docs/manuscript/</code> sections. Regenerate build
 artifacts when their inputs change and retain the receipts that document
 historical outcomes. The commands in sec. <a
 href="manuscript__05_reproducibility.html#sec:reproducibility">6</a> reproduce per-stage artifacts, the
-token map and hydrated sections, the 12 manuscript figures, and the
+token map and hydrated sections, the 13 manuscript figures, and the
 template’s PDF, HTML, slides, and validation reports.
 <code>scripts/check_manuscript_tokens.py</code> checks that derived
 quantities use tokens. The resulting 97-entry map is committed at
@@ -933,6 +933,22 @@ quantities use tokens. The resulting 97-entry map is committed at
 cross-checks the citation keys in the prose against
 <code>docs/manuscript/references.bib</code>. This manuscript quotes no
 private or unpublished material.</p>
+<p><strong>Checking the choice between two readouts.</strong> The
+clocked projection in
+<code>docs/gnn/advanced/clocked_projection.md</code> gives the earlier
+report likelihoods and a prior on the future sign and link. Multiplying
+the appropriate row by the prior and normalizing produces the masses for
+eq. <a href="manuscript__04_artifacts_and_evidence.html#eq:readout_odds">30</a>. The policy comparison uses a
+separate pair of future observation laws. The projection’s uniform
+preferences concern only its earlier records.</p>
+<p>The calculation in <code>src/gnn/analysis/clocked_detector.py</code>
+evaluates the remaining entropy after silence. The tests in
+<code>tests/analysis/test_sign_readout.py</code> instead form a joint
+table of signs and reports for each policy, compute mutual information
+directly, and subtract the prior penalty. The diagram in fig. <a
+href="manuscript__04_artifacts_and_evidence.html#fig:readout_choice">6</a> reads the clock from the parsed GNN
+source. Holding the forecast time fixed isolates the effect of the model
+reduction.</p>
 <h2 data-number="8.3" id="sec:atlas"><span
 class="header-section-number">8.3</span> Recomputing the graphical
 abstracts</h2>
@@ -944,12 +960,12 @@ public parser supplies both parameter sets to
 deterministic. The observation below is illustrative and carries no
 claim of experimental measurement.</p>
 <figure id="fig:atlas_cover">
-<a class="figure-full-size-link" href="../figures/gnn_atlas_cover.png" target="_blank" rel="noopener" aria-label="Open full-size Figure 8, A common time graph and two predictive laws at the first measurement."><img src="../figures/gnn_atlas_cover.png" style="width:58.0%"
+<a class="figure-full-size-link" href="../figures/gnn_atlas_cover.png" target="_blank" rel="noopener" aria-label="Open full-size Figure 9, A common time graph and two predictive laws at the first measurement."><img src="../figures/gnn_atlas_cover.png" style="width:58.0%"
 alt="Three latent nodes emit readings over time. The first binary reading has unequal masses. The first oscillator sensor has a Gaussian density." /><span class="figure-full-size-label" aria-hidden="true">Open full-size figure</span></a>
-<figcaption>Figure 8: A common time graph and two
+<figcaption>Figure 9: A common time graph and two
 predictive laws at the first measurement.</figcaption>
 </figure>
-<p>The bars in fig. <a href="#fig:atlas_cover">8</a> are the entries of
+<p>The bars in fig. <a href="#fig:atlas_cover">9</a> are the entries of
 <span class="math inline">\(AD\)</span>. The curve is the first marginal
 of the Gaussian with mean <span class="math inline">\(Hm\)</span> and
 covariance <span class="math inline">\(HPH^\top+R\)</span>. Its area
@@ -958,25 +974,25 @@ from the bars. The arrows describe the time structure shared by the
 examples, with the single-reading calculation using just the first
 slice.</p>
 <figure id="fig:atlas_matrices">
-<a class="figure-full-size-link" href="../figures/gnn_atlas_matrices.png" target="_blank" rel="noopener" aria-label="Open full-size Figure 9, A conditional distribution beside the oscillator readout."><img src="../figures/gnn_atlas_matrices.png"
+<a class="figure-full-size-link" href="../figures/gnn_atlas_matrices.png" target="_blank" rel="noopener" aria-label="Open full-size Figure 10, A conditional distribution beside the oscillator readout."><img src="../figures/gnn_atlas_matrices.png"
 style="width:66.0%"
 alt="The highlighted column of A is an outcome distribution. The highlighted column of H gives the different gains with which the same bias enters the two sensors." /><span class="figure-full-size-label" aria-hidden="true">Open full-size figure</span></a>
-<figcaption>Figure 9: A conditional distribution
+<figcaption>Figure 10: A conditional distribution
 beside the oscillator readout.</figcaption>
 </figure>
-<p>For fig. <a href="#fig:atlas_matrices">9</a>, multiply each matrix by
-its last coordinate vector. One result gives a categorical distribution
-and the other the change in two expected readings per unit of bias.
-Testing the effect of a named coordinate also diagnoses an ordering
-error that can leave dimensions unchanged.</p>
+<p>For fig. <a href="#fig:atlas_matrices">10</a>, multiply each matrix
+by its last coordinate vector. One result gives a categorical
+distribution and the other the change in two expected readings per unit
+of bias. Testing the effect of a named coordinate also diagnoses an
+ordering error that can leave dimensions unchanged.</p>
 <figure id="fig:atlas_conditioning">
-<a class="figure-full-size-link" href="../figures/gnn_atlas_conditioning.png" target="_blank" rel="noopener" aria-label="Open full-size Figure 10, Joint mass and posterior mass for alternative readings."><img src="../figures/gnn_atlas_conditioning.png"
+<a class="figure-full-size-link" href="../figures/gnn_atlas_conditioning.png" target="_blank" rel="noopener" aria-label="Open full-size Figure 11, Joint mass and posterior mass for alternative readings."><img src="../figures/gnn_atlas_conditioning.png"
 style="width:68.0%"
 alt="Two alternative readings favour opposite states. In each pair the shorter bar gives joint masses and the full bar preserves their ratio after conditioning." /><span class="figure-full-size-label" aria-hidden="true">Open full-size figure</span></a>
-<figcaption>Figure 10: Joint mass and posterior mass
+<figcaption>Figure 11: Joint mass and posterior mass
 for alternative readings.</figcaption>
 </figure>
-<p>Each joint bar in fig. <a href="#fig:atlas_conditioning">10</a> is a
+<p>Each joint bar in fig. <a href="#fig:atlas_conditioning">11</a> is a
 row of <span class="math inline">\(A\,\mathrm{diag}(D)\)</span>. Divide
 by its sum to recover the corresponding posterior. Weight those
 posteriors by their respective row sums and add. Each component reduces
@@ -987,13 +1003,13 @@ href="manuscript__02_system_context.html#eq:vfe">13</a> over surprise is the div
 Averaging the posterior-to-prior divergences over observations yields
 mutual information, a different quantity from this excess.</p>
 <figure id="fig:atlas_landscape">
-<a class="figure-full-size-link" href="../figures/gnn_atlas_landscape.png" target="_blank" rel="noopener" aria-label="Open full-size Figure 11, A Gaussian update projected onto position and bias."><img src="../figures/gnn_atlas_landscape.png"
+<a class="figure-full-size-link" href="../figures/gnn_atlas_landscape.png" target="_blank" rel="noopener" aria-label="Open full-size Figure 12, A Gaussian update projected onto position and bias."><img src="../figures/gnn_atlas_landscape.png"
 style="width:68.0%"
 alt="The initially axis-aligned ellipse contracts and tilts downwards after the observation, indicating a negative posterior covariance between position and bias." /><span class="figure-full-size-label" aria-hidden="true">Open full-size figure</span></a>
-<figcaption>Figure 11: A Gaussian update projected
+<figcaption>Figure 12: A Gaussian update projected
 onto position and bias.</figcaption>
 </figure>
-<p>For fig. <a href="#fig:atlas_landscape">11</a> set <span
+<p>For fig. <a href="#fig:atlas_landscape">12</a> set <span
 class="math inline">\(y=(1,-\tfrac{1}{2})^\top\)</span>. Expand the
 joint quadratic in the exponent and complete the square. Write <span
 class="math inline">\(J_P P=I\)</span> and <span
@@ -1008,13 +1024,13 @@ submatrix. Applying its Cholesky factor to the unit circle and
 translating by the selected mean traces the boundary. The outline
 represents a fixed distance, with no implied confidence percentage.</p>
 <figure id="fig:atlas_information">
-<a class="figure-full-size-link" href="../figures/gnn_atlas_information.png" target="_blank" rel="noopener" aria-label="Open full-size Figure 12, A difference hidden at the initial sample becomes visible to both sensors."><img src="../figures/gnn_atlas_information.png"
+<a class="figure-full-size-link" href="../figures/gnn_atlas_information.png" target="_blank" rel="noopener" aria-label="Open full-size Figure 13, A difference hidden at the initial sample becomes visible to both sensors."><img src="../figures/gnn_atlas_information.png"
 style="width:68.0%"
 alt="The two initial states have equal expected sensor readings at first. After one transition, one difference falls below zero and the other rises above it." /><span class="figure-full-size-label" aria-hidden="true">Open full-size figure</span></a>
-<figcaption>Figure 12: A difference hidden at the
+<figcaption>Figure 13: A difference hidden at the
 initial sample becomes visible to both sensors.</figcaption>
 </figure>
-<p>For fig. <a href="#fig:atlas_information">12</a>, initialise the mean
+<p>For fig. <a href="#fig:atlas_information">13</a>, initialise the mean
 difference at <span class="math inline">\(d\)</span> from eq. <a
 href="manuscript__02_system_context.html#eq:oscillator">5</a>’s null-space example. At each sample, record
 the product with <span class="math inline">\(H\)</span> before
