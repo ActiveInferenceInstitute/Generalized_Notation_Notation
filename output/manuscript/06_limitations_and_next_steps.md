@@ -22,6 +22,8 @@ Consider $y_t=x_t^2+v_t$ with a symmetric state prior and independent Gaussian n
 
 ### Switching dynamics and coupled latent processes
 
+In [@sec:clocked_detector] a binary regime controls delivery. The finite likelihood answers one fixed prediction query. Iterating its identity transition would hold the forecast category constant. Extending that construction to longer histories requires a new joint law or an explicit approximation with an error criterion.
+
 A discrete regime can select the matrices of a continuous process [@ghahramani2000]. State whether the incoming or outgoing regime chooses the transition and whether it also switches the observation noise. For a short sequence, enumerate regime paths, run conditional Gaussian filters and sum the path likelihoods with their prior weights. Interchanging the regime timing should change an asymmetric example. A classification that recognises both kinds of variable is insufficient evidence that a renderer preserves this coupling.
 
 ### What changes when sampling depends on the state?

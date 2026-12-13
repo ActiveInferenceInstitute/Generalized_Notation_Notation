@@ -1426,9 +1426,53 @@ reporting rule matters here. Carefully chosen stochastic triggers can
 instead preserve Gaussian filtering distributions <span class="citation"
 data-cites="han2015">(<a href="index.html#ref-han2015" role="doc-biblioref">Han et
 al. 2015</a>)</span>.</p>
-<h2 data-number="4.5"
+<h2 data-number="4.5" id="sec:clocked_detector"><span
+class="header-section-number">4.5</span> Forecasting a continuous signal
+through a switching link</h2>
+<p>A signal can evolve while its instrument is unavailable. Choose two
+record times <span class="math inline">\(t_0&lt;t_1\)</span> and a
+forecast time <span class="math inline">\(t_2&gt;t_1\)</span>. Let <span
+class="math inline">\(X\)</span> be a stationary, unit-variance
+Ornstein–Uhlenbeck process with positive decay rate <span
+class="math inline">\(\lambda\)</span> <span class="citation"
+data-cites="sarkkasolin2019">(<a href="index.html#ref-sarkkasolin2019"
+role="doc-biblioref">Särkkä and Solin 2019</a>)</span>. Over a gap <span
+class="math inline">\(h\)</span> the conditional mean is <span
+class="math inline">\(e^{-\lambda h}X_t\)</span> and the conditional
+variance is <span class="math inline">\(1-e^{-2\lambda h}\)</span>.
+Independently, a stationary binary link <span
+class="math inline">\(U\)</span> copies its current state with
+probability <span class="math inline">\(e^{-\kappa h}\)</span> and
+otherwise redraws with availability <span
+class="math inline">\(a\)</span>. Both processes advance across idle
+slots.</p>
+<p>An alarm requires a positive signal and a working link. Silence in
+this binary protocol includes an undiagnosed outage. A diagnostic
+identifying an outage gives different evidence. A poll omitted by design
+and a record erased independently each contribute unit likelihood
+conditional on the schedule and mask. These assumptions would fail if a
+controller suppressed records in response to their values.</p>
+<p>Write <span
+class="math inline">\(S_i=\operatorname{sign}(X_{t_i})\)</span> and
+<span
+class="math inline">\(c_{i,j}=2\arcsin(e^{-\lambda|t_i-t_j|})/\pi\)</span>
+for the sign correlation <span class="citation"
+data-cites="goemans1995">(<a href="index.html#ref-goemans1995"
+role="doc-biblioref">Goemans and Williamson 1995</a>)</span>. Expand the
+product of indicators <span class="math inline">\((1+s_i S_i)/2\)</span>
+for <span class="math inline">\(s_i\in\{-1,1\}\)</span>. Reflection
+symmetry cancels odd moments and leaves</p>
+<p><span id="eq:clocked_signs"><span
+class="math display">\[P(S=s)=\frac{1+c_{0,1}s_0s_1+c_{1,2}s_1s_2+c_{0,2}s_0s_2}{8}.\qquad{(22)}\]</span></span></p>
+<p>Multiplying this expression by the link path probabilities and
+summing compatible paths gives the posterior of <span
+class="math inline">\((S_2,U_2)\)</span>. Its positive, online cell
+gives the probability of another alarm. After silence, the signal and
+link can be dependent under the posterior even though their priors were
+independent.</p>
+<h2 data-number="4.6"
 id="recording-long-runs-checkpoints-and-recovery"><span
-class="header-section-number">4.5</span> Recording long runs,
+class="header-section-number">4.6</span> Recording long runs,
 checkpoints and recovery</h2>
 <p>GNN 3.0.0 extended the pipeline with three safe-by-design
 orchestration contracts that let an extended run be observed, paused,
@@ -1467,9 +1511,9 @@ the Model Context Protocol tools that exercise them are described in the
 text above. Take-away: long-running orchestration gains capability only
 as fast as it becomes inspectable.</figcaption>
 </figure>
-<h2 data-number="4.6"
+<h2 data-number="4.7"
 id="tracing-results-from-execution-to-report"><span
-class="header-section-number">4.6</span> Tracing results from execution
+class="header-section-number">4.7</span> Tracing results from execution
 to report</h2>
 <p>The final group of stages turns execution results into interpretable
 evidence. Analysis (step 16) processes the outputs of execution into
@@ -1486,13 +1530,13 @@ rendering and execution receipts as well: a continuous model whose
 categorical-only lanes report <code>unsupported</code> yields a
 different evidence profile than one whose continuous-capable lanes
 failed, and the reports keep those situations apart.</p>
-<h2 data-number="4.7"
+<h2 data-number="4.8"
 id="binding-manuscript-claims-to-source-revisions"><span
-class="header-section-number">4.7</span> Binding manuscript claims to
+class="header-section-number">4.8</span> Binding manuscript claims to
 source revisions</h2>
 <p>The repository counts in this manuscript come from
 <code>scripts/z_generate_manuscript_variables.py</code> using the
-repository state at commit <code>873289e9e</code>. The producer reads
+repository state at commit <code>7a093130a</code>. The producer reads
 that commit’s source surfaces directly — the step modules, the source
 tree, the model-family manifest, and the framework registry — together
 with the project’s maintained ledgers, notably the Model Context
@@ -1516,9 +1560,9 @@ exemplar balance shifts — the reported numbers change with them on the
 next build, and <code>scripts/check_manuscript_tokens.py</code> fails
 the build if a section reintroduces a literal that a token already
 owns.</p>
-<h3 data-number="4.7.1"
+<h3 data-number="4.8.1"
 id="processing-large-collections-in-bounded-batches"><span
-class="header-section-number">4.7.1</span> Processing large collections
+class="header-section-number">4.8.1</span> Processing large collections
 in bounded batches</h3>
 <p>Parsing/serialization and type checking accept an explicit per-step
 file-worker limit. Spawned processes compute file outcomes while the

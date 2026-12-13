@@ -957,6 +957,51 @@ matters here. Carefully chosen stochastic triggers can instead preserve
 Gaussian filtering distributions (Han et al. 2015).
 \end{frame}
 
+\subsection{Forecasting a continuous signal through a switching
+link}\label{sec:clocked_detector}
+
+\begin{frame}[allowframebreaks]{Forecasting a continuous signal through
+a switching link}
+A signal can evolve while its instrument is unavailable. Choose two
+record times \(t_0<t_1\) and a forecast time \(t_2>t_1\). Let \(X\) be a
+stationary, unit-variance Ornstein--Uhlenbeck process with positive
+decay rate \(\lambda\) (Särkkä and Solin 2019). Over a gap \(h\) the
+conditional mean is \(e^{-\lambda h}X_t\) and the conditional variance
+is \(1-e^{-2\lambda h}\). Independently, a stationary binary link \(U\)
+copies its current state with probability \(e^{-\kappa h}\) and
+otherwise redraws with availability \(a\). Both processes advance across
+idle slots.
+
+\end{frame}
+
+\begin{frame}[allowframebreaks]{Forecasting a continuous signal through
+a switching link}
+An alarm requires a positive signal and a working link. Silence in this
+binary protocol includes an undiagnosed outage. A diagnostic identifying
+an outage gives different evidence. A poll omitted by design and a
+record erased independently each contribute unit likelihood conditional
+on the schedule and mask. These assumptions would fail if a controller
+suppressed records in response to their values.
+
+Write \(S_i=\operatorname{sign}(X_{t_i})\) and
+\(c_{i,j}=2\arcsin(e^{-\lambda|t_i-t_j|})/\pi\) for the sign correlation
+(Goemans and Williamson 1995). Expand the product of indicators
+\((1+s_i S_i)/2\) for \(s_i\in\{-1,1\}\). Reflection symmetry cancels
+odd moments and leaves
+
+\end{frame}
+
+\begin{frame}[allowframebreaks]{Forecasting a continuous signal through
+a switching link}
+\begin{equation}\protect\phantomsection\label{eq:clocked_signs}{P(S=s)=\frac{1+c_{0,1}s_0s_1+c_{1,2}s_1s_2+c_{0,2}s_0s_2}{8}.}\end{equation}
+
+Multiplying this expression by the link path probabilities and summing
+compatible paths gives the posterior of \((S_2,U_2)\). Its positive,
+online cell gives the probability of another alarm. After silence, the
+signal and link can be dependent under the posterior even though their
+priors were independent.
+\end{frame}
+
 \subsection{Recording long runs, checkpoints and
 recovery}\label{recording-long-runs-checkpoints-and-recovery}
 
@@ -1093,7 +1138,7 @@ revisions}\label{binding-manuscript-claims-to-source-revisions}
 source revisions}
 The repository counts in this manuscript come from
 \breaktt{scripts/z\_generate\_manuscript\_variables.py} using the
-repository state at commit \texttt{873289e9e}. The producer reads that
+repository state at commit \texttt{7a093130a}. The producer reads that
 commit's source surfaces directly --- the step modules, the source tree,
 the model-family manifest, and the framework registry --- together with
 the project's maintained ledgers, notably the Model Context Protocol

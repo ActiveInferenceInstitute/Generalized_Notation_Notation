@@ -432,6 +432,29 @@ variance stays fixed.
 
 \begin{frame}[fragile,allowframebreaks]{A minimal run from a clean
 checkout}
+\textbf{Checking the forecast as well as the observations}
+
+For sec.~5.3, run
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\ExtensionTok{uv}\NormalTok{ run }\AttributeTok{{-}{-}frozen} \AttributeTok{{-}{-}no{-}sync}\NormalTok{ python }\AttributeTok{{-}m}\NormalTok{ pytest tests/analysis/test\_clocked\_detector.py }\AttributeTok{{-}q}
+\end{Highlighting}
+\end{Shaded}
+
+The test integrates over the middle Gaussian value and compares the
+resulting joint law with eq.~22. It parses the
+finite model in \breaktt{docs/gnn/advanced/clocked\_projection.md} and
+checks every conditional forecast. A separate comparison verifies
+eq.~29. The private clock section carries the schedule
+as data for this example. The format checks compare selected
+mathematical fields and extension text. They leave raw formatting and
+full document identity outside the claim.
+
+\end{frame}
+
+\begin{frame}[fragile,allowframebreaks]{A minimal run from a clean
+checkout}
 \textbf{Reproducing the threshold and sensor-choice experiments}
 
 The calculations in sec.~4.4.4 and
@@ -462,7 +485,7 @@ correlation and precision. The continuous experiments use explicit
 parameters outside the parser. The finite models in the same directory
 pass through the strict GNN extractor. The projection test resolves each
 variable's ontology identifier, checks the source of every matrix and
-evaluates eq.~27. This test covers extraction and the
+evaluates eq.~28. This test covers extraction and the
 mathematical calculation. Execution by generated programs requires
 separate evidence.
 \end{frame}
@@ -653,9 +676,9 @@ than failing the build.
 
 Because the variables file is regenerated before rendering, the counts
 in the rendered PDF track the repository state at the commit recorded in
-\breaktt{output/data/manuscript\_variables.json} (\texttt{873289e9e}): a
-code change that alters, for example, the test inventory (793 test
-files, 8087 test functions) propagates into the prose on the next
+\breaktt{output/data/manuscript\_variables.json} (\texttt{7a093130a}): a
+code change that alters, for example, the test inventory (794 test
+files, 8094 test functions) propagates into the prose on the next
 regeneration without any manual editing.
 \end{frame}
 
