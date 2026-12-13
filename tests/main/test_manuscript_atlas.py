@@ -6,6 +6,7 @@ from fractions import Fraction
 from math import fsum, log
 from pathlib import Path
 
+import numpy as np
 import pytest
 
 from gnn.manuscript.atlas import SOURCE, BinaryChannel, entropy
@@ -112,3 +113,13 @@ def test_embedded_image_equivalence_detects_recolouring_and_transparency(
     rgb.putpixel((2, 3), (4, 5, 6))
     rgb.save(result)
     assert not _same_pixels(source, result)
+
+
+def test_curve_grids_accept_real_scalars_and_reject_booleans(
+    model: BinaryChannel,
+) -> None:
+    for x in np.linspace(0, 1, 7):
+        assert model.information(x) == pytest.approx(model.information(float(x)))
+        assert model.free_energy(x, 0) == pytest.approx(model.free_energy(float(x), 0))
+    with pytest.raises(ValueError):
+        model.information(False)
