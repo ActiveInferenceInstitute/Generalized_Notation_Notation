@@ -10,6 +10,12 @@ Post-simulation analysis and metrics for GNN model execution.
 - `analyzer.py` - Main analyzer
 - `post_simulation.py` - Post-simulation analysis (1337 lines)
 
+### Continuous-time analysis
+
+- `linear_diffusion.py` takes the drift and instantaneous covariance explicitly. The initial law is defined at the first sample. Only a Boolean mask can remove a channel.
+- `LinearDiffusion.infer` returns filtered and smoothed means and covariances plus the summed log density of observed entries in nats. Times are strictly increasing. Measurement errors may be correlated within an epoch.
+- `regular_spec` checks the sampled parameter block with the native continuous extractor. A passive diffusion can have a singular instantaneous noise covariance and still yield a full-rank sampled law.
+
 ## Analysis Types
 - Belief trajectory analysis
 - Action analysis

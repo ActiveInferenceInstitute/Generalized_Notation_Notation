@@ -96,12 +96,9 @@
 % Keep code readable without relying on the syntax highlighter's hue choices.
 \providecommand{\GNNcode}[1]{\textcolor{GNNInk}{#1}}
 \providecommand{\GNNkey}[1]{\textcolor{GNNAccent}{\textbf{#1}}}
-% Contents listing: article.cls prefixes every \l@section entry with
-% \addvspace{1.0em}, which across ten sections costs about ten lines and pushed
-% the ~40-entry listing one line past page 2 — leaving a third sheet carrying a
-% single "10 References" line. Tighten that inter-section gap for the duration
-% of \tableofcontents only, inside a group, so body spacing is untouched and no
-% entry is dropped (reducing \tocdepth would have hidden 29 real subsections).
+% Keep all three heading levels on page 6 after the five atlas plates.
+% Only the contents list uses tighter leading and reduced section gaps.
+% The atlas check verifies that the manuscript abstract starts on page 7.
   \providecommand{\addvspace}[1]{\vskip 2\p@}%
 % Document metadata. config.yaml declares a subtitle and a keyword list, and
 % the producer emits both as tokens, but the template's \hypersetup writes only
@@ -432,22 +429,24 @@ variable is insufficient evidence that a renderer preserves this
 coupling.
 \end{frame}
 
-\begin{frame}[allowframebreaks]{Sampling intervals and continuous time}
-\protect\phantomsection\label{sampling-intervals-and-continuous-time}
-A model written at one sampling interval needs a rule for changing the
-interval. For a time-homogeneous diffusion with linear drift matrix
-\(M\) and instantaneous noise covariance \(W\), the exact discrete
-transition over an interval \(h\) has
+\begin{frame}[allowframebreaks]{What changes when sampling depends on
+the state?}
+\protect\phantomsection\label{what-changes-when-sampling-depends-on-the-state}
+The calculation in sec.~4.4.3 covers passive
+linear diffusions observed according to a fixed schedule. The analysis
+routine can evaluate an irregular sequence directly. For a regular
+interval it can supply a parameter mapping to the existing continuous
+extractor when the sampled covariance is positive definite. An irregular
+schedule has no equivalent single pair of transition and covariance
+matrices in general.
 
-\begin{equation}\protect\phantomsection\label{eq:diffusion}{F_h=\exp(Mh),\qquad Q_h=\int_0^h \exp(Ms)\,W\,\exp(M^\top s)\,ds .}\end{equation}
-
-With independent increments, composing two steps of duration \(h\) gives
-\(F_{2h}=F_h^2\) and \(Q_{2h}=F_h Q_h F_h^\top+Q_h\) (Särkkä and
-Svensson 2023). The oscillator in eq.~5 uses a
-specified Euler step. Treating that step as an exact flow would impose a
-different model. An extension for irregular sampling would need to
-record the discretisation choice, time units and treatment of missing
-measurements.
+Consider a sensor that reports only when a noisy measurement exceeds a
+threshold. Silence now provides a likelihood term. A useful extension
+would state the reporting law and test the posterior after an interval
+with no reports. Treating these absences as ordinary masked entries
+would lose information. Any future notation for sampling schedules must
+preserve the distinction between an externally scheduled omission and a
+state-dependent event.
 \end{frame}
 
 \begin{frame}[allowframebreaks]{Evidence for a shared implementation}

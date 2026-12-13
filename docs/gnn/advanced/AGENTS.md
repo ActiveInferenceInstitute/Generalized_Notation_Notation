@@ -8,6 +8,7 @@
 
 ## Contained Indices
 
+- [Irregular sampling derivation](irregular_sampling.md) and [interactive check](irregular_sampling.html). Keep the closed form aligned with the independently tested Gaussian smoother.
 - [GNN Ontology System Documentation](ontology_system.md)
 - [GNN Multi-Agent Simulation Specification](gnn_multiagent.md)
 - [Advanced GNN Modeling Patterns](advanced_modeling_patterns.md)
