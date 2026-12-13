@@ -283,7 +283,7 @@ establishes}
 The sensor experiments below use stated model parameters. We give their
 derivations and test the numerical results independently. The
 implementation survey uses a different source of evidence. Its counts
-and figures come from repository artifacts at commit \texttt{873289e9e}.
+and figures come from repository artifacts at commit \texttt{7a093130a}.
 
 In the finite example, summing the posterior vectors with their
 predictive weights recovers the prior. In the oscillator, an independent
@@ -460,6 +460,53 @@ four models each hold the instrument sequence fixed, so the comparison
 across plans remains external.
 \end{frame}
 
+\begin{frame}[allowframebreaks]{Can a correct observation law conceal a
+forecast error?}
+\protect\phantomsection\label{sec:clocked_forecast}
+Consider a reduction of sec.~4.5 that retains
+only a first-order sign chain with the correct adjacent sign
+transitions. It preserves every probability of the first two binary
+reports. It also makes the endpoint signs conditionally independent
+given the middle sign. In eq.~22 this replaces
+\(c_{0,2}\) by \(c_{0,1}c_{1,2}\). Define
+\(\Delta=c_{0,2}-c_{0,1}c_{1,2}\).
+
+For positive finite gaps, \(\Delta>0\). Given the middle signal value
+the endpoints are independent. Their conditional sign means are strictly
+increasing functions of that value. Conditioning on the middle sign
+alone leaves a continuous distribution of magnitudes, hence a strictly
+positive covariance between these functions. By symmetry this
+conditional covariance equals \(\Delta\).
+
+\end{frame}
+
+\begin{frame}[allowframebreaks]{Can a correct observation law conceal a
+forecast error?}
+Let \(P\) and \(Q\) denote the exact and reduced joint laws of the two
+reports and the future sign and link. Each sign path contributes a
+signed difference \(\Delta s_0s_2/8\) before weighting by the link law.
+When the first link is down, summing over \(s_0\) cancels the
+difference. When it is up, the first report fixes \(s_0\) and the target
+includes \(s_2\). All surviving contributions within a cell therefore
+have the same sign. Summing absolute differences gives
+
+\end{frame}
+
+\begin{frame}[allowframebreaks]{Can a correct observation law conceal a
+forecast error?}
+\begin{equation}\protect\phantomsection\label{eq:clocked_tv}{\lVert P-Q\rVert_{\mathrm{TV}}=\frac{a\Delta}{2}.}\end{equation}
+
+For a concrete check, set both correlation half-lives to one time unit,
+\(a=2/3\) and the times to \((0,1,3)\). Under both models the
+probability of an alarm followed by silence is \(4/27\). The exact model
+assigns a larger probability to a third alarm. In the finite GNN
+representation the hidden categories are the four future sign and link
+combinations. Each likelihood column gives the earlier record pair
+conditional on one category. Bayes' rule then recovers the exact
+forecast at the chosen time. Changing the clock requires a new
+likelihood.
+\end{frame}
+
 \begin{frame}[fragile,allowframebreaks]{Where the example library
 exercises each backend}
 \protect\phantomsection\label{where-the-example-library-exercises-each-backend}
@@ -625,7 +672,7 @@ deliberately sparse --- most families declare a single backend, and only
 continuous, discrete, and gridworld declare several. Read it as declared
 intent, not as profiled outcomes: the gates described below supply the
 outcomes. The matrix is generated from the two registries at commit
-873289e9e.}]{../figures/gnn_family_framework_matrix.png}
+7a093130a.}]{../figures/gnn_family_framework_matrix.png}
 
 \end{archiveimageframe}
 
@@ -657,7 +704,7 @@ exercises each backend}
 backend, and only continuous, discrete, and gridworld declare several.
 Read it as declared intent, not as profiled outcomes: the gates
 described below supply the outcomes. The matrix is generated from the
-two registries at commit \texttt{873289e9e}.
+two registries at commit \texttt{7a093130a}.
 
 \end{archivecaptionframe}
 
@@ -862,7 +909,7 @@ claims.
 \protect\phantomsection\label{what-repository-counts-measure}
 The repository's scale is itself evidence of the surface that the gates
 and pipeline cover, and it is reported in fig.~7
-directly from the tracked files at commit \texttt{873289e9e}.
+directly from the tracked files at commit \texttt{7a093130a}.
 
 \end{frame}
 
@@ -878,7 +925,7 @@ backends, render-target execution adapters, Model Context Protocol
 tools, source packages, test files, example models, and documentation
 files. Every bar is annotated with its exact value, and every value is a
 producer token read from output/data/manuscript\_variables.json at
-commit 873289e9e --- the same token map that substitutes the prose
+commit 7a093130a --- the same token map that substitutes the prose
 counts. The figure-freshness suite binds the committed image digest and
 its recorded producer inputs and counts; semantic content and visual
 correctness require their own review. The two backend bars are
@@ -903,7 +950,7 @@ backends, render-target execution adapters, Model Context Protocol
 tools, source packages, test files, example models, and documentation
 files. Every bar is annotated with its exact value, and every value is a
 producer token read from \breaktt{output/data/manuscript\_variables.json}
-at commit \texttt{873289e9e} --- the same token
+at commit \texttt{7a093130a} --- the same token
 
 \end{archivecaptionframe}
 
@@ -938,8 +985,8 @@ surface the pipeline maintains, not as a quality measure.
 
 \begin{frame}[fragile,allowframebreaks]{What repository counts measure}
 
-The test suite comprises 793 test files containing 8087 test functions,
-exercising a source base of 833 Python files across 45 packages (249399
+The test suite comprises 794 test files containing 8094 test functions,
+exercising a source base of 834 Python files across 45 packages (249573
 lines of source). The pipeline's step modules --- the thin orchestrators
 named in tbl.~2 --- number 25, one per numbered
 step. The Model Context Protocol surface --- which exposes GNN's

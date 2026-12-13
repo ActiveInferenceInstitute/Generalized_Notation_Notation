@@ -8,4 +8,4 @@ Two experiments extend the analysis beyond direct readings. We derive the poster
 
 The implementation connects these specifications to diagrams, generated programs and run records. We examine 40 examples across 9 model families and distinguish the 12 registered renderers from the 12 targets with execution adapters. The examples supply independently checkable mathematical results. Claims about a particular implementation additionally require evidence of the model, algorithm and runtime used.
 
-![From a model file to an inspectable run. The 25 pipeline steps are grouped by purpose at source revision `873289e9e`.](../../output/figures/gnn_graphical_abstract.png){#fig:graphical_abstract width=100%}
+![From a model file to an inspectable run. The 25 pipeline steps are grouped by purpose at source revision `7a093130a`.](../../output/figures/gnn_graphical_abstract.png){#fig:graphical_abstract width=100%}

@@ -47,6 +47,16 @@ uv run --frozen --no-sync python -m pytest tests/analysis/test_linear_diffusion.
 
 The accompanying guide `docs/gnn/advanced/irregular_sampling.md` gives the inputs and the expected scalar update. The interactive example in the same directory evaluates the closed form. Vary the sign of the final reading and check that the smoothed mean changes sign while its variance stays fixed.
 
+**Checking the forecast as well as the observations**
+
+For [@sec:clocked_forecast], run
+
+```bash
+uv run --frozen --no-sync python -m pytest tests/analysis/test_clocked_detector.py -q
+```
+
+The test integrates over the middle Gaussian value and compares the resulting joint law with [@eq:clocked_signs]. It parses the finite model in `docs/gnn/advanced/clocked_projection.md` and checks every conditional forecast. A separate comparison verifies [@eq:clocked_tv]. The private clock section carries the schedule as data for this example. The format checks compare selected mathematical fields and extension text. They leave raw formatting and full document identity outside the claim.
+
 **Reproducing the threshold and sensor-choice experiments**
 
 The calculations in [@sec:threshold_detector] and [@sec:sign_plans] use explicit inputs to the analysis module `threshold_sensor.py`. Run the following from the repository root.
@@ -147,7 +157,7 @@ Commit the manifest with the new publication and Stage 04 evidence. The schedule
 
 The render needs a LaTeX installation providing the packages listed in `docs/manuscript/preamble.md` plus `seqsplit`; the template guards `seqsplit` with `\IfFileExists`, so a missing copy degrades rather than failing the build.
 
-Because the variables file is regenerated before rendering, the counts in the rendered PDF track the repository state at the commit recorded in `output/data/manuscript_variables.json` (`873289e9e`): a code change that alters, for example, the test inventory (793 test files, 8087 test functions) propagates into the prose on the next regeneration without any manual editing.
+Because the variables file is regenerated before rendering, the counts in the rendered PDF track the repository state at the commit recorded in `output/data/manuscript_variables.json` (`7a093130a`): a code change that alters, for example, the test inventory (794 test files, 8094 test functions) propagates into the prose on the next regeneration without any manual editing.
 
 ## What to preserve with a reported result
 

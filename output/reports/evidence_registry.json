@@ -1,17 +1,17 @@
 {
   "claim_boundary": "Compact evidence summary for manuscript validation; full fact dumps are opt-in debug output.",
-  "fact_count": 233,
+  "fact_count": 237,
   "freshness_warnings": [],
   "kind_counts": {
     "artifact": 56,
     "citation": 34,
-    "equation": 27,
+    "equation": 29,
     "figure": 25,
     "number": 57,
-    "section": 27,
+    "section": 29,
     "table": 7
   },
-  "omitted_fact_count": 33,
+  "omitted_fact_count": 37,
   "sample_facts": [
     {
       "active": true,
@@ -191,7 +191,7 @@
       "source_tier": "generated_metric",
       "stale": false,
       "tolerance": 0.0,
-      "value": "13"
+      "value": "12"
     },
     {
       "active": true,
@@ -203,7 +203,7 @@
       "source_tier": "generated_metric",
       "stale": false,
       "tolerance": 0.0,
-      "value": "0.13"
+      "value": "0.12"
     },
     {
       "active": true,
@@ -215,7 +215,7 @@
       "source_tier": "generated_metric",
       "stale": false,
       "tolerance": 0.0,
-      "value": "145825"
+      "value": "150453"
     },
     {
       "active": true,
@@ -227,7 +227,7 @@
       "source_tier": "generated_metric",
       "stale": false,
       "tolerance": 0.0,
-      "value": "1458.25"
+      "value": "1504.53"
     },
     {
       "active": true,
@@ -419,7 +419,7 @@
       "source_tier": "generated_metric",
       "stale": false,
       "tolerance": 0.0,
-      "value": "29749"
+      "value": "31434"
     },
     {
       "active": true,
@@ -431,7 +431,7 @@
       "source_tier": "generated_metric",
       "stale": false,
       "tolerance": 0.0,
-      "value": "297.49"
+      "value": "314.34"
     },
     {
       "active": true,
@@ -443,7 +443,7 @@
       "source_tier": "generated_metric",
       "stale": false,
       "tolerance": 0.0,
-      "value": "24787"
+      "value": "26722"
     },
     {
       "active": true,
@@ -455,7 +455,7 @@
       "source_tier": "generated_metric",
       "stale": false,
       "tolerance": 0.0,
-      "value": "247.87"
+      "value": "267.22"
     },
     {
       "active": true,
@@ -491,7 +491,7 @@
       "source_tier": "generated_metric",
       "stale": false,
       "tolerance": 0.0,
-      "value": "11738"
+      "value": "12421"
     },
     {
       "active": true,
@@ -503,7 +503,7 @@
       "source_tier": "generated_metric",
       "stale": false,
       "tolerance": 0.0,
-      "value": "117.38"
+      "value": "124.21"
     },
     {
       "active": true,
@@ -539,7 +539,7 @@
       "source_tier": "generated_metric",
       "stale": false,
       "tolerance": 0.0,
-      "value": "9386"
+      "value": "9711"
     },
     {
       "active": true,
@@ -551,7 +551,7 @@
       "source_tier": "generated_metric",
       "stale": false,
       "tolerance": 0.0,
-      "value": "93.86"
+      "value": "97.11"
     },
     {
       "active": true,
@@ -1541,6 +1541,18 @@
       "active": true,
       "checked_at": "2026-11-27T05:07:15Z",
       "kind": "section",
+      "source": "docs/manuscript/03_methods.md",
+      "source_field": "",
+      "source_path": "docs/manuscript/03_methods.md",
+      "source_tier": "artifact",
+      "stale": false,
+      "tolerance": 0.0,
+      "value": "sec:clocked_detector"
+    },
+    {
+      "active": true,
+      "checked_at": "2026-11-27T05:07:15Z",
+      "kind": "section",
       "source": "docs/manuscript/SYNTAX.md",
       "source_field": "",
       "source_path": "docs/manuscript/SYNTAX.md",
@@ -1805,6 +1817,18 @@
       "active": true,
       "checked_at": "2026-11-27T05:07:15Z",
       "kind": "section",
+      "source": "docs/manuscript/04_artifacts_and_evidence.md",
+      "source_field": "",
+      "source_path": "docs/manuscript/04_artifacts_and_evidence.md",
+      "source_tier": "artifact",
+      "stale": false,
+      "tolerance": 0.0,
+      "value": "sec:clocked_forecast"
+    },
+    {
+      "active": true,
+      "checked_at": "2026-11-27T05:07:15Z",
+      "kind": "section",
       "source": "docs/manuscript/S01_source_surface.md",
       "source_field": "",
       "source_path": "docs/manuscript/S01_source_surface.md",
@@ -1860,6 +1884,18 @@
       "stale": false,
       "tolerance": 0.0,
       "value": "eq:silence_moments"
+    },
+    {
+      "active": true,
+      "checked_at": "2026-11-27T05:07:15Z",
+      "kind": "equation",
+      "source": "docs/manuscript/03_methods.md",
+      "source_field": "",
+      "source_path": "docs/manuscript/03_methods.md",
+      "source_tier": "artifact",
+      "stale": false,
+      "tolerance": 0.0,
+      "value": "eq:clocked_signs"
     },
     {
       "active": true,
@@ -2140,6 +2176,18 @@
     {
       "active": true,
       "checked_at": "2026-11-27T05:07:15Z",
+      "kind": "equation",
+      "source": "docs/manuscript/04_artifacts_and_evidence.md",
+      "source_field": "",
+      "source_path": "docs/manuscript/04_artifacts_and_evidence.md",
+      "source_tier": "artifact",
+      "stale": false,
+      "tolerance": 0.0,
+      "value": "eq:clocked_tv"
+    },
+    {
+      "active": true,
+      "checked_at": "2026-11-27T05:07:15Z",
       "kind": "artifact",
       "source": "filesystem",
       "source_field": "",
@@ -2364,59 +2412,11 @@
       "stale": false,
       "tolerance": 0.0,
       "value": "output/manuscript/03_methods.md"
-    },
-    {
-      "active": true,
-      "checked_at": "2026-11-27T05:07:15Z",
-      "kind": "artifact",
-      "source": "filesystem",
-      "source_field": "",
-      "source_path": "output/manuscript/04_artifacts_and_evidence.md",
-      "source_tier": "artifact",
-      "stale": false,
-      "tolerance": 0.0,
-      "value": "output/manuscript/04_artifacts_and_evidence.md"
-    },
-    {
-      "active": true,
-      "checked_at": "2026-11-27T05:07:15Z",
-      "kind": "artifact",
-      "source": "filesystem",
-      "source_field": "",
-      "source_path": "output/manuscript/05_reproducibility.md",
-      "source_tier": "artifact",
-      "stale": false,
-      "tolerance": 0.0,
-      "value": "output/manuscript/05_reproducibility.md"
-    },
-    {
-      "active": true,
-      "checked_at": "2026-11-27T05:07:15Z",
-      "kind": "artifact",
-      "source": "filesystem",
-      "source_field": "",
-      "source_path": "output/manuscript/06_limitations_and_next_steps.md",
-      "source_tier": "artifact",
-      "stale": false,
-      "tolerance": 0.0,
-      "value": "output/manuscript/06_limitations_and_next_steps.md"
-    },
-    {
-      "active": true,
-      "checked_at": "2026-11-27T05:07:15Z",
-      "kind": "artifact",
-      "source": "filesystem",
-      "source_field": "",
-      "source_path": "output/manuscript/98_symbols_glossary.md",
-      "source_tier": "artifact",
-      "stale": false,
-      "tolerance": 0.0,
-      "value": "output/manuscript/98_symbols_glossary.md"
     }
   ],
   "schema": "template-evidence-registry-report-v1",
   "source_tiers": {
-    "artifact": 137,
+    "artifact": 141,
     "bibliography": 34,
     "claim_ledger": 5,
     "configuration": 12,

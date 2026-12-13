@@ -143,6 +143,20 @@ The final term captures uncertainty about which component produced the silence. 
 
 The resulting density is generally non-Gaussian. A later Gaussian update using these moments would introduce an approximation. The reporting rule matters here. Carefully chosen stochastic triggers can instead preserve Gaussian filtering distributions [@han2015].
 
+## Forecasting a continuous signal through a switching link {#sec:clocked_detector}
+
+A signal can evolve while its instrument is unavailable. Choose two record times $t_0<t_1$ and a forecast time $t_2>t_1$. Let $X$ be a stationary, unit-variance Ornstein--Uhlenbeck process with positive decay rate $\lambda$ [@sarkkasolin2019]. Over a gap $h$ the conditional mean is $e^{-\lambda h}X_t$ and the conditional variance is $1-e^{-2\lambda h}$. Independently, a stationary binary link $U$ copies its current state with probability $e^{-\kappa h}$ and otherwise redraws with availability $a$. Both processes advance across idle slots.
+
+An alarm requires a positive signal and a working link. Silence in this binary protocol includes an undiagnosed outage. A diagnostic identifying an outage gives different evidence. A poll omitted by design and a record erased independently each contribute unit likelihood conditional on the schedule and mask. These assumptions would fail if a controller suppressed records in response to their values.
+
+Write $S_i=\operatorname{sign}(X_{t_i})$ and $c_{i,j}=2\arcsin(e^{-\lambda|t_i-t_j|})/\pi$ for the sign correlation [@goemans1995]. Expand the product of indicators $(1+s_i S_i)/2$ for $s_i\in\{-1,1\}$. Reflection symmetry cancels odd moments and leaves
+
+$$
+P(S=s)=\frac{1+c_{0,1}s_0s_1+c_{1,2}s_1s_2+c_{0,2}s_0s_2}{8}.
+$$ {#eq:clocked_signs}
+
+Multiplying this expression by the link path probabilities and summing compatible paths gives the posterior of $(S_2,U_2)$. Its positive, online cell gives the probability of another alarm. After silence, the signal and link can be dependent under the posterior even though their priors were independent.
+
 ## Recording long runs, checkpoints and recovery
 
 GNN {{GNN_ORCHESTRATION_VERSION}} extended the pipeline with three safe-by-design orchestration contracts that let an extended run be observed, paused, resumed, and audited without ever mutating live infrastructure. *Durable observation streams* record file- and array-backed stream manifests with content checksums and replayable execution traces, so that a long run can be re-derived deterministically before any live sensor or device-backed stream is introduced. *Resumable run sessions* carry run-session manifests with atomic checkpoint and resume, status inspection, and cancellation-safe cleanup, so that an extended model-family acceptance run can be interrupted and resumed without corrupting partial state. *Auditable container plans* generate hardened container plans together with an explicit static security review and a rollback descriptor, deliberately stopping short of touching any real cluster. Each contract only generates and validates data; none performs live mutation, and each is governed by a strict acceptance gate and exercised through dedicated Model Context Protocol tools. @fig:orchestration shows how the three contracts compose into one inspectable orchestration surface.
