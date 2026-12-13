@@ -99,6 +99,8 @@ and source-preservation acceptance cases; they are not claims of completed featu
 
 Follow [release management](../releases/README.md) and the canonical
 [paired-revision order](fep_lean_paired_revision.md#closeout-ordering-canonical).
+Use the [graphical abstract guide](manuscript_atlas.md) to recompute the static perception example and check the opening PDF pages.
+
 Finish content before generating source-bound manuscript and companion evidence.
 Preserve producer ancestry, failed receipts and exact source identities. Read
 [native coverage](native_comprehensive_coverage.md) and
