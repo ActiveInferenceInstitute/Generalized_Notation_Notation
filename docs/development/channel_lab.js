@@ -1,14 +1,17 @@
 "use strict";
 const byId = id => document.getElementById(id);
-const fmt = x => x.toFixed(3);
-const pct = x => (100*x).toFixed(2) + "%";
+// A nonzero gap or separation can matter even at the far end of a slider.
+const fmt = x => x !== 0 && Math.abs(x) < 0.001 ? x.toExponential(2) : x.toFixed(3);
+function pct(x) {
+  if (x > 0 && x < 0.0001) return "<0.01%";
+  if (x < 1 && x > 0.9999) return ">99.99%";
+  return (100*x).toFixed(2) + "%";
+}
 const seq = (end,fn) => Array.from({length:end+1},(_,i)=>fn(i));
 const sources = {
   "GNN core": "https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/tree/f3b2ef58f2185e631b4670fc924b1f2ef5e67b8b/docs/manuscript",
   "gnn-models": "https://github.com/ActiveInferenceInstitute/gnn-models/tree/07787fd681e856cdb6abaf07339103f81b7ae53c/docs/manuscript",
   "gnn-viz": "https://github.com/ActiveInferenceInstitute/gnn-viz/tree/e751f89d80c50beb675455053b910375d66f1868/docs/manuscript",
-  "gnn-connector": "https://github.com/ActiveInferenceInstitute/gnn-connector/tree/b774296419ebbe9f84c7372946df1a4c45641be0/docs/manuscript",
-  "gnn-categorical": "https://github.com/ActiveInferenceInstitute/gnn-categorical/tree/f8aa7f372328054a85ead23ae86a330e4251f191/docs/manuscript",
   "gnn-router": "https://github.com/ActiveInferenceInstitute/gnn-router/tree/41ac8f1b6983fbe1f797afee4d5c1bf0d4cac2d0/docs/manuscript",
   "gnn-execute": "https://github.com/ActiveInferenceInstitute/gnn-execute/tree/3b26a3f93fe602fbca75062df69f22ed5569d2cc/docs/manuscript",
   "gnn-orchestrate": "https://github.com/ActiveInferenceInstitute/gnn-orchestrate/tree/a47a2122231acc94d408333b28c2e6503c7bace2/docs/manuscript",
@@ -20,7 +23,7 @@ const cases = [
     lead:"The sensor reports 0 in 90% of state 0 cases and 20% of state 1 cases. Compare a trial belief with the posterior after one reading.",
     controls:[["Prior for state 0",1,99,50,100],["Reading",["0","1"],0],["Trial mass q",0,1000,500,1000]],
     preset:"Use posterior", formula:"F(q, o) = −log p(o) + KL(q ‖ p(s | o))",
-    links:["GNN core","gnn-categorical"], boundary:"The action tensor stays fixed and unused. The KL gap conditions on one reading. Mutual information averages over both readings before observing either.",
+    links:["GNN core"], boundary:"The action tensor stays fixed and unused. The KL gap conditions on one reading. Mutual information averages over both readings before observing either.",
     draw([p,o,q]) {
       const r = channels.observation(p,o,q);
       const rows = seq(200, i=>[i/200,channels.observation(p,o,i/200).freeEnergy,r.surprise]);
@@ -35,13 +38,13 @@ const cases = [
     name:"Control", title:"When do two actions agree?",
     lead:"Read 0, predict with either control, then condition again. Both trajectories use the same readings and initial belief.",
     controls:[["Initial mass on state 0",0,300,75,300],["Second reading",["0","1","2"],2]],
-    preset:"Go to 1/15",formula:"q = 6p / (1 + 5p)   ·   r₀ − r₁ = q − 0.3",
+    preset:"Go to 1/15",formula:"After reading 0, q = 6p / (1 + 5p). Before the second reading, r₀ − r₁ = q − 0.3.",
     links:["gnn-models","gnn-execute","gnn-viz"],boundary:"The curves are exact-model calculations up to floating-point rounding. Only the retained engine receipts establish native execution. Plots of the complementary state reverse the sign of the contrast.",
     draw([p,o]) {
       const [a,b]=channels.control(p,o);
       return {rows:seq(300,i=>[i/300,...channels.control(i/300,o)]),point:[p,a,b],
         x:"Prior probability of state 0",y:"Final probability of state 0",names:["Control 0","Control 1"],
-        stats:[["Control 0",pct(a)],["Control 1",pct(b)],["Difference",fmt(Math.abs(a-b)<1e-12?0:a-b)]],
+        stats:[["Control 0",pct(a)],["Control 1",pct(b)],["Final difference",fmt(Math.abs(a-b)<1e-12?0:a-b)]],
         caption:"The controls agree at p = 1/15 for all three second readings. The likelihood ratio changes the size of the contrast while preserving its sign.",
         next:[1/15,o]};
     }
@@ -51,7 +54,7 @@ const cases = [
     lead:"Both sensors report an event. Their conditional probabilities are 0.8 and 0.6 under cold, 0.2 and 0.4 under warm. The two states have equal prior mass.",
     controls:[["Joint mass given cold, c",40,60,48,100],["Joint mass given warm, w",0,20,8,100]],
     preset:"Lowest posterior",formula:"P(cold | both) = c / (c + w)",
-    links:["gnn-router","gnn-connector"],boundary:"Joint masses lie in [0.4, 0.6] and [0, 0.2] because all four cells in each conditional table must be nonnegative. These bounds describe uncertainty about dependence, separate from sampling error.",
+    links:["gnn-router"],boundary:"Joint masses lie in [0.4, 0.6] and [0, 0.2] because all four cells in each conditional table must be nonnegative. These bounds describe uncertainty about dependence, separate from sampling error.",
     draw([c,w]) {
       const row=x=>[x, channels.coupling(x,w),6/7];
       return {rows:seq(200,i=>row((400+i)/1000)),point:row(c),scale:1,floor:.6,
@@ -80,7 +83,7 @@ const cases = [
     name:"Inversion",title:"What survives a round trip?",
     lead:"Start with a distribution on two states, sample a reading and draw a replacement state. The Bayesian reverse channel uses a fixed reference prior.",
     controls:[["Reference prior",1,99,40,100],["Round trips",0,8,2,1]],preset:"One round trip",formula:"xₙ − p = λⁿ(x₀ − p)",
-    links:["ActiveInferenceCategoryTheory","gnn-categorical"],boundary:"The teaching sensor assigns a smooth reading probabilities 0.85 and 0.25. A reverse channel constructed once preserves the reference prior. This exercise makes no claims about observed learners.",
+    links:["ActiveInferenceCategoryTheory"],boundary:"The probability of a smooth reading is 0.85 if rooted and 0.25 if floating. A reverse channel constructed once preserves the reference prior. This exercise makes no claims about observed learners.",
     draw([p,n]){
       const row=i=>[i,channels.reverse(p,1,i).state,channels.reverse(p,0,i).state];
       const rate=channels.reverse(p,0,0).rate;
@@ -142,7 +145,13 @@ function draw(){
       input.setAttribute("aria-valuetext",byId("o"+i).value);
     }
   });
-  byId("stats").innerHTML=result.stats.map(([label,v])=>"<div>"+label+"<b>"+v+"</b></div>").join("");
+  byId("stats").replaceChildren(...result.stats.map(([label,v])=>{
+    const box=document.createElement("div");
+    const number=document.createElement("b");
+    number.textContent=v;
+    box.append(label,number);
+    return box;
+  }));
   byId("legend").innerHTML=result.names.map((v,i)=>'<span><i class="'+(i?"second":"")+'"></i>'+v+"</span>").join("");
   byId("caption").textContent=result.caption;
   plot(result);
