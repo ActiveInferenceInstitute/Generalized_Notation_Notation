@@ -56,10 +56,7 @@ GEO_INFER pair:
   this repository, so each side names the other in a same-named file.
 - `.github/workflows/geo-infer-interchange.yml` validates the pin (known
   slug, 40-hex revision), checks out GEO_INFER at exactly the pinned SHA into
-  `geo-infer/`, syncs independent locked runtimes (both on Python 3.12, the
-  one interpreter GNN's floor and GEO's numpy<2 wheel ceiling share; GNN with
-  the dev and geo-infer extras; the same heavy-package exclusions GEO's own CI
-  uses), and
+  `geo-infer/`, installs separate locked Python 3.12 environments and
   runs `scripts/run_geo_interchange_checks.py`.
 - `scripts/run_geo_interchange_checks.py` refuses a checkout that is not at
   the pinned revision, drives GEO's read-only
@@ -85,19 +82,18 @@ including the local run recorded above — does not establish hosted success.
 
 ## Independent uv toolchains
 
-GNN requires exact uv 0.13.4. The GEO companion has a named installation-only
-exception, exact uv 0.13.1, required by its own `uv.toml`. Do not use one uv
-version to install both repositories. The GNN paired workflow installs GEO
-first with uv 0.13.1, then GNN with uv 0.13.4; its later GNN qualification
-commands retain uv 0.13.4. Each setup action remains pinned independently.
+Start from the [GEO revision selected by GNN](../../.github/gnn-pair.json).
+The [companion configuration](https://github.com/ActiveInferenceInstitute/GEO_INFER/blob/bbb76020ff1cbf03a2d81c5d0289b28e9a3c72c3/uv.toml)
+at `bbb76020` requires uv 0.13.7. The workflow reads the version from
+the selected Git revision and compares the checked-out file with the
+committed bytes. A missing file, a version range or a checkout at a
+different revision stops setup.
 
-For a local paired run, select both executable paths explicitly and use a real
-GEO checkout of the revision in GNN's committed pair pin. Install the GEO
-workspace with its uv 0.13.1 executable, locked dependencies, all packages and
-extras, and the existing cupy, mayavi, vaex and vaex-core exclusions. Select
-Python 3.12 to match the hosted row. Install GNN with its uv 0.13.6
-executable, locked dependencies, the same Python 3.12, and the dev and
-geo-infer extras.
+Use separate executables for the two installations. Select Python 3.12
+for both. In GEO, install the locked `geo-infer-act`, `geo-infer-space`
+and `geo-infer-test` packages without default groups. Then switch to
+GNN’s CI version of uv, 0.13.6, for its locked `dev` and `geo-infer`
+extras and its later qualification commands.
 
 The [paired workflow](../../.github/workflows/geo-infer-interchange.yml) owns
 the exact installation and runner command lines. Those options belong to uv

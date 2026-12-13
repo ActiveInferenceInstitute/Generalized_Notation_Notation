@@ -150,6 +150,33 @@ failures and their resolution. Follow the
 [release procedure](../releases/README.md#repeatable-release-qualification) for
 the acceptance and publication of the final evidence.
 
+## What happens when a companion advances?
+
+Suppose the FEP drawing code changes, but the GNN grammar and all five
+other GNN contract files are identical. The pinned commit can still be an
+ancestor of the new FEP revision. Checking those six files alone misses
+the change. The [nightly check](../../.github/workflows/pair-pin-freshness.yml)
+examines both sets of files declared by the FEP source pin at the tip
+of its default branch. To reproduce it from the GNN root, use a complete
+local FEP history and a separate receipt directory.
+
+```bash
+fep=../fep_formal
+python3 scripts/check_pair_pin_freshness.py \
+  --check .github/fep-lean-pair.json "$fep" \
+  --source-pin "$fep/specs/gnn-bridge-w2-source-custody/source-pin.json" \
+  --gnn-root . --receipts-dir output/pair-review
+```
+
+The JSON receipt reports GNN under `content` and FEP under `fep_content`.
+The `behind` count describes history. A digest mismatch on either side
+returns exit code 2, even at zero lag. Review changed files before
+recomputing digests. Omitting `--source-pin` checks ancestry alone.
+The FEP bridge separately checks which files belong in the manifest,
+recomputes document signatures and compares the two contract texts.
+A fresh source check leaves the native proof and runtime checks below
+as separate obligations.
+
 ## Who bumps the pin
 
 Pin updates coordinate source pins in FEP_Formal:
