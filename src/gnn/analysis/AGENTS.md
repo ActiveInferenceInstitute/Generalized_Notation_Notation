@@ -16,6 +16,8 @@
 
 ---
 
+Verify the readout policy against [direct mutual information](../../../tests/analysis/test_sign_readout.py). Hold the latent forecast fixed across the two policies and marginalize the link when scoring information about the sign.
+
 Check [clocked forecasts](clocked_detector.py) with [independent Gaussian integration and native GNN extraction](../../../tests/analysis/test_clocked_detector.py). A match on both reports alone cannot certify the forecast.
 
 When changing [threshold inference](threshold_sensor.py), keep the [worked example](../../../docs/gnn/advanced/threshold_observations.md) aligned with [independent quadrature tests](../../../tests/analysis/test_threshold_sensor.py). Keep scheduled silence separate from an observation mask.
