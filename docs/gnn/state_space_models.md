@@ -46,6 +46,10 @@ PY
 
 The [independent tests](../../tests/main/test_manuscript_atlas.py) check the Gaussian result by solving for a precision matrix. If you change the initial law, examine the effect before changing a backend. Adding process noise before the first observation would change this calculation.
 
+## Change the observation schedule
+
+If the time between readings varies, specify how the process evolves during the gap. The [irregular sampling guide](advanced/irregular_sampling.md) derives a two-coordinate example from a continuous generator. Use the [sensor experiment](advanced/irregular_sampling.html) to compare a prediction with the smoothed estimate at a missing observation. Reverse the last reading and check which quantities change.
+
 ## Separate three uses of free energy
 
 | Quantity | Question | Information to record |

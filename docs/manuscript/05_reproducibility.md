@@ -37,6 +37,16 @@ uv run --frozen --no-sync python src/gnn/main.py \
 
 This selects the continuous specifications for the same pipeline. Admitted, ready continuous-capable lanes can render and execute filtering (and, for the closed-loop exemplar, belief-steering) programs; categorical-only targets record `unsupported`, while readiness and budget failures retain their own outcomes. A reader comparing the two receipts sees the kind taxonomy behaving as described in [@sec:system_context]: same pipeline, same steps, per-kind rendering and execution reach.
 
+### Replaying the irregular observation example
+
+The calculation in [@sec:missing_reading] uses the analysis module `src/gnn/analysis/linear_diffusion.py`. With SciPy installed in the development environment, run
+
+```bash
+uv run --frozen --no-sync python -m pytest tests/analysis/test_linear_diffusion.py -q
+```
+
+The accompanying guide `docs/gnn/advanced/irregular_sampling.md` gives the inputs and the expected scalar update. The interactive example in the same directory evaluates the closed form. Vary the sign of the final reading and check that the smoothed mean changes sign while its variance stays fixed.
+
 ## Checking declarations, translations and execution
 
 GNN provides strict gates with distinct verification scopes. The model-family acceptance gate runs the selected manifest families and evaluates their declared acceptance profiles; its receipt must record actual execution, unsupported and skipped work, and failures:
