@@ -31,7 +31,7 @@ classifiers = [
 
 # Core dependencies (essential for basic functionality)
 dependencies = [
-    "pydantic>=2.0",
+    "pydantic>=2.4.0",
     "jsonschema>=4.18.0",
     "rich>=13.0.0",
     "packaging>=24.0",
@@ -52,7 +52,7 @@ dependencies = [
     # LLM stack (Step 13+); local Ollama + cloud APIs — defaults in ``llm/defaults.py`` / config
     "openai>=2.0",
     "ollama>=0.1.0",
-    "python-dotenv>=1.0.0",
+    "python-dotenv>=1.2.2",
     # Safe XML parsing (replaces stdlib xml.etree/minidom for untrusted input)
     "defusedxml>=0.7.1",
     # Active Inference ecosystem — pymdp 1.0.0 is the JAX-first rewrite
@@ -79,7 +79,7 @@ dependencies = [
     # Flax >=0.12.9 requires Python >=3.12 and JAX >=0.11.1.
     "flax>=0.12.9",
     "optax>=0.1.0",
-    "msgpack>=1.2.1",
+    "msgpack>=1.2.3",
     "numpyro>=0.22",  # 0.22.0 carries the jax-0.11.x compat fix; 0.20.x breaks on jax>=0.11
     "discopy>=1.1.0",
     # Interactive visualization (Step 9 advanced viz Plotly dashboards; steps 8/16)
@@ -105,7 +105,7 @@ dev = [
 lsp = ["pygls>=1.3.1", "lsprotocol>=2023.0.0"]
 
 api = [
-    "starlette>=1.0.1",
+    "starlette>=1.3.1",
     "fastapi>=0.100.0",
     "uvicorn[standard]>=0.23.0",
 ]
@@ -116,7 +116,7 @@ api = [
 ml-ai = [
     "transformers>=5.10.0",  # GHSA-xrqw-3rrv-vx5w (save_pretrained path traversal)
     "scipy>=1.17.1",
-    "scikit-learn>=1.0.0",
+    "scikit-learn>=1.5.0",
 ]
 
 # Audio synthesis: SAPF/sonification output (step 15)
@@ -167,7 +167,7 @@ torchlens = [
     "torchlens>=3.0.2,<4",
 ]
 research = [
-    "setuptools>=83.0.0",
+    "setuptools>=84.1.0",
     # NOTE: jupyterlab/jupyter-server duplicate dev group entries intentionally —
     # research group targets non-developer end-users who don't install the dev group.
     "bleach>=6.4.0",
@@ -183,8 +183,8 @@ research = [
 # users who run large parameter sweeps on clusters.
 scaling = [
     "dask>=2023.0.0",
-    "distributed>=2023.0.0",
-    "ray>=2.0.0",  # distributed execution in execute/distributed.py
+    "distributed>=2026.1.0",
+    "ray>=2.57.0",  # distributed execution in execute/distributed.py
 ]
 
 # bnlearn backend (categorical Bayesian-network exports; executed by Step 12
@@ -214,7 +214,7 @@ all = [
     "cpomdp==0.5.1",
     "cython>=3.0.0",
     "dask>=2023.0.0",
-    "distributed>=2023.0.0",
+    "distributed>=2026.1.0",
     "fastapi>=0.100.0",
     "gradio>=6.32.0",
     "graphviz>=0.20.0",
@@ -228,12 +228,12 @@ all = [
     "numba>=0.57.0",
     "pedalboard>=0.7.0",
     "pygls>=1.3.1",
-    "ray>=2.0.0",
-    "scikit-learn>=1.0.0",
+    "ray>=2.57.0",
+    "scikit-learn>=1.5.0",
     "scipy>=1.17.1",
-    "setuptools>=83.0.0",
+    "setuptools>=84.1.0",
     "soundfile>=0.12.0",
-    "starlette>=1.0.1",
+    "starlette>=1.3.1",
     "sympy>=1.12.0",
     "thrml==0.1.4",
     "torch>=2.13.0",
@@ -324,12 +324,12 @@ constraint-dependencies = [
     "pillow>=13.0.0",
     "python-multipart>=0.0.27",
     "opentelemetry-api>=1.45.2",
-    "ray>=2.56.0",
-    "setuptools>=83.0.0",
+    "ray>=2.57.0",
+    "setuptools>=84.1.0",
     # soupsieve is reached transitively through nbconvert -> beautifulsoup4;
     # the Python >=3.12 floor admits the 4.x line on every interpreter.
     "soupsieve>=4",
-    "starlette>=1.0.1",
+    "starlette>=1.3.1",
     "tornado>=6.6.1",  # GHSA-c2m8-h5v5-343r, GHSA-chx6-46f5-w4vp, GHSA-3hv7-mjh2-fv65
     "virtualenv>=21.14.13",  # GHSA-cx6f-vjhg-g3cc: unescaped --prompt in the bash activator
     "urllib3>=2.8.0",  # GHSA-gh4c-6fx4-qh6g: chunked Deflate streaming loop
