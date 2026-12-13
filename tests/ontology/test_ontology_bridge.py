@@ -236,7 +236,8 @@ def test_validation_output_never_carries_obo_identifiers() -> None:
 
 def test_builtin_default_terms_carry_no_uri() -> None:
     defaults = load_defined_ontology_terms(search_paths=[])
-    assert len(defaults) == 7
+    assert len(defaults) == 8
+    assert "GeneralizedFreeEnergy" in defaults
     assert all("uri" not in entry for entry in defaults.values())
 
 
