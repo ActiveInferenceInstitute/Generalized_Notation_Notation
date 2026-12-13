@@ -157,11 +157,11 @@ jobs:
         run: |
           uv sync --no-cache --project gnn --locked --python "$GNN_PYTHON" --extra dev --extra geo-infer
           uv cache prune
-      - name: Cascadia export qualification controls
+      - name: Cascadia export and factored decision controls
         working-directory: gnn
         env:
           GNN_PYTHON: ${{ matrix.python }}
-        run: uv run --frozen --no-sync --python "$GNN_PYTHON" python -m pytest docs/other/geo_infer/test_qualify_export.py -q --no-cov
+        run: uv run --frozen --no-sync --python "$GNN_PYTHON" python -m pytest docs/other/geo_infer/test_qualify_export.py docs/other/geo_infer/test_policy_marginals.py -q --no-cov
       - name: Paired categorical, H3, Gaussian and factored round trips
         run: |
           gnn/.venv/bin/python gnn/scripts/run_geo_interchange_checks.py \
