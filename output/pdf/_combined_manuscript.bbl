@@ -1,4 +1,4 @@
-\begin{thebibliography}{14}
+\begin{thebibliography}{15}
 \providecommand{\natexlab}[1]{#1}
 \providecommand{\url}[1]{\texttt{#1}}
 \expandafter\ifx\csname urlstyle\endcsname\relax
@@ -54,6 +54,12 @@ Wouter W.~L. Nuijten, Thijs van~de Laar, and Bert de~Vries.
 \newblock Expected free energy-based planning as variational inference.
 \newblock \emph{Transactions on Machine Learning Research}, 2026{\natexlab{b}}.
 \newblock URL \url{https://arxiv.org/abs/2606.20658}.
+
+\bibitem[Parr and Friston(2019)]{parr2019generalised}
+Thomas Parr and Karl~J. Friston.
+\newblock Generalised free energy and active inference.
+\newblock \emph{Biological Cybernetics}, 113:\penalty0 495--513, 2019.
+\newblock \doi{10.1007/s00422-019-00805-w}.
 
 \bibitem[Parr et~al.(2022)Parr, Pezzulo, and Friston]{parr2022}
 Thomas Parr, Giovanni Pezzulo, and Karl~J. Friston.

@@ -9,45 +9,46 @@
 \contentsline {subsection}{\numberline {3.1}The GNN Language}{10}{subsection.3.1}%
 \contentsline {subsection}{\numberline {3.2}Model Kinds}{10}{subsection.3.2}%
 \contentsline {subsubsection}{\numberline {3.2.1}The Discrete Categorical Kind}{11}{subsubsection.3.2.1}%
-\contentsline {subsubsection}{\numberline {3.2.2}The Continuous Linear-Gaussian Kind}{12}{subsubsection.3.2.2}%
-\contentsline {subsubsection}{\numberline {3.2.3}Multi-Agent, Hierarchical, and Structural Kinds}{12}{subsubsection.3.2.3}%
-\contentsline {subsubsection}{\numberline {3.2.4}Reading Exemplars by Kind}{13}{subsubsection.3.2.4}%
-\contentsline {subsubsection}{\numberline {3.2.5}What the Kind Classification Governs}{14}{subsubsection.3.2.5}%
+\contentsline {subsubsection}{\numberline {3.2.2}Three distinct free energy functionals}{12}{subsubsection.3.2.2}%
+\contentsline {subsubsection}{\numberline {3.2.3}The Continuous Linear-Gaussian Kind}{12}{subsubsection.3.2.3}%
+\contentsline {subsubsection}{\numberline {3.2.4}Multi-Agent, Hierarchical, and Structural Kinds}{13}{subsubsection.3.2.4}%
+\contentsline {subsubsection}{\numberline {3.2.5}Reading Exemplars by Kind}{13}{subsubsection.3.2.5}%
+\contentsline {subsubsection}{\numberline {3.2.6}What the Kind Classification Governs}{14}{subsubsection.3.2.6}%
 \contentsline {subsection}{\numberline {3.3}The Processing Pipeline}{14}{subsection.3.3}%
 \contentsline {subsection}{\numberline {3.4}The Triple Play}{15}{subsection.3.4}%
-\contentsline {section}{\numberline {4}Methods}{17}{section.4}%
-\contentsline {subsection}{\numberline {4.1}Parsing and Multi-Format Export}{17}{subsection.4.1}%
-\contentsline {subsubsection}{\numberline {4.1.1}What a round trip can conceal}{17}{subsubsection.4.1.1}%
+\contentsline {section}{\numberline {4}Methods}{18}{section.4}%
+\contentsline {subsection}{\numberline {4.1}Parsing and Multi-Format Export}{18}{subsection.4.1}%
+\contentsline {subsubsection}{\numberline {4.1.1}What a round trip can conceal}{18}{subsubsection.4.1.1}%
 \contentsline {subsection}{\numberline {4.2}Type Checking and Validation}{18}{subsection.4.2}%
-\contentsline {subsection}{\numberline {4.3}Rendering to Multiple Backends}{18}{subsection.4.3}%
+\contentsline {subsection}{\numberline {4.3}Rendering to Multiple Backends}{19}{subsection.4.3}%
 \contentsline {subsubsection}{\numberline {4.3.1}Rendering by Model Kind}{19}{subsubsection.4.3.1}%
 \contentsline {subsubsection}{\numberline {4.3.2}When a recorded choice is evidence}{21}{subsubsection.4.3.2}%
 \contentsline {subsection}{\numberline {4.4}Execution}{21}{subsection.4.4}%
 \contentsline {subsubsection}{\numberline {4.4.1}Executing by Model Kind}{21}{subsubsection.4.4.1}%
-\contentsline {subsection}{\numberline {4.5}Long-Running Orchestration Contracts}{21}{subsection.4.5}%
+\contentsline {subsection}{\numberline {4.5}Long-Running Orchestration Contracts}{22}{subsection.4.5}%
 \contentsline {subsection}{\numberline {4.6}Analysis, Visualization, and Reporting}{22}{subsection.4.6}%
 \contentsline {subsection}{\numberline {4.7}Reproducibility and Auto-Injection}{22}{subsection.4.7}%
-\contentsline {subsubsection}{\numberline {4.7.1}Bounded file processing}{23}{subsubsection.4.7.1}%
-\contentsline {section}{\numberline {5}Artifacts and Evidence}{24}{section.5}%
-\contentsline {subsection}{\numberline {5.1}Model-Family Coverage}{24}{subsection.5.1}%
-\contentsline {subsection}{\numberline {5.2}Semantic-Fidelity and Cross-Framework Reliability Gates}{25}{subsection.5.2}%
-\contentsline {subsection}{\numberline {5.3}Source-Preserving LLM Processing}{26}{subsection.5.3}%
-\contentsline {subsection}{\numberline {5.4}Repository Scale}{27}{subsection.5.4}%
-\contentsline {subsection}{\numberline {5.5}Claim Discipline}{27}{subsection.5.5}%
-\contentsline {section}{\numberline {6}Reproducibility}{29}{section.6}%
-\contentsline {subsection}{\numberline {6.1}Pipeline Smoke Run}{29}{subsection.6.1}%
-\contentsline {subsection}{\numberline {6.2}Validation Gates}{29}{subsection.6.2}%
-\contentsline {subsection}{\numberline {6.3}Manuscript Reproducibility}{30}{subsection.6.3}%
-\contentsline {subsection}{\numberline {6.4}Reproducibility Contract}{30}{subsection.6.4}%
-\contentsline {section}{\numberline {7}Limitations and Next Steps}{32}{section.7}%
-\contentsline {subsection}{\numberline {7.1}Current Limitations}{32}{subsection.7.1}%
-\contentsline {subsection}{\numberline {7.2}Next Steps}{32}{subsection.7.2}%
-\contentsline {section}{\numberline {8}Supplemental Source Surface}{34}{section.8}%
-\contentsline {subsection}{\numberline {8.1}Package Boundaries and Downstream Importers}{34}{subsection.8.1}%
-\contentsline {subsection}{\numberline {8.2}Authored Source Versus Generated Output}{35}{subsection.8.2}%
-\contentsline {subsection}{\numberline {8.3}Recomputing the graphical abstracts}{35}{subsection.8.3}%
-\contentsline {section}{\numberline {9}Symbols and Glossary}{37}{section.9}%
-\contentsline {subsection}{\numberline {9.1}Language Constructs}{37}{subsection.9.1}%
-\contentsline {subsection}{\numberline {9.2}Symbols by Model Kind}{38}{subsection.9.2}%
-\contentsline {subsection}{\numberline {9.3}Ontology Bindings and Implementations}{39}{subsection.9.3}%
-\contentsline {section}{\numberline {10}References}{40}{section.10}%
+\contentsline {subsubsection}{\numberline {4.7.1}Bounded file processing}{24}{subsubsection.4.7.1}%
+\contentsline {section}{\numberline {5}Artifacts and Evidence}{25}{section.5}%
+\contentsline {subsection}{\numberline {5.1}Model-Family Coverage}{25}{subsection.5.1}%
+\contentsline {subsection}{\numberline {5.2}Semantic-Fidelity and Cross-Framework Reliability Gates}{26}{subsection.5.2}%
+\contentsline {subsection}{\numberline {5.3}Source-Preserving LLM Processing}{27}{subsection.5.3}%
+\contentsline {subsection}{\numberline {5.4}Repository Scale}{28}{subsection.5.4}%
+\contentsline {subsection}{\numberline {5.5}Claim Discipline}{28}{subsection.5.5}%
+\contentsline {section}{\numberline {6}Reproducibility}{30}{section.6}%
+\contentsline {subsection}{\numberline {6.1}Pipeline Smoke Run}{30}{subsection.6.1}%
+\contentsline {subsection}{\numberline {6.2}Validation Gates}{30}{subsection.6.2}%
+\contentsline {subsection}{\numberline {6.3}Manuscript Reproducibility}{31}{subsection.6.3}%
+\contentsline {subsection}{\numberline {6.4}Reproducibility Contract}{31}{subsection.6.4}%
+\contentsline {section}{\numberline {7}Limitations and Next Steps}{33}{section.7}%
+\contentsline {subsection}{\numberline {7.1}Current Limitations}{33}{subsection.7.1}%
+\contentsline {subsection}{\numberline {7.2}Next Steps}{33}{subsection.7.2}%
+\contentsline {section}{\numberline {8}Supplemental Source Surface}{35}{section.8}%
+\contentsline {subsection}{\numberline {8.1}Package Boundaries and Downstream Importers}{35}{subsection.8.1}%
+\contentsline {subsection}{\numberline {8.2}Authored Source Versus Generated Output}{36}{subsection.8.2}%
+\contentsline {subsection}{\numberline {8.3}Recomputing the graphical abstracts}{36}{subsection.8.3}%
+\contentsline {section}{\numberline {9}Symbols and Glossary}{38}{section.9}%
+\contentsline {subsection}{\numberline {9.1}Language Constructs}{38}{subsection.9.1}%
+\contentsline {subsection}{\numberline {9.2}Symbols by Model Kind}{39}{subsection.9.2}%
+\contentsline {subsection}{\numberline {9.3}Ontology Bindings and Implementations}{40}{subsection.9.3}%
+\contentsline {section}{\numberline {10}References}{41}{section.10}%
