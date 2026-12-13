@@ -8,8 +8,9 @@ compatibility or evidence profiles. Existing acceptance receipts retain their
 original source, runtime and tool identities; this configuration change does
 not renew those receipts.
 
-The GEO pair installs each repository with its own exact tool: uv 0.13.1 is
-a companion-only exception for GEO_INFER, while GNN retains uv 0.13.6.
+The GEO pair reads the exact uv version from `uv.toml` at the pinned
+GEO revision. The workflow verifies the checkout and the configuration
+bytes before passing the version to the setup action.
 Separate pinned setup steps install GEO first and GNN last, so the later GNN
 qualification controls also use uv 0.13.6. These controls reuse the installed
 matrix-Python environment (`$GNN_PYTHON`) with `--frozen --no-sync`; the local default does not
@@ -69,7 +70,7 @@ schedule, and manual runs in addition to any release behavior called out in a ro
 | [installed-platforms.yml](installed-platforms.yml) | Pushes to `main` and version tags, pull requests to `main`, and manual dispatch | Linux/Python 3.12, 3.13, and 3.14, macOS/Python 3.14, and Windows/Python 3.14 verify ordinary wheel and sdist installs outside the checkout. POSIX lanes resolve `all` and test Gradio and Pillow. Separate frozen runtime lanes exercise JAX/THRML, CLI/templates, API scratch concurrency, worker cancellation and RSS, and native platform boundaries. Receipts retain the source, wheel, lock, and platform identities. Selected skips fail acceptance. |
 | [local-gates.yml](local-gates.yml) | `push` / `pull_request` → `main`; `workflow_dispatch` | Repository gates for manuscript tokens, hydrated prose, figure freshness, MCP/skills, import boundaries, numbered orchestrators, flags, dependency consumers, validation surfaces and documentation paths. The doc-pattern audit belongs to `docs-audit.yml`. |
 | [fep-lean-paired-revision.yml](fep-lean-paired-revision.yml) | tags; `workflow_dispatch` (release-time only) | Strict current-source bridge and Q7 checks on Python 3.12/3.14 against the exact pinned FEP companion, retaining both revisions and runtime/source bookends. The bridge binds the declared notation contract. Current native proof requires separate Lean evidence. [Policy and direct execution](../../docs/development/fep_lean_paired_revision.md#current-source-qualification). |
-| [geo-infer-interchange.yml](geo-infer-interchange.yml) | `push` / `pull_request` → `main`; `workflow_dispatch` | Python 3.12 (GNN and GEO on the same interpreter; GEO numpy<2 ceiling) categorical, Gaussian and factored interchange with the pinned GEO companion, deterministic replay and artifact digests. H3 state labels alone do not establish geographic or inference claims. |
+| [geo-infer-interchange.yml](geo-infer-interchange.yml) | `push` / `pull_request` → `main`; `workflow_dispatch` | Python 3.12 in separate GNN and GEO environments. Categorical, H3, Gaussian and factored interchange with the pinned GEO companion, deterministic replay and artifact digests. H3 state labels alone do not establish geographic or inference claims. |
 | [mcp-audit.yml](mcp-audit.yml) | `push` / `pull_request` → `main`; `workflow_dispatch` | MCP tool count ≥ 140 via `tests.mcp.test_mcp_audit.count_mcp_tools`. |
 | [full-extras.yml](full-extras.yml) | Weekly cron Sunday 06:00 UTC (`0 6 * * 0`); `workflow_dispatch` | `uv sync --frozen --all-extras`, optional-import checks (audio, GUI, research/scaling), full pytest suite under all extras (Python 3.14). |
 | [docs-audit.yml](docs-audit.yml) | `push` / `pull_request` → `main`; weekly Monday 06:00 UTC; `workflow_dispatch` | `./run.sh docs`: strict links/anchors, terminology, doc-pattern, documentation-contract and capability audits. Scheduled, version-tag and opt-in manual runs also check external URLs. HTTP 404/410 fail; inconclusive responses are retained. |
