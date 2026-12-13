@@ -256,11 +256,22 @@ TOOLCHAIN_MARKERS: dict[str, tuple[Callable[[], bool], str]] = {
         lambda: shutil.which("pandoc") is not None,
         "Pandoc is not on PATH",
     ),
-    "needs_manuscript_pdf": (
-        lambda: all(
-            shutil.which(tool) for tool in ("xelatex", "inkscape", "pdftotext")
+    "needs_paper_template": (
+        lambda: (
+            bool(os.environ.get("TEMPLATE_ROOT"))
+            and all(
+                shutil.which(tool)
+                for tool in ("xelatex", "rsvg-convert", "pdftotext", "pandoc-crossref")
+            )
         ),
-        "manuscript PDF checks need XeLaTeX, Inkscape and pdftotext",
+        "illustrated papers need TEMPLATE_ROOT, XeLaTeX, librsvg, Poppler and pandoc-crossref",
+    ),
+    "needs_manuscript_pdf": (
+        lambda: (
+            all(shutil.which(tool) for tool in ("xelatex", "pdftotext"))
+            and bool(shutil.which("inkscape") or shutil.which("rsvg-convert"))
+        ),
+        "manuscript PDF checks need XeLaTeX, pdftotext and Inkscape or librsvg",
     ),
     "needs_julia": (julia_binary_ready, "Julia binary is not on PATH"),
     "needs_julia_env": (

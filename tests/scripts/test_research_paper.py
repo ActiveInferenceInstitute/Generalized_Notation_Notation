@@ -138,3 +138,87 @@ def test_build_offline_formats_and_leave_previous_build_on_failure(
     (manuscript / "references.bib").write_text("")
     assert cli(manuscript, "build", "--out", str(out)).returncode != 0
     assert (out / "manifest.json").read_bytes() == before
+
+
+def add_pages(manuscript):
+    sources = []
+    for index in range(5):
+        image = f"figures/plate-{index}.svg"
+        (manuscript / image).write_text(
+            '<svg xmlns="http://www.w3.org/2000/svg" width="640" height="670">'
+            f'<rect width="{100 + index * 100}" height="480" fill="teal"/></svg>'
+        )
+        sources.append({"image": image, "alt": f"Width of bar {index}."})
+        if index:
+            sources[-1]["heading"] = f"Observation {index}"
+    return sources
+
+
+def configure(manuscript, pages):
+    config = manuscript / "config.yaml"
+    settings = yaml.safe_load(config.read_text())
+    settings["front_matter"] = pages
+    config.write_text(yaml.safe_dump(settings))
+
+
+@pytest.mark.needs_pandoc
+def test_illustrated_sources_bind_order_and_content(manuscript):
+    pages = add_pages(manuscript)
+    configure(manuscript, pages)
+    result = cli(manuscript, "check")
+    assert result.returncode == 0, result.stderr
+    record = json.loads(result.stdout)
+    assert record["front_matter"] == pages
+    for page in pages:
+        assert (
+            record["inputs"]["docs/manuscript/" + page["image"]]
+            == hashlib.sha256((manuscript / page["image"]).read_bytes()).hexdigest()
+        )
+
+
+@pytest.mark.needs_pandoc
+@pytest.mark.parametrize(
+    "case", ["count", "heading", "alt", "duplicate", "external", "raw", "copy"]
+)
+def test_reject_bad_pages(manuscript, case):
+    pages = add_pages(manuscript)
+    if case == "count":
+        pages.pop()
+    elif case == "heading":
+        del pages[2]["heading"]
+    elif case == "alt":
+        pages[0]["alt"] = " "
+    elif case == "duplicate":
+        pages[3]["image"] = pages[1]["image"]
+    elif case == "external":
+        pages[3]["image"] = "https://example.org/x.svg"
+    elif case == "raw":
+        pages[1]["alt"] = "Two bins.\n\n# New heading"
+    else:
+        (manuscript / pages[1]["image"]).write_bytes(
+            (manuscript / pages[0]["image"]).read_bytes()
+        )
+    configure(manuscript, pages)
+    result = cli(manuscript, "check")
+    assert result.returncode == 1, result.stderr
+
+
+@pytest.mark.needs_pandoc
+@pytest.mark.needs_paper_template
+def test_template_pdf_and_html_order(manuscript, tmp_path):
+    pages = add_pages(manuscript)
+    configure(manuscript, pages)
+    out = tmp_path / "illustrated"
+    result = cli(manuscript, "build", "--out", str(out))
+    assert result.returncode == 0, result.stderr
+    record = json.loads(result.stdout)
+    pdf = subprocess.check_output(["pdftotext", out / "paper.pdf", "-"], text=True)
+    leaves = pdf.split("\f")
+    assert len(leaves) - 1 == record["template"]["pages"]
+    assert "Counting two bins" in leaves[0]
+    html = (out / "index.html").read_text()
+    for index, page in enumerate(pages[1:], 1):
+        assert page["heading"] in leaves[index]
+        assert page["alt"] in leaves[index]
+        assert html.index(pages[index - 1]["alt"]) < html.index(page["alt"])
+    assert "We counted 2 bins" in "".join(leaves[5:])

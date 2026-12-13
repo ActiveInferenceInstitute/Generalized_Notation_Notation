@@ -41,13 +41,13 @@ The visual introduction follows the static perception example in
 are binary. The calculations below enumerate the model directly. They
 require neither a fitted parameter nor a simulation backend.
 
-![Joint mass at the two ends of the sensor channel.](../../output/figures/gnn_atlas_cover.png){#fig:atlas_cover width=43%}
+![Joint mass at the two ends of the sensor channel.](../../output/figures/gnn_atlas_cover.png){#fig:atlas_cover width=33%}
 
 In [@fig:atlas_cover] each ribbon carries $D_s A_{os}$. The right-hand
 outcomes appear in reverse order to make the crossing visible. Summing
 at the left recovers the prior. Summing at the right predicts the readings.
 
-![Column checks for the likelihood and both transition slices.](../../output/figures/gnn_atlas_matrices.png){#fig:atlas_matrices width=50%}
+![Column checks for the likelihood and both transition slices.](../../output/figures/gnn_atlas_matrices.png){#fig:atlas_matrices width=39%}
 
 The normalisation in [@fig:atlas_matrices] fixes the last index of the
 transition tensor before summing over the next state. An independent test
