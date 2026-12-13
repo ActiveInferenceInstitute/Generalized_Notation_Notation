@@ -40,6 +40,12 @@ described in the evidence chapter.
 
 `src/`, `scripts/`, `input/`, and `docs/` are authored and reviewed. The `output/` tree holds generated artifacts and retained run evidence. Its `manuscript/` directory contains token-substituted copies of the authored `docs/manuscript/` sections. Regenerate build artifacts when their inputs change and retain the receipts that document historical outcomes. The commands in [@sec:reproducibility] reproduce per-stage artifacts, the token map and hydrated sections, the {{GNN_MANUSCRIPT_FIGURE_COUNT}} manuscript figures, and the template's PDF, HTML, slides, and validation reports. `scripts/check_manuscript_tokens.py` checks that derived quantities use tokens. The resulting {{GNN_TOKEN_COUNT}}-entry map is committed at `output/data/manuscript_variables.json`. The same gate cross-checks the citation keys in the prose against `docs/manuscript/references.bib`. This manuscript quotes no private or unpublished material.
 
+## Checking the choice between two readouts
+
+The clocked projection in `docs/gnn/advanced/clocked_projection.md` gives the earlier report likelihoods and a prior on the future sign and link. Multiplying the appropriate row by the prior and normalizing produces the masses for [@eq:readout_odds]. The policy comparison uses a separate pair of future observation laws. The projection's uniform preferences concern only its earlier records.
+
+The calculation in `src/gnn/analysis/clocked_detector.py` evaluates the remaining entropy after silence. The tests in `tests/analysis/test_sign_readout.py` instead form a joint table of signs and reports for each policy, compute mutual information directly, and subtract the prior penalty. The diagram in @fig:readout_choice reads the clock from the parsed GNN source. Holding the forecast time fixed isolates the effect of the model reduction.
+
 ## Recomputing the graphical abstracts {#sec:atlas}
 
 The source examples are `input/gnn_files/basics/static_perception.md` and `input/gnn_files/continuous/damped_oscillator_bias.md`. The public parser supplies both parameter sets to `src/gnn/manuscript/atlas.py`. The calculations are deterministic. The observation below is illustrative and carries no claim of experimental measurement.
