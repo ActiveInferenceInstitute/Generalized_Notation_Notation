@@ -40,11 +40,96 @@ def _export(text: str | None = None) -> dict:
     )
 
 
+def _literal(matrix: list, indent: int = 0) -> str:
+    """Render the reference's tensor syntax with the nesting left intact."""
+    if not isinstance(matrix[0], list):
+        return "(" + ", ".join(map(str, matrix)) + ")"
+    rows = [(" " * (indent + 2)) + _literal(row, indent + 2) for row in matrix]
+    return "(\n" + ",\n".join(rows) + "\n" + " " * indent + ")"
+
+
+def _replace_tensor(name: str, values: list) -> str:
+    """Change one literal without altering axis declarations or provenance hints."""
+    text = SOURCE.read_text(encoding="utf-8")
+    start = text.index(f"\n{name}={{") + 1
+    end = text.index("}", start) + 1
+    body = _literal(values)
+    if isinstance(values[0], list):
+        body = body[1:-1]  # outer matrix delimiters are braces
+    return text[:start] + f"{name}={{{body}}}" + text[end:]
+
+
+def _variant(name: str, values: list, golden: dict) -> str:
+    """Check the complete variant artifact and return its source digest."""
+    source = _replace_tensor(name, values)
+    digest = hashlib.sha256(source.encode()).hexdigest()
+    assert _export(source) == {
+        **golden,
+        "matrices": {**golden["matrices"], name: values},
+        "provenance": {**golden["provenance"], "source_sha256": digest},
+    }
+    return digest
+
+
+def _homeward_variants(golden: dict) -> None:
+    """Reconstruct six-case Homeward sources without a second set of fixtures."""
+    # Source digests from the Homeward six-case design. Each named condition
+    # changes just one tensor, leaving the H3 coordinates and clock untouched.
+    assert _variant("E", [0.25] * 4, golden) == (
+        "4a88b6cb29562db5ee166578a1f427b7896da3164f21d2d5ebb38fca4510bd4c"
+    )
+    A = golden["matrices"]["A"]
+    # Marginalize each habitat's three outcomes, then use a common odor law.
+    odor_free = [
+        [sum(col) * p for col in zip(*A[i : i + 3], strict=True)]
+        for i in range(0, 12, 3)
+        for p in (0.5, 0.25, 0.25)
+    ]
+    assert _variant("A", odor_free, golden) == (
+        "23e2d67648f65d5f4f4cdf2e68375c2642163a34346743da0283510992c2b2f1"
+    )
+
+    # A custom pair of independent 1/64 cues reaches 1/4096. The tighter
+    # reference literal bound below must never round away that probability.
+    rare = [row.copy() for row in A]
+    for state, column in enumerate(zip(*A, strict=True)):
+        habitat = [sum(column[i : i + 3]) for i in range(0, 12, 3)]
+        odor = [sum(column[d::3]) for d in range(3)]
+        if habitat == [0.75, 0.25, 0.0, 0.0]:
+            habitat = [63 / 64, 1 / 64, 0.0, 0.0]
+        if odor == [0.125, 0.75, 0.125]:
+            odor = [1 / 64, 55 / 64, 1 / 8]
+        for h, p in enumerate(habitat):
+            for d, q in enumerate(odor):
+                rare[3 * h + d][state] = p * q
+    assert rare[3][0] == 1 / 4096
+    _variant("A", rare, golden)
+
+    # C stores signed log preferences, with no probability normalization.
+    _variant("C", [-8.0, 0.25, 1.5] * 3 + [-8.0, 0.25, 8.0], golden)
+
+    B = golden["matrices"]["B"]
+    # With upstream and turn blocked, the sea is absorbing. Setting the
+    # other two moves to zero as well yields four explicit identity slices.
+    for fixed in (2, 4):
+        blocked = [
+            [row[: 4 - fixed] + [float(i == j)] * fixed for j, row in enumerate(plane)]
+            for i, plane in enumerate(B)
+        ]
+        assert blocked[0][0] == [1.0] * 4
+        digest = _variant("B", blocked, golden)
+        if fixed == 2:
+            assert digest == (
+                "0d4e90f6af1c307c972bf753c4c377528ba5bb2cdb4babd1168c30572c1a3002"
+            )
+
+
 @pytest.mark.needs_h3
 def test_export_reproduces_the_golden_artifact() -> None:
     artifact = _export()
     golden = json.loads(GOLDEN.read_text(encoding="utf-8"))
     assert artifact == golden
+    _homeward_variants(golden)
     assert artifact["dimensions"] == {"states": 26, "observations": 12, "actions": 4}
     assert (
         artifact["provenance"]["source_sha256"]
@@ -96,16 +181,7 @@ def test_transposed_transition_literal_is_rejected() -> None:
     golden = json.loads(GOLDEN.read_text(encoding="utf-8"))["matrices"]["B"]
     n = len(golden)
     swapped = [[golden[prev][nxt] for prev in range(n)] for nxt in range(n)]
-    planes = ",\n".join(
-        "  (\n"
-        + ",\n".join("    (" + ", ".join(repr(v) for v in cell) + ")" for cell in plane)
-        + "\n  )"
-        for plane in swapped
-    )
-    text = SOURCE.read_text(encoding="utf-8")
-    start = text.index("B={")
-    end = text.index("\n}\n", start) + 3
-    mutated = text[:start] + "B={\n" + planes + "\n}\n" + text[end:]
+    mutated = _replace_tensor("B", swapped)
     with pytest.raises(ValueError):
         _export(mutated)
 

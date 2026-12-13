@@ -170,7 +170,7 @@ def test_workflow_installs_each_repository_with_its_exact_uv_toolchain() -> None
     uv_requirement = tomllib.loads((ROOT / "uv.toml").read_text())["required-version"]
     # uv.toml declares a floor with a minor ceiling (>=0.13.6,<0.14); the hosted
     # pin stays exact and must satisfy it.
-    expected_versions = {"geo-infer": "0.13.1", "gnn": "0.13.6"}
+    expected_versions = {"geo-infer": "0.13.7", "gnn": "0.13.6"}
     active_uv = None
     installs = {}
     setup_versions = []
@@ -201,8 +201,10 @@ def test_workflow_installs_each_repository_with_its_exact_uv_toolchain() -> None
                     "$GNN_PYTHON",
                 ]
                 assert step["env"]["GNN_PYTHON"] == "${{ matrix.python }}"
+                assert "docs/other/geo_infer/test_qualify_export.py" in command
+                assert "tests/export/test_geo_infer_cascadia.py" in command
                 qualification_checked = True
-    assert setup_versions == ["0.13.1", expected_versions["gnn"]]
+    assert setup_versions == [expected_versions["geo-infer"], expected_versions["gnn"]]
     assert list(installs) == ["geo-infer", "gnn"]
     assert installs["gnn"] == [
         "uv",
