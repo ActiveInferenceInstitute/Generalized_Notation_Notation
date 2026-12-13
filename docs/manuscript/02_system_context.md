@@ -1,3 +1,9 @@
+---
+author: "{{GNN_FIRST_AUTHOR}}"
+institute: "{{GNN_AUTHOR_AFFILIATION}}"
+subject: "{{GNN_AUTHOR_AFFILIATION}}"
+---
+
 # State-space laws, Bayesian inference and control {#sec:system_context}
 
 ## What the model declares and what the analyst asks

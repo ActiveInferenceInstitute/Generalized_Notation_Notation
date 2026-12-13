@@ -719,3 +719,22 @@ def test_a_missing_token_map_is_a_failure_not_a_skip(tmp_path: Path) -> None:
 
 if __name__ == "__main__":  # pragma: no cover - convenience
     raise SystemExit(pytest.main([__file__, "-q"]))
+
+
+def test_slide_bylines_follow_the_manuscript_author_and_affiliation() -> None:
+    """Each section is also a standalone Pandoc input for the Beamer renderer."""
+    import yaml
+
+    source = REPO_ROOT / "docs" / "manuscript"
+    config = yaml.safe_load((source / "config.yaml").read_text(encoding="utf-8"))
+    author = config["authors"][0]
+    sections = [
+        path for path in source.glob("*.md") if re.match(r"S?\d{2}_", path.name)
+    ]
+    assert sections
+    for section in sections:
+        tex_path = REPO_ROOT / "output" / "slides" / f"{section.stem}_slides.tex"
+        tex = tex_path.read_text(encoding="utf-8")
+        assert "pdfauthor={" + author["name"] + "}" in tex, section
+        assert r"\institute{" + author["affiliation"] + "}" in tex, section
+        assert "pdfsubject={" + author["affiliation"] + "}" in tex, section
