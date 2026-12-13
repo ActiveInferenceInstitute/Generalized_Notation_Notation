@@ -7,6 +7,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/). Releases from De
 
 ## [Unreleased]
 
+- Distinguish generalized, expected and variational free energy in Step 10.
+  The default profile adds the generalized objective while preserving the
+  pinned vocabulary survey and the meaning of its coverage counts.
+
 - Keep model options and initial values in their original Markdown sections
   after conversion through Alloy, Z, Lean, ASN.1, Protobuf, XSD, PKL or pickle.
   Lean also retains symbolic axis names in its round-trip comment.

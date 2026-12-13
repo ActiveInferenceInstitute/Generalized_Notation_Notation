@@ -29,6 +29,7 @@ from .bridge import (
     pinned_declared_index,
     resolve_declared_label,
 )
+from .functionals import add_functional_terms, functional_metadata
 
 logger = logging.getLogger("ontology")
 
@@ -756,6 +757,8 @@ def load_defined_ontology_terms(
             with open(ontology_file, encoding="utf-8") as f:
                 data = json.load(f)
             terms = _normalise_ontology_terms(data)
+            if explicit_file is None and search_paths is None:
+                add_functional_terms(terms)
             logger.info(
                 "Loaded %d Active Inference ontology terms from %s",
                 len(terms),
@@ -774,7 +777,7 @@ def load_defined_ontology_terms(
     # carry descriptions only: ontology identifiers come from the pinned
     # vocabulary bridge (gnn.ontology.bridge), never from this default set.
     logger.warning("No ontology terms file found, using built-in defaults")
-    return {
+    defaults: dict[str, Any] = {
         "HiddenState": {
             "description": "A state of the environment or agent that is not directly observable."
         },
@@ -790,11 +793,9 @@ def load_defined_ontology_terms(
         "TransitionMatrix": {
             "description": "A probabilistic mapping defining the dynamics of hidden states."
         },
-        "VariationalFreeEnergy": {"description": "A bound on Bayesian model evidence."},
-        "ExpectedFreeEnergy": {
-            "description": "A quantity minimized by the agent to select policies."
-        },
     }
+    add_functional_terms(defaults)
+    return defaults
 
 
 def parse_annotation(annotation: str) -> ParsedAnnotation:
@@ -847,6 +848,9 @@ def validate_annotations(
     audited declared set, with ``ontology_status``/``ontology_reason`` saying
     which case applies. Declared ``obo:`` values are never emitted as
     identifiers.
+
+    The three canonical energy labels also carry an energy_functional record
+    drawn from published terms. This leaves the surveyed label status intact.
 
     The suggestion scan and term-lookup construction are delegated to the pure
     helpers :func:`_build_term_lookup`, :func:`_term_matches`, and
@@ -953,6 +957,11 @@ def validate_annotations(
                 "value": classification.value,
                 "comment": classification.comment,
             }
+            functional = functional_metadata(match_info["name"], ontology_bridge)
+            if functional is not None:
+                validation_result["matched_terms"][mapping_key]["energy_functional"] = (
+                    functional
+                )
             counts = validation_result["ontology_identifier_counts"]
             counts[resolution.status] = counts.get(resolution.status, 0) + 1
 
