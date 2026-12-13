@@ -9,6 +9,8 @@ This directory contains documentation and references for the Advanced domain of 
 ## Available Documents
 
 - [Filtering and smoothing across a missing observation](irregular_sampling.md) derives the exact update and includes an [interactive calculation](irregular_sampling.html).
+- [Threshold reports and sensor choice](threshold_observations.md) with [interactive experiments](threshold_observations.html). Check the reporting rule, dependence and policy prior separately.
+- Fixed instrument sequences with checked joint likelihoods. [AA](sign_aa.md) · [AB](sign_ab.md) · [BA](sign_ba.md) · [BB](sign_bb.md).
 - **[Advanced GNN Modeling Patterns](advanced_modeling_patterns.md)**: Techniques for expressing hierarchical message passing, continuous linear-Gaussian (LGSSM) state-space models, and sophisticated action structures.
 - **[GNN, LLMs, and Advanced Agents](gnn_llm_neurosymbolic_active_inference.md)**: How GNN integrates Large Language Models (LLMs) into the perception-action loop for linguistic reasoning and semiotic decoding.
 - **[GNN Multi-Agent Simulation Specification](gnn_multiagent.md)**: Architectures for modeling N-agent interaction environments, stigmergic coordination, and decentralized intelligence (such as Ant Colony implementations).

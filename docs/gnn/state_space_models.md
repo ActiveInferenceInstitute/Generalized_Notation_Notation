@@ -50,6 +50,8 @@ The [independent tests](../../tests/main/test_manuscript_atlas.py) check the Gau
 
 If the time between readings varies, specify how the process evolves during the gap. The [irregular sampling guide](advanced/irregular_sampling.md) derives a two-coordinate example from a continuous generator. Use the [sensor experiment](advanced/irregular_sampling.html) to compare a prediction with the smoothed estimate at a missing observation. Reverse the last reading and check which quantities change.
 
+When a working instrument sends only alarms, silence can change the state estimate. Use the [threshold observation guide](advanced/threshold_observations.md) to model a failed channel, derive the resulting non-Gaussian update and compare plans when repeated measurements share noise.
+
 ## Separate three uses of free energy
 
 | Quantity | Question | Information to record |

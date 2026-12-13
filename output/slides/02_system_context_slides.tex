@@ -739,6 +739,29 @@ inference mode used for each run.
 preferred?}
 \begin{equation}\protect\phantomsection\label{eq:policy}{Q(\pi) \;=\; \frac{E_\pi \exp\!\left[-\gamma G(\pi)\right]}{\sum_{\pi'} E_{\pi'} \exp\!\left[-\gamma G(\pi')\right]}}\end{equation}
 
+Two choices affect the interpretation of these equations. First, when
+several observations answer a single question about a fixed target
+\(S\), the information in their joint law is
+
+\begin{equation}\protect\phantomsection\label{eq:joint_gain}{I(S\,;\,Y_1,Y_2\mid\pi)
+=I(S\,;\,Y_1\mid\pi)+I(S\,;\,Y_2\mid Y_1,\pi).}\end{equation}
+
+Adding marginal gains as in a sum of separate time scores answers a
+different question. It can credit one piece of information twice. The
+conditional term in eq.~\ref{eq:joint_gain} prices only what the second
+observation adds. Expected log-preferences still add when the preferred
+joint law factorizes.
+
+\end{frame}
+
+\begin{frame}[fragile,allowframebreaks]{What is varied, predicted or
+preferred?}
+Second, for fixed action sequences the first-action probability is
+\(Q(u_t=u)=\sum_{\pi:\,\pi_1=u}Q(\pi)\). Selecting the most probable
+plan and taking its first action can give a different answer from
+maximizing this marginal. Section sec.~5.2 exhibits
+both effects.
+
 The discrete categorical kind is the language's original and most
 densely exercised target: 30 of the 40 exemplar specifications in the
 corpus are discrete-state. The discrete family folder holds the kind's
@@ -749,15 +772,15 @@ core set --- from minimal \texttt{markov\_chain.md} and
 (\breaktt{actinf\_pomdp\_agent.md}) --- and further categorical fixtures
 populate the basics, precision, structured, gridworld, and scaling-study
 corpora. The kind composes upward as well: multiple independent state
+\end{frame}
+
+\begin{frame}[fragile,allowframebreaks]{What is varied, predicted or
+preferred?}
 factors (a factored model), per-level and per-agent matrix declarations
 (sec.~\breaktt{sec:structural\_variants}), and Dirichlet priors that turn a
 declared matrix into a learned latent
 (sec.~7) are all extensions of this same
 categorical substrate.
-\end{frame}
-
-\begin{frame}[fragile,allowframebreaks]{What is varied, predicted or
-preferred?}
 
 Recent work continues to refine how expected-free-energy objectives
 relate to variational inference and to alternative but equivalent
@@ -769,14 +792,14 @@ et al. 2024; Nuijten, Lukashchuk, et al. 2026; Nuijten, Laar, et al.
 objects depend on --- factor cardinalities and precision terms --- while
 a \texttt{Time} section declares whether the model is static or dynamic
 and, if dynamic, how the horizon \(T\) and its discretization are
-organized. Because every one of these sections is explicit text, a GNN
-file is at once human-readable, diffable under version control, and
-unambiguous to a parser --- the property that makes the declared source
-contract inspectable; numerical replay also depends on the chosen
 \end{frame}
 
 \begin{frame}[fragile,allowframebreaks]{What is varied, predicted or
 preferred?}
+organized. Because every one of these sections is explicit text, a GNN
+file is at once human-readable, diffable under version control, and
+unambiguous to a parser --- the property that makes the declared source
+contract inspectable; numerical replay also depends on the chosen
 inference and runtime configuration.
 \end{frame}
 
@@ -1064,7 +1087,7 @@ from the Data Dependency Graph block of src/gnn/STEP\_INDEX.md, which
 mirrors the live step registry. Parsing (Step 3) precedes many later
 steps. Optional artifact enrichments are documented separately and are
 not shown as required edges. The figure is generated from
-src/gnn/STEP\_INDEX.md at commit 4140e8acb; its footer restates the step
+src/gnn/STEP\_INDEX.md at commit 873289e9e; its footer restates the step
 count, the number of required prerequisites, and the layout
 rule.}]{../figures/gnn_pipeline_dag.png}
 
@@ -1098,7 +1121,7 @@ steps}
 3) precedes many later steps. Optional artifact enrichments are
 documented separately and are not shown as required edges. The figure is
 generated from \breaktt{src/gnn/STEP\_INDEX.md} at commit
-\texttt{4140e8acb}; its footer restates the step count, the number of
+\texttt{873289e9e}; its footer restates the step count, the number of
 required prerequisites, and the layout rule.
 
 \end{archivecaptionframe}
@@ -1270,7 +1293,7 @@ analysis \& executive reports \\
 steps}
 This staged design keeps the architecture modular. The implementation is
 organized into 45 source packages, one cluster of responsibilities per
-concern, and is documented across 709 documentation files so that each
+concern, and is documented across 714 documentation files so that each
 step's contract, inputs, and outputs are specified independently of the
 others. New backends or analyses attach to the graph by declaring their
 dependencies rather than by editing a monolith, and deterministic step
@@ -1324,7 +1347,7 @@ provide evidence of agreement among the projections. The executable node
 summarizes 12 of 12 registered render targets with implemented Step 12
 execution adapters and previews three by name; execution depends on
 runtime readiness, admitted model kind, and a successful source-bound
-run receipt. Counts are producer tokens at commit 4140e8acb, and the
+run receipt. Counts are producer tokens at commit 873289e9e, and the
 panel is generated by scripts/manuscript\_fig\_triple\_play.py.
 Take-away: a model is authored once and then read, seen, and run from
 that single source.}]{../figures/gnn_triple_play.png}
@@ -1359,7 +1382,7 @@ executable node summarizes 12 of 12 registered render targets with
 implemented Step 12 execution adapters and previews three by name;
 execution depends on runtime readiness, admitted model kind, and a
 successful source-bound run receipt. Counts are producer tokens at
-commit \texttt{4140e8acb}, and the panel is generated by
+commit \texttt{873289e9e}, and the panel is generated by
 \breaktt{scripts/manuscript\_fig\_triple\_play.py}. Take-away: a model is
 authored once and then read,
 

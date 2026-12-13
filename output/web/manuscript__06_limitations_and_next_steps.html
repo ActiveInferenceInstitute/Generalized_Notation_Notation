@@ -963,13 +963,17 @@ regular interval it can supply a parameter mapping to the existing
 continuous extractor when the sampled covariance is positive definite.
 An irregular schedule has no equivalent single pair of transition and
 covariance matrices in general.</p>
-<p>Consider a sensor that reports only when a noisy measurement exceeds
-a threshold. Silence now provides a likelihood term. A useful extension
-would state the reporting law and test the posterior after an interval
-with no reports. Treating these absences as ordinary masked entries
-would lose information. Any future notation for sampling schedules must
-preserve the distinction between an externally scheduled omission and a
-state-dependent event.</p>
+<p>The threshold calculation in sec. <a
+href="manuscript__03_methods.html#sec:threshold_detector">4.4.4</a> covers one scheduled attempt.
+Continuous monitoring raises a different question. An instrument may
+signal the first time a trajectory crosses a threshold. Even when the
+state at the end of the interval lies below that threshold, the path may
+have crossed it earlier. A continuous monitoring model needs a survival
+probability for the path and a law for missed transmissions. Repeated
+tests also require propagating the full conditional distribution or
+measuring the error introduced by an approximation. A fixed mask, a
+scheduled silent detector and a monitored interval therefore call for
+distinct observation models.</p>
 <h3 data-number="7.2.4" id="evidence-for-a-shared-implementation"><span
 class="header-section-number">7.2.4</span> Evidence for a shared
 implementation</h3>
