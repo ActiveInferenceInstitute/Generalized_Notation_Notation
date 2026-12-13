@@ -8,6 +8,27 @@ In the finite example, summing the posterior vectors with their predictive weigh
 
 There is also a negative result. Replacing the oscillator transition by an identity matrix preserves the dimensions of every input, yet destroys the two-sample observability argument. This separates a structural check from a scientific test of the dynamics. The result concerns this pair of specified models. Establishing that a generated backend preserves it requires checking the same contrast after translation.
 
+## What can be inferred at a time with no reading? {#sec:missing_reading}
+
+Take position $p$ and velocity $v$ with $dp=v\,dt$ and $dv=\sqrt{2}\,dB$. Give the two coordinates independent standard normal priors at time zero. The sensor observes position with independent Gaussian noise of variance $1/4$. It reports zero at time zero and one at time one. What can we say about position at time $1/4$?
+
+By [@eq:diffusion], a gap of duration $h$ gives
+
+$$
+F_h=\begin{pmatrix}1&h\\0&1\end{pmatrix},\qquad
+Q_h=\begin{pmatrix}2h^3/3&h^2\\h^2&2h\end{pmatrix}.
+$$ {#eq:integrated_acceleration}
+
+The determinant of $Q_h$ is $h^4/3$. Noise enters through velocity alone but produces a nonsingular joint covariance over any positive gap. The first observation leaves the position mean at zero and reduces its variance to $1/5$. At any intermediate time $t$, before seeing the final observation, the position variance is $V_t=1/5+t^2+2t^3/3$. Its covariance with the final reading, conditional on the first reading, is
+
+$$
+C_t=\tfrac15+t+2\int_0^t(t-s)(1-s)\,ds=\tfrac15+t+t^2-t^3/3 .
+$$ {#eq:cross_epoch}
+
+The conditional variance of the final reading is $S=V_1+1/4=127/60$. Scalar Gaussian conditioning now gives a smoothed mean $C_t/S$ and variance $V_t-C_t^2/S$. At $t=1/4$ the filtered mean is zero, while $C_t=487/960$ gives the smoothed mean $487/2032$. The improvement in precision depends on the measurement times and covariances. The direction of the correction depends on the reading.
+
+The numerical tests compare this fraction with the backward pass. They also assemble a full joint Gaussian for a different schedule with correlated sensor noise, remove the unobserved coordinates and condition directly. That comparison tests the filtered moments, smoothed moments and observation log density independently of the sequential implementation. Removing a completely silent intermediate time must preserve the endpoint distribution by [@eq:diffusion_composition].
+
 ## Where the example library exercises each backend
 
 GNN ships a curated corpus of model families that exercise the language across the difficulty gradient from minimal parser fixtures to full multi-agent and scaling studies. The manifest registers {{GNN_FAMILY_COUNT}} families ({{GNN_FAMILY_LIST}}) across {{GNN_FAMILY_TARGET_DIR_COUNT}} target directories, and `input/gnn_files` holds {{GNN_INPUT_FAMILY_DIR_COUNT}} corpus directories containing {{GNN_EXAMPLE_COUNT}} concrete example models. The three sets are not coextensive, and the manuscript does not treat them as one. Registered in no family: {{GNN_UNREGISTERED_CORPUS_DIRS}} ({{GNN_UNREGISTERED_CORPUS_DIR_COUNT}} of the {{GNN_INPUT_FAMILY_DIR_COUNT}} corpus directories), covered in [@sec:limitations_next_steps]. {{GNN_UNSCANNED_CORPUS_NOTE}} Each family declares the simulation frameworks it is meant to drive, which is what lets the same text model fan out across the executable-model leg of the Triple Play [@gnn2023]. The families and their declared frameworks are enumerated below.
