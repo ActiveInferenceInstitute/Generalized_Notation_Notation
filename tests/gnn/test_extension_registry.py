@@ -13,7 +13,14 @@ from pathlib import Path
 import pytest
 
 import gnn.grammars
-from gnn.parsers import GNNFormat, GNNParsingSystem, MarkdownGNNParser
+from gnn.parsers import (
+    GNNFormat,
+    GNNInternalRepresentation,
+    GNNParsingSystem,
+    MarkdownGNNParser,
+    MarkdownSerializer,
+    ParseError,
+)
 from gnn.parsers.model_semantics import semantic_digest
 from gnn.parsers.system import PARSER_REGISTRY, SERIALIZER_REGISTRY
 from gnn.schemas import extension_registry as registry
@@ -274,3 +281,76 @@ def test_empty_extension_keeps_its_identity(empty_name: str, fmt: GNNFormat) -> 
         assert reopened.success and reopened.model is not None, reopened.errors
         assert reopened.model.extensions == bodies
         assert semantic_digest(reopened.model) == expected
+
+
+@pytest.mark.parametrize("name", BOUNDARY_EXTENSIONS)
+@pytest.mark.parametrize(
+    "body",
+    [
+        "prior: 0.5\n  ## ModelName\nReplacement",
+        "prior: 0.5\n---\nposterior: 0.75",
+        "prior: 0.5\n  ----  \nposterior: 0.75",
+        "  prior: 0.5",
+        "prior: 0.5\n",
+        "prior: 0.5\rposterior: 0.75",
+        {"prior": 0.5, "posterior": 0.75},
+    ],
+)
+def test_refuse_lossy_markdown_extension(
+    tmp_path: Path, name: str, body: object
+) -> None:
+    """A structured source must never replace, split or silently trim an extension."""
+    system = GNNParsingSystem()
+    model = GNNInternalRepresentation(model_name="Sensor", extensions={name: body})
+    source = tmp_path / "source.json"
+    target = tmp_path / "target.md"
+    system.serialize_to_file(model, source)
+    restored = system.parse_file(source)
+    assert restored.success and restored.model.extensions == model.extensions
+    original = semantic_digest(restored.model)
+
+    with pytest.raises(ValueError, match=name):
+        MarkdownSerializer().serialize(restored.model)
+    with pytest.raises(ParseError, match=name):
+        system.serialize(restored.model, GNNFormat.MARKDOWN)
+    assert semantic_digest(restored.model) == original
+
+    target.write_text("existing model", encoding="utf-8")
+    with pytest.raises(ParseError, match=name):
+        system.convert_file(source, target)
+    assert target.read_text(encoding="utf-8") == "existing model"
+
+
+@pytest.mark.parametrize(
+    "name",
+    ["", " Model", "X-NEST-Notes ", "Model Name", "A\n## B", "A\rB"],
+)
+def test_refuse_ambiguous_extension_heading(name: str) -> None:
+    model = GNNInternalRepresentation(model_name="Sensor", extensions={name: "body"})
+    with pytest.raises(ValueError, match="extension"):
+        MarkdownSerializer().serialize(model)
+
+
+@pytest.mark.parametrize("fmt", SERIALIZER_REGISTRY, ids=lambda fmt: fmt.value)
+def test_transport_boundary_text_and_structured_values(fmt: GNNFormat) -> None:
+    """Keep ordinary Markdown text literal and transport richer records elsewhere."""
+    bodies: dict[str, object] = {
+        "BoundaryAnnotation": "ΔF = 0\n\\## literal heading\nτ --- β",
+        "X-NEST-BoundaryAnnotation": "q(s) = (0.25, 0.75)\n### Note\n  scale = 1",
+    }
+    if fmt is not GNNFormat.MARKDOWN:
+        bodies["BoundaryAnnotation"] = "before\n## ModelName\nother\n---\nafter"
+        bodies["X-NEST-BoundaryAnnotation"] = {"scale": 1, "q": [0.25, 0.75]}
+    model = GNNInternalRepresentation(model_name="Sensor", extensions=bodies)
+    system = GNNParsingSystem()
+    direct = PARSER_REGISTRY[fmt]().parse_string(
+        SERIALIZER_REGISTRY[fmt]().serialize(model)
+    )
+    registered = system.parse_string(system.serialize(model, fmt), fmt)
+    for result in (direct, registered):
+        assert result.success and result.model is not None, result.errors
+        assert result.model.model_name == "Sensor"
+        assert result.model.extensions == bodies
+        if fmt is not GNNFormat.MARKDOWN:
+            with pytest.raises(ValueError, match="BoundaryAnnotation"):
+                MarkdownSerializer().serialize(result.model)
