@@ -76,6 +76,19 @@
       }
     },
     {
+      "alt_text": "The continuous model crosses indifference before the sign chain. At twice the alarm weight, the red line favors the bypass while the dashed black line favors the ordinary link.",
+      "consumed_tokens": {},
+      "filename": "gnn_atlas_readout.png",
+      "generated_by": "scripts/manuscript_fig_sign_readout.py",
+      "label": "fig:readout_choice",
+      "png_sha256": "63524b9b43f9b99321a2fb3b5a77be3c02aefe362138e9cad6023353c9aed724",
+      "source_sha256": {
+        "docs/gnn/advanced/clocked_projection.md": "aacd278433503aafd6fba08ca18eab42bbe12ed419b126784bf2836606334d86",
+        "scripts/manuscript_fig_sign_readout.py": "76037d3150f407571cbb2bf0cd580d327b95ff0dde6995f5e66f34de1f8ec764",
+        "src/gnn/analysis/clocked_detector.py": "af69f3f4069942b388b832f6a5d02d4fb37f9caee9508e8f159a7463fcdb48c4"
+      }
+    },
+    {
       "alt_text": "End-to-end summary panel of the GNN pipeline in seven left-to-right stage cards: a plain-text GNN document declaring states and sensors; parsing; validation and type checking including tensor checks; code rendering to the registered backends; supervised dispatch through execution adapters, analysis; and cross-repository interchange with GEO-INFER and fep_lean. Step pills name the pipeline step behind each stage, a note contrasts observation models, and a footer strip carries the producer's scale counts for steps, families, backends and MCP tools.",
       "consumed_tokens": {
         "GNN_BACKEND_COUNT": "12",
@@ -146,13 +159,13 @@
         "GNN_MCP_TOOL_COUNT": "165",
         "GNN_SRC_PACKAGE_COUNT": "45",
         "GNN_STEP_COUNT": "25",
-        "GNN_TEST_FILE_COUNT": "794",
+        "GNN_TEST_FILE_COUNT": "795",
         "GNN_VERSION": "2026.12.12"
       },
       "filename": "gnn_repo_metrics.png",
       "generated_by": "scripts/manuscript_fig_repo_metrics.py",
       "label": "fig:repo_metrics",
-      "png_sha256": "963b82c6b43656ddb5c8b078e59acc54cba09e7b1d602c71284e1129551271a8",
+      "png_sha256": "b57e2786e6e3cca884401fdbeed2e396b6853b2731dd2c129b305076b76337c1",
       "source_sha256": {}
     },
     {

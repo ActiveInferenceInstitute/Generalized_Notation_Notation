@@ -1,17 +1,17 @@
 {
   "claim_boundary": "Compact evidence summary for manuscript validation; full fact dumps are opt-in debug output.",
-  "fact_count": 237,
+  "fact_count": 241,
   "freshness_warnings": [],
   "kind_counts": {
-    "artifact": 56,
+    "artifact": 57,
     "citation": 34,
-    "equation": 29,
-    "figure": 25,
+    "equation": 30,
+    "figure": 27,
     "number": 57,
     "section": 29,
     "table": 7
   },
-  "omitted_fact_count": 37,
+  "omitted_fact_count": 41,
   "sample_facts": [
     {
       "active": true,
@@ -191,7 +191,7 @@
       "source_tier": "generated_metric",
       "stale": false,
       "tolerance": 0.0,
-      "value": "13"
+      "value": "11"
     },
     {
       "active": true,
@@ -203,7 +203,7 @@
       "source_tier": "generated_metric",
       "stale": false,
       "tolerance": 0.0,
-      "value": "0.13"
+      "value": "0.11"
     },
     {
       "active": true,
@@ -215,7 +215,7 @@
       "source_tier": "generated_metric",
       "stale": false,
       "tolerance": 0.0,
-      "value": "151623"
+      "value": "154918"
     },
     {
       "active": true,
@@ -227,7 +227,7 @@
       "source_tier": "generated_metric",
       "stale": false,
       "tolerance": 0.0,
-      "value": "1516.23"
+      "value": "1549.18"
     },
     {
       "active": true,
@@ -275,7 +275,7 @@
       "source_tier": "generated_metric",
       "stale": false,
       "tolerance": 0.0,
-      "value": "2153"
+      "value": "2308"
     },
     {
       "active": true,
@@ -287,7 +287,7 @@
       "source_tier": "generated_metric",
       "stale": false,
       "tolerance": 0.0,
-      "value": "21.53"
+      "value": "23.08"
     },
     {
       "active": true,
@@ -443,7 +443,7 @@
       "source_tier": "generated_metric",
       "stale": false,
       "tolerance": 0.0,
-      "value": "26839"
+      "value": "29093"
     },
     {
       "active": true,
@@ -455,7 +455,7 @@
       "source_tier": "generated_metric",
       "stale": false,
       "tolerance": 0.0,
-      "value": "268.39"
+      "value": "290.93"
     },
     {
       "active": true,
@@ -587,7 +587,7 @@
       "source_tier": "generated_metric",
       "stale": false,
       "tolerance": 0.0,
-      "value": "10602"
+      "value": "11488"
     },
     {
       "active": true,
@@ -599,7 +599,7 @@
       "source_tier": "generated_metric",
       "stale": false,
       "tolerance": 0.0,
-      "value": "106.02"
+      "value": "114.88"
     },
     {
       "active": true,
@@ -1271,6 +1271,18 @@
       "source_tier": "artifact",
       "stale": false,
       "tolerance": 0.0,
+      "value": "fig:readout_choice"
+    },
+    {
+      "active": true,
+      "checked_at": "2026-11-27T05:07:15Z",
+      "kind": "figure",
+      "source": "docs/manuscript/04_artifacts_and_evidence.md",
+      "source_field": "",
+      "source_path": "docs/manuscript/04_artifacts_and_evidence.md",
+      "source_tier": "artifact",
+      "stale": false,
+      "tolerance": 0.0,
       "value": "fig:family_matrix"
     },
     {
@@ -1404,6 +1416,18 @@
       "stale": false,
       "tolerance": 0.0,
       "value": "fig:gnn_atlas_matrices"
+    },
+    {
+      "active": true,
+      "checked_at": "2026-11-27T05:07:15Z",
+      "kind": "figure",
+      "source": "output/figures/gnn_atlas_readout.png",
+      "source_field": "",
+      "source_path": "output/figures/gnn_atlas_readout.png",
+      "source_tier": "artifact",
+      "stale": false,
+      "tolerance": 0.0,
+      "value": "fig:gnn_atlas_readout"
     },
     {
       "active": true,
@@ -2188,6 +2212,18 @@
     {
       "active": true,
       "checked_at": "2026-11-27T05:07:15Z",
+      "kind": "equation",
+      "source": "docs/manuscript/04_artifacts_and_evidence.md",
+      "source_field": "",
+      "source_path": "docs/manuscript/04_artifacts_and_evidence.md",
+      "source_tier": "artifact",
+      "stale": false,
+      "tolerance": 0.0,
+      "value": "eq:readout_odds"
+    },
+    {
+      "active": true,
+      "checked_at": "2026-11-27T05:07:15Z",
       "kind": "artifact",
       "source": "filesystem",
       "source_field": "",
@@ -2287,6 +2323,18 @@
       "kind": "artifact",
       "source": "filesystem",
       "source_field": "",
+      "source_path": "output/figures/gnn_atlas_readout.png",
+      "source_tier": "artifact",
+      "stale": false,
+      "tolerance": 0.0,
+      "value": "output/figures/gnn_atlas_readout.png"
+    },
+    {
+      "active": true,
+      "checked_at": "2026-11-27T05:07:15Z",
+      "kind": "artifact",
+      "source": "filesystem",
+      "source_field": "",
       "source_path": "output/figures/gnn_backend_capability_matrix.png",
       "source_tier": "artifact",
       "stale": false,
@@ -2364,59 +2412,11 @@
       "stale": false,
       "tolerance": 0.0,
       "value": "output/figures/gnn_triple_play.png"
-    },
-    {
-      "active": true,
-      "checked_at": "2026-11-27T05:07:15Z",
-      "kind": "artifact",
-      "source": "filesystem",
-      "source_field": "",
-      "source_path": "output/manuscript/00_abstract.md",
-      "source_tier": "artifact",
-      "stale": false,
-      "tolerance": 0.0,
-      "value": "output/manuscript/00_abstract.md"
-    },
-    {
-      "active": true,
-      "checked_at": "2026-11-27T05:07:15Z",
-      "kind": "artifact",
-      "source": "filesystem",
-      "source_field": "",
-      "source_path": "output/manuscript/01_introduction.md",
-      "source_tier": "artifact",
-      "stale": false,
-      "tolerance": 0.0,
-      "value": "output/manuscript/01_introduction.md"
-    },
-    {
-      "active": true,
-      "checked_at": "2026-11-27T05:07:15Z",
-      "kind": "artifact",
-      "source": "filesystem",
-      "source_field": "",
-      "source_path": "output/manuscript/02_system_context.md",
-      "source_tier": "artifact",
-      "stale": false,
-      "tolerance": 0.0,
-      "value": "output/manuscript/02_system_context.md"
-    },
-    {
-      "active": true,
-      "checked_at": "2026-11-27T05:07:15Z",
-      "kind": "artifact",
-      "source": "filesystem",
-      "source_field": "",
-      "source_path": "output/manuscript/03_methods.md",
-      "source_tier": "artifact",
-      "stale": false,
-      "tolerance": 0.0,
-      "value": "output/manuscript/03_methods.md"
     }
   ],
   "schema": "template-evidence-registry-report-v1",
   "source_tiers": {
-    "artifact": 141,
+    "artifact": 145,
     "bibliography": 34,
     "claim_ledger": 5,
     "configuration": 12,
