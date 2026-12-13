@@ -5,9 +5,8 @@
   <meta name="generator" content="pandoc 3.13" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <meta name="author" content="Daniel Ari Friedman" />
-  <meta name="description" content="A text language and modular processing pipeline for Active Inference generative models" />
-  <title>GeneralizedNotationNotation: A Text Language for Active
-Inference Models</title>
+  <meta name="description" content="From latent dynamics and observation laws to inference and action" />
+  <title>GeneralizedNotationNotation for State-Space Models</title>
   <style>
     /* Default styles provided by pandoc.
     ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -219,34 +218,34 @@ Inference Models</title>
     pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
     }
     code span.al { color: #ff0000; font-weight: bold; } /* Alert */
-    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
-    code span.at { color: #7d9029; } /* Attribute */
-    code span.bn { color: #40a070; } /* BaseN */
-    code span.bu { color: #008000; } /* BuiltIn */
-    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
-    code span.ch { color: #4070a0; } /* Char */
+    code span.an { color: #8f8f8f; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7f7f7f; } /* Attribute */
+    code span.bn { color: #7e7e7e; } /* BaseN */
+    code span.bu { color: #4b4b4b; } /* BuiltIn */
+    code span.cf { color: #454545; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #676767; } /* Char */
     code span.cn { color: #880000; } /* Constant */
-    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
-    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.co { color: #8f8f8f; font-style: italic; } /* Comment */
+    code span.cv { color: #8f8f8f; font-weight: bold; font-style: italic; } /* CommentVar */
     code span.do { color: #ba2121; font-style: italic; } /* Documentation */
-    code span.dt { color: #902000; } /* DataType */
-    code span.dv { color: #40a070; } /* DecVal */
+    code span.dt { color: #3e3e3e; } /* DataType */
+    code span.dv { color: #7e7e7e; } /* DecVal */
     code span.er { color: #ff0000; font-weight: bold; } /* Error */
     code span.ex { } /* Extension */
-    code span.fl { color: #40a070; } /* Float */
-    code span.fu { color: #06287e; } /* Function */
-    code span.im { color: #008000; font-weight: bold; } /* Import */
-    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
-    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.fl { color: #7e7e7e; } /* Float */
+    code span.fu { color: #282828; } /* Function */
+    code span.im { color: #4b4b4b; font-weight: bold; } /* Import */
+    code span.in { color: #8f8f8f; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #454545; font-weight: bold; } /* Keyword */
     code span.op { color: #666666; } /* Operator */
-    code span.ot { color: #007020; } /* Other */
-    code span.pp { color: #bc7a00; } /* Preprocessor */
-    code span.sc { color: #4070a0; } /* SpecialChar */
-    code span.ss { color: #bb6688; } /* SpecialString */
-    code span.st { color: #4070a0; } /* String */
-    code span.va { color: #19177c; } /* Variable */
-    code span.vs { color: #4070a0; } /* VerbatimString */
-    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+    code span.ot { color: #454545; } /* Other */
+    code span.pp { color: #808080; } /* Preprocessor */
+    code span.sc { color: #676767; } /* SpecialChar */
+    code span.ss { color: #838383; } /* SpecialString */
+    code span.st { color: #676767; } /* String */
+    code span.va { color: #232323; } /* Variable */
+    code span.vs { color: #676767; } /* VerbatimString */
+    code span.wa { color: #8f8f8f; font-weight: bold; font-style: italic; } /* Warning */
     /* CSS for citations */
     div.csl-bib-body { }
     div.csl-entry {
@@ -400,19 +399,19 @@ window.MathJax.startup = Object.assign({}, window.MathJax.startup, {
 
 <style>
 :root {
-  --brand-1: #5b6ee0;
+  --brand-1: #a71313;
   --web-bg: #f8f8f8;
   --web-surface: #ffffff;
-  --web-text: #2c3e50;
-  --web-border: #bdc3c7;
+  --web-text: #222222;
+  --web-border: #cccccc;
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --brand-1: #7e8ce8;
-    --web-bg: #0f1420;
-    --web-surface: #161c2b;
-    --web-text: #e6eaf2;
-    --web-border: #2a3447;
+    --brand-1: #ff9999;
+    --web-bg: #101010;
+    --web-surface: #181818;
+    --web-text: #eeeeee;
+    --web-border: #343434;
   }
 }
 .theorem-box {
@@ -444,7 +443,7 @@ pre {
 }
 pre code { overflow-wrap: inherit; white-space: inherit; word-break: inherit; }
 div.sourceCode { max-width: 100%; overflow: visible; }
-pre.sourceCode { background: #2c3e50; color: #ecf0f1; }
+pre.sourceCode { background: #222222; color: #efefef; }
 pre.sourceCode code,
 pre.sourceCode code span { color: inherit; }
 pre > code.sourceCode { white-space: pre-wrap; }
@@ -547,14 +546,14 @@ figcaption {
 }
 
 h1, h2, h3, h4, h5, h6 {
-  color: #2c3e50;
-  border-bottom: 2px solid #3498db;
+  color: #222222;
+  border-bottom: 2px solid #ab1515;
   padding-bottom: 5px;
   overflow-wrap: anywhere;
 }
 
 code {
-  background-color: #ecf0f1;
+  background-color: #efefef;
   padding: 2px 4px;
   border-radius: 3px;
   font-family: 'Liberation Mono', 'Courier New', monospace;
@@ -563,8 +562,8 @@ code {
 }
 
 pre {
-  background-color: #2c3e50;
-  color: #ecf0f1;
+  background-color: #222222;
+  color: #efefef;
   padding: 15px;
   border-radius: 5px;
   max-width: 100%;
@@ -589,8 +588,8 @@ div.sourceCode {
 }
 
 pre.sourceCode {
-  background: #2c3e50;
-  color: #ecf0f1;
+  background: #222222;
+  color: #efefef;
 }
 
 pre.sourceCode code,
@@ -624,7 +623,7 @@ table {
 }
 
 .table-scroll:focus-visible {
-  outline: 3px solid #1f6f8b;
+  outline: 3px solid #911111;
   outline-offset: 3px;
 }
 
@@ -641,13 +640,13 @@ figure {
 }
 
 th, td {
-  border: 1px solid #bdc3c7;
+  border: 1px solid #cccccc;
   padding: 8px;
   text-align: left;
 }
 
 th {
-  background-color: #1f6f8b;
+  background-color: #911111;
   color: white;
 }
 
@@ -663,7 +662,7 @@ th code {
 img {
   max-width: 100%;
   height: auto;
-  border: 1px solid #bdc3c7;
+  border: 1px solid #cccccc;
   border-radius: 5px;
   margin: 20px 0;
   display: block;
@@ -688,12 +687,12 @@ a:hover {
 }
 
 a:focus-visible {
-  outline: 3px solid #1f6f8b;
+  outline: 3px solid #911111;
   outline-offset: 3px;
 }
 
 .toc {
-  background-color: #ecf0f1;
+  background-color: #efefef;
   padding: 20px;
   border-radius: 5px;
   margin-bottom: 30px;
@@ -742,7 +741,7 @@ mjx-container[display="true"] {
 .figure img {
   max-width: 100%;
   height: auto;
-  border: 2px solid #3498db;
+  border: 2px solid #ab1515;
   border-radius: 8px;
   box-shadow: 0 4px 8px rgba(0,0,0,0.1);
 }
@@ -763,7 +762,7 @@ mjx-container[display="true"] {
 }
 
 .figure-full-size-label {
-  color: #1f6f8b;
+  color: #911111;
   display: inline-block;
   font-family: sans-serif;
   font-size: 0.875rem;
@@ -774,7 +773,7 @@ mjx-container[display="true"] {
 }
 
 .figure-full-size-link:focus-visible {
-  outline: 3px solid #1f6f8b;
+  outline: 3px solid #911111;
   outline-offset: 4px;
 }
 
@@ -792,7 +791,7 @@ mjx-container[display="true"] {
 
 .figure-caption {
   font-style: italic;
-  color: #4b5563;
+  color: #545454;
   margin-top: 10px;
   text-align: center;
 }
@@ -809,10 +808,10 @@ mjx-container[display="true"] {
 <body>
 <a class="skip-link" href="#main-content">Skip to main content</a>
 <header id="title-block-header">
-<h1 class="title">GeneralizedNotationNotation: A Text Language for
-Active Inference Models</h1>
-<p class="subtitle">A text language and modular processing pipeline for
-Active Inference generative models</p>
+<h1 class="title">GeneralizedNotationNotation for State-Space
+Models</h1>
+<p class="subtitle">From latent dynamics and observation laws to
+inference and action</p>
 <p class="author">Daniel Ari Friedman</p>
 </header>
 <nav id="TOC" role="doc-toc">
@@ -820,181 +819,270 @@ Active Inference generative models</p>
 <li><a href="#sec:abstract" id="toc-sec:abstract"><span
 class="toc-section-number">1</span> Abstract</a></li>
 <li><a href="#sec:introduction" id="toc-sec:introduction"><span
-class="toc-section-number">2</span> Introduction</a>
+class="toc-section-number">2</span> What a state-space specification
+must preserve</a>
 <ul>
-<li><a href="#motivation" id="toc-motivation"><span
-class="toc-section-number">2.1</span> Motivation</a></li>
-<li><a href="#the-gnn-approach" id="toc-the-gnn-approach"><span
-class="toc-section-number">2.2</span> The GNN Approach</a></li>
-<li><a href="#contributions" id="toc-contributions"><span
-class="toc-section-number">2.3</span> Contributions</a></li>
-<li><a href="#reader-orientation" id="toc-reader-orientation"><span
-class="toc-section-number">2.4</span> Reader Orientation</a></li>
+<li><a href="#when-two-explanations-predict-the-same-reading"
+id="toc-when-two-explanations-predict-the-same-reading"><span
+class="toc-section-number">2.1</span> When two explanations predict the
+same reading</a></li>
+<li><a href="#from-latent-processes-to-decisions"
+id="toc-from-latent-processes-to-decisions"><span
+class="toc-section-number">2.2</span> From latent processes to
+decisions</a></li>
+<li><a href="#how-notation-graphs-and-programs-divide-the-work"
+id="toc-how-notation-graphs-and-programs-divide-the-work"><span
+class="toc-section-number">2.3</span> How notation, graphs and programs
+divide the work</a></li>
+<li><a href="#contributions-and-routes-through-the-evidence"
+id="toc-contributions-and-routes-through-the-evidence"><span
+class="toc-section-number">2.4</span> Contributions and routes through
+the evidence</a></li>
 </ul></li>
 <li><a href="#sec:system_context" id="toc-sec:system_context"><span
-class="toc-section-number">3</span> System Context</a>
+class="toc-section-number">3</span> State-space laws, Bayesian inference
+and control</a>
 <ul>
-<li><a href="#the-gnn-language" id="toc-the-gnn-language"><span
-class="toc-section-number">3.1</span> The GNN Language</a></li>
+<li><a href="#what-the-model-declares-and-what-the-analyst-asks"
+id="toc-what-the-model-declares-and-what-the-analyst-asks"><span
+class="toc-section-number">3.1</span> What the model declares and what
+the analyst asks</a></li>
+<li><a href="#prediction-filtering-and-smoothing-on-one-time-axis"
+id="toc-prediction-filtering-and-smoothing-on-one-time-axis"><span
+class="toc-section-number">3.2</span> Prediction, filtering and
+smoothing on one time axis</a></li>
 <li><a href="#sec:model_kinds" id="toc-sec:model_kinds"><span
-class="toc-section-number">3.2</span> Model Kinds</a>
+class="toc-section-number">3.3</span> How declarations determine model
+kinds</a>
 <ul>
-<li><a href="#the-discrete-categorical-kind"
-id="toc-the-discrete-categorical-kind"><span
-class="toc-section-number">3.2.1</span> The Discrete Categorical
-Kind</a></li>
-<li><a href="#three-distinct-free-energy-functionals"
-id="toc-three-distinct-free-energy-functionals"><span
-class="toc-section-number">3.2.2</span> Three distinct free energy
-functionals</a></li>
-<li><a href="#the-continuous-linear-gaussian-kind"
-id="toc-the-continuous-linear-gaussian-kind"><span
-class="toc-section-number">3.2.3</span> The Continuous Linear-Gaussian
-Kind</a></li>
+<li><a href="#continuous-states-observed-at-discrete-times"
+id="toc-continuous-states-observed-at-discrete-times"><span
+class="toc-section-number">3.3.1</span> Continuous states observed at
+discrete times</a></li>
+<li><a href="#how-one-reading-reshapes-uncertainty"
+id="toc-how-one-reading-reshapes-uncertainty"><span
+class="toc-section-number">3.3.2</span> How one reading reshapes
+uncertainty</a></li>
+<li><a href="#how-time-makes-a-hidden-direction-observable"
+id="toc-how-time-makes-a-hidden-direction-observable"><span
+class="toc-section-number">3.3.3</span> How time makes a hidden
+direction observable</a></li>
+<li><a href="#finite-states-with-and-without-a-decision-problem"
+id="toc-finite-states-with-and-without-a-decision-problem"><span
+class="toc-section-number">3.3.4</span> Finite states with and without a
+decision problem</a></li>
+<li><a href="#what-is-varied-predicted-or-preferred"
+id="toc-what-is-varied-predicted-or-preferred"><span
+class="toc-section-number">3.3.5</span> What is varied, predicted or
+preferred?</a></li>
+<li><a href="#when-two-future-contributions-coincide"
+id="toc-when-two-future-contributions-coincide"><span
+class="toc-section-number">3.3.6</span> When two future contributions
+coincide</a></li>
 <li><a href="#sec:structural_variants"
 id="toc-sec:structural_variants"><span
-class="toc-section-number">3.2.4</span> Multi-Agent, Hierarchical, and
-Structural Kinds</a></li>
-<li><a href="#reading-exemplars-by-kind"
-id="toc-reading-exemplars-by-kind"><span
-class="toc-section-number">3.2.5</span> Reading Exemplars by
-Kind</a></li>
-<li><a href="#what-the-kind-classification-governs"
-id="toc-what-the-kind-classification-governs"><span
-class="toc-section-number">3.2.6</span> What the Kind Classification
-Governs</a></li>
+class="toc-section-number">3.3.7</span> Composing agents, levels and
+factors</a></li>
+<li><a href="#how-to-recognise-the-model-in-a-file"
+id="toc-how-to-recognise-the-model-in-a-file"><span
+class="toc-section-number">3.3.8</span> How to recognise the model in a
+file</a></li>
+<li><a href="#what-classification-licenses-a-backend-to-do"
+id="toc-what-classification-licenses-a-backend-to-do"><span
+class="toc-section-number">3.3.9</span> What classification licenses a
+backend to do</a></li>
 </ul></li>
-<li><a href="#the-processing-pipeline"
-id="toc-the-processing-pipeline"><span
-class="toc-section-number">3.3</span> The Processing Pipeline</a></li>
-<li><a href="#the-triple-play" id="toc-the-triple-play"><span
-class="toc-section-number">3.4</span> The Triple Play</a></li>
+<li><a href="#dependencies-between-processing-steps"
+id="toc-dependencies-between-processing-steps"><span
+class="toc-section-number">3.4</span> Dependencies between processing
+steps</a></li>
+<li><a
+href="#the-triple-play-links-text-graphics-and-executable-programs"
+id="toc-the-triple-play-links-text-graphics-and-executable-programs"><span
+class="toc-section-number">3.5</span> The Triple Play links text,
+graphics and executable programs</a></li>
 </ul></li>
 <li><a href="#sec:methods" id="toc-sec:methods"><span
-class="toc-section-number">4</span> Methods</a>
+class="toc-section-number">4</span> From written assumptions to
+executable models</a>
 <ul>
-<li><a href="#parsing-and-multi-format-export"
-id="toc-parsing-and-multi-format-export"><span
-class="toc-section-number">4.1</span> Parsing and Multi-Format
-Export</a>
+<li><a
+href="#parsing-declarations-and-checking-exported-representations"
+id="toc-parsing-declarations-and-checking-exported-representations"><span
+class="toc-section-number">4.1</span> Parsing declarations and checking
+exported representations</a>
 <ul>
 <li><a href="#what-a-round-trip-can-conceal"
 id="toc-what-a-round-trip-can-conceal"><span
 class="toc-section-number">4.1.1</span> What a round trip can
 conceal</a></li>
 </ul></li>
-<li><a href="#type-checking-and-validation"
-id="toc-type-checking-and-validation"><span
-class="toc-section-number">4.2</span> Type Checking and
-Validation</a></li>
-<li><a href="#rendering-to-multiple-backends"
-id="toc-rendering-to-multiple-backends"><span
-class="toc-section-number">4.3</span> Rendering to Multiple Backends</a>
+<li><a href="#validating-shapes-axis-order-and-covariance-assumptions"
+id="toc-validating-shapes-axis-order-and-covariance-assumptions"><span
+class="toc-section-number">4.2</span> Validating shapes, axis order and
+covariance assumptions</a></li>
+<li><a href="#how-renderers-translate-a-model-into-backend-code"
+id="toc-how-renderers-translate-a-model-into-backend-code"><span
+class="toc-section-number">4.3</span> How renderers translate a model
+into backend code</a>
 <ul>
-<li><a href="#rendering-by-model-kind"
-id="toc-rendering-by-model-kind"><span
-class="toc-section-number">4.3.1</span> Rendering by Model Kind</a></li>
+<li><a href="#matching-a-declared-composition-to-a-renderer"
+id="toc-matching-a-declared-composition-to-a-renderer"><span
+class="toc-section-number">4.3.1</span> Matching a declared composition
+to a renderer</a></li>
 <li><a href="#when-a-recorded-choice-is-evidence"
 id="toc-when-a-recorded-choice-is-evidence"><span
 class="toc-section-number">4.3.2</span> When a recorded choice is
 evidence</a></li>
 </ul></li>
-<li><a href="#execution" id="toc-execution"><span
-class="toc-section-number">4.4</span> Execution</a>
+<li><a href="#which-models-can-a-runtime-execute"
+id="toc-which-models-can-a-runtime-execute"><span
+class="toc-section-number">4.4</span> Which models can a runtime
+execute?</a>
 <ul>
-<li><a href="#executing-by-model-kind"
-id="toc-executing-by-model-kind"><span
-class="toc-section-number">4.4.1</span> Executing by Model Kind</a></li>
+<li><a href="#what-a-runtime-receipt-can-establish"
+id="toc-what-a-runtime-receipt-can-establish"><span
+class="toc-section-number">4.4.1</span> What a runtime receipt can
+establish</a></li>
+<li><a href="#comparing-a-filter-with-a-trajectory-sampler"
+id="toc-comparing-a-filter-with-a-trajectory-sampler"><span
+class="toc-section-number">4.4.2</span> Comparing a filter with a
+trajectory sampler</a></li>
 </ul></li>
-<li><a href="#long-running-orchestration-contracts"
-id="toc-long-running-orchestration-contracts"><span
-class="toc-section-number">4.5</span> Long-Running Orchestration
-Contracts</a></li>
-<li><a href="#analysis-visualization-and-reporting"
-id="toc-analysis-visualization-and-reporting"><span
-class="toc-section-number">4.6</span> Analysis, Visualization, and
-Reporting</a></li>
-<li><a href="#reproducibility-and-auto-injection"
-id="toc-reproducibility-and-auto-injection"><span
-class="toc-section-number">4.7</span> Reproducibility and
-Auto-Injection</a>
+<li><a href="#recording-long-runs-checkpoints-and-recovery"
+id="toc-recording-long-runs-checkpoints-and-recovery"><span
+class="toc-section-number">4.5</span> Recording long runs, checkpoints
+and recovery</a></li>
+<li><a href="#tracing-results-from-execution-to-report"
+id="toc-tracing-results-from-execution-to-report"><span
+class="toc-section-number">4.6</span> Tracing results from execution to
+report</a></li>
+<li><a href="#binding-manuscript-claims-to-source-revisions"
+id="toc-binding-manuscript-claims-to-source-revisions"><span
+class="toc-section-number">4.7</span> Binding manuscript claims to
+source revisions</a>
 <ul>
-<li><a href="#bounded-file-processing"
-id="toc-bounded-file-processing"><span
-class="toc-section-number">4.7.1</span> Bounded file processing</a></li>
+<li><a href="#processing-large-collections-in-bounded-batches"
+id="toc-processing-large-collections-in-bounded-batches"><span
+class="toc-section-number">4.7.1</span> Processing large collections in
+bounded batches</a></li>
 </ul></li>
 </ul></li>
 <li><a href="#sec:artifacts_evidence"
 id="toc-sec:artifacts_evidence"><span
-class="toc-section-number">5</span> Artifacts and Evidence</a>
+class="toc-section-number">5</span> What the implementation evidence
+establishes</a>
 <ul>
-<li><a href="#model-family-coverage"
-id="toc-model-family-coverage"><span
-class="toc-section-number">5.1</span> Model-Family Coverage</a></li>
-<li><a href="#semantic-fidelity-and-cross-framework-reliability-gates"
-id="toc-semantic-fidelity-and-cross-framework-reliability-gates"><span
-class="toc-section-number">5.2</span> Semantic-Fidelity and
-Cross-Framework Reliability Gates</a></li>
-<li><a href="#source-preserving-llm-processing"
-id="toc-source-preserving-llm-processing"><span
-class="toc-section-number">5.3</span> Source-Preserving LLM
-Processing</a></li>
-<li><a href="#repository-scale" id="toc-repository-scale"><span
-class="toc-section-number">5.4</span> Repository Scale</a></li>
-<li><a href="#claim-discipline" id="toc-claim-discipline"><span
-class="toc-section-number">5.5</span> Claim Discipline</a></li>
+<li><a href="#what-the-paired-sensor-calculations-test"
+id="toc-what-the-paired-sensor-calculations-test"><span
+class="toc-section-number">5.1</span> What the paired sensor
+calculations test</a></li>
+<li><a href="#where-the-example-library-exercises-each-backend"
+id="toc-where-the-example-library-exercises-each-backend"><span
+class="toc-section-number">5.2</span> Where the example library
+exercises each backend</a></li>
+<li><a href="#testing-semantic-fidelity-and-numerical-agreement"
+id="toc-testing-semantic-fidelity-and-numerical-agreement"><span
+class="toc-section-number">5.3</span> Testing semantic fidelity and
+numerical agreement</a></li>
+<li><a href="#keeping-generated-commentary-separate-from-source"
+id="toc-keeping-generated-commentary-separate-from-source"><span
+class="toc-section-number">5.4</span> Keeping generated commentary
+separate from source</a></li>
+<li><a href="#what-repository-counts-measure"
+id="toc-what-repository-counts-measure"><span
+class="toc-section-number">5.5</span> What repository counts
+measure</a></li>
+<li><a href="#how-to-qualify-a-scientific-claim"
+id="toc-how-to-qualify-a-scientific-claim"><span
+class="toc-section-number">5.6</span> How to qualify a scientific
+claim</a></li>
 </ul></li>
 <li><a href="#sec:reproducibility" id="toc-sec:reproducibility"><span
-class="toc-section-number">6</span> Reproducibility</a>
+class="toc-section-number">6</span> Reproducing a model and its
+published results</a>
 <ul>
-<li><a href="#pipeline-smoke-run" id="toc-pipeline-smoke-run"><span
-class="toc-section-number">6.1</span> Pipeline Smoke Run</a></li>
-<li><a href="#validation-gates" id="toc-validation-gates"><span
-class="toc-section-number">6.2</span> Validation Gates</a></li>
-<li><a href="#manuscript-reproducibility"
-id="toc-manuscript-reproducibility"><span
-class="toc-section-number">6.3</span> Manuscript
-Reproducibility</a></li>
-<li><a href="#reproducibility-contract"
-id="toc-reproducibility-contract"><span
-class="toc-section-number">6.4</span> Reproducibility Contract</a></li>
+<li><a href="#a-minimal-run-from-a-clean-checkout"
+id="toc-a-minimal-run-from-a-clean-checkout"><span
+class="toc-section-number">6.1</span> A minimal run from a clean
+checkout</a></li>
+<li><a href="#checking-declarations-translations-and-execution"
+id="toc-checking-declarations-translations-and-execution"><span
+class="toc-section-number">6.2</span> Checking declarations,
+translations and execution</a></li>
+<li><a href="#rebuilding-the-manuscript-from-a-recorded-revision"
+id="toc-rebuilding-the-manuscript-from-a-recorded-revision"><span
+class="toc-section-number">6.3</span> Rebuilding the manuscript from a
+recorded revision</a></li>
+<li><a href="#what-to-preserve-with-a-reported-result"
+id="toc-what-to-preserve-with-a-reported-result"><span
+class="toc-section-number">6.4</span> What to preserve with a reported
+result</a></li>
 </ul></li>
 <li><a href="#sec:limitations_next_steps"
 id="toc-sec:limitations_next_steps"><span
-class="toc-section-number">7</span> Limitations and Next Steps</a>
+class="toc-section-number">7</span> Limits of the implementation and
+research directions</a>
 <ul>
-<li><a href="#current-limitations" id="toc-current-limitations"><span
-class="toc-section-number">7.1</span> Current Limitations</a></li>
-<li><a href="#next-steps" id="toc-next-steps"><span
-class="toc-section-number">7.2</span> Next Steps</a></li>
+<li><a href="#where-comparisons-remain-incomplete"
+id="toc-where-comparisons-remain-incomplete"><span
+class="toc-section-number">7.1</span> Where comparisons remain
+incomplete</a></li>
+<li><a href="#what-a-new-model-family-must-demonstrate"
+id="toc-what-a-new-model-family-must-demonstrate"><span
+class="toc-section-number">7.2</span> What a new model family must
+demonstrate</a>
+<ul>
+<li><a href="#nonlinear-sensors-and-particle-approximations"
+id="toc-nonlinear-sensors-and-particle-approximations"><span
+class="toc-section-number">7.2.1</span> Nonlinear sensors and particle
+approximations</a></li>
+<li><a href="#switching-dynamics-and-coupled-latent-processes"
+id="toc-switching-dynamics-and-coupled-latent-processes"><span
+class="toc-section-number">7.2.2</span> Switching dynamics and coupled
+latent processes</a></li>
+<li><a href="#sampling-intervals-and-continuous-time"
+id="toc-sampling-intervals-and-continuous-time"><span
+class="toc-section-number">7.2.3</span> Sampling intervals and
+continuous time</a></li>
+<li><a href="#evidence-for-a-shared-implementation"
+id="toc-evidence-for-a-shared-implementation"><span
+class="toc-section-number">7.2.4</span> Evidence for a shared
+implementation</a></li>
+</ul></li>
 </ul></li>
 <li><a href="#sec:source_surface" id="toc-sec:source_surface"><span
-class="toc-section-number">8</span> Supplemental Source Surface</a>
+class="toc-section-number">8</span> Source files and independent
+calculations</a>
 <ul>
-<li><a href="#package-boundaries-and-downstream-importers"
-id="toc-package-boundaries-and-downstream-importers"><span
-class="toc-section-number">8.1</span> Package Boundaries and Downstream
-Importers</a></li>
-<li><a href="#authored-source-versus-generated-output"
-id="toc-authored-source-versus-generated-output"><span
-class="toc-section-number">8.2</span> Authored Source Versus Generated
-Output</a></li>
+<li><a href="#how-packages-expose-their-interfaces"
+id="toc-how-packages-expose-their-interfaces"><span
+class="toc-section-number">8.1</span> How packages expose their
+interfaces</a></li>
+<li><a href="#which-files-a-reader-should-edit"
+id="toc-which-files-a-reader-should-edit"><span
+class="toc-section-number">8.2</span> Which files a reader should
+edit</a></li>
 <li><a href="#sec:atlas" id="toc-sec:atlas"><span
 class="toc-section-number">8.3</span> Recomputing the graphical
 abstracts</a></li>
 </ul></li>
 <li><a href="#sec:symbols_glossary" id="toc-sec:symbols_glossary"><span
-class="toc-section-number">9</span> Symbols and Glossary</a>
+class="toc-section-number">9</span> Notation across model families and
+objectives</a>
 <ul>
-<li><a href="#language-constructs" id="toc-language-constructs"><span
-class="toc-section-number">9.1</span> Language Constructs</a></li>
-<li><a href="#symbols-by-model-kind"
-id="toc-symbols-by-model-kind"><span
-class="toc-section-number">9.2</span> Symbols by Model Kind</a></li>
-<li><a href="#ontology-bindings-and-implementations"
-id="toc-ontology-bindings-and-implementations"><span
-class="toc-section-number">9.3</span> Ontology Bindings and
-Implementations</a></li>
+<li><a href="#how-written-sections-encode-a-model"
+id="toc-how-written-sections-encode-a-model"><span
+class="toc-section-number">9.1</span> How written sections encode a
+model</a></li>
+<li><a href="#distinguishing-mathematical-roles-by-context"
+id="toc-distinguishing-mathematical-roles-by-context"><span
+class="toc-section-number">9.2</span> Distinguishing mathematical roles
+by context</a></li>
+<li><a href="#connecting-symbols-to-ontology-terms-and-software"
+id="toc-connecting-symbols-to-ontology-terms-and-software"><span
+class="toc-section-number">9.3</span> Connecting symbols to ontology
+terms and software</a></li>
 </ul></li>
 <li><a href="#sec:references" id="toc-sec:references"><span
 class="toc-section-number">10</span> References</a></li>
@@ -1004,293 +1092,248 @@ class="toc-section-number">10</span> References</a></li>
 
 <h1 data-number="1" id="sec:abstract"><span
 class="header-section-number">1</span> Abstract</h1>
+<p>A sensor reports a change in position. Did the object move, or did
+the sensor drift? A model that attributes both effects to one hidden
+variable can fit a reading while giving a misleading account of its
+cause. Sharing the model therefore requires a precise record of what
+changes over time, what the instrument measures and what the analyst
+conditions on.</p>
+<p>Generalized Notation Notation (GNN) expresses generative models in
+structured text. We describe a common state-space interpretation and
+work through two examples from the model library. A binary sensor
+illustrates how a likelihood and a prior determine the posterior by
+exact enumeration. A damped oscillator with correlated noise shows how
+temporal evolution can distinguish position from an unobserved sensor
+bias. We derive a shared Bayesian update, calculate its finite and
+Gaussian forms, and separate the assumptions needed for prediction,
+estimation and action. We then distinguish variational, expected and
+generalized free energy by the variables each functional takes as
+arguments.</p>
+<p>The implementation connects these specifications to diagrams,
+generated programs and run records. We examine 40 examples across 9
+model families and distinguish the 12 registered renderers from the 12
+targets with execution adapters. The examples supply independently
+checkable mathematical results. Claims about a particular implementation
+additionally require evidence of the model, algorithm and runtime
+used.</p>
 <figure id="fig:graphical_abstract">
-<a class="figure-full-size-link" href="../figures/gnn_graphical_abstract.png" target="_blank" rel="noopener" aria-label="Open full-size Figure 1, The GeneralizedNotationNotation (GNN) pipeline at a glance, generated from the producer’s…"><img src="../figures/gnn_graphical_abstract.png"
+<a class="figure-full-size-link" href="../figures/gnn_graphical_abstract.png" target="_blank" rel="noopener" aria-label="Open full-size Figure 1, From a model file to an inspectable run."><img src="../figures/gnn_graphical_abstract.png"
 style="width:100.0%"
-alt="End-to-end summary panel of the GNN pipeline in seven left-to-right stage cards: a plain-text GNN document declaring A, B, C, D and E; parsing; validation and type checking with the B-tensor orientation check; code rendering to the registered backends; supervised dispatch through execution adapters including the bnlearn lane; analysis; and cross-repository interchange with GEO-INFER and fep_lean. Step pills name the pipeline step behind each stage, a callout states the two newest capabilities, and a footer strip carries the producer&#x27;s scale counts for steps, families, backends and MCP tools." /><span class="figure-full-size-label" aria-hidden="true">Open full-size figure</span></a>
-<figcaption>Figure 1: The GeneralizedNotationNotation
-(GNN) pipeline at a glance, generated from the producer’s token map at
-commit <code>7b21c38ae</code>. A plain-text specification — the
-<code>StateSpaceBlock</code> declaring the model’s tensors,
-<code>A</code>, <code>B</code>, <code>C</code>, <code>D</code>, and
-<code>E</code> for the discrete categorical kind of eq. <a
-href="#eq:generative_model">1</a> through eq. <a href="#eq:policy">8</a>
-and its own matrix vocabulary for the other model kinds — is parsed
-(Step 3), type-checked and validated (Steps 5–6), rendered as
-backend-specific code (Step 11), executed (Step 12), and analyzed (Step
-16), before artifacts flow into the cross-repository interchange checks
-against the pinned GEO-INFER and fep_lean pairs. Read the cards left to
-right: each header names the stage, each pill names the pipeline step
-(or the source role), and the body states what the stage produces. The
-validation stage includes the B-tensor orientation check — every
-discrete <code>B</code> literal is read as column-stochastic
-<code>B[s', s, a]</code>, and <code>--transpose-b</code> maps
-row-stochastic textbook literals onto that canonical order — and the
-execution stage includes the bnlearn lane, which generates runnable
-Python from the same parsed model and skips with a recorded status when
-its runtime is absent. The footer states the scale the panel summarizes:
-25 pipeline steps, 9 model families, 12 registered render backends with
-12 render targets having Step 12 execution adapters, and 165 Model
-Context Protocol tools.</figcaption>
+alt="End-to-end summary panel of the GNN pipeline in seven left-to-right stage cards: a plain-text GNN document declaring states and sensors; parsing; validation and type checking including tensor checks; code rendering to the registered backends; supervised dispatch through execution adapters, analysis; and cross-repository interchange with GEO-INFER and fep_lean. Step pills name the pipeline step behind each stage, a note contrasts observation models, and a footer strip carries the producer&#x27;s scale counts for steps, families, backends and MCP tools." /><span class="figure-full-size-label" aria-hidden="true">Open full-size figure</span></a>
+<figcaption>Figure 1: From a model file to an
+inspectable run. The 25 pipeline steps are grouped by purpose at source
+revision <code>2b527ac14</code>.</figcaption>
 </figure>
-<p>Active Inference offers a unifying account of perception, learning,
-and action under the free energy principle <span class="citation"
-data-cites="friston2010">(<a href="#ref-friston2010"
-role="doc-biblioref">Friston 2010</a>)</span>, yet the generative models
-at its core are still communicated ad hoc: scattered across prose
-descriptions, bespoke notebooks, and framework-specific code that rarely
-agree. This fragmentation makes published models hard to reproduce,
-compare, or port between tools, and it raises the barrier for newcomers
-learning the formalism <span class="citation" data-cites="parr2022">(<a
-href="#ref-parr2022" role="doc-biblioref">Parr et al. 2022</a>)</span>.
-GeneralizedNotationNotation (GNN) addresses this gap with a
-standardized, human- and machine-readable text language for specifying
-Active Inference generative models, paired with a 25-step processing
-pipeline that transforms a single specification into validation,
-visualization, simulation, and analysis artifacts <span class="citation"
-data-cites="gnn2023">(<a href="#ref-gnn2023" role="doc-biblioref">Smékal
-and Friedman 2023</a>)</span>. A GNN file denotes a generative model,
-and the language lets that model take the several shapes the field
-actually uses: the notation blocks a file declares — categorical
-<code>A</code>/<code>B</code>/<code>C</code>/<code>D</code>[/<code>E</code>]
-tensors, linear-Gaussian system matrices
-<code>F</code>/<code>H</code>/<code>Q</code>/<code>R</code> with a
-Gaussian prior, per-agent and per-level compositions — fix its model
-kind, which the pipeline classifies structurally and carries through
-rendering and execution, recording explicitly which registered backends
-can render and run a model of each kind and which report it unsupported.
-GNN’s “Triple Play” treats each model as three coordinated views — a
-textual specification, graphical visualizations, and executable
-cognitive models — so that outputs share an authored source and can be
-checked for consistency through identity, parameter, semantic, and
-numerical receipts. The framework spans 40 exemplar specifications (30
-discrete-state and 10 continuous linear-Gaussian) across 9 model
-families and 12 registered rendering backends, with explicit gates for
-cross-format semantic fidelity and cross-framework reliability. GNN
-3.0.0 layered safe-by-design long-running orchestration on top of this
-language and pipeline — durable observation streams, resumable run
-sessions, and auditable container plans that generate, validate, and
-replay data only, with no live infrastructure mutation. We describe the
-language, the model kinds it denotes, the pipeline architecture, and the
-validation contracts and source-bound checks used to assess
-specification round trips and admitted executions across simulation
-backends — with coverage gaps recorded as explicit profiled-unsupported
-statuses rather than silently omitted — providing inspectable
-infrastructure for reproducing and comparing Active Inference models
-within the recorded capability and verification boundaries.</p>
 
 <hr />
 
 <h1 data-number="2" id="sec:introduction"><span
-class="header-section-number">2</span> Introduction</h1>
-<h2 data-number="2.1" id="motivation"><span
-class="header-section-number">2.1</span> Motivation</h2>
-<p>Active Inference has matured into a broad research program spanning
-the free energy principle <span class="citation"
-data-cites="friston2010">(<a href="#ref-friston2010"
-role="doc-biblioref">Friston 2010</a>)</span>, discrete state-space
-formulations of perception and action <span class="citation"
-data-cites="dacosta2020">(<a href="#ref-dacosta2020"
-role="doc-biblioref">Da Costa et al. 2020</a>)</span>, and a growing
-body of pedagogy and reference implementations <span class="citation"
-data-cites="parr2022 smith2022">(<a href="#ref-parr2022"
-role="doc-biblioref">Parr et al. 2022</a>; <a href="#ref-smith2022"
-role="doc-biblioref">Smith et al. 2022</a>)</span>. Recent
-graphical-specification and message-passing work makes the same
-practical pressure visible: active-inference agents need representations
-that can be inspected as model structure and then carried into
-executable inference updates without being reauthored by hand <span
-class="citation"
-data-cites="koudahl2023syntheticAgents1 vandelaaar2023syntheticAgents2 bagaev2021reactiveMessagePassing">(<a
-href="#ref-koudahl2023syntheticAgents1" role="doc-biblioref">Koudahl et
-al. 2023</a>; <a href="#ref-vandelaaar2023syntheticAgents2"
-role="doc-biblioref">Laar et al. 2023</a>; <a
-href="#ref-bagaev2021reactiveMessagePassing" role="doc-biblioref">Bagaev
-and Vries 2021</a>)</span>. As the field has grown, so has a quieter
-problem: the models themselves are difficult to share, reproduce, and
-compare. A generative model that lives only as a tangle of matrix
-definitions inside one author’s script, a diagram in a slide deck, and a
-paragraph of prose in a paper has no single authoritative form. The same
-model is described three times, in three incompatible media, with no
-guarantee that they agree. When a reader wants to re-run that model in a
-different toolkit, they must reverse-engineer it from whichever fragment
-they happen to have.</p>
-<p>This is a reproducibility and interoperability crisis specific to the
-structure of Active Inference work. The discipline depends on precisely
-specified state spaces, observation and transition tensors, prior
-preferences, and policy structures; small notational ambiguities
-propagate into materially different behaviour. The heterogeneity of the
-models themselves compounds the problem: the field works in several
-model kinds at once — discrete categorical POMDPs over finite state
-spaces, continuous linear-Gaussian state-space models, multi-agent
-systems whose agents each carry their own generative vocabulary,
-hierarchical compositions layered over timescales — and each kind
-attracts its own notation, its own notebooks, and its own simulation
-stack. Yet the community has lacked a notation that is simultaneously
-human-readable, machine-parseable, and faithful to the underlying
-mathematics across those kinds. Generalized Notation Notation (GNN) was
-introduced to fill exactly that gap <span class="citation"
+class="header-section-number">2</span> What a state-space specification
+must preserve</h1>
+<h2 data-number="2.1"
+id="when-two-explanations-predict-the-same-reading"><span
+class="header-section-number">2.1</span> When two explanations predict
+the same reading</h2>
+<p>Suppose a sensor measures the sum of position and bias. Replacing one
+unit of position with one unit of bias leaves the predicted reading
+unchanged. Adding a velocity channel can still leave an ambiguity if the
+same bias enters both instruments. Knowing how position, velocity and
+bias evolve makes a different experiment possible. Record another sample
+and ask whether the two explanations continue to predict the same
+outputs. The answer depends on the transition law and the observation
+law together <span class="citation" data-cites="kalman1963">(<a
+href="#ref-kalman1963" role="doc-biblioref">Kalman 1963</a>)</span>.</p>
+<p>This is a modelling question before it is a question about software.
+A diagram can reveal a missing dependency. A table can distinguish
+conditional probabilities from linear gains. A program has to implement
+both the intended temporal order and the treatment of noise. A reader
+comparing the three needs a way to trace each assumption to a common
+source. Generalized Notation Notation (GNN) was introduced for this
+purpose in Active Inference, with linguistic, visual and executable
+views called the Triple Play <span class="citation"
 data-cites="gnn2023">(<a href="#ref-gnn2023" role="doc-biblioref">Smékal
-and Friedman 2023</a>)</span>: a standard, text-based way to write down
-an Active Inference generative model once, such that every downstream
-use derives from the same source of truth.</p>
-<h2 data-number="2.2" id="the-gnn-approach"><span
-class="header-section-number">2.2</span> The GNN Approach</h2>
-<p>GNN treats the model specification as a first-class artifact. A model
-is written in a plain-text language whose syntax captures the components
-an Active Inference modeller actually reasons about — state factors,
-observation modalities, the matrices that link them, control structure,
-and the temporal organization of the model — and whose declared matrix
-vocabulary fixes which kind of generative model the file denotes:
-categorical
-<code>A</code>/<code>B</code>/<code>C</code>/<code>D</code>[/<code>E</code>]
-tensors for a discrete state-space model, linear-Gaussian system
-matrices for a continuous one, per-agent and per-level compositions for
-structured variants. Because the specification is text, it lives
-comfortably in version control, diffs cleanly across revisions, and can
-be authored and reviewed by humans without specialized tooling.</p>
-<p>The defining commitment of GNN is what the project calls the Triple
-Play: a single text specification is the common origin for three
-coordinated renderings of the same model. The text form is the
-authoritative, editable description. From it, GNN produces graphical
-visualizations that expose the model’s factor and dependency structure
-for inspection and communication. And from the same source it produces
-executable cognitive models that can actually be run, so that the
-diagram, the equations, and the running code are all generated from one
-parsed document rather than three artifacts that merely claim to
-describe the same model. The Triple Play turns a model from a
-description scattered across media into one specification with traceable
-projections (see fig. <a href="#fig:triple_play">3</a>). Shared source
-identity supports their comparison; parameter, orientation, model-kind,
-and numerical checks are still required to establish fidelity.</p>
-<h2 data-number="2.3" id="contributions"><span
-class="header-section-number">2.3</span> Contributions</h2>
-<p>This work contributes a standard notation together with the
-infrastructure that makes it usable in practice:</p>
-<ul>
-<li><strong>A parseable, human-readable notation</strong> for Active
-Inference generative models, whose text form is authoritative and from
-which every other representation is derived.</li>
-<li><strong>A model-kind taxonomy with per-kind rendering and execution
-semantics</strong> — discrete categorical, continuous linear-Gaussian,
-multi-agent, hierarchical, learning, and structural kinds, classified
-structurally from the declared notation and rendered or
-recorded-unsupported per backend — so that what a specification can do
-on a given framework is a checkable property of the model’s kind, not a
-trial-and-error discovery.</li>
-<li><strong>A 25-step processing pipeline</strong> (0–24), whose stages
-are implemented across 45 source packages, that carries a specification
-from parsing and validation through visualization, rendering, and
-execution.</li>
-<li><strong>12 rendering backends</strong> (PyMDP, RxInfer.jl,
-ActiveInference.jl, JAX, DisCoPy, PyTorch, NumPyro, Stan, bnlearn,
-cpomdp, THRML, ngc-learn) that materialize a single GNN specification as
-backend-specific model code, of which 12 (PyMDP, RxInfer.jl,
-ActiveInference.jl, JAX, DisCoPy, PyTorch, NumPyro, Stan, bnlearn,
-cpomdp, THRML, ngc-learn) have Step 12 execution adapters. Actual
-execution requires an admitted model, a ready runtime, and a
-source-bound run receipt.</li>
-<li><strong>165 Model Context Protocol tools</strong> that expose the
-pipeline’s capabilities to agentic and programmatic clients, so the
-notation and its tooling are directly accessible to automated
-workflows.</li>
-<li><strong>9-family reliability gates</strong> that exercise the
-pipeline against a curated set of model families (basics, discrete,
-continuous, hierarchical, multiagent, precision, structured, gridworld,
-scaling-study), turning interoperability claims into checks that must
-pass rather than assertions that are merely made.</li>
-</ul>
-<h2 data-number="2.4" id="reader-orientation"><span
-class="header-section-number">2.4</span> Reader Orientation</h2>
-<p>The remainder of this manuscript is organized to move from language
-to mechanism to evidence. sec. <a href="#sec:system_context">3</a>
-states the notation and the model kinds it denotes — the discrete
-categorical factorization, its four matrices, and its two free-energy
-objectives as explicit equations (eq. <a
-href="#eq:generative_model">1</a> through eq. <a
-href="#eq:policy">8</a>), the continuous linear-Gaussian state-space
-kind with its optional closed-loop control structure (eq. <a
-href="#eq:lgssm_state">10</a> through eq. <a
-href="#eq:closed_loop">12</a>), and the multi-agent, hierarchical,
-learning, and structural compositions — and it presents the model-kind
-table (tbl. <a href="#tbl:model_kinds">1</a>), the pipeline structure
-(fig. <a href="#fig:pipeline">2</a>), the Triple Play (fig. <a
-href="#fig:triple_play">3</a>), and the per-step responsibility table
-(tbl. <a href="#tbl:pipeline_steps">2</a>). sec. <a
-href="#sec:methods">4</a> follows a specification through the pipeline —
-parsing, kind-scoped type checking, rendering, execution, and reporting
-— and presents the backend registry (tbl. <a
-href="#tbl:backend_registry">3</a>), the per-kind framework capability
-matrix (tbl. <a href="#tbl:framework_capability">4</a>), the backend
-registry surface (fig. <a href="#fig:backend_matrix">4</a>), and the
-long-running orchestration contracts (fig. <a
-href="#fig:orchestration">5</a>). sec. <a
-href="#sec:artifacts_evidence">5</a> reports what the project has
-produced and how each number is grounded, with the model-family registry
-(tbl. <a href="#tbl:model_families">5</a>), the family-by-framework
-coverage (fig. <a href="#fig:family_matrix">6</a>), and repository-scale
-metrics (fig. <a href="#fig:repo_metrics">7</a>). fig. <a
-href="#fig:graphical_abstract">1</a> condenses this same arc —
-specification, validation, rendering, execution, analysis, and
-interchange — into the summary panel at the head of the manuscript.
-Claims of independent re-execution are addressed in sec. <a
-href="#sec:reproducibility">6</a>, the boundaries of the current system
-in sec. <a href="#sec:limitations_next_steps">7</a>, the symbol and
-construct tables in sec. <a href="#sec:symbols_glossary">9</a>, and full
-source details in sec. <a href="#sec:references">10</a>. Read in this
-order, the manuscript moves from why a standard notation is needed,
-through how GNN realizes it across model kinds, to the scoped evidence
-available for the notation and its implementations.</p>
+and Friedman 2023</a>)</span>. We develop the state-space interpretation
+of that proposal and examine the evidence required for the views to
+agree.</p>
+<h2 data-number="2.2" id="from-latent-processes-to-decisions"><span
+class="header-section-number">2.2</span> From latent processes to
+decisions</h2>
+<p>A hidden Markov model for a sequence of symbols and a linear model of
+a moving object pose the same filtering question. Given the observations
+available now, what should we believe about the current state? A finite
+sum answers the first question. Propagating means and covariances
+suffices in the linear-Gaussian case <span class="citation"
+data-cites="rabiner1989 kalman1960 sarkka2023">(<a
+href="#ref-rabiner1989" role="doc-biblioref">Rabiner 1989</a>; <a
+href="#ref-kalman1960" role="doc-biblioref">Kalman 1960</a>; <a
+href="#ref-sarkka2023" role="doc-biblioref">Särkkä and Svensson
+2023</a>)</span>. Both models can describe processes that the observer
+cannot influence.</p>
+<p>An input changes the question again. Given a prescribed input
+sequence, we can predict the observations an experiment should produce.
+To choose the inputs, a decision maker also needs an objective and a
+statement of which observations will be available at each choice. A
+partially observable Markov decision process (POMDP) makes those choices
+explicit through actions, dynamics, observations and a reward criterion
+<span class="citation" data-cites="kaelbling1998">(<a
+href="#ref-kaelbling1998" role="doc-biblioref">Kaelbling et al.
+1998</a>)</span>. Active Inference can use preferences over outcomes and
+the value of information to assess policies <span class="citation"
+data-cites="dacosta2020 parr2022">(<a href="#ref-dacosta2020"
+role="doc-biblioref">Da Costa et al. 2020</a>; <a href="#ref-parr2022"
+role="doc-biblioref">Parr et al. 2022</a>)</span>. The same transition
+and observation arrays can consequently support different experiments.
+Storing the arrays alone does not identify which experiment ran.</p>
+<h2 data-number="2.3"
+id="how-notation-graphs-and-programs-divide-the-work"><span
+class="header-section-number">2.3</span> How notation, graphs and
+programs divide the work</h2>
+<p>Factor graphs make the local factors of a joint law explicit and
+support computations such as the forward and backward passes on a chain
+<span class="citation" data-cites="kschischang2001">(<a
+href="#ref-kschischang2001" role="doc-biblioref">Kschischang et al.
+2001</a>)</span>. Probabilistic programming languages such as Stan
+provide a way to express a density and perform inference <span
+class="citation" data-cites="carpenter2017">(<a
+href="#ref-carpenter2017" role="doc-biblioref">Carpenter et al.
+2017</a>)</span>. GNN records named variables, their shapes,
+dependencies, parameter values and time conventions in a reviewable
+document. A backend can use this information to construct a factor graph
+or a program. Determining which factorisation, approximation and
+numerical conventions survived the translation requires additional
+checks.</p>
+<p>For example, a categorical observation matrix and a continuous
+observation operator can both have two rows. In the first case a column
+distributes probability over exclusive outcomes. In the second, both
+channels can return values at the same instant. The distinction
+determines which sums must equal one, what the rows mean and what a
+valid test should compare. A common vocabulary is useful precisely
+because it lets us state these differences.</p>
+<p>The oscillator illustrates what can be read directly from a
+specification. These declarations come from its
+<code>StateSpaceBlock</code>.</p>
+<pre class="text"><code>x[3,1,type=float]
+y[2,1,type=float]
+H[2,3,type=float]</code></pre>
+<p>The rectangular map has room to combine several coordinates into each
+reading. It cannot recover a general three-coordinate state from one
+pair of noiseless outputs. The next step is to inspect
+<code>InitialParameterization</code> for the actual coefficients and
+<code>Time</code> for when the next sample arrives. That information
+makes the rank calculation in sec. <a href="#sec:system_context">3</a>
+possible.</p>
+<h2 data-number="2.4"
+id="contributions-and-routes-through-the-evidence"><span
+class="header-section-number">2.4</span> Contributions and routes
+through the evidence</h2>
+<p>We connect the two sensor examples to a single filtering identity in
+sec. <a href="#sec:system_context">3</a>. The examples lead to different
+diagnostics, including axis order, covariance propagation and
+observability. The discussion of action separately identifies the
+arguments of variational, expected and generalized free energy. The
+symbol tables in sec. <a href="#sec:symbols_glossary">9</a> distinguish
+repeated names across model families.</p>
+<p>For implementers, sec. <a href="#sec:methods">4</a> follows the
+written model through the 25 pipeline steps, including backend selection
+and the limits of automated translation. sec. <a
+href="#sec:artifacts_evidence">5</a> and sec. <a
+href="#sec:reproducibility">6</a> distinguish source identity, preserved
+semantics and numerical agreement. sec. <a
+href="#sec:limitations_next_steps">7</a> proposes tests for richer
+dynamics. The supplement sec. <a href="#sec:atlas">8.3</a> gives
+independent calculations for the opening figures so that readers can
+check the scientific argument without running a simulation
+framework.</p>
 
 <hr />
 
 <h1 data-number="3" id="sec:system_context"><span
-class="header-section-number">3</span> System Context</h1>
-<p>Generalized Notation Notation (GNN) couples a small, declarative text
-language for generative models in the Active Inference lineage to a
-pipeline of source-processing transformations and bounded execution that
-produces validation, visualization, simulation, and analysis artifacts
-<span class="citation" data-cites="gnn2023">(<a href="#ref-gnn2023"
-role="doc-biblioref">Smékal and Friedman 2023</a>)</span>. The language
-gives a model one canonical written form; the pipeline gives that form
-many executable and graphical realizations. This section describes both
-halves of the architecture and the way they meet, and it states the
-mathematical objects the language is obliged to carry — per model kind,
-because the language is not tied to a single shape of generative
-model.</p>
-<h2 data-number="3.1" id="the-gnn-language"><span
-class="header-section-number">3.1</span> The GNN Language</h2>
-<p>A GNN model is a plain-text document organized into named sections
-that together pin down the generative model its author intends. The
-<code>StateSpaceBlock</code> declares the variables of the model and
-their dimensions — hidden states, observations, control factors,
-policies, or the system matrices of a continuous model — establishing
-the shape of every tensor that follows. The <code>Connections</code>
-section records the directed and undirected dependencies among those
-variables, the edges of the underlying factor graph that downstream
-tools read to lay out diagrams and wire up inference. Which family of
-generative model a file declares is decided by the notation the file
-carries, not by its filename or its directory: the declared matrix
-vocabulary is what the pipeline reads to classify the model, as sec. <a
-href="#sec:model_kinds">3.2</a> specifies. The full construct vocabulary
-is catalogued in tbl. <a href="#tbl:gnn_constructs">6</a>.</p>
-<h2 data-number="3.2" id="sec:model_kinds"><span
-class="header-section-number">3.2</span> Model Kinds</h2>
-<p>Every GNN file denotes one generative model, and the language lets
-that model take several distinct mathematical shapes. A file whose
-<code>StateSpaceBlock</code> declares the categorical tensors
-<code>A</code>, <code>B</code>, <code>C</code>, <code>D</code> —
-optionally <code>E</code> — denotes a discrete state-space generative
-model. A file that declares the system matrices <code>F</code>,
-<code>H</code>, <code>Q</code>, <code>R</code> together with a Gaussian
-prior over the initial state (<code>prior_mean</code>,
-<code>prior_cov</code>) denotes a continuous linear-Gaussian state-space
-model. Per-agent and per-level declarations (<code>A_agent1</code>,
-<code>A_level1</code>, …) compose the categorical vocabulary into
-multi-agent and hierarchical structures. A file that declares boundary
-structure only — neither a categorical nor a continuous parameterization
-— is a structural wrapper: it names the model’s interfaces but carries
-no renderable form.</p>
+class="header-section-number">3</span> State-space laws, Bayesian
+inference and control</h1>
+<h2 data-number="3.1"
+id="what-the-model-declares-and-what-the-analyst-asks"><span
+class="header-section-number">3.1</span> What the model declares and
+what the analyst asks</h2>
+<p>Let <span class="math inline">\(z_t\)</span> denote a latent state
+and <span class="math inline">\(y_t\)</span> a reading. A probability
+law <span class="math inline">\(\mu_1\)</span> describes the state at
+the first sample. A transition kernel <span
+class="math inline">\(K_t\)</span> assigns a distribution over the next
+state to each current state and, when present, input <span
+class="math inline">\(u_t\)</span>. An observation kernel <span
+class="math inline">\(L_t\)</span> assigns a distribution over readings
+to the state. For inputs fixed in advance and observations conditionally
+independent given the state trajectory, a first-order model has joint
+law</p>
+<p><span id="eq:state_space"><span class="math display">\[\mathcal
+P(dz_{1:T},dy_{1:T}\mid u_{1:T-1})
+= \mu_1(dz_1)
+\prod_{t=1}^{T} L_t(dy_t\mid z_t)
+\prod_{t=1}^{T-1} K_t(dz_{t+1}\mid
+z_t,u_t).\qquad{(1)}\]</span></span></p>
+<p>Omit the input argument for passive dynamics. At a single time the
+transition product is empty. For feedback, insert an action law
+conditional on the available history after each observation.
+Conditioning the resulting joint distribution on all realised actions
+can convey information about earlier readings. It generally differs from
+prescribing those actions in advance.</p>
+<p>In GNN, <code>StateSpaceBlock</code> names variables and their
+dimensions. <code>Connections</code> records dependencies,
+<code>InitialParameterization</code> supplies values and
+<code>Time</code> declares the clock. An edge alone specifies neither a
+conditional density nor a message update. The model kind gives the
+declared arrays their interpretation. eq. <a
+href="#eq:state_space">1</a> is a mathematical framework for comparing
+those interpretations. The implementation accepts specific
+parameterisations, listed in tbl. <a href="#tbl:model_kinds">1</a>. A
+general probability kernel in a paper does not automatically give a
+backend a sampler.</p>
+<h2 data-number="3.2"
+id="prediction-filtering-and-smoothing-on-one-time-axis"><span
+class="header-section-number">3.2</span> Prediction, filtering and
+smoothing on one time axis</h2>
+<p>Write <span class="math inline">\(\ell_t(y\mid z)\)</span> for the
+observation mass or density relative to a specified reference measure.
+Let <span class="math inline">\(\mu^-_1=\mu_1\)</span>, with no
+transition before the first reading. The following recursion first
+incorporates the reading and then predicts the next state <span
+class="citation" data-cites="sarkka2023">(<a href="#ref-sarkka2023"
+role="doc-biblioref">Särkkä and Svensson 2023</a>, ch. 6)</span>.</p>
+<p><span id="eq:filter"><span class="math display">\[\begin{aligned}
+Z_t &amp;= \int \ell_t(y_t\mid z)\,\mu_t^-(dz),\\
+\mu_t^+(dz) &amp;= \ell_t(y_t\mid z)\,\mu_t^-(dz)/Z_t,\\
+\mu_{t+1}^-(B) &amp;= \int K_t(B\mid z,u_t)\,\mu_t^+(dz).
+\end{aligned}\qquad{(2)}\]</span></span></p>
+<p>Here <span class="math inline">\(B\)</span> is a measurable set, and
+the update requires <span
+class="math inline">\(0&lt;Z_t&lt;\infty\)</span>. If a finite sensor
+assigns zero probability to the observed event, silently replacing its
+posterior with a uniform law would conceal an incompatibility. A
+continuous <span class="math inline">\(Z_t\)</span> is a predictive
+density. It can exceed one and changes under rescaling of the
+observation units. To compare log scores, use a common reference measure
+and account for changes of variables.</p>
+<p>Filtering conditions on the prefix <span
+class="math inline">\(y_{1:t}\)</span>. Smoothing uses later
+observations as well. If the second reading helps distinguish bias from
+position, the smoothed estimate of the first position can differ from
+the first filtered estimate, even with exact arithmetic <span
+class="citation" data-cites="rauch1965">(<a href="#ref-rauch1965"
+role="doc-biblioref">Rauch et al. 1965</a>)</span>. A comparison of two
+programs should therefore specify the time of the state, the last
+observation available and whether the reported quantity is a marginal or
+an entire path.</p>
+<h2 data-number="3.3" id="sec:model_kinds"><span
+class="header-section-number">3.3</span> How declarations determine
+model kinds</h2>
+<p>The categorical vocabulary includes <code>A</code>, <code>B</code>,
+<code>C</code>, <code>D</code> and optional <code>E</code>. A
+linear-Gaussian model declares <code>F</code>, <code>H</code>,
+<code>Q</code>, <code>R</code>, <code>prior_mean</code> and
+<code>prior_cov</code>. Per-agent and per-level names express additional
+structure. A structural wrapper can describe interfaces without
+providing a complete law. tbl. <a href="#tbl:gnn_constructs">6</a>
+relates these declarations to the written sections.</p>
 <p>The pipeline classifies each parsed specification structurally, and
 it does so from typed fields alone: the raw <code>## GNNSection</code>
 value, the declared matrix-key patterns, explicit agent counts, and
@@ -1382,35 +1425,192 @@ parameters</td>
 </tr>
 </tbody>
 </table></div>
-<h3 data-number="3.2.1" id="the-discrete-categorical-kind"><span
-class="header-section-number">3.2.1</span> The Discrete Categorical
-Kind</h3>
-<p>A discrete specification denotes a partially observable Markov
-decision process over a horizon <span class="math inline">\(T\)</span>,
-factorized as in eq. <a href="#eq:generative_model">1</a> following the
-standard formulation <span class="citation"
-data-cites="dacosta2020 smith2022">(<a href="#ref-dacosta2020"
-role="doc-biblioref">Da Costa et al. 2020</a>; <a href="#ref-smith2022"
-role="doc-biblioref">Smith et al. 2022</a>)</span>.</p>
+<h3 data-number="3.3.1"
+id="continuous-states-observed-at-discrete-times"><span
+class="header-section-number">3.3.1</span> Continuous states observed at
+discrete times</h3>
+<p>A file whose <code>StateSpaceBlock</code> declares <code>F</code>,
+<code>H</code>, <code>Q</code>, <code>R</code> together with
+<code>prior_mean</code> and <code>prior_cov</code> denotes a
+continuous-state linear-Gaussian state-space model stepped in discrete
+time: a Gaussian latent state <span class="math inline">\(x_t \in
+\mathbb{R}^n\)</span> evolves linearly, and a Gaussian observation <span
+class="math inline">\(y_t \in \mathbb{R}^m\)</span> reads it out
+linearly.</p>
+<p><span id="eq:lgssm_state"><span class="math display">\[x_1 \sim
+\mathcal{N}(\mu_0,\, \Sigma_0), \qquad x_t = F\, x_{t-1} + u_{t-1} +
+w_t, \qquad w_t \sim \mathcal{N}(0,\, Q)\qquad{(3)}\]</span></span></p>
+<p><span id="eq:lgssm_obs"><span class="math display">\[y_t = H\, x_t +
+v_t, \qquad v_t \sim \mathcal{N}(0,\, R)\qquad{(4)}\]</span></span></p>
+<p>The model takes <span class="math inline">\(w_t\)</span> and <span
+class="math inline">\(v_t\)</span> independent across time and between
+the two processes, and independent of the initial state. Entries within
+a noise vector can be correlated. The passive case has <span
+class="math inline">\(u_t=0\)</span>. The additive input above is in
+state coordinates. An actuator described in other units would require an
+explicit map into those coordinates.</p>
+<p>In the oscillator example,
+<code>input/gnn_files/continuous/damped_oscillator_bias.md</code>, the
+components of <span class="math inline">\(x\)</span> are position,
+velocity and sensor bias. The sampling interval in the source defines a
+discrete transition. A continuous state space does not imply continuous
+time. Write <span class="math inline">\(h\)</span> for the sample
+interval, <span class="math inline">\(k\)</span> for restoring
+acceleration per unit displacement, <span
+class="math inline">\(c\)</span> for damping per unit velocity and <span
+class="math inline">\(\rho\)</span> for the bias persistence per sample.
+The readout and the Euler transition are</p>
+<p><span id="eq:oscillator"><span
+class="math display">\[H=\begin{pmatrix}1&amp;0&amp;1\\0&amp;1&amp;1/2\end{pmatrix},\qquad
+F=\begin{pmatrix}1&amp;h&amp;0\\-hk&amp;1-hc&amp;0\\0&amp;0&amp;\rho\end{pmatrix}.\qquad{(5)}\]</span></span></p>
+<p>The coefficients convert each coordinate to its channel’s units. In
+particular, the second sensor’s bias coefficient converts a bias
+increment into a velocity readout. <code>Q</code> describes variability
+in the next state and <code>R</code> describes variability in the
+measurement. Dropping the off-diagonal entries changes their joint laws
+while preserving every marginal variance.</p>
+<h3 data-number="3.3.2" id="how-one-reading-reshapes-uncertainty"><span
+class="header-section-number">3.3.2</span> How one reading reshapes
+uncertainty</h3>
+<p>Let <span class="math inline">\((m,P)\)</span> be the predicted mean
+and covariance. At the first reading these are <code>prior_mean</code>
+and <code>prior_cov</code>. The observation has covariance <span
+class="math inline">\(S\)</span> and its cross-covariance with the state
+is <span class="math inline">\(PH^\top\)</span>. Gaussian conditioning
+specialises eq. <a href="#eq:filter">2</a> to the Kalman update <span
+class="citation" data-cites="kalman1960 sarkka2023">(<a
+href="#ref-kalman1960" role="doc-biblioref">Kalman 1960</a>; <a
+href="#ref-sarkka2023" role="doc-biblioref">Särkkä and Svensson
+2023</a>)</span>.</p>
+<p><span id="eq:gaussian_update"><span
+class="math display">\[\begin{aligned}
+S &amp;= HPH^\top+R, &amp; KS &amp;= PH^\top,\\
+m^+ &amp;= m+K(y-Hm), &amp; U &amp;= I-KH,\\
+P^+ &amp;= UPU^\top+KRK^\top,\\
+m^-_{\rm next} &amp;= Fm^++u, &amp; P^-_{\rm next} &amp;= FP^+F^\top+Q .
+\end{aligned}\qquad{(6)}\]</span></span></p>
+<p>Here <span class="math inline">\(K\)</span> denotes a gain matrix,
+distinct from the transition kernel <span
+class="math inline">\(K_t\)</span>. Solve the linear system with <span
+class="math inline">\(S\)</span> when it is positive definite. The
+covariance expression follows by writing the estimation error as <span
+class="math inline">\(U(x-m)-Kv\)</span> and expanding its second
+moment. This Joseph form preserves the two positive semidefinite
+contributions explicitly. Singular observations require a separate
+treatment of their support.</p>
+<p>The illustration in fig. <a href="#fig:atlas_landscape">11</a>
+conditions on a chosen reading and marginalises out velocity. The narrow
+direction of the posterior ellipse reflects an accurate measurement of a
+sum. The longer direction records the remaining trade-off between its
+two components. Interpreting a marginal ellipse as a slice at a fixed
+velocity would remove another source of uncertainty.</p>
+<h3 data-number="3.3.3"
+id="how-time-makes-a-hidden-direction-observable"><span
+class="header-section-number">3.3.3</span> How time makes a hidden
+direction observable</h3>
+<p>Write the readout in eq. <a href="#eq:oscillator">5</a> as <span
+class="math inline">\(H=[I\mid b]\)</span>, with <span
+class="math inline">\(b=(1,1/2)^\top\)</span>. Every displacement
+invisible to this readout satisfies <span class="math inline">\(\Delta
+x_{\rm physical}=-b\,\Delta x_{\rm bias}\)</span>. Thus the vector <span
+class="math inline">\(d=(-b^\top,1)^\top\)</span> spans the null space
+of <span class="math inline">\(H\)</span>. Two initial means separated
+by <span class="math inline">\(d\)</span> therefore give the same first
+expected observation. After one transition their difference is <span
+class="math inline">\(HFd\)</span>, which is nonzero. To see why this
+settles the rank question, any vector annihilated by the stacked matrix
+<span class="math inline">\([H^\top,(HF)^\top]^\top\)</span> must first
+be a multiple of <span class="math inline">\(d\)</span>. The second
+block forces that multiple to vanish.</p>
+<p>The first component of <span class="math inline">\(HFd\)</span> is
+<span class="math inline">\(\rho-1-h/2\)</span>. The bias decays while
+the initial velocity difference moves position in the opposite direction
+to the bias increment. This is finite-horizon observability of the
+known, noiseless linear system <span class="citation"
+data-cites="kalman1963">(<a href="#ref-kalman1963"
+role="doc-biblioref">Kalman 1963</a>)</span>. With random disturbances,
+overlapping likelihoods remain. Full rank alone gives no lower bound on
+signal relative to noise. For a counterexample to the rank conclusion,
+replace <span class="math inline">\(F\)</span> by the identity. Every
+repeated measurement then has the same null direction, even if averaging
+reduces sensor noise. Observability under a known parameterisation and
+identification of unknown parameters from data are separate
+questions.</p>
+<p>The kind also carries an optional closed-loop control structure. When
+a specification declares <code>goal_mean</code> (<span
+class="math inline">\(\mu^\star\)</span>, the preferred state) and
+<code>control_gain</code> (<span class="math inline">\(k\)</span>, a
+scalar proportional gain) alongside a control input <span
+class="math inline">\(u_t\)</span>, the rendered model closes the loop
+on beliefs: the controller steers the filtered posterior mean toward the
+preferred state.</p>
+<p><span id="eq:closed_loop"><span class="math display">\[u_t \;=\; k
+\,\bigl(\mu^\star - \mu_t\bigr), \qquad \mu_t = \mathbb{E}\!\left[x_t
+\,\middle|\, y_{1:t}\right]\qquad{(7)}\]</span></span></p>
+<p>This is how
+<code>input/gnn_files/continuous/continuous_navigation.md</code> is
+built: a two-dimensional navigator whose position persists between steps
+(<span class="math inline">\(F = I\)</span>), whose observation is a
+noisy identity readout of that position, and whose control input pushes
+the believed position toward <code>goal_mean</code> with gain
+<code>control_gain</code>. Examples of passive models include
+<code>predictive_coding_agent.md</code> and
+<code>stochastic_dynamics.md</code> filter without steering. In total
+the corpus ships 10 continuous linear-Gaussian exemplars in the
+continuous family folder. Symbolically the kind reuses letters the
+discrete vocabulary already claims — most prominently <code>F</code>,
+which names the state-transition matrix here and the variational free
+energy in eq. <a href="#eq:vfe">13</a> — and sec. <a
+href="#sec:symbols_glossary">9</a> resolves that collision by scoping
+each symbol table to its kind.</p>
+<h3 data-number="3.3.4"
+id="finite-states-with-and-without-a-decision-problem"><span
+class="header-section-number">3.3.4</span> Finite states with and
+without a decision problem</h3>
+<p>For categorical states, write <span
+class="math inline">\(a_t\)</span> for a vector of filtered masses. With
+a fixed action <span class="math inline">\(k\)</span>, prediction is
+<span class="math inline">\(B^{(k)}a_t\)</span>. If every step uses the
+same transition and there is no choice of action, this is the forward
+recursion of a hidden Markov model <span class="citation"
+data-cites="rabiner1989">(<a href="#ref-rabiner1989"
+role="doc-biblioref">Rabiner 1989</a>)</span>. The supplied
+<code>hmm_baseline.md</code> and <code>markov_chain.md</code> fixtures
+are useful for separating observation and transition assumptions. In the
+binary example on the opening pages only the first observation is
+conditioned upon. No transition or preference is needed for that
+calculation.</p>
+<p>A decision problem adds admissible actions, an information pattern
+and a criterion for choosing among them <span class="citation"
+data-cites="kaelbling1998">(<a href="#ref-kaelbling1998"
+role="doc-biblioref">Kaelbling et al. 1998</a>)</span>. For the
+particular Active Inference convention below, draw an open-loop policy
+<span class="math inline">\(\pi\)</span> independently of the initial
+state. Its action at each step selects the corresponding transition
+slice <span class="citation" data-cites="dacosta2020 smith2022">(<a
+href="#ref-dacosta2020" role="doc-biblioref">Da Costa et al. 2020</a>;
+<a href="#ref-smith2022" role="doc-biblioref">Smith et al.
+2022</a>)</span>.</p>
 <p><span id="eq:generative_model"><span
-class="math display">\[P(o_{1:T},\, s_{1:T},\, \pi) \;=\; P(\pi)\;
-P(s_1) \prod_{t=1}^{T} P(o_t \mid s_t) \prod_{t=2}^{T} P(s_t \mid
-s_{t-1},\, \pi)\qquad{(1)}\]</span></span></p>
+class="math display">\[P(o_{1:T},s_{1:T},\pi)=P(\pi)\,P(s_1)
+\prod_{t=1}^T P(o_t\mid s_t)
+\prod_{t=1}^{T-1} P(s_{t+1}\mid
+s_t,u_t(\pi)).\qquad{(8)}\]</span></span></p>
 <p>The <code>A</code>, <code>B</code>, and <code>D</code> declarations
 specify the observation likelihood, controlled transition, and
-initial-state prior in eq. <a href="#eq:generative_model">1</a>. The
+initial-state prior in eq. <a href="#eq:generative_model">8</a>. The
 remaining factor, <span class="math inline">\(P(\pi)\)</span>, can be
 supplied by the optional policy habit vector <code>E</code>. The
 <code>C</code> declaration supplies preferences for policy evaluation.
 The <code>A</code> matrix is a column-stochastic map from hidden states
 to observation outcomes, given in eq. <a
-href="#eq:likelihood">2</a>.</p>
+href="#eq:likelihood">9</a>.</p>
 <p><span id="eq:likelihood"><span class="math display">\[P(o_t = i \mid
 s_t = j) \;=\; A_{ij}, \qquad \sum_i A_{ij} =
-1\qquad{(2)}\]</span></span></p>
+1\qquad{(9)}\]</span></span></p>
 <p>The <code>B</code> matrix is the controlled transition dynamics: one
 column-stochastic slice per action, as in eq. <a
-href="#eq:transition">3</a>. The canonical reading of the tensor is
+href="#eq:transition">10</a>. The canonical reading of the tensor is
 column-stochastic, <code>B[next_state][previous_state][action]</code>,
 matching the convention of the discrete message-passing libraries the
 pipeline targets <span class="citation" data-cites="heins2022">(<a
@@ -1420,28 +1620,32 @@ orientation and can transpose row-stochastic textbook literals on
 request, as described in sec. <a href="#sec:methods">4</a>.</p>
 <p><span id="eq:transition"><span class="math display">\[P(s_{t+1} = i
 \mid s_t = j,\, u_t = k) \;=\; B^{(k)}_{ij}, \qquad \sum_i B^{(k)}_{ij}
-= 1\qquad{(3)}\]</span></span></p>
+= 1\qquad{(10)}\]</span></span></p>
 <p>The <code>C</code> vector holds log-preferences over observations,
 which enter inference as the biased outcome distribution of eq. <a
-href="#eq:preference">4</a>; the <code>D</code> vector is the prior over
-initial hidden states, eq. <a href="#eq:prior">5</a>.</p>
+href="#eq:preference">11</a>; the <code>D</code> vector is the prior
+over initial hidden states, eq. <a href="#eq:prior">12</a>.</p>
 <p><span id="eq:preference"><span class="math display">\[\tilde{P}(o_t =
 i) \;=\; \sigma(C)_i \;=\; \frac{\exp C_i}{\sum_j \exp
-C_j}\qquad{(4)}\]</span></span></p>
+C_j}\qquad{(11)}\]</span></span></p>
 <p><span id="eq:prior"><span class="math display">\[P(s_1 = i) \;=\;
-D_i, \qquad \sum_i D_i = 1\qquad{(5)}\]</span></span></p>
-<p>Given those factors, perception is approximate Bayesian inference: a
-variational posterior <span class="math inline">\(Q(s)\)</span> is
-fitted by minimizing the variational free energy of eq. <a
-href="#eq:vfe">6</a>, which decomposes into a complexity term and an
-accuracy term <span class="citation" data-cites="friston2010">(<a
-href="#ref-friston2010" role="doc-biblioref">Friston
-2010</a>)</span>.</p>
+D_i, \qquad \sum_i D_i = 1\qquad{(12)}\]</span></span></p>
+<h3 data-number="3.3.5" id="what-is-varied-predicted-or-preferred"><span
+class="header-section-number">3.3.5</span> What is varied, predicted or
+preferred?</h3>
+<p>Exact enumeration is available for a small model. With a restricted
+variational family one may instead choose <span
+class="math inline">\(Q(s)\)</span> by minimising variational free
+energy for the observed <span class="math inline">\(o\)</span> <span
+class="citation" data-cites="friston2010 blei2017">(<a
+href="#ref-friston2010" role="doc-biblioref">Friston 2010</a>; <a
+href="#ref-blei2017" role="doc-biblioref">Blei et al. 2017</a>)</span>.
+Expanding the joint density gives complexity minus accuracy.</p>
 <p><span id="eq:vfe"><span class="math display">\[F[Q] \;=\;
 \underbrace{D_{\mathrm{KL}}\!\left[\,Q(s) \,\|\,
 P(s)\,\right]}_{\text{complexity}} \;-\;
 \underbrace{\mathbb{E}_{Q(s)}\!\left[\ln P(o \mid
-s)\right]}_{\text{accuracy}}\qquad{(6)}\]</span></span></p>
+s)\right]}_{\text{accuracy}}\qquad{(13)}\]</span></span></p>
 <p>Policy evaluation uses the expected free energy of predicted future
 observations and states. For a decision at time <span
 class="math inline">\(t\)</span>, the contribution <span
@@ -1451,7 +1655,7 @@ and expected log-preference <span class="citation"
 data-cites="dacosta2020">(<a href="#ref-dacosta2020"
 role="doc-biblioref">Da Costa et al. 2020</a>)</span>. The horizon score
 <span class="math inline">\(G(\pi)\)</span> in eq. <a
-href="#eq:efe">7</a> sums those contributions over <span
+href="#eq:efe">14</a> sums those contributions over <span
 class="math inline">\(\tau=t+1,\ldots,T\)</span>.</p>
 <p><span id="eq:efe"><span class="math display">\[\begin{aligned}
 G_\tau(\pi) &amp;= -\underbrace{\mathbb{E}_{Q(o_\tau,\, s_\tau \mid
@@ -1460,12 +1664,12 @@ G_\tau(\pi) &amp;= -\underbrace{\mathbb{E}_{Q(o_\tau,\, s_\tau \mid
 &amp;\quad - \underbrace{\mathbb{E}_{Q(o_\tau \mid \pi)}\!\left[\ln
 \tilde{P}(o_\tau)\right]}_{\text{pragmatic value}}, \\
 G(\pi) &amp;= \sum_{\tau=t+1}^{T} G_\tau(\pi).
-\end{aligned}\qquad{(7)}\]</span></span></p>
+\end{aligned}\qquad{(14)}\]</span></span></p>
 <p>In this formulation, the posterior combines the habit prior <span
 class="math inline">\(E_\pi\)</span> with the score scaled by policy
 precision <span class="math inline">\(\gamma&gt;0\)</span>, using a
 uniform prior when no habits are specified. The softmax in eq. <a
-href="#eq:policy">8</a> is over candidate policies. A policy specifies
+href="#eq:policy">15</a> is over candidate policies. A policy specifies
 future actions, and the policy posterior induces a distribution over the
 current action <span class="math inline">\(u_t\)</span>. The generated
 factored RxInfer example scores single actions, for which the policy and
@@ -1474,7 +1678,7 @@ used for each run.</p>
 <p><span id="eq:policy"><span class="math display">\[Q(\pi) \;=\;
 \frac{E_\pi \exp\!\left[-\gamma G(\pi)\right]}{\sum_{\pi&#39;}
 E_{\pi&#39;} \exp\!\left[-\gamma
-G(\pi&#39;)\right]}\qquad{(8)}\]</span></span></p>
+G(\pi&#39;)\right]}\qquad{(15)}\]</span></span></p>
 <p>The discrete categorical kind is the language’s original and most
 densely exercised target: 30 of the 40 exemplar specifications in the
 corpus are discrete-state. The discrete family folder holds the kind’s
@@ -1486,16 +1690,16 @@ core set — from minimal <code>markov_chain.md</code> and
 populate the basics, precision, structured, gridworld, and scaling-study
 corpora. The kind composes upward as well: multiple independent state
 factors (a factored model), per-level and per-agent matrix declarations
-(sec. <a href="#sec:structural_variants">3.2.4</a>), and Dirichlet
+(sec. <a href="#sec:structural_variants">3.3.7</a>), and Dirichlet
 priors that turn a declared matrix into a learned latent (sec. <a
 href="#sec:limitations_next_steps">7</a>) are all extensions of this
 same categorical substrate.</p>
 <p>Recent work continues to refine how expected-free-energy objectives
 relate to variational inference and to alternative but equivalent
 formulations, which is why GNN keeps the objects of eq. <a
-href="#eq:generative_model">1</a> through eq. <a href="#eq:policy">8</a>
-explicit in the notation rather than burying them in backend-specific
-code <span class="citation"
+href="#eq:generative_model">8</a> through eq. <a
+href="#eq:policy">15</a> explicit in the notation rather than burying
+them in backend-specific code <span class="citation"
 data-cites="champion2024reframingEfe nuijten2026typeInference nuijten2026efePlanningVariational">(<a
 href="#ref-champion2024reframingEfe" role="doc-biblioref">Champion et
 al. 2024</a>; <a href="#ref-nuijten2026typeInference"
@@ -1512,106 +1716,49 @@ once human-readable, diffable under version control, and unambiguous to
 a parser — the property that makes the declared source contract
 inspectable; numerical replay also depends on the chosen inference and
 runtime configuration.</p>
-<h3 data-number="3.2.2"
-id="three-distinct-free-energy-functionals"><span
-class="header-section-number">3.2.2</span> Three distinct free energy
-functionals</h3>
+<h3 data-number="3.3.6"
+id="when-two-future-contributions-coincide"><span
+class="header-section-number">3.3.6</span> When two future contributions
+coincide</h3>
 <p>The Step 10 vocabulary distinguishes
 <code>VariationalFreeEnergy</code> (VFE),
 <code>ExpectedFreeEnergy</code> (EFE) and
 <code>GeneralizedFreeEnergy</code> (GFE). For fixed observations with
-positive evidence, eq. <a href="#eq:vfe">6</a> bounds negative log
+positive evidence, eq. <a href="#eq:vfe">13</a> bounds negative log
 evidence from above. The prospective score in eq. <a
-href="#eq:efe">7</a> uses predictive beliefs. A backend that maximizes a
-negative score must declare its sign, preference scale and information
+href="#eq:efe">14</a> uses predictive beliefs. A backend that maximizes
+a negative score must declare its sign, preference scale and information
 terms before its output can be compared with that score.</p>
-<p>For a finite GFE example following <span class="citation"
+<p>For a finite GFE example following the future risk and ambiguity
+decomposition of <span class="citation"
 data-cites="parr2019generalised">(<a href="#ref-parr2019generalised"
-role="doc-biblioref">Parr and Friston 2019</a>, eqs. 19–20)</span>, fix
-a policy and a future step. Let <span class="math inline">\(r\)</span>
-be the predicted state law, <span class="math inline">\(q\)</span> a
-candidate state law, <span class="math inline">\(A\)</span> the
-likelihood and <span class="math inline">\(c\)</span> a preferred
-outcome law. Use natural logarithms and assume <span
-class="math inline">\(q\)</span> has support within that of <span
-class="math inline">\(r\)</span> and <span
+role="doc-biblioref">Parr and Friston 2019</a>)</span>, fix a policy and
+a future step. Let <span class="math inline">\(r\)</span> be the
+predicted state law, <span class="math inline">\(q\)</span> a candidate
+state law, <span class="math inline">\(A\)</span> the likelihood and
+<span class="math inline">\(c\)</span> a preferred outcome law. Use
+natural logarithms and assume <span class="math inline">\(q\)</span> has
+support within that of <span class="math inline">\(r\)</span> and <span
 class="math inline">\(Aq\)</span> within that of <span
 class="math inline">\(c\)</span>. The future contribution is</p>
 <p><span id="eq:gfe_future"><span class="math display">\[J_{\pi,\tau}(q)
 = D_{\mathrm{KL}}(q\|r)
 + D_{\mathrm{KL}}(Aq\|c) + \sum_s q(s) H(A_{\cdot
-s}).\qquad{(9)}\]</span></span></p>
+s}).\qquad{(16)}\]</span></span></p>
 <p>The first term measures state complexity. Risk and ambiguity use the
 candidate <span class="math inline">\(q\)</span>. At <span
 class="math inline">\(q=r\)</span>, with the same likelihood and
 preferences, this contribution equals the corresponding EFE term in
-eq. <a href="#eq:efe">7</a> when the information term uses the
+eq. <a href="#eq:efe">14</a> when the information term uses the
 conditional law induced by <span class="math inline">\(r\)</span> and
 <span class="math inline">\(A\)</span>. The full GFE also combines
 observed contributions and future contributions under the policy weights
 and includes the divergence of those weights from the policy prior. An
 ontology annotation identifies the objective. It makes no assertion that
 a backend evaluates it.</p>
-<h3 data-number="3.2.3" id="the-continuous-linear-gaussian-kind"><span
-class="header-section-number">3.2.3</span> The Continuous
-Linear-Gaussian Kind</h3>
-<p>A file whose <code>StateSpaceBlock</code> declares <code>F</code>,
-<code>H</code>, <code>Q</code>, <code>R</code> together with
-<code>prior_mean</code> and <code>prior_cov</code> denotes a
-continuous-state linear-Gaussian state-space model stepped in discrete
-time: a Gaussian latent state <span class="math inline">\(x_t \in
-\mathbb{R}^n\)</span> evolves linearly, and a Gaussian observation <span
-class="math inline">\(y_t \in \mathbb{R}^m\)</span> reads it out
-linearly.</p>
-<p><span id="eq:lgssm_state"><span class="math display">\[x_1 \sim
-\mathcal{N}(\mu_0,\, \Sigma_0), \qquad x_t = F\, x_{t-1} + u_{t-1} +
-w_t, \qquad w_t \sim \mathcal{N}(0,\, Q)\qquad{(10)}\]</span></span></p>
-<p><span id="eq:lgssm_obs"><span class="math display">\[y_t = H\, x_t +
-v_t, \qquad v_t \sim \mathcal{N}(0,\, R)\qquad{(11)}\]</span></span></p>
-<p>Here <code>F</code> is the state-transition matrix, <code>H</code>
-the observation matrix, <code>Q</code> the process-noise covariance, and
-<code>R</code> the observation-noise covariance; <code>prior_mean</code>
-(<span class="math inline">\(\mu_0\)</span>) and <code>prior_cov</code>
-(<span class="math inline">\(\Sigma_0\)</span>) fix the Gaussian prior
-over the initial state, so the model’s randomness is declared entirely
-in its parameterization rather than in categorical tables. The shape
-contract mirrors the semantics: <code>prior_mean</code> must carry
-exactly <span class="math inline">\(n\)</span> entries, and
-<code>Q</code>, <code>R</code>, and <code>prior_cov</code> must be <span
-class="math inline">\(n \times n\)</span>, <span class="math inline">\(m
-\times m\)</span>, and <span class="math inline">\(n \times n\)</span>
-respectively — a mismatch is a validation-time diagnostic in the
-notation, not a runtime surprise inside a numerical backend.</p>
-<p>The kind also carries an optional closed-loop control structure. When
-a specification declares <code>goal_mean</code> (<span
-class="math inline">\(\mu^\star\)</span>, the preferred state) and
-<code>control_gain</code> (<span class="math inline">\(k\)</span>, a
-scalar proportional gain) alongside a control input <span
-class="math inline">\(u_t\)</span>, the rendered model closes the loop
-on beliefs: the controller steers the filtered posterior mean toward the
-preferred state.</p>
-<p><span id="eq:closed_loop"><span class="math display">\[u_t \;=\; k
-\,\bigl(\mu^\star - \mu_t\bigr), \qquad \mu_t = \mathbb{E}\!\left[x_t
-\,\middle|\, y_{1:t}\right]\qquad{(12)}\]</span></span></p>
-<p>This is how
-<code>input/gnn_files/continuous/continuous_navigation.md</code> is
-built: a two-dimensional navigator whose position persists between steps
-(<span class="math inline">\(F = I\)</span>), whose observation is a
-noisy identity readout of that position, and whose control input pushes
-the believed position toward <code>goal_mean</code> with gain
-<code>control_gain</code>. The other continuous exemplars are passive:
-<code>predictive_coding_agent.md</code> and
-<code>stochastic_dynamics.md</code> filter without steering. In total
-the corpus ships 10 continuous linear-Gaussian exemplars in the
-continuous family folder. Symbolically the kind reuses letters the
-discrete vocabulary already claims — most prominently <code>F</code>,
-which names the state-transition matrix here and the variational free
-energy in eq. <a href="#eq:vfe">6</a> — and sec. <a
-href="#sec:symbols_glossary">9</a> resolves that collision by scoping
-each symbol table to its kind.</p>
-<h3 data-number="3.2.4" id="sec:structural_variants"><span
-class="header-section-number">3.2.4</span> Multi-Agent, Hierarchical,
-and Structural Kinds</h3>
+<h3 data-number="3.3.7" id="sec:structural_variants"><span
+class="header-section-number">3.3.7</span> Composing agents, levels and
+factors</h3>
 <p>The remaining kinds are structural compositions of the two
 parameterization vocabularies above, and the classifier recognizes each
 by its declared key pattern rather than by convention.</p>
@@ -1679,9 +1826,9 @@ above — rather than as a separately renderable kind. The corpus
 directory is part of the tree so that autonomous runs have a bounded,
 inspectable home, and its emptiness is a fact of the current release
 rather than an omission of the documentation.</p>
-<h3 data-number="3.2.5" id="reading-exemplars-by-kind"><span
-class="header-section-number">3.2.5</span> Reading Exemplars by
-Kind</h3>
+<h3 data-number="3.3.8" id="how-to-recognise-the-model-in-a-file"><span
+class="header-section-number">3.3.8</span> How to recognise the model in
+a file</h3>
 <p>Each kind is best understood through a specification that exercises
 it, and the corpus pairs every kind with at least one canonical
 exemplar. Reading one file per kind side by side makes the
@@ -1693,23 +1840,24 @@ controllable one-factor POMDP. Its <code>StateSpaceBlock</code> declares
 <code>A[3,3]</code>, <code>B[3,3,3]</code>, <code>C[3]</code>,
 <code>D[3]</code>, and <code>E[3]</code> — one observation modality, one
 hidden-state factor, and three actions — and every tensor of eq. <a
-href="#eq:generative_model">1</a> through eq. <a href="#eq:policy">8</a>
-is present by name: <code>A</code> carries the likelihood mapping,
-<code>B</code> carries the controlled transitions in the canonical
-column-stochastic slice order, <code>C</code> holds log-preferences,
-<code>D</code> the initial-state prior, and <code>E</code> the habit
-prior. The <code>Connections</code> section then wires the inference
-cycle explicitly — <code>D&gt;s</code> conditions the initial belief,
-<code>s-A</code> ties states to observations, <code>C&gt;G</code> and
-<code>E&gt;π</code> feed preference and habit into policy scoring, and
-<code>π&gt;u</code> closes the loop from policy to action — so the file
-reads as a literal transcription of eq. <a href="#eq:vfe">6</a> and
-eq. <a href="#eq:efe">7</a> into declared variables and edges.</p>
+href="#eq:generative_model">8</a> through eq. <a
+href="#eq:policy">15</a> is present by name: <code>A</code> carries the
+likelihood mapping, <code>B</code> carries the controlled transitions in
+the canonical column-stochastic slice order, <code>C</code> holds
+log-preferences, <code>D</code> the initial-state prior, and
+<code>E</code> the habit prior. The <code>Connections</code> section
+then wires the inference cycle explicitly — <code>D&gt;s</code>
+conditions the initial belief, <code>s-A</code> ties states to
+observations, <code>C&gt;G</code> and <code>E&gt;π</code> feed
+preference and habit into policy scoring, and <code>π&gt;u</code> closes
+the loop from policy to action — so the file reads as a literal
+transcription of eq. <a href="#eq:vfe">13</a> and eq. <a
+href="#eq:efe">14</a> into declared variables and edges.</p>
 <p>The continuous canonical is
 <code>input/gnn_files/continuous/continuous_navigation.md</code> (eq. <a
-href="#eq:lgssm_state">10</a> through eq. <a
-href="#eq:closed_loop">12</a>). Its <code>StateSpaceBlock</code>
-declares no categorical tensors at all: <code>x[2,1]</code> and
+href="#eq:lgssm_state">3</a> through eq. <a
+href="#eq:closed_loop">7</a>). Its <code>StateSpaceBlock</code> declares
+no categorical tensors at all: <code>x[2,1]</code> and
 <code>y[2,1]</code> are the Gaussian state and observation,
 <code>F[2,2]</code>, <code>H[2,2]</code>, <code>Q[2,2]</code>, and
 <code>R[2,2]</code> carry the linear dynamics and noise,
@@ -1720,12 +1868,10 @@ initial belief, and <code>goal_mean[2]</code> and
 identity dynamics and identity readout, diagonal process and observation
 noise, a prior centered on the origin, a preferred position, and the
 proportional gain — and the <code>Equations</code> section restates
-eq. <a href="#eq:lgssm_state">10</a>, eq. <a
-href="#eq:lgssm_obs">11</a>, and eq. <a href="#eq:closed_loop">12</a> as
-the model’s declared dynamics. Nothing about the file is a discretized
-stand-in for a POMDP; it is a linear-Gaussian model by declaration,
-which is what lets the classifier label it <code>CONTINUOUS</code> and
-the continuous-capable backends render it natively.</p>
+eq. <a href="#eq:lgssm_state">3</a>, eq. <a href="#eq:lgssm_obs">4</a>,
+and eq. <a href="#eq:closed_loop">7</a> as the model’s declared
+dynamics. The continuous renderer can preserve the declared state
+coordinates and noise laws directly.</p>
 <p>The composed kinds show their structure in their key names.
 <code>input/gnn_files/multiagent/stigmergic_swarm.md</code> declares
 <code>A_agent1[4,9]</code>, <code>B_agent1[9,9,4]</code>,
@@ -1744,9 +1890,10 @@ through RxInfer.jl. In every case the classification is a mechanical
 reading of the declared names, which is the property that keeps the
 taxonomy honest: a file is its kind because of what it declares, not
 because of where it sits.</p>
-<h3 data-number="3.2.6" id="what-the-kind-classification-governs"><span
-class="header-section-number">3.2.6</span> What the Kind Classification
-Governs</h3>
+<h3 data-number="3.3.9"
+id="what-classification-licenses-a-backend-to-do"><span
+class="header-section-number">3.3.9</span> What classification licenses
+a backend to do</h3>
 <p>The classification is not an annotation a report displays and
 forgets; it governs observable pipeline behavior at each stage that
 touches a model. At the render step, the per-framework receipts group
@@ -1774,8 +1921,9 @@ declared vocabulary alone — tbl. <a href="#tbl:model_kinds">1</a> is the
 key — and expect to match what the pipeline recorded, which is what
 makes the kind taxonomy a checkable claim rather than a documentation
 convention.</p>
-<h2 data-number="3.3" id="the-processing-pipeline"><span
-class="header-section-number">3.3</span> The Processing Pipeline</h2>
+<h2 data-number="3.4" id="dependencies-between-processing-steps"><span
+class="header-section-number">3.4</span> Dependencies between processing
+steps</h2>
 <p>The pipeline is a fixed sequence of 25 numbered steps, 0–24, each a
 self-contained stage that consumes the artifacts of its predecessors and
 writes typed outputs for those that follow. Early steps parse and
@@ -1800,7 +1948,7 @@ of <code>src/gnn/STEP_INDEX.md</code>, which mirrors the live step
 registry. Parsing (Step 3) precedes many later steps. Optional artifact
 enrichments are documented separately and are not shown as required
 edges. The figure is generated from <code>src/gnn/STEP_INDEX.md</code>
-at commit <code>7b21c38ae</code>; its footer restates the step count,
+at commit <code>2b527ac14</code>; its footer restates the step count,
 the number of required prerequisites, and the layout rule.</figcaption>
 </figure>
 <p>The per-step responsibilities are enumerated in tbl. <a
@@ -1956,7 +2104,7 @@ describes.</caption>
 </table></div>
 <p>This staged design keeps the architecture modular. The implementation
 is organized into 45 source packages, one cluster of responsibilities
-per concern, and is documented across 705 documentation files so that
+per concern, and is documented across 706 documentation files so that
 each step’s contract, inputs, and outputs are specified independently of
 the others. New backends or analyses attach to the graph by declaring
 their dependencies rather than by editing a monolith, and deterministic
@@ -1967,11 +2115,13 @@ versions, dtype, and random seed, while run identifiers and timestamps
 may differ. The pipeline is kind-agnostic in its plumbing and kind-aware
 at its edges: parsing, validation, and export operate on whatever the
 file declares, while the rendering and execution steps consult the
-classification of sec. <a href="#sec:model_kinds">3.2</a> to decide
+classification of sec. <a href="#sec:model_kinds">3.3</a> to decide
 which backends a given model can reach and record, explicitly, the ones
 it cannot.</p>
-<h2 data-number="3.4" id="the-triple-play"><span
-class="header-section-number">3.4</span> The Triple Play</h2>
+<h2 data-number="3.5"
+id="the-triple-play-links-text-graphics-and-executable-programs"><span
+class="header-section-number">3.5</span> The Triple Play links text,
+graphics and executable programs</h2>
 <p>The reason for separating a single written language from a
 multi-stage pipeline is the design goal GNN calls the Triple Play: one
 model specification, three coordinated modes of existence. The same GNN
@@ -1995,7 +2145,7 @@ projections. The executable node summarizes 12 of 12 registered render
 targets with implemented Step 12 execution adapters and previews three
 by name; execution depends on runtime readiness, admitted model kind,
 and a successful source-bound run receipt. Counts are producer tokens at
-commit <code>7b21c38ae</code>, and the panel is generated by
+commit <code>2b527ac14</code>, and the panel is generated by
 <code>scripts/manuscript_fig_triple_play.py</code>. Take-away: a model
 is authored once and then read, seen, and run from that single
 source.</figcaption>
@@ -2028,7 +2178,8 @@ outcomes for the selected model.</p>
 <hr />
 
 <h1 data-number="4" id="sec:methods"><span
-class="header-section-number">4</span> Methods</h1>
+class="header-section-number">4</span> From written assumptions to
+executable models</h1>
 <p>The GeneralizedNotationNotation (GNN) method carries a plain-text
 model specification through source-processing transformations, bounded
 execution, and reporting. Parsing and code generation can be
@@ -2043,9 +2194,10 @@ pipeline’s plumbing is kind-agnostic, but rendering and execution are
 kind-aware by design. Every quantity reported in this section is
 produced from the live repository rather than asserted by hand; the
 closing subsection makes that contract explicit.</p>
-<h2 data-number="4.1" id="parsing-and-multi-format-export"><span
-class="header-section-number">4.1</span> Parsing and Multi-Format
-Export</h2>
+<h2 data-number="4.1"
+id="parsing-declarations-and-checking-exported-representations"><span
+class="header-section-number">4.1</span> Parsing declarations and
+checking exported representations</h2>
 <p>The pipeline begins by ingesting GNN model files written in the
 plain-text notation. Parsing (step 3) reads each specification, builds
 an internal model representation, and re-emits it across a family of
@@ -2053,7 +2205,7 @@ structured export formats so that downstream tools, and human readers,
 can consume the same model through whichever serialization they prefer.
 The corpus that exercises this stage spans 40 example model files
 organized into 12 curated corpora, and it spans the model kinds of
-sec. <a href="#sec:model_kinds">3.2</a>: minimal perception fixtures
+sec. <a href="#sec:model_kinds">3.3</a>: minimal perception fixtures
 used to test the parser, discrete categorical agents, continuous
 linear-Gaussian state-space models, multi-agent swarms, hierarchical
 two-level compositions, and the scaling-study corpus that grows a single
@@ -2070,7 +2222,7 @@ authored once becomes immediately available as a typed object, a
 normalized text form, and machine-readable serializations without any
 manual re-encoding — and because the typed object carries the declared
 matrix vocabulary verbatim, the kind classification of sec. <a
-href="#sec:model_kinds">3.2</a> is computed from the parse result rather
+href="#sec:model_kinds">3.3</a> is computed from the parse result rather
 than re-derived downstream.</p>
 <h3 data-number="4.1.1" id="what-a-round-trip-can-conceal"><span
 class="header-section-number">4.1.1</span> What a round trip can
@@ -2091,6 +2243,16 @@ finite types. Isabelle can constrain the domain of a partial map. Maxima
 records an ordered list of axis sizes. These encodings make different
 commitments about types. None of these declarations alone enforces
 nonnegativity, unit column sums or the interpretation of the axes.</p>
+<p>The oscillator supplies a complementary test. A transposed
+rectangular <span class="math inline">\(H\)</span> changes shape and is
+easy to reject. A transposed square <span
+class="math inline">\(F\)</span> retains its shape. For a unit
+displacement in the position coordinate, the predicted change in
+velocity reads the first column of <span
+class="math inline">\(F\)</span>. The transposed implementation instead
+uses the first row. A test starting only at the zero state would miss
+this error in the predicted mean. Coordinate probes expose it before
+comparing trajectories.</p>
 <p>There is a separate ambiguity at input. A row with a singleton first
 axis can contain the same ordered numbers as a vector. We resolve that
 ambiguity using a compatible numeric declaration. A symbolic extent
@@ -2099,9 +2261,10 @@ The visualization fallback retains the parsed values separately from the
 flat sample used for display. This matters for a one-observation
 likelihood, where dropping the row axis hides the distinction between a
 conditional table and a vector of state weights.</p>
-<h2 data-number="4.2" id="type-checking-and-validation"><span
-class="header-section-number">4.2</span> Type Checking and
-Validation</h2>
+<h2 data-number="4.2"
+id="validating-shapes-axis-order-and-covariance-assumptions"><span
+class="header-section-number">4.2</span> Validating shapes, axis order
+and covariance assumptions</h2>
 <p>A successful parse establishes the model structure. In a run that
 selects type checking and validation (steps 5 and 6), those stages check
 whether state spaces, observation modalities, control factors, and their
@@ -2115,7 +2278,7 @@ canonical reading is column-stochastic,
 convention <span class="citation" data-cites="heins2022">(<a
 href="#ref-heins2022" role="doc-biblioref">Heins et al. 2022</a>)</span>
 and the transition semantics fixed by eq. <a
-href="#eq:transition">3</a>, and the check records every tensor’s
+href="#eq:transition">10</a>, and the check records every tensor’s
 detected orientation in its receipt. A row-stochastic textbook literal —
 the transpose of the canonical layout — is flagged with the tensor,
 state factor, and flipped slice indices named, and the opt-in
@@ -2123,8 +2286,8 @@ state factor, and flipped slice indices named, and the opt-in
 order at load time instead of failing them, recording the transposition
 per tensor.</p>
 <p>For a continuous linear-Gaussian specification, validation enforces
-the Gaussian shape contract of eq. <a href="#eq:lgssm_state">10</a> and
-eq. <a href="#eq:lgssm_obs">11</a>: <code>prior_mean</code> must carry
+the Gaussian shape contract of eq. <a href="#eq:lgssm_state">3</a> and
+eq. <a href="#eq:lgssm_obs">4</a>: <code>prior_mean</code> must carry
 exactly as many entries as the latent state, <code>Q</code> and
 <code>prior_cov</code> must be square in the state dimension, and
 <code>R</code> must be square in the observation dimension. A covariance
@@ -2135,14 +2298,21 @@ optional closed-loop declarations are checked as a pair, since a
 <code>goal_mean</code> without a <code>control_gain</code> (or the
 reverse) is an incomplete control structure rather than a passive
 model.</p>
+<p>A shape check alone permits indefinite covariance matrices. For the
+opening example we separately check symmetry and strict positive
+definiteness. This is a convenient sufficient condition for the plotted
+calculation. A deterministic coordinate can legitimately have zero
+variance in another model. Such a case needs a declared support and a
+solver that admits singular covariances.</p>
 <p>Select the type-checking and validation stages explicitly to obtain
 their receipts. A render-only selection resolves the parsing dependency
 and applies the selected backend’s own model admission checks during
 rendering. Execution and analysis retain their own validation and
 source-bound receipts.</p>
-<h2 data-number="4.3" id="rendering-to-multiple-backends"><span
-class="header-section-number">4.3</span> Rendering to Multiple
-Backends</h2>
+<h2 data-number="4.3"
+id="how-renderers-translate-a-model-into-backend-code"><span
+class="header-section-number">4.3</span> How renderers translate a model
+into backend code</h2>
 <p>The rendering stage turns an admitted specification into
 backend-specific code or descriptions for 12 registered targets — PyMDP,
 RxInfer.jl, ActiveInference.jl, JAX, DisCoPy, PyTorch, NumPyro, Stan,
@@ -2334,26 +2504,18 @@ compares — is summarized in fig. <a href="#fig:backend_matrix">4</a>;
 the family-by-backend coverage itself is shown in fig. <a
 href="#fig:family_matrix">6</a>.</p>
 <figure id="fig:backend_matrix">
-<a class="figure-full-size-link" href="../figures/gnn_backend_capability_matrix.png" target="_blank" rel="noopener" aria-label="Open full-size Figure 4, The GNN rendering backend registry as a table: one row per registered backend, with its…"><img src="../figures/gnn_backend_capability_matrix.png"
+<a class="figure-full-size-link" href="../figures/gnn_backend_capability_matrix.png" target="_blank" rel="noopener" aria-label="Open full-size Figure 4, A row records a backend’s language, implementation directory"><img src="../figures/gnn_backend_capability_matrix.png"
 style="width:85.0%"
 alt="Table of the registered rendering backends, one row each, with columns for registry key, display name, implementation language, whether a render-output subdirectory exists under src/gnn/render/, and the backend&#x27;s role in the cross-framework reference comparison. Highlighted rows are the backends the reliability gate profiles; a backend the family declares but the gate never profiles is marked separately." /><span class="figure-full-size-label" aria-hidden="true">Open full-size figure</span></a>
-<figcaption>Figure 4: The GNN rendering backend
-registry as a table: one row per registered backend, with its registry
-key, display name, implementation language, whether a render-output
-subdirectory exists under <code>src/gnn/render/</code>, and its role in
-the cross-framework reference comparison. Amber rows are the backends
-the reliability gate profiles for the continuous family; the tan row
-(Stan, ngc-learn) is declared by that family but sits outside the
-maintained set, so it is never profiled; a red Render-Subdir cell would
-mean a registry entry with no subdirectory. The table is read directly
-from <code>src/gnn/render/framework_registry.py</code> and the
-model-family manifest at commit <code>7b21c38ae</code>, and its footer
-summarizes the row counts. Take-away: registration, render presence, and
-profiling status are three different claims, and the table keeps them
-apart.</figcaption>
+<figcaption>Figure 4: A row records a backend’s
+language, implementation directory and role in reference comparisons.
+Shaded rows distinguish profiled targets for continuous from declared
+targets outside that comparison (Stan, ngc-learn).</figcaption>
 </figure>
-<h3 data-number="4.3.1" id="rendering-by-model-kind"><span
-class="header-section-number">4.3.1</span> Rendering by Model Kind</h3>
+<h3 data-number="4.3.1"
+id="matching-a-declared-composition-to-a-renderer"><span
+class="header-section-number">4.3.1</span> Matching a declared
+composition to a renderer</h3>
 <p><strong>Discrete categorical models</strong> use the
 categorical-capable renderers, subject to each renderer’s dimension,
 parameter, and composition checks. The continuous-only cpomdp and
@@ -2372,7 +2534,7 @@ continuous strategies that emit reactive message-passing code over the
 Gaussian state-space model; the JAX, PyTorch, and NumPyro renderers
 generate standalone scripts that filter the belief state numerically —
 and, when the closed-loop declarations of eq. <a
-href="#eq:closed_loop">12</a> are present, steer it toward the preferred
+href="#eq:closed_loop">7</a> are present, steer it toward the preferred
 state — with the JAX lane enabling 64-bit precision for the covariance
 arithmetic; and the Stan renderer emits the model as a probabilistic
 program. The categorical-only backends — pymdp, ActiveInference.jl,
@@ -2468,10 +2630,12 @@ disagreement. The replay in
 <code>tests/render/test_timed_rxinfer.py</code> also compares
 predictions with independent finite sums. Joint enumeration limits this
 method to small models.</p>
-<h2 data-number="4.4" id="execution"><span
-class="header-section-number">4.4</span> Execution</h2>
-<h3 data-number="4.4.1" id="executing-by-model-kind"><span
-class="header-section-number">4.4.1</span> Executing by Model Kind</h3>
+<h2 data-number="4.4" id="which-models-can-a-runtime-execute"><span
+class="header-section-number">4.4</span> Which models can a runtime
+execute?</h2>
+<h3 data-number="4.4.1" id="what-a-runtime-receipt-can-establish"><span
+class="header-section-number">4.4.1</span> What a runtime receipt can
+establish</h3>
 <p>Generated backend code is not left as a static artifact. The
 execution stage (step 12) runs the rendered models, driving the
 inference and behavior that the notation describes and producing
@@ -2511,9 +2675,27 @@ from text to numerical traces. Claims about its behavior require the
 actual result, inference mode, environment, and validation receipts; a
 generated script or implemented adapter alone does not establish that
 behavior.</p>
-<h2 data-number="4.5" id="long-running-orchestration-contracts"><span
-class="header-section-number">4.5</span> Long-Running Orchestration
-Contracts</h2>
+<h3 data-number="4.4.2"
+id="comparing-a-filter-with-a-trajectory-sampler"><span
+class="header-section-number">4.4.2</span> Comparing a filter with a
+trajectory sampler</h3>
+<p>The continuous script generator contains both an online Kalman step
+and a NumPyro model that conditions on a sequence. A Monte Carlo
+estimate of an early state using the full sequence targets a smoothing
+marginal. A forward filter at the same index targets a different law. To
+design a fair comparison, truncate both inputs at the index of interest,
+fix the controls and initial law, and compare the final marginal. A
+second test can compare the entire sequence with a backward smoother
+<span class="citation" data-cites="rauch1965 sarkka2023">(<a
+href="#ref-rauch1965" role="doc-biblioref">Rauch et al. 1965</a>; <a
+href="#ref-sarkka2023" role="doc-biblioref">Särkkä and Svensson
+2023</a>)</span>. For posterior draws, include effective sample sizes
+and Monte Carlo error. A deterministic floating-point tolerance alone
+cannot judge that comparison.</p>
+<h2 data-number="4.5"
+id="recording-long-runs-checkpoints-and-recovery"><span
+class="header-section-number">4.5</span> Recording long runs,
+checkpoints and recovery</h2>
 <p>GNN 3.0.0 extended the pipeline with three safe-by-design
 orchestration contracts that let an extended run be observed, paused,
 resumed, and audited without ever mutating live infrastructure.
@@ -2551,9 +2733,10 @@ the Model Context Protocol tools that exercise them are described in the
 text above. Take-away: long-running orchestration gains capability only
 as fast as it becomes inspectable.</figcaption>
 </figure>
-<h2 data-number="4.6" id="analysis-visualization-and-reporting"><span
-class="header-section-number">4.6</span> Analysis, Visualization, and
-Reporting</h2>
+<h2 data-number="4.6"
+id="tracing-results-from-execution-to-report"><span
+class="header-section-number">4.6</span> Tracing results from execution
+to report</h2>
 <p>The final group of stages turns execution results into interpretable
 evidence. Analysis (step 16) processes the outputs of execution into
 structured findings; visualization (step 8) and the rendering of figures
@@ -2569,12 +2752,13 @@ rendering and execution receipts as well: a continuous model whose
 categorical-only lanes report <code>unsupported</code> yields a
 different evidence profile than one whose continuous-capable lanes
 failed, and the reports keep those situations apart.</p>
-<h2 data-number="4.7" id="reproducibility-and-auto-injection"><span
-class="header-section-number">4.7</span> Reproducibility and
-Auto-Injection</h2>
+<h2 data-number="4.7"
+id="binding-manuscript-claims-to-source-revisions"><span
+class="header-section-number">4.7</span> Binding manuscript claims to
+source revisions</h2>
 <p>Every count reported in this manuscript is emitted by the producer
 <code>scripts/z_generate_manuscript_variables.py</code> from the
-repository state at commit <code>7b21c38ae</code>, not typed by hand.
+repository state at commit <code>2b527ac14</code>, not typed by hand.
 The producer reads that commit’s source surfaces directly — the step
 modules, the source tree, the model-family manifest, and the framework
 registry — together with the project’s maintained ledgers, notably the
@@ -2599,8 +2783,10 @@ exemplar balance shifts — the reported numbers change with them on the
 next build, and <code>scripts/check_manuscript_tokens.py</code> fails
 the build if a section reintroduces a literal that a token already
 owns.</p>
-<h3 data-number="4.7.1" id="bounded-file-processing"><span
-class="header-section-number">4.7.1</span> Bounded file processing</h3>
+<h3 data-number="4.7.1"
+id="processing-large-collections-in-bounded-batches"><span
+class="header-section-number">4.7.1</span> Processing large collections
+in bounded batches</h3>
 <p>Parsing/serialization and type checking accept an explicit per-step
 file-worker limit. Spawned processes compute file outcomes while the
 parent owns publication in the frozen model-selection order. Admission
@@ -2620,15 +2806,36 @@ unobserved worker internals.</p>
 <hr />
 
 <h1 data-number="5" id="sec:artifacts_evidence"><span
-class="header-section-number">5</span> Artifacts and Evidence</h1>
+class="header-section-number">5</span> What the implementation evidence
+establishes</h1>
 <p>This section reports what the project has actually produced and how
 each quantitative claim is grounded. Every number below is substituted
 at render time from the deterministic producer, which reads the
-repository state at commit <code>7b21c38ae</code>, so each figure here
+repository state at commit <code>2b527ac14</code>, so each figure here
 is regenerated from the artifacts it describes rather than
 transcribed.</p>
-<h2 data-number="5.1" id="model-family-coverage"><span
-class="header-section-number">5.1</span> Model-Family Coverage</h2>
+<h2 data-number="5.1"
+id="what-the-paired-sensor-calculations-test"><span
+class="header-section-number">5.1</span> What the paired sensor
+calculations test</h2>
+<p>In the finite example, summing the posterior vectors with their
+predictive weights recovers the prior. In the oscillator, an independent
+computation using precision matrices recovers both the updated mean and
+covariance. The first identity tests normalisation. The second is
+sensitive to the order of prediction and observation and to correlations
+between measurements. sec. <a href="#sec:atlas">8.3</a> gives the
+calculations and the implementation paths.</p>
+<p>There is also a negative result. Replacing the oscillator transition
+by an identity matrix preserves the dimensions of every input, yet
+destroys the two-sample observability argument. This separates a
+structural check from a scientific test of the dynamics. The result
+concerns this pair of specified models. Establishing that a generated
+backend preserves it requires checking the same contrast after
+translation.</p>
+<h2 data-number="5.2"
+id="where-the-example-library-exercises-each-backend"><span
+class="header-section-number">5.2</span> Where the example library
+exercises each backend</h2>
 <p>GNN ships a curated corpus of model families that exercise the
 language across the difficulty gradient from minimal parser fixtures to
 full multi-agent and scaling studies. The manifest registers 9 families
@@ -2761,23 +2968,23 @@ alt="Grid of model families (rows) against rendering backends (columns). A fille
 <figcaption>Figure 6: Model-family coverage across
 the registered rendering backends: one row per family from
 <code>input/model_family_manifest.json</code>, one column per backend
-from <code>src/gnn/render/framework_registry.py</code>, and a green cell
+from <code>src/gnn/render/framework_registry.py</code>, and a red cell
 wherever the family declares that backend in its <code>frameworks</code>
 field. The right-hand count states how many backends each family
 declares; the grid is deliberately sparse — most families declare a
 single backend, and only continuous, discrete, and gridworld declare
 several. Read it as declared intent, not as profiled outcomes: the gates
 described below supply the outcomes. The matrix is generated from the
-two registries at commit <code>7b21c38ae</code>.</figcaption>
+two registries at commit <code>2b527ac14</code>.</figcaption>
 </figure>
 <p>These families are not illustrative prose: they are the inputs over
 which the parser, the type checker, and the cross-framework code
 generators are exercised, and they are the substrate for the reliability
 gates described next.</p>
-<h2 data-number="5.2"
-id="semantic-fidelity-and-cross-framework-reliability-gates"><span
-class="header-section-number">5.2</span> Semantic-Fidelity and
-Cross-Framework Reliability Gates</h2>
+<h2 data-number="5.3"
+id="testing-semantic-fidelity-and-numerical-agreement"><span
+class="header-section-number">5.3</span> Testing semantic fidelity and
+numerical agreement</h2>
 <p>Two command-defined gates check distinct parts of GNN’s shared-source
 contract on selected family fixtures. Both live under
 <code>scripts/</code> and use the family manifest described above. Their
@@ -2889,9 +3096,10 @@ writing its receipts even on failure. Like the gates above it is stated
 as a command, not as a pass count, and its pinned pair
 (<code>ActiveInferenceInstitute/GEO_INFER</code> at a recorded revision)
 is what makes “interchange” a checkable claim rather than a promise.</p>
-<h2 data-number="5.3" id="source-preserving-llm-processing"><span
-class="header-section-number">5.3</span> Source-Preserving LLM
-Processing</h2>
+<h2 data-number="5.4"
+id="keeping-generated-commentary-separate-from-source"><span
+class="header-section-number">5.4</span> Keeping generated commentary
+separate from source</h2>
 <p>The LLM analysis step retains exact UTF-8 source parts, task
 identities, native responses and resumable checkpoints. Its opt-in
 <code>joint_source</code> mode makes a final request containing the
@@ -2915,12 +3123,13 @@ recovery and a resume with no new generations; they do not establish
 general scientific interpretation, arbitrarily large source coverage or
 another model’s completion quality. The website presents retained
 evidence without strengthening those claims.</p>
-<h2 data-number="5.4" id="repository-scale"><span
-class="header-section-number">5.4</span> Repository Scale</h2>
+<h2 data-number="5.5" id="what-repository-counts-measure"><span
+class="header-section-number">5.5</span> What repository counts
+measure</h2>
 <p>The repository’s scale is itself evidence of the surface that the
 gates and pipeline cover, and it is reported in fig. <a
 href="#fig:repo_metrics">7</a> directly from the tracked files at commit
-<code>7b21c38ae</code>.</p>
+<code>2b527ac14</code>.</p>
 <figure id="fig:repo_metrics">
 <a class="figure-full-size-link" href="../figures/gnn_repo_metrics.png" target="_blank" rel="noopener" aria-label="Open full-size Figure 7, Repository-scale counts on a logarithmic axis: pipeline steps, model families, registered…"><img src="../figures/gnn_repo_metrics.png" style="width:80.0%"
 alt="Horizontal bar chart on a logarithmic axis of repository-scale counts: pipeline steps, model families, registered backends, render-target adapters, MCP tools, source packages, test files, example models and documentation files. Each bar is annotated with its exact value; all values come from output/data/manuscript_variables.json." /><span class="figure-full-size-label" aria-hidden="true">Open full-size figure</span></a>
@@ -2930,7 +3139,7 @@ render-target execution adapters, Model Context Protocol tools, source
 packages, test files, example models, and documentation files. Every bar
 is annotated with its exact value, and every value is a producer token
 read from <code>output/data/manuscript_variables.json</code> at commit
-<code>7b21c38ae</code> — the same token map that substitutes the prose
+<code>2b527ac14</code> — the same token map that substitutes the prose
 counts. The figure-freshness suite binds the committed image digest and
 its recorded producer inputs and counts; semantic content and visual
 correctness require their own review. The two backend bars are
@@ -2941,9 +3150,9 @@ separate execution-only Lean bridge and is not a count of observed
 native runs. Read the chart as the scale of the surface the pipeline
 maintains, not as a quality measure.</figcaption>
 </figure>
-<p>The test suite comprises 790 test files containing 8053 test
-functions, exercising a source base of 830 Python files across 45
-packages (248703 lines of source). The pipeline’s step modules — the
+<p>The test suite comprises 790 test files containing 8057 test
+functions, exercising a source base of 831 Python files across 45
+packages (248902 lines of source). The pipeline’s step modules — the
 thin orchestrators named in tbl. <a href="#tbl:pipeline_steps">2</a> —
 number 25, one per numbered step. The Model Context Protocol surface —
 which exposes GNN’s capabilities to external agents and tools — provides
@@ -2951,8 +3160,9 @@ which exposes GNN’s capabilities to external agents and tools — provides
 (0–24), and 12 figure artifacts from the rendering of figures, models,
 and reports are committed under <code>output/</code>, of which 12 are
 the manuscript’s own.</p>
-<h2 data-number="5.5" id="claim-discipline"><span
-class="header-section-number">5.5</span> Claim Discipline</h2>
+<h2 data-number="5.6" id="how-to-qualify-a-scientific-claim"><span
+class="header-section-number">5.6</span> How to qualify a scientific
+claim</h2>
 <p>A claim is manuscript-ready only when it is bound to a verifiable
 artifact. Concretely, every claim in this manuscript must rest on one of
 four support types:</p>
@@ -2989,7 +3199,8 @@ omit the number rather than to hard-code it.</p>
 <hr />
 
 <h1 data-number="6" id="sec:reproducibility"><span
-class="header-section-number">6</span> Reproducibility</h1>
+class="header-section-number">6</span> Reproducing a model and its
+published results</h1>
 <p>Reproducibility in GNN is a source- and run-binding contract across
 the 0–24 processing steps. Fixed-source parsing and token production are
 distinct from stochastic inference, dependency provisioning, and
@@ -2998,24 +3209,35 @@ the selected inputs, configuration, source revision, dependencies,
 dtype, seed, and retained command and artifact receipts. The commands
 below reproduce the pipeline, the validation gates, and the manuscript
 from clean checkouts of GNN and its render template.</p>
-<h2 data-number="6.1" id="pipeline-smoke-run"><span
-class="header-section-number">6.1</span> Pipeline Smoke Run</h2>
+<p>Reproduction starts by deciding what should agree. For the opening
+pages, preserve the text files, parser revision, chosen reading,
+numerical precision and figure sources. For an experiment, also preserve
+the observations, model parameters, random streams and inference
+settings <span class="citation" data-cites="wilson2017">(<a
+href="#ref-wilson2017" role="doc-biblioref">Wilson et al.
+2017</a>)</span>. When comparing versions, run the same fixed fixture
+first under the recorded dependencies and then under the candidate
+dependencies. Attribute any difference to the first stage at which a
+recorded intermediate changes.</p>
+<h2 data-number="6.1" id="a-minimal-run-from-a-clean-checkout"><span
+class="header-section-number">6.1</span> A minimal run from a clean
+checkout</h2>
 <p>A bounded smoke run parses and validates the discrete examples. From
 the GNN checkout, install the locked development environment and select
 the parsing, type-checking, and validation stages:</p>
-<div class="sourceCode" id="cb1"><pre
-class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> sync <span class="at">--frozen</span> <span class="at">--extra</span> dev</span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run <span class="at">--frozen</span> <span class="at">--no-sync</span> python src/gnn/main.py <span class="dt">\</span></span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">--target-dir</span> input/gnn_files/discrete <span class="dt">\</span></span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">--output-dir</span> <span class="st">&quot;</span><span class="va">$(</span><span class="fu">mktemp</span> <span class="at">-d</span><span class="va">)</span><span class="st">&quot;</span> <span class="at">--only-steps</span> 3,5,6 <span class="at">--skip-llm</span></span></code></pre></div>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> sync <span class="at">--frozen</span> <span class="at">--extra</span> dev</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run <span class="at">--frozen</span> <span class="at">--no-sync</span> python src/gnn/main.py <span class="dt">\</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">--target-dir</span> input/gnn_files/discrete <span class="dt">\</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">--output-dir</span> <span class="st">&quot;</span><span class="va">$(</span><span class="fu">mktemp</span> <span class="at">-d</span><span class="va">)</span><span class="st">&quot;</span> <span class="at">--only-steps</span> 3,5,6 <span class="at">--skip-llm</span></span></code></pre></div>
 <p>For pipeline-wide coverage, omit the step selection. The broader
 command includes setup, tests, and any admitted rendering and
 execution:</p>
-<div class="sourceCode" id="cb2"><pre
-class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run <span class="at">--frozen</span> <span class="at">--no-sync</span> python src/gnn/main.py <span class="dt">\</span></span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">--target-dir</span> input/gnn_files/discrete <span class="dt">\</span></span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">--output-dir</span> /tmp/gnn-smoke <span class="dt">\</span></span>
-<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">--skip-llm</span></span></code></pre></div>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run <span class="at">--frozen</span> <span class="at">--no-sync</span> python src/gnn/main.py <span class="dt">\</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">--target-dir</span> input/gnn_files/discrete <span class="dt">\</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">--output-dir</span> /tmp/gnn-smoke <span class="dt">\</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">--skip-llm</span></span></code></pre></div>
 <p>The pipeline writes artifacts under the chosen output directory. The
 <code>--skip-llm</code> flag skips LLM processing and selects rule-based
 intelligent analysis. Setup and optional backend tools can still use the
@@ -3032,11 +3254,11 @@ every registered family.</p>
 continuous linear-Gaussian kind smoke-runs the same way, and the
 contrast between the two runs is itself a check of the per-kind
 contract:</p>
-<div class="sourceCode" id="cb3"><pre
-class="sourceCode bash"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run <span class="at">--frozen</span> <span class="at">--no-sync</span> python src/gnn/main.py <span class="dt">\</span></span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">--target-dir</span> input/gnn_files/continuous <span class="dt">\</span></span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">--output-dir</span> /tmp/gnn-smoke-continuous <span class="dt">\</span></span>
-<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">--skip-llm</span></span></code></pre></div>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run <span class="at">--frozen</span> <span class="at">--no-sync</span> python src/gnn/main.py <span class="dt">\</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">--target-dir</span> input/gnn_files/continuous <span class="dt">\</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">--output-dir</span> /tmp/gnn-smoke-continuous <span class="dt">\</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">--skip-llm</span></span></code></pre></div>
 <p>This selects the continuous specifications for the same pipeline.
 Admitted, ready continuous-capable lanes can render and execute
 filtering (and, for the closed-loop exemplar, belief-steering) programs;
@@ -3045,21 +3267,23 @@ readiness and budget failures retain their own outcomes. A reader
 comparing the two receipts sees the kind taxonomy behaving as described
 in sec. <a href="#sec:system_context">3</a>: same pipeline, same steps,
 per-kind rendering and execution reach.</p>
-<h2 data-number="6.2" id="validation-gates"><span
-class="header-section-number">6.2</span> Validation Gates</h2>
+<h2 data-number="6.2"
+id="checking-declarations-translations-and-execution"><span
+class="header-section-number">6.2</span> Checking declarations,
+translations and execution</h2>
 <p>GNN provides strict gates with distinct verification scopes. The
 model-family acceptance gate runs the selected manifest families and
 evaluates their declared acceptance profiles; its receipt must record
 actual execution, unsupported and skipped work, and failures:</p>
-<div class="sourceCode" id="cb4"><pre
-class="sourceCode bash"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run python scripts/run_model_family_acceptance.py <span class="dt">\</span></span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">--manifest</span> input/model_family_manifest.json <span class="dt">\</span></span>
-<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">--output-dir</span> output/model_family_acceptance <span class="at">--strict</span></span></code></pre></div>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run python scripts/run_model_family_acceptance.py <span class="dt">\</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">--manifest</span> input/model_family_manifest.json <span class="dt">\</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">--output-dir</span> output/model_family_acceptance <span class="at">--strict</span></span></code></pre></div>
 <p>The following checks isolate representation errors before running an
 inference backend.</p>
-<div class="sourceCode" id="cb5"><pre
-class="sourceCode bash"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run python <span class="at">-m</span> pytest <span class="at">-q</span> tests/parsers/test_formal_serializer_shapes.py <span class="dt">\</span></span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>  tests/gnn/test_matrix_literal.py tests/parsers/test_markdown_section_headings.py</span></code></pre></div>
+<div class="sourceCode" id="cb6"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run python <span class="at">-m</span> pytest <span class="at">-q</span> tests/parsers/test_formal_serializer_shapes.py <span class="dt">\</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>  tests/gnn/test_matrix_literal.py tests/parsers/test_markdown_section_headings.py</span></code></pre></div>
 <p>The first suite inspects declarations, recovers the model and checks
 format detection without a filename extension. The matrix suite compares
 numeric arrays across readers using the same example files. Its small
@@ -3076,13 +3300,13 @@ ActiveInference.jl, DisCoPy) — refusing any framework outside that set —
 and records explicit compatible and unsupported statuses rather than
 silently degrading. Both write their ledgers to an output directory of
 your choosing:</p>
-<div class="sourceCode" id="cb6"><pre
-class="sourceCode bash"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run python scripts/run_semantic_fidelity_gate.py <span class="dt">\</span></span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">--manifest</span> input/model_family_manifest.json <span class="dt">\</span></span>
-<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">--output-dir</span> output/semantic_fidelity <span class="at">--strict</span></span>
-<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run python scripts/run_cross_framework_reliability.py <span class="dt">\</span></span>
-<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">--manifest</span> input/model_family_manifest.json <span class="dt">\</span></span>
-<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">--output-dir</span> output/cross_framework <span class="at">--strict</span></span></code></pre></div>
+<div class="sourceCode" id="cb7"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run python scripts/run_semantic_fidelity_gate.py <span class="dt">\</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">--manifest</span> input/model_family_manifest.json <span class="dt">\</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">--output-dir</span> output/semantic_fidelity <span class="at">--strict</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run python scripts/run_cross_framework_reliability.py <span class="dt">\</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">--manifest</span> input/model_family_manifest.json <span class="dt">\</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">--output-dir</span> output/cross_framework <span class="at">--strict</span></span></code></pre></div>
 <p>Under <code>--strict</code>, required mismatches make these gates
 exit non-zero, so these commands double as assertions in an automated
 reproduction run. Code-quality reproducibility is enforced separately
@@ -3090,8 +3314,10 @@ through the developer command reference: <code>just lint</code> runs the
 Ruff linter over <code>src</code> and <code>scripts</code>, and the
 broader <code>just quality</code> recipe chains formatting, terminology,
 documentation, type, and security checks for a full pre-commit gate.</p>
-<h2 data-number="6.3" id="manuscript-reproducibility"><span
-class="header-section-number">6.3</span> Manuscript Reproducibility</h2>
+<h2 data-number="6.3"
+id="rebuilding-the-manuscript-from-a-recorded-revision"><span
+class="header-section-number">6.3</span> Rebuilding the manuscript from
+a recorded revision</h2>
 <p>The producer derives repository counts and capability claims from
 tracked files at the current commit. It writes the token map and table
 claim ledger under <code>output/data/</code>. The template invokes that
@@ -3099,9 +3325,9 @@ producer and hydrates the manuscript into
 <code>output/manuscript/</code>. From the GNN checkout, check the
 existing publication custody before rebuilding and regenerate the
 figures:</p>
-<div class="sourceCode" id="cb7"><pre
-class="sourceCode bash"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run <span class="at">--frozen</span> <span class="at">--no-sync</span> python scripts/z_verify_fresh_render.py <span class="at">--committed-only</span></span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run <span class="at">--frozen</span> <span class="at">--no-sync</span> python <span class="at">-m</span> scripts.manuscript_build_figures</span></code></pre></div>
+<div class="sourceCode" id="cb8"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run <span class="at">--frozen</span> <span class="at">--no-sync</span> python scripts/z_verify_fresh_render.py <span class="at">--committed-only</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run <span class="at">--frozen</span> <span class="at">--no-sync</span> python <span class="at">-m</span> scripts.manuscript_build_figures</span></code></pre></div>
 <p>Use the template revision declared in
 <code>docs/releases/receipts/manuscript_render_manifest.json</code> to
 reproduce the publication. From a separate checkout of the template
@@ -3109,32 +3335,32 @@ containing this repository as a real directory at
 <code>projects/active/GeneralizedNotationNotation</code>, export the
 measured template revision and build epoch and render the PDF, HTML, and
 slide decks:</p>
-<div class="sourceCode" id="cb8"><pre
-class="sourceCode bash"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">GNN_TEMPLATE_REVISION</span><span class="op">=</span><span class="st">&quot;</span><span class="va">$(</span><span class="fu">git</span> rev-parse HEAD<span class="va">)</span><span class="st">&quot;</span></span>
-<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">SOURCE_DATE_EPOCH</span><span class="op">=</span><span class="st">&quot;</span><span class="va">$(</span><span class="fu">git</span> log <span class="at">-1</span> <span class="at">--format</span><span class="op">=</span>%ct<span class="va">)</span><span class="st">&quot;</span></span>
-<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> sync <span class="at">--frozen</span></span>
-<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run <span class="at">--frozen</span> <span class="at">--no-sync</span> python scripts/pipeline/stage_03_render.py <span class="dt">\</span></span>
-<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">--project</span> GeneralizedNotationNotation</span></code></pre></div>
+<div class="sourceCode" id="cb9"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">GNN_TEMPLATE_REVISION</span><span class="op">=</span><span class="st">&quot;</span><span class="va">$(</span><span class="fu">git</span> rev-parse HEAD<span class="va">)</span><span class="st">&quot;</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">SOURCE_DATE_EPOCH</span><span class="op">=</span><span class="st">&quot;</span><span class="va">$(</span><span class="fu">git</span> log <span class="at">-1</span> <span class="at">--format</span><span class="op">=</span>%ct<span class="va">)</span><span class="st">&quot;</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> sync <span class="at">--frozen</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run <span class="at">--frozen</span> <span class="at">--no-sync</span> python scripts/pipeline/stage_03_render.py <span class="dt">\</span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">--project</span> GeneralizedNotationNotation</span></code></pre></div>
 <p>From the GNN checkout, prepare the rendered evidence by removing
 personal path prefixes:</p>
-<div class="sourceCode" id="cb9"><pre
-class="sourceCode bash"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run <span class="at">--frozen</span> <span class="at">--no-sync</span> python scripts/z_record_manuscript_render_manifest.py <span class="at">--prepare</span></span></code></pre></div>
+<div class="sourceCode" id="cb10"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run <span class="at">--frozen</span> <span class="at">--no-sync</span> python scripts/z_record_manuscript_render_manifest.py <span class="at">--prepare</span></span></code></pre></div>
 <p>From the same template root, validate the publication and write the
 Stage 04 reports:</p>
-<div class="sourceCode" id="cb10"><pre
-class="sourceCode bash"><code class="sourceCode bash"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run <span class="at">--frozen</span> <span class="at">--no-sync</span> python scripts/pipeline/stage_04_validate.py <span class="dt">\</span></span>
-<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">--project</span> GeneralizedNotationNotation</span></code></pre></div>
+<div class="sourceCode" id="cb11"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run <span class="at">--frozen</span> <span class="at">--no-sync</span> python scripts/pipeline/stage_04_validate.py <span class="dt">\</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">--project</span> GeneralizedNotationNotation</span></code></pre></div>
 <p>The validation stage checks the rendered outputs and their evidence,
 including the generated tables and their claims. From the GNN checkout,
 compare the fresh evidence with the existing custody manifest:</p>
-<div class="sourceCode" id="cb11"><pre
-class="sourceCode bash"><code class="sourceCode bash"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run <span class="at">--frozen</span> <span class="at">--no-sync</span> python scripts/z_verify_fresh_render.py</span></code></pre></div>
+<div class="sourceCode" id="cb12"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run <span class="at">--frozen</span> <span class="at">--no-sync</span> python scripts/z_verify_fresh_render.py</span></code></pre></div>
 <p>For an intentional source or template update, run the rendering and
 validation commands and explicitly record the renewed custody manifest
 from the project checkout:</p>
-<div class="sourceCode" id="cb12"><pre
-class="sourceCode bash"><code class="sourceCode bash"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run <span class="at">--frozen</span> <span class="at">--no-sync</span> python scripts/z_record_manuscript_render_manifest.py</span>
-<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run <span class="at">--frozen</span> <span class="at">--no-sync</span> python scripts/z_verify_fresh_render.py <span class="at">--committed-only</span></span></code></pre></div>
+<div class="sourceCode" id="cb13"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run <span class="at">--frozen</span> <span class="at">--no-sync</span> python scripts/z_record_manuscript_render_manifest.py</span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run <span class="at">--frozen</span> <span class="at">--no-sync</span> python scripts/z_verify_fresh_render.py <span class="at">--committed-only</span></span></code></pre></div>
 <p>Commit the manifest with the new publication and Stage 04 evidence.
 The scheduled custody check leaves the baseline manifest intact.</p>
 <p>The render needs a LaTeX installation providing the packages listed
@@ -3145,11 +3371,12 @@ failing the build.</p>
 <p>Because the variables file is regenerated before rendering, the
 counts in the rendered PDF track the repository state at the commit
 recorded in <code>output/data/manuscript_variables.json</code>
-(<code>7b21c38ae</code>): a code change that alters, for example, the
-test inventory (790 test files, 8053 test functions) propagates into the
+(<code>2b527ac14</code>): a code change that alters, for example, the
+test inventory (790 test files, 8057 test functions) propagates into the
 prose on the next regeneration without any manual editing.</p>
-<h2 data-number="6.4" id="reproducibility-contract"><span
-class="header-section-number">6.4</span> Reproducibility Contract</h2>
+<h2 data-number="6.4" id="what-to-preserve-with-a-reported-result"><span
+class="header-section-number">6.4</span> What to preserve with a
+reported result</h2>
 <ul>
 <li>Do not cite results that cannot be regenerated or directly traced to
 a command in this repository.</li>
@@ -3158,7 +3385,7 @@ manuscript source under <code>docs/manuscript/</code>. Regenerate owned
 build artifacts when their inputs change, and preserve the raw command
 receipts and numerical results needed to substantiate historical
 runs.</li>
-<li>Express every quantitative claim in the prose as a double-brace
+<li>Express generated repository counts in the prose as a double-brace
 <code>{{...}}</code> token substituted by
 <code>scripts/z_generate_manuscript_variables.py</code>, never as a
 hard-coded number.</li>
@@ -3172,9 +3399,11 @@ marking this manuscript publication-ready.</li>
 <hr />
 
 <h1 data-number="7" id="sec:limitations_next_steps"><span
-class="header-section-number">7</span> Limitations and Next Steps</h1>
-<h2 data-number="7.1" id="current-limitations"><span
-class="header-section-number">7.1</span> Current Limitations</h2>
+class="header-section-number">7</span> Limits of the implementation and
+research directions</h1>
+<h2 data-number="7.1" id="where-comparisons-remain-incomplete"><span
+class="header-section-number">7.1</span> Where comparisons remain
+incomplete</h2>
 <p>GNN 2026.12.12 is a working system with deliberately scoped
 boundaries, and it is worth stating those boundaries plainly rather than
 implying broader completeness than the artifacts support. The
@@ -3225,7 +3454,7 @@ structural wrappers have no renderable model body and are reported
 <code>unsupported</code>, and the recursive corpus is reserved for
 bounded proposal-only <code>--autonomous</code> runs and holds no
 committed models yet — boundaries recorded where the kinds are defined
-(sec. <a href="#sec:model_kinds">3.2</a>) rather than discovered
+(sec. <a href="#sec:model_kinds">3.3</a>) rather than discovered
 mid-run.</p>
 <p>A third limitation is one of scope rather than capability. The formal
 account in sec. <a href="#sec:system_context">3</a> fixes each kind’s
@@ -3234,7 +3463,7 @@ parameterization as given — the categorical tensors <code>A</code>,
 the discrete kind and the system matrices, Gaussian prior, and optional
 control declarations of the linear-Gaussian kind — and states only
 belief-level inference: state and policy inference for the categorical
-kind (eq. <a href="#eq:vfe">6</a>, eq. <a href="#eq:efe">7</a>) and
+kind (eq. <a href="#eq:vfe">13</a>, eq. <a href="#eq:efe">14</a>) and
 fixed-parameter filtering and control for the continuous kind. GNN can
 also express <em>parameter</em> learning: a matrix may be declared as a
 latent variable with a Dirichlet prior, and the repository ships both a
@@ -3274,58 +3503,89 @@ of all 25 steps reflects the optional surface that a particular machine
 has installed. We consider this an acceptable engineering trade for
 portability, but it is a limitation a reader should hold in mind when
 interpreting any single end-to-end run.</p>
-<h2 data-number="7.2" id="next-steps"><span
-class="header-section-number">7.2</span> Next Steps</h2>
-<p>The roadmap is concrete and staged. The current software version is
-GNN 2026.12.12. It builds on the three safe-by-design orchestration
-contracts introduced in GNN 3.0.0, which generate and validate data
-only, with no live infrastructure mutation. The first is <em>durable
-observation streams</em>: file- and array-backed stream manifests
-(content-checksummed) with replayable execution traces, so that an
-extended run can be observed, paused, and re-derived deterministically
-before any live sensor or device-backed stream is ever introduced. The
-second is <em>resumable run sessions</em>: run-session manifests with
-atomic checkpoint/resume, status inspection, and cancellation-safe
-cleanup so that extended model-family acceptance runs can be interrupted
-and resumed without corrupting partial state. The third is <em>auditable
-container plans</em>: generating hardened container plans with an
-explicit static security-review and rollback descriptor, deliberately
-stopping short of mutating any real cluster. Each contract is covered by
-tests over real objects with negative controls and a strict acceptance
-gate, additive live wiring connects them to the session-acceptance and
-run-manifest paths, and three new Model Context Protocol tools expose
-them. The unifying discipline across all three is that orchestration
-becomes more capable only as fast as it becomes more inspectable.</p>
-<p>The roadmap for bounded autonomy builds on the 3.0.0 orchestration
-work and its review gates. The intent is to promote today’s
-proposal-only candidate-scoring machinery — which already ranks
-candidate patches using the existing validators, model-family ledgers,
-and interpretability reports — toward <em>reviewed self-editing of GNN
-files</em>. Crucially, the design keeps a human in the loop: edits are
-proposed and applied only after explicit user approval, with no
-automatic source mutation, and the autonomy is wrapped in policy,
-rollback, and audit controls before any self-modifying or distributed
-action is permitted. This continues the same principle that governs the
-rest of the system, in the lineage of active-inference accounts of
-self-organizing systems that act to minimize free energy under explicit
-generative models <span class="citation"
-data-cites="friston2010 parr2022">(<a href="#ref-friston2010"
-role="doc-biblioref">Friston 2010</a>; <a href="#ref-parr2022"
-role="doc-biblioref">Parr et al. 2022</a>)</span>: an agent should
-expand its license to act only in proportion to the reviewability of
-what it does. The next-release items are not claimed as complete here;
-they are the recorded direction of travel, and each will be evidenced by
-its own gates when it lands, just as the 3.0.0 contracts are evidenced
-by theirs today. On the model-kind axis the same staging applies:
-extending native hierarchical rendering beyond the two-level strategies,
-broadening continuous reach across the remaining registered backends,
-and populating the reserved recursive corpus each arrive with their own
-gate evidence rather than by prose assertion.</p>
+<h2 data-number="7.2"
+id="what-a-new-model-family-must-demonstrate"><span
+class="header-section-number">7.2</span> What a new model family must
+demonstrate</h2>
+<p>A proposed extension should supply a written law, a minimal file, an
+independent calculation and a case that should be rejected. Agreeing on
+the names of new variables is only the first step. The following
+examples specify research tests. They carry no claim of general runtime
+support.</p>
+<h3 data-number="7.2.1"
+id="nonlinear-sensors-and-particle-approximations"><span
+class="header-section-number">7.2.1</span> Nonlinear sensors and
+particle approximations</h3>
+<p>Consider <span class="math inline">\(y_t=x_t^2+v_t\)</span> with a
+symmetric state prior and independent Gaussian noise. A large positive
+reading can favour both signs of the state. A single Gaussian
+approximation can put its mean near a value that has very little
+posterior density. For a short scalar problem one can integrate the
+density on successively finer grids and compare tail probabilities as
+well as moments. A particle filter adds a proposal distribution, weights
+and a resampling rule <span class="citation" data-cites="gordon1993">(<a
+href="#ref-gordon1993" role="doc-biblioref">Gordon et al.
+1993</a>)</span>. Record those choices and use replicated seeds to
+estimate the variation in the comparison. This test would distinguish a
+poor approximation from an incorrectly translated likelihood.</p>
+<h3 data-number="7.2.2"
+id="switching-dynamics-and-coupled-latent-processes"><span
+class="header-section-number">7.2.2</span> Switching dynamics and
+coupled latent processes</h3>
+<p>A discrete regime can select the matrices of a continuous process
+<span class="citation" data-cites="ghahramani2000">(<a
+href="#ref-ghahramani2000" role="doc-biblioref">Ghahramani and Hinton
+2000</a>)</span>. State whether the incoming or outgoing regime chooses
+the transition and whether it also switches the observation noise. For a
+short sequence, enumerate regime paths, run conditional Gaussian filters
+and sum the path likelihoods with their prior weights. Interchanging the
+regime timing should change an asymmetric example. A classification that
+recognises both kinds of variable is insufficient evidence that a
+renderer preserves this coupling.</p>
+<h3 data-number="7.2.3"
+id="sampling-intervals-and-continuous-time"><span
+class="header-section-number">7.2.3</span> Sampling intervals and
+continuous time</h3>
+<p>A model written at one sampling interval needs a rule for changing
+the interval. For a time-homogeneous diffusion with linear drift matrix
+<span class="math inline">\(M\)</span> and instantaneous noise
+covariance <span class="math inline">\(W\)</span>, the exact discrete
+transition over an interval <span class="math inline">\(h\)</span>
+has</p>
+<p><span id="eq:diffusion"><span
+class="math display">\[F_h=\exp(Mh),\qquad Q_h=\int_0^h
+\exp(Ms)\,W\,\exp(M^\top s)\,ds .\qquad{(17)}\]</span></span></p>
+<p>With independent increments, composing two steps of duration <span
+class="math inline">\(h\)</span> gives <span
+class="math inline">\(F_{2h}=F_h^2\)</span> and <span
+class="math inline">\(Q_{2h}=F_h Q_h F_h^\top+Q_h\)</span> <span
+class="citation" data-cites="sarkka2023">(<a href="#ref-sarkka2023"
+role="doc-biblioref">Särkkä and Svensson 2023</a>)</span>. The
+oscillator in eq. <a href="#eq:oscillator">5</a> uses a specified Euler
+step. Treating that step as an exact flow would impose a different
+model. An extension for irregular sampling would need to record the
+discretisation choice, time units and treatment of missing
+measurements.</p>
+<h3 data-number="7.2.4" id="evidence-for-a-shared-implementation"><span
+class="header-section-number">7.2.4</span> Evidence for a shared
+implementation</h3>
+<p>A small analytical test can settle a particular identity.
+Simulation-based calibration asks a wider question. Generate parameters
+and data under the stated joint law and examine the ranks of the
+generating parameters among posterior draws, accounting for dependence
+and ties <span class="citation" data-cites="talts2018">(<a
+href="#ref-talts2018" role="doc-biblioref">Talts et al.
+2018</a>)</span>. Even successful calibration under a simulated law
+leaves the model’s adequacy for field observations open. Publish the
+tests, applicable models, failed cases and uncertainty together so a
+proposed extension can be assessed independently of its
+implementation.</p>
 
 <hr />
 
 <h1 data-number="8" id="sec:source_surface"><span
-class="header-section-number">8</span> Supplemental Source Surface</h1>
+class="header-section-number">8</span> Source files and independent
+calculations</h1>
 <p>This supplement records the top-level source surfaces a reader or
 reviewer should inspect before turning any prose in the main manuscript
 into a verifiable claim. Each surface below is authored material under
@@ -3333,8 +3593,8 @@ version control; the generated artifacts it produces are described
 separately so that the boundary between hand-written source and
 reproducible output stays explicit.</p>
 <p>The <code>src/</code> tree is the executable core of GNN. It is
-organized into 45 Python packages spanning 830 source files and roughly
-248703 lines of code. Alongside these packages sit the 25 top-level step
+organized into 45 Python packages spanning 831 source files and roughly
+248902 lines of code. Alongside these packages sit the 25 top-level step
 modules (0–24) that implement the numbered pipeline as thin
 orchestrators delegating into the packages, each module owning one stage
 of the progression from a parsed GNN text model through visualization,
@@ -3347,7 +3607,7 @@ the pipeline. Its <code>gnn_files/</code> subtree contains 12 corpus
 directories organized by model family, together totaling 40 example
 files — 30 discrete-state specifications and 10 continuous
 linear-Gaussian specifications, the partition the manuscript’s
-model-kind accounting uses (sec. <a href="#sec:model_kinds">3.2</a>).
+model-kind accounting uses (sec. <a href="#sec:model_kinds">3.3</a>).
 The cold-start index <code>input/gnn_files/INDEX.md</code> catalogues
 every exemplar with its kind and task folder, and the
 <code>recursive/</code> directory is reserved for bounded
@@ -3370,7 +3630,7 @@ throughout the manuscript. Treating these scripts as the source of
 reproduction commands keeps reported numbers bound to what the code
 actually computes.</p>
 <p>The <code>docs/</code> tree is the prose and reference surface,
-comprising 705 files of specification, tutorial, and design
+comprising 706 files of specification, tutorial, and design
 documentation for the GNN language and its Active Inference grounding
 <span class="citation" data-cites="gnn2023">(<a href="#ref-gnn2023"
 role="doc-biblioref">Smékal and Friedman 2023</a>)</span>. It is the
@@ -3386,10 +3646,9 @@ their source and environment bindings; the directory location alone does
 not establish current-run evidence. Notably,
 <code>output/data/manuscript_variables.json</code> is where the
 manuscript’s substituted token values are materialized.</p>
-<h2 data-number="8.1"
-id="package-boundaries-and-downstream-importers"><span
-class="header-section-number">8.1</span> Package Boundaries and
-Downstream Importers</h2>
+<h2 data-number="8.1" id="how-packages-expose-their-interfaces"><span
+class="header-section-number">8.1</span> How packages expose their
+interfaces</h2>
 <p>The 45 packages are not free to import one another.
 <code>pyproject.toml</code> declares 12 import-linter contracts, each of
 which forbids a named set of imports. Most fix a direction of
@@ -3430,9 +3689,9 @@ outcomes. A successful compliance check establishes that the two
 language gates passed. Interpreting a transition tensor also requires
 its axis provenance, and a numerical claim requires the source-bound
 comparisons described in the evidence chapter.</p>
-<h2 data-number="8.2" id="authored-source-versus-generated-output"><span
-class="header-section-number">8.2</span> Authored Source Versus
-Generated Output</h2>
+<h2 data-number="8.2" id="which-files-a-reader-should-edit"><span
+class="header-section-number">8.2</span> Which files a reader should
+edit</h2>
 <p><code>src/</code>, <code>scripts/</code>, <code>input/</code>, and
 <code>docs/</code> are authored and reviewed. The <code>output/</code>
 tree holds generated artifacts and retained run evidence. Its
@@ -3452,93 +3711,117 @@ private or unpublished material.</p>
 <h2 data-number="8.3" id="sec:atlas"><span
 class="header-section-number">8.3</span> Recomputing the graphical
 abstracts</h2>
-<p>The visual introduction follows the static perception example in
-<code>input/gnn_files/basics/static_perception.md</code>. Its state
-<span class="math inline">\(s\)</span> and outcome <span
-class="math inline">\(o\)</span> are binary. The calculations below
-enumerate the model directly. They require neither a fitted parameter
-nor a simulation backend.</p>
+<p>The source examples are
+<code>input/gnn_files/basics/static_perception.md</code> and
+<code>input/gnn_files/continuous/damped_oscillator_bias.md</code>. The
+public parser supplies both parameter sets to
+<code>src/gnn/manuscript/atlas.py</code>. The calculations are
+deterministic. The observation below is illustrative and carries no
+claim of experimental measurement.</p>
 <figure id="fig:atlas_cover">
-<a class="figure-full-size-link" href="../figures/gnn_atlas_cover.png" target="_blank" rel="noopener" aria-label="Open full-size Figure 8, Joint mass at the two ends of the sensor channel."><img src="../figures/gnn_atlas_cover.png" style="width:33.0%"
-alt="Two bundles of lines connect latent states to observations. Their widths show joint probability and their colours preserve the state of origin." /><span class="figure-full-size-label" aria-hidden="true">Open full-size figure</span></a>
-<figcaption>Figure 8: Joint mass at the two ends of
-the sensor channel.</figcaption>
+<a class="figure-full-size-link" href="../figures/gnn_atlas_cover.png" target="_blank" rel="noopener" aria-label="Open full-size Figure 8, A common time graph and two predictive laws at the first measurement."><img src="../figures/gnn_atlas_cover.png" style="width:58.0%"
+alt="Three latent nodes emit readings over time. The first binary reading has unequal masses. The first oscillator sensor has a Gaussian density." /><span class="figure-full-size-label" aria-hidden="true">Open full-size figure</span></a>
+<figcaption>Figure 8: A common time graph and two
+predictive laws at the first measurement.</figcaption>
 </figure>
-<p>In fig. <a href="#fig:atlas_cover">8</a> each ribbon carries <span
-class="math inline">\(D_s A_{os}\)</span>. The right-hand outcomes
-appear in reverse order to make the crossing visible. Summing at the
-left recovers the prior. Summing at the right predicts the readings.</p>
+<p>The bars in fig. <a href="#fig:atlas_cover">8</a> are the entries of
+<span class="math inline">\(AD\)</span>. The curve is the first marginal
+of the Gaussian with mean <span class="math inline">\(Hm\)</span> and
+covariance <span class="math inline">\(HPH^\top+R\)</span>. Its area
+integrates to one in measurement units. Its height has different units
+from the bars. The arrows describe the time structure shared by the
+examples, with the single-reading calculation using just the first
+slice.</p>
 <figure id="fig:atlas_matrices">
-<a class="figure-full-size-link" href="../figures/gnn_atlas_matrices.png" target="_blank" rel="noopener" aria-label="Open full-size Figure 9, Column checks for the likelihood and both transition slices."><img src="../figures/gnn_atlas_matrices.png"
-style="width:39.0%"
-alt="The sensor favours a matching outcome in each column. Action zero favours staying in place and action one favours switching states." /><span class="figure-full-size-label" aria-hidden="true">Open full-size figure</span></a>
-<figcaption>Figure 9: Column checks for the
-likelihood and both transition slices.</figcaption>
+<a class="figure-full-size-link" href="../figures/gnn_atlas_matrices.png" target="_blank" rel="noopener" aria-label="Open full-size Figure 9, A conditional distribution beside the oscillator readout."><img src="../figures/gnn_atlas_matrices.png"
+style="width:66.0%"
+alt="The highlighted column of A is an outcome distribution. The highlighted column of H gives the different gains with which the same bias enters the two sensors." /><span class="figure-full-size-label" aria-hidden="true">Open full-size figure</span></a>
+<figcaption>Figure 9: A conditional distribution
+beside the oscillator readout.</figcaption>
 </figure>
-<p>The normalisation in fig. <a href="#fig:atlas_matrices">9</a> fixes
-the last index of the transition tensor before summing over the next
-state. An independent test uses asymmetric slices because swapping
-indices of the symmetric example can leave its values unchanged.</p>
+<p>For fig. <a href="#fig:atlas_matrices">9</a>, multiply each matrix by
+its last coordinate vector. One result gives a categorical distribution
+and the other the change in two expected readings per unit of bias.
+Testing the effect of a named coordinate also diagnoses an ordering
+error that can leave dimensions unchanged.</p>
 <figure id="fig:atlas_conditioning">
-<a class="figure-full-size-link" href="../figures/gnn_atlas_conditioning.png" target="_blank" rel="noopener" aria-label="Open full-size Figure 10, The same joint masses rescaled within each outcome."><img src="../figures/gnn_atlas_conditioning.png"
-style="width:50.0%"
-alt="For each outcome a partial bar shows the joint masses. Dividing by their total expands the bar into the posterior over the two states." /><span class="figure-full-size-label" aria-hidden="true">Open full-size figure</span></a>
-<figcaption>Figure 10: The same joint masses rescaled
-within each outcome.</figcaption>
+<a class="figure-full-size-link" href="../figures/gnn_atlas_conditioning.png" target="_blank" rel="noopener" aria-label="Open full-size Figure 10, Joint mass and posterior mass for alternative readings."><img src="../figures/gnn_atlas_conditioning.png"
+style="width:68.0%"
+alt="Two alternative readings favour opposite states. In each pair the shorter bar gives joint masses and the full bar preserves their ratio after conditioning." /><span class="figure-full-size-label" aria-hidden="true">Open full-size figure</span></a>
+<figcaption>Figure 10: Joint mass and posterior mass
+for alternative readings.</figcaption>
 </figure>
-<p>Each posterior in fig. <a href="#fig:atlas_conditioning">10</a> comes
-from normalising the corresponding row of <span
-class="math inline">\(A\,\mathrm{diag}(D)\)</span>. Averaging these
-posteriors with their evidence weights gives back <span
-class="math inline">\(D\)</span>, a direct check of the update.</p>
+<p>Each joint bar in fig. <a href="#fig:atlas_conditioning">10</a> is a
+row of <span class="math inline">\(A\,\mathrm{diag}(D)\)</span>. Divide
+by its sum to recover the corresponding posterior. Weight those
+posteriors by their respective row sums and add. Each component reduces
+to <span class="math inline">\(D_j\sum_i A_{ij}=D_j\)</span>. The same
+example permits an independent variational check. For <span
+class="math inline">\(q=(x,1-x)\)</span> the excess of eq. <a
+href="#eq:vfe">13</a> over surprise is the divergence to this posterior.
+Averaging the posterior-to-prior divergences over observations yields
+mutual information, a different quantity from this excess.</p>
 <figure id="fig:atlas_landscape">
-<a class="figure-full-size-link" href="../figures/gnn_atlas_landscape.png" target="_blank" rel="noopener" aria-label="Open full-size Figure 11, The free energy gap for the first reading."><img src="../figures/gnn_atlas_landscape.png"
-style="width:50.0%"
-alt="The free energy curve reaches its minimum at the posterior. The vertical distance to the surprise line shows the cost of using another belief." /><span class="figure-full-size-label" aria-hidden="true">Open full-size figure</span></a>
-<figcaption>Figure 11: The free energy gap for the
-first reading.</figcaption>
+<a class="figure-full-size-link" href="../figures/gnn_atlas_landscape.png" target="_blank" rel="noopener" aria-label="Open full-size Figure 11, A Gaussian update projected onto position and bias."><img src="../figures/gnn_atlas_landscape.png"
+style="width:68.0%"
+alt="The initially axis-aligned ellipse contracts and tilts downwards after the observation, indicating a negative posterior covariance between position and bias." /><span class="figure-full-size-label" aria-hidden="true">Open full-size figure</span></a>
+<figcaption>Figure 11: A Gaussian update projected
+onto position and bias.</figcaption>
 </figure>
-<p>For fig. <a href="#fig:atlas_landscape">11</a> the generator
-evaluates <span class="math inline">\(F(q,o)=\sum_s
-q_s\log(q_s/(A_{os}D_s))\)</span> directly. A separate check uses
-surprise plus the divergence to the posterior. The two expressions agree
-at both endpoints under the convention <span class="math inline">\(0\log
-0=0\)</span>.</p>
+<p>For fig. <a href="#fig:atlas_landscape">11</a> set <span
+class="math inline">\(y=(1,-\tfrac{1}{2})^\top\)</span>. Expand the
+joint quadratic in the exponent and complete the square. Write <span
+class="math inline">\(J_P P=I\)</span> and <span
+class="math inline">\(J_R R=I\)</span> for the two precision matrices.
+The posterior precision is <span
+class="math inline">\(\Lambda=J_P+H^\top J_R H\)</span> and its mean
+solves <span class="math inline">\(\Lambda m^+=J_P m+H^\top J_R
+y\)</span>. Compare this result with eq. <a
+href="#eq:gaussian_update">6</a>. For either ellipse, select position
+and bias from the mean and the corresponding principal covariance
+submatrix. Applying its Cholesky factor to the unit circle and
+translating by the selected mean traces the boundary. The outline
+represents a fixed distance, with no implied confidence percentage.</p>
 <figure id="fig:atlas_information">
-<a class="figure-full-size-link" href="../figures/gnn_atlas_information.png" target="_blank" rel="noopener" aria-label="Open full-size Figure 12, Expected information gain under a changing prior."><img src="../figures/gnn_atlas_information.png"
-style="width:50.0%"
-alt="A lower curve gives the information revealed by the sensor. The gap to the upper entropy curve is the remaining state uncertainty." /><span class="figure-full-size-label" aria-hidden="true">Open full-size figure</span></a>
-<figcaption>Figure 12: Expected information gain
-under a changing prior.</figcaption>
+<a class="figure-full-size-link" href="../figures/gnn_atlas_information.png" target="_blank" rel="noopener" aria-label="Open full-size Figure 12, A difference hidden at the initial sample becomes visible to both sensors."><img src="../figures/gnn_atlas_information.png"
+style="width:68.0%"
+alt="The two initial states have equal expected sensor readings at first. After one transition, one difference falls below zero and the other rises above it." /><span class="figure-full-size-label" aria-hidden="true">Open full-size figure</span></a>
+<figcaption>Figure 12: A difference hidden at the
+initial sample becomes visible to both sensors.</figcaption>
 </figure>
-<p>For fig. <a href="#fig:atlas_information">12</a> the generator
-computes <span class="math inline">\(H(O)-H(O\mid S)\)</span> from the
-sensor columns. The posterior update supplies an independent calculation
-as a weighted sum of relative entropies. The change of variable matters
-here. In the free energy plot <span class="math inline">\(x\)</span>
-indexes trial beliefs at a fixed prior. In the information plot it
-varies the prior itself. All logarithms are natural, so both quantities
-are in nats.</p>
+<p>For fig. <a href="#fig:atlas_information">12</a>, initialise the mean
+difference at <span class="math inline">\(d\)</span> from eq. <a
+href="#eq:oscillator">5</a>’s null-space example. At each sample, record
+the product with <span class="math inline">\(H\)</span> before
+multiplying the difference by <span class="math inline">\(F\)</span>.
+This yields <span class="math inline">\(HF^{t-1}d\)</span> without
+drawing noise. The first zero and the next nonzero vector check the time
+convention. <code>tests/main/test_manuscript_atlas.py</code> compares
+the recurrence with a matrix power and tests the identity-transition
+counterexample.</p>
 
 <hr />
 
 <h1 data-number="9" id="sec:symbols_glossary"><span
-class="header-section-number">9</span> Symbols and Glossary</h1>
+class="header-section-number">9</span> Notation across model families
+and objectives</h1>
 <p>This glossary defines the Generalized Notation Notation (GNN)
 language constructs used to specify generative models, together with the
 Active Inference symbols those constructs carry across the model kinds
-of sec. <a href="#sec:model_kinds">3.2</a>. Definitions follow the GNN
+of sec. <a href="#sec:model_kinds">3.3</a>. Definitions follow the GNN
 syntax specification and the exemplar specifications distributed with
 the repository — the discrete POMDP exemplars and the continuous
-linear-Gaussian exemplars alike — and they align with the standard
-formulations of both kinds <span class="citation"
-data-cites="gnn2023 dacosta2020 parr2022">(<a href="#ref-gnn2023"
-role="doc-biblioref">Smékal and Friedman 2023</a>; <a
-href="#ref-dacosta2020" role="doc-biblioref">Da Costa et al. 2020</a>;
-<a href="#ref-parr2022" role="doc-biblioref">Parr et al.
-2022</a>)</span>.</p>
-<h2 data-number="9.1" id="language-constructs"><span
-class="header-section-number">9.1</span> Language Constructs</h2>
+linear-Gaussian exemplars alike — and they align with finite and
+continuous formulations <span class="citation"
+data-cites="gnn2023 dacosta2020 parr2022 sarkka2023">(<a
+href="#ref-gnn2023" role="doc-biblioref">Smékal and Friedman 2023</a>;
+<a href="#ref-dacosta2020" role="doc-biblioref">Da Costa et al.
+2020</a>; <a href="#ref-parr2022" role="doc-biblioref">Parr et al.
+2022</a>; <a href="#ref-sarkka2023" role="doc-biblioref">Särkkä and
+Svensson 2023</a>)</span>.</p>
+<h2 data-number="9.1" id="how-written-sections-encode-a-model"><span
+class="header-section-number">9.1</span> How written sections encode a
+model</h2>
 <p>A GNN file is an ordered, UTF-8 Markdown document whose level-2
 headers name required and optional sections. The strict schema validator
 enforces section order, declaration grammar, and connection syntax; the
@@ -3675,8 +3958,25 @@ initialization for a matrix or vector.</td>
 </tr>
 </tbody>
 </table></div>
-<h2 data-number="9.2" id="symbols-by-model-kind"><span
-class="header-section-number">9.2</span> Symbols by Model Kind</h2>
+<h2 data-number="9.2"
+id="distinguishing-mathematical-roles-by-context"><span
+class="header-section-number">9.2</span> Distinguishing mathematical
+roles by context</h2>
+<p>In eq. <a href="#eq:state_space">1</a>, <span
+class="math inline">\(z_t\)</span> is a state and <span
+class="math inline">\(y_t\)</span> a reading. The kernel <span
+class="math inline">\(K_t\)</span> advances the state and <span
+class="math inline">\(L_t\)</span> describes the instrument. In eq. <a
+href="#eq:filter">2</a>, superscripts <span
+class="math inline">\(-\)</span> and <span
+class="math inline">\(+\)</span> mark beliefs before and after the
+current reading. The observation evidence <span
+class="math inline">\(Z_t\)</span> is a mass for discrete readings and a
+density for continuous ones. In eq. <a href="#eq:gaussian_update">6</a>,
+<span class="math inline">\(K\)</span> without a time subscript denotes
+the Kalman gain. The symbol <span class="math inline">\(P\)</span> there
+is a covariance matrix. In the categorical equations <span
+class="math inline">\(P(\cdot)\)</span> is a probability law.</p>
 <p>The exemplar specifications declare the generative-model components
 of Active Inference, mapping each GNN variable to its probabilistic
 meaning <span class="citation"
@@ -3686,9 +3986,9 @@ role="doc-biblioref">Smith et al. 2022</a>; <a href="#ref-parr2022"
 role="doc-biblioref">Parr et al. 2022</a>)</span>. Because the notation
 spans model kinds, the same letter can name different objects in
 different kinds — most prominently <code>F</code>, which is the
-variational free energy of eq. <a href="#eq:vfe">6</a> in the discrete
+variational free energy of eq. <a href="#eq:vfe">13</a> in the discrete
 kind and the state-transition matrix of eq. <a
-href="#eq:lgssm_state">10</a> in the continuous kind — so each row of
+href="#eq:lgssm_state">3</a> in the continuous kind — so each row of
 tbl. <a href="#tbl:actinf_symbols">7</a> names the kind its reading
 belongs to and the equation in sec. <a href="#sec:system_context">3</a>
 that fixes it. These authored cross-references support review of
@@ -3703,16 +4003,16 @@ discrete-kind rows as the categorical generative-model tensors
 states, habit prior) with <code>s</code>, <code>o</code>,
 <code>π</code>, and <code>u</code> as the inference variables and
 <code>F</code> and <code>G</code> as the two free-energy functionals
-minimized at eq. <a href="#eq:vfe">6</a> and eq. <a
-href="#eq:efe">7</a>; read the continuous-kind rows as the
+minimized at eq. <a href="#eq:vfe">13</a> and eq. <a
+href="#eq:efe">14</a>; read the continuous-kind rows as the
 linear-Gaussian parameterization — system matrices, covariances,
 Gaussian prior, and the optional closed-loop declarations of eq. <a
-href="#eq:closed_loop">12</a>. The rows where one letter carries two
+href="#eq:closed_loop">7</a>. The rows where one letter carries two
 kind-scoped readings (<code>F</code>, <code>u</code>, <code>t</code>)
 are deliberate: the notation reuses a compact alphabet across kinds, and
 the declared matrix vocabulary of the <code>StateSpaceBlock</code> — not
 the letter alone — is what fixes the reading, which is exactly what the
-kind classification of sec. <a href="#sec:model_kinds">3.2</a> computes.
+kind classification of sec. <a href="#sec:model_kinds">3.3</a> computes.
 Use the table as a decoding key when reading a
 <code>StateSpaceBlock</code>: every declared matrix name should map to
 exactly one kind-scoped row here, and the
@@ -3734,7 +4034,7 @@ what make that mapping machine-checkable downstream.</caption>
 <td>Discrete kind: likelihood (observation) matrix encoding <span
 class="math inline">\(P(o \mid s)\)</span>, a column-stochastic map from
 hidden states to observation outcomes (eq. <a
-href="#eq:likelihood">2</a>).</td>
+href="#eq:likelihood">9</a>).</td>
 </tr>
 <tr>
 <td><code>B</code></td>
@@ -3742,95 +4042,93 @@ href="#eq:likelihood">2</a>).</td>
 class="math inline">\(P(s&#39; \mid s, u)\)</span>, one
 column-stochastic slice per action in the canonical
 <code>B[next_state][previous_state][action]</code> order (eq. <a
-href="#eq:transition">3</a>).</td>
+href="#eq:transition">10</a>).</td>
 </tr>
 <tr>
 <td><code>C</code></td>
 <td>Discrete kind: preference vector — log-preferences over observation
 outcomes that bias the agent toward preferred outcomes (eq. <a
-href="#eq:preference">4</a>).</td>
+href="#eq:preference">11</a>).</td>
 </tr>
 <tr>
 <td><code>D</code></td>
 <td>Discrete kind: prior vector over initial hidden states (eq. <a
-href="#eq:prior">5</a>).</td>
+href="#eq:prior">12</a>).</td>
 </tr>
 <tr>
 <td><code>E</code></td>
 <td>Discrete kind: habit vector supplying the prior over candidate
-policies (eq. <a href="#eq:policy">8</a>).</td>
+policies (eq. <a href="#eq:policy">15</a>).</td>
 </tr>
 <tr>
 <td><code>s</code></td>
-<td>Discrete kind: current hidden-state distribution;
-<code>s_prime</code> (<code>s'</code>) is the next hidden-state
-distribution.</td>
+<td>Discrete kind: a state value in the probability equations. A vector
+of beliefs over these values is a distribution.</td>
 </tr>
 <tr>
 <td><code>o</code></td>
-<td>Discrete kind: current observation, an integer index over outcome
-modalities.</td>
+<td>Discrete kind: current observation, an outcome index within a
+modality.</td>
 </tr>
 <tr>
 <td><code>π</code></td>
 <td>Discrete kind: a candidate sequence of actions. Expected free energy
 and the habit prior determine its weight in the policy posterior (eq. <a
-href="#eq:policy">8</a>).</td>
+href="#eq:policy">15</a>).</td>
 </tr>
 <tr>
 <td><code>u</code></td>
 <td>Discrete kind: a control action. The policy posterior induces a
 distribution over the current action. Continuous kind: the control input
-added to the state each step (eq. <a
-href="#eq:lgssm_state">10</a>).</td>
+added to the state each step (eq. <a href="#eq:lgssm_state">3</a>).</td>
 </tr>
 <tr>
 <td><code>F</code></td>
 <td>Discrete kind: variational free energy, minimized during state
-inference (eq. <a href="#eq:vfe">6</a>) <span class="citation"
+inference (eq. <a href="#eq:vfe">13</a>) <span class="citation"
 data-cites="friston2010">(<a href="#ref-friston2010"
 role="doc-biblioref">Friston 2010</a>)</span>. Continuous kind: the
 state-transition matrix of the linear-Gaussian model (eq. <a
-href="#eq:lgssm_state">10</a>).</td>
+href="#eq:lgssm_state">3</a>).</td>
 </tr>
 <tr>
 <td><code>G</code></td>
 <td>Discrete kind: a policy’s total expected free energy over the
-planning horizon (eq. <a href="#eq:efe">7</a>) <span class="citation"
+planning horizon (eq. <a href="#eq:efe">14</a>) <span class="citation"
 data-cites="dacosta2020">(<a href="#ref-dacosta2020"
 role="doc-biblioref">Da Costa et al. 2020</a>)</span>.</td>
 </tr>
 <tr>
 <td><span class="math inline">\(J_{\pi,\tau}\)</span></td>
 <td>Discrete kind. One future contribution to generalized free energy at
-a given policy and time (eq. <a href="#eq:gfe_future">9</a>).</td>
+a given policy and time (eq. <a href="#eq:gfe_future">16</a>).</td>
 </tr>
 <tr>
 <td><code>γ</code></td>
 <td>Discrete kind: policy precision, scaling the expected free energy
-term in the policy posterior (eq. <a href="#eq:policy">8</a>).</td>
+term in the policy posterior (eq. <a href="#eq:policy">15</a>).</td>
 </tr>
 <tr>
 <td><code>t</code></td>
 <td>Discrete time step; the horizon <span
 class="math inline">\(T\)</span> bounds the product in eq. <a
-href="#eq:generative_model">1</a>. Continuous kind: the time index of
+href="#eq:generative_model">8</a>. Continuous kind: the time index of
 the state-space model.</td>
 </tr>
 <tr>
 <td><code>H</code></td>
 <td>Continuous kind: observation matrix mapping the latent state to the
-observation (eq. <a href="#eq:lgssm_obs">11</a>).</td>
+observation (eq. <a href="#eq:lgssm_obs">4</a>).</td>
 </tr>
 <tr>
 <td><code>Q</code></td>
 <td>Continuous kind: process-noise covariance of the state evolution
-(eq. <a href="#eq:lgssm_state">10</a>).</td>
+(eq. <a href="#eq:lgssm_state">3</a>).</td>
 </tr>
 <tr>
 <td><code>R</code></td>
 <td>Continuous kind: observation-noise covariance of the readout (eq. <a
-href="#eq:lgssm_obs">11</a>).</td>
+href="#eq:lgssm_obs">4</a>).</td>
 </tr>
 <tr>
 <td><code>x</code></td>
@@ -3841,37 +4139,38 @@ the navigation exemplar declares a two-dimensional position.</td>
 <tr>
 <td><code>y</code></td>
 <td>Continuous kind: the continuous observation read out linearly from
-the state (eq. <a href="#eq:lgssm_obs">11</a>).</td>
+the state (eq. <a href="#eq:lgssm_obs">4</a>).</td>
 </tr>
 <tr>
 <td><code>prior_mean</code></td>
 <td>Continuous kind: prior mean <span
 class="math inline">\(\mu_0\)</span> over the initial latent state
-(eq. <a href="#eq:lgssm_state">10</a>).</td>
+(eq. <a href="#eq:lgssm_state">3</a>).</td>
 </tr>
 <tr>
 <td><code>prior_cov</code></td>
 <td>Continuous kind: prior covariance <span
 class="math inline">\(\Sigma_0\)</span> over the initial latent state
-(eq. <a href="#eq:lgssm_state">10</a>).</td>
+(eq. <a href="#eq:lgssm_state">3</a>).</td>
 </tr>
 <tr>
 <td><code>goal_mean</code></td>
 <td>Continuous kind: preferred state <span
 class="math inline">\(\mu^\star\)</span> the closed-loop controller
-steers toward (eq. <a href="#eq:closed_loop">12</a>).</td>
+steers toward (eq. <a href="#eq:closed_loop">7</a>).</td>
 </tr>
 <tr>
 <td><code>control_gain</code></td>
 <td>Continuous kind: scalar proportional gain <span
 class="math inline">\(k\)</span> on the belief error in the closed loop
-(eq. <a href="#eq:closed_loop">12</a>).</td>
+(eq. <a href="#eq:closed_loop">7</a>).</td>
 </tr>
 </tbody>
 </table></div>
-<h2 data-number="9.3" id="ontology-bindings-and-implementations"><span
-class="header-section-number">9.3</span> Ontology Bindings and
-Implementations</h2>
+<h2 data-number="9.3"
+id="connecting-symbols-to-ontology-terms-and-software"><span
+class="header-section-number">9.3</span> Connecting symbols to ontology
+terms and software</h2>
 <p>The <code>## ActInfOntologyAnnotation</code> section binds each
 variable to a canonical term — <code>A=LikelihoodMatrix</code>,
 <code>B=TransitionMatrix</code>, <code>C=LogPreferenceVector</code>,
@@ -3927,6 +4226,19 @@ Bagaev, Dmitry, and Bert de Vries. 2021. <em>Reactive Message Passing
 for Scalable Bayesian Inference</em>. <a
 href="https://arxiv.org/abs/2112.13251">https://arxiv.org/abs/2112.13251</a>.
 </div>
+<div id="ref-blei2017" class="csl-entry" role="listitem">
+Blei, David M., Alp Kucukelbir, and Jon D. McAuliffe. 2017.
+<span>“Variational Inference: A Review for Statisticians.”</span>
+<em>Journal of the American Statistical Association</em> 112 (518):
+859–77. <a
+href="https://doi.org/10.1080/01621459.2017.1285773">https://doi.org/10.1080/01621459.2017.1285773</a>.
+</div>
+<div id="ref-carpenter2017" class="csl-entry" role="listitem">
+Carpenter, Bob, Andrew Gelman, Matthew D. Hoffman, et al. 2017.
+<span>“<span>Stan</span>: A Probabilistic Programming Language.”</span>
+<em>Journal of Statistical Software</em> 76 (1): 1–32. <a
+href="https://doi.org/10.18637/jss.v076.i01">https://doi.org/10.18637/jss.v076.i01</a>.
+</div>
 <div id="ref-champion2024reframingEfe" class="csl-entry"
 role="listitem">
 Champion, Théophile, Howard Bowman, Dimitrije Marković, and Marek Grześ.
@@ -3952,25 +4264,48 @@ Friston, Karl. 2010. <span>“The Free-Energy Principle: A Unified Brain
 Theory?”</span> <em>Nature Reviews Neuroscience</em> 11 (2): 127–38. <a
 href="https://doi.org/10.1038/nrn2787">https://doi.org/10.1038/nrn2787</a>.
 </div>
+<div id="ref-ghahramani2000" class="csl-entry" role="listitem">
+Ghahramani, Zoubin, and Geoffrey E. Hinton. 2000. <span>“Variational
+Learning for Switching State-Space Models.”</span> <em>Neural
+Computation</em> 12 (4): 831–64. <a
+href="https://doi.org/10.1162/089976600300015619">https://doi.org/10.1162/089976600300015619</a>.
+</div>
+<div id="ref-gordon1993" class="csl-entry" role="listitem">
+Gordon, N. J., D. J. Salmond, and A. F. M. Smith. 1993. <span>“Novel
+Approach to Nonlinear/Non-<span>Gaussian</span> <span>Bayesian</span>
+State Estimation.”</span> <em>IEE Proceedings F (Radar and Signal
+Processing)</em> 140 (2): 107–13. <a
+href="https://doi.org/10.1049/ip-f-2.1993.0015">https://doi.org/10.1049/ip-f-2.1993.0015</a>.
+</div>
 <div id="ref-heins2022" class="csl-entry" role="listitem">
 Heins, Conor, Beren Millidge, Daphne Demekas, et al. 2022. <span>“Pymdp:
 A Python Library for Active Inference in Discrete State Spaces.”</span>
 <em>Journal of Open Source Software</em> 7 (73): 4098. <a
 href="https://doi.org/10.21105/joss.04098">https://doi.org/10.21105/joss.04098</a>.
 </div>
-<div id="ref-koudahl2023syntheticAgents1" class="csl-entry"
-role="listitem">
-Koudahl, Magnus, Thijs van de Laar, and Bert de Vries. 2023.
-<em>Realising Synthetic Active Inference Agents, Part i: Epistemic
-Objectives and Graphical Specification Language</em>. <a
-href="https://arxiv.org/abs/2306.08014">https://arxiv.org/abs/2306.08014</a>.
+<div id="ref-kaelbling1998" class="csl-entry" role="listitem">
+Kaelbling, Leslie Pack, Michael L. Littman, and Anthony R. Cassandra.
+1998. <span>“Planning and Acting in Partially Observable Stochastic
+Domains.”</span> <em>Artificial Intelligence</em> 101 (1–2): 99–134. <a
+href="https://doi.org/10.1016/S0004-3702(98)00023-X">https://doi.org/10.1016/S0004-3702(98)00023-X</a>.
 </div>
-<div id="ref-vandelaaar2023syntheticAgents2" class="csl-entry"
-role="listitem">
-Laar, Thijs van de, Magnus Koudahl, and Bert de Vries. 2023.
-<em>Realising Synthetic Active Inference Agents, Part II: Variational
-Message Updates</em>. <a
-href="https://doi.org/10.1162/neco_a_01713">https://doi.org/10.1162/neco_a_01713</a>.
+<div id="ref-kalman1960" class="csl-entry" role="listitem">
+Kalman, R. E. 1960. <span>“A New Approach to Linear Filtering and
+Prediction Problems.”</span> <em>Journal of Basic Engineering</em> 82
+(1): 35–45. <a
+href="https://doi.org/10.1115/1.3662552">https://doi.org/10.1115/1.3662552</a>.
+</div>
+<div id="ref-kalman1963" class="csl-entry" role="listitem">
+Kalman, R. E. 1963. <span>“Mathematical Description of Linear Dynamical
+Systems.”</span> <em>Journal of the Society for Industrial and Applied
+Mathematics, Series A: Control</em> 1 (2): 152–92. <a
+href="https://doi.org/10.1137/0301010">https://doi.org/10.1137/0301010</a>.
+</div>
+<div id="ref-kschischang2001" class="csl-entry" role="listitem">
+Kschischang, Frank R., Brendan J. Frey, and Hans-Andrea Loeliger. 2001.
+<span>“Factor Graphs and the Sum-Product Algorithm.”</span> <em>IEEE
+Transactions on Information Theory</em> 47 (2): 498–519. <a
+href="https://doi.org/10.1109/18.910572">https://doi.org/10.1109/18.910572</a>.
 </div>
 <div id="ref-nuijten2026efePlanningVariational" class="csl-entry"
 role="listitem">
@@ -3998,17 +4333,34 @@ Inference: The Free Energy Principle in Mind, Brain, and Behavior</em>.
 MIT Press. <a
 href="https://doi.org/10.7551/mitpress/12441.001.0001">https://doi.org/10.7551/mitpress/12441.001.0001</a>.
 </div>
+<div id="ref-rabiner1989" class="csl-entry" role="listitem">
+Rabiner, Lawrence R. 1989. <span>“A Tutorial on Hidden
+<span>Markov</span> Models and Selected Applications in Speech
+Recognition.”</span> <em>Proceedings of the IEEE</em> 77 (2): 257–86. <a
+href="https://doi.org/10.1109/5.18626">https://doi.org/10.1109/5.18626</a>.
+</div>
 <div id="ref-rangarajan2026hierarchicalSuccessor" class="csl-entry"
 role="listitem">
 Rangarajan, Prashant, and Rajesh P. N. Rao. 2026. <em>Hierarchical
 Active Inference Using Successor Representations</em>. <a
 href="https://arxiv.org/abs/2604.15679">https://arxiv.org/abs/2604.15679</a>.
 </div>
+<div id="ref-rauch1965" class="csl-entry" role="listitem">
+Rauch, H. E., F. Tung, and C. T. Striebel. 1965. <span>“Maximum
+Likelihood Estimates of Linear Dynamic Systems.”</span> <em>AIAA
+Journal</em> 3 (8): 1445–50. <a
+href="https://doi.org/10.2514/3.3166">https://doi.org/10.2514/3.3166</a>.
+</div>
+<div id="ref-sarkka2023" class="csl-entry" role="listitem">
+Särkkä, Simo, and Lennart Svensson. 2023. <em>Bayesian Filtering and
+Smoothing</em>. 2nd ed. Cambridge University Press. <a
+href="https://doi.org/10.1017/9781108917407">https://doi.org/10.1017/9781108917407</a>.
+</div>
 <div id="ref-gnn2023" class="csl-entry" role="listitem">
 Smékal, Jakub, and Daniel Ari Friedman. 2023. <span>“Generalized
-Notation Notation for Active Inference Models.”</span> <em>Active
-Inference Journal</em>, ahead of print. <a
-href="https://doi.org/10.5281/zenodo.22820299">https://doi.org/10.5281/zenodo.22820299</a>.
+Notation Notation for Active Inference Models.”</span> <em>Zenodo</em>,
+ahead of print. <a
+href="https://doi.org/10.5281/zenodo.7803328">https://doi.org/10.5281/zenodo.7803328</a>.
 </div>
 <div id="ref-smith2022" class="csl-entry" role="listitem">
 Smith, Ryan, Karl J. Friston, and Christopher J. Whyte. 2022. <span>“A
@@ -4016,6 +4368,19 @@ Step-by-Step Tutorial on Active Inference and Its Application to
 Empirical Data.”</span> <em>Journal of Mathematical Psychology</em> 107:
 102632. <a
 href="https://doi.org/10.1016/j.jmp.2021.102632">https://doi.org/10.1016/j.jmp.2021.102632</a>.
+</div>
+<div id="ref-talts2018" class="csl-entry" role="listitem">
+Talts, Sean, Michael Betancourt, Daniel Simpson, Aki Vehtari, and Andrew
+Gelman. 2018. <em>Validating <span>Bayesian</span> Inference Algorithms
+with Simulation-Based Calibration</em>. <a
+href="https://arxiv.org/abs/1804.06788">https://arxiv.org/abs/1804.06788</a>.
+</div>
+<div id="ref-wilson2017" class="csl-entry" role="listitem">
+Wilson, Greg, Jennifer Bryan, Karen Cranston, Justin Kitzes, Lex
+Nederbragt, and Tracy K. Teal. 2017. <span>“Good Enough Practices in
+Scientific Computing.”</span> <em>PLOS Computational Biology</em> 13
+(6): e1005510. <a
+href="https://doi.org/10.1371/journal.pcbi.1005510">https://doi.org/10.1371/journal.pcbi.1005510</a>.
 </div>
 </div>
 </main>

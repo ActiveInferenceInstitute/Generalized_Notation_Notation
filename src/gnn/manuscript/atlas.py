@@ -1,4 +1,4 @@
-"""Finite channel behind the manuscript's visual introduction.
+"""Paired state-space examples behind the manuscript's visual introduction.
 
 The public Markdown parser supplies A[o,s], B[next,previous,action] and D[s].
 All entropies use natural logarithms. This is exact enumeration of a binary
@@ -11,9 +11,14 @@ from dataclasses import dataclass
 from math import fsum, isclose, isfinite, log
 from pathlib import Path
 
+import numpy as np
+from numpy.typing import NDArray
+
 from gnn.parsers import GNNParsingSystem
 
 SOURCE = Path("input/gnn_files/basics/static_perception.md")
+OSCILLATOR = Path("input/gnn_files/continuous/damped_oscillator_bias.md")
+Array = NDArray[np.float64]
 Pair = tuple[float, float]
 
 
@@ -137,3 +142,87 @@ class BinaryChannel:
             q * log(q / d)
             for q, d in zip(self.posterior(observation), self.prior, strict=True)
         )
+
+
+@dataclass(frozen=True)
+class Oscillator:
+    """Passive three-coordinate model for the Gaussian and observability plates."""
+
+    F: Array
+    H: Array
+    Q: Array
+    R: Array
+    prior_mean: Array
+    prior_cov: Array
+    steps: int
+
+    @property
+    def contrast(self) -> Array:
+        """Difference in position, velocity and bias hidden from one readout."""
+        return np.array([-1.0, -0.5, 1.0])
+
+    @classmethod
+    def read(cls, path: Path) -> Oscillator:
+        result = GNNParsingSystem().parse_file(path)
+        if not result.success or result.model is None:
+            raise ValueError(f"Could not parse {path}: {result.errors}")
+        model = result.model
+
+        def tensor(key: str, *shape: int) -> Array:
+            dims = [v.dimensions for v in model.variables if v.name == key]
+            values = [p.value for p in model.parameters if p.name == key]
+            if dims != [list(shape)] or len(values) != 1:
+                raise ValueError(f"Expected one {key} declaration of shape {shape}")
+            matrix = np.asarray(values[0], dtype=np.float64)
+            if matrix.shape != shape or not np.isfinite(matrix).all():
+                raise ValueError(f"Invalid values for {key}")
+            if key in ("Q", "R", "prior_cov") and (
+                not np.array_equal(matrix, matrix.T)
+                or np.linalg.eigvalsh(matrix).min() <= 0
+            ):
+                raise ValueError(
+                    f"{key} must be symmetric positive definite for this example"
+                )
+            return matrix
+
+        (steps,) = [p.value for p in model.parameters if p.name == "num_timesteps"]
+        if not isinstance(steps, int) or steps < 2:
+            raise ValueError("Observability comparison requires at least two samples")
+        m = cls(
+            tensor("F", 3, 3),
+            tensor("H", 2, 3),
+            tensor("Q", 3, 3),
+            tensor("R", 2, 2),
+            tensor("prior_mean", 3),
+            tensor("prior_cov", 3, 3),
+            steps,
+        )
+        if (
+            np.linalg.matrix_rank(m.H) != 2
+            or np.any(m.H @ m.contrast)
+            or np.linalg.matrix_rank(np.vstack((m.H, m.H @ m.F))) != 3
+        ):
+            raise ValueError("Review the hidden contrast and two-sample rank claim")
+        return m
+
+    def condition(self, reading: Array) -> tuple[Array, Array]:
+        """Update the initial marginal directly, before any state transition."""
+        if reading.shape != (2,) or not np.isfinite(reading).all():
+            raise ValueError("Expected a finite pair of sensor values")
+        P = self.prior_cov
+        S = self.H @ P @ self.H.T + self.R
+        K = np.linalg.solve(S, self.H @ P).T
+        residual = np.eye(3) - K @ self.H
+        return (
+            self.prior_mean + K @ (reading - self.H @ self.prior_mean),
+            residual @ P @ residual.T + K @ self.R @ K.T,
+        )
+
+    def responses(self) -> Array:
+        """Difference in expected readouts from two initial means, no sampled noise."""
+        d = self.contrast
+        trajectory = []
+        for _ in range(self.steps):
+            trajectory.append(self.H @ d)
+            d = self.F @ d
+        return np.stack(trajectory)

@@ -5,9 +5,8 @@
   <meta name="generator" content="pandoc 3.13" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <meta name="author" content="Daniel Ari Friedman" />
-  <meta name="description" content="A text language and modular processing pipeline for Active Inference generative models" />
-  <title>GeneralizedNotationNotation: A Text Language for Active
-Inference Models</title>
+  <meta name="description" content="From latent dynamics and observation laws to inference and action" />
+  <title>GeneralizedNotationNotation for State-Space Models</title>
   <style>
     /* Default styles provided by pandoc.
     ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -219,34 +218,34 @@ Inference Models</title>
     pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
     }
     code span.al { color: #ff0000; font-weight: bold; } /* Alert */
-    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
-    code span.at { color: #7d9029; } /* Attribute */
-    code span.bn { color: #40a070; } /* BaseN */
-    code span.bu { color: #008000; } /* BuiltIn */
-    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
-    code span.ch { color: #4070a0; } /* Char */
+    code span.an { color: #8f8f8f; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7f7f7f; } /* Attribute */
+    code span.bn { color: #7e7e7e; } /* BaseN */
+    code span.bu { color: #4b4b4b; } /* BuiltIn */
+    code span.cf { color: #454545; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #676767; } /* Char */
     code span.cn { color: #880000; } /* Constant */
-    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
-    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.co { color: #8f8f8f; font-style: italic; } /* Comment */
+    code span.cv { color: #8f8f8f; font-weight: bold; font-style: italic; } /* CommentVar */
     code span.do { color: #ba2121; font-style: italic; } /* Documentation */
-    code span.dt { color: #902000; } /* DataType */
-    code span.dv { color: #40a070; } /* DecVal */
+    code span.dt { color: #3e3e3e; } /* DataType */
+    code span.dv { color: #7e7e7e; } /* DecVal */
     code span.er { color: #ff0000; font-weight: bold; } /* Error */
     code span.ex { } /* Extension */
-    code span.fl { color: #40a070; } /* Float */
-    code span.fu { color: #06287e; } /* Function */
-    code span.im { color: #008000; font-weight: bold; } /* Import */
-    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
-    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.fl { color: #7e7e7e; } /* Float */
+    code span.fu { color: #282828; } /* Function */
+    code span.im { color: #4b4b4b; font-weight: bold; } /* Import */
+    code span.in { color: #8f8f8f; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #454545; font-weight: bold; } /* Keyword */
     code span.op { color: #666666; } /* Operator */
-    code span.ot { color: #007020; } /* Other */
-    code span.pp { color: #bc7a00; } /* Preprocessor */
-    code span.sc { color: #4070a0; } /* SpecialChar */
-    code span.ss { color: #bb6688; } /* SpecialString */
-    code span.st { color: #4070a0; } /* String */
-    code span.va { color: #19177c; } /* Variable */
-    code span.vs { color: #4070a0; } /* VerbatimString */
-    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+    code span.ot { color: #454545; } /* Other */
+    code span.pp { color: #808080; } /* Preprocessor */
+    code span.sc { color: #676767; } /* SpecialChar */
+    code span.ss { color: #838383; } /* SpecialString */
+    code span.st { color: #676767; } /* String */
+    code span.va { color: #232323; } /* Variable */
+    code span.vs { color: #676767; } /* VerbatimString */
+    code span.wa { color: #8f8f8f; font-weight: bold; font-style: italic; } /* Warning */
     /* CSS for citations */
     div.csl-bib-body { }
     div.csl-entry {
@@ -400,19 +399,19 @@ window.MathJax.startup = Object.assign({}, window.MathJax.startup, {
 
 <style>
 :root {
-  --brand-1: #5b6ee0;
+  --brand-1: #a71313;
   --web-bg: #f8f8f8;
   --web-surface: #ffffff;
-  --web-text: #2c3e50;
-  --web-border: #bdc3c7;
+  --web-text: #222222;
+  --web-border: #cccccc;
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --brand-1: #7e8ce8;
-    --web-bg: #0f1420;
-    --web-surface: #161c2b;
-    --web-text: #e6eaf2;
-    --web-border: #2a3447;
+    --brand-1: #ff9999;
+    --web-bg: #101010;
+    --web-surface: #181818;
+    --web-text: #eeeeee;
+    --web-border: #343434;
   }
 }
 .theorem-box {
@@ -444,7 +443,7 @@ pre {
 }
 pre code { overflow-wrap: inherit; white-space: inherit; word-break: inherit; }
 div.sourceCode { max-width: 100%; overflow: visible; }
-pre.sourceCode { background: #2c3e50; color: #ecf0f1; }
+pre.sourceCode { background: #222222; color: #efefef; }
 pre.sourceCode code,
 pre.sourceCode code span { color: inherit; }
 pre > code.sourceCode { white-space: pre-wrap; }
@@ -547,14 +546,14 @@ figcaption {
 }
 
 h1, h2, h3, h4, h5, h6 {
-  color: #2c3e50;
-  border-bottom: 2px solid #3498db;
+  color: #222222;
+  border-bottom: 2px solid #ab1515;
   padding-bottom: 5px;
   overflow-wrap: anywhere;
 }
 
 code {
-  background-color: #ecf0f1;
+  background-color: #efefef;
   padding: 2px 4px;
   border-radius: 3px;
   font-family: 'Liberation Mono', 'Courier New', monospace;
@@ -563,8 +562,8 @@ code {
 }
 
 pre {
-  background-color: #2c3e50;
-  color: #ecf0f1;
+  background-color: #222222;
+  color: #efefef;
   padding: 15px;
   border-radius: 5px;
   max-width: 100%;
@@ -589,8 +588,8 @@ div.sourceCode {
 }
 
 pre.sourceCode {
-  background: #2c3e50;
-  color: #ecf0f1;
+  background: #222222;
+  color: #efefef;
 }
 
 pre.sourceCode code,
@@ -624,7 +623,7 @@ table {
 }
 
 .table-scroll:focus-visible {
-  outline: 3px solid #1f6f8b;
+  outline: 3px solid #911111;
   outline-offset: 3px;
 }
 
@@ -641,13 +640,13 @@ figure {
 }
 
 th, td {
-  border: 1px solid #bdc3c7;
+  border: 1px solid #cccccc;
   padding: 8px;
   text-align: left;
 }
 
 th {
-  background-color: #1f6f8b;
+  background-color: #911111;
   color: white;
 }
 
@@ -663,7 +662,7 @@ th code {
 img {
   max-width: 100%;
   height: auto;
-  border: 1px solid #bdc3c7;
+  border: 1px solid #cccccc;
   border-radius: 5px;
   margin: 20px 0;
   display: block;
@@ -688,12 +687,12 @@ a:hover {
 }
 
 a:focus-visible {
-  outline: 3px solid #1f6f8b;
+  outline: 3px solid #911111;
   outline-offset: 3px;
 }
 
 .toc {
-  background-color: #ecf0f1;
+  background-color: #efefef;
   padding: 20px;
   border-radius: 5px;
   margin-bottom: 30px;
@@ -742,7 +741,7 @@ mjx-container[display="true"] {
 .figure img {
   max-width: 100%;
   height: auto;
-  border: 2px solid #3498db;
+  border: 2px solid #ab1515;
   border-radius: 8px;
   box-shadow: 0 4px 8px rgba(0,0,0,0.1);
 }
@@ -763,7 +762,7 @@ mjx-container[display="true"] {
 }
 
 .figure-full-size-label {
-  color: #1f6f8b;
+  color: #911111;
   display: inline-block;
   font-family: sans-serif;
   font-size: 0.875rem;
@@ -774,7 +773,7 @@ mjx-container[display="true"] {
 }
 
 .figure-full-size-link:focus-visible {
-  outline: 3px solid #1f6f8b;
+  outline: 3px solid #911111;
   outline-offset: 4px;
 }
 
@@ -792,7 +791,7 @@ mjx-container[display="true"] {
 
 .figure-caption {
   font-style: italic;
-  color: #4b5563;
+  color: #545454;
   margin-top: 10px;
   text-align: center;
 }
@@ -810,9 +809,11 @@ mjx-container[display="true"] {
 <a class="skip-link" href="#main-content">Skip to main content</a>
 <main id="main-content" tabindex="-1">
 <h1 data-number="7" id="sec:limitations_next_steps"><span
-class="header-section-number">7</span> Limitations and Next Steps</h1>
-<h2 data-number="7.1" id="current-limitations"><span
-class="header-section-number">7.1</span> Current Limitations</h2>
+class="header-section-number">7</span> Limits of the implementation and
+research directions</h1>
+<h2 data-number="7.1" id="where-comparisons-remain-incomplete"><span
+class="header-section-number">7.1</span> Where comparisons remain
+incomplete</h2>
 <p>GNN 2026.12.12 is a working system with deliberately scoped
 boundaries, and it is worth stating those boundaries plainly rather than
 implying broader completeness than the artifacts support. The
@@ -863,7 +864,7 @@ structural wrappers have no renderable model body and are reported
 <code>unsupported</code>, and the recursive corpus is reserved for
 bounded proposal-only <code>--autonomous</code> runs and holds no
 committed models yet — boundaries recorded where the kinds are defined
-(sec. <a href="manuscript__02_system_context.html#sec:model_kinds">3.2</a>) rather than discovered
+(sec. <a href="manuscript__02_system_context.html#sec:model_kinds">3.3</a>) rather than discovered
 mid-run.</p>
 <p>A third limitation is one of scope rather than capability. The formal
 account in sec. <a href="manuscript__02_system_context.html#sec:system_context">3</a> fixes each kind’s
@@ -872,7 +873,7 @@ parameterization as given — the categorical tensors <code>A</code>,
 the discrete kind and the system matrices, Gaussian prior, and optional
 control declarations of the linear-Gaussian kind — and states only
 belief-level inference: state and policy inference for the categorical
-kind (eq. <a href="manuscript__02_system_context.html#eq:vfe">6</a>, eq. <a href="manuscript__02_system_context.html#eq:efe">7</a>) and
+kind (eq. <a href="manuscript__02_system_context.html#eq:vfe">13</a>, eq. <a href="manuscript__02_system_context.html#eq:efe">14</a>) and
 fixed-parameter filtering and control for the continuous kind. GNN can
 also express <em>parameter</em> learning: a matrix may be declared as a
 latent variable with a Dirichlet prior, and the repository ships both a
@@ -912,53 +913,83 @@ of all 25 steps reflects the optional surface that a particular machine
 has installed. We consider this an acceptable engineering trade for
 portability, but it is a limitation a reader should hold in mind when
 interpreting any single end-to-end run.</p>
-<h2 data-number="7.2" id="next-steps"><span
-class="header-section-number">7.2</span> Next Steps</h2>
-<p>The roadmap is concrete and staged. The current software version is
-GNN 2026.12.12. It builds on the three safe-by-design orchestration
-contracts introduced in GNN 3.0.0, which generate and validate data
-only, with no live infrastructure mutation. The first is <em>durable
-observation streams</em>: file- and array-backed stream manifests
-(content-checksummed) with replayable execution traces, so that an
-extended run can be observed, paused, and re-derived deterministically
-before any live sensor or device-backed stream is ever introduced. The
-second is <em>resumable run sessions</em>: run-session manifests with
-atomic checkpoint/resume, status inspection, and cancellation-safe
-cleanup so that extended model-family acceptance runs can be interrupted
-and resumed without corrupting partial state. The third is <em>auditable
-container plans</em>: generating hardened container plans with an
-explicit static security-review and rollback descriptor, deliberately
-stopping short of mutating any real cluster. Each contract is covered by
-tests over real objects with negative controls and a strict acceptance
-gate, additive live wiring connects them to the session-acceptance and
-run-manifest paths, and three new Model Context Protocol tools expose
-them. The unifying discipline across all three is that orchestration
-becomes more capable only as fast as it becomes more inspectable.</p>
-<p>The roadmap for bounded autonomy builds on the 3.0.0 orchestration
-work and its review gates. The intent is to promote today’s
-proposal-only candidate-scoring machinery — which already ranks
-candidate patches using the existing validators, model-family ledgers,
-and interpretability reports — toward <em>reviewed self-editing of GNN
-files</em>. Crucially, the design keeps a human in the loop: edits are
-proposed and applied only after explicit user approval, with no
-automatic source mutation, and the autonomy is wrapped in policy,
-rollback, and audit controls before any self-modifying or distributed
-action is permitted. This continues the same principle that governs the
-rest of the system, in the lineage of active-inference accounts of
-self-organizing systems that act to minimize free energy under explicit
-generative models <span class="citation"
-data-cites="friston2010 parr2022">(<a href="index.html#ref-friston2010"
-role="doc-biblioref">Friston 2010</a>; <a href="index.html#ref-parr2022"
-role="doc-biblioref">Parr et al. 2022</a>)</span>: an agent should
-expand its license to act only in proportion to the reviewability of
-what it does. The next-release items are not claimed as complete here;
-they are the recorded direction of travel, and each will be evidenced by
-its own gates when it lands, just as the 3.0.0 contracts are evidenced
-by theirs today. On the model-kind axis the same staging applies:
-extending native hierarchical rendering beyond the two-level strategies,
-broadening continuous reach across the remaining registered backends,
-and populating the reserved recursive corpus each arrive with their own
-gate evidence rather than by prose assertion.</p>
+<h2 data-number="7.2"
+id="what-a-new-model-family-must-demonstrate"><span
+class="header-section-number">7.2</span> What a new model family must
+demonstrate</h2>
+<p>A proposed extension should supply a written law, a minimal file, an
+independent calculation and a case that should be rejected. Agreeing on
+the names of new variables is only the first step. The following
+examples specify research tests. They carry no claim of general runtime
+support.</p>
+<h3 data-number="7.2.1"
+id="nonlinear-sensors-and-particle-approximations"><span
+class="header-section-number">7.2.1</span> Nonlinear sensors and
+particle approximations</h3>
+<p>Consider <span class="math inline">\(y_t=x_t^2+v_t\)</span> with a
+symmetric state prior and independent Gaussian noise. A large positive
+reading can favour both signs of the state. A single Gaussian
+approximation can put its mean near a value that has very little
+posterior density. For a short scalar problem one can integrate the
+density on successively finer grids and compare tail probabilities as
+well as moments. A particle filter adds a proposal distribution, weights
+and a resampling rule <span class="citation" data-cites="gordon1993">(<a
+href="index.html#ref-gordon1993" role="doc-biblioref">Gordon et al.
+1993</a>)</span>. Record those choices and use replicated seeds to
+estimate the variation in the comparison. This test would distinguish a
+poor approximation from an incorrectly translated likelihood.</p>
+<h3 data-number="7.2.2"
+id="switching-dynamics-and-coupled-latent-processes"><span
+class="header-section-number">7.2.2</span> Switching dynamics and
+coupled latent processes</h3>
+<p>A discrete regime can select the matrices of a continuous process
+<span class="citation" data-cites="ghahramani2000">(<a
+href="index.html#ref-ghahramani2000" role="doc-biblioref">Ghahramani and Hinton
+2000</a>)</span>. State whether the incoming or outgoing regime chooses
+the transition and whether it also switches the observation noise. For a
+short sequence, enumerate regime paths, run conditional Gaussian filters
+and sum the path likelihoods with their prior weights. Interchanging the
+regime timing should change an asymmetric example. A classification that
+recognises both kinds of variable is insufficient evidence that a
+renderer preserves this coupling.</p>
+<h3 data-number="7.2.3"
+id="sampling-intervals-and-continuous-time"><span
+class="header-section-number">7.2.3</span> Sampling intervals and
+continuous time</h3>
+<p>A model written at one sampling interval needs a rule for changing
+the interval. For a time-homogeneous diffusion with linear drift matrix
+<span class="math inline">\(M\)</span> and instantaneous noise
+covariance <span class="math inline">\(W\)</span>, the exact discrete
+transition over an interval <span class="math inline">\(h\)</span>
+has</p>
+<p><span id="eq:diffusion"><span
+class="math display">\[F_h=\exp(Mh),\qquad Q_h=\int_0^h
+\exp(Ms)\,W\,\exp(M^\top s)\,ds .\qquad{(17)}\]</span></span></p>
+<p>With independent increments, composing two steps of duration <span
+class="math inline">\(h\)</span> gives <span
+class="math inline">\(F_{2h}=F_h^2\)</span> and <span
+class="math inline">\(Q_{2h}=F_h Q_h F_h^\top+Q_h\)</span> <span
+class="citation" data-cites="sarkka2023">(<a href="index.html#ref-sarkka2023"
+role="doc-biblioref">Särkkä and Svensson 2023</a>)</span>. The
+oscillator in eq. <a href="manuscript__02_system_context.html#eq:oscillator">5</a> uses a specified Euler
+step. Treating that step as an exact flow would impose a different
+model. An extension for irregular sampling would need to record the
+discretisation choice, time units and treatment of missing
+measurements.</p>
+<h3 data-number="7.2.4" id="evidence-for-a-shared-implementation"><span
+class="header-section-number">7.2.4</span> Evidence for a shared
+implementation</h3>
+<p>A small analytical test can settle a particular identity.
+Simulation-based calibration asks a wider question. Generate parameters
+and data under the stated joint law and examine the ranks of the
+generating parameters among posterior draws, accounting for dependence
+and ties <span class="citation" data-cites="talts2018">(<a
+href="index.html#ref-talts2018" role="doc-biblioref">Talts et al.
+2018</a>)</span>. Even successful calibration under a simulated law
+leaves the model’s adequacy for field observations open. Publish the
+tests, applicable models, failed cases and uncertainty together so a
+proposed extension can be assessed independently of its
+implementation.</p>
 </main>
 </body>
 </html>

@@ -106,10 +106,11 @@
 \usepackage{amsmath}
 \usepackage{amssymb}
 \usepackage{booktabs}
-% The template owns the title, author, DOI and page geometry. Apply colours
-% only inside its title page. Place fixed (non-floating) visual abstracts
-% before the contents so the first numbered text section remains the Abstract.
-  \providecommand{\Huge}{\fontsize{21}{25}\selectfont}%
+% The title page has a black background. All body links and syntax use print colours.
+  \providecommand{\Huge}{\fontsize{18}{22}\selectfont}%
+% Keep code readable without relying on the syntax highlighter's hue choices.
+\providecommand{\GNNcode}[1]{\textcolor{GNNInk}{#1}}
+\providecommand{\GNNkey}[1]{\textcolor{GNNAccent}{\textbf{#1}}}
 % Contents listing: article.cls prefixes every \l@section entry with
 % \addvspace{1.0em}, which across ten sections costs about ten lines and pushed
 % the ~40-entry listing one line past page 2 — leaving a third sheet carrying a
@@ -266,20 +267,51 @@
 \author{\texorpdfstring{}{}}
 \date{}
 
+% GNN print palette
+\definecolor{GNNInk}{HTML}{131313}
+\definecolor{GNNAccent}{HTML}{A71313}
+\setbeamercolor{structure}{fg=GNNInk}
+\setbeamercolor{frametitle}{fg=GNNInk}
+\setbeamercolor{alerted text}{fg=GNNAccent}
+\setbeamercolor{bibliography entry author}{fg=GNNInk}
+\setbeamercolor{bibliography entry location}{fg=GNNInk}
+\setbeamercolor{bibliography entry note}{fg=GNNInk}
 \begin{document}
 
-\section{Artifacts and Evidence}\label{sec:artifacts_evidence}
+\section{What the implementation evidence
+establishes}\label{sec:artifacts_evidence}
 
-\begin{frame}[fragile,allowframebreaks]{Artifacts and Evidence}
+\begin{frame}[fragile,allowframebreaks]{What the implementation evidence
+establishes}
 This section reports what the project has actually produced and how each
 quantitative claim is grounded. Every number below is substituted at
 render time from the deterministic producer, which reads the repository
-state at commit \texttt{7b21c38ae}, so each figure here is regenerated
+state at commit \texttt{2b527ac14}, so each figure here is regenerated
 from the artifacts it describes rather than transcribed.
 \end{frame}
 
-\begin{frame}[fragile,allowframebreaks]{Model-Family Coverage}
-\protect\phantomsection\label{model-family-coverage}
+\begin{frame}[allowframebreaks]{What the paired sensor calculations
+test}
+\protect\phantomsection\label{what-the-paired-sensor-calculations-test}
+In the finite example, summing the posterior vectors with their
+predictive weights recovers the prior. In the oscillator, an independent
+computation using precision matrices recovers both the updated mean and
+covariance. The first identity tests normalisation. The second is
+sensitive to the order of prediction and observation and to correlations
+between measurements. sec.~8.3 gives the calculations and
+the implementation paths.
+
+There is also a negative result. Replacing the oscillator transition by
+an identity matrix preserves the dimensions of every input, yet destroys
+the two-sample observability argument. This separates a structural check
+from a scientific test of the dynamics. The result concerns this pair of
+specified models. Establishing that a generated backend preserves it
+requires checking the same contrast after translation.
+\end{frame}
+
+\begin{frame}[fragile,allowframebreaks]{Where the example library
+exercises each backend}
+\protect\phantomsection\label{where-the-example-library-exercises-each-backend}
 GNN ships a curated corpus of model families that exercise the language
 across the difficulty gradient from minimal parser fixtures to full
 multi-agent and scaling studies. The manifest registers 9 families
@@ -296,7 +328,8 @@ the scanned tree: none, because all 9 target directories are themselves
 simulation frameworks it is meant to drive, which is what lets the same
 \end{frame}
 
-\begin{frame}[fragile,allowframebreaks]{Model-Family Coverage}
+\begin{frame}[fragile,allowframebreaks]{Where the example library
+exercises each backend}
 text model fan out across the executable-model leg of the Triple Play
 (Smékal and Friedman 2023). The families and their declared frameworks
 are enumerated below.
@@ -313,7 +346,8 @@ file of a given kind.
 
 \end{frame}
 
-\begin{frame}[fragile,allowframebreaks]{Model-Family Coverage}
+\begin{frame}[fragile,allowframebreaks]{Where the example library
+exercises each backend}
 Families that declare a capability axis (the continuous family declares
 the continuous-render axis) carry a backend split in
 tbl.~\ref{tbl:model_families} generated directly from the registry's
@@ -328,7 +362,8 @@ registry (tbl.~4 is the per-kind key).
 
 \end{frame}
 
-\begin{frame}[fragile,allowframebreaks]{Model-Family Coverage}
+\begin{frame}[fragile,allowframebreaks]{Where the example library
+exercises each backend}
 \begin{longtable}[]{@{}
   >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}
   >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}
@@ -388,7 +423,8 @@ POMDP fixture used for cross-framework acceptance checks. \\
 
 \end{frame}
 
-\begin{frame}[fragile,allowframebreaks]{Model-Family Coverage}
+\begin{frame}[fragile,allowframebreaks]{Where the example library
+exercises each backend}
 
 {\def\LTcaptype{none} % do not increment counter
 \begin{longtable}[]{@{}
@@ -413,14 +449,16 @@ conservatively for acceptance. \\
 
 \end{frame}
 
-\begin{frame}[fragile,allowframebreaks]{Model-Family Coverage}
+\begin{frame}[fragile,allowframebreaks]{Where the example library
+exercises each backend}
 The family-by-framework structure is shown in
 fig.~6, which renders the coverage matrix directly
 from the family registry rather than from a hand-maintained table.
 
 \end{frame}
 
-\begin{frame}[fragile,allowframebreaks]{Model-Family Coverage}
+\begin{frame}[fragile,allowframebreaks]{Where the example library
+exercises each backend}
 
 \refstepcounter{figure}\label{fig:family_matrix}
 
@@ -429,27 +467,28 @@ from the family registry rather than from a hand-maintained table.
 \includegraphics[width=0.85\linewidth,height=0.40\textheight,keepaspectratio,alt={Model-family
 coverage across the registered rendering backends: one row per family
 from input/model\_family\_manifest.json, one column per backend from
-src/gnn/render/framework\_registry.py, and a green cell wherever the
+src/gnn/render/framework\_registry.py, and a red cell wherever the
 family declares that backend in its frameworks field. The right-hand
 count states how many backends each family declares; the grid is
 deliberately sparse --- most families declare a single backend, and only
 continuous, discrete, and gridworld declare several. Read it as declared
 intent, not as profiled outcomes: the gates described below supply the
 outcomes. The matrix is generated from the two registries at commit
-7b21c38ae.}]{../figures/gnn_family_framework_matrix.png}
+2b527ac14.}]{../figures/gnn_family_framework_matrix.png}
 
 \end{archiveimageframe}
 
 \end{frame}
 
-\begin{frame}[fragile,allowframebreaks]{Model-Family Coverage}
+\begin{frame}[fragile,allowframebreaks]{Where the example library
+exercises each backend}
 
 \begin{archivecaptionframe}
 
 \figurename~6:\ Model-family
 coverage across the registered rendering backends: one row per family
 from \breaktt{input/model\_family\_manifest.json}, one column per backend
-from \breaktt{src/gnn/render/framework\_registry.py}, and a green cell
+from \breaktt{src/gnn/render/framework\_registry.py}, and a red cell
 wherever the family declares that backend in its \texttt{frameworks}
 field. The right-hand count states how many backends each family
 declares; the grid is deliberately sparse --- most families declare a
@@ -459,20 +498,22 @@ single
 
 \end{frame}
 
-\begin{frame}[fragile,allowframebreaks]{Model-Family Coverage}
+\begin{frame}[fragile,allowframebreaks]{Where the example library
+exercises each backend}
 
 \begin{archivecaptionframe}
 
 backend, and only continuous, discrete, and gridworld declare several.
 Read it as declared intent, not as profiled outcomes: the gates
 described below supply the outcomes. The matrix is generated from the
-two registries at commit \texttt{7b21c38ae}.
+two registries at commit \texttt{2b527ac14}.
 
 \end{archivecaptionframe}
 
 \end{frame}
 
-\begin{frame}[fragile,allowframebreaks]{Model-Family Coverage}
+\begin{frame}[fragile,allowframebreaks]{Where the example library
+exercises each backend}
 
 These families are not illustrative prose: they are the inputs over
 which the parser, the type checker, and the cross-framework code
@@ -480,9 +521,9 @@ generators are exercised, and they are the substrate for the reliability
 gates described next.
 \end{frame}
 
-\begin{frame}[fragile,allowframebreaks]{Semantic-Fidelity and
-Cross-Framework Reliability Gates}
-\protect\phantomsection\label{semantic-fidelity-and-cross-framework-reliability-gates}
+\begin{frame}[fragile,allowframebreaks]{Testing semantic fidelity and
+numerical agreement}
+\protect\phantomsection\label{testing-semantic-fidelity-and-numerical-agreement}
 Two command-defined gates check distinct parts of GNN's shared-source
 contract on selected family fixtures. Both live under \texttt{scripts/}
 and use the family manifest described above. Their actual source-bound
@@ -501,8 +542,8 @@ hash. The digest binds the represented contract; it does not prove that
 extraction was correct, that generated inference implements the intended
 \end{frame}
 
-\begin{frame}[fragile,allowframebreaks]{Semantic-Fidelity and
-Cross-Framework Reliability Gates}
+\begin{frame}[fragile,allowframebreaks]{Testing semantic fidelity and
+numerical agreement}
 mathematics (Da Costa et al. 2020), or that independent numerical
 executions agree. The gate reports scoped fidelity per selected model
 and format.
@@ -520,8 +561,8 @@ from the generated JAX filter. The first observation uses the declared
 prior without an extra prediction. Exact source bytes, variable and axis
 \end{frame}
 
-\begin{frame}[fragile,allowframebreaks]{Semantic-Fidelity and
-Cross-Framework Reliability Gates}
+\begin{frame}[fragile,allowframebreaks]{Testing semantic fidelity and
+numerical agreement}
 identities, conditioning horizons, numerical precision and
 quantity-specific tolerances remain explicit. Counterexamples change
 source identity, orientation, transition/action timing, conditioning,
@@ -539,8 +580,8 @@ cannot replace this reconstruction. FEP\_Formal independently replays
 the same restricted cases with forward Bayes and recursive Kalman/Joseph
 \end{frame}
 
-\begin{frame}[fragile,allowframebreaks]{Semantic-Fidelity and
-Cross-Framework Reliability Gates}
+\begin{frame}[fragile,allowframebreaks]{Testing semantic fidelity and
+numerical agreement}
 updates, using different algorithms from finite path enumeration and
 joint-Gaussian conditioning. Separate Lean checks establish
 finite-weight normalization and scalar measurement/covariance identities
@@ -552,8 +593,8 @@ evidence planes.
 
 \end{frame}
 
-\begin{frame}[fragile,allowframebreaks]{Semantic-Fidelity and
-Cross-Framework Reliability Gates}
+\begin{frame}[fragile,allowframebreaks]{Testing semantic fidelity and
+numerical agreement}
 An additional \breaktt{gnn-semantic-witness-v3} contract admits two
 independent stationary passive Gaussian agents. It reconstructs their
 authored source independently, builds the joint block-diagonal Gaussian
@@ -570,8 +611,8 @@ source or conditioning contracts refuse explicitly.
 
 \end{frame}
 
-\begin{frame}[fragile,allowframebreaks]{Semantic-Fidelity and
-Cross-Framework Reliability Gates}
+\begin{frame}[fragile,allowframebreaks]{Testing semantic fidelity and
+numerical agreement}
 The generated website exposes reported outcomes through offline
 status/text filters, posterior and covariance-variance traces, and
 residual views, with full tables and raw receipts available alongside
@@ -585,8 +626,8 @@ claim.
 
 \end{frame}
 
-\begin{frame}[fragile,allowframebreaks]{Semantic-Fidelity and
-Cross-Framework Reliability Gates}
+\begin{frame}[fragile,allowframebreaks]{Testing semantic fidelity and
+numerical agreement}
 The cross-framework reliability gate,
 \breaktt{scripts/run\_cross\_framework\_reliability.py}, takes a single
 GNN model and renders it across multiple simulation backends, then
@@ -603,8 +644,8 @@ trace lengths, timesteps, and reported seeds, recording absent
 comparable fields separately. These checks do not establish numerical
 \end{frame}
 
-\begin{frame}[fragile,allowframebreaks]{Semantic-Fidelity and
-Cross-Framework Reliability Gates}
+\begin{frame}[fragile,allowframebreaks]{Testing semantic fidelity and
+numerical agreement}
 equivalence: a mismatch may arise from extraction, code generation,
 runtime or toolchain behavior, inference mode, dtype, or a backend
 defect. Numerical comparisons require compatible models and inference
@@ -619,8 +660,8 @@ the drift the auto-injection contract exists to prevent.
 
 \end{frame}
 
-\begin{frame}[fragile,allowframebreaks]{Semantic-Fidelity and
-Cross-Framework Reliability Gates}
+\begin{frame}[fragile,allowframebreaks]{Testing semantic fidelity and
+numerical agreement}
 A third interchange check extends the same discipline across
 repositories: \breaktt{scripts/run\_geo\_interchange\_checks.py}
 validates the committed pin in \breaktt{.github/gnn-pair.json} against a
@@ -633,9 +674,9 @@ it is stated as a command, not as a pass count, and its pinned pair
 what makes ``interchange'' a checkable claim rather than a promise.
 \end{frame}
 
-\begin{frame}[fragile,allowframebreaks]{Source-Preserving LLM
-Processing}
-\protect\phantomsection\label{source-preserving-llm-processing}
+\begin{frame}[fragile,allowframebreaks]{Keeping generated commentary
+separate from source}
+\protect\phantomsection\label{keeping-generated-commentary-separate-from-source}
 The LLM analysis step retains exact UTF-8 source parts, task identities,
 native responses and resumable checkpoints. Its opt-in
 \texttt{joint\_source} mode makes a final request containing the
@@ -651,8 +692,8 @@ native outputs remain unfinished.
 
 \end{frame}
 
-\begin{frame}[fragile,allowframebreaks]{Source-Preserving LLM
-Processing}
+\begin{frame}[fragile,allowframebreaks]{Keeping generated commentary
+separate from source}
 Context admission is limited to reviewed Ollama GGUF runtime contracts.
 It binds the exact model digest, advertised and loaded capacity, request
 messages, native usage and declared output reserve, with explicit
@@ -666,15 +707,15 @@ The website presents retained evidence without strengthening those
 claims.
 \end{frame}
 
-\begin{frame}[fragile,allowframebreaks]{Repository Scale}
-\protect\phantomsection\label{repository-scale}
+\begin{frame}[fragile,allowframebreaks]{What repository counts measure}
+\protect\phantomsection\label{what-repository-counts-measure}
 The repository's scale is itself evidence of the surface that the gates
 and pipeline cover, and it is reported in fig.~7
-directly from the tracked files at commit \texttt{7b21c38ae}.
+directly from the tracked files at commit \texttt{2b527ac14}.
 
 \end{frame}
 
-\begin{frame}[fragile,allowframebreaks]{Repository Scale}
+\begin{frame}[fragile,allowframebreaks]{What repository counts measure}
 
 \refstepcounter{figure}\label{fig:repo_metrics}
 
@@ -686,7 +727,7 @@ backends, render-target execution adapters, Model Context Protocol
 tools, source packages, test files, example models, and documentation
 files. Every bar is annotated with its exact value, and every value is a
 producer token read from output/data/manuscript\_variables.json at
-commit 7b21c38ae --- the same token map that substitutes the prose
+commit 2b527ac14 --- the same token map that substitutes the prose
 counts. The figure-freshness suite binds the committed image digest and
 its recorded producer inputs and counts; semantic content and visual
 correctness require their own review. The two backend bars are
@@ -701,7 +742,7 @@ as a quality measure.}]{../figures/gnn_repo_metrics.png}
 
 \end{frame}
 
-\begin{frame}[fragile,allowframebreaks]{Repository Scale}
+\begin{frame}[fragile,allowframebreaks]{What repository counts measure}
 
 \begin{archivecaptionframe}
 
@@ -711,13 +752,13 @@ backends, render-target execution adapters, Model Context Protocol
 tools, source packages, test files, example models, and documentation
 files. Every bar is annotated with its exact value, and every value is a
 producer token read from \breaktt{output/data/manuscript\_variables.json}
-at commit \texttt{7b21c38ae} --- the same token
+at commit \texttt{2b527ac14} --- the same token
 
 \end{archivecaptionframe}
 
 \end{frame}
 
-\begin{frame}[fragile,allowframebreaks]{Repository Scale}
+\begin{frame}[fragile,allowframebreaks]{What repository counts measure}
 
 \begin{archivecaptionframe}
 
@@ -732,7 +773,7 @@ the render-target subset with implemented Step 12 execution
 
 \end{frame}
 
-\begin{frame}[fragile,allowframebreaks]{Repository Scale}
+\begin{frame}[fragile,allowframebreaks]{What repository counts measure}
 
 \begin{archivecaptionframe}
 
@@ -744,10 +785,10 @@ surface the pipeline maintains, not as a quality measure.
 
 \end{frame}
 
-\begin{frame}[fragile,allowframebreaks]{Repository Scale}
+\begin{frame}[fragile,allowframebreaks]{What repository counts measure}
 
-The test suite comprises 790 test files containing 8053 test functions,
-exercising a source base of 830 Python files across 45 packages (248703
+The test suite comprises 790 test files containing 8057 test functions,
+exercising a source base of 831 Python files across 45 packages (248902
 lines of source). The pipeline's step modules --- the thin orchestrators
 named in tbl.~2 --- number 25, one per numbered
 step. The Model Context Protocol surface --- which exposes GNN's
@@ -757,15 +798,17 @@ artifacts from the rendering of figures, models, and reports are
 committed under \texttt{output/}, of which 12 are the manuscript's own.
 \end{frame}
 
-\begin{frame}[fragile,allowframebreaks]{Claim Discipline}
-\protect\phantomsection\label{claim-discipline}
+\begin{frame}[fragile,allowframebreaks]{How to qualify a scientific
+claim}
+\protect\phantomsection\label{how-to-qualify-a-scientific-claim}
 A claim is manuscript-ready only when it is bound to a verifiable
 artifact. Concretely, every claim in this manuscript must rest on one of
 four support types:
 
 \end{frame}
 
-\begin{frame}[fragile,allowframebreaks]{Claim Discipline}
+\begin{frame}[fragile,allowframebreaks]{How to qualify a scientific
+claim}
 \begin{itemize}
 \tightlist
 \item
@@ -789,7 +832,8 @@ four support types:
 
 \end{frame}
 
-\begin{frame}[fragile,allowframebreaks]{Claim Discipline}
+\begin{frame}[fragile,allowframebreaks]{How to qualify a scientific
+claim}
 The pipeline records its own evidence trail under \texttt{output/}. The
 run-level summary is written to \breaktt{output/PIPELINE\_REPORT.md}, and
 the per-step execution record --- including which steps ran, their

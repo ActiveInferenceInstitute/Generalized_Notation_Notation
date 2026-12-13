@@ -106,10 +106,11 @@
 \usepackage{amsmath}
 \usepackage{amssymb}
 \usepackage{booktabs}
-% The template owns the title, author, DOI and page geometry. Apply colours
-% only inside its title page. Place fixed (non-floating) visual abstracts
-% before the contents so the first numbered text section remains the Abstract.
-  \providecommand{\Huge}{\fontsize{21}{25}\selectfont}%
+% The title page has a black background. All body links and syntax use print colours.
+  \providecommand{\Huge}{\fontsize{18}{22}\selectfont}%
+% Keep code readable without relying on the syntax highlighter's hue choices.
+\providecommand{\GNNcode}[1]{\textcolor{GNNInk}{#1}}
+\providecommand{\GNNkey}[1]{\textcolor{GNNAccent}{\textbf{#1}}}
 % Contents listing: article.cls prefixes every \l@section entry with
 % \addvspace{1.0em}, which across ten sections costs about ten lines and pushed
 % the ~40-entry listing one line past page 2 — leaving a third sheet carrying a
@@ -266,11 +267,22 @@
 \author{\texorpdfstring{}{}}
 \date{}
 
+% GNN print palette
+\definecolor{GNNInk}{HTML}{131313}
+\definecolor{GNNAccent}{HTML}{A71313}
+\setbeamercolor{structure}{fg=GNNInk}
+\setbeamercolor{frametitle}{fg=GNNInk}
+\setbeamercolor{alerted text}{fg=GNNAccent}
+\setbeamercolor{bibliography entry author}{fg=GNNInk}
+\setbeamercolor{bibliography entry location}{fg=GNNInk}
+\setbeamercolor{bibliography entry note}{fg=GNNInk}
 \begin{document}
 
-\section{Methods}\label{sec:methods}
+\section{From written assumptions to executable
+models}\label{sec:methods}
 
-\begin{frame}[allowframebreaks]{Methods}
+\begin{frame}[allowframebreaks]{From written assumptions to executable
+models}
 The GeneralizedNotationNotation (GNN) method carries a plain-text model
 specification through source-processing transformations, bounded
 execution, and reporting. Parsing and code generation can be
@@ -287,10 +299,11 @@ produced from the live repository rather than asserted by hand; the
 closing subsection makes that contract explicit.
 \end{frame}
 
-\subsection{Parsing and Multi-Format
-Export}\label{parsing-and-multi-format-export}
+\subsection{Parsing declarations and checking exported
+representations}\label{parsing-declarations-and-checking-exported-representations}
 
-\begin{frame}[allowframebreaks]{Parsing and Multi-Format Export}
+\begin{frame}[allowframebreaks]{Parsing declarations and checking
+exported representations}
 The pipeline begins by ingesting GNN model files written in the
 plain-text notation. Parsing (step 3) reads each specification, builds
 an internal model representation, and re-emits it across a family of
@@ -298,7 +311,7 @@ structured export formats so that downstream tools, and human readers,
 can consume the same model through whichever serialization they prefer.
 The corpus that exercises this stage spans 40 example model files
 organized into 12 curated corpora, and it spans the model kinds of
-sec.~3.2: minimal perception fixtures used to test the
+sec.~3.3: minimal perception fixtures used to test the
 parser, discrete categorical agents, continuous linear-Gaussian
 state-space models, multi-agent swarms, hierarchical two-level
 compositions, and the scaling-study corpus that grows a single family
@@ -307,14 +320,15 @@ be read as a coverage target, not as a claim that every current backend
 fully executes every hierarchical formulation; scaling hierarchical
 \end{frame}
 
-\begin{frame}[allowframebreaks]{Parsing and Multi-Format Export}
+\begin{frame}[allowframebreaks]{Parsing declarations and checking
+exported representations}
 active inference remains an active research problem in its own right
 (Rangarajan and Rao 2026). Treating parsing and export as a single
 round-trippable stage means a model authored once becomes immediately
 available as a typed object, a normalized text form, and
 machine-readable serializations without any manual re-encoding --- and
 because the typed object carries the declared matrix vocabulary
-verbatim, the kind classification of sec.~3.2 is
+verbatim, the kind classification of sec.~3.3 is
 computed from the parse result rather than re-derived downstream.
 \end{frame}
 
@@ -340,6 +354,17 @@ declarations alone enforces nonnegativity, unit column sums or the
 \begin{frame}[allowframebreaks]{What a round trip can conceal}
 interpretation of the axes.
 
+The oscillator supplies a complementary test. A transposed rectangular
+\(H\) changes shape and is easy to reject. A transposed square \(F\)
+retains its shape. For a unit displacement in the position coordinate,
+the predicted change in velocity reads the first column of \(F\). The
+transposed implementation instead uses the first row. A test starting
+only at the zero state would miss this error in the predicted mean.
+Coordinate probes expose it before comparing trajectories.
+
+\end{frame}
+
+\begin{frame}[allowframebreaks]{What a round trip can conceal}
 There is a separate ambiguity at input. A row with a singleton first
 axis can contain the same ordered numbers as a vector. We resolve that
 ambiguity using a compatible numeric declaration. A symbolic extent
@@ -350,10 +375,11 @@ likelihood, where dropping the row axis hides the distinction between a
 conditional table and a vector of state weights.
 \end{frame}
 
-\subsection{Type Checking and
-Validation}\label{type-checking-and-validation}
+\subsection{Validating shapes, axis order and covariance
+assumptions}\label{validating-shapes-axis-order-and-covariance-assumptions}
 
-\begin{frame}[fragile,allowframebreaks]{Type Checking and Validation}
+\begin{frame}[fragile,allowframebreaks]{Validating shapes, axis order
+and covariance assumptions}
 A successful parse establishes the model structure. In a run that
 selects type checking and validation (steps 5 and 6), those stages check
 whether state spaces, observation modalities, control factors, and their
@@ -366,20 +392,21 @@ For a discrete categorical specification, validation reads each declared
 reading is column-stochastic,
 \texttt{B{[}next\_state{]}{[}previous\_state{]}{[}action{]}}, matching
 the pymdp convention (Heins et al. 2022) and the transition semantics
-fixed by eq.~3, and the check records every tensor's
+fixed by eq.~10, and the check records every tensor's
 detected orientation in its receipt. A row-stochastic textbook literal
 --- the transpose of the canonical layout --- is flagged with the
 \end{frame}
 
-\begin{frame}[fragile,allowframebreaks]{Type Checking and Validation}
+\begin{frame}[fragile,allowframebreaks]{Validating shapes, axis order
+and covariance assumptions}
 tensor, state factor, and flipped slice indices named, and the opt-in
 \texttt{-\/-transpose-b} flag maps such literals onto the canonical
 order at load time instead of failing them, recording the transposition
 per tensor.
 
 For a continuous linear-Gaussian specification, validation enforces the
-Gaussian shape contract of eq.~10 and
-eq.~11: \texttt{prior\_mean} must carry exactly as many
+Gaussian shape contract of eq.~3 and
+eq.~4: \texttt{prior\_mean} must carry exactly as many
 entries as the latent state, \texttt{Q} and \texttt{prior\_cov} must be
 square in the state dimension, and \texttt{R} must be square in the
 observation dimension. A covariance whose shape disagrees with the state
@@ -390,8 +417,16 @@ as a pair, since a \texttt{goal\_mean} without a \texttt{control\_gain}
 (or the reverse) is an incomplete control structure rather than a
 \end{frame}
 
-\begin{frame}[fragile,allowframebreaks]{Type Checking and Validation}
+\begin{frame}[fragile,allowframebreaks]{Validating shapes, axis order
+and covariance assumptions}
 passive model.
+
+A shape check alone permits indefinite covariance matrices. For the
+opening example we separately check symmetry and strict positive
+definiteness. This is a convenient sufficient condition for the plotted
+calculation. A deterministic coordinate can legitimately have zero
+variance in another model. Such a case needs a declared support and a
+solver that admits singular covariances.
 
 Select the type-checking and validation stages explicitly to obtain
 their receipts. A render-only selection resolves the parsing dependency
@@ -400,10 +435,11 @@ rendering. Execution and analysis retain their own validation and
 source-bound receipts.
 \end{frame}
 
-\subsection{Rendering to Multiple
-Backends}\label{rendering-to-multiple-backends}
+\subsection{How renderers translate a model into backend
+code}\label{how-renderers-translate-a-model-into-backend-code}
 
-\begin{frame}[fragile,allowframebreaks]{Rendering to Multiple Backends}
+\begin{frame}[fragile,allowframebreaks]{How renderers translate a model
+into backend code}
 The rendering stage turns an admitted specification into
 backend-specific code or descriptions for 12 registered targets ---
 PyMDP, RxInfer.jl, ActiveInference.jl, JAX, DisCoPy, PyTorch, NumPyro,
@@ -414,7 +450,8 @@ key to backend is given below.
 
 \end{frame}
 
-\begin{frame}[fragile,allowframebreaks]{Rendering to Multiple Backends}
+\begin{frame}[fragile,allowframebreaks]{How renderers translate a model
+into backend code}
 \begin{longtable}[]{@{}lll@{}}
 \caption{Render targets declared in
 \protect\breaktt{src/gnn/render/framework\_registry.py}, one row per
@@ -454,7 +491,8 @@ E\allowbreak{}x\allowbreak{}e\allowbreak{}c\allowbreak{}u\allowbreak{}t\allowbre
 
 \end{frame}
 
-\begin{frame}[fragile,allowframebreaks]{Rendering to Multiple Backends}
+\begin{frame}[fragile,allowframebreaks]{How renderers translate a model
+into backend code}
 
 {\def\LTcaptype{none} % do not increment counter
 \begin{longtable}[]{@{}lll@{}}
@@ -476,7 +514,8 @@ E\allowbreak{}x\allowbreak{}e\allowbreak{}c\allowbreak{}u\allowbreak{}t\allowbre
 
 \end{frame}
 
-\begin{frame}[fragile,allowframebreaks]{Rendering to Multiple Backends}
+\begin{frame}[fragile,allowframebreaks]{How renderers translate a model
+into backend code}
 Because rendering is kind-aware, the registry is best read as a
 capability matrix rather than a flat list: which backends can render a
 discrete categorical model, which can render a continuous
@@ -485,7 +524,8 @@ That per-framework, per-kind view is auto-injected below.
 
 \end{frame}
 
-\begin{frame}[fragile,allowframebreaks]{Rendering to Multiple Backends}
+\begin{frame}[fragile,allowframebreaks]{How renderers translate a model
+into backend code}
 \begin{longtable}[]{@{}llll@{}}
 \caption{Model kinds each render framework supports, read entirely from
 the flags in \protect\breaktt{src/gnn/render/framework\_registry.py} ---
@@ -536,7 +576,8 @@ Stan & yes & yes & executor \\
 
 \end{frame}
 
-\begin{frame}[fragile,allowframebreaks]{Rendering to Multiple Backends}
+\begin{frame}[fragile,allowframebreaks]{How renderers translate a model
+into backend code}
 
 {\def\LTcaptype{none} % do not increment counter
 \begin{longtable}[]{@{}llll@{}}
@@ -563,7 +604,8 @@ ngc-learn & no & yes & executor \\
 
 \end{frame}
 
-\begin{frame}[fragile,allowframebreaks]{Rendering to Multiple Backends}
+\begin{frame}[fragile,allowframebreaks]{How renderers translate a model
+into backend code}
 The registry surface of these backends --- registry key, display name,
 implementation language, and which of them the cross-framework gate
 compares --- is summarized in fig.~4; the
@@ -572,77 +614,42 @@ fig.~6.
 
 \end{frame}
 
-\begin{frame}[fragile,allowframebreaks]{Rendering to Multiple Backends}
+\begin{frame}[fragile,allowframebreaks]{How renderers translate a model
+into backend code}
 
 \refstepcounter{figure}\label{fig:backend_matrix}
 
 \begin{archiveimageframe}
 
-\includegraphics[width=0.85\linewidth,height=0.40\textheight,keepaspectratio,alt={The
-GNN rendering backend registry as a table: one row per registered
-backend, with its registry key, display name, implementation language,
-whether a render-output subdirectory exists under src/gnn/render/, and
-its role in the cross-framework reference comparison. Amber rows are the
-backends the reliability gate profiles for the continuous family; the
-tan row (Stan, ngc-learn) is declared by that family but sits outside
-the maintained set, so it is never profiled; a red Render-Subdir cell
-would mean a registry entry with no subdirectory. The table is read
-directly from src/gnn/render/framework\_registry.py and the model-family
-manifest at commit 7b21c38ae, and its footer summarizes the row counts.
-Take-away: registration, render presence, and profiling status are three
-different claims, and the table keeps them
-apart.}]{../figures/gnn_backend_capability_matrix.png}
+\includegraphics[width=0.85\linewidth,height=0.40\textheight,keepaspectratio,alt={A
+row records a backend's language, implementation directory and role in
+reference comparisons. Shaded rows distinguish profiled targets for
+continuous from declared targets outside that comparison (Stan,
+ngc-learn).}]{../figures/gnn_backend_capability_matrix.png}
 
 \end{archiveimageframe}
 
 \end{frame}
 
-\begin{frame}[fragile,allowframebreaks]{Rendering to Multiple Backends}
+\begin{frame}[fragile,allowframebreaks]{How renderers translate a model
+into backend code}
 
 \begin{archivecaptionframe}
 
-\figurename~4:\ The
-GNN rendering backend registry as a table: one row per registered
-backend, with its registry key, display name, implementation language,
-whether a render-output subdirectory exists under
-\texttt{src/gnn/render/}, and its role in the cross-framework reference
-comparison. Amber rows are the backends the reliability gate profiles
-for the continuous family; the tan row (Stan, ngc-learn) is declared by
-that
-
-\end{archivecaptionframe}
-
-\end{frame}
-
-\begin{frame}[fragile,allowframebreaks]{Rendering to Multiple Backends}
-
-\begin{archivecaptionframe}
-
-family but sits outside the maintained set, so it is never profiled; a
-red Render-Subdir cell would mean a registry entry with no subdirectory.
-The table is read directly from
-\breaktt{src/gnn/render/framework\_registry.py} and the model-family
-manifest at commit \texttt{7b21c38ae}, and its footer summarizes the row
-counts. Take-away: registration, render presence, and profiling status
-are three different claims, and
-
-\end{archivecaptionframe}
-
-\end{frame}
-
-\begin{frame}[fragile,allowframebreaks]{Rendering to Multiple Backends}
-
-\begin{archivecaptionframe}
-
-the table keeps them apart.
+\figurename~4:\ A
+row records a backend's language, implementation directory and role in
+reference comparisons. Shaded rows distinguish profiled targets for
+continuous from declared targets outside that comparison (Stan,
+ngc-learn).
 
 \end{archivecaptionframe}
 
 
 \end{frame}
 
-\begin{frame}[fragile,allowframebreaks]{Rendering by Model Kind}
-\protect\phantomsection\label{rendering-by-model-kind}
+\begin{frame}[fragile,allowframebreaks]{Matching a declared composition
+to a renderer}
+\protect\phantomsection\label{matching-a-declared-composition-to-a-renderer}
 \textbf{Discrete categorical models} use the categorical-capable
 renderers, subject to each renderer's dimension, parameter, and
 composition checks. The continuous-only cpomdp and ngc-learn targets
@@ -656,13 +663,14 @@ sec.~5 is a separate, selected comparison.
 
 \end{frame}
 
-\begin{frame}[fragile,allowframebreaks]{Rendering by Model Kind}
+\begin{frame}[fragile,allowframebreaks]{Matching a declared composition
+to a renderer}
 \textbf{Continuous linear-Gaussian models} take the native paths built
 for them. The RxInfer.jl renderer carries dedicated continuous
 strategies that emit reactive message-passing code over the Gaussian
 state-space model; the JAX, PyTorch, and NumPyro renderers generate
 standalone scripts that filter the belief state numerically --- and,
-when the closed-loop declarations of eq.~12 are
+when the closed-loop declarations of eq.~7 are
 present, steer it toward the preferred state --- with the JAX lane
 enabling 64-bit precision for the covariance arithmetic; and the Stan
 renderer emits the model as a probabilistic program. The
@@ -673,7 +681,8 @@ counted under unsupported framework renderings rather than as a failure
 --- never rendered, never executed, and excluded from the success
 \end{frame}
 
-\begin{frame}[fragile,allowframebreaks]{Rendering by Model Kind}
+\begin{frame}[fragile,allowframebreaks]{Matching a declared composition
+to a renderer}
 denominator so the run's rate measures the backends that could actually
 attempt the model. DisCoPy's boundary is representative: its translator
 draws categorical POMDP string diagrams and has no linear-Gaussian
@@ -691,7 +700,8 @@ compositions are reported \texttt{unsupported}. Generic hierarchical
 paths without a semantic execution contract may compose per-level
 \end{frame}
 
-\begin{frame}[fragile,allowframebreaks]{Rendering by Model Kind}
+\begin{frame}[fragile,allowframebreaks]{Matching a declared composition
+to a renderer}
 matrices into a joint POMDP or use the RxInfer.jl two-level strategies.
 The maintained \texttt{block\_reset\_v1} and
 \breaktt{timed\_soft\_controller\_v1} fixtures route to
@@ -710,7 +720,8 @@ wrapper is an interface statement, and the pipeline's response is to say
 so in every receipt rather than to guess a model body the author never
 \end{frame}
 
-\begin{frame}[fragile,allowframebreaks]{Rendering by Model Kind}
+\begin{frame}[fragile,allowframebreaks]{Matching a declared composition
+to a renderer}
 declared.
 
 By generating code rather than asking authors to port models by hand,
@@ -770,10 +781,12 @@ with independent finite sums. Joint enumeration limits this method to
 small models.
 \end{frame}
 
-\subsection{Execution}\label{execution}
+\subsection{Which models can a runtime
+execute?}\label{which-models-can-a-runtime-execute}
 
-\begin{frame}[fragile,allowframebreaks]{Executing by Model Kind}
-\protect\phantomsection\label{executing-by-model-kind}
+\begin{frame}[fragile,allowframebreaks]{What a runtime receipt can
+establish}
+\protect\phantomsection\label{what-a-runtime-receipt-can-establish}
 Generated backend code is not left as a static artifact. The execution
 stage (step 12) runs the rendered models, driving the inference and
 behavior that the notation describes and producing concrete traces,
@@ -788,7 +801,8 @@ records its actual outcome.
 
 \end{frame}
 
-\begin{frame}[fragile,allowframebreaks]{Executing by Model Kind}
+\begin{frame}[fragile,allowframebreaks]{What a runtime receipt can
+establish}
 \textbf{Discrete executors} run the categorical models end to end, and
 they guard their own runtime assumptions: the generated pymdp scripts,
 for example, sanity-check the installed library for the current Agent
@@ -804,7 +818,8 @@ discrete one, on the backends that carry the kind.
 
 \end{frame}
 
-\begin{frame}[fragile,allowframebreaks]{Executing by Model Kind}
+\begin{frame}[fragile,allowframebreaks]{What a runtime receipt can
+establish}
 \textbf{Generator-backed and render-adjacent lanes} extend execution
 beyond the registry's render paths. The bnlearn lane is
 generator-backed: it renders a runnable Python program from the same
@@ -819,7 +834,8 @@ than silently omitted.
 
 \end{frame}
 
-\begin{frame}[fragile,allowframebreaks]{Executing by Model Kind}
+\begin{frame}[fragile,allowframebreaks]{What a runtime receipt can
+establish}
 For a successfully executed, source-bound model, this closes the loop
 from text to numerical traces. Claims about its behavior require the
 actual result, inference mode, environment, and validation receipts; a
@@ -827,11 +843,26 @@ generated script or implemented adapter alone does not establish that
 behavior.
 \end{frame}
 
-\subsection{Long-Running Orchestration
-Contracts}\label{long-running-orchestration-contracts}
+\begin{frame}[allowframebreaks]{Comparing a filter with a trajectory
+sampler}
+\protect\phantomsection\label{comparing-a-filter-with-a-trajectory-sampler}
+The continuous script generator contains both an online Kalman step and
+a NumPyro model that conditions on a sequence. A Monte Carlo estimate of
+an early state using the full sequence targets a smoothing marginal. A
+forward filter at the same index targets a different law. To design a
+fair comparison, truncate both inputs at the index of interest, fix the
+controls and initial law, and compare the final marginal. A second test
+can compare the entire sequence with a backward smoother (Rauch et al.
+1965; Särkkä and Svensson 2023). For posterior draws, include effective
+sample sizes and Monte Carlo error. A deterministic floating-point
+tolerance alone cannot judge that comparison.
+\end{frame}
 
-\begin{frame}[fragile,allowframebreaks]{Long-Running Orchestration
-Contracts}
+\subsection{Recording long runs, checkpoints and
+recovery}\label{recording-long-runs-checkpoints-and-recovery}
+
+\begin{frame}[fragile,allowframebreaks]{Recording long runs, checkpoints
+and recovery}
 GNN 3.0.0 extended the pipeline with three safe-by-design orchestration
 contracts that let an extended run be observed, paused, resumed, and
 audited without ever mutating live infrastructure. \emph{Durable
@@ -848,8 +879,8 @@ review and a rollback descriptor, deliberately stopping short of
 touching any real cluster. Each contract only generates and validates
 \end{frame}
 
-\begin{frame}[fragile,allowframebreaks]{Long-Running Orchestration
-Contracts}
+\begin{frame}[fragile,allowframebreaks]{Recording long runs, checkpoints
+and recovery}
 data; none performs live mutation, and each is governed by a strict
 acceptance gate and exercised through dedicated Model Context Protocol
 tools. fig.~5 shows how the three contracts
@@ -857,8 +888,8 @@ compose into one inspectable orchestration surface.
 
 \end{frame}
 
-\begin{frame}[fragile,allowframebreaks]{Long-Running Orchestration
-Contracts}
+\begin{frame}[fragile,allowframebreaks]{Recording long runs, checkpoints
+and recovery}
 
 \refstepcounter{figure}\label{fig:orchestration}
 
@@ -884,8 +915,8 @@ inspectable.}]{../figures/gnn_orchestration.png}
 
 \end{frame}
 
-\begin{frame}[fragile,allowframebreaks]{Long-Running Orchestration
-Contracts}
+\begin{frame}[fragile,allowframebreaks]{Recording long runs, checkpoints
+and recovery}
 
 \begin{archivecaptionframe}
 
@@ -902,8 +933,8 @@ streams;
 
 \end{frame}
 
-\begin{frame}[fragile,allowframebreaks]{Long-Running Orchestration
-Contracts}
+\begin{frame}[fragile,allowframebreaks]{Recording long runs, checkpoints
+and recovery}
 
 \begin{archivecaptionframe}
 
@@ -918,8 +949,8 @@ are described in the text above. Take-away: long-running
 
 \end{frame}
 
-\begin{frame}[fragile,allowframebreaks]{Long-Running Orchestration
-Contracts}
+\begin{frame}[fragile,allowframebreaks]{Recording long runs, checkpoints
+and recovery}
 
 \begin{archivecaptionframe}
 
@@ -930,11 +961,11 @@ orchestration gains capability only as fast as it becomes inspectable.
 
 \end{frame}
 
-\subsection{Analysis, Visualization, and
-Reporting}\label{analysis-visualization-and-reporting}
+\subsection{Tracing results from execution to
+report}\label{tracing-results-from-execution-to-report}
 
-\begin{frame}[fragile,allowframebreaks]{Analysis, Visualization, and
-Reporting}
+\begin{frame}[fragile,allowframebreaks]{Tracing results from execution
+to report}
 The final group of stages turns execution results into interpretable
 evidence. Analysis (step 16) processes the outputs of execution into
 structured findings; visualization (step 8) and the rendering of figures
@@ -950,20 +981,20 @@ rendering and execution receipts as well: a continuous model whose
 categorical-only lanes report \texttt{unsupported} yields a different
 \end{frame}
 
-\begin{frame}[fragile,allowframebreaks]{Analysis, Visualization, and
-Reporting}
+\begin{frame}[fragile,allowframebreaks]{Tracing results from execution
+to report}
 evidence profile than one whose continuous-capable lanes failed, and the
 reports keep those situations apart.
 \end{frame}
 
-\subsection{Reproducibility and
-Auto-Injection}\label{reproducibility-and-auto-injection}
+\subsection{Binding manuscript claims to source
+revisions}\label{binding-manuscript-claims-to-source-revisions}
 
-\begin{frame}[fragile,allowframebreaks]{Reproducibility and
-Auto-Injection}
+\begin{frame}[fragile,allowframebreaks]{Binding manuscript claims to
+source revisions}
 Every count reported in this manuscript is emitted by the producer
 \breaktt{scripts/z\_generate\_manuscript\_variables.py} from the
-repository state at commit \texttt{7b21c38ae}, not typed by hand. The
+repository state at commit \texttt{2b527ac14}, not typed by hand. The
 producer reads that commit's source surfaces directly --- the step
 modules, the source tree, the model-family manifest, and the framework
 registry --- together with the project's maintained ledgers, notably the
@@ -977,8 +1008,8 @@ model-kind table (tbl.~1) and the framework
 capability matrix (tbl.~\ref{tbl:framework_capability}). The renderer
 \end{frame}
 
-\begin{frame}[fragile,allowframebreaks]{Reproducibility and
-Auto-Injection}
+\begin{frame}[fragile,allowframebreaks]{Binding manuscript claims to
+source revisions}
 substitutes the tokens into the prose at build time. Filesystem-derived
 counts are recomputed on every run; ledger-derived counts (such as the
 backend registry) are re-read from a fixed repository state, so a fixed
@@ -992,8 +1023,9 @@ next build, and \breaktt{scripts/check\_manuscript\_tokens.py} fails the
 build if a section reintroduces a literal that a token already owns.
 \end{frame}
 
-\begin{frame}[allowframebreaks]{Bounded file processing}
-\protect\phantomsection\label{bounded-file-processing}
+\begin{frame}[allowframebreaks]{Processing large collections in bounded
+batches}
+\protect\phantomsection\label{processing-large-collections-in-bounded-batches}
 Parsing/serialization and type checking accept an explicit per-step
 file-worker limit. Spawned processes compute file outcomes while the
 parent owns publication in the frozen model-selection order. Admission
@@ -1009,7 +1041,8 @@ records unprofiled wall times, separate parent and terminated-child CPU
 times, runtime/source/input identities and the PIDs that actually return
 \end{frame}
 
-\begin{frame}[allowframebreaks]{Bounded file processing}
+\begin{frame}[allowframebreaks]{Processing large collections in bounded
+batches}
 results; deterministic traces describe their calling thread rather than
 unobserved worker internals.
 \end{frame}

@@ -12,112 +12,128 @@
 \def\@LN@column{1}
 \def\@LN@column{1}
 \def\@LN@column{1}
-\citation{friston2010}
-\citation{parr2022}
-\citation{gnn2023}
 \def\@LN@column{1}
 \@writefile{toc}{\contentsline {section}{\numberline {1}Abstract}{7}{section.1}\protected@file@percent }
 \newlabel{sec:abstract}{{1}{7}{Abstract}{section.1}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces The GeneralizedNotationNotation (GNN) pipeline at a glance, generated from the producer's token map at commit \texttt {7b21c38ae}. A plain-text specification --- the \texttt {StateSpaceBlock} declaring the model's tensors, \texttt {A}, \texttt {B}, \texttt {C}, \texttt {D}, and \texttt {E} for the discrete categorical kind of eq.~\ref {eq:generative_model} through eq.~\ref {eq:policy} and its own matrix vocabulary for the other model kinds --- is parsed (Step 3), type-checked and validated (Steps 5--6), rendered as backend-specific code (Step 11), executed (Step 12), and analyzed (Step 16), before artifacts flow into the cross-repository interchange checks against the pinned GEO-INFER and fep\_lean pairs. Read the cards left to right: each header names the stage, each pill names the pipeline step (or the source role), and the body states what the stage produces. The validation stage includes the B-tensor orientation check --- every discrete \texttt {B} literal is read as column-stochastic \texttt {B{[}s\textquotesingle {},\ s,\ a{]}}, and \texttt {-\/-transpose-b} maps row-stochastic textbook literals onto that canonical order --- and the execution stage includes the bnlearn lane, which generates runnable Python from the same parsed model and skips with a recorded status when its runtime is absent. The footer states the scale the panel summarizes: 25 pipeline steps, 9 model families, 12 registered render backends with 12 render targets having Step 12 execution adapters, and 165 Model Context Protocol tools.}}{7}{figure.caption.2}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces From a model file to an inspectable run. The 25 pipeline steps are grouped by purpose at source revision \texttt {2b527ac14}.}}{7}{figure.caption.2}\protected@file@percent }
 \providecommand*\caption@xref[2]{\@setref\relax\@undefined{#1}}
-\newlabel{fig:graphical_abstract}{{1}{7}{The GeneralizedNotationNotation (GNN) pipeline at a glance, generated from the producer's token map at commit \protect \texttt {7b21c38ae}. A plain-text specification --- the \protect \texttt {StateSpaceBlock} declaring the model's tensors, \protect \texttt {A}, \protect \texttt {B}, \protect \texttt {C}, \protect \texttt {D}, and \protect \texttt {E} for the discrete categorical kind of eq.~\ref {eq:generative_model} through eq.~\ref {eq:policy} and its own matrix vocabulary for the other model kinds --- is parsed (Step 3), type-checked and validated (Steps 5--6), rendered as backend-specific code (Step 11), executed (Step 12), and analyzed (Step 16), before artifacts flow into the cross-repository interchange checks against the pinned GEO-INFER and fep\_lean pairs. Read the cards left to right: each header names the stage, each pill names the pipeline step (or the source role), and the body states what the stage produces. The validation stage includes the B-tensor orientation check --- every discrete \protect \texttt {B} literal is read as column-stochastic \protect \texttt {B{[}s\textquotesingle {},\ s,\ a{]}}, and \protect \texttt {-\/-transpose-b} maps row-stochastic textbook literals onto that canonical order --- and the execution stage includes the bnlearn lane, which generates runnable Python from the same parsed model and skips with a recorded status when its runtime is absent. The footer states the scale the panel summarizes: 25 pipeline steps, 9 model families, 12 registered render backends with 12 render targets having Step 12 execution adapters, and 165 Model Context Protocol tools}{figure.caption.2}{}}
-\citation{friston2010}
-\citation{dacosta2020}
-\citation{parr2022,smith2022}
-\citation{koudahl2023syntheticAgents1,vandelaaar2023syntheticAgents2,bagaev2021reactiveMessagePassing}
+\newlabel{fig:graphical_abstract}{{1}{7}{From a model file to an inspectable run. The 25 pipeline steps are grouped by purpose at source revision \protect \texttt {2b527ac14}}{figure.caption.2}{}}
+\citation{kalman1963}
 \citation{gnn2023}
+\citation{rabiner1989,kalman1960,sarkka2023}
+\citation{kaelbling1998}
+\citation{dacosta2020,parr2022}
+\citation{kschischang2001}
+\citation{carpenter2017}
 \def\@LN@column{1}
-\@writefile{toc}{\contentsline {section}{\numberline {2}Introduction}{8}{section.2}\protected@file@percent }
-\newlabel{sec:introduction}{{2}{8}{Introduction}{section.2}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {2.1}Motivation}{8}{subsection.2.1}\protected@file@percent }
-\newlabel{motivation}{{2.1}{8}{Motivation}{subsection.2.1}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {2.2}The GNN Approach}{8}{subsection.2.2}\protected@file@percent }
-\newlabel{the-gnn-approach}{{2.2}{8}{The GNN Approach}{subsection.2.2}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {2.3}Contributions}{8}{subsection.2.3}\protected@file@percent }
-\newlabel{contributions}{{2.3}{8}{Contributions}{subsection.2.3}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {2}What a state-space specification must preserve}{8}{section.2}\protected@file@percent }
+\newlabel{sec:introduction}{{2}{8}{What a state-space specification must preserve}{section.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.1}When two explanations predict the same reading}{8}{subsection.2.1}\protected@file@percent }
+\newlabel{when-two-explanations-predict-the-same-reading}{{2.1}{8}{When two explanations predict the same reading}{subsection.2.1}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.2}From latent processes to decisions}{8}{subsection.2.2}\protected@file@percent }
+\newlabel{from-latent-processes-to-decisions}{{2.2}{8}{From latent processes to decisions}{subsection.2.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.3}How notation, graphs and programs divide the work}{8}{subsection.2.3}\protected@file@percent }
+\newlabel{how-notation-graphs-and-programs-divide-the-work}{{2.3}{8}{How notation, graphs and programs divide the work}{subsection.2.3}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.4}Contributions and routes through the evidence}{8}{subsection.2.4}\protected@file@percent }
+\newlabel{contributions-and-routes-through-the-evidence}{{2.4}{8}{Contributions and routes through the evidence}{subsection.2.4}{}}
+\citation{sarkka2023}
+\citation{rauch1965}
 \def\@LN@column{1}
-\@writefile{toc}{\contentsline {subsection}{\numberline {2.4}Reader Orientation}{9}{subsection.2.4}\protected@file@percent }
-\newlabel{reader-orientation}{{2.4}{9}{Reader Orientation}{subsection.2.4}{}}
-\citation{gnn2023}
+\@writefile{toc}{\contentsline {section}{\numberline {3}State-space laws, Bayesian inference and control}{9}{section.3}\protected@file@percent }
+\newlabel{sec:system_context}{{3}{9}{State-space laws, Bayesian inference and control}{section.3}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.1}What the model declares and what the analyst asks}{9}{subsection.3.1}\protected@file@percent }
+\newlabel{what-the-model-declares-and-what-the-analyst-asks}{{3.1}{9}{What the model declares and what the analyst asks}{subsection.3.1}{}}
+\newlabel{eq:state_space}{{1}{9}{What the model declares and what the analyst asks}{section*.3}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.2}Prediction, filtering and smoothing on one time axis}{9}{subsection.3.2}\protected@file@percent }
+\newlabel{prediction-filtering-and-smoothing-on-one-time-axis}{{3.2}{9}{Prediction, filtering and smoothing on one time axis}{subsection.3.2}{}}
+\newlabel{eq:filter}{{2}{9}{Prediction, filtering and smoothing on one time axis}{section*.4}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.3}How declarations determine model kinds}{9}{subsection.3.3}\protected@file@percent }
+\newlabel{sec:model_kinds}{{3.3}{9}{How declarations determine model kinds}{subsection.3.3}{}}
 \gdef \LT@i {\LT@entry
     {1}{96.4954pt}\LT@entry
     {1}{102.4954pt}\LT@entry
     {1}{102.4954pt}\LT@entry
     {1}{102.4954pt}\LT@entry
     {1}{96.4954pt}}
+\citation{kalman1960,sarkka2023}
 \def\@LN@column{1}
-\@writefile{toc}{\contentsline {section}{\numberline {3}System Context}{10}{section.3}\protected@file@percent }
-\newlabel{sec:system_context}{{3}{10}{System Context}{section.3}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.1}The GNN Language}{10}{subsection.3.1}\protected@file@percent }
-\newlabel{the-gnn-language}{{3.1}{10}{The GNN Language}{subsection.3.1}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.2}Model Kinds}{10}{subsection.3.2}\protected@file@percent }
-\newlabel{sec:model_kinds}{{3.2}{10}{Model Kinds}{subsection.3.2}{}}
 \@writefile{lot}{\contentsline {table}{\numberline {1}{\ignorespaces The model kinds the pipeline represents and executes, one row per kind. Notation blocks are the parameterization each kind declares; exemplar folders are the committed corpus under \breaktt {input/gnn\_files/}. Renderer(s)/Executor(s) cells are generated from the registry flags (see tbl.~\ref {tbl:framework_capability}): the two parameterization rows carry their own flag sets, excluding continuous-only targets from categorical coverage. These flags do not establish universal multi-agent support: THRML accepts independent categorical components, and coupled models require a backend-specific representation and acceptance evidence. Native independent linear-Gaussian agent exemplars are verified on JAX and RxInfer in the v4 acceptance ledger; \texttt {recursive/} is reserved for bounded \texttt {-\/-autonomous} proposal-loop runs and holds no committed models.}}{10}{table.1}\protected@file@percent }
 \newlabel{tbl:model_kinds}{{1}{10}{The model kinds the pipeline represents and executes, one row per kind. Notation blocks are the parameterization each kind declares; exemplar folders are the committed corpus under \protect \breaktt {input/gnn\_files/}. Renderer(s)/Executor(s) cells are generated from the registry flags (see tbl.~\ref {tbl:framework_capability}): the two parameterization rows carry their own flag sets, excluding continuous-only targets from categorical coverage. These flags do not establish universal multi-agent support: THRML accepts independent categorical components, and coupled models require a backend-specific representation and acceptance evidence. Native independent linear-Gaussian agent exemplars are verified on JAX and RxInfer in the v4 acceptance ledger; \protect \texttt {recursive/} is reserved for bounded \protect \texttt {-\/-autonomous} proposal-loop runs and holds no committed models}{table.1}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {3.3.1}Continuous states observed at discrete times}{10}{subsubsection.3.3.1}\protected@file@percent }
+\newlabel{continuous-states-observed-at-discrete-times}{{3.3.1}{10}{Continuous states observed at discrete times}{subsubsection.3.3.1}{}}
+\newlabel{eq:lgssm_state}{{3}{10}{Continuous states observed at discrete times}{section*.5}{}}
+\newlabel{eq:lgssm_obs}{{4}{10}{Continuous states observed at discrete times}{section*.6}{}}
+\newlabel{eq:oscillator}{{5}{10}{Continuous states observed at discrete times}{section*.7}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {3.3.2}How one reading reshapes uncertainty}{10}{subsubsection.3.3.2}\protected@file@percent }
+\newlabel{how-one-reading-reshapes-uncertainty}{{3.3.2}{10}{How one reading reshapes uncertainty}{subsubsection.3.3.2}{}}
+\citation{kalman1963}
+\citation{rabiner1989}
+\citation{kaelbling1998}
 \citation{dacosta2020,smith2022}
-\citation{heins2022}
-\citation{friston2010}
-\citation{dacosta2020}
 \def\@LN@column{1}
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {3.2.1}The Discrete Categorical Kind}{11}{subsubsection.3.2.1}\protected@file@percent }
-\newlabel{the-discrete-categorical-kind}{{3.2.1}{11}{The Discrete Categorical Kind}{subsubsection.3.2.1}{}}
-\newlabel{eq:generative_model}{{1}{11}{The Discrete Categorical Kind}{section*.3}{}}
-\newlabel{eq:likelihood}{{2}{11}{The Discrete Categorical Kind}{section*.4}{}}
-\newlabel{eq:transition}{{3}{11}{The Discrete Categorical Kind}{section*.5}{}}
-\newlabel{eq:preference}{{4}{11}{The Discrete Categorical Kind}{section*.6}{}}
-\newlabel{eq:prior}{{5}{11}{The Discrete Categorical Kind}{section*.7}{}}
-\newlabel{eq:vfe}{{6}{11}{The Discrete Categorical Kind}{section*.8}{}}
-\newlabel{eq:efe}{{7}{11}{The Discrete Categorical Kind}{section*.9}{}}
+\newlabel{eq:gaussian_update}{{6}{11}{How one reading reshapes uncertainty}{section*.8}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {3.3.3}How time makes a hidden direction observable}{11}{subsubsection.3.3.3}\protected@file@percent }
+\newlabel{how-time-makes-a-hidden-direction-observable}{{3.3.3}{11}{How time makes a hidden direction observable}{subsubsection.3.3.3}{}}
+\newlabel{eq:closed_loop}{{7}{11}{How time makes a hidden direction observable}{section*.9}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {3.3.4}Finite states with and without a decision problem}{11}{subsubsection.3.3.4}\protected@file@percent }
+\newlabel{finite-states-with-and-without-a-decision-problem}{{3.3.4}{11}{Finite states with and without a decision problem}{subsubsection.3.3.4}{}}
+\newlabel{eq:generative_model}{{8}{11}{Finite states with and without a decision problem}{section*.10}{}}
+\citation{heins2022}
+\citation{friston2010,blei2017}
+\citation{dacosta2020}
 \citation{champion2024reframingEfe,nuijten2026typeInference,nuijten2026efePlanningVariational}
+\def\@LN@column{1}
+\newlabel{eq:likelihood}{{9}{12}{Finite states with and without a decision problem}{section*.11}{}}
+\newlabel{eq:transition}{{10}{12}{Finite states with and without a decision problem}{section*.12}{}}
+\newlabel{eq:preference}{{11}{12}{Finite states with and without a decision problem}{section*.13}{}}
+\newlabel{eq:prior}{{12}{12}{Finite states with and without a decision problem}{section*.14}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {3.3.5}What is varied, predicted or preferred?}{12}{subsubsection.3.3.5}\protected@file@percent }
+\newlabel{what-is-varied-predicted-or-preferred}{{3.3.5}{12}{What is varied, predicted or preferred?}{subsubsection.3.3.5}{}}
+\newlabel{eq:vfe}{{13}{12}{What is varied, predicted or preferred?}{section*.15}{}}
+\newlabel{eq:efe}{{14}{12}{What is varied, predicted or preferred?}{section*.16}{}}
+\newlabel{eq:policy}{{15}{12}{What is varied, predicted or preferred?}{section*.17}{}}
 \citation{parr2019generalised}
 \def\@LN@column{1}
-\newlabel{eq:policy}{{8}{12}{The Discrete Categorical Kind}{section*.10}{}}
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {3.2.2}Three distinct free energy functionals}{12}{subsubsection.3.2.2}\protected@file@percent }
-\newlabel{three-distinct-free-energy-functionals}{{3.2.2}{12}{Three distinct free energy functionals}{subsubsection.3.2.2}{}}
-\newlabel{eq:gfe_future}{{9}{12}{Three distinct free energy functionals}{section*.11}{}}
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {3.2.3}The Continuous Linear-Gaussian Kind}{12}{subsubsection.3.2.3}\protected@file@percent }
-\newlabel{the-continuous-linear-gaussian-kind}{{3.2.3}{12}{The Continuous Linear-Gaussian Kind}{subsubsection.3.2.3}{}}
-\newlabel{eq:lgssm_state}{{10}{12}{The Continuous Linear-Gaussian Kind}{section*.12}{}}
-\newlabel{eq:lgssm_obs}{{11}{12}{The Continuous Linear-Gaussian Kind}{section*.13}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {3.3.6}When two future contributions coincide}{13}{subsubsection.3.3.6}\protected@file@percent }
+\newlabel{when-two-future-contributions-coincide}{{3.3.6}{13}{When two future contributions coincide}{subsubsection.3.3.6}{}}
+\newlabel{eq:gfe_future}{{16}{13}{When two future contributions coincide}{section*.18}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {3.3.7}Composing agents, levels and factors}{13}{subsubsection.3.3.7}\protected@file@percent }
+\newlabel{sec:structural_variants}{{3.3.7}{13}{Composing agents, levels and factors}{subsubsection.3.3.7}{}}
 \def\@LN@column{1}
-\newlabel{eq:closed_loop}{{12}{13}{The Continuous Linear-Gaussian Kind}{section*.14}{}}
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {3.2.4}Multi-Agent, Hierarchical, and Structural Kinds}{13}{subsubsection.3.2.4}\protected@file@percent }
-\newlabel{sec:structural_variants}{{3.2.4}{13}{Multi-Agent, Hierarchical, and Structural Kinds}{subsubsection.3.2.4}{}}
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {3.2.5}Reading Exemplars by Kind}{13}{subsubsection.3.2.5}\protected@file@percent }
-\newlabel{reading-exemplars-by-kind}{{3.2.5}{13}{Reading Exemplars by Kind}{subsubsection.3.2.5}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {3.3.8}How to recognise the model in a file}{14}{subsubsection.3.3.8}\protected@file@percent }
+\newlabel{how-to-recognise-the-model-in-a-file}{{3.3.8}{14}{How to recognise the model in a file}{subsubsection.3.3.8}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {3.3.9}What classification licenses a backend to do}{14}{subsubsection.3.3.9}\protected@file@percent }
+\newlabel{what-classification-licenses-a-backend-to-do}{{3.3.9}{14}{What classification licenses a backend to do}{subsubsection.3.3.9}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.4}Dependencies between processing steps}{14}{subsection.3.4}\protected@file@percent }
+\newlabel{dependencies-between-processing-steps}{{3.4}{14}{Dependencies between processing steps}{subsection.3.4}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces The 25-step GNN processing pipeline as a directed acyclic graph, arranged in rowwise topological order and colored by execution phase (legend above the nodes). Each node is the thin step orchestrator under \texttt {src/gnn/} named in tbl.~\ref {tbl:pipeline_steps}; each arrow is a required orchestration prerequisite parsed from the Data Dependency Graph block of \breaktt {src/gnn/STEP\_INDEX.md}, which mirrors the live step registry. Parsing (Step 3) precedes many later steps. Optional artifact enrichments are documented separately and are not shown as required edges. The figure is generated from \breaktt {src/gnn/STEP\_INDEX.md} at commit \texttt {2b527ac14}; its footer restates the step count, the number of required prerequisites, and the layout rule.}}{15}{figure.caption.19}\protected@file@percent }
+\newlabel{fig:pipeline}{{2}{15}{The 25-step GNN processing pipeline as a directed acyclic graph, arranged in rowwise topological order and colored by execution phase (legend above the nodes). Each node is the thin step orchestrator under \protect \texttt {src/gnn/} named in tbl.~\ref {tbl:pipeline_steps}; each arrow is a required orchestration prerequisite parsed from the Data Dependency Graph block of \protect \breaktt {src/gnn/STEP\_INDEX.md}, which mirrors the live step registry. Parsing (Step 3) precedes many later steps. Optional artifact enrichments are documented separately and are not shown as required edges. The figure is generated from \protect \breaktt {src/gnn/STEP\_INDEX.md} at commit \protect \texttt {2b527ac14}; its footer restates the step count, the number of required prerequisites, and the layout rule}{figure.caption.19}{}}
 \gdef \LT@ii {\LT@entry
     {1}{196.59068pt}\LT@entry
     {1}{154.94664pt}\LT@entry
     {1}{148.94664pt}}
 \def\@LN@column{1}
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {3.2.6}What the Kind Classification Governs}{14}{subsubsection.3.2.6}\protected@file@percent }
-\newlabel{what-the-kind-classification-governs}{{3.2.6}{14}{What the Kind Classification Governs}{subsubsection.3.2.6}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.3}The Processing Pipeline}{14}{subsection.3.3}\protected@file@percent }
-\newlabel{the-processing-pipeline}{{3.3}{14}{The Processing Pipeline}{subsection.3.3}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {2}{\ignorespaces The pipeline steps with the thin orchestrator module that owns each and the one-line purpose parsed from the master table in \breaktt {src/gnn/STEP\_INDEX.md}. Read the Step column against the arrows of fig.~\ref {fig:pipeline}: each row's purpose is the transformation that module owns, and the table is regenerated from the index at every build, so it cannot drift from the code it describes.}}{14}{table.2}\protected@file@percent }
-\newlabel{tbl:pipeline_steps}{{2}{14}{The pipeline steps with the thin orchestrator module that owns each and the one-line purpose parsed from the master table in \protect \breaktt {src/gnn/STEP\_INDEX.md}. Read the Step column against the arrows of fig.~\ref {fig:pipeline}: each row's purpose is the transformation that module owns, and the table is regenerated from the index at every build, so it cannot drift from the code it describes}{table.2}{}}
-\def\@LN@column{1}
-\@writefile{toc}{\contentsline {subsection}{\numberline {3.4}The Triple Play}{15}{subsection.3.4}\protected@file@percent }
-\newlabel{the-triple-play}{{3.4}{15}{The Triple Play}{subsection.3.4}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces The 25-step GNN processing pipeline as a directed acyclic graph, arranged in rowwise topological order and colored by execution phase (legend above the nodes). Each node is the thin step orchestrator under \texttt {src/gnn/} named in tbl.~\ref {tbl:pipeline_steps}; each arrow is a required orchestration prerequisite parsed from the Data Dependency Graph block of \breaktt {src/gnn/STEP\_INDEX.md}, which mirrors the live step registry. Parsing (Step 3) precedes many later steps. Optional artifact enrichments are documented separately and are not shown as required edges. The figure is generated from \breaktt {src/gnn/STEP\_INDEX.md} at commit \texttt {7b21c38ae}; its footer restates the step count, the number of required prerequisites, and the layout rule.}}{16}{figure.caption.15}\protected@file@percent }
-\newlabel{fig:pipeline}{{2}{16}{The 25-step GNN processing pipeline as a directed acyclic graph, arranged in rowwise topological order and colored by execution phase (legend above the nodes). Each node is the thin step orchestrator under \protect \texttt {src/gnn/} named in tbl.~\ref {tbl:pipeline_steps}; each arrow is a required orchestration prerequisite parsed from the Data Dependency Graph block of \protect \breaktt {src/gnn/STEP\_INDEX.md}, which mirrors the live step registry. Parsing (Step 3) precedes many later steps. Optional artifact enrichments are documented separately and are not shown as required edges. The figure is generated from \protect \breaktt {src/gnn/STEP\_INDEX.md} at commit \protect \texttt {7b21c38ae}; its footer restates the step count, the number of required prerequisites, and the layout rule}{figure.caption.15}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {2}{\ignorespaces The pipeline steps with the thin orchestrator module that owns each and the one-line purpose parsed from the master table in \breaktt {src/gnn/STEP\_INDEX.md}. Read the Step column against the arrows of fig.~\ref {fig:pipeline}: each row's purpose is the transformation that module owns, and the table is regenerated from the index at every build, so it cannot drift from the code it describes.}}{16}{table.2}\protected@file@percent }
+\newlabel{tbl:pipeline_steps}{{2}{16}{The pipeline steps with the thin orchestrator module that owns each and the one-line purpose parsed from the master table in \protect \breaktt {src/gnn/STEP\_INDEX.md}. Read the Step column against the arrows of fig.~\ref {fig:pipeline}: each row's purpose is the transformation that module owns, and the table is regenerated from the index at every build, so it cannot drift from the code it describes}{table.2}{}}
 \citation{heins2022}
 \citation{defelice2021}
 \citation{smith2022}
 \def\@LN@column{1}
-\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces The Triple Play: one GNN text specification (left) and its three coordinated projections (right) --- the human-readable text form, graphical model visualizations, and executable simulation code. All three arrows originate at the same source box to show their shared parsed input. Source binding, parameter validation, and semantic-fidelity checks provide evidence of agreement among the projections. The executable node summarizes 12 of 12 registered render targets with implemented Step 12 execution adapters and previews three by name; execution depends on runtime readiness, admitted model kind, and a successful source-bound run receipt. Counts are producer tokens at commit \texttt {7b21c38ae}, and the panel is generated by \breaktt {scripts/manuscript\_fig\_triple\_play.py}. Take-away: a model is authored once and then read, seen, and run from that single source.}}{17}{figure.caption.16}\protected@file@percent }
-\newlabel{fig:triple_play}{{3}{17}{The Triple Play: one GNN text specification (left) and its three coordinated projections (right) --- the human-readable text form, graphical model visualizations, and executable simulation code. All three arrows originate at the same source box to show their shared parsed input. Source binding, parameter validation, and semantic-fidelity checks provide evidence of agreement among the projections. The executable node summarizes 12 of 12 registered render targets with implemented Step 12 execution adapters and previews three by name; execution depends on runtime readiness, admitted model kind, and a successful source-bound run receipt. Counts are producer tokens at commit \protect \texttt {7b21c38ae}, and the panel is generated by \protect \breaktt {scripts/manuscript\_fig\_triple\_play.py}. Take-away: a model is authored once and then read, seen, and run from that single source}{figure.caption.16}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.5}The Triple Play links text, graphics and executable programs}{17}{subsection.3.5}\protected@file@percent }
+\newlabel{the-triple-play-links-text-graphics-and-executable-programs}{{3.5}{17}{The Triple Play links text, graphics and executable programs}{subsection.3.5}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces The Triple Play: one GNN text specification (left) and its three coordinated projections (right) --- the human-readable text form, graphical model visualizations, and executable simulation code. All three arrows originate at the same source box to show their shared parsed input. Source binding, parameter validation, and semantic-fidelity checks provide evidence of agreement among the projections. The executable node summarizes 12 of 12 registered render targets with implemented Step 12 execution adapters and previews three by name; execution depends on runtime readiness, admitted model kind, and a successful source-bound run receipt. Counts are producer tokens at commit \texttt {2b527ac14}, and the panel is generated by \breaktt {scripts/manuscript\_fig\_triple\_play.py}. Take-away: a model is authored once and then read, seen, and run from that single source.}}{17}{figure.caption.20}\protected@file@percent }
+\newlabel{fig:triple_play}{{3}{17}{The Triple Play: one GNN text specification (left) and its three coordinated projections (right) --- the human-readable text form, graphical model visualizations, and executable simulation code. All three arrows originate at the same source box to show their shared parsed input. Source binding, parameter validation, and semantic-fidelity checks provide evidence of agreement among the projections. The executable node summarizes 12 of 12 registered render targets with implemented Step 12 execution adapters and previews three by name; execution depends on runtime readiness, admitted model kind, and a successful source-bound run receipt. Counts are producer tokens at commit \protect \texttt {2b527ac14}, and the panel is generated by \protect \breaktt {scripts/manuscript\_fig\_triple\_play.py}. Take-away: a model is authored once and then read, seen, and run from that single source}{figure.caption.20}{}}
 \citation{rangarajan2026hierarchicalSuccessor}
 \citation{heins2022}
 \def\@LN@column{1}
-\@writefile{toc}{\contentsline {section}{\numberline {4}Methods}{18}{section.4}\protected@file@percent }
-\newlabel{sec:methods}{{4}{18}{Methods}{section.4}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.1}Parsing and Multi-Format Export}{18}{subsection.4.1}\protected@file@percent }
-\newlabel{parsing-and-multi-format-export}{{4.1}{18}{Parsing and Multi-Format Export}{subsection.4.1}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {4}From written assumptions to executable models}{18}{section.4}\protected@file@percent }
+\newlabel{sec:methods}{{4}{18}{From written assumptions to executable models}{section.4}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.1}Parsing declarations and checking exported representations}{18}{subsection.4.1}\protected@file@percent }
+\newlabel{parsing-declarations-and-checking-exported-representations}{{4.1}{18}{Parsing declarations and checking exported representations}{subsection.4.1}{}}
 \@writefile{toc}{\contentsline {subsubsection}{\numberline {4.1.1}What a round trip can conceal}{18}{subsubsection.4.1.1}\protected@file@percent }
 \newlabel{what-a-round-trip-can-conceal}{{4.1.1}{18}{What a round trip can conceal}{subsubsection.4.1.1}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.2}Type Checking and Validation}{18}{subsection.4.2}\protected@file@percent }
-\newlabel{type-checking-and-validation}{{4.2}{18}{Type Checking and Validation}{subsection.4.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.2}Validating shapes, axis order and covariance assumptions}{18}{subsection.4.2}\protected@file@percent }
+\newlabel{validating-shapes-axis-order-and-covariance-assumptions}{{4.2}{18}{Validating shapes, axis order and covariance assumptions}{subsection.4.2}{}}
 \gdef \LT@iii {\LT@entry
     {4}{91.05002pt}\LT@entry
     {4}{82.18202pt}\LT@entry
@@ -128,16 +144,17 @@
     {1}{87.1321pt}\LT@entry
     {1}{69.7201pt}}
 \def\@LN@column{1}
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.3}Rendering to Multiple Backends}{19}{subsection.4.3}\protected@file@percent }
-\newlabel{rendering-to-multiple-backends}{{4.3}{19}{Rendering to Multiple Backends}{subsection.4.3}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.3}How renderers translate a model into backend code}{19}{subsection.4.3}\protected@file@percent }
+\newlabel{how-renderers-translate-a-model-into-backend-code}{{4.3}{19}{How renderers translate a model into backend code}{subsection.4.3}{}}
 \@writefile{lot}{\contentsline {table}{\numberline {3}{\ignorespaces Render targets declared in \breaktt {src/gnn/render/framework\_registry.py}, one row per registry key in registry order. The \emph  {Executes} column is the registry's own \breaktt {supports\_execution} flag: 12 of 12 backends have a Step-12 executor, and a \texttt {render-only} entry would mean generated code with no Step-12 executor. Read this table against tbl.~\ref {tbl:model_families}, which shows which families actually target each backend.}}{19}{table.3}\protected@file@percent }
 \newlabel{tbl:backend_registry}{{3}{19}{Render targets declared in \protect \breaktt {src/gnn/render/framework\_registry.py}, one row per registry key in registry order. The \emph {Executes} column is the registry's own \protect \breaktt {supports\_execution} flag: 12 of 12 backends have a Step-12 executor, and a \protect \texttt {render-only} entry would mean generated code with no Step-12 executor. Read this table against tbl.~\ref {tbl:model_families}, which shows which families actually target each backend}{table.3}{}}
 \@writefile{lot}{\contentsline {table}{\numberline {4}{\ignorespaces Model kinds each render framework supports, read entirely from the flags in \breaktt {src/gnn/render/framework\_registry.py} --- the same source as tbl.~\ref {tbl:backend_registry}. A continuous cell of \texttt {unsupported} is the renderer's own status for continuous-state models; continuous-only targets do not render categorical models. An executor entry declares dispatch support, not acceptance of every model or inference mode; a render-only entry has no Step-12 executor. Read with tbl.~\ref {tbl:model_kinds}, which groups the same flags by model kind.}}{19}{table.4}\protected@file@percent }
 \newlabel{tbl:framework_capability}{{4}{19}{Model kinds each render framework supports, read entirely from the flags in \protect \breaktt {src/gnn/render/framework\_registry.py} --- the same source as tbl.~\ref {tbl:backend_registry}. A continuous cell of \protect \texttt {unsupported} is the renderer's own status for continuous-state models; continuous-only targets do not render categorical models. An executor entry declares dispatch support, not acceptance of every model or inference mode; a render-only entry has no Step-12 executor. Read with tbl.~\ref {tbl:model_kinds}, which groups the same flags by model kind}{table.4}{}}
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {4.3.1}Rendering by Model Kind}{19}{subsubsection.4.3.1}\protected@file@percent }
-\newlabel{rendering-by-model-kind}{{4.3.1}{19}{Rendering by Model Kind}{subsubsection.4.3.1}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces The GNN rendering backend registry as a table: one row per registered backend, with its registry key, display name, implementation language, whether a render-output subdirectory exists under \texttt {src/gnn/render/}, and its role in the cross-framework reference comparison. Amber rows are the backends the reliability gate profiles for the continuous family; the tan row (Stan, ngc-learn) is declared by that family but sits outside the maintained set, so it is never profiled; a red Render-Subdir cell would mean a registry entry with no subdirectory. The table is read directly from \breaktt {src/gnn/render/framework\_registry.py} and the model-family manifest at commit \texttt {7b21c38ae}, and its footer summarizes the row counts. Take-away: registration, render presence, and profiling status are three different claims, and the table keeps them apart.}}{20}{figure.caption.17}\protected@file@percent }
-\newlabel{fig:backend_matrix}{{4}{20}{The GNN rendering backend registry as a table: one row per registered backend, with its registry key, display name, implementation language, whether a render-output subdirectory exists under \protect \texttt {src/gnn/render/}, and its role in the cross-framework reference comparison. Amber rows are the backends the reliability gate profiles for the continuous family; the tan row (Stan, ngc-learn) is declared by that family but sits outside the maintained set, so it is never profiled; a red Render-Subdir cell would mean a registry entry with no subdirectory. The table is read directly from \protect \breaktt {src/gnn/render/framework\_registry.py} and the model-family manifest at commit \protect \texttt {7b21c38ae}, and its footer summarizes the row counts. Take-away: registration, render presence, and profiling status are three different claims, and the table keeps them apart}{figure.caption.17}{}}
+\def\@LN@column{1}
+\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces A row records a backend's language, implementation directory and role in reference comparisons. Shaded rows distinguish profiled targets for continuous from declared targets outside that comparison (Stan, ngc-learn).}}{20}{figure.caption.21}\protected@file@percent }
+\newlabel{fig:backend_matrix}{{4}{20}{A row records a backend's language, implementation directory and role in reference comparisons. Shaded rows distinguish profiled targets for continuous from declared targets outside that comparison (Stan, ngc-learn)}{figure.caption.21}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {4.3.1}Matching a declared composition to a renderer}{20}{subsubsection.4.3.1}\protected@file@percent }
+\newlabel{matching-a-declared-composition-to-a-renderer}{{4.3.1}{20}{Matching a declared composition to a renderer}{subsubsection.4.3.1}{}}
 \citation{heins2022}
 \citation{bagaev2021reactiveMessagePassing}
 \citation{defelice2021}
@@ -145,106 +162,123 @@
 \def\@LN@column{1}
 \@writefile{toc}{\contentsline {subsubsection}{\numberline {4.3.2}When a recorded choice is evidence}{21}{subsubsection.4.3.2}\protected@file@percent }
 \newlabel{when-a-recorded-choice-is-evidence}{{4.3.2}{21}{When a recorded choice is evidence}{subsubsection.4.3.2}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.4}Execution}{21}{subsection.4.4}\protected@file@percent }
-\newlabel{execution}{{4.4}{21}{Execution}{subsection.4.4}{}}
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {4.4.1}Executing by Model Kind}{21}{subsubsection.4.4.1}\protected@file@percent }
-\newlabel{executing-by-model-kind}{{4.4.1}{21}{Executing by Model Kind}{subsubsection.4.4.1}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.4}Which models can a runtime execute?}{21}{subsection.4.4}\protected@file@percent }
+\newlabel{which-models-can-a-runtime-execute}{{4.4}{21}{Which models can a runtime execute?}{subsection.4.4}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {4.4.1}What a runtime receipt can establish}{21}{subsubsection.4.4.1}\protected@file@percent }
+\newlabel{what-a-runtime-receipt-can-establish}{{4.4.1}{21}{What a runtime receipt can establish}{subsubsection.4.4.1}{}}
+\citation{rauch1965,sarkka2023}
 \def\@LN@column{1}
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.5}Long-Running Orchestration Contracts}{22}{subsection.4.5}\protected@file@percent }
-\newlabel{long-running-orchestration-contracts}{{4.5}{22}{Long-Running Orchestration Contracts}{subsection.4.5}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.6}Analysis, Visualization, and Reporting}{22}{subsection.4.6}\protected@file@percent }
-\newlabel{analysis-visualization-and-reporting}{{4.6}{22}{Analysis, Visualization, and Reporting}{subsection.4.6}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {4.7}Reproducibility and Auto-Injection}{22}{subsection.4.7}\protected@file@percent }
-\newlabel{reproducibility-and-auto-injection}{{4.7}{22}{Reproducibility and Auto-Injection}{subsection.4.7}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {5}{\ignorespaces The three safe-by-design orchestration contracts introduced in GNN 3.0.0, side by side inside the dashed boundary that states their shared invariant: generate and validate data only, never mutate live infrastructure. Each column names the contract's source module under \breaktt {src/gnn/pipeline/} and chains its stages top to bottom --- StreamManifest, ExecutionTrace, and replay for durable observation streams; checkpoint, resume, status, and safe cleanup for resumable run sessions; generate, static security review, and rollback for container plans. Arrows give the order the stages run in, and nothing exits the boundary. The panel is a fixed-layout drawing of the three contracts; the acceptance gates and the Model Context Protocol tools that exercise them are described in the text above. Take-away: long-running orchestration gains capability only as fast as it becomes inspectable.}}{23}{figure.caption.18}\protected@file@percent }
-\newlabel{fig:orchestration}{{5}{23}{The three safe-by-design orchestration contracts introduced in GNN 3.0.0, side by side inside the dashed boundary that states their shared invariant: generate and validate data only, never mutate live infrastructure. Each column names the contract's source module under \protect \breaktt {src/gnn/pipeline/} and chains its stages top to bottom --- StreamManifest, ExecutionTrace, and replay for durable observation streams; checkpoint, resume, status, and safe cleanup for resumable run sessions; generate, static security review, and rollback for container plans. Arrows give the order the stages run in, and nothing exits the boundary. The panel is a fixed-layout drawing of the three contracts; the acceptance gates and the Model Context Protocol tools that exercise them are described in the text above. Take-away: long-running orchestration gains capability only as fast as it becomes inspectable}{figure.caption.18}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {4.4.2}Comparing a filter with a trajectory sampler}{22}{subsubsection.4.4.2}\protected@file@percent }
+\newlabel{comparing-a-filter-with-a-trajectory-sampler}{{4.4.2}{22}{Comparing a filter with a trajectory sampler}{subsubsection.4.4.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.5}Recording long runs, checkpoints and recovery}{22}{subsection.4.5}\protected@file@percent }
+\newlabel{recording-long-runs-checkpoints-and-recovery}{{4.5}{22}{Recording long runs, checkpoints and recovery}{subsection.4.5}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {5}{\ignorespaces The three safe-by-design orchestration contracts introduced in GNN 3.0.0, side by side inside the dashed boundary that states their shared invariant: generate and validate data only, never mutate live infrastructure. Each column names the contract's source module under \breaktt {src/gnn/pipeline/} and chains its stages top to bottom --- StreamManifest, ExecutionTrace, and replay for durable observation streams; checkpoint, resume, status, and safe cleanup for resumable run sessions; generate, static security review, and rollback for container plans. Arrows give the order the stages run in, and nothing exits the boundary. The panel is a fixed-layout drawing of the three contracts; the acceptance gates and the Model Context Protocol tools that exercise them are described in the text above. Take-away: long-running orchestration gains capability only as fast as it becomes inspectable.}}{22}{figure.caption.22}\protected@file@percent }
+\newlabel{fig:orchestration}{{5}{22}{The three safe-by-design orchestration contracts introduced in GNN 3.0.0, side by side inside the dashed boundary that states their shared invariant: generate and validate data only, never mutate live infrastructure. Each column names the contract's source module under \protect \breaktt {src/gnn/pipeline/} and chains its stages top to bottom --- StreamManifest, ExecutionTrace, and replay for durable observation streams; checkpoint, resume, status, and safe cleanup for resumable run sessions; generate, static security review, and rollback for container plans. Arrows give the order the stages run in, and nothing exits the boundary. The panel is a fixed-layout drawing of the three contracts; the acceptance gates and the Model Context Protocol tools that exercise them are described in the text above. Take-away: long-running orchestration gains capability only as fast as it becomes inspectable}{figure.caption.22}{}}
 \def\@LN@column{1}
-\@writefile{toc}{\contentsline {subsubsection}{\numberline {4.7.1}Bounded file processing}{24}{subsubsection.4.7.1}\protected@file@percent }
-\newlabel{bounded-file-processing}{{4.7.1}{24}{Bounded file processing}{subsubsection.4.7.1}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.6}Tracing results from execution to report}{23}{subsection.4.6}\protected@file@percent }
+\newlabel{tracing-results-from-execution-to-report}{{4.6}{23}{Tracing results from execution to report}{subsection.4.6}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.7}Binding manuscript claims to source revisions}{23}{subsection.4.7}\protected@file@percent }
+\newlabel{binding-manuscript-claims-to-source-revisions}{{4.7}{23}{Binding manuscript claims to source revisions}{subsection.4.7}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {4.7.1}Processing large collections in bounded batches}{23}{subsubsection.4.7.1}\protected@file@percent }
+\newlabel{processing-large-collections-in-bounded-batches}{{4.7.1}{23}{Processing large collections in bounded batches}{subsubsection.4.7.1}{}}
 \citation{gnn2023}
 \gdef \LT@v {\LT@entry
     {1}{164.81102pt}\LT@entry
     {1}{170.81102pt}\LT@entry
     {1}{164.81102pt}}
 \def\@LN@column{1}
-\@writefile{toc}{\contentsline {section}{\numberline {5}Artifacts and Evidence}{25}{section.5}\protected@file@percent }
-\newlabel{sec:artifacts_evidence}{{5}{25}{Artifacts and Evidence}{section.5}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {5.1}Model-Family Coverage}{25}{subsection.5.1}\protected@file@percent }
-\newlabel{model-family-coverage}{{5.1}{25}{Model-Family Coverage}{subsection.5.1}{}}
-\@writefile{lot}{\contentsline {table}{\numberline {5}{\ignorespaces Model families declared in \breaktt {input/model\_family\_manifest.json} with the simulation frameworks each family targets and a generated description. The \emph  {Frameworks} column is the family's declared targets, verbatim from the manifest; the capability splits appended to some descriptions are generated from \breaktt {src/gnn/render/framework\_registry.py} flags, not authored in the manifest, so they cannot disagree with the registry. Read with tbl.~\ref {tbl:backend_registry} (what each backend is) and fig.~\ref {fig:family_matrix} (the same coverage as a matrix).}}{25}{table.5}\protected@file@percent }
-\newlabel{tbl:model_families}{{5}{25}{Model families declared in \protect \breaktt {input/model\_family\_manifest.json} with the simulation frameworks each family targets and a generated description. The \emph {Frameworks} column is the family's declared targets, verbatim from the manifest; the capability splits appended to some descriptions are generated from \protect \breaktt {src/gnn/render/framework\_registry.py} flags, not authored in the manifest, so they cannot disagree with the registry. Read with tbl.~\ref {tbl:backend_registry} (what each backend is) and fig.~\ref {fig:family_matrix} (the same coverage as a matrix)}{table.5}{}}
-\citation{dacosta2020}
+\@writefile{toc}{\contentsline {section}{\numberline {5}What the implementation evidence establishes}{24}{section.5}\protected@file@percent }
+\newlabel{sec:artifacts_evidence}{{5}{24}{What the implementation evidence establishes}{section.5}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.1}What the paired sensor calculations test}{24}{subsection.5.1}\protected@file@percent }
+\newlabel{what-the-paired-sensor-calculations-test}{{5.1}{24}{What the paired sensor calculations test}{subsection.5.1}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.2}Where the example library exercises each backend}{24}{subsection.5.2}\protected@file@percent }
+\newlabel{where-the-example-library-exercises-each-backend}{{5.2}{24}{Where the example library exercises each backend}{subsection.5.2}{}}
+\@writefile{lot}{\contentsline {table}{\numberline {5}{\ignorespaces Model families declared in \breaktt {input/model\_family\_manifest.json} with the simulation frameworks each family targets and a generated description. The \emph  {Frameworks} column is the family's declared targets, verbatim from the manifest; the capability splits appended to some descriptions are generated from \breaktt {src/gnn/render/framework\_registry.py} flags, not authored in the manifest, so they cannot disagree with the registry. Read with tbl.~\ref {tbl:backend_registry} (what each backend is) and fig.~\ref {fig:family_matrix} (the same coverage as a matrix).}}{24}{table.5}\protected@file@percent }
+\newlabel{tbl:model_families}{{5}{24}{Model families declared in \protect \breaktt {input/model\_family\_manifest.json} with the simulation frameworks each family targets and a generated description. The \emph {Frameworks} column is the family's declared targets, verbatim from the manifest; the capability splits appended to some descriptions are generated from \protect \breaktt {src/gnn/render/framework\_registry.py} flags, not authored in the manifest, so they cannot disagree with the registry. Read with tbl.~\ref {tbl:backend_registry} (what each backend is) and fig.~\ref {fig:family_matrix} (the same coverage as a matrix)}{table.5}{}}
 \def\@LN@column{1}
-\@writefile{lof}{\contentsline {figure}{\numberline {6}{\ignorespaces Model-family coverage across the registered rendering backends: one row per family from \breaktt {input/model\_family\_manifest.json}, one column per backend from \breaktt {src/gnn/render/framework\_registry.py}, and a green cell wherever the family declares that backend in its \texttt {frameworks} field. The right-hand count states how many backends each family declares; the grid is deliberately sparse --- most families declare a single backend, and only continuous, discrete, and gridworld declare several. Read it as declared intent, not as profiled outcomes: the gates described below supply the outcomes. The matrix is generated from the two registries at commit \texttt {7b21c38ae}.}}{26}{figure.caption.19}\protected@file@percent }
-\newlabel{fig:family_matrix}{{6}{26}{Model-family coverage across the registered rendering backends: one row per family from \protect \breaktt {input/model\_family\_manifest.json}, one column per backend from \protect \breaktt {src/gnn/render/framework\_registry.py}, and a green cell wherever the family declares that backend in its \protect \texttt {frameworks} field. The right-hand count states how many backends each family declares; the grid is deliberately sparse --- most families declare a single backend, and only continuous, discrete, and gridworld declare several. Read it as declared intent, not as profiled outcomes: the gates described below supply the outcomes. The matrix is generated from the two registries at commit \protect \texttt {7b21c38ae}}{figure.caption.19}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {5.2}Semantic-Fidelity and Cross-Framework Reliability Gates}{26}{subsection.5.2}\protected@file@percent }
-\newlabel{semantic-fidelity-and-cross-framework-reliability-gates}{{5.2}{26}{Semantic-Fidelity and Cross-Framework Reliability Gates}{subsection.5.2}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {6}{\ignorespaces Model-family coverage across the registered rendering backends: one row per family from \breaktt {input/model\_family\_manifest.json}, one column per backend from \breaktt {src/gnn/render/framework\_registry.py}, and a red cell wherever the family declares that backend in its \texttt {frameworks} field. The right-hand count states how many backends each family declares; the grid is deliberately sparse --- most families declare a single backend, and only continuous, discrete, and gridworld declare several. Read it as declared intent, not as profiled outcomes: the gates described below supply the outcomes. The matrix is generated from the two registries at commit \texttt {2b527ac14}.}}{25}{figure.caption.23}\protected@file@percent }
+\newlabel{fig:family_matrix}{{6}{25}{Model-family coverage across the registered rendering backends: one row per family from \protect \breaktt {input/model\_family\_manifest.json}, one column per backend from \protect \breaktt {src/gnn/render/framework\_registry.py}, and a red cell wherever the family declares that backend in its \protect \texttt {frameworks} field. The right-hand count states how many backends each family declares; the grid is deliberately sparse --- most families declare a single backend, and only continuous, discrete, and gridworld declare several. Read it as declared intent, not as profiled outcomes: the gates described below supply the outcomes. The matrix is generated from the two registries at commit \protect \texttt {2b527ac14}}{figure.caption.23}{}}
+\citation{dacosta2020}
 \citation{heins2022}
 \def\@LN@column{1}
-\@writefile{toc}{\contentsline {subsection}{\numberline {5.3}Source-Preserving LLM Processing}{27}{subsection.5.3}\protected@file@percent }
-\newlabel{source-preserving-llm-processing}{{5.3}{27}{Source-Preserving LLM Processing}{subsection.5.3}{}}
-\def\@LN@column{1}
-\@writefile{toc}{\contentsline {subsection}{\numberline {5.4}Repository Scale}{28}{subsection.5.4}\protected@file@percent }
-\newlabel{repository-scale}{{5.4}{28}{Repository Scale}{subsection.5.4}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {7}{\ignorespaces Repository-scale counts on a logarithmic axis: pipeline steps, model families, registered backends, render-target execution adapters, Model Context Protocol tools, source packages, test files, example models, and documentation files. Every bar is annotated with its exact value, and every value is a producer token read from \breaktt {output/data/manuscript\_variables.json} at commit \texttt {7b21c38ae} --- the same token map that substitutes the prose counts. The figure-freshness suite binds the committed image digest and its recorded producer inputs and counts; semantic content and visual correctness require their own review. The two backend bars are deliberately distinct: \emph  {registered backends} (12) counts render targets, \emph  {render-target adapters} (12) counts the render-target subset with implemented Step 12 execution adapters. It excludes the separate execution-only Lean bridge and is not a count of observed native runs. Read the chart as the scale of the surface the pipeline maintains, not as a quality measure.}}{28}{figure.caption.20}\protected@file@percent }
-\newlabel{fig:repo_metrics}{{7}{28}{Repository-scale counts on a logarithmic axis: pipeline steps, model families, registered backends, render-target execution adapters, Model Context Protocol tools, source packages, test files, example models, and documentation files. Every bar is annotated with its exact value, and every value is a producer token read from \protect \breaktt {output/data/manuscript\_variables.json} at commit \protect \texttt {7b21c38ae} --- the same token map that substitutes the prose counts. The figure-freshness suite binds the committed image digest and its recorded producer inputs and counts; semantic content and visual correctness require their own review. The two backend bars are deliberately distinct: \emph {registered backends} (12) counts render targets, \emph {render-target adapters} (12) counts the render-target subset with implemented Step 12 execution adapters. It excludes the separate execution-only Lean bridge and is not a count of observed native runs. Read the chart as the scale of the surface the pipeline maintains, not as a quality measure}{figure.caption.20}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {5.5}Claim Discipline}{28}{subsection.5.5}\protected@file@percent }
-\newlabel{claim-discipline}{{5.5}{28}{Claim Discipline}{subsection.5.5}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.3}Testing semantic fidelity and numerical agreement}{26}{subsection.5.3}\protected@file@percent }
+\newlabel{testing-semantic-fidelity-and-numerical-agreement}{{5.3}{26}{Testing semantic fidelity and numerical agreement}{subsection.5.3}{}}
 \citation{friston2010,parr2022}
 \def\@LN@column{1}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.4}Keeping generated commentary separate from source}{27}{subsection.5.4}\protected@file@percent }
+\newlabel{keeping-generated-commentary-separate-from-source}{{5.4}{27}{Keeping generated commentary separate from source}{subsection.5.4}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.5}What repository counts measure}{27}{subsection.5.5}\protected@file@percent }
+\newlabel{what-repository-counts-measure}{{5.5}{27}{What repository counts measure}{subsection.5.5}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.6}How to qualify a scientific claim}{27}{subsection.5.6}\protected@file@percent }
+\newlabel{how-to-qualify-a-scientific-claim}{{5.6}{27}{How to qualify a scientific claim}{subsection.5.6}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {7}{\ignorespaces Repository-scale counts on a logarithmic axis: pipeline steps, model families, registered backends, render-target execution adapters, Model Context Protocol tools, source packages, test files, example models, and documentation files. Every bar is annotated with its exact value, and every value is a producer token read from \breaktt {output/data/manuscript\_variables.json} at commit \texttt {2b527ac14} --- the same token map that substitutes the prose counts. The figure-freshness suite binds the committed image digest and its recorded producer inputs and counts; semantic content and visual correctness require their own review. The two backend bars are deliberately distinct: \emph  {registered backends} (12) counts render targets, \emph  {render-target adapters} (12) counts the render-target subset with implemented Step 12 execution adapters. It excludes the separate execution-only Lean bridge and is not a count of observed native runs. Read the chart as the scale of the surface the pipeline maintains, not as a quality measure.}}{28}{figure.caption.24}\protected@file@percent }
+\newlabel{fig:repo_metrics}{{7}{28}{Repository-scale counts on a logarithmic axis: pipeline steps, model families, registered backends, render-target execution adapters, Model Context Protocol tools, source packages, test files, example models, and documentation files. Every bar is annotated with its exact value, and every value is a producer token read from \protect \breaktt {output/data/manuscript\_variables.json} at commit \protect \texttt {2b527ac14} --- the same token map that substitutes the prose counts. The figure-freshness suite binds the committed image digest and its recorded producer inputs and counts; semantic content and visual correctness require their own review. The two backend bars are deliberately distinct: \emph {registered backends} (12) counts render targets, \emph {render-target adapters} (12) counts the render-target subset with implemented Step 12 execution adapters. It excludes the separate execution-only Lean bridge and is not a count of observed native runs. Read the chart as the scale of the surface the pipeline maintains, not as a quality measure}{figure.caption.24}{}}
+\citation{wilson2017}
 \def\@LN@column{1}
-\@writefile{toc}{\contentsline {section}{\numberline {6}Reproducibility}{30}{section.6}\protected@file@percent }
-\newlabel{sec:reproducibility}{{6}{30}{Reproducibility}{section.6}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {6.1}Pipeline Smoke Run}{30}{subsection.6.1}\protected@file@percent }
-\newlabel{pipeline-smoke-run}{{6.1}{30}{Pipeline Smoke Run}{subsection.6.1}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {6.2}Validation Gates}{30}{subsection.6.2}\protected@file@percent }
-\newlabel{validation-gates}{{6.2}{30}{Validation Gates}{subsection.6.2}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {6}Reproducing a model and its published results}{29}{section.6}\protected@file@percent }
+\newlabel{sec:reproducibility}{{6}{29}{Reproducing a model and its published results}{section.6}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.1}A minimal run from a clean checkout}{29}{subsection.6.1}\protected@file@percent }
+\newlabel{a-minimal-run-from-a-clean-checkout}{{6.1}{29}{A minimal run from a clean checkout}{subsection.6.1}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.2}Checking declarations, translations and execution}{29}{subsection.6.2}\protected@file@percent }
+\newlabel{checking-declarations-translations-and-execution}{{6.2}{29}{Checking declarations, translations and execution}{subsection.6.2}{}}
 \def\@LN@column{1}
-\@writefile{toc}{\contentsline {subsection}{\numberline {6.3}Manuscript Reproducibility}{31}{subsection.6.3}\protected@file@percent }
-\newlabel{manuscript-reproducibility}{{6.3}{31}{Manuscript Reproducibility}{subsection.6.3}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {6.4}Reproducibility Contract}{31}{subsection.6.4}\protected@file@percent }
-\newlabel{reproducibility-contract}{{6.4}{31}{Reproducibility Contract}{subsection.6.4}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.3}Rebuilding the manuscript from a recorded revision}{30}{subsection.6.3}\protected@file@percent }
+\newlabel{rebuilding-the-manuscript-from-a-recorded-revision}{{6.3}{30}{Rebuilding the manuscript from a recorded revision}{subsection.6.3}{}}
 \def\@LN@column{1}
+\@writefile{toc}{\contentsline {subsection}{\numberline {6.4}What to preserve with a reported result}{31}{subsection.6.4}\protected@file@percent }
+\newlabel{what-to-preserve-with-a-reported-result}{{6.4}{31}{What to preserve with a reported result}{subsection.6.4}{}}
 \citation{champion2024reframingEfe,nuijten2026typeInference,rangarajan2026hierarchicalSuccessor}
+\citation{gordon1993}
 \def\@LN@column{1}
-\@writefile{toc}{\contentsline {section}{\numberline {7}Limitations and Next Steps}{33}{section.7}\protected@file@percent }
-\newlabel{sec:limitations_next_steps}{{7}{33}{Limitations and Next Steps}{section.7}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {7.1}Current Limitations}{33}{subsection.7.1}\protected@file@percent }
-\newlabel{current-limitations}{{7.1}{33}{Current Limitations}{subsection.7.1}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {7.2}Next Steps}{33}{subsection.7.2}\protected@file@percent }
-\newlabel{next-steps}{{7.2}{33}{Next Steps}{subsection.7.2}{}}
-\citation{friston2010,parr2022}
+\@writefile{toc}{\contentsline {section}{\numberline {7}Limits of the implementation and research directions}{32}{section.7}\protected@file@percent }
+\newlabel{sec:limitations_next_steps}{{7}{32}{Limits of the implementation and research directions}{section.7}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {7.1}Where comparisons remain incomplete}{32}{subsection.7.1}\protected@file@percent }
+\newlabel{where-comparisons-remain-incomplete}{{7.1}{32}{Where comparisons remain incomplete}{subsection.7.1}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {7.2}What a new model family must demonstrate}{32}{subsection.7.2}\protected@file@percent }
+\newlabel{what-a-new-model-family-must-demonstrate}{{7.2}{32}{What a new model family must demonstrate}{subsection.7.2}{}}
+\citation{ghahramani2000}
+\citation{sarkka2023}
+\citation{talts2018}
 \def\@LN@column{1}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {7.2.1}Nonlinear sensors and particle approximations}{33}{subsubsection.7.2.1}\protected@file@percent }
+\newlabel{nonlinear-sensors-and-particle-approximations}{{7.2.1}{33}{Nonlinear sensors and particle approximations}{subsubsection.7.2.1}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {7.2.2}Switching dynamics and coupled latent processes}{33}{subsubsection.7.2.2}\protected@file@percent }
+\newlabel{switching-dynamics-and-coupled-latent-processes}{{7.2.2}{33}{Switching dynamics and coupled latent processes}{subsubsection.7.2.2}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {7.2.3}Sampling intervals and continuous time}{33}{subsubsection.7.2.3}\protected@file@percent }
+\newlabel{sampling-intervals-and-continuous-time}{{7.2.3}{33}{Sampling intervals and continuous time}{subsubsection.7.2.3}{}}
+\newlabel{eq:diffusion}{{17}{33}{Sampling intervals and continuous time}{section*.25}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {7.2.4}Evidence for a shared implementation}{33}{subsubsection.7.2.4}\protected@file@percent }
+\newlabel{evidence-for-a-shared-implementation}{{7.2.4}{33}{Evidence for a shared implementation}{subsubsection.7.2.4}{}}
 \citation{gnn2023}
 \def\@LN@column{1}
-\@writefile{toc}{\contentsline {section}{\numberline {8}Supplemental Source Surface}{35}{section.8}\protected@file@percent }
-\newlabel{sec:source_surface}{{8}{35}{Supplemental Source Surface}{section.8}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {8.1}Package Boundaries and Downstream Importers}{35}{subsection.8.1}\protected@file@percent }
-\newlabel{package-boundaries-and-downstream-importers}{{8.1}{35}{Package Boundaries and Downstream Importers}{subsection.8.1}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {8}Source files and independent calculations}{34}{section.8}\protected@file@percent }
+\newlabel{sec:source_surface}{{8}{34}{Source files and independent calculations}{section.8}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {8.1}How packages expose their interfaces}{34}{subsection.8.1}\protected@file@percent }
+\newlabel{how-packages-expose-their-interfaces}{{8.1}{34}{How packages expose their interfaces}{subsection.8.1}{}}
 \def\@LN@column{1}
-\@writefile{toc}{\contentsline {subsection}{\numberline {8.2}Authored Source Versus Generated Output}{36}{subsection.8.2}\protected@file@percent }
-\newlabel{authored-source-versus-generated-output}{{8.2}{36}{Authored Source Versus Generated Output}{subsection.8.2}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {8.3}Recomputing the graphical abstracts}{36}{subsection.8.3}\protected@file@percent }
-\newlabel{sec:atlas}{{8.3}{36}{Recomputing the graphical abstracts}{subsection.8.3}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {8}{\ignorespaces Joint mass at the two ends of the sensor channel.}}{36}{figure.caption.21}\protected@file@percent }
-\newlabel{fig:atlas_cover}{{8}{36}{Joint mass at the two ends of the sensor channel}{figure.caption.21}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {9}{\ignorespaces Column checks for the likelihood and both transition slices.}}{36}{figure.caption.22}\protected@file@percent }
-\newlabel{fig:atlas_matrices}{{9}{36}{Column checks for the likelihood and both transition slices}{figure.caption.22}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {10}{\ignorespaces The same joint masses rescaled within each outcome.}}{37}{figure.caption.23}\protected@file@percent }
-\newlabel{fig:atlas_conditioning}{{10}{37}{The same joint masses rescaled within each outcome}{figure.caption.23}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {11}{\ignorespaces The free energy gap for the first reading.}}{37}{figure.caption.24}\protected@file@percent }
-\newlabel{fig:atlas_landscape}{{11}{37}{The free energy gap for the first reading}{figure.caption.24}{}}
-\@writefile{lof}{\contentsline {figure}{\numberline {12}{\ignorespaces Expected information gain under a changing prior.}}{37}{figure.caption.25}\protected@file@percent }
-\newlabel{fig:atlas_information}{{12}{37}{Expected information gain under a changing prior}{figure.caption.25}{}}
-\citation{gnn2023,dacosta2020,parr2022}
+\@writefile{toc}{\contentsline {subsection}{\numberline {8.2}Which files a reader should edit}{35}{subsection.8.2}\protected@file@percent }
+\newlabel{which-files-a-reader-should-edit}{{8.2}{35}{Which files a reader should edit}{subsection.8.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {8.3}Recomputing the graphical abstracts}{35}{subsection.8.3}\protected@file@percent }
+\newlabel{sec:atlas}{{8.3}{35}{Recomputing the graphical abstracts}{subsection.8.3}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {8}{\ignorespaces A common time graph and two predictive laws at the first measurement.}}{35}{figure.caption.26}\protected@file@percent }
+\newlabel{fig:atlas_cover}{{8}{35}{A common time graph and two predictive laws at the first measurement}{figure.caption.26}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {9}{\ignorespaces A conditional distribution beside the oscillator readout.}}{36}{figure.caption.27}\protected@file@percent }
+\newlabel{fig:atlas_matrices}{{9}{36}{A conditional distribution beside the oscillator readout}{figure.caption.27}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {10}{\ignorespaces Joint mass and posterior mass for alternative readings.}}{36}{figure.caption.28}\protected@file@percent }
+\newlabel{fig:atlas_conditioning}{{10}{36}{Joint mass and posterior mass for alternative readings}{figure.caption.28}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {11}{\ignorespaces A Gaussian update projected onto position and bias.}}{37}{figure.caption.29}\protected@file@percent }
+\newlabel{fig:atlas_landscape}{{11}{37}{A Gaussian update projected onto position and bias}{figure.caption.29}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {12}{\ignorespaces A difference hidden at the initial sample becomes visible to both sensors.}}{37}{figure.caption.30}\protected@file@percent }
+\newlabel{fig:atlas_information}{{12}{37}{A difference hidden at the initial sample becomes visible to both sensors}{figure.caption.30}{}}
+\citation{gnn2023,dacosta2020,parr2022,sarkka2023}
 \gdef \LT@vi {\LT@entry
     {1}{250.24199pt}\LT@entry
     {1}{250.24199pt}}
 \def\@LN@column{1}
-\@writefile{toc}{\contentsline {section}{\numberline {9}Symbols and Glossary}{38}{section.9}\protected@file@percent }
-\newlabel{sec:symbols_glossary}{{9}{38}{Symbols and Glossary}{section.9}{}}
-\@writefile{toc}{\contentsline {subsection}{\numberline {9.1}Language Constructs}{38}{subsection.9.1}\protected@file@percent }
-\newlabel{language-constructs}{{9.1}{38}{Language Constructs}{subsection.9.1}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {9}Notation across model families and objectives}{38}{section.9}\protected@file@percent }
+\newlabel{sec:symbols_glossary}{{9}{38}{Notation across model families and objectives}{section.9}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {9.1}How written sections encode a model}{38}{subsection.9.1}\protected@file@percent }
+\newlabel{how-written-sections-encode-a-model}{{9.1}{38}{How written sections encode a model}{subsection.9.1}{}}
 \@writefile{lot}{\contentsline {table}{\numberline {6}{\ignorespaces The GNN language constructs a conforming parser must recognize, with the meaning each carries. The first rows are the required sections that pin a model's identity, variables, and factor graph; the optional sections that follow carry parameterization, ontology bindings, timing, equations, and provenance. The operator rows are the connection vocabulary the \texttt {Connections} section is written in --- directed \texttt {A\textgreater {}B}, undirected \texttt {A-B}, and their labeled v1.1 forms --- and \texttt {default=…} supplies initialization hints. Definitions follow the GNN syntax specification and the exemplar specifications under \texttt {input/gnn\_files}, and the strict schema validator enforces section order and declaration grammar before any downstream step runs. The construct vocabulary is deliberately kind-agnostic: the same \texttt {StateSpaceBlock}, \texttt {Connections}, and operator syntax declare a discrete categorical model, a continuous linear-Gaussian model, or a composed multi-agent or hierarchical one --- what differs between kinds is which matrix names the block declares, as tbl.~\ref {tbl:actinf_symbols} details.}}{38}{table.6}\protected@file@percent }
 \newlabel{tbl:gnn_constructs}{{6}{38}{The GNN language constructs a conforming parser must recognize, with the meaning each carries. The first rows are the required sections that pin a model's identity, variables, and factor graph; the optional sections that follow carry parameterization, ontology bindings, timing, equations, and provenance. The operator rows are the connection vocabulary the \protect \texttt {Connections} section is written in --- directed \protect \texttt {A\textgreater {}B}, undirected \protect \texttt {A-B}, and their labeled v1.1 forms --- and \protect \texttt {default=…} supplies initialization hints. Definitions follow the GNN syntax specification and the exemplar specifications under \protect \texttt {input/gnn\_files}, and the strict schema validator enforces section order and declaration grammar before any downstream step runs. The construct vocabulary is deliberately kind-agnostic: the same \protect \texttt {StateSpaceBlock}, \protect \texttt {Connections}, and operator syntax declare a discrete categorical model, a continuous linear-Gaussian model, or a composed multi-agent or hierarchical one --- what differs between kinds is which matrix names the block declares, as tbl.~\ref {tbl:actinf_symbols} details}{table.6}{}}
 \citation{dacosta2020,smith2022,parr2022}
@@ -254,31 +288,43 @@
     {1}{250.24199pt}\LT@entry
     {1}{250.24199pt}}
 \def\@LN@column{1}
-\@writefile{toc}{\contentsline {subsection}{\numberline {9.2}Symbols by Model Kind}{39}{subsection.9.2}\protected@file@percent }
-\newlabel{symbols-by-model-kind}{{9.2}{39}{Symbols by Model Kind}{subsection.9.2}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {9.2}Distinguishing mathematical roles by context}{39}{subsection.9.2}\protected@file@percent }
+\newlabel{distinguishing-mathematical-roles-by-context}{{9.2}{39}{Distinguishing mathematical roles by context}{subsection.9.2}{}}
 \@writefile{lot}{\contentsline {table}{\numberline {7}{\ignorespaces The Active Inference symbols a GNN specification carries, scoped by model kind and bound to the equation of sec.~\ref {sec:system_context} that fixes each role. Read the discrete-kind rows as the categorical generative-model tensors (likelihood, controlled transitions, log-preferences, prior over initial states, habit prior) with \texttt {s}, \texttt {o}, \texttt {\ensuremath  {\mitpi }}, and \texttt {u} as the inference variables and \texttt {F} and \texttt {G} as the two free-energy functionals minimized at eq.~\ref {eq:vfe} and eq.~\ref {eq:efe}; read the continuous-kind rows as the linear-Gaussian parameterization --- system matrices, covariances, Gaussian prior, and the optional closed-loop declarations of eq.~\ref {eq:closed_loop}. The rows where one letter carries two kind-scoped readings (\texttt {F}, \texttt {u}, \texttt {t}) are deliberate: the notation reuses a compact alphabet across kinds, and the declared matrix vocabulary of the \texttt {StateSpaceBlock} --- not the letter alone --- is what fixes the reading, which is exactly what the kind classification of sec.~\ref {sec:model_kinds} computes. Use the table as a decoding key when reading a \texttt {StateSpaceBlock}: every declared matrix name should map to exactly one kind-scoped row here, and the \breaktt {\#\#\ ActInfOntologyAnnotation} bindings described below are what make that mapping machine-checkable downstream.}}{39}{table.7}\protected@file@percent }
 \newlabel{tbl:actinf_symbols}{{7}{39}{The Active Inference symbols a GNN specification carries, scoped by model kind and bound to the equation of sec.~\ref {sec:system_context} that fixes each role. Read the discrete-kind rows as the categorical generative-model tensors (likelihood, controlled transitions, log-preferences, prior over initial states, habit prior) with \protect \texttt {s}, \protect \texttt {o}, \protect \texttt {\texorpdfstring {\ensuremath {\pi }}{pi}}, and \protect \texttt {u} as the inference variables and \protect \texttt {F} and \protect \texttt {G} as the two free-energy functionals minimized at eq.~\ref {eq:vfe} and eq.~\ref {eq:efe}; read the continuous-kind rows as the linear-Gaussian parameterization --- system matrices, covariances, Gaussian prior, and the optional closed-loop declarations of eq.~\ref {eq:closed_loop}. The rows where one letter carries two kind-scoped readings (\protect \texttt {F}, \protect \texttt {u}, \protect \texttt {t}) are deliberate: the notation reuses a compact alphabet across kinds, and the declared matrix vocabulary of the \protect \texttt {StateSpaceBlock} --- not the letter alone --- is what fixes the reading, which is exactly what the kind classification of sec.~\ref {sec:model_kinds} computes. Use the table as a decoding key when reading a \protect \texttt {StateSpaceBlock}: every declared matrix name should map to exactly one kind-scoped row here, and the \protect \breaktt {\#\#\ ActInfOntologyAnnotation} bindings described below are what make that mapping machine-checkable downstream}{table.7}{}}
 \citation{gnn2023,heins2022,defelice2021}
 \def\@LN@column{1}
-\@writefile{toc}{\contentsline {subsection}{\numberline {9.3}Ontology Bindings and Implementations}{40}{subsection.9.3}\protected@file@percent }
-\newlabel{ontology-bindings-and-implementations}{{9.3}{40}{Ontology Bindings and Implementations}{subsection.9.3}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {9.3}Connecting symbols to ontology terms and software}{40}{subsection.9.3}\protected@file@percent }
+\newlabel{connecting-symbols-to-ontology-terms-and-software}{{9.3}{40}{Connecting symbols to ontology terms and software}{subsection.9.3}{}}
 \bibdata{references}
 \bibcite{bagaev2021reactiveMessagePassing}{{1}{2021}{{Bagaev and de~Vries}}{{}}}
-\bibcite{champion2024reframingEfe}{{2}{2024}{{Champion et~al.}}{{Champion, Bowman, Markovi{\'c}, and Grze{\'s}}}}
-\bibcite{dacosta2020}{{3}{2020}{{Da~Costa et~al.}}{{Da~Costa, Parr, Sajid, Veselic, Neacsu, and Friston}}}
-\bibcite{defelice2021}{{4}{2021}{{de~Felice et~al.}}{{de~Felice, Toumi, and Coecke}}}
-\bibcite{friston2010}{{5}{2010}{{Friston}}{{}}}
-\bibcite{heins2022}{{6}{2022}{{Heins et~al.}}{{Heins, Millidge, Demekas, Klein, Friston, Couzin, and Tschantz}}}
-\bibcite{koudahl2023syntheticAgents1}{{7}{2023}{{Koudahl et~al.}}{{Koudahl, van~de Laar, and de~Vries}}}
-\bibcite{nuijten2026typeInference}{{8}{2026{a}}{{Nuijten et~al.}}{{Nuijten, Lukashchuk, van~de Laar, and de~Vries}}}
-\bibcite{nuijten2026efePlanningVariational}{{9}{2026{b}}{{Nuijten et~al.}}{{Nuijten, van~de Laar, and de~Vries}}}
-\bibcite{parr2019generalised}{{10}{2019}{{Parr and Friston}}{{}}}
-\bibcite{parr2022}{{11}{2022}{{Parr et~al.}}{{Parr, Pezzulo, and Friston}}}
-\bibcite{rangarajan2026hierarchicalSuccessor}{{12}{2026}{{Rangarajan and Rao}}{{}}}
-\bibcite{gnn2023}{{13}{2023}{{Sm{\'e}kal and Friedman}}{{}}}
-\bibcite{smith2022}{{14}{2022}{{Smith et~al.}}{{Smith, Friston, and Whyte}}}
-\bibcite{vandelaaar2023syntheticAgents2}{{15}{2023}{{van~de Laar et~al.}}{{van~de Laar, Koudahl, and de~Vries}}}
+\bibcite{blei2017}{{2}{2017}{{Blei et~al.}}{{Blei, Kucukelbir, and McAuliffe}}}
+\bibcite{carpenter2017}{{3}{2017}{{Carpenter et~al.}}{{Carpenter, Gelman, Hoffman, Lee, Goodrich, Betancourt, Brubaker, Guo, Li, and Riddell}}}
+\bibcite{champion2024reframingEfe}{{4}{2024}{{Champion et~al.}}{{Champion, Bowman, Markovi{\'c}, and Grze{\'s}}}}
+\bibcite{dacosta2020}{{5}{2020}{{Da~Costa et~al.}}{{Da~Costa, Parr, Sajid, Veselic, Neacsu, and Friston}}}
+\bibcite{defelice2021}{{6}{2021}{{de~Felice et~al.}}{{de~Felice, Toumi, and Coecke}}}
+\bibcite{friston2010}{{7}{2010}{{Friston}}{{}}}
+\bibcite{ghahramani2000}{{8}{2000}{{Ghahramani and Hinton}}{{}}}
+\bibcite{gordon1993}{{9}{1993}{{Gordon et~al.}}{{Gordon, Salmond, and Smith}}}
+\bibcite{heins2022}{{10}{2022}{{Heins et~al.}}{{Heins, Millidge, Demekas, Klein, Friston, Couzin, and Tschantz}}}
+\bibcite{kaelbling1998}{{11}{1998}{{Kaelbling et~al.}}{{Kaelbling, Littman, and Cassandra}}}
+\bibcite{kalman1960}{{12}{1960}{{Kalman}}{{}}}
+\bibcite{kalman1963}{{13}{1963}{{Kalman}}{{}}}
+\bibcite{kschischang2001}{{14}{2001}{{Kschischang et~al.}}{{Kschischang, Frey, and Loeliger}}}
+\bibcite{nuijten2026typeInference}{{15}{2026{a}}{{Nuijten et~al.}}{{Nuijten, Lukashchuk, van~de Laar, and de~Vries}}}
+\bibcite{nuijten2026efePlanningVariational}{{16}{2026{b}}{{Nuijten et~al.}}{{Nuijten, van~de Laar, and de~Vries}}}
+\bibcite{parr2019generalised}{{17}{2019}{{Parr and Friston}}{{}}}
+\bibcite{parr2022}{{18}{2022}{{Parr et~al.}}{{Parr, Pezzulo, and Friston}}}
+\bibcite{rabiner1989}{{19}{1989}{{Rabiner}}{{}}}
+\bibcite{rangarajan2026hierarchicalSuccessor}{{20}{2026}{{Rangarajan and Rao}}{{}}}
+\bibcite{rauch1965}{{21}{1965}{{Rauch et~al.}}{{Rauch, Tung, and Striebel}}}
+\bibcite{gnn2023}{{22}{2023}{{Sm{\'e}kal and Friedman}}{{}}}
+\bibcite{smith2022}{{23}{2022}{{Smith et~al.}}{{Smith, Friston, and Whyte}}}
 \def\@LN@column{1}
 \@writefile{toc}{\contentsline {section}{\numberline {10}References}{41}{section.10}\protected@file@percent }
 \newlabel{sec:references}{{10}{41}{References}{section.10}{}}
-\gdef \@abspage@last{41}
+\bibcite{sarkka2023}{{24}{2023}{{Särkkä and Svensson}}{{}}}
+\bibcite{talts2018}{{25}{2018}{{Talts et~al.}}{{Talts, Betancourt, Simpson, Vehtari, and Gelman}}}
+\bibcite{wilson2017}{{26}{2017}{{Wilson et~al.}}{{Wilson, Bryan, Cranston, Kitzes, Nederbragt, and Teal}}}
+\def\@LN@column{1}
+\gdef \@abspage@last{42}
