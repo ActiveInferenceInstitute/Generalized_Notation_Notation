@@ -5,8 +5,7 @@ used to specify generative models, together with the Active Inference symbols
 those constructs carry across the model kinds of [@sec:model_kinds]. Definitions
 follow the GNN syntax specification and the exemplar specifications distributed
 with the repository — the discrete POMDP exemplars and the continuous
-linear-Gaussian exemplars alike — and they align with the standard formulations
-of both kinds [@gnn2023; @dacosta2020; @parr2022].
+linear-Gaussian exemplars alike — and they align with finite and continuous formulations [@gnn2023; @dacosta2020; @parr2022; @sarkka2023].
 
 ## How written sections encode a model
 

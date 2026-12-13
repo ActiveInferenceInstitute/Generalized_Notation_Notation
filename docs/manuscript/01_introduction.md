@@ -18,6 +18,16 @@ Factor graphs make the local factors of a joint law explicit and support computa
 
 For example, a categorical observation matrix and a continuous observation operator can both have two rows. In the first case a column distributes probability over exclusive outcomes. In the second, both channels can return values at the same instant. The distinction determines which sums must equal one, what the rows mean and what a valid test should compare. A common vocabulary is useful precisely because it lets us state these differences.
 
+The oscillator illustrates what can be read directly from a specification. These declarations come from its `StateSpaceBlock`.
+
+```text
+x[3,1,type=float]
+y[2,1,type=float]
+H[2,3,type=float]
+```
+
+The rectangular map has room to combine several coordinates into each reading. It cannot recover a general three-coordinate state from one pair of noiseless outputs. The next step is to inspect `InitialParameterization` for the actual coefficients and `Time` for when the next sample arrives. That information makes the rank calculation in [@sec:system_context] possible.
+
 ## Contributions and routes through the evidence
 
 We connect the two sensor examples to a single filtering identity in [@sec:system_context]. The examples lead to different diagnostics, including axis order, covariance propagation and observability. The discussion of action separately identifies the arguments of variational, expected and generalized free energy. The symbol tables in [@sec:symbols_glossary] distinguish repeated names across model families.
