@@ -286,7 +286,7 @@ establishes}
 The sensor experiments below use stated model parameters. We give their
 derivations and test the numerical results independently. The
 implementation survey uses a different source of evidence. Its counts
-and figures come from repository artifacts at commit \texttt{5388e9ca7}.
+and figures come from repository artifacts at commit \texttt{7a77b1876}.
 
 In the finite example, summing the posterior vectors with their
 predictive weights recovers the prior. In the oscillator, an independent
@@ -508,6 +508,89 @@ combinations. Each likelihood column gives the earlier record pair
 conditional on one category. Bayes' rule then recovers the exact
 forecast at the chosen time. Changing the clock requires a new
 likelihood.
+
+\end{frame}
+
+\begin{frame}[allowframebreaks]{Can a correct observation law conceal a
+forecast error?}
+\textbf{When the forecast changes the preferred instrument.} Keep the
+forecast time fixed. An ordinary link sends an alarm only for a positive
+sign with a working channel. A bypass reports the sign perfectly.
+Neither option changes the signal. Our inference target is the future
+sign alone, so we marginalize the channel state. A decision maker trying
+to diagnose the channel would face a different problem.
+
+Write \(b=P(S_2=+,U_2=0\mid r)\) for a missed positive and
+\(n=P(S_2=-\mid r)\) for a negative sign, given the two earlier records
+\(r\). An ordinary alarm identifies the sign. Ordinary silence leaves
+masses \(b\) and \(n\) to distinguish. The bypass therefore adds
+\((b+n)h(b/(b+n))\) nats of information about the sign, where \(h\) is
+binary entropy in natural units. The contribution is zero when silence
+is impossible.
+
+\end{frame}
+
+\begin{frame}[allowframebreaks]{Can a correct observation law conceal a
+forecast error?}
+Let \(\beta\) be the log preference odds of an alarm over silence,
+shared by both instruments. The bypass raises the chance of an alarm by
+\(b\), so the common log normalizer cancels in eq.~14. Give
+the bypass prior odds \(\exp(-c)\) against the ordinary link. At unit
+policy precision, eq.~15 gives the posterior log odds
+
+\begin{equation}\protect\phantomsection\label{eq:readout_odds}{L(\beta) = (b+n)h\!\left(\frac{b}{b+n}\right) + \beta b - c .}\end{equation}
+
+The posterior favors the bypass for \(L>0\). If \(b>0\), the line
+crosses zero exactly once. If \(b=0\), the instruments agree on every
+outcome with positive mass, and only the prior odds remain. We can now
+ask which scientific conclusions survive replacing the continuous signal
+with a sign chain.
+
+\end{frame}
+
+\begin{frame}[allowframebreaks]{Can a correct observation law conceal a
+forecast error?}
+Use the alarm and silence history above. Set \(c=1/2\) and
+\(\beta=\ln 2\), so an alarm receives twice the preference weight of
+silence. The preference lies between the two crossings in
+fig.~6. The continuous model favors the bypass
+and the sign chain favors the ordinary link. Both margins are small. The
+reversal matters because a comparison of the report likelihoods alone
+would have found exact agreement.
+
+\end{frame}
+
+\begin{frame}[allowframebreaks]{Can a correct observation law conceal a
+forecast error?}
+
+\refstepcounter{figure}\label{fig:readout_choice}
+
+\begin{archiveimageframe}
+
+\includegraphics[width=0.98\linewidth,height=0.40\textheight,keepaspectratio,alt={Posterior
+log odds of choosing the bypass after an alarm followed by silence. Open
+circles mark indifference. Filled circles compare the two forecasts at
+the same preference. The dotted line fixes the preference odds at two to
+one.}]{../figures/gnn_atlas_readout.png}
+
+\end{archiveimageframe}
+
+\end{frame}
+
+\begin{frame}[allowframebreaks]{Can a correct observation law conceal a
+forecast error?}
+
+\begin{archivecaptionframe}
+
+\figurename~6:\ Posterior
+log odds of choosing the bypass after an alarm followed by silence. Open
+circles mark indifference. Filled circles compare the two forecasts at
+the same preference. The dotted line fixes the preference odds at two to
+one.
+
+\end{archivecaptionframe}
+
+
 \end{frame}
 
 \begin{frame}[fragile,allowframebreaks]{Where the example library
@@ -577,7 +660,7 @@ the manifest; the capability splits appended to some descriptions are
 generated from \protect\breaktt{src/gnn/render/framework\_registry.py}
 flags, not authored in the manifest, so they cannot disagree with the
 registry. Read with tbl.~3 (what each backend
-is) and fig.~6 (the same coverage as a
+is) and fig.~7 (the same coverage as a
 matrix).}\label{tbl:model_families}\tabularnewline
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
@@ -653,7 +736,7 @@ conservatively for acceptance. \\
 \begin{frame}[fragile,allowframebreaks]{Where the example library
 exercises each backend}
 The family-by-framework structure is shown in
-fig.~6, which renders the coverage matrix directly
+fig.~7, which renders the coverage matrix directly
 from the family registry rather than from a hand-maintained table.
 
 \end{frame}
@@ -675,7 +758,7 @@ deliberately sparse --- most families declare a single backend, and only
 continuous, discrete, and gridworld declare several. Read it as declared
 intent, not as profiled outcomes: the gates described below supply the
 outcomes. The matrix is generated from the two registries at commit
-5388e9ca7.}]{../figures/gnn_family_framework_matrix.png}
+7a77b1876.}]{../figures/gnn_family_framework_matrix.png}
 
 \end{archiveimageframe}
 
@@ -686,7 +769,7 @@ exercises each backend}
 
 \begin{archivecaptionframe}
 
-\figurename~6:\ Model-family
+\figurename~7:\ Model-family
 coverage across the registered rendering backends: one row per family
 from \breaktt{input/model\_family\_manifest.json}, one column per backend
 from \breaktt{src/gnn/render/framework\_registry.py}, and a red cell
@@ -707,7 +790,7 @@ exercises each backend}
 backend, and only continuous, discrete, and gridworld declare several.
 Read it as declared intent, not as profiled outcomes: the gates
 described below supply the outcomes. The matrix is generated from the
-two registries at commit \texttt{5388e9ca7}.
+two registries at commit \texttt{7a77b1876}.
 
 \end{archivecaptionframe}
 
@@ -911,8 +994,8 @@ claims.
 \begin{frame}[fragile,allowframebreaks]{What repository counts measure}
 \protect\phantomsection\label{what-repository-counts-measure}
 The repository's scale is itself evidence of the surface that the gates
-and pipeline cover, and it is reported in fig.~7
-directly from the tracked files at commit \texttt{5388e9ca7}.
+and pipeline cover, and it is reported in fig.~8
+directly from the tracked files at commit \texttt{7a77b1876}.
 
 \end{frame}
 
@@ -928,7 +1011,7 @@ backends, render-target execution adapters, Model Context Protocol
 tools, source packages, test files, example models, and documentation
 files. Every bar is annotated with its exact value, and every value is a
 producer token read from output/data/manuscript\_variables.json at
-commit 5388e9ca7 --- the same token map that substitutes the prose
+commit 7a77b1876 --- the same token map that substitutes the prose
 counts. The figure-freshness suite binds the committed image digest and
 its recorded producer inputs and counts; semantic content and visual
 correctness require their own review. The two backend bars are
@@ -947,13 +1030,13 @@ as a quality measure.}]{../figures/gnn_repo_metrics.png}
 
 \begin{archivecaptionframe}
 
-\figurename~7:\ Repository-scale
+\figurename~8:\ Repository-scale
 counts on a logarithmic axis: pipeline steps, model families, registered
 backends, render-target execution adapters, Model Context Protocol
 tools, source packages, test files, example models, and documentation
 files. Every bar is annotated with its exact value, and every value is a
 producer token read from \breaktt{output/data/manuscript\_variables.json}
-at commit \texttt{5388e9ca7} --- the same token
+at commit \texttt{7a77b1876} --- the same token
 
 \end{archivecaptionframe}
 
@@ -988,15 +1071,15 @@ surface the pipeline maintains, not as a quality measure.
 
 \begin{frame}[fragile,allowframebreaks]{What repository counts measure}
 
-The test suite comprises 794 test files containing 8097 test functions,
-exercising a source base of 834 Python files across 45 packages (249573
+The test suite comprises 795 test files containing 8105 test functions,
+exercising a source base of 834 Python files across 45 packages (249636
 lines of source). The pipeline's step modules --- the thin orchestrators
 named in tbl.~2 --- number 25, one per numbered
 step. The Model Context Protocol surface --- which exposes GNN's
 capabilities to external agents and tools --- provides 165 tools across
-36 modules. The pipeline itself runs as 25 steps (0--24), and 12 figure
+36 modules. The pipeline itself runs as 25 steps (0--24), and 13 figure
 artifacts from the rendering of figures, models, and reports are
-committed under \texttt{output/}, of which 12 are the manuscript's own.
+committed under \texttt{output/}, of which 13 are the manuscript's own.
 \end{frame}
 
 \begin{frame}[fragile,allowframebreaks]{How to qualify a scientific

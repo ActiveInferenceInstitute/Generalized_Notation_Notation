@@ -48,7 +48,7 @@ def _finite(value: object) -> float:
         or not isinstance(value, Real)
         or not math.isfinite(value)
     ):
-        raise ValueError("rates, availability and times must be finite real numbers")
+        raise ValueError("inputs must be finite real numbers")
     return float(value)
 
 
@@ -172,3 +172,66 @@ class ClockedDetector:
             )
         a, b, c, d = (v / evidence for v in total)
         return Forecast(evidence, (a, b, c, d))
+
+
+@dataclass(frozen=True)
+class ReadoutComparison:
+    """Compare a perfect bypass with the normal link for a sign inference task.
+
+    Cost is minus the log prior odds of the bypass. The policy precision
+    is one and all log quantities are in nats.
+    """
+
+    missed_positive: float
+    information_gain: float
+    cost: float
+
+    def log_odds(self, alarm_log_preference: float) -> float:
+        """Log posterior odds of bypass versus link, positive for bypass."""
+        return math.fsum(
+            (
+                self.information_gain,
+                self.missed_positive * _finite(alarm_log_preference),
+                -self.cost,
+            )
+        )
+
+    @property
+    def threshold(self) -> float | None:
+        """Alarm log preference at indifference, or None for no unique crossing."""
+        if not self.missed_positive:
+            return None
+        return (self.cost - self.information_gain) / self.missed_positive
+
+
+def _entropy_term(x: float, y: float) -> float:
+    """Evaluate x log((x + y)/x), including zeros and very small x."""
+    if not x:
+        return 0.0
+    if x < y:
+        return x * (math.log(x + y) - math.log(x))
+    return x * math.log1p(y / x)
+
+
+def compare_sign_readouts(forecast: Forecast, *, cost: float) -> ReadoutComparison:
+    """Marginalize the link, then compare policies for learning the sign.
+
+    Both readouts share the same forecast and preferences over the same two
+    reports. An ordinary alarm reveals a positive sign. Only ordinary silence
+    leaves the sign uncertain. The bypass therefore gains exactly the
+    probability-weighted entropy of the two ways to be silent.
+    """
+    charge = _finite(cost)
+    if charge < 0:
+        raise ValueError("the bypass cost must be nonnegative")
+    masses = tuple(map(_finite, forecast.posterior))
+    if (
+        len(masses) != 4
+        or min(masses) < 0
+        or not math.isclose(math.fsum(masses), 1, abs_tol=1e-12, rel_tol=0)
+    ):
+        raise ValueError("forecast must contain four nonnegative masses summing to one")
+    _, missed, neg_online, neg_offline = masses
+    negative = neg_online + neg_offline
+    gain = _entropy_term(missed, negative) + _entropy_term(negative, missed)
+    return ReadoutComparison(missed, gain, charge)

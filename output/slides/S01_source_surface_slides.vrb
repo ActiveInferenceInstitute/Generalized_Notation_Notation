@@ -1,6 +1,6 @@
 \frametitle{Recomputing the graphical abstracts}
 
-For fig.~12, initialise the mean difference at
+For fig.~13, initialise the mean difference at
 \(d\) from eq.~5's null-space example. At each sample,
 record the product with \(H\) before multiplying the difference by
 \(F\). This yields \(HF^{t-1}d\) without drawing noise. The first zero
