@@ -1,5 +1,5 @@
-\frametitle{Reproducibility Contract}
-\protect\phantomsection\label{reproducibility-contract}
+\frametitle{What to preserve with a reported result}
+\protect\phantomsection\label{what-to-preserve-with-a-reported-result}
 \begin{itemize}
 \tightlist
 \item
@@ -11,7 +11,7 @@
   build artifacts when their inputs change, and preserve the raw command
   receipts and numerical results needed to substantiate historical runs.
 \item
-  Express every quantitative claim in the prose as a double-brace
+  Express generated repository counts in the prose as a double-brace
   \texttt{\{\{...\}\}} token substituted by
   \breaktt{scripts/z\_generate\_manuscript\_variables.py}, never as a
   hard-coded number.

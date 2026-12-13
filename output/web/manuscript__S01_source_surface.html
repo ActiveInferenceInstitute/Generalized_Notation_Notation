@@ -5,9 +5,8 @@
   <meta name="generator" content="pandoc 3.13" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <meta name="author" content="Daniel Ari Friedman" />
-  <meta name="description" content="A text language and modular processing pipeline for Active Inference generative models" />
-  <title>GeneralizedNotationNotation: A Text Language for Active
-Inference Models</title>
+  <meta name="description" content="From latent dynamics and observation laws to inference and action" />
+  <title>GeneralizedNotationNotation for State-Space Models</title>
   <style>
     /* Default styles provided by pandoc.
     ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -219,34 +218,34 @@ Inference Models</title>
     pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
     }
     code span.al { color: #ff0000; font-weight: bold; } /* Alert */
-    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
-    code span.at { color: #7d9029; } /* Attribute */
-    code span.bn { color: #40a070; } /* BaseN */
-    code span.bu { color: #008000; } /* BuiltIn */
-    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
-    code span.ch { color: #4070a0; } /* Char */
+    code span.an { color: #8f8f8f; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7f7f7f; } /* Attribute */
+    code span.bn { color: #7e7e7e; } /* BaseN */
+    code span.bu { color: #4b4b4b; } /* BuiltIn */
+    code span.cf { color: #454545; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #676767; } /* Char */
     code span.cn { color: #880000; } /* Constant */
-    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
-    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.co { color: #8f8f8f; font-style: italic; } /* Comment */
+    code span.cv { color: #8f8f8f; font-weight: bold; font-style: italic; } /* CommentVar */
     code span.do { color: #ba2121; font-style: italic; } /* Documentation */
-    code span.dt { color: #902000; } /* DataType */
-    code span.dv { color: #40a070; } /* DecVal */
+    code span.dt { color: #3e3e3e; } /* DataType */
+    code span.dv { color: #7e7e7e; } /* DecVal */
     code span.er { color: #ff0000; font-weight: bold; } /* Error */
     code span.ex { } /* Extension */
-    code span.fl { color: #40a070; } /* Float */
-    code span.fu { color: #06287e; } /* Function */
-    code span.im { color: #008000; font-weight: bold; } /* Import */
-    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
-    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.fl { color: #7e7e7e; } /* Float */
+    code span.fu { color: #282828; } /* Function */
+    code span.im { color: #4b4b4b; font-weight: bold; } /* Import */
+    code span.in { color: #8f8f8f; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #454545; font-weight: bold; } /* Keyword */
     code span.op { color: #666666; } /* Operator */
-    code span.ot { color: #007020; } /* Other */
-    code span.pp { color: #bc7a00; } /* Preprocessor */
-    code span.sc { color: #4070a0; } /* SpecialChar */
-    code span.ss { color: #bb6688; } /* SpecialString */
-    code span.st { color: #4070a0; } /* String */
-    code span.va { color: #19177c; } /* Variable */
-    code span.vs { color: #4070a0; } /* VerbatimString */
-    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+    code span.ot { color: #454545; } /* Other */
+    code span.pp { color: #808080; } /* Preprocessor */
+    code span.sc { color: #676767; } /* SpecialChar */
+    code span.ss { color: #838383; } /* SpecialString */
+    code span.st { color: #676767; } /* String */
+    code span.va { color: #232323; } /* Variable */
+    code span.vs { color: #676767; } /* VerbatimString */
+    code span.wa { color: #8f8f8f; font-weight: bold; font-style: italic; } /* Warning */
     /* CSS for citations */
     div.csl-bib-body { }
     div.csl-entry {
@@ -400,19 +399,19 @@ window.MathJax.startup = Object.assign({}, window.MathJax.startup, {
 
 <style>
 :root {
-  --brand-1: #5b6ee0;
+  --brand-1: #a71313;
   --web-bg: #f8f8f8;
   --web-surface: #ffffff;
-  --web-text: #2c3e50;
-  --web-border: #bdc3c7;
+  --web-text: #222222;
+  --web-border: #cccccc;
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --brand-1: #7e8ce8;
-    --web-bg: #0f1420;
-    --web-surface: #161c2b;
-    --web-text: #e6eaf2;
-    --web-border: #2a3447;
+    --brand-1: #ff9999;
+    --web-bg: #101010;
+    --web-surface: #181818;
+    --web-text: #eeeeee;
+    --web-border: #343434;
   }
 }
 .theorem-box {
@@ -444,7 +443,7 @@ pre {
 }
 pre code { overflow-wrap: inherit; white-space: inherit; word-break: inherit; }
 div.sourceCode { max-width: 100%; overflow: visible; }
-pre.sourceCode { background: #2c3e50; color: #ecf0f1; }
+pre.sourceCode { background: #222222; color: #efefef; }
 pre.sourceCode code,
 pre.sourceCode code span { color: inherit; }
 pre > code.sourceCode { white-space: pre-wrap; }
@@ -547,14 +546,14 @@ figcaption {
 }
 
 h1, h2, h3, h4, h5, h6 {
-  color: #2c3e50;
-  border-bottom: 2px solid #3498db;
+  color: #222222;
+  border-bottom: 2px solid #ab1515;
   padding-bottom: 5px;
   overflow-wrap: anywhere;
 }
 
 code {
-  background-color: #ecf0f1;
+  background-color: #efefef;
   padding: 2px 4px;
   border-radius: 3px;
   font-family: 'Liberation Mono', 'Courier New', monospace;
@@ -563,8 +562,8 @@ code {
 }
 
 pre {
-  background-color: #2c3e50;
-  color: #ecf0f1;
+  background-color: #222222;
+  color: #efefef;
   padding: 15px;
   border-radius: 5px;
   max-width: 100%;
@@ -589,8 +588,8 @@ div.sourceCode {
 }
 
 pre.sourceCode {
-  background: #2c3e50;
-  color: #ecf0f1;
+  background: #222222;
+  color: #efefef;
 }
 
 pre.sourceCode code,
@@ -624,7 +623,7 @@ table {
 }
 
 .table-scroll:focus-visible {
-  outline: 3px solid #1f6f8b;
+  outline: 3px solid #911111;
   outline-offset: 3px;
 }
 
@@ -641,13 +640,13 @@ figure {
 }
 
 th, td {
-  border: 1px solid #bdc3c7;
+  border: 1px solid #cccccc;
   padding: 8px;
   text-align: left;
 }
 
 th {
-  background-color: #1f6f8b;
+  background-color: #911111;
   color: white;
 }
 
@@ -663,7 +662,7 @@ th code {
 img {
   max-width: 100%;
   height: auto;
-  border: 1px solid #bdc3c7;
+  border: 1px solid #cccccc;
   border-radius: 5px;
   margin: 20px 0;
   display: block;
@@ -688,12 +687,12 @@ a:hover {
 }
 
 a:focus-visible {
-  outline: 3px solid #1f6f8b;
+  outline: 3px solid #911111;
   outline-offset: 3px;
 }
 
 .toc {
-  background-color: #ecf0f1;
+  background-color: #efefef;
   padding: 20px;
   border-radius: 5px;
   margin-bottom: 30px;
@@ -742,7 +741,7 @@ mjx-container[display="true"] {
 .figure img {
   max-width: 100%;
   height: auto;
-  border: 2px solid #3498db;
+  border: 2px solid #ab1515;
   border-radius: 8px;
   box-shadow: 0 4px 8px rgba(0,0,0,0.1);
 }
@@ -763,7 +762,7 @@ mjx-container[display="true"] {
 }
 
 .figure-full-size-label {
-  color: #1f6f8b;
+  color: #911111;
   display: inline-block;
   font-family: sans-serif;
   font-size: 0.875rem;
@@ -774,7 +773,7 @@ mjx-container[display="true"] {
 }
 
 .figure-full-size-link:focus-visible {
-  outline: 3px solid #1f6f8b;
+  outline: 3px solid #911111;
   outline-offset: 4px;
 }
 
@@ -792,7 +791,7 @@ mjx-container[display="true"] {
 
 .figure-caption {
   font-style: italic;
-  color: #4b5563;
+  color: #545454;
   margin-top: 10px;
   text-align: center;
 }
@@ -810,7 +809,8 @@ mjx-container[display="true"] {
 <a class="skip-link" href="#main-content">Skip to main content</a>
 <main id="main-content" tabindex="-1">
 <h1 data-number="8" id="sec:source_surface"><span
-class="header-section-number">8</span> Supplemental Source Surface</h1>
+class="header-section-number">8</span> Source files and independent
+calculations</h1>
 <p>This supplement records the top-level source surfaces a reader or
 reviewer should inspect before turning any prose in the main manuscript
 into a verifiable claim. Each surface below is authored material under
@@ -818,8 +818,8 @@ version control; the generated artifacts it produces are described
 separately so that the boundary between hand-written source and
 reproducible output stays explicit.</p>
 <p>The <code>src/</code> tree is the executable core of GNN. It is
-organized into 45 Python packages spanning 830 source files and roughly
-248703 lines of code. Alongside these packages sit the 25 top-level step
+organized into 45 Python packages spanning 831 source files and roughly
+248902 lines of code. Alongside these packages sit the 25 top-level step
 modules (0–24) that implement the numbered pipeline as thin
 orchestrators delegating into the packages, each module owning one stage
 of the progression from a parsed GNN text model through visualization,
@@ -832,7 +832,7 @@ the pipeline. Its <code>gnn_files/</code> subtree contains 12 corpus
 directories organized by model family, together totaling 40 example
 files — 30 discrete-state specifications and 10 continuous
 linear-Gaussian specifications, the partition the manuscript’s
-model-kind accounting uses (sec. <a href="manuscript__02_system_context.html#sec:model_kinds">3.2</a>).
+model-kind accounting uses (sec. <a href="manuscript__02_system_context.html#sec:model_kinds">3.3</a>).
 The cold-start index <code>input/gnn_files/INDEX.md</code> catalogues
 every exemplar with its kind and task folder, and the
 <code>recursive/</code> directory is reserved for bounded
@@ -855,7 +855,7 @@ throughout the manuscript. Treating these scripts as the source of
 reproduction commands keeps reported numbers bound to what the code
 actually computes.</p>
 <p>The <code>docs/</code> tree is the prose and reference surface,
-comprising 705 files of specification, tutorial, and design
+comprising 706 files of specification, tutorial, and design
 documentation for the GNN language and its Active Inference grounding
 <span class="citation" data-cites="gnn2023">(<a href="index.html#ref-gnn2023"
 role="doc-biblioref">Smékal and Friedman 2023</a>)</span>. It is the
@@ -871,10 +871,9 @@ their source and environment bindings; the directory location alone does
 not establish current-run evidence. Notably,
 <code>output/data/manuscript_variables.json</code> is where the
 manuscript’s substituted token values are materialized.</p>
-<h2 data-number="8.1"
-id="package-boundaries-and-downstream-importers"><span
-class="header-section-number">8.1</span> Package Boundaries and
-Downstream Importers</h2>
+<h2 data-number="8.1" id="how-packages-expose-their-interfaces"><span
+class="header-section-number">8.1</span> How packages expose their
+interfaces</h2>
 <p>The 45 packages are not free to import one another.
 <code>pyproject.toml</code> declares 12 import-linter contracts, each of
 which forbids a named set of imports. Most fix a direction of
@@ -915,9 +914,9 @@ outcomes. A successful compliance check establishes that the two
 language gates passed. Interpreting a transition tensor also requires
 its axis provenance, and a numerical claim requires the source-bound
 comparisons described in the evidence chapter.</p>
-<h2 data-number="8.2" id="authored-source-versus-generated-output"><span
-class="header-section-number">8.2</span> Authored Source Versus
-Generated Output</h2>
+<h2 data-number="8.2" id="which-files-a-reader-should-edit"><span
+class="header-section-number">8.2</span> Which files a reader should
+edit</h2>
 <p><code>src/</code>, <code>scripts/</code>, <code>input/</code>, and
 <code>docs/</code> are authored and reviewed. The <code>output/</code>
 tree holds generated artifacts and retained run evidence. Its
@@ -937,73 +936,94 @@ private or unpublished material.</p>
 <h2 data-number="8.3" id="sec:atlas"><span
 class="header-section-number">8.3</span> Recomputing the graphical
 abstracts</h2>
-<p>The visual introduction follows the static perception example in
-<code>input/gnn_files/basics/static_perception.md</code>. Its state
-<span class="math inline">\(s\)</span> and outcome <span
-class="math inline">\(o\)</span> are binary. The calculations below
-enumerate the model directly. They require neither a fitted parameter
-nor a simulation backend.</p>
+<p>The source examples are
+<code>input/gnn_files/basics/static_perception.md</code> and
+<code>input/gnn_files/continuous/damped_oscillator_bias.md</code>. The
+public parser supplies both parameter sets to
+<code>src/gnn/manuscript/atlas.py</code>. The calculations are
+deterministic. The observation below is illustrative and carries no
+claim of experimental measurement.</p>
 <figure id="fig:atlas_cover">
-<a class="figure-full-size-link" href="../figures/gnn_atlas_cover.png" target="_blank" rel="noopener" aria-label="Open full-size Figure 8, Joint mass at the two ends of the sensor channel."><img src="../figures/gnn_atlas_cover.png" style="width:33.0%"
-alt="Two bundles of lines connect latent states to observations. Their widths show joint probability and their colours preserve the state of origin." /><span class="figure-full-size-label" aria-hidden="true">Open full-size figure</span></a>
-<figcaption>Figure 8: Joint mass at the two ends of
-the sensor channel.</figcaption>
+<a class="figure-full-size-link" href="../figures/gnn_atlas_cover.png" target="_blank" rel="noopener" aria-label="Open full-size Figure 8, A common time graph and two predictive laws at the first measurement."><img src="../figures/gnn_atlas_cover.png" style="width:58.0%"
+alt="Three latent nodes emit readings over time. The first binary reading has unequal masses. The first oscillator sensor has a Gaussian density." /><span class="figure-full-size-label" aria-hidden="true">Open full-size figure</span></a>
+<figcaption>Figure 8: A common time graph and two
+predictive laws at the first measurement.</figcaption>
 </figure>
-<p>In fig. <a href="#fig:atlas_cover">8</a> each ribbon carries <span
-class="math inline">\(D_s A_{os}\)</span>. The right-hand outcomes
-appear in reverse order to make the crossing visible. Summing at the
-left recovers the prior. Summing at the right predicts the readings.</p>
+<p>The bars in fig. <a href="#fig:atlas_cover">8</a> are the entries of
+<span class="math inline">\(AD\)</span>. The curve is the first marginal
+of the Gaussian with mean <span class="math inline">\(Hm\)</span> and
+covariance <span class="math inline">\(HPH^\top+R\)</span>. Its area
+integrates to one in measurement units. Its height has different units
+from the bars. The arrows describe the time structure shared by the
+examples, with the single-reading calculation using just the first
+slice.</p>
 <figure id="fig:atlas_matrices">
-<a class="figure-full-size-link" href="../figures/gnn_atlas_matrices.png" target="_blank" rel="noopener" aria-label="Open full-size Figure 9, Column checks for the likelihood and both transition slices."><img src="../figures/gnn_atlas_matrices.png"
-style="width:39.0%"
-alt="The sensor favours a matching outcome in each column. Action zero favours staying in place and action one favours switching states." /><span class="figure-full-size-label" aria-hidden="true">Open full-size figure</span></a>
-<figcaption>Figure 9: Column checks for the
-likelihood and both transition slices.</figcaption>
+<a class="figure-full-size-link" href="../figures/gnn_atlas_matrices.png" target="_blank" rel="noopener" aria-label="Open full-size Figure 9, A conditional distribution beside the oscillator readout."><img src="../figures/gnn_atlas_matrices.png"
+style="width:66.0%"
+alt="The highlighted column of A is an outcome distribution. The highlighted column of H gives the different gains with which the same bias enters the two sensors." /><span class="figure-full-size-label" aria-hidden="true">Open full-size figure</span></a>
+<figcaption>Figure 9: A conditional distribution
+beside the oscillator readout.</figcaption>
 </figure>
-<p>The normalisation in fig. <a href="#fig:atlas_matrices">9</a> fixes
-the last index of the transition tensor before summing over the next
-state. An independent test uses asymmetric slices because swapping
-indices of the symmetric example can leave its values unchanged.</p>
+<p>For fig. <a href="#fig:atlas_matrices">9</a>, multiply each matrix by
+its last coordinate vector. One result gives a categorical distribution
+and the other the change in two expected readings per unit of bias.
+Testing the effect of a named coordinate also diagnoses an ordering
+error that can leave dimensions unchanged.</p>
 <figure id="fig:atlas_conditioning">
-<a class="figure-full-size-link" href="../figures/gnn_atlas_conditioning.png" target="_blank" rel="noopener" aria-label="Open full-size Figure 10, The same joint masses rescaled within each outcome."><img src="../figures/gnn_atlas_conditioning.png"
-style="width:50.0%"
-alt="For each outcome a partial bar shows the joint masses. Dividing by their total expands the bar into the posterior over the two states." /><span class="figure-full-size-label" aria-hidden="true">Open full-size figure</span></a>
-<figcaption>Figure 10: The same joint masses rescaled
-within each outcome.</figcaption>
+<a class="figure-full-size-link" href="../figures/gnn_atlas_conditioning.png" target="_blank" rel="noopener" aria-label="Open full-size Figure 10, Joint mass and posterior mass for alternative readings."><img src="../figures/gnn_atlas_conditioning.png"
+style="width:68.0%"
+alt="Two alternative readings favour opposite states. In each pair the shorter bar gives joint masses and the full bar preserves their ratio after conditioning." /><span class="figure-full-size-label" aria-hidden="true">Open full-size figure</span></a>
+<figcaption>Figure 10: Joint mass and posterior mass
+for alternative readings.</figcaption>
 </figure>
-<p>Each posterior in fig. <a href="#fig:atlas_conditioning">10</a> comes
-from normalising the corresponding row of <span
-class="math inline">\(A\,\mathrm{diag}(D)\)</span>. Averaging these
-posteriors with their evidence weights gives back <span
-class="math inline">\(D\)</span>, a direct check of the update.</p>
+<p>Each joint bar in fig. <a href="#fig:atlas_conditioning">10</a> is a
+row of <span class="math inline">\(A\,\mathrm{diag}(D)\)</span>. Divide
+by its sum to recover the corresponding posterior. Weight those
+posteriors by their respective row sums and add. Each component reduces
+to <span class="math inline">\(D_j\sum_i A_{ij}=D_j\)</span>. The same
+example permits an independent variational check. For <span
+class="math inline">\(q=(x,1-x)\)</span> the excess of eq. <a
+href="manuscript__02_system_context.html#eq:vfe">13</a> over surprise is the divergence to this posterior.
+Averaging the posterior-to-prior divergences over observations yields
+mutual information, a different quantity from this excess.</p>
 <figure id="fig:atlas_landscape">
-<a class="figure-full-size-link" href="../figures/gnn_atlas_landscape.png" target="_blank" rel="noopener" aria-label="Open full-size Figure 11, The free energy gap for the first reading."><img src="../figures/gnn_atlas_landscape.png"
-style="width:50.0%"
-alt="The free energy curve reaches its minimum at the posterior. The vertical distance to the surprise line shows the cost of using another belief." /><span class="figure-full-size-label" aria-hidden="true">Open full-size figure</span></a>
-<figcaption>Figure 11: The free energy gap for the
-first reading.</figcaption>
+<a class="figure-full-size-link" href="../figures/gnn_atlas_landscape.png" target="_blank" rel="noopener" aria-label="Open full-size Figure 11, A Gaussian update projected onto position and bias."><img src="../figures/gnn_atlas_landscape.png"
+style="width:68.0%"
+alt="The initially axis-aligned ellipse contracts and tilts downwards after the observation, indicating a negative posterior covariance between position and bias." /><span class="figure-full-size-label" aria-hidden="true">Open full-size figure</span></a>
+<figcaption>Figure 11: A Gaussian update projected
+onto position and bias.</figcaption>
 </figure>
-<p>For fig. <a href="#fig:atlas_landscape">11</a> the generator
-evaluates <span class="math inline">\(F(q,o)=\sum_s
-q_s\log(q_s/(A_{os}D_s))\)</span> directly. A separate check uses
-surprise plus the divergence to the posterior. The two expressions agree
-at both endpoints under the convention <span class="math inline">\(0\log
-0=0\)</span>.</p>
+<p>For fig. <a href="#fig:atlas_landscape">11</a> set <span
+class="math inline">\(y=(1,-\tfrac{1}{2})^\top\)</span>. Expand the
+joint quadratic in the exponent and complete the square. Write <span
+class="math inline">\(J_P P=I\)</span> and <span
+class="math inline">\(J_R R=I\)</span> for the two precision matrices.
+The posterior precision is <span
+class="math inline">\(\Lambda=J_P+H^\top J_R H\)</span> and its mean
+solves <span class="math inline">\(\Lambda m^+=J_P m+H^\top J_R
+y\)</span>. Compare this result with eq. <a
+href="manuscript__02_system_context.html#eq:gaussian_update">6</a>. For either ellipse, select position
+and bias from the mean and the corresponding principal covariance
+submatrix. Applying its Cholesky factor to the unit circle and
+translating by the selected mean traces the boundary. The outline
+represents a fixed distance, with no implied confidence percentage.</p>
 <figure id="fig:atlas_information">
-<a class="figure-full-size-link" href="../figures/gnn_atlas_information.png" target="_blank" rel="noopener" aria-label="Open full-size Figure 12, Expected information gain under a changing prior."><img src="../figures/gnn_atlas_information.png"
-style="width:50.0%"
-alt="A lower curve gives the information revealed by the sensor. The gap to the upper entropy curve is the remaining state uncertainty." /><span class="figure-full-size-label" aria-hidden="true">Open full-size figure</span></a>
-<figcaption>Figure 12: Expected information gain
-under a changing prior.</figcaption>
+<a class="figure-full-size-link" href="../figures/gnn_atlas_information.png" target="_blank" rel="noopener" aria-label="Open full-size Figure 12, A difference hidden at the initial sample becomes visible to both sensors."><img src="../figures/gnn_atlas_information.png"
+style="width:68.0%"
+alt="The two initial states have equal expected sensor readings at first. After one transition, one difference falls below zero and the other rises above it." /><span class="figure-full-size-label" aria-hidden="true">Open full-size figure</span></a>
+<figcaption>Figure 12: A difference hidden at the
+initial sample becomes visible to both sensors.</figcaption>
 </figure>
-<p>For fig. <a href="#fig:atlas_information">12</a> the generator
-computes <span class="math inline">\(H(O)-H(O\mid S)\)</span> from the
-sensor columns. The posterior update supplies an independent calculation
-as a weighted sum of relative entropies. The change of variable matters
-here. In the free energy plot <span class="math inline">\(x\)</span>
-indexes trial beliefs at a fixed prior. In the information plot it
-varies the prior itself. All logarithms are natural, so both quantities
-are in nats.</p>
+<p>For fig. <a href="#fig:atlas_information">12</a>, initialise the mean
+difference at <span class="math inline">\(d\)</span> from eq. <a
+href="manuscript__02_system_context.html#eq:oscillator">5</a>’s null-space example. At each sample, record
+the product with <span class="math inline">\(H\)</span> before
+multiplying the difference by <span class="math inline">\(F\)</span>.
+This yields <span class="math inline">\(HF^{t-1}d\)</span> without
+drawing noise. The first zero and the next nonzero vector check the time
+convention. <code>tests/main/test_manuscript_atlas.py</code> compares
+the recurrence with a matrix power and tests the identity-transition
+counterexample.</p>
 </main>
 </body>
 </html>

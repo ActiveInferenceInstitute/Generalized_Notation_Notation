@@ -106,10 +106,11 @@
 \usepackage{amsmath}
 \usepackage{amssymb}
 \usepackage{booktabs}
-% The template owns the title, author, DOI and page geometry. Apply colours
-% only inside its title page. Place fixed (non-floating) visual abstracts
-% before the contents so the first numbered text section remains the Abstract.
-  \providecommand{\Huge}{\fontsize{21}{25}\selectfont}%
+% The title page has a black background. All body links and syntax use print colours.
+  \providecommand{\Huge}{\fontsize{18}{22}\selectfont}%
+% Keep code readable without relying on the syntax highlighter's hue choices.
+\providecommand{\GNNcode}[1]{\textcolor{GNNInk}{#1}}
+\providecommand{\GNNkey}[1]{\textcolor{GNNAccent}{\textbf{#1}}}
 % Contents listing: article.cls prefixes every \l@section entry with
 % \addvspace{1.0em}, which across ten sections costs about ten lines and pushed
 % the ~40-entry listing one line past page 2 — leaving a third sheet carrying a
@@ -266,65 +267,115 @@
 \author{\texorpdfstring{}{}}
 \date{}
 
+% GNN print palette
+\definecolor{GNNInk}{HTML}{131313}
+\definecolor{GNNAccent}{HTML}{A71313}
+\setbeamercolor{structure}{fg=GNNInk}
+\setbeamercolor{frametitle}{fg=GNNInk}
+\setbeamercolor{alerted text}{fg=GNNAccent}
+\setbeamercolor{bibliography entry author}{fg=GNNInk}
+\setbeamercolor{bibliography entry location}{fg=GNNInk}
+\setbeamercolor{bibliography entry note}{fg=GNNInk}
 \begin{document}
 
-\section{System Context}\label{sec:system_context}
+\section{State-space laws, Bayesian inference and
+control}\label{sec:system_context}
 
-\begin{frame}[allowframebreaks]{System Context}
-Generalized Notation Notation (GNN) couples a small, declarative text
-language for generative models in the Active Inference lineage to a
-pipeline of source-processing transformations and bounded execution that
-produces validation, visualization, simulation, and analysis artifacts
-(Smékal and Friedman 2023). The language gives a model one canonical
-written form; the pipeline gives that form many executable and graphical
-realizations. This section describes both halves of the architecture and
-the way they meet, and it states the mathematical objects the language
-is obliged to carry --- per model kind, because the language is not tied
-to a single shape of generative model.
+\subsection{What the model declares and what the analyst
+asks}\label{what-the-model-declares-and-what-the-analyst-asks}
+
+\begin{frame}[fragile,allowframebreaks]{What the model declares and what
+the analyst asks}
+Let \(z_t\) denote a latent state and \(y_t\) a reading. A probability
+law \(\mu_1\) describes the state at the first sample. A transition
+kernel \(K_t\) assigns a distribution over the next state to each
+current state and, when present, input \(u_t\). An observation kernel
+\(L_t\) assigns a distribution over readings to the state. For inputs
+fixed in advance and observations conditionally independent given the
+state trajectory, a first-order model has joint law
+
 \end{frame}
 
-\subsection{The GNN Language}\label{the-gnn-language}
+\begin{frame}[fragile,allowframebreaks]{What the model declares and what
+the analyst asks}
+\begin{equation}\protect\phantomsection\label{eq:state_space}{\mathcal P(dz_{1:T},dy_{1:T}\mid u_{1:T-1})
+= \mu_1(dz_1)
+\prod_{t=1}^{T} L_t(dy_t\mid z_t)
+\prod_{t=1}^{T-1} K_t(dz_{t+1}\mid z_t,u_t).}\end{equation}
 
-\begin{frame}[fragile,allowframebreaks]{The GNN Language}
-A GNN model is a plain-text document organized into named sections that
-together pin down the generative model its author intends. The
-\texttt{StateSpaceBlock} declares the variables of the model and their
-dimensions --- hidden states, observations, control factors, policies,
-or the system matrices of a continuous model --- establishing the shape
-of every tensor that follows. The \texttt{Connections} section records
-the directed and undirected dependencies among those variables, the
-edges of the underlying factor graph that downstream tools read to lay
-out diagrams and wire up inference. Which family of generative model a
-file declares is decided by the notation the file carries, not by its
-filename or its directory: the declared matrix vocabulary is what the
-pipeline reads to classify the model, as sec.~\texttt{sec:model\_kinds}
-specifies. The full construct vocabulary is catalogued in
+Omit the input argument for passive dynamics. At a single time the
+transition product is empty. For feedback, insert an action law
+conditional on the available history after each observation.
+Conditioning the resulting joint distribution on all realised actions
+can convey information about earlier readings. It generally differs from
+prescribing those actions in advance.
+
+In GNN, \texttt{StateSpaceBlock} names variables and their dimensions.
+\texttt{Connections} records dependencies,
+\breaktt{InitialParameterization} supplies values and \texttt{Time}
+declares the clock. An edge alone specifies neither a conditional
+density nor a message update. The model kind gives the declared arrays
+their interpretation. eq.~\ref{eq:state_space} is a mathematical
+framework for comparing those interpretations. The implementation
+accepts specific parameterisations, listed in
 \end{frame}
 
-\begin{frame}[fragile,allowframebreaks]{The GNN Language}
-tbl.~6.
+\begin{frame}[fragile,allowframebreaks]{What the model declares and what
+the analyst asks}
+tbl.~\ref{tbl:model_kinds}. A general probability kernel in a paper does
+not automatically give a backend a sampler.
 \end{frame}
 
-\subsection{Model Kinds}\label{sec:model_kinds}
+\subsection{Prediction, filtering and smoothing on one time
+axis}\label{prediction-filtering-and-smoothing-on-one-time-axis}
 
-\begin{frame}[fragile,allowframebreaks]{Model Kinds}
-Every GNN file denotes one generative model, and the language lets that
-model take several distinct mathematical shapes. A file whose
-\texttt{StateSpaceBlock} declares the categorical tensors \texttt{A},
-\texttt{B}, \texttt{C}, \texttt{D} --- optionally \texttt{E} --- denotes
-a discrete state-space generative model. A file that declares the system
-matrices \texttt{F}, \texttt{H}, \texttt{Q}, \texttt{R} together with a
-Gaussian prior over the initial state (\texttt{prior\_mean},
-\texttt{prior\_cov}) denotes a continuous linear-Gaussian state-space
-model. Per-agent and per-level declarations (\texttt{A\_agent1},
-\texttt{A\_level1}, \ldots) compose the categorical vocabulary into
-multi-agent and hierarchical structures. A file that declares boundary
-structure only --- neither a categorical nor a continuous
-parameterization --- is a structural wrapper: it names the model's
-interfaces but carries no renderable form.
+\begin{frame}[allowframebreaks]{Prediction, filtering and smoothing on
+one time axis}
+Write \(\ell_t(y\mid z)\) for the observation mass or density relative
+to a specified reference measure. Let \(\mu^-_1=\mu_1\), with no
+transition before the first reading. The following recursion first
+incorporates the reading and then predicts the next state (Särkkä and
+Svensson 2023, ch.~6).
+
+\begin{equation}\protect\phantomsection\label{eq:filter}{\begin{aligned}
+Z_t &= \int \ell_t(y_t\mid z)\,\mu_t^-(dz),\\
+\mu_t^+(dz) &= \ell_t(y_t\mid z)\,\mu_t^-(dz)/Z_t,\\
+\mu_{t+1}^-(B) &= \int K_t(B\mid z,u_t)\,\mu_t^+(dz).
+\end{aligned}}\end{equation}
+
+Here \(B\) is a measurable set, and the update requires
+\(0<Z_t<\infty\). If a finite sensor assigns zero probability to the
+observed event, silently replacing its posterior with a uniform law
+would conceal an incompatibility. A continuous \(Z_t\) is a predictive
+density. It can exceed one and changes under rescaling of the
+observation units. To compare log scores, use a common reference measure
+and account for changes of variables.
+
 \end{frame}
 
-\begin{frame}[fragile,allowframebreaks]{Model Kinds}
+\begin{frame}[allowframebreaks]{Prediction, filtering and smoothing on
+one time axis}
+Filtering conditions on the prefix \(y_{1:t}\). Smoothing uses later
+observations as well. If the second reading helps distinguish bias from
+position, the smoothed estimate of the first position can differ from
+the first filtered estimate, even with exact arithmetic (Rauch et al.
+1965). A comparison of two programs should therefore specify the time of
+the state, the last observation available and whether the reported
+quantity is a marginal or an entire path.
+\end{frame}
+
+\subsection{How declarations determine model
+kinds}\label{sec:model_kinds}
+
+\begin{frame}[fragile,allowframebreaks]{How declarations determine model
+kinds}
+The categorical vocabulary includes \texttt{A}, \texttt{B}, \texttt{C},
+\texttt{D} and optional \texttt{E}. A linear-Gaussian model declares
+\texttt{F}, \texttt{H}, \texttt{Q}, \texttt{R}, \texttt{prior\_mean} and
+\texttt{prior\_cov}. Per-agent and per-level names express additional
+structure. A structural wrapper can describe interfaces without
+providing a complete law. tbl.~6 relates these
+declarations to the written sections.
 
 The pipeline classifies each parsed specification structurally, and it
 does so from typed fields alone: the raw \texttt{\#\#\ GNNSection}
@@ -334,15 +385,16 @@ explicit \breaktt{\#\#\ ModelParameters} keys. The classifier
 \breaktt{src/gnn/render/pomdp\_contract.py}) resolves kinds in a fixed
 precedence order --- multi-agent, then hybrid, then hierarchical, then
 continuous, then nonstationary, then learning, then factored, then
+\end{frame}
+
+\begin{frame}[fragile,allowframebreaks]{How declarations determine model
+kinds}
 structural, then the flat single-factor case. This single-winner
 interface identifies the most specific kind; composition-aware dispatch
 consults the complete \breaktt{detect\_model\_kinds} set to admit or
 refuse the whole declared composition. Two properties of this
 classification matter for everything downstream. First, it is
 structural, not textual: prose in a model name or annotation never
-\end{frame}
-
-\begin{frame}[fragile,allowframebreaks]{Model Kinds}
 changes how a model renders, so a passing mention of ``Dirichlet'' in
 free text cannot reroute a specification into the parameter-learning
 kind. Second, it is computed from the parsed specification, not asserted
@@ -351,11 +403,16 @@ which is what lets rendering and execution behavior be stated per kind
 rather than per file. The taxonomy, its notation blocks, exemplar
 folder, and rendering and execution reach per kind are enumerated in
 tbl.~\ref{tbl:model_kinds}. Registry flags do not establish runtime
+\end{frame}
+
+\begin{frame}[fragile,allowframebreaks]{How declarations determine model
+kinds}
 availability; execution receipts do.
 
 \end{frame}
 
-\begin{frame}[fragile,allowframebreaks]{Model Kinds}
+\begin{frame}[fragile,allowframebreaks]{How declarations determine model
+kinds}
 \begin{longtable}[]{@{}
   >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}
   >{\raggedright\arraybackslash}p{(\linewidth - 8\tabcolsep) * \real{0.2000}}
@@ -432,14 +489,177 @@ Recursive & --- & \breaktt{input/gnn\_files/recursive/} & --- & --- \\
 \end{longtable}
 \end{frame}
 
-\begin{frame}[fragile,allowframebreaks]{The Discrete Categorical Kind}
-\protect\phantomsection\label{the-discrete-categorical-kind}
-A discrete specification denotes a partially observable Markov decision
-process over a horizon \(T\), factorized as in
-eq.~\ref{eq:generative_model} following the standard formulation (Da
-Costa et al. 2020; Smith et al. 2022).
+\begin{frame}[fragile,allowframebreaks]{Continuous states observed at
+discrete times}
+\protect\phantomsection\label{continuous-states-observed-at-discrete-times}
+A file whose \texttt{StateSpaceBlock} declares \texttt{F}, \texttt{H},
+\texttt{Q}, \texttt{R} together with \texttt{prior\_mean} and
+\texttt{prior\_cov} denotes a continuous-state linear-Gaussian
+state-space model stepped in discrete time: a Gaussian latent state
+\(x_t \in \mathbb{R}^n\) evolves linearly, and a Gaussian observation
+\(y_t \in \mathbb{R}^m\) reads it out linearly.
 
-\begin{equation}\protect\phantomsection\label{eq:generative_model}{P(o_{1:T},\, s_{1:T},\, \pi) \;=\; P(\pi)\; P(s_1) \prod_{t=1}^{T} P(o_t \mid s_t) \prod_{t=2}^{T} P(s_t \mid s_{t-1},\, \pi)}\end{equation}
+\begin{equation}\protect\phantomsection\label{eq:lgssm_state}{x_1 \sim \mathcal{N}(\mu_0,\, \Sigma_0), \qquad x_t = F\, x_{t-1} + u_{t-1} + w_t, \qquad w_t \sim \mathcal{N}(0,\, Q)}\end{equation}
+
+\begin{equation}\protect\phantomsection\label{eq:lgssm_obs}{y_t = H\, x_t + v_t, \qquad v_t \sim \mathcal{N}(0,\, R)}\end{equation}
+
+The model takes \(w_t\) and \(v_t\) independent across time and between
+the two processes, and independent of the initial state. Entries within
+a noise vector can be correlated. The passive case has \(u_t=0\). The
+additive input above is in state coordinates. An actuator described in
+other units would require an explicit map into those coordinates.
+
+\end{frame}
+
+\begin{frame}[fragile,allowframebreaks]{Continuous states observed at
+discrete times}
+In the oscillator example,
+\breaktt{input/gnn\_files/continuous/damped\_oscillator\_bias.md}, the
+components of \(x\) are position, velocity and sensor bias. The sampling
+interval in the source defines a discrete transition. A continuous state
+space does not imply continuous time. Write \(h\) for the sample
+interval, \(k\) for restoring acceleration per unit displacement, \(c\)
+for damping per unit velocity and \(\rho\) for the bias persistence per
+sample. The readout and the Euler transition are
+
+\end{frame}
+
+\begin{frame}[fragile,allowframebreaks]{Continuous states observed at
+discrete times}
+\begin{equation}\protect\phantomsection\label{eq:oscillator}{H=\begin{pmatrix}1&0&1\\0&1&1/2\end{pmatrix},\qquad
+F=\begin{pmatrix}1&h&0\\-hk&1-hc&0\\0&0&\rho\end{pmatrix}.}\end{equation}
+
+The coefficients convert each coordinate to its channel's units. In
+particular, the second sensor's bias coefficient converts a bias
+increment into a velocity readout. \texttt{Q} describes variability in
+the next state and \texttt{R} describes variability in the measurement.
+Dropping the off-diagonal entries changes their joint laws while
+preserving every marginal variance.
+\end{frame}
+
+\begin{frame}[fragile,allowframebreaks]{How one reading reshapes
+uncertainty}
+\protect\phantomsection\label{how-one-reading-reshapes-uncertainty}
+Let \((m,P)\) be the predicted mean and covariance. At the first reading
+these are \texttt{prior\_mean} and \texttt{prior\_cov}. The observation
+has covariance \(S\) and its cross-covariance with the state is
+\(PH^\top\). Gaussian conditioning specialises eq.~\ref{eq:filter} to
+the Kalman update (Kalman 1960; Särkkä and Svensson 2023).
+
+\begin{equation}\protect\phantomsection\label{eq:gaussian_update}{\begin{aligned}
+S &= HPH^\top+R, & KS &= PH^\top,\\
+m^+ &= m+K(y-Hm), & U &= I-KH,\\
+P^+ &= UPU^\top+KRK^\top,\\
+m^-_{\rm next} &= Fm^++u, & P^-_{\rm next} &= FP^+F^\top+Q .
+\end{aligned}}\end{equation}
+
+\end{frame}
+
+\begin{frame}[fragile,allowframebreaks]{How one reading reshapes
+uncertainty}
+Here \(K\) denotes a gain matrix, distinct from the transition kernel
+\(K_t\). Solve the linear system with \(S\) when it is positive
+definite. The covariance expression follows by writing the estimation
+error as \(U(x-m)-Kv\) and expanding its second moment. This Joseph form
+preserves the two positive semidefinite contributions explicitly.
+Singular observations require a separate treatment of their support.
+
+The illustration in fig.~11 conditions on a
+chosen reading and marginalises out velocity. The narrow direction of
+the posterior ellipse reflects an accurate measurement of a sum. The
+longer direction records the remaining trade-off between its two
+components. Interpreting a marginal ellipse as a slice at a fixed
+velocity would remove another source of uncertainty.
+\end{frame}
+
+\begin{frame}[fragile,allowframebreaks]{How time makes a hidden
+direction observable}
+\protect\phantomsection\label{how-time-makes-a-hidden-direction-observable}
+Write the readout in eq.~\ref{eq:oscillator} as \(H=[I\mid b]\), with
+\(b=(1,1/2)^\top\). Every displacement invisible to this readout
+satisfies \(\Delta x_{\rm physical}=-b\,\Delta x_{\rm bias}\). Thus the
+vector \(d=(-b^\top,1)^\top\) spans the null space of \(H\). Two initial
+means separated by \(d\) therefore give the same first expected
+observation. After one transition their difference is \(HFd\), which is
+nonzero. To see why this settles the rank question, any vector
+annihilated by the stacked matrix \([H^\top,(HF)^\top]^\top\) must first
+be a multiple of \(d\). The second block forces that multiple to vanish.
+
+\end{frame}
+
+\begin{frame}[fragile,allowframebreaks]{How time makes a hidden
+direction observable}
+The first component of \(HFd\) is \(\rho-1-h/2\). The bias decays while
+the initial velocity difference moves position in the opposite direction
+to the bias increment. This is finite-horizon observability of the
+known, noiseless linear system (Kalman 1963). With random disturbances,
+overlapping likelihoods remain. Full rank alone gives no lower bound on
+signal relative to noise. For a counterexample to the rank conclusion,
+replace \(F\) by the identity. Every repeated measurement then has the
+same null direction, even if averaging reduces sensor noise.
+Observability under a known parameterisation and identification of
+unknown parameters from data are separate questions.
+
+\end{frame}
+
+\begin{frame}[fragile,allowframebreaks]{How time makes a hidden
+direction observable}
+The kind also carries an optional closed-loop control structure. When a
+specification declares \texttt{goal\_mean} (\(\mu^\star\), the preferred
+state) and \texttt{control\_gain} (\(k\), a scalar proportional gain)
+alongside a control input \(u_t\), the rendered model closes the loop on
+beliefs: the controller steers the filtered posterior mean toward the
+preferred state.
+
+\begin{equation}\protect\phantomsection\label{eq:closed_loop}{u_t \;=\; k \,\bigl(\mu^\star - \mu_t\bigr), \qquad \mu_t = \mathbb{E}\!\left[x_t \,\middle|\, y_{1:t}\right]}\end{equation}
+
+This is how
+\breaktt{input/gnn\_files/continuous/continuous\_navigation.md} is built:
+a two-dimensional navigator whose position persists between steps
+(\(F = I\)), whose observation is a noisy identity readout of that
+position, and whose control input pushes the believed position toward
+\texttt{goal\_mean} with gain \texttt{control\_gain}. Examples of
+passive models include \breaktt{predictive\_coding\_agent.md} and
+\breaktt{stochastic\_dynamics.md} filter without steering. In total the
+corpus ships 10 continuous linear-Gaussian exemplars in the continuous
+\end{frame}
+
+\begin{frame}[fragile,allowframebreaks]{How time makes a hidden
+direction observable}
+family folder. Symbolically the kind reuses letters the discrete
+vocabulary already claims --- most prominently \texttt{F}, which names
+the state-transition matrix here and the variational free energy in
+eq.~\ref{eq:vfe} --- and sec.~9 resolves that
+collision by scoping each symbol table to its kind.
+\end{frame}
+
+\begin{frame}[fragile,allowframebreaks]{Finite states with and without a
+decision problem}
+\protect\phantomsection\label{finite-states-with-and-without-a-decision-problem}
+For categorical states, write \(a_t\) for a vector of filtered masses.
+With a fixed action \(k\), prediction is \(B^{(k)}a_t\). If every step
+uses the same transition and there is no choice of action, this is the
+forward recursion of a hidden Markov model (Rabiner 1989). The supplied
+\texttt{hmm\_baseline.md} and \texttt{markov\_chain.md} fixtures are
+useful for separating observation and transition assumptions. In the
+binary example on the opening pages only the first observation is
+conditioned upon. No transition or preference is needed for that
+calculation.
+
+\end{frame}
+
+\begin{frame}[fragile,allowframebreaks]{Finite states with and without a
+decision problem}
+A decision problem adds admissible actions, an information pattern and a
+criterion for choosing among them (Kaelbling et al. 1998). For the
+particular Active Inference convention below, draw an open-loop policy
+\(\pi\) independently of the initial state. Its action at each step
+selects the corresponding transition slice (Da Costa et al. 2020; Smith
+et al. 2022).
+
+\begin{equation}\protect\phantomsection\label{eq:generative_model}{P(o_{1:T},s_{1:T},\pi)=P(\pi)\,P(s_1)
+\prod_{t=1}^T P(o_t\mid s_t)
+\prod_{t=1}^{T-1} P(s_{t+1}\mid s_t,u_t(\pi)).}\end{equation}
 
 The \texttt{A}, \texttt{B}, and \texttt{D} declarations specify the
 observation likelihood, controlled transition, and initial-state prior
@@ -451,7 +671,8 @@ observation outcomes, given in eq.~\ref{eq:likelihood}.
 
 \end{frame}
 
-\begin{frame}[fragile,allowframebreaks]{The Discrete Categorical Kind}
+\begin{frame}[fragile,allowframebreaks]{Finite states with and without a
+decision problem}
 \begin{equation}\protect\phantomsection\label{eq:likelihood}{P(o_t = i \mid s_t = j) \;=\; A_{ij}, \qquad \sum_i A_{ij} = 1}\end{equation}
 
 The \texttt{B} matrix is the controlled transition dynamics: one
@@ -465,7 +686,8 @@ on request, as described in sec.~4.
 
 \end{frame}
 
-\begin{frame}[fragile,allowframebreaks]{The Discrete Categorical Kind}
+\begin{frame}[fragile,allowframebreaks]{Finite states with and without a
+decision problem}
 \begin{equation}\protect\phantomsection\label{eq:transition}{P(s_{t+1} = i \mid s_t = j,\, u_t = k) \;=\; B^{(k)}_{ij}, \qquad \sum_i B^{(k)}_{ij} = 1}\end{equation}
 
 The \texttt{C} vector holds log-preferences over observations, which
@@ -476,15 +698,16 @@ hidden states, eq.~\ref{eq:prior}.
 \begin{equation}\protect\phantomsection\label{eq:preference}{\tilde{P}(o_t = i) \;=\; \sigma(C)_i \;=\; \frac{\exp C_i}{\sum_j \exp C_j}}\end{equation}
 
 \begin{equation}\protect\phantomsection\label{eq:prior}{P(s_1 = i) \;=\; D_i, \qquad \sum_i D_i = 1}\end{equation}
-
-Given those factors, perception is approximate Bayesian inference: a
-variational posterior \(Q(s)\) is fitted by minimizing the variational
-free energy of eq.~\ref{eq:vfe}, which decomposes into a complexity term
-and an accuracy term (Friston 2010).
-
 \end{frame}
 
-\begin{frame}[fragile,allowframebreaks]{The Discrete Categorical Kind}
+\begin{frame}[fragile,allowframebreaks]{What is varied, predicted or
+preferred?}
+\protect\phantomsection\label{what-is-varied-predicted-or-preferred}
+Exact enumeration is available for a small model. With a restricted
+variational family one may instead choose \(Q(s)\) by minimising
+variational free energy for the observed \(o\) (Friston 2010; Blei et
+al. 2017). Expanding the joint density gives complexity minus accuracy.
+
 \begin{equation}\protect\phantomsection\label{eq:vfe}{F[Q] \;=\; \underbrace{D_{\mathrm{KL}}\!\left[\,Q(s) \,\|\, P(s)\,\right]}_{\text{complexity}} \;-\; \underbrace{\mathbb{E}_{Q(s)}\!\left[\ln P(o \mid s)\right]}_{\text{accuracy}}}\end{equation}
 
 Policy evaluation uses the expected free energy of predicted future
@@ -494,15 +717,16 @@ information gain and expected log-preference (Da Costa et al. 2020). The
 horizon score \(G(\pi)\) in eq.~\ref{eq:efe} sums those contributions
 over \(\tau=t+1,\ldots,T\).
 
+\end{frame}
+
+\begin{frame}[fragile,allowframebreaks]{What is varied, predicted or
+preferred?}
 \begin{equation}\protect\phantomsection\label{eq:efe}{\begin{aligned}
 G_\tau(\pi) &= -\underbrace{\mathbb{E}_{Q(o_\tau,\, s_\tau \mid \pi)}\!\left[\ln Q(s_\tau \mid o_\tau, \pi) - \ln Q(s_\tau \mid \pi)\right]}_{\text{epistemic value}} \\
 &\quad - \underbrace{\mathbb{E}_{Q(o_\tau \mid \pi)}\!\left[\ln \tilde{P}(o_\tau)\right]}_{\text{pragmatic value}}, \\
 G(\pi) &= \sum_{\tau=t+1}^{T} G_\tau(\pi).
 \end{aligned}}\end{equation}
 
-\end{frame}
-
-\begin{frame}[fragile,allowframebreaks]{The Discrete Categorical Kind}
 In this formulation, the posterior combines the habit prior \(E_\pi\)
 with the score scaled by policy precision \(\gamma>0\), using a uniform
 prior when no habits are specified. The softmax in eq.~\ref{eq:policy}
@@ -514,7 +738,8 @@ inference mode used for each run.
 
 \end{frame}
 
-\begin{frame}[fragile,allowframebreaks]{The Discrete Categorical Kind}
+\begin{frame}[fragile,allowframebreaks]{What is varied, predicted or
+preferred?}
 \begin{equation}\protect\phantomsection\label{eq:policy}{Q(\pi) \;=\; \frac{E_\pi \exp\!\left[-\gamma G(\pi)\right]}{\sum_{\pi'} E_{\pi'} \exp\!\left[-\gamma G(\pi')\right]}}\end{equation}
 
 The discrete categorical kind is the language's original and most
@@ -534,7 +759,8 @@ declared matrix into a learned latent
 categorical substrate.
 \end{frame}
 
-\begin{frame}[fragile,allowframebreaks]{The Discrete Categorical Kind}
+\begin{frame}[fragile,allowframebreaks]{What is varied, predicted or
+preferred?}
 
 Recent work continues to refine how expected-free-energy objectives
 relate to variational inference and to alternative but equivalent
@@ -552,13 +778,14 @@ unambiguous to a parser --- the property that makes the declared source
 contract inspectable; numerical replay also depends on the chosen
 \end{frame}
 
-\begin{frame}[fragile,allowframebreaks]{The Discrete Categorical Kind}
+\begin{frame}[fragile,allowframebreaks]{What is varied, predicted or
+preferred?}
 inference and runtime configuration.
 \end{frame}
 
-\begin{frame}[fragile,allowframebreaks]{Three distinct free energy
-functionals}
-\protect\phantomsection\label{three-distinct-free-energy-functionals}
+\begin{frame}[fragile,allowframebreaks]{When two future contributions
+coincide}
+\protect\phantomsection\label{when-two-future-contributions-coincide}
 The Step 10 vocabulary distinguishes \breaktt{VariationalFreeEnergy}
 (VFE), \breaktt{ExpectedFreeEnergy} (EFE) and
 \breaktt{GeneralizedFreeEnergy} (GFE). For fixed observations with
@@ -570,14 +797,14 @@ compared with that score.
 
 \end{frame}
 
-\begin{frame}[fragile,allowframebreaks]{Three distinct free energy
-functionals}
-For a finite GFE example following (Parr and Friston 2019, eqs. 19--20),
-fix a policy and a future step. Let \(r\) be the predicted state law,
-\(q\) a candidate state law, \(A\) the likelihood and \(c\) a preferred
-outcome law. Use natural logarithms and assume \(q\) has support within
-that of \(r\) and \(Aq\) within that of \(c\). The future contribution
-is
+\begin{frame}[fragile,allowframebreaks]{When two future contributions
+coincide}
+For a finite GFE example following the future risk and ambiguity
+decomposition of (Parr and Friston 2019), fix a policy and a future
+step. Let \(r\) be the predicted state law, \(q\) a candidate state law,
+\(A\) the likelihood and \(c\) a preferred outcome law. Use natural
+logarithms and assume \(q\) has support within that of \(r\) and \(Aq\)
+within that of \(c\). The future contribution is
 
 \begin{equation}\protect\phantomsection\label{eq:gfe_future}{J_{\pi,\tau}(q) = D_{\mathrm{KL}}(q\|r)
  + D_{\mathrm{KL}}(Aq\|c) + \sum_s q(s) H(A_{\cdot s}).}\end{equation}
@@ -592,68 +819,8 @@ those weights from the policy prior. An ontology annotation identifies
 the objective. It makes no assertion that a backend evaluates it.
 \end{frame}
 
-\begin{frame}[fragile,allowframebreaks]{The Continuous Linear-Gaussian
-Kind}
-\protect\phantomsection\label{the-continuous-linear-gaussian-kind}
-A file whose \texttt{StateSpaceBlock} declares \texttt{F}, \texttt{H},
-\texttt{Q}, \texttt{R} together with \texttt{prior\_mean} and
-\texttt{prior\_cov} denotes a continuous-state linear-Gaussian
-state-space model stepped in discrete time: a Gaussian latent state
-\(x_t \in \mathbb{R}^n\) evolves linearly, and a Gaussian observation
-\(y_t \in \mathbb{R}^m\) reads it out linearly.
-
-\begin{equation}\protect\phantomsection\label{eq:lgssm_state}{x_1 \sim \mathcal{N}(\mu_0,\, \Sigma_0), \qquad x_t = F\, x_{t-1} + u_{t-1} + w_t, \qquad w_t \sim \mathcal{N}(0,\, Q)}\end{equation}
-
-\begin{equation}\protect\phantomsection\label{eq:lgssm_obs}{y_t = H\, x_t + v_t, \qquad v_t \sim \mathcal{N}(0,\, R)}\end{equation}
-
-Here \texttt{F} is the state-transition matrix, \texttt{H} the
-observation matrix, \texttt{Q} the process-noise covariance, and
-\texttt{R} the observation-noise covariance; \texttt{prior\_mean}
-(\(\mu_0\)) and \texttt{prior\_cov} (\(\Sigma_0\)) fix the Gaussian
-prior over the initial state, so the model's randomness is declared
-entirely in its parameterization rather than in categorical tables. The
-shape contract mirrors the semantics: \texttt{prior\_mean} must carry
-exactly \(n\) entries, and \texttt{Q}, \texttt{R}, and
-\end{frame}
-
-\begin{frame}[fragile,allowframebreaks]{The Continuous Linear-Gaussian
-Kind}
-\texttt{prior\_cov} must be \(n \times n\), \(m \times m\), and
-\(n \times n\) respectively --- a mismatch is a validation-time
-diagnostic in the notation, not a runtime surprise inside a numerical
-backend.
-
-The kind also carries an optional closed-loop control structure. When a
-specification declares \texttt{goal\_mean} (\(\mu^\star\), the preferred
-state) and \texttt{control\_gain} (\(k\), a scalar proportional gain)
-alongside a control input \(u_t\), the rendered model closes the loop on
-beliefs: the controller steers the filtered posterior mean toward the
-preferred state.
-
-\end{frame}
-
-\begin{frame}[fragile,allowframebreaks]{The Continuous Linear-Gaussian
-Kind}
-\begin{equation}\protect\phantomsection\label{eq:closed_loop}{u_t \;=\; k \,\bigl(\mu^\star - \mu_t\bigr), \qquad \mu_t = \mathbb{E}\!\left[x_t \,\middle|\, y_{1:t}\right]}\end{equation}
-
-This is how
-\breaktt{input/gnn\_files/continuous/continuous\_navigation.md} is built:
-a two-dimensional navigator whose position persists between steps
-(\(F = I\)), whose observation is a noisy identity readout of that
-position, and whose control input pushes the believed position toward
-\texttt{goal\_mean} with gain \texttt{control\_gain}. The other
-continuous exemplars are passive: \breaktt{predictive\_coding\_agent.md}
-and \breaktt{stochastic\_dynamics.md} filter without steering. In total
-the corpus ships 10 continuous linear-Gaussian exemplars in the
-continuous family folder. Symbolically the kind reuses letters the
-discrete vocabulary already claims --- most prominently \texttt{F},
-which names the state-transition matrix here and the variational free
-energy in eq.~\ref{eq:vfe} --- and sec.~9
-resolves that collision by scoping each symbol table to its kind.
-\end{frame}
-
-\begin{frame}[fragile,allowframebreaks]{Multi-Agent, Hierarchical, and
-Structural Kinds}
+\begin{frame}[fragile,allowframebreaks]{Composing agents, levels and
+factors}
 \protect\phantomsection\label{sec:structural_variants}
 The remaining kinds are structural compositions of the two
 parameterization vocabularies above, and the classifier recognizes each
@@ -673,8 +840,8 @@ clustered mean-field acceptance fixture.
 
 \end{frame}
 
-\begin{frame}[fragile,allowframebreaks]{Multi-Agent, Hierarchical, and
-Structural Kinds}
+\begin{frame}[fragile,allowframebreaks]{Composing agents, levels and
+factors}
 \textbf{Hierarchical.} Per-level matrix keys (\texttt{A\_level1},
 \texttt{B\_level1}, \texttt{A\_level2}, \ldots) declare a multi-level
 model in which one level's beliefs supply another level's context ---
@@ -689,8 +856,8 @@ these contracts retain their separate capability boundaries.
 
 \end{frame}
 
-\begin{frame}[fragile,allowframebreaks]{Multi-Agent, Hierarchical, and
-Structural Kinds}
+\begin{frame}[fragile,allowframebreaks]{Composing agents, levels and
+factors}
 \textbf{Learning and factored.} A specification that declares a
 Dirichlet prior over one of its matrices (\texttt{dirichlet\_A}, \ldots)
 --- or declares a learning \texttt{\#\#\ GNNSection} value --- is the
@@ -707,8 +874,8 @@ mean-field factorization. The file is explicit about what its
 is the environment's ground-truth likelihood that the agent never
 \end{frame}
 
-\begin{frame}[fragile,allowframebreaks]{Multi-Agent, Hierarchical, and
-Structural Kinds}
+\begin{frame}[fragile,allowframebreaks]{Composing agents, levels and
+factors}
 observes and must recover, not the agent's belief --- and its annotation
 records why the Dirichlet prior is identity-biased rather than uniform:
 a fully uniform prior leaves the column-permutation symmetry unbroken
@@ -719,8 +886,8 @@ the standard multi-factor categorical POMDP.
 
 \end{frame}
 
-\begin{frame}[fragile,allowframebreaks]{Multi-Agent, Hierarchical, and
-Structural Kinds}
+\begin{frame}[fragile,allowframebreaks]{Composing agents, levels and
+factors}
 \textbf{Structural.} A file that declares boundary structure only --- a
 Markov-blanket-style wrapper with neither a categorical
 \texttt{A}/\texttt{B}/\texttt{C}/\texttt{D}{[}/\texttt{E}{]}
@@ -734,8 +901,8 @@ that would fail on missing matrices.
 
 \end{frame}
 
-\begin{frame}[fragile,allowframebreaks]{Multi-Agent, Hierarchical, and
-Structural Kinds}
+\begin{frame}[fragile,allowframebreaks]{Composing agents, levels and
+factors}
 \textbf{The recursive corpus.} The \breaktt{input/gnn\_files/recursive/}
 directory is reserved for bounded \texttt{-\/-autonomous} proposal-loop
 runs and holds no committed models; recursion today enters the taxonomy
@@ -747,8 +914,9 @@ fact of the current release rather than an omission of the
 documentation.
 \end{frame}
 
-\begin{frame}[fragile,allowframebreaks]{Reading Exemplars by Kind}
-\protect\phantomsection\label{reading-exemplars-by-kind}
+\begin{frame}[fragile,allowframebreaks]{How to recognise the model in a
+file}
+\protect\phantomsection\label{how-to-recognise-the-model-in-a-file}
 Each kind is best understood through a specification that exercises it,
 and the corpus pairs every kind with at least one canonical exemplar.
 Reading one file per kind side by side makes the notation-block
@@ -766,7 +934,8 @@ controlled transitions in the canonical column-stochastic slice order,
 \texttt{C} holds log-preferences, \texttt{D} the initial-state prior,
 \end{frame}
 
-\begin{frame}[fragile,allowframebreaks]{Reading Exemplars by Kind}
+\begin{frame}[fragile,allowframebreaks]{How to recognise the model in a
+file}
 and \texttt{E} the habit prior. The \texttt{Connections} section then
 wires the inference cycle explicitly --- \texttt{D\textgreater{}s}
 conditions the initial belief, \texttt{s-A} ties states to observations,
@@ -778,7 +947,8 @@ variables and edges.
 
 \end{frame}
 
-\begin{frame}[fragile,allowframebreaks]{Reading Exemplars by Kind}
+\begin{frame}[fragile,allowframebreaks]{How to recognise the model in a
+file}
 The continuous canonical is
 \breaktt{input/gnn\_files/continuous/continuous\_navigation.md}
 (eq.~\ref{eq:lgssm_state} through eq.~\ref{eq:closed_loop}). Its
@@ -795,13 +965,12 @@ noise, a prior centered on the origin, a preferred position, and the
 proportional gain --- and the \texttt{Equations} section restates
 \end{frame}
 
-\begin{frame}[fragile,allowframebreaks]{Reading Exemplars by Kind}
+\begin{frame}[fragile,allowframebreaks]{How to recognise the model in a
+file}
 eq.~\ref{eq:lgssm_state}, eq.~\ref{eq:lgssm_obs}, and
-eq.~\ref{eq:closed_loop} as the model's declared dynamics. Nothing about
-the file is a discretized stand-in for a POMDP; it is a linear-Gaussian
-model by declaration, which is what lets the classifier label it
-\texttt{CONTINUOUS} and the continuous-capable backends render it
-natively.
+eq.~\ref{eq:closed_loop} as the model's declared dynamics. The
+continuous renderer can preserve the declared state coordinates and
+noise laws directly.
 
 The composed kinds show their structure in their key names.
 \breaktt{input/gnn\_files/multiagent/stigmergic\_swarm.md} declares
@@ -813,11 +982,12 @@ coordination between the agents is expressed through shared environment
 variables in \texttt{Connections}, not by merging the agents into one
 joint table.
 \breaktt{input/gnn\_files/hierarchical/hierarchical\_pomdp.md} declares
-\end{frame}
-
-\begin{frame}[fragile,allowframebreaks]{Reading Exemplars by Kind}
 \texttt{A\_level1{[}4,4{]}} and \texttt{A\_level2{[}4,2{]}} with
 matching per-level transitions and priors --- the
+\end{frame}
+
+\begin{frame}[fragile,allowframebreaks]{How to recognise the model in a
+file}
 \texttt{block\_reset\_v1} execution contract preserves those levels and
 resets through JAX rather than flattening this fixture or routing it
 through RxInfer.jl. In every case the classification is a mechanical
@@ -826,9 +996,9 @@ taxonomy honest: a file is its kind because of what it declares, not
 because of where it sits.
 \end{frame}
 
-\begin{frame}[fragile,allowframebreaks]{What the Kind Classification
-Governs}
-\protect\phantomsection\label{what-the-kind-classification-governs}
+\begin{frame}[fragile,allowframebreaks]{What classification licenses a
+backend to do}
+\protect\phantomsection\label{what-classification-licenses-a-backend-to-do}
 The classification is not an annotation a report displays and forgets;
 it governs observable pipeline behavior at each stage that touches a
 model. At the render step, the per-framework receipts group outcomes
@@ -845,8 +1015,8 @@ legible: a continuous model whose categorical-only lanes report
 \texttt{unsupported} by capability reads differently from a discrete
 \end{frame}
 
-\begin{frame}[fragile,allowframebreaks]{What the Kind Classification
-Governs}
+\begin{frame}[fragile,allowframebreaks]{What classification licenses a
+backend to do}
 model whose continuous attempt failed, and the per-family acceptance
 ledger that the model-family gate writes carries those statuses per
 family, per backend, per step.
@@ -862,9 +1032,11 @@ and expect to match what the pipeline recorded, which is what makes the
 kind taxonomy a checkable claim rather than a documentation convention.
 \end{frame}
 
-\subsection{The Processing Pipeline}\label{the-processing-pipeline}
+\subsection{Dependencies between processing
+steps}\label{dependencies-between-processing-steps}
 
-\begin{frame}[fragile,allowframebreaks]{The Processing Pipeline}
+\begin{frame}[fragile,allowframebreaks]{Dependencies between processing
+steps}
 The pipeline is a fixed sequence of 25 numbered steps, 0--24, each a
 self-contained stage that consumes the artifacts of its predecessors and
 writes typed outputs for those that follow. Early steps parse and
@@ -879,7 +1051,8 @@ files, including optional enrichments.
 
 \end{frame}
 
-\begin{frame}[fragile,allowframebreaks]{The Processing Pipeline}
+\begin{frame}[fragile,allowframebreaks]{Dependencies between processing
+steps}
 
 \refstepcounter{figure}\label{fig:pipeline}
 
@@ -894,7 +1067,7 @@ from the Data Dependency Graph block of src/gnn/STEP\_INDEX.md, which
 mirrors the live step registry. Parsing (Step 3) precedes many later
 steps. Optional artifact enrichments are documented separately and are
 not shown as required edges. The figure is generated from
-src/gnn/STEP\_INDEX.md at commit 7b21c38ae; its footer restates the step
+src/gnn/STEP\_INDEX.md at commit 2b527ac14; its footer restates the step
 count, the number of required prerequisites, and the layout
 rule.}]{../figures/gnn_pipeline_dag.png}
 
@@ -902,7 +1075,8 @@ rule.}]{../figures/gnn_pipeline_dag.png}
 
 \end{frame}
 
-\begin{frame}[fragile,allowframebreaks]{The Processing Pipeline}
+\begin{frame}[fragile,allowframebreaks]{Dependencies between processing
+steps}
 
 \begin{archivecaptionframe}
 
@@ -919,21 +1093,23 @@ step registry. Parsing (Step
 
 \end{frame}
 
-\begin{frame}[fragile,allowframebreaks]{The Processing Pipeline}
+\begin{frame}[fragile,allowframebreaks]{Dependencies between processing
+steps}
 
 \begin{archivecaptionframe}
 
 3) precedes many later steps. Optional artifact enrichments are
 documented separately and are not shown as required edges. The figure is
 generated from \breaktt{src/gnn/STEP\_INDEX.md} at commit
-\texttt{7b21c38ae}; its footer restates the step count, the number of
+\texttt{2b527ac14}; its footer restates the step count, the number of
 required prerequisites, and the layout rule.
 
 \end{archivecaptionframe}
 
 \end{frame}
 
-\begin{frame}[fragile,allowframebreaks]{The Processing Pipeline}
+\begin{frame}[fragile,allowframebreaks]{Dependencies between processing
+steps}
 
 The per-step responsibilities are enumerated in
 tbl.~\ref{tbl:pipeline_steps}; each row names a step and the
@@ -941,7 +1117,8 @@ transformation it owns within the 0--24 range.
 
 \end{frame}
 
-\begin{frame}[fragile,allowframebreaks]{The Processing Pipeline}
+\begin{frame}[fragile,allowframebreaks]{Dependencies between processing
+steps}
 \begin{longtable}[]{@{}
   >{\raggedleft\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.4000}}
   >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3000}}
@@ -990,7 +1167,8 @@ GEXF, Pickle) \\
 
 \end{frame}
 
-\begin{frame}[fragile,allowframebreaks]{The Processing Pipeline}
+\begin{frame}[fragile,allowframebreaks]{Dependencies between processing
+steps}
 
 {\def\LTcaptype{none} % do not increment counter
 \begin{longtable}[]{@{}
@@ -1027,7 +1205,8 @@ model training \\
 
 \end{frame}
 
-\begin{frame}[fragile,allowframebreaks]{The Processing Pipeline}
+\begin{frame}[fragile,allowframebreaks]{Dependencies between processing
+steps}
 
 {\def\LTcaptype{none} % do not increment counter
 \begin{longtable}[]{@{}
@@ -1064,7 +1243,8 @@ generation \\
 
 \end{frame}
 
-\begin{frame}[fragile,allowframebreaks]{The Processing Pipeline}
+\begin{frame}[fragile,allowframebreaks]{Dependencies between processing
+steps}
 
 {\def\LTcaptype{none} % do not increment counter
 \begin{longtable}[]{@{}
@@ -1089,10 +1269,11 @@ analysis \& executive reports \\
 
 \end{frame}
 
-\begin{frame}[fragile,allowframebreaks]{The Processing Pipeline}
+\begin{frame}[fragile,allowframebreaks]{Dependencies between processing
+steps}
 This staged design keeps the architecture modular. The implementation is
 organized into 45 source packages, one cluster of responsibilities per
-concern, and is documented across 705 documentation files so that each
+concern, and is documented across 706 documentation files so that each
 step's contract, inputs, and outputs are specified independently of the
 others. New backends or analyses attach to the graph by declaring their
 dependencies rather than by editing a monolith, and deterministic step
@@ -1105,14 +1286,17 @@ edges: parsing, validation, and export operate on whatever the file
 declares, while the rendering and execution steps consult the
 \end{frame}
 
-\begin{frame}[fragile,allowframebreaks]{The Processing Pipeline}
+\begin{frame}[fragile,allowframebreaks]{Dependencies between processing
+steps}
 classification of sec.~\texttt{sec:model\_kinds} to decide which backends a
 given model can reach and record, explicitly, the ones it cannot.
 \end{frame}
 
-\subsection{The Triple Play}\label{the-triple-play}
+\subsection{The Triple Play links text, graphics and executable
+programs}\label{the-triple-play-links-text-graphics-and-executable-programs}
 
-\begin{frame}[fragile,allowframebreaks]{The Triple Play}
+\begin{frame}[fragile,allowframebreaks]{The Triple Play links text,
+graphics and executable programs}
 The reason for separating a single written language from a multi-stage
 pipeline is the design goal GNN calls the Triple Play: one model
 specification, three coordinated modes of existence. The same GNN text
@@ -1126,7 +1310,8 @@ specification at their center.
 
 \end{frame}
 
-\begin{frame}[fragile,allowframebreaks]{The Triple Play}
+\begin{frame}[fragile,allowframebreaks]{The Triple Play links text,
+graphics and executable programs}
 
 \refstepcounter{figure}\label{fig:triple_play}
 
@@ -1142,7 +1327,7 @@ provide evidence of agreement among the projections. The executable node
 summarizes 12 of 12 registered render targets with implemented Step 12
 execution adapters and previews three by name; execution depends on
 runtime readiness, admitted model kind, and a successful source-bound
-run receipt. Counts are producer tokens at commit 7b21c38ae, and the
+run receipt. Counts are producer tokens at commit 2b527ac14, and the
 panel is generated by scripts/manuscript\_fig\_triple\_play.py.
 Take-away: a model is authored once and then read, seen, and run from
 that single source.}]{../figures/gnn_triple_play.png}
@@ -1151,7 +1336,8 @@ that single source.}]{../figures/gnn_triple_play.png}
 
 \end{frame}
 
-\begin{frame}[fragile,allowframebreaks]{The Triple Play}
+\begin{frame}[fragile,allowframebreaks]{The Triple Play links text,
+graphics and executable programs}
 
 \begin{archivecaptionframe}
 
@@ -1167,7 +1353,8 @@ provide evidence of agreement among the projections. The
 
 \end{frame}
 
-\begin{frame}[fragile,allowframebreaks]{The Triple Play}
+\begin{frame}[fragile,allowframebreaks]{The Triple Play links text,
+graphics and executable programs}
 
 \begin{archivecaptionframe}
 
@@ -1175,7 +1362,7 @@ executable node summarizes 12 of 12 registered render targets with
 implemented Step 12 execution adapters and previews three by name;
 execution depends on runtime readiness, admitted model kind, and a
 successful source-bound run receipt. Counts are producer tokens at
-commit \texttt{7b21c38ae}, and the panel is generated by
+commit \texttt{2b527ac14}, and the panel is generated by
 \breaktt{scripts/manuscript\_fig\_triple\_play.py}. Take-away: a model is
 authored once and then read,
 
@@ -1183,7 +1370,8 @@ authored once and then read,
 
 \end{frame}
 
-\begin{frame}[fragile,allowframebreaks]{The Triple Play}
+\begin{frame}[fragile,allowframebreaks]{The Triple Play links text,
+graphics and executable programs}
 
 \begin{archivecaptionframe}
 
@@ -1193,7 +1381,8 @@ seen, and run from that single source.
 
 \end{frame}
 
-\begin{frame}[fragile,allowframebreaks]{The Triple Play}
+\begin{frame}[fragile,allowframebreaks]{The Triple Play links text,
+graphics and executable programs}
 
 Each face derives from a shared authored source. The text is the
 contract a researcher reads and reviews; the visualizations expose the
@@ -1211,7 +1400,8 @@ therefore be read, seen, and run without authoring a separate
 specification for each purpose (Smith et al. 2022). The Triple Play is
 \end{frame}
 
-\begin{frame}[fragile,allowframebreaks]{The Triple Play}
+\begin{frame}[fragile,allowframebreaks]{The Triple Play links text,
+graphics and executable programs}
 governed per kind: renderers and executors apply the computed
 classification and their declared capability boundaries, and receipts
 distinguish successful, unsupported, skipped, partial, and failed
