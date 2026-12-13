@@ -64,4 +64,9 @@ The [mathematical chapter](../manuscript/02_system_context.md) gives an explicit
 
 Preserve the source revision, named axes, observation sequence, initial distribution, action schedule and inference target. Compare an intermediate quantity such as a predictive mass or innovation before comparing final beliefs. For sampled results, also record the inference algorithm, seed, number of draws and uncertainty. Where latent coordinates differ, either provide the transformation or compare distributions on shared observables. A rendering success establishes that an artifact was produced. The [reproduction guide](../manuscript/05_reproducibility.md) describes the further evidence for a run.
 
+[Three free-energy questions about one Gaussian sensor](tutorials/gaussian_functionals.md)
+works through all three rows with one channel. It shows why a reading of
+$-1$ can move the posterior to the left while a preferred outcome of $2$
+moves the optimal future belief to the right.
+
 Continue with the [illustrated derivations](../manuscript/S01_source_surface.md), [figure checks](../development/manuscript_atlas.md) and [research extensions](../manuscript/06_limitations_and_next_steps.md).
