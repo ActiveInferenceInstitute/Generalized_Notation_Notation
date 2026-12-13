@@ -316,6 +316,7 @@ def registered_flags() -> set[str]:
         # interop.md documents their origin/manifest flags.
         ("interop/gnn_bootstrap.py", None),
         ("scripts/check_importer_registry.py", None),
+        ("scripts/check_pair_pin_freshness.py", None),
     ):
         tree = ast.parse((ROOT / relative).read_text(encoding="utf-8"))
         if program_literal is not None:
