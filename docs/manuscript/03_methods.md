@@ -98,6 +98,24 @@ For a successfully executed, source-bound model, this closes the loop from text 
 
 The continuous script generator contains both an online Kalman step and a NumPyro model that conditions on a sequence. A Monte Carlo estimate of an early state using the full sequence targets a smoothing marginal. A forward filter at the same index targets a different law. To design a fair comparison, truncate both inputs at the index of interest, fix the controls and initial law, and compare the final marginal. A second test can compare the entire sequence with a backward smoother [@rauch1965; @sarkka2023]. For posterior draws, include effective sample sizes and Monte Carlo error. A deterministic floating-point tolerance alone cannot judge that comparison.
 
+### Changing the observation schedule without changing the process {#sec:irregular_sampling}
+
+A position sensor can fall silent while the object continues to move. We need to specify what happens between readings before we can ask how an estimate changes with the sampling schedule. Consider a passive linear process $dx=Mx\,dt+L\,dB$, where $B$ is standard Brownian motion and $W=LL^\top$. For a gap $h$, integrating the dynamics gives the transition matrix and process covariance [@vanloan1978; @sarkkasolin2019]
+
+$$
+F_h=\exp(Mh),\qquad Q_h=\int_0^h \exp(Ms) W \exp(M^\top s)\,ds .
+$$ {#eq:diffusion}
+
+The upper blocks of the matrix exponential of $h\left(\begin{smallmatrix}M&W\\0&-M^\top\end{smallmatrix}\right)$ are $F_h$ and a matrix $U_h$ satisfying $Q_h=U_hF_h^\top$. For long gaps a stable physical process may still have a rapidly growing inverse flow in the lower block. The analysis routine evaluates the exponential on a shorter interval, then repeatedly doubles the transition. Independent increments imply the more general composition law
+
+$$
+F_{a+b}=F_bF_a,\qquad Q_{a+b}=F_b Q_a F_b^\top+Q_b .
+$$ {#eq:diffusion_composition}
+
+The first noise increment evolves during the second interval. Adding the two covariances directly discards this effect. The routine takes $M$ and $W$ as explicit inputs. The Euler step of the earlier oscillator example remains a discrete model with its own declared covariance.
+
+For measurements at increasing times, we apply [@eq:filter] with the sampled transition for each gap. A fixed observation mask selects rows of the observation matrix and the corresponding principal submatrix of the sensor covariance. With no reading, the prediction becomes the filtered distribution. A backward pass then conditions earlier states on the subsequent data [@rauch1965]. This analysis assumes that the schedule itself carries no information about the state. A detector that stops reporting when a signal crosses a threshold would require a different likelihood.
+
 ## Recording long runs, checkpoints and recovery
 
 GNN {{GNN_ORCHESTRATION_VERSION}} extended the pipeline with three safe-by-design orchestration contracts that let an extended run be observed, paused, resumed, and audited without ever mutating live infrastructure. *Durable observation streams* record file- and array-backed stream manifests with content checksums and replayable execution traces, so that a long run can be re-derived deterministically before any live sensor or device-backed stream is introduced. *Resumable run sessions* carry run-session manifests with atomic checkpoint and resume, status inspection, and cancellation-safe cleanup, so that an extended model-family acceptance run can be interrupted and resumed without corrupting partial state. *Auditable container plans* generate hardened container plans together with an explicit static security review and a rollback descriptor, deliberately stopping short of touching any real cluster. Each contract only generates and validates data; none performs live mutation, and each is governed by a strict acceptance gate and exercised through dedicated Model Context Protocol tools. @fig:orchestration shows how the three contracts compose into one inspectable orchestration surface.

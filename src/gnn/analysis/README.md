@@ -12,6 +12,10 @@ one side is unavailable for alignment; it cannot be silently discarded. Results
 with those optional declarations absent on both sides retain their
 existing admission requirements.
 
+## Linear diffusions and irregular observations
+
+[LinearDiffusion](linear_diffusion.py) samples an explicit continuous generator, filters at irregular times and smooths over a fixed channel mask. The [worked derivation](../../../docs/gnn/advanced/irregular_sampling.md) includes the exact scalar result and a regular-interval conversion through the native GNN extractor. SciPy supplies the matrix exponential on demand. Existing simulation results retain their declared time discretization.
+
 ## Module Structure
 
 ```

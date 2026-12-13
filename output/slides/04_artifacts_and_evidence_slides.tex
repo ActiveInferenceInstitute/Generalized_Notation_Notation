@@ -111,12 +111,9 @@
 % Keep code readable without relying on the syntax highlighter's hue choices.
 \providecommand{\GNNcode}[1]{\textcolor{GNNInk}{#1}}
 \providecommand{\GNNkey}[1]{\textcolor{GNNAccent}{\textbf{#1}}}
-% Contents listing: article.cls prefixes every \l@section entry with
-% \addvspace{1.0em}, which across ten sections costs about ten lines and pushed
-% the ~40-entry listing one line past page 2 — leaving a third sheet carrying a
-% single "10 References" line. Tighten that inter-section gap for the duration
-% of \tableofcontents only, inside a group, so body spacing is untouched and no
-% entry is dropped (reducing \tocdepth would have hidden 29 real subsections).
+% Keep all three heading levels on page 6 after the five atlas plates.
+% Only the contents list uses tighter leading and reduced section gaps.
+% The atlas check verifies that the manuscript abstract starts on page 7.
   \providecommand{\addvspace}[1]{\vskip 2\p@}%
 % Document metadata. config.yaml declares a subtitle and a keyword list, and
 % the producer emits both as tokens, but the template's \hypersetup writes only
@@ -286,7 +283,7 @@ establishes}
 This section reports what the project has actually produced and how each
 quantitative claim is grounded. Every number below is substituted at
 render time from the deterministic producer, which reads the repository
-state at commit \texttt{2b527ac14}, so each figure here is regenerated
+state at commit \texttt{a6eb572f0}, so each figure here is regenerated
 from the artifacts it describes rather than transcribed.
 \end{frame}
 
@@ -307,6 +304,51 @@ the two-sample observability argument. This separates a structural check
 from a scientific test of the dynamics. The result concerns this pair of
 specified models. Establishing that a generated backend preserves it
 requires checking the same contrast after translation.
+\end{frame}
+
+\begin{frame}[allowframebreaks]{What can be inferred at a time with no
+reading?}
+\protect\phantomsection\label{sec:missing_reading}
+Take position \(p\) and velocity \(v\) with \(dp=v\,dt\) and
+\(dv=\sqrt{2}\,dB\). Give the two coordinates independent standard
+normal priors at time zero. The sensor observes position with
+independent Gaussian noise of variance \(1/4\). It reports zero at time
+zero and one at time one. What can we say about position at time
+\(1/4\)?
+
+By eq.~17, a gap of duration \(h\) gives
+
+\begin{equation}\protect\phantomsection\label{eq:integrated_acceleration}{F_h=\begin{pmatrix}1&h\\0&1\end{pmatrix},\qquad
+Q_h=\begin{pmatrix}2h^3/3&h^2\\h^2&2h\end{pmatrix}.}\end{equation}
+
+The determinant of \(Q_h\) is \(h^4/3\). Noise enters through velocity
+alone but produces a nonsingular joint covariance over any positive gap.
+The first observation leaves the position mean at zero and reduces its
+variance to \(1/5\). At any intermediate time \(t\), before seeing the
+final observation, the position variance is \(V_t=1/5+t^2+2t^3/3\). Its
+covariance with the final reading, conditional on the first reading, is
+
+\end{frame}
+
+\begin{frame}[allowframebreaks]{What can be inferred at a time with no
+reading?}
+\begin{equation}\protect\phantomsection\label{eq:cross_epoch}{C_t=\tfrac15+t+2\int_0^t(t-s)(1-s)\,ds=\tfrac15+t+t^2-t^3/3 .}\end{equation}
+
+The conditional variance of the final reading is \(S=V_1+1/4=127/60\).
+Scalar Gaussian conditioning now gives a smoothed mean \(C_t/S\) and
+variance \(V_t-C_t^2/S\). At \(t=1/4\) the filtered mean is zero, while
+\(C_t=487/960\) gives the smoothed mean \(487/2032\). The improvement in
+precision depends on the measurement times and covariances. The
+direction of the correction depends on the reading.
+
+The numerical tests compare this fraction with the backward pass. They
+also assemble a full joint Gaussian for a different schedule with
+correlated sensor noise, remove the unobserved coordinates and condition
+directly. That comparison tests the filtered moments, smoothed moments
+and observation log density independently of the sequential
+implementation. Removing a completely silent intermediate time must
+preserve the endpoint distribution by
+eq.~18.
 \end{frame}
 
 \begin{frame}[fragile,allowframebreaks]{Where the example library
@@ -474,7 +516,7 @@ deliberately sparse --- most families declare a single backend, and only
 continuous, discrete, and gridworld declare several. Read it as declared
 intent, not as profiled outcomes: the gates described below supply the
 outcomes. The matrix is generated from the two registries at commit
-2b527ac14.}]{../figures/gnn_family_framework_matrix.png}
+a6eb572f0.}]{../figures/gnn_family_framework_matrix.png}
 
 \end{archiveimageframe}
 
@@ -506,7 +548,7 @@ exercises each backend}
 backend, and only continuous, discrete, and gridworld declare several.
 Read it as declared intent, not as profiled outcomes: the gates
 described below supply the outcomes. The matrix is generated from the
-two registries at commit \texttt{2b527ac14}.
+two registries at commit \texttt{a6eb572f0}.
 
 \end{archivecaptionframe}
 
@@ -711,7 +753,7 @@ claims.
 \protect\phantomsection\label{what-repository-counts-measure}
 The repository's scale is itself evidence of the surface that the gates
 and pipeline cover, and it is reported in fig.~7
-directly from the tracked files at commit \texttt{2b527ac14}.
+directly from the tracked files at commit \texttt{a6eb572f0}.
 
 \end{frame}
 
@@ -727,7 +769,7 @@ backends, render-target execution adapters, Model Context Protocol
 tools, source packages, test files, example models, and documentation
 files. Every bar is annotated with its exact value, and every value is a
 producer token read from output/data/manuscript\_variables.json at
-commit 2b527ac14 --- the same token map that substitutes the prose
+commit a6eb572f0 --- the same token map that substitutes the prose
 counts. The figure-freshness suite binds the committed image digest and
 its recorded producer inputs and counts; semantic content and visual
 correctness require their own review. The two backend bars are
@@ -752,7 +794,7 @@ backends, render-target execution adapters, Model Context Protocol
 tools, source packages, test files, example models, and documentation
 files. Every bar is annotated with its exact value, and every value is a
 producer token read from \breaktt{output/data/manuscript\_variables.json}
-at commit \texttt{2b527ac14} --- the same token
+at commit \texttt{a6eb572f0} --- the same token
 
 \end{archivecaptionframe}
 
@@ -787,8 +829,8 @@ surface the pipeline maintains, not as a quality measure.
 
 \begin{frame}[fragile,allowframebreaks]{What repository counts measure}
 
-The test suite comprises 790 test files containing 8057 test functions,
-exercising a source base of 831 Python files across 45 packages (248902
+The test suite comprises 791 test files containing 8069 test functions,
+exercising a source base of 832 Python files across 45 packages (249166
 lines of source). The pipeline's step modules --- the thin orchestrators
 named in tbl.~2 --- number 25, one per numbered
 step. The Model Context Protocol surface --- which exposes GNN's

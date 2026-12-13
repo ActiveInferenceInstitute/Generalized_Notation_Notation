@@ -127,18 +127,15 @@ which emits plain `\ref`. Reinstating it means guarding it AND converting the
   \thispagestyle{empty}}
 
 
-% Contents listing: article.cls prefixes every \l@section entry with
-% \addvspace{1.0em}, which across ten sections costs about ten lines and pushed
-% the ~40-entry listing one line past page 2 — leaving a third sheet carrying a
-% single "10 References" line. Tighten that inter-section gap for the duration
-% of \tableofcontents only, inside a group, so body spacing is untouched and no
-% entry is dropped (reducing \tocdepth would have hidden 29 real subsections).
+% Keep all three heading levels on page 6 after the five atlas plates.
+% Only the contents list uses tighter leading and reduced section gaps.
+% The atlas check verifies that the manuscript abstract starts on page 7.
 \makeatletter
 \let\GNNoriginaltableofcontents\tableofcontents
 \renewcommand{\tableofcontents}{%
   \GNNatlas
   \begingroup
-  \fontsize{8.5}{10.1}\selectfont
+  \fontsize{8.5}{9.45}\selectfont
   \setlength{\parskip}{0pt}%
   \renewcommand{\addvspace}[1]{\vskip 2\p@}%
   \GNNoriginaltableofcontents
