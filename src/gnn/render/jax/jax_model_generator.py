@@ -190,18 +190,22 @@ def belief_update(params: Dict[str, jnp.ndarray], belief: jnp.ndarray,
 def compute_expected_free_energy(params: Dict[str, jnp.ndarray], belief: jnp.ndarray, 
                                   action: int) -> float:
     """
-    Compute expected free energy (EFE) for a given action.
-    
-    EFE = -E[log P(o)] + KL[Q(s')||P(s')]
-        = Entropy of predicted observations + KL divergence
-    
+    Compute the JAX renderer's action heuristic. Lower scores are preferred.
+
+    score = obs_entropy - pragmatic_value + 0.1 * kl_divergence
+
+    For predicted states r and outcomes y, the terms approximate H(y),
+    the linear payoff y dot C and KL(r || D) against the initial prior.
+    The logarithms use a 1e-8 offset and the KL sum skips r <= 1e-8.
+    Risk plus ambiguity can rank the actions differently.
+
     Args:
         params: Model parameters dictionary
         belief: Current belief state [num_states]
         action: Action index
         
     Returns:
-        Expected free energy value
+        Scalar action score
     """
     A_matrix = params['A_matrix']
     B_matrix = params['B_matrix']
@@ -217,8 +221,7 @@ def compute_expected_free_energy(params: Dict[str, jnp.ndarray], belief: jnp.nda
     predicted_obs = jnp.dot(A_matrix, next_belief)
     predicted_obs = normalize_probability(predicted_obs)  # Normalize
     
-    # Compute epistemic value (expected information gain)
-    # This is the negative entropy of predicted observations
+    # Predicted outcome entropy enters the score with a positive sign.
     obs_entropy = -jnp.sum(predicted_obs * jnp.log(predicted_obs + 1e-8))
     
     # Compute pragmatic value (expected utility based on preferences)
@@ -232,7 +235,7 @@ def compute_expected_free_energy(params: Dict[str, jnp.ndarray], belief: jnp.nda
                   0.0)
     )
     
-    # Expected free energy = uncertainty - utility + complexity
+    # Penalize divergence from the initial prior with weight 0.1.
     efe = obs_entropy - pragmatic_value + 0.1 * kl_divergence
     
     return efe
@@ -241,7 +244,7 @@ def compute_expected_free_energy(params: Dict[str, jnp.ndarray], belief: jnp.nda
 @jit
 def choose_action(params: Dict[str, jnp.ndarray], belief: jnp.ndarray) -> Tuple[int, jnp.ndarray]:
     """
-    Choose action with minimum expected free energy.
+    Choose the action with the lowest heuristic score.
     
     Args:
         params: Model parameters dictionary
@@ -250,13 +253,13 @@ def choose_action(params: Dict[str, jnp.ndarray], belief: jnp.ndarray) -> Tuple[
     Returns:
         Tuple of (chosen_action_index, efe_values_for_all_actions)
     """
-    # Compute EFE for all actions
+    # Score each action using the same heuristic.
     efe_values = jnp.array([
         compute_expected_free_energy(params, belief, a) 
         for a in range(NUM_ACTIONS)
     ])
     
-    # Choose action with minimum EFE
+    # Break score ties by taking the first action.
     chosen_action = jnp.argmin(efe_values)
     
     return chosen_action, efe_values
@@ -437,8 +440,8 @@ def get_model_summary() -> str:
 Key Functions:
 - create_params(): Create model parameters
 - belief_update(): Bayesian belief update
-- compute_expected_free_energy(): Compute EFE for action
-- choose_action(): Choose action with minimum EFE
+- compute_expected_free_energy(): Score an action with the categorical heuristic
+- choose_action(): Choose the action with the lowest heuristic score
 - simulate_step(): One step of Active Inference
 - run_simulation(): Full simulation over observations
 """

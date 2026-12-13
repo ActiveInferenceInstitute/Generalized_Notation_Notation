@@ -12,7 +12,7 @@ backend can / cannot express.
 | `pymdp.md` | PyMDP (Python) | Full Active Inference |
 | `rxinfer.md` | RxInfer.jl (Julia) | Full Active Inference |
 | `activeinference_jl.md` | ActiveInference.jl (Julia) | Full Active Inference |
-| `jax.md` | JAX (Python) | Full Active Inference |
+| `jax.md` | JAX (Python) | Categorical filtering, action-score heuristic and linear Gaussian filtering by model family |
 | `numpyro.md` | NumPyro (Python) | Full probabilistic |
 | `pytorch.md` | PyTorch (Python) | ML integration |
 | `discopy.md` | DisCoPy (Python) | Categorical diagrams |

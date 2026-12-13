@@ -287,3 +287,32 @@ def test_conflicting_time_declarations_fail():
     spec["time"] = "Static\nDynamic"
     with pytest.raises(ValueError, match="both Static and Dynamic"):
         _generate_jax_model_code(spec, None)
+
+
+def test_generated_action_heuristic_distinguishes_risk_and_ambiguity(tmp_path):
+    spec = {
+        "model_parameters": {"b_tensor_order": "next_state_previous_state_action"},
+        "initialparameterization": {
+            "A": [[1.0, 0.0], [0.0, 1.0]],
+            "B": [[[0.9, 0.5], [0.9, 0.5]], [[0.1, 0.5], [0.1, 0.5]]],
+            "C": [0.0, 0.0],
+            "D": [0.5, 0.5],
+        },
+    }
+    module = module_for(tmp_path, spec)
+    params = module.create_params()
+    action, scores = module.choose_action(params, params["D_vector"])
+
+    # Identity sensors have zero ambiguity. Both preferences are equal.
+    outcomes = np.array([[0.9, 0.1], [0.5, 0.5]])
+    entropy = -np.sum(outcomes * np.log(outcomes), axis=1)
+    risk = np.log(2.0) - entropy
+    np.testing.assert_allclose(scores, entropy + 0.1 * risk, atol=2e-7, rtol=0)
+    assert int(action) == 0 and risk.argmin() == 1
+
+    doc = module.compute_expected_free_energy.__doc__
+    assert "heuristic" in doc
+    assert "obs_entropy - pragmatic_value + 0.1 * kl_divergence" in doc
+    generated = (tmp_path / "generated.py").read_text()
+    assert "negative entropy of predicted observations" not in generated
+    assert "Compute epistemic value (expected information gain)" not in generated
