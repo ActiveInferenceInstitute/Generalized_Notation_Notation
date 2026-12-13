@@ -1,4 +1,4 @@
-\begin{thebibliography}{28}
+\begin{thebibliography}{32}
 \providecommand{\natexlab}[1]{#1}
 \providecommand{\url}[1]{\texttt{#1}}
 \expandafter\ifx\csname urlstyle\endcsname\relax
@@ -51,11 +51,23 @@ Zoubin Ghahramani and Geoffrey~E. Hinton.
 \newblock \emph{Neural Computation}, 12\penalty0 (4):\penalty0 831--864, 2000.
 \newblock \doi{10.1162/089976600300015619}.
 
+\bibitem[Goemans and Williamson(1995)]{goemans1995}
+Michel~X. Goemans and David~P. Williamson.
+\newblock Improved approximation algorithms for maximum cut and satisfiability problems using semidefinite programming.
+\newblock \emph{Journal of the ACM}, 42\penalty0 (6):\penalty0 1115--1145, 1995.
+\newblock \doi{10.1145/227683.227684}.
+
 \bibitem[Gordon et~al.(1993)Gordon, Salmond, and Smith]{gordon1993}
 N.~J. Gordon, D.~J. Salmond, and A.~F.~M. Smith.
 \newblock Novel approach to nonlinear/non-{Gaussian} {Bayesian} state estimation.
 \newblock \emph{IEE Proceedings F (Radar and Signal Processing)}, 140\penalty0 (2):\penalty0 107--113, 1993.
 \newblock \doi{10.1049/ip-f-2.1993.0015}.
+
+\bibitem[Han et~al.(2015)Han, Mo, Wu, Weerakkody, Sinopoli, and Shi]{han2015}
+Duo Han, Yilin Mo, Junfeng Wu, Sean Weerakkody, Bruno Sinopoli, and Ling Shi.
+\newblock Stochastic event-triggered sensor schedule for remote state estimation.
+\newblock \emph{IEEE Transactions on Automatic Control}, 60\penalty0 (10):\penalty0 2661--2675, 2015.
+\newblock \doi{10.1109/TAC.2015.2406975}.
 
 \bibitem[Heins et~al.(2022)Heins, Millidge, Demekas, Klein, Friston, Couzin, and Tschantz]{heins2022}
 Conor Heins, Beren Millidge, Daphne Demekas, Brennan Klein, Karl Friston, Iain~D. Couzin, and Alexander Tschantz.
@@ -86,6 +98,12 @@ Frank~R. Kschischang, Brendan~J. Frey, and Hans-Andrea Loeliger.
 \newblock Factor graphs and the sum-product algorithm.
 \newblock \emph{IEEE Transactions on Information Theory}, 47\penalty0 (2):\penalty0 498--519, 2001.
 \newblock \doi{10.1109/18.910572}.
+
+\bibitem[Lee(1992)]{lee1992}
+Chu-In~Charles Lee.
+\newblock On {Laplace} continued fraction for the normal integral.
+\newblock \emph{Annals of the Institute of Statistical Mathematics}, 44\penalty0 (1):\penalty0 107--120, 1992.
+\newblock URL \url{https://www.ism.ac.jp/editsec/aism/pdf/044_1_0107.pdf}.
 
 \bibitem[Nuijten et~al.(2026{\natexlab{a}})Nuijten, Lukashchuk, van~de Laar, and de~Vries]{nuijten2026typeInference}
 Wouter W.~L. Nuijten, Mykola Lukashchuk, Thijs van~de Laar, and Bert de~Vries.
@@ -152,6 +170,12 @@ Simo Särkkä and Lennart Svensson.
 \newblock \emph{Bayesian Filtering and Smoothing}.
 \newblock Cambridge University Press, 2 edition, 2023.
 \newblock \doi{10.1017/9781108917407}.
+
+\bibitem[Tallis(1961)]{tallis1961}
+G.~M. Tallis.
+\newblock The moment generating function of the truncated multi-normal distribution.
+\newblock \emph{Journal of the Royal Statistical Society, Series B (Methodological)}, 23\penalty0 (1):\penalty0 223--229, 1961.
+\newblock \doi{10.1111/j.2517-6161.1961.tb00408.x}.
 
 \bibitem[Talts et~al.(2018)Talts, Betancourt, Simpson, Vehtari, and Gelman]{talts2018}
 Sean Talts, Michael Betancourt, Daniel Simpson, Aki Vehtari, and Andrew Gelman.

@@ -440,13 +440,20 @@ extractor when the sampled covariance is positive definite. An irregular
 schedule has no equivalent single pair of transition and covariance
 matrices in general.
 
-Consider a sensor that reports only when a noisy measurement exceeds a
-threshold. Silence now provides a likelihood term. A useful extension
-would state the reporting law and test the posterior after an interval
-with no reports. Treating these absences as ordinary masked entries
-would lose information. Any future notation for sampling schedules must
-preserve the distinction between an externally scheduled omission and a
-state-dependent event.
+The threshold calculation in sec.~4.4.4 covers
+one scheduled attempt. Continuous monitoring raises a different
+question. An instrument may signal the first time a trajectory crosses a
+threshold. Even when the state at the end of the interval lies below
+that threshold, the path may have crossed it earlier. A continuous
+monitoring model needs a survival probability for the path and a law for
+missed transmissions. Repeated tests also require propagating the full
+conditional distribution or measuring the error introduced by an
+\end{frame}
+
+\begin{frame}[allowframebreaks]{What changes when sampling depends on
+the state?}
+approximation. A fixed mask, a scheduled silent detector and a monitored
+interval therefore call for distinct observation models.
 \end{frame}
 
 \begin{frame}[allowframebreaks]{Evidence for a shared implementation}
