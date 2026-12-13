@@ -1,3 +1,9 @@
+---
+author: "{{GNN_FIRST_AUTHOR}}"
+institute: "{{GNN_AUTHOR_AFFILIATION}}"
+subject: "{{GNN_AUTHOR_AFFILIATION}}"
+---
+
 # Limits of the implementation and research directions {#sec:limitations_next_steps}
 
 ## Where comparisons remain incomplete
