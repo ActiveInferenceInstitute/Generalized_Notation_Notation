@@ -69,7 +69,7 @@ def main() -> None:
     y_positions = list(range(len(labels)))[::-1]
 
     fig, ax = plt.subplots(figsize=(9, 5.4))
-    bars = ax.barh(y_positions, values, color="#2c7fb8", edgecolor="#0f3d5c")
+    bars = ax.barh(y_positions, values, color="#a71313", edgecolor="#181818")
 
     ax.set_yticks(y_positions)
     ax.set_yticklabels(labels, fontsize=12.5)
@@ -94,7 +94,7 @@ def main() -> None:
             ha="left",
             fontsize=12,
             fontweight="bold",
-            color="#0f3d5c",
+            color="#181818",
         )
 
     ax.grid(axis="x", linestyle=":", alpha=0.4)

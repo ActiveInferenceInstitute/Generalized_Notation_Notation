@@ -1,15 +1,16 @@
 # Generalized Notation Notation (GNN)
 
-**Describe an Active Inference generative model in Markdown, validate it, render
-framework-specific code, and inspect the evidence from its execution.**
+**Specify a state-space model in Markdown and follow it from validation to execution.**
+
+[Compare a binary sensor, a Gaussian oscillator and an Active Inference agent](docs/gnn/state_space_models.md). The [manuscript](docs/manuscript/README.md) derives their observation laws and explains when an experiment needs a policy.
 
 [![GitHub release](https://img.shields.io/github/v/release/ActiveInferenceInstitute/Generalized_Notation_Notation)](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/releases/latest)
 [![CI](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/actions/workflows/ci.yml)
-[![Python 3.12–3.14](https://img.shields.io/badge/python-3.12%E2%80%933.14-blue.svg)](pyproject.toml)
-[![Code: Apache-2.0](https://img.shields.io/badge/Code-Apache--2.0-blue.svg)](LICENSE)
+[![Python 3.12–3.14](https://img.shields.io/badge/python-3.12%E2%80%933.14-black.svg)](pyproject.toml)
+[![Code: Apache-2.0](https://img.shields.io/badge/Code-Apache--2.0-black.svg)](LICENSE)
 [![Spec and docs: CC BY 4.0](https://img.shields.io/badge/Spec%20%26%20docs-CC%20BY%204.0-lightgrey.svg)](LICENSES/CC-BY-4.0.txt)
-[![Project DOI](https://img.shields.io/badge/Project%20DOI-10.5281%2Fzenodo.7803313-blue.svg)](https://doi.org/10.5281/zenodo.7803313)
-[![Software archive](https://img.shields.io/badge/Software%20archive-10.5281%2Fzenodo.24747746-blue.svg)](https://doi.org/10.5281/zenodo.24747746)
+[![Project DOI](https://img.shields.io/badge/Project%20DOI-10.5281%2Fzenodo.7803313-black.svg)](https://doi.org/10.5281/zenodo.7803313)
+[![Software archive](https://img.shields.io/badge/Software%20archive-10.5281%2Fzenodo.24747746-black.svg)](https://doi.org/10.5281/zenodo.24747746)
 
 [Quick start](#quick-start) · [Models and backends](#model-kinds-and-framework-support) ·
 [Documentation](#documentation) · [Examples](#examples) ·

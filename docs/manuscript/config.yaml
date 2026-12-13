@@ -2,13 +2,12 @@
 # Scaffolded from the project README/AGENTS context; update before publication.
 
 paper:
-  title: "GeneralizedNotationNotation: A Text Language for Active Inference Models"
-  subtitle: "A text language and modular processing pipeline for Active Inference generative models"
-  # Generated from the static perception model. The following four pages
-  # share its source and are placed by the project preamble before the contents.
+  title: "GeneralizedNotationNotation for State-Space Models"
+  subtitle: "From latent dynamics and observation laws to inference and action"
+  # The cover and four graphical abstracts share two parsed examples.
   cover:
     image: "output/figures/gnn_atlas_cover.png"
-    alt: "Cyan and amber ribbons carry the equal prior masses of two hidden states to unequal observation probabilities. Vertical thickness gives joint probability."
+    alt: "Three successive hidden states emit readings. The first reading has two possible masses in the categorical example and a Gaussian density for the first oscillator sensor."
   version: "2026.12.12"
   date: "2026-12-12"
 
@@ -34,7 +33,8 @@ keywords:
   - "active inference"
   - "generative models"
   - "model notation"
-  - "pipeline automation"
+  - "state-space models"
+  - "Bayesian filtering"
 
 metadata:
   documentclass: "extarticle"

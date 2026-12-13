@@ -1,4 +1,4 @@
-"""Generate the cover plate from the manuscript's static perception model."""
+"""Generate the cover plate for the state-space manuscript."""
 
 import sys
 from pathlib import Path

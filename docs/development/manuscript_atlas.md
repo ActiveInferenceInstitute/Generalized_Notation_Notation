@@ -1,18 +1,18 @@
 # Rebuilding the GNN graphical abstracts
 
-The [manuscript](../manuscript/README.md) starts with a probability flow diagram and four graphical abstracts. The [source supplement](../manuscript/S01_source_surface.md) gives their derivation. The [static perception model](../../input/gnn_files/basics/static_perception.md) supplies the likelihood, transition tensor and prior through the public parser.
+The [manuscript](../manuscript/README.md) follows two [state-space examples](../gnn/state_space_models.md) through the public parser. The [source supplement](../manuscript/S01_source_surface.md) derives the quantities. Use a black cover and white pages with grayscale and red marks. Labels and line styles retain meaning without colour.
 
-| PDF page | Figure | Quantity | Independent check |
+| Page | Source image | Scientific question | Independent check |
 |---|---|---|---|
-| 1 | [Cover](../../output/figures/gnn_atlas_cover.png) | Joint probability | Margins recover prior and evidence |
-| 2 | [Matrices](../../output/figures/gnn_atlas_matrices.png) | Sensor columns and action slices | Vary every transition axis independently |
-| 3 | [Conditioning](../../output/figures/gnn_atlas_conditioning.png) | Posterior over states | Compare with exact rational weights |
-| 4 | [Landscape](../../output/figures/gnn_atlas_landscape.png) | Variational free energy at fixed prior | Recover surprise plus posterior divergence |
-| 5 | [Information](../../output/figures/gnn_atlas_information.png) | Information gain across priors | Average the posterior divergences to the prior |
+| 1 | [Cover](../../output/figures/gnn_atlas_cover.png) | What might a sensor report? | Compute the binary predictive masses and first Gaussian marginal. |
+| 2 | [Observation operators](../../output/figures/gnn_atlas_matrices.png) | What is a column? | Apply each matrix to its last coordinate vector. |
+| 3 | [Binary update](../../output/figures/gnn_atlas_conditioning.png) | What changes after a reading? | Compare with rational weights and recover the prior. |
+| 4 | [Gaussian update](../../output/figures/gnn_atlas_landscape.png) | Can position trade off with bias? | Solve independently in precision coordinates. |
+| 5 | [Observability](../../output/figures/gnn_atlas_information.png) | Can time distinguish two explanations? | Evaluate a matrix power and substitute an identity transition. |
 
 ## Source and layout
 
-The [finite channel](../../src/gnn/manuscript/atlas.py) enumerates probabilities with natural logarithms. The [plotting code](../../scripts/lib/manuscript_atlas.py) draws each chart at print resolution. The [figure builder](../../scripts/manuscript_build_figures.py) binds the source model, calculation, drawing library and individual entry point to each PNG digest. A change to the example requires reviewing the prose and label positions. The drawing code stops if its assumptions no longer hold.
+The [numerical module](../../src/gnn/manuscript/atlas.py) reads the finite and linear-Gaussian models. Its oscillator example uses the prior directly for the first reading. The [plotting code](../../scripts/lib/manuscript_atlas.py) draws each chart at print resolution. The [figure builder](../../scripts/manuscript_build_figures.py) binds the source model, calculation, drawing library and individual entry point to each PNG digest. A change to the example requires reviewing the prose and label positions. The drawing code stops if its assumptions no longer hold.
 
 The template reads the cover from [config.yaml](../manuscript/config.yaml). The [project preamble](../manuscript/preamble.md) places four fixed sheets before the contents in the combined PDF. Each sheet carries a selectable equation and a short explanation. In the web edition the supplement pairs the same figures with their derivations. The separate pipeline overview remains in the text abstract.
 

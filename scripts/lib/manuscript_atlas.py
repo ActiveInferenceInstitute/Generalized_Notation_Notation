@@ -1,12 +1,7 @@
-"""Draw the cover and four visual abstracts from the same binary channel.
-
-Coordinates for editorial text are in figure fractions. Every curve, area,
-ribbon thickness and numeric annotation is a function of the parsed model.
-"""
+"""State-space visual introduction. All numerical marks derive from parsed GNN."""
 
 from __future__ import annotations
 
-from math import log
 from pathlib import Path
 
 import matplotlib
@@ -16,344 +11,315 @@ import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.axes import Axes
 from matplotlib.figure import Figure
-from matplotlib.patches import Rectangle
+from matplotlib.patches import Circle, Rectangle
 
-from gnn.manuscript.atlas import SOURCE, BinaryChannel, entropy
+from gnn.manuscript.atlas import OSCILLATOR, SOURCE, Array, BinaryChannel, Oscillator
 
 ROOT = Path(__file__).resolve().parents[2]
-NAVY, TEAL, COPPER = "#102841", "#007269", "#BF4625"
-PALE, GRAY, GRID = "#DAF1EB", "#485C70", "#CAD7DD"
-DARK = "#0C2039"
+INK, RED, GRAY, GRID = "#131313", "#b41212", "#555555", "#dddddd"
+LIGHT = "#ff5050"
+READING = np.array([1.0, -0.5])
 
 
-def _label(
-    fig: Figure,
-    x: float,
-    y: float,
-    text: str,
-    *,
-    color: str = NAVY,
-    size: float = 11,
-    align: str = "left",
-    weight: str = "normal",
-) -> None:
-    fig.text(
-        x, y, text, va="center", ha=align, color=color, fontsize=size, fontweight=weight
-    )
-
-
-def _panel(fig: Figure) -> Axes:
-    ax = fig.add_axes((0, 0, 1, 1), xlim=(0, 1), ylim=(0, 1))
+def _panel(fig: Figure, height: float) -> Axes:
+    ax = fig.add_axes((0, 0, 1, 1), xlim=(0, 7), ylim=(0, height))
     ax.set_axis_off()
     return ax
 
 
-def _cover(fig: Figure, m: BinaryChannel) -> None:
-    """Alluvial chart with joint mass encoded by cross-section, in vertical units."""
-    fig.set_facecolor(DARK)
-    ax = _panel(fig)
-    colors = ["#5DEAEB", "#FFC586"]
-    for x, title in ((0.05, "HIDDEN STATE"), (0.95, "OBSERVATION")):
-        _label(
-            fig,
+def _cover(fig: Figure, binary: BinaryChannel, model: Oscillator) -> None:
+    """A time graph with two predictive distributions underneath."""
+    fig.set_facecolor("black")
+    ax = _panel(fig, 5.45)
+    label = dict(color="white", fontsize=11, weight="bold")
+    ax.text(0.08, 5.07, "01    LATENT DYNAMICS", **label)
+    ax.text(6.90, 5.07, "TIME   →", ha="right", color=LIGHT, fontsize=11, weight="bold")
+    for i, x in enumerate((0.82, 3.5, 6.18)):
+        ax.add_patch(Circle((x, 4.24), 0.36, fc="black", ec="white", lw=1.8))
+        ax.text(
             x,
-            0.95,
-            title,
-            color="#AFCDDB",
-            weight="bold",
-            size=10,
-            align="left" if x < 0.5 else "right",
+            4.24,
+            rf"$z_{i + 1}$",
+            color="white",
+            ha="center",
+            va="center",
+            fontsize=18,
         )
-    start, end = 0.156, 0.844
-    # A separate chart lane for each endpoint with a fixed gap between lanes.
-    height = 0.645
-    left = [0.866, 0.866 - height * m.prior[0] - 0.115]
-    right = [0.866 - height * m.evidence(1) - 0.115, 0.866]
-    t = np.linspace(0, 1, 360)
-    u = t * t * (3 - 2 * t)
-    x = start + (end - start) * t
-    for s in (0, 1):
-        for o in (0, 1):
-            width = height * m.joint(o)[s]
-            top = (1 - u) * left[s] + u * right[o]
-            ax.fill_between(x, top - width, top, color=DARK)
-            ax.fill_between(x, top - width, top, color=colors[s], alpha=0.12)
-            for fraction in np.linspace(0.007, 0.993, max(5, round(215 * width))):
-                ax.plot(
-                    x,
-                    top - width * fraction,
-                    lw=0.58,
-                    color=colors[s],
-                    alpha=0.88 - 0.45 * fraction,
-                )
-            for xx, yy in ((start, left[s]), (end, right[o])):
-                ax.plot(
-                    [xx, xx],
-                    [yy - width, yy],
-                    color=colors[s],
-                    lw=3.4,
-                    solid_capstyle="butt",
-                )
-            left[s] -= width
-            right[o] -= width
+        ax.annotate(
+            "",
+            (x, 3.14),
+            (x, 3.85),
+            arrowprops={"arrowstyle": "-|>", "color": LIGHT, "lw": 1.8},
+        )
+        ax.add_patch(Rectangle((x - 0.36, 2.54), 0.72, 0.57, facecolor="white"))
+        ax.text(
+            x,
+            2.825,
+            rf"$y_{i + 1}$",
+            color="black",
+            ha="center",
+            va="center",
+            fontsize=17,
+        )
+        if i < 2:
+            ax.annotate(
+                "",
+                (x + 2.28, 4.24),
+                (x + 0.4, 4.24),
+                arrowprops={"arrowstyle": "-|>", "color": "white", "lw": 1.8},
+            )
+            ax.text(x + 1.34, 4.42, r"$K$", color="white", ha="center", fontsize=13)
+    ax.text(4.52, 3.43, "sensor law", color=LIGHT, ha="center", fontsize=11)
+    ax.plot([0.08, 6.92], [2.21, 2.21], color=GRAY, lw=1)
+    ax.text(0.08, 1.85, "02    PREDICTED READINGS", **label)
+    ax.text(0.10, 1.47, "Binary mass", color="white", fontsize=12)
+    ax.text(3.76, 1.47, "Gaussian density  /  sensor 1", color="white", fontsize=12)
     for i in (0, 1):
-        for label, x0, y0, mass in (
-            ("s", 0.077, left[i], m.prior[i]),
-            ("o", 0.923, right[i], m.evidence(i)),
-        ):
-            mid = y0 + height * mass / 2
-            _label(
-                fig,
-                x0,
-                mid + 0.033,
-                rf"$ {label}={i} $",
-                color="white",
-                size=13,
-                align="center",
+        prob = binary.evidence(i)
+        y = 0.96 - 0.51 * i
+        ax.text(0.1, y, rf"$o_{i}$", color="white", va="center", fontsize=12)
+        ax.add_patch(
+            Rectangle(
+                (0.5, y - 0.09), 3.5 * prob, 0.18, fc=LIGHT if i == 0 else "white"
             )
-            _label(
-                fig,
-                x0,
-                mid - 0.032,
-                f"{mass:.0%}",
-                color=colors[i] if label == "s" else "#C1D9E2",
-                size=13,
-                weight="bold",
-                align="center",
-            )
-    _label(
-        fig,
-        0.5,
-        0.020,
-        "Ribbon width gives the joint probability of a state and an observation.",
-        color="#D8E9F2",
-        size=10.7,
-        align="center",
+        )
+        ax.text(
+            0.61 + 3.5 * prob, y, f"{prob:.2f}", color="white", va="center", fontsize=11
+        )
+    mean = (model.H @ model.prior_mean)[0]
+    sigma = np.sqrt((model.H @ model.prior_cov @ model.H.T + model.R)[0, 0])
+    x = np.linspace(-4, 4, 401)
+    density = np.exp(-0.5 * ((x - mean) / sigma) ** 2) / (sigma * np.sqrt(2 * np.pi))
+    ax.plot(5.32 + 0.39 * x, 0.37 + 2.6 * density, color="white", lw=2)
+    ax.plot([3.76, 6.88], [0.37, 0.37], color=GRAY)
+    ax.plot(
+        [5.32 + 0.39 * mean] * 2,
+        [0.37, 0.37 + 2.6 * density.max()],
+        color=LIGHT,
+        lw=1.4,
+    )
+    ax.text(
+        5.32 + 0.39 * mean,
+        0.08,
+        rf"$\mu={mean:.2f}$",
+        ha="center",
+        color=LIGHT,
+        fontsize=11,
     )
 
 
-def _matrices(fig: Figure, m: BinaryChannel) -> None:
-    ax = _panel(fig)
-    for k, (heading, sub) in enumerate(
+def _matrices(fig: Figure, binary: BinaryChannel, model: Oscillator) -> None:
+    ax = _panel(fig, 4.65)
+    for i, (x, table, title, cols, rows) in enumerate(
         (
-            ("Likelihood  A", "observed outcome"),
-            ("Action  0", "next state"),
-            ("Action  1", "next state"),
+            (
+                0.03,
+                np.array(binary.likelihood),
+                "A    /    probability",
+                ["state 0", "state 1"],
+                ["o₀", "o₁"],
+            ),
+            (
+                3.51,
+                model.H,
+                "H    /    coefficient",
+                ["pos.", "vel.", "bias"],
+                ["y₁", "y₂"],
+            ),
         )
     ):
-        center = 0.162 + k * 0.338
-        _label(fig, center, 0.94, heading, size=14, weight="bold", align="center")
-        _label(fig, center, 0.865, sub + "  ↓", size=10, color=GRAY, align="center")
-        for s in (0, 1):
-            for row in (0, 1):
-                p = m.likelihood[row][s] if k == 0 else m.transitions[row][s][k - 1]
-                x = center + (s - 0.5) * 0.137
-                y = 0.685 - row * 0.193
-                color = TEAL if p >= 0.5 else PALE
-                ax.add_patch(
-                    Rectangle((x - 0.066, y - 0.093), 0.132, 0.186, fc=color, ec="none")
-                )
-                _label(
-                    fig,
-                    x,
-                    y,
-                    f"{p:.2f}",
-                    size=15,
-                    weight="bold",
-                    color="white" if p >= 0.5 else NAVY,
-                    align="center",
-                )
-            _label(fig, x, 0.345, f"s = {s}", size=10.6, color=GRAY, align="center")
-        _label(
-            fig,
-            center,
-            0.241,
-            "state  →" if k == 0 else "previous state  →",
-            size=10.5,
-            align="center",
-        )
-    ax.axhline(0.164, xmin=0.02, xmax=0.98, color=GRID, lw=1)
-    _label(
-        fig,
-        0.5,
-        0.073,
-        "Read each column from row 0 to row 1. Dark cells carry at least half of the mass.",
-        size=11,
-        align="center",
-    )
-
-
-def _conditioning(fig: Figure, m: BinaryChannel) -> None:
-    ax = _panel(fig)
-    for o in (0, 1):
-        y = 0.89 - o * 0.424
-        z = m.evidence(o)
-        _label(fig, 0.018, y, f"Observation {o}", weight="bold", size=14)
-        _label(fig, 0.978, y, rf"$p(o={o})={z:.2f}$", size=13, align="right")
-        for i, (lab, parts) in enumerate(
-            (("Joint mass", m.joint(o)), ("Posterior", m.posterior(o)))
-        ):
-            yp = y - 0.144 - i * 0.143
-            _label(fig, 0.018, yp, lab, size=11, color=GRAY)
-            ax.add_patch(
-                Rectangle(
-                    (0.219, yp - 0.056),
-                    0.759,
-                    0.112,
-                    ec="none",
-                    fc="#EDFFF9" if i else "#EFF3F6",
-                )
-            )
-            start = 0.219
-            for j, p in enumerate(parts):
-                width = 0.759 * p
+        ax.text(x, 4.26, title, weight="bold", color=INK, fontsize=14)
+        ax.plot([x, x + 3.39], [4.03, 4.03], color=INK, lw=0.9)
+        width = 2.9 / len(cols)
+        for j, col in enumerate(cols):
+            x0 = x + 0.46 + j * width
+            ax.text(x0 + 0.5 * width, 3.59, col, color=GRAY, ha="center", fontsize=11)
+            for k, row in enumerate(rows):
+                v = table[k, j]
+                y = 2.44 - k
+                if j == 0:
+                    ax.text(x, y + 0.43, row, color=INK, va="center", fontsize=12)
                 ax.add_patch(
                     Rectangle(
-                        (start, yp - 0.056),
-                        width,
-                        0.112,
-                        ec="none",
-                        fc=(TEAL, COPPER)[j],
+                        (x0, y),
+                        width - 0.04,
+                        0.91,
+                        fc=RED if j == len(cols) - 1 and v else INK if v else "#eeeeee",
                     )
                 )
-                inside = i == 1 or width > 0.086
-                if inside:
-                    _label(
-                        fig,
-                        start + width / 2,
-                        yp,
-                        f"{p:.3f}" if i else f"{p:.2f}",
-                        color="white",
-                        size=9.5 if width < 0.11 else 11,
-                        weight="bold",
-                        align="center",
-                    )
-                else:
-                    # Narrow joint cells are labelled above the bar at their midpoint.
-                    _label(
-                        fig,
-                        start + width / 2,
-                        yp + 0.100,
-                        f"{p:.2f}",
-                        size=10.5,
-                        color=(TEAL, COPPER)[j],
-                        weight="bold",
-                        align="center",
-                    )
-                    ax.vlines(
-                        start + width / 2,
-                        yp + 0.056,
-                        yp + 0.076,
-                        color=(TEAL, COPPER)[j],
-                    )
-                start += width
-        ax.axhline(y - 0.365, xmin=0.018, xmax=0.978, color=GRID, lw=1)
-    _label(fig, 0.219, 0.042, "State 0", size=11, color=TEAL, weight="bold")
-    _label(fig, 0.415, 0.042, "State 1", size=11, color=COPPER, weight="bold")
-    _label(
-        fig, 0.978, 0.042, "Full bar = unit mass", color=GRAY, align="right", size=11
-    )
-
-
-def _axes(fig: Figure, xlabel: str) -> Axes:
-    ax = fig.add_axes((0.097, 0.168, 0.863, 0.70))
-    ax.set_xlim(0, 1)
-    ax.spines[["top", "right", "left"]].set_visible(False)
-    ax.spines["bottom"].set_color(GRID)
-    ax.tick_params(colors=GRAY, labelsize=10, length=0, pad=7)
-    ax.set_axisbelow(True)
-    ax.set_xlabel(xlabel, fontsize=11, color=NAVY, labelpad=8)
-    ax.grid(axis="y", color=GRID, linewidth=0.65)
-    return ax
-
-
-def _landscape(fig: Figure, m: BinaryChannel) -> None:
-    ax = _axes(fig, "Trial probability of state 0")
-    grid = np.linspace(0, 1, 801)
-    mode = m.posterior(0)[0]
-    bound = -log(m.evidence(0))
-    values = np.array([m.free_energy(x, 0) for x in grid])
-    ax.set_ylim(0, max(values) * 1.07)
-    _label(fig, 0.03, 0.956, "Free energy in nats", weight="bold", size=12)
-    _label(fig, 0.97, 0.956, "Observation 0", color=GRAY, align="right")
-    ax.fill_between(grid, bound, values, color=PALE)
-    ax.plot(grid, values, color=TEAL, lw=2.7)
-    ax.axhline(bound, color=COPPER, ls=(0, (4, 3)), lw=1.25)
-    ax.text(0.025, bound - 0.19, f"Surprise  {bound:.3f}", color=COPPER, fontsize=11)
-    for x, name, xy in (
-        (m.prior[0], "Prior", (0.35, 0.82)),
-        (mode, "Posterior", (0.68, 0.605)),
-    ):
-        y = m.free_energy(x, 0)
-        ax.scatter(x, y, s=100, color=NAVY, edgecolors="white", lw=1.5, zorder=5)
-        ax.annotate(
-            f"{name}   x = {x:.3f}\nF = {y:.3f}",
-            xy=(x, y),
-            xytext=xy,
-            textcoords="axes fraction",
-            va="center",
-            ha="left",
+                ax.text(
+                    x0 + 0.5 * width - 0.02,
+                    y + 0.45,
+                    f"{v:.1f}",
+                    color="white" if v else INK,
+                    fontsize=15,
+                    ha="center",
+                    va="center",
+                )
+        ax.text(
+            x,
+            0.93,
+            ("Fix state 1" if i == 0 else "Increase bias by one unit"),
+            weight="bold",
+            color=RED,
             fontsize=11,
-            color=NAVY,
-            arrowprops={"arrowstyle": "-", "color": GRAY, "lw": 0.9, "shrinkB": 6},
         )
+        ax.text(
+            x,
+            0.45,
+            (
+                r"$p(o_0\mid s_1)+p(o_1\mid s_1)=1$"
+                if i == 0
+                else r"$\Delta\,\mathrm{E}[y]=(1,\ 0.5)^\top$"
+            ),
+            fontsize=12,
+            color=INK,
+        )
+
+
+def _conditioning(fig: Figure, binary: BinaryChannel, model: Oscillator) -> None:
+    ax = _panel(fig, 4.65)
+    for index, (name, color) in enumerate((("state 0", RED), ("state 1", INK))):
+        x = 4.37 + 1.39 * index
+        ax.add_patch(Rectangle((x, 4.28), 0.17, 0.17, fc=color))
+        ax.text(x + 0.26, 4.36, name, va="center", fontsize=10.5, color=INK)
+    ax.text(0.03, 4.28, "Joint mass → posterior", weight="bold", color=INK, fontsize=13)
+    for i in (0, 1):
+        y = 3.82 - 2 * i
+        z = binary.evidence(i)
+        ax.text(0.04, y, rf"Reading $o_{i}$", color=INK, fontsize=11, weight="bold")
+        ax.text(
+            6.94,
+            y,
+            rf"Divide by $p(o_{i})={z:.2f}$",
+            color=RED,
+            fontsize=11,
+            ha="right",
+        )
+        for j, values in enumerate((binary.joint(i), binary.posterior(i))):
+            left = 1.22
+            bottom = y - 0.7 - j * 0.64
+            ax.text(
+                0.04,
+                bottom + 0.25,
+                ("Joint", "Posterior")[j],
+                va="center",
+                color=GRAY,
+                fontsize=10,
+            )
+            ax.add_patch(Rectangle((left, bottom), 5.7, 0.50, fc="#eeeeee"))
+            for v, color in zip(values, (RED, INK), strict=True):
+                w = v * 5.7
+                ax.add_patch(Rectangle((left, bottom), w, 0.50, fc=color))
+                ax.text(
+                    left + w / 2,
+                    bottom + 0.25,
+                    f"{v:.2f}".lstrip("0"),
+                    color="white",
+                    va="center",
+                    ha="center",
+                    fontsize=8 if w < 0.44 else 11,
+                )
+                left += w
     ax.text(
-        0.038,
-        0.48,
-        "KL gap",
-        transform=ax.transAxes,
-        fontsize=11,
-        color=TEAL,
-        fontweight="bold",
+        6.94,
+        0.09,
+        "Each full track represents unit mass",
+        ha="right",
+        color=GRAY,
+        fontsize=10,
     )
 
 
-def _information(fig: Figure, m: BinaryChannel) -> None:
-    ax = _axes(fig, "Prior probability of state 0")
-    grid = np.linspace(0, 1, 801)
-    upper = [entropy(x) for x in grid]
-    info = [m.information(x) for x in grid]
-    ax.set_ylim(0, 0.76)
-    _label(fig, 0.03, 0.954, "Information in nats", weight="bold", size=12)
-    _label(fig, 0.97, 0.954, "Fixed sensor, varying prior", color=GRAY, align="right")
-    ax.fill_between(grid, info, upper, color="#EAF0F5")
-    ax.plot(grid, upper, lw=1.6, color=NAVY)
-    ax.fill_between(grid, 0, info, color=PALE)
-    ax.plot(grid, info, color=TEAL, lw=2.7)
-    x = m.prior[0]
-    value = m.information(x)
-    ax.text(0.5, 0.53, "Residual uncertainty", color=GRAY, fontsize=11, ha="center")
-    ax.text(
-        0.5,
-        0.45,
-        rf"$H(S\mid O)={entropy(x) - value:.3f}$",
-        color=NAVY,
-        fontsize=13,
-        ha="center",
+def _contour(ax: Axes, mean: Array, cov: Array, color: str, style: str) -> None:
+    theta = np.linspace(0, 2 * np.pi, 361)
+    idx = [0, 2]
+    xy = mean[idx, None] + np.linalg.cholesky(cov[np.ix_(idx, idx)]) @ np.array(
+        [np.cos(theta), np.sin(theta)]
     )
-    ax.scatter(x, value, s=88, color=COPPER, edgecolors="white", lw=1.5, zorder=5)
-    ax.text(
-        0.5, 0.149, "Expected gain", color=TEAL, fontsize=11, ha="center", weight="bold"
+    ax.plot(*xy, color=color, lw=2, ls=style)
+    ax.scatter(*mean[idx], color=color, s=36, zorder=4)
+
+
+def _landscape(fig: Figure, binary: BinaryChannel, model: Oscillator) -> None:
+    mean, cov = model.condition(READING)
+    ax = fig.add_axes(
+        (0.115, 0.14, 0.54, 0.79), xlim=(-1.3, 1.55), ylim=(-0.8, 1.35), aspect="equal"
     )
-    ax.text(0.5, 0.068, rf"$I(S;O)={value:.3f}$", color=TEAL, fontsize=13, ha="center")
-    ax.text(
-        0.5, 0.708, rf"$H(S)={entropy(x):.3f}$", color=NAVY, fontsize=11, ha="center"
+    ax.set_xlabel("Position")
+    ax.set_ylabel("Sensor bias")
+    ax.set_axisbelow(True)
+    ax.grid(color=GRID, lw=0.7)
+    ax.spines[["top", "right"]].set_visible(False)
+    _contour(ax, model.prior_mean, model.prior_cov, INK, "--")
+    _contour(ax, mean, cov, RED, "-")
+    for j, (title, values, color) in enumerate(
+        (("Prior mean", model.prior_mean, INK), ("Updated mean", mean, RED))
+    ):
+        y = 0.83 - 0.43 * j
+        fig.text(0.702, y, title, color=color, weight="bold", fontsize=12)
+        for k, name in enumerate(("position", "velocity", "bias")):
+            fig.text(0.702, y - 0.095 * (k + 1), name, fontsize=10.5, color=GRAY)
+            fig.text(
+                0.986,
+                y - 0.095 * (k + 1),
+                f"{values[k]:+.2f}",
+                color=color,
+                ha="right",
+                fontsize=11,
+            )
+
+
+def _information(fig: Figure, binary: BinaryChannel, model: Oscillator) -> None:
+    ax = fig.add_axes((0.13, 0.15, 0.84, 0.69))
+    diff = model.responses()
+    steps = np.arange(1, model.steps + 1)
+    ax.axhline(0, color="#888888", lw=1)
+    ax.axvline(2, color=GRAY, ls=":", lw=1)
+    for i, color, marker, style in ((1, INK, "s", "--"), (0, RED, "o", "-")):
+        ax.plot(
+            steps,
+            diff[:, i],
+            color=color,
+            marker=marker,
+            ls=style,
+            lw=2,
+            ms=5,
+            label=f"Sensor {i + 1}",
+        )
+        ax.annotate(
+            f"{diff[1, i]:+.2f}",
+            (2, diff[1, i]),
+            xytext=(-2, 16 if i else -24),
+            textcoords="offset points",
+            ha="center",
+            color=color,
+            weight="bold",
+            fontsize=11,
+        )
+    ax.legend(
+        loc="upper left", ncol=2, frameon=False, bbox_to_anchor=(0, 1.25), fontsize=12
     )
+    ax.spines[["top", "right"]].set_visible(False)
+    ax.set_xlabel("Sample number")
+    ax.set_ylabel("Difference in expected reading")
+    ax.set_xticks(steps)
+    ax.grid(axis="y", color=GRID, lw=0.7)
+    ax.set_axisbelow(True)
 
 
 def render(name: str, root: Path = ROOT) -> Path:
-    """Render one registered plate without mutating other outputs."""
-    m = BinaryChannel.read(root / SOURCE)
-    # Authored prose and annotation placement describe this particular witness.
-    # A different model requires an editorial review as well as fresh numbers.
+    """Render one plate. Recheck the readings used in its explanatory text."""
+    binary = BinaryChannel.read(root / SOURCE)
+    model = Oscillator.read(root / OSCILLATOR)
     if (
-        m.prior != (0.5, 0.5)
-        or m.likelihood != ((0.9, 0.2), (0.1, 0.8))
-        or any(m.transitions[s][s] != (0.95, 0.05) for s in (0, 1))
+        binary.prior != (0.5, 0.5)
+        or binary.likelihood != ((0.9, 0.2), (0.1, 0.8))
+        or not np.array_equal(model.H, [[1, 0, 1], [0, 1, 0.5]])
+        or model.steps != 12
+        or not np.allclose(model.responses()[1], [-0.1, 0.07], rtol=0, atol=1e-12)
     ):
-        raise ValueError(
-            "Review the atlas narrative and layout for the new sensor or transitions"
-        )
+        raise ValueError("Review the atlas annotations against the new source")
     output = root / "output" / "figures" / f"gnn_atlas_{name}.png"
     output.parent.mkdir(parents=True, exist_ok=True)
     draw = {
@@ -364,11 +330,15 @@ def render(name: str, root: Path = ROOT) -> Path:
         "information": _information,
     }[name]
     with plt.rc_context(
-        {"font.family": "DejaVu Sans", "mathtext.fontset": "dejavusans"}
+        {
+            "font.family": "DejaVu Sans",
+            "mathtext.fontset": "dejavusans",
+            "text.color": INK,
+        }
     ):
         fig = plt.figure(figsize=(7, 5.45 if name == "cover" else 4.65), dpi=300)
         try:
-            draw(fig, m)
+            draw(fig, binary, model)
             fig.canvas.draw()
             renderer = fig.canvas.get_renderer()
             for label in fig.texts:

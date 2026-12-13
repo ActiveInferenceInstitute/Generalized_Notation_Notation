@@ -1,4 +1,4 @@
-"""Generate the conditioning plate from the manuscript's static perception model."""
+"""Generate the conditioning plate for the state-space manuscript."""
 
 import sys
 from pathlib import Path
