@@ -92,6 +92,16 @@ digest. An integration can opt in by reading its private section and validating
 that body against its own versioned contract. Check for the key before
 validating its value so an empty section reaches the validator.
 
+When converting a structured model to Markdown, choose JSON output if an
+extension contains a non-text value, significant outer whitespace, a carriage
+return, a literal `## ` heading or a model separator on its own line. Markdown
+export refuses these values before writing the destination. A heading must
+also be a distinct single line without outer whitespace. A name such as
+`Model Name` would otherwise replace or extend the model's own name.
+An inline `---`, a `###` subheading and a literal `\##` remain ordinary text.
+This check leaves the interpretation of both boundary headings with the
+consumer.
+
 For native simulation, supply the concrete parameters required by the chosen
 execution contract. Include `ActInfOntologyAnnotation` when you want downstream
 steps to consume explicit ontology bindings.

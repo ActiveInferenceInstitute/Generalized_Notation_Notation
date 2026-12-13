@@ -11,6 +11,7 @@ from .common import (
     match_section_heading,
 )
 from .line_grammar import escape_annotation_headings
+from .model_blocks import _MODEL_SEPARATOR
 
 _OPERATORS = {
     ConnectionType.DIRECTED: ">",
@@ -69,6 +70,29 @@ def _parameter_line(parameter: Parameter, *, model_option: bool) -> str:
             literal = ",".join(map(str, value))
     separator = ":" if model_option else " ="
     return _described(f"{parameter.name}{separator} {literal}", parameter.description)
+
+
+def _extension_section(name: str, body: object) -> str:
+    """Emit only extensions the Markdown reader can recover unchanged."""
+    error = f"Cannot serialize extension {name!r} as Markdown"
+    if (
+        not name
+        or name != name.strip()
+        or "\n" in name
+        or "\r" in name
+        or match_section_heading(name) is not None
+    ):
+        raise ValueError(f"{error}. Use a distinct, single-line heading.")
+    if not isinstance(body, str):
+        raise ValueError(f"{error}. Use JSON to retain a non-text value.")
+    if body != body.strip() or "\r" in body:
+        raise ValueError(f"{error}. Use JSON to retain exact whitespace.")
+    # The reader recognizes indented headings and horizontal rules before
+    # interpreting the section body. Escaping would change opaque text.
+    for line in body.split("\n"):
+        if line.strip().startswith("## ") or _MODEL_SEPARATOR.fullmatch(line):
+            raise ValueError(f"{error}. Use JSON to retain a literal delimiter.")
+    return f"## {name}\n{body}" if body else f"## {name}"
 
 
 class MarkdownSerializer(BaseGNNSerializer):
@@ -177,14 +201,8 @@ class MarkdownSerializer(BaseGNNSerializer):
             ],
         )
         for name, content in model.extensions.items():
-            if (
-                isinstance(content, str)
-                and name not in {"gnn_section", "flags", "footer", "signature"}
-                and match_section_heading(name) is None
-                and "\n" not in name
-            ):
-                # An explicit extension heading carries meaning even with no body.
-                sections.append(f"## {name}\n{content}" if content else f"## {name}")
+            if name not in {"gnn_section", "flags", "footer", "signature"}:
+                sections.append(_extension_section(name, content))
         add("Footer", model.extensions.get("footer", ""))
         signature = model.extensions.get("signature") or (
             f"Checksum: {model.checksum}" if model.checksum else ""
