@@ -63,6 +63,36 @@ _Z_GENERATE = "z_generate_manuscript_variables.py"
 # needs the figure's content, not its title.
 _FIGURES = [
     (
+        "fig:atlas_cover",
+        "manuscript_fig_atlas_cover.py",
+        "gnn_atlas_cover.png",
+        "Two bundles of lines connect latent states to observations. Their widths show joint probability and their colours preserve the state of origin.",
+    ),
+    (
+        "fig:atlas_matrices",
+        "manuscript_fig_atlas_matrices.py",
+        "gnn_atlas_matrices.png",
+        "The sensor favours a matching outcome in each column. Action zero favours staying in place and action one favours switching states.",
+    ),
+    (
+        "fig:atlas_conditioning",
+        "manuscript_fig_atlas_conditioning.py",
+        "gnn_atlas_conditioning.png",
+        "For each outcome a partial bar shows the joint masses. Dividing by their total expands the bar into the posterior over the two states.",
+    ),
+    (
+        "fig:atlas_landscape",
+        "manuscript_fig_atlas_landscape.py",
+        "gnn_atlas_landscape.png",
+        "The free energy curve reaches its minimum at the posterior. The vertical distance to the surprise line shows the cost of using another belief.",
+    ),
+    (
+        "fig:atlas_information",
+        "manuscript_fig_atlas_information.py",
+        "gnn_atlas_information.png",
+        "A lower curve gives the information revealed by the sensor. The gap to the upper entropy curve is the remaining state uncertainty.",
+    ),
+    (
         "fig:graphical_abstract",
         "manuscript_fig_graphical_abstract.py",
         "gnn_graphical_abstract.png",
@@ -150,6 +180,36 @@ _FIGURES = [
 # against HEAD (``check_manuscript_tokens --strict``) — a figure built from a
 # source the prose does not describe fails instead of shipping.
 _FIGURE_SOURCES: dict[str, tuple[str, ...]] = {
+    "fig:atlas_cover": (
+        "input/gnn_files/basics/static_perception.md",
+        "src/gnn/manuscript/atlas.py",
+        "scripts/lib/manuscript_atlas.py",
+        "scripts/manuscript_fig_atlas_cover.py",
+    ),
+    "fig:atlas_matrices": (
+        "input/gnn_files/basics/static_perception.md",
+        "src/gnn/manuscript/atlas.py",
+        "scripts/lib/manuscript_atlas.py",
+        "scripts/manuscript_fig_atlas_matrices.py",
+    ),
+    "fig:atlas_conditioning": (
+        "input/gnn_files/basics/static_perception.md",
+        "src/gnn/manuscript/atlas.py",
+        "scripts/lib/manuscript_atlas.py",
+        "scripts/manuscript_fig_atlas_conditioning.py",
+    ),
+    "fig:atlas_landscape": (
+        "input/gnn_files/basics/static_perception.md",
+        "src/gnn/manuscript/atlas.py",
+        "scripts/lib/manuscript_atlas.py",
+        "scripts/manuscript_fig_atlas_landscape.py",
+    ),
+    "fig:atlas_information": (
+        "input/gnn_files/basics/static_perception.md",
+        "src/gnn/manuscript/atlas.py",
+        "scripts/lib/manuscript_atlas.py",
+        "scripts/manuscript_fig_atlas_information.py",
+    ),
     "fig:pipeline": ("src/gnn/STEP_INDEX.md",),
     "fig:family_matrix": (
         "input/model_family_manifest.json",

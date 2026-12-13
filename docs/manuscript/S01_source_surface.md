@@ -33,3 +33,45 @@ described in the evidence chapter.
 ## Authored Source Versus Generated Output
 
 `src/`, `scripts/`, `input/`, and `docs/` are authored and reviewed. The `output/` tree holds generated artifacts and retained run evidence. Its `manuscript/` directory contains token-substituted copies of the authored `docs/manuscript/` sections. Regenerate build artifacts when their inputs change and retain the receipts that document historical outcomes. The commands in [@sec:reproducibility] reproduce per-stage artifacts, the token map and hydrated sections, the {{GNN_MANUSCRIPT_FIGURE_COUNT}} manuscript figures, and the template's PDF, HTML, slides, and validation reports. `scripts/check_manuscript_tokens.py` checks that derived quantities use tokens. The resulting {{GNN_TOKEN_COUNT}}-entry map is committed at `output/data/manuscript_variables.json`. The same gate cross-checks the citation keys in the prose against `docs/manuscript/references.bib`. This manuscript quotes no private or unpublished material.
+
+## Recomputing the graphical abstracts {#sec:atlas}
+
+The visual introduction follows the static perception example in
+`input/gnn_files/basics/static_perception.md`. Its state $s$ and outcome $o$
+are binary. The calculations below enumerate the model directly. They
+require neither a fitted parameter nor a simulation backend.
+
+![Joint mass at the two ends of the sensor channel.](../../output/figures/gnn_atlas_cover.png){#fig:atlas_cover width=43%}
+
+In [@fig:atlas_cover] each ribbon carries $D_s A_{os}$. The right-hand
+outcomes appear in reverse order to make the crossing visible. Summing
+at the left recovers the prior. Summing at the right predicts the readings.
+
+![Column checks for the likelihood and both transition slices.](../../output/figures/gnn_atlas_matrices.png){#fig:atlas_matrices width=50%}
+
+The normalisation in [@fig:atlas_matrices] fixes the last index of the
+transition tensor before summing over the next state. An independent test
+uses asymmetric slices because swapping indices of the symmetric example
+can leave its values unchanged.
+
+![The same joint masses rescaled within each outcome.](../../output/figures/gnn_atlas_conditioning.png){#fig:atlas_conditioning width=50%}
+
+Each posterior in [@fig:atlas_conditioning] comes from normalising the
+corresponding row of $A\,\mathrm{diag}(D)$. Averaging these posteriors
+with their evidence weights gives back $D$, a direct check of the update.
+
+![The free energy gap for the first reading.](../../output/figures/gnn_atlas_landscape.png){#fig:atlas_landscape width=50%}
+
+For [@fig:atlas_landscape] the generator evaluates
+$F(q,o)=\sum_s q_s\log(q_s/(A_{os}D_s))$ directly. A separate check
+uses surprise plus the divergence to the posterior. The two expressions
+agree at both endpoints under the convention $0\log 0=0$.
+
+![Expected information gain under a changing prior.](../../output/figures/gnn_atlas_information.png){#fig:atlas_information width=50%}
+
+For [@fig:atlas_information] the generator computes $H(O)-H(O\mid S)$
+from the sensor columns. The posterior update supplies an independent
+calculation as a weighted sum of relative entropies. The change of
+variable matters here. In the free energy plot $x$ indexes trial beliefs
+at a fixed prior. In the information plot it varies the prior itself.
+All logarithms are natural, so both quantities are in nats.

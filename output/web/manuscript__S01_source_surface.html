@@ -818,8 +818,8 @@ version control; the generated artifacts it produces are described
 separately so that the boundary between hand-written source and
 reproducible output stays explicit.</p>
 <p>The <code>src/</code> tree is the executable core of GNN. It is
-organized into 45 Python packages spanning 828 source files and roughly
-248487 lines of code. Alongside these packages sit the 25 top-level step
+organized into 45 Python packages spanning 829 source files and roughly
+248626 lines of code. Alongside these packages sit the 25 top-level step
 modules (0–24) that implement the numbered pipeline as thin
 orchestrators delegating into the packages, each module owning one stage
 of the progression from a parsed GNN text model through visualization,
@@ -855,7 +855,7 @@ throughout the manuscript. Treating these scripts as the source of
 reproduction commands keeps reported numbers bound to what the code
 actually computes.</p>
 <p>The <code>docs/</code> tree is the prose and reference surface,
-comprising 704 files of specification, tutorial, and design
+comprising 705 files of specification, tutorial, and design
 documentation for the GNN language and its Active Inference grounding
 <span class="citation" data-cites="gnn2023">(<a href="index.html#ref-gnn2023"
 role="doc-biblioref">Smékal and Friedman 2023</a>)</span>. It is the
@@ -864,8 +864,8 @@ semantics matches the documented language rather than a convenient
 paraphrase.</p>
 <p>The <code>output/</code> tree collects per-step pipeline artifacts:
 the data dumps, intermediate representations, validation reports, and
-the 7 figure artifacts committed under it. Generated build artifacts can
-be regenerated from bound inputs, while raw receipts and numerical
+the 12 figure artifacts committed under it. Generated build artifacts
+can be regenerated from bound inputs, while raw receipts and numerical
 results preserve evidence of particular runs. Reproduction requires
 their source and environment bindings; the directory location alone does
 not establish current-run evidence. Notably,
@@ -926,7 +926,7 @@ the authored <code>docs/manuscript/</code> sections. Regenerate build
 artifacts when their inputs change and retain the receipts that document
 historical outcomes. The commands in sec. <a
 href="manuscript__05_reproducibility.html#sec:reproducibility">6</a> reproduce per-stage artifacts, the
-token map and hydrated sections, the 7 manuscript figures, and the
+token map and hydrated sections, the 12 manuscript figures, and the
 template’s PDF, HTML, slides, and validation reports.
 <code>scripts/check_manuscript_tokens.py</code> checks that derived
 quantities use tokens. The resulting 97-entry map is committed at
@@ -934,6 +934,76 @@ quantities use tokens. The resulting 97-entry map is committed at
 cross-checks the citation keys in the prose against
 <code>docs/manuscript/references.bib</code>. This manuscript quotes no
 private or unpublished material.</p>
+<h2 data-number="8.3" id="sec:atlas"><span
+class="header-section-number">8.3</span> Recomputing the graphical
+abstracts</h2>
+<p>The visual introduction follows the static perception example in
+<code>input/gnn_files/basics/static_perception.md</code>. Its state
+<span class="math inline">\(s\)</span> and outcome <span
+class="math inline">\(o\)</span> are binary. The calculations below
+enumerate the model directly. They require neither a fitted parameter
+nor a simulation backend.</p>
+<figure id="fig:atlas_cover">
+<a class="figure-full-size-link" href="../figures/gnn_atlas_cover.png" target="_blank" rel="noopener" aria-label="Open full-size Figure 8, Joint mass at the two ends of the sensor channel."><img src="../figures/gnn_atlas_cover.png" style="width:43.0%"
+alt="Two bundles of lines connect latent states to observations. Their widths show joint probability and their colours preserve the state of origin." /><span class="figure-full-size-label" aria-hidden="true">Open full-size figure</span></a>
+<figcaption>Figure 8: Joint mass at the two ends of
+the sensor channel.</figcaption>
+</figure>
+<p>In fig. <a href="#fig:atlas_cover">8</a> each ribbon carries <span
+class="math inline">\(D_s A_{os}\)</span>. The right-hand outcomes
+appear in reverse order to make the crossing visible. Summing at the
+left recovers the prior. Summing at the right predicts the readings.</p>
+<figure id="fig:atlas_matrices">
+<a class="figure-full-size-link" href="../figures/gnn_atlas_matrices.png" target="_blank" rel="noopener" aria-label="Open full-size Figure 9, Column checks for the likelihood and both transition slices."><img src="../figures/gnn_atlas_matrices.png"
+style="width:50.0%"
+alt="The sensor favours a matching outcome in each column. Action zero favours staying in place and action one favours switching states." /><span class="figure-full-size-label" aria-hidden="true">Open full-size figure</span></a>
+<figcaption>Figure 9: Column checks for the
+likelihood and both transition slices.</figcaption>
+</figure>
+<p>The normalisation in fig. <a href="#fig:atlas_matrices">9</a> fixes
+the last index of the transition tensor before summing over the next
+state. An independent test uses asymmetric slices because swapping
+indices of the symmetric example can leave its values unchanged.</p>
+<figure id="fig:atlas_conditioning">
+<a class="figure-full-size-link" href="../figures/gnn_atlas_conditioning.png" target="_blank" rel="noopener" aria-label="Open full-size Figure 10, The same joint masses rescaled within each outcome."><img src="../figures/gnn_atlas_conditioning.png"
+style="width:50.0%"
+alt="For each outcome a partial bar shows the joint masses. Dividing by their total expands the bar into the posterior over the two states." /><span class="figure-full-size-label" aria-hidden="true">Open full-size figure</span></a>
+<figcaption>Figure 10: The same joint masses rescaled
+within each outcome.</figcaption>
+</figure>
+<p>Each posterior in fig. <a href="#fig:atlas_conditioning">10</a> comes
+from normalising the corresponding row of <span
+class="math inline">\(A\,\mathrm{diag}(D)\)</span>. Averaging these
+posteriors with their evidence weights gives back <span
+class="math inline">\(D\)</span>, a direct check of the update.</p>
+<figure id="fig:atlas_landscape">
+<a class="figure-full-size-link" href="../figures/gnn_atlas_landscape.png" target="_blank" rel="noopener" aria-label="Open full-size Figure 11, The free energy gap for the first reading."><img src="../figures/gnn_atlas_landscape.png"
+style="width:50.0%"
+alt="The free energy curve reaches its minimum at the posterior. The vertical distance to the surprise line shows the cost of using another belief." /><span class="figure-full-size-label" aria-hidden="true">Open full-size figure</span></a>
+<figcaption>Figure 11: The free energy gap for the
+first reading.</figcaption>
+</figure>
+<p>For fig. <a href="#fig:atlas_landscape">11</a> the generator
+evaluates <span class="math inline">\(F(q,o)=\sum_s
+q_s\log(q_s/(A_{os}D_s))\)</span> directly. A separate check uses
+surprise plus the divergence to the posterior. The two expressions agree
+at both endpoints under the convention <span class="math inline">\(0\log
+0=0\)</span>.</p>
+<figure id="fig:atlas_information">
+<a class="figure-full-size-link" href="../figures/gnn_atlas_information.png" target="_blank" rel="noopener" aria-label="Open full-size Figure 12, Expected information gain under a changing prior."><img src="../figures/gnn_atlas_information.png"
+style="width:50.0%"
+alt="A lower curve gives the information revealed by the sensor. The gap to the upper entropy curve is the remaining state uncertainty." /><span class="figure-full-size-label" aria-hidden="true">Open full-size figure</span></a>
+<figcaption>Figure 12: Expected information gain
+under a changing prior.</figcaption>
+</figure>
+<p>For fig. <a href="#fig:atlas_information">12</a> the generator
+computes <span class="math inline">\(H(O)-H(O\mid S)\)</span> from the
+sensor columns. The posterior update supplies an independent calculation
+as a weighted sum of relative entropies. The change of variable matters
+here. In the free energy plot <span class="math inline">\(x\)</span>
+indexes trial beliefs at a fixed prior. In the information plot it
+varies the prior itself. All logarithms are natural, so both quantities
+are in nats.</p>
 </main>
 </body>
 </html>
