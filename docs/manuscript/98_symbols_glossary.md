@@ -63,6 +63,7 @@ consistency still requires validation when either changes.
 | `u` | Discrete kind: a control action. The policy posterior induces a distribution over the current action. Continuous kind: the control input added to the state each step ([@eq:lgssm_state]). |
 | `F` | Discrete kind: variational free energy, minimized during state inference ([@eq:vfe]) [@friston2010]. Continuous kind: the state-transition matrix of the linear-Gaussian model ([@eq:lgssm_state]). |
 | `G` | Discrete kind: a policy's total expected free energy over the planning horizon ([@eq:efe]) [@dacosta2020]. |
+| $J_{\pi,\tau}$ | Discrete kind. One future contribution to generalized free energy at a given policy and time ([@eq:gfe_future]). |
 | `γ` | Discrete kind: policy precision, scaling the expected free energy term in the policy posterior ([@eq:policy]). |
 | `t` | Discrete time step; the horizon $T$ bounds the product in [@eq:generative_model]. Continuous kind: the time index of the state-space model. |
 | `H` | Continuous kind: observation matrix mapping the latent state to the observation ([@eq:lgssm_obs]). |
