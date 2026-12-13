@@ -35,11 +35,11 @@ which emits plain `\ref`. Reinstating it means guarding it AND converting the
 \definecolor{GNNInk}{HTML}{131313}
 \definecolor{GNNAccent}{HTML}{AE1414}
 \AtBeginDocument{%
-  \hypersetup{urlcolor=GNNAccent,citecolor=GNNAccent,linkcolor=GNNAccent,filecolor=GNNAccent}%
+  \hypersetup{urlcolor=GNNAccent,citecolor=GNNAccent,linkcolor=GNNInk,filecolor=GNNAccent}%
 }
 \AddToHook{env/titlepage/begin}{%
   \pagecolor{black}\color{white}%
-  \renewcommand{\Huge}{\fontsize{22}{26}\selectfont}%
+  \renewcommand{\Huge}{\fontsize{18}{22}\selectfont}%
   \hypersetup{urlcolor=white}%
 }
 \AddToHook{env/titlepage/after}{\nopagecolor}

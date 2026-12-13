@@ -62,5 +62,5 @@ The [run guide](../RUN_GUIDE.md#manuscript-rendering-and-custody) gives the exac
 commands, environment settings, and artifacts to retain. Use its verification
 path to compare an unchanged baseline with a fresh validated render. Use its
 renewal path to record publication evidence after an intentional source or
-template update. [Reproducibility](05_reproducibility.md#manuscript-reproducibility)
+template update. [Reproducibility](05_reproducibility.md#rebuilding-the-manuscript-from-a-recorded-revision)
 describes the variable and figure contracts.

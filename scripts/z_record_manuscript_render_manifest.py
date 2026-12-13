@@ -15,6 +15,7 @@ _PROJECT_ROOT = Path(__file__).resolve().parents[1]
 if str(_PROJECT_ROOT / "src") not in sys.path:
     sys.path.insert(0, str(_PROJECT_ROOT / "src"))
 
+from gnn.manuscript.print_style import prepare_derivatives  # noqa: E402
 from gnn.manuscript.render_custody import (  # noqa: E402
     manifest_path,
     prepare_render_artifacts,
@@ -27,9 +28,11 @@ def main() -> int:
     parser.add_argument(
         "--prepare",
         action="store_true",
-        help="remove personal path prefixes before Stage 04",
+        help="apply publication colours and remove personal path prefixes before Stage 04",
     )
     if parser.parse_args().prepare:
+        for derivative in prepare_derivatives(_PROJECT_ROOT):
+            print(f"[render-custody] applied print palette to {derivative}")
         for rel in prepare_render_artifacts(_PROJECT_ROOT):
             print(f"[render-custody] sanitized home path prefixes in {rel}")
         return 0
