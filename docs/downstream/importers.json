@@ -1,6 +1,6 @@
 {
   "schema": "gnn-importer-registry/v1",
-  "observed": "2026-12-12",
+  "observed": "2026-12-13",
   "upstream": {
     "repository": "ActiveInferenceInstitute/Generalized_Notation_Notation",
     "tag": "v6.0.0",
@@ -652,7 +652,7 @@
         "kind": "content-hash",
         "path": "specs/gnn-bridge-w2-source-custody/source-pin.json",
         "tag": null,
-        "commit": "aaa19769b84a40b455e90c4f8796a10da1b05242",
+        "commit": "6afbe61780837238cda9fde008b33ae539b3a818",
         "schema": null,
         "party": "gnn"
       },
