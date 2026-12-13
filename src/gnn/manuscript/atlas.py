@@ -18,7 +18,7 @@ Pair = tuple[float, float]
 
 
 def _probability(value: float) -> float:
-    if not isfinite(value) or not 0 <= value <= 1:
+    if type(value) not in (float, int) or not isfinite(value) or not 0 <= value <= 1:
         raise ValueError(f"Expected a probability in [0,1], got {value!r}")
     return value
 
@@ -68,7 +68,10 @@ class BinaryChannel:
                 raise ValueError(
                     f"Expected one {name} declaration of shape {dimensions}"
                 )
-            return matches[0].value
+            value = matches[0].value
+            if not isinstance(value, list):
+                raise ValueError(f"Expected a tensor for {name}")
+            return value
 
         first, second = parameter("A", [2, 2])
         top, bottom = parameter("B", [2, 2, 2])
