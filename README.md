@@ -488,3 +488,7 @@ Copyright 2023-2026 Daniel Ari Friedman. GNN is maintained by the
 
 These licenses apply from GNN 5.4.0. Releases up to and including 5.3.0 were
 published under CC BY-NC-SA 4.0 and remain available under those terms.
+
+## Active Inference Skills
+
+See the [repository skill bundle](skills/README.md) for portable procedures, their source revisions, and installation instructions.
