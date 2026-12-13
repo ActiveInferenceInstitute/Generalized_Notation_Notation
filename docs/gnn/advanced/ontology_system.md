@@ -1,7 +1,7 @@
 # GNN Ontology System Documentation
 
 **Version**: v2.0.0 documentation bundle\
-**Last Updated**: 2026-11-01  
+**Last Updated**: 2026-12-12
 **Status**: Maintained
 **Scope**: Ontology annotations and processing. See [framework implementations](../implementations/README.md) for current backend coverage.
 
@@ -15,7 +15,7 @@ For implementation details and usage, see:
 
 ## 1. Ontology Terms Definition File
 
-The core of the ontology system is a JSON file that defines recognized ontological terms.
+The default Step 10 vocabulary augments the 64 surveyed labels with a [free energy profile](../../../src/gnn/ontology/README.md#free-energy-functionals). This adds `GeneralizedFreeEnergy` and distinguishes it from `ExpectedFreeEnergy` and `VariationalFreeEnergy`. A supplied vocabulary file remains authoritative.
 
 - **Location:** `src/gnn/ontology/act_inf_ontology_terms.json`
 - **Structure:** The file is a JSON object where each key is an ontological term (e.g., `HiddenState`, `TransitionMatrix`). The value for each term is another JSON object containing:
@@ -41,7 +41,7 @@ vocabulary bridge, not from the declared `uri` values above:
 
 - **Copy:** `src/gnn/ontology/active_inference_ontology_terms.json` — schema `active-inference-ontology/gnn-terms/v1`, release v5 (2023-05-25), 429 terms, 64 declared labels.
 - **Pin:** `src/gnn/ontology/ontology-pin.json` — source repository, commit, release, path, the copy SHA-256, and the bridge's embedded source/export digests and counts.
-- **Resolution:** `validate_annotations` matches each annotation value against the vocabulary file and then resolves that label through the bridge. Resolved labels (12 of the 64 today) report their stable `term-*` identifier; labels with no counterpart in release v5 (52 today) stay unresolved and are reported as `not in ontology release v5` instead of being guessed.
+- **Resolution.** The pinned survey resolves 15 of its 64 labels to 14 distinct identifiers. The other 49 remain unresolved. `GeneralizedFreeEnergy` falls outside this survey, so its `ontology_status` is `not_declared`. Step 10 checks its separate `energy_functional.id` against the published catalogue entry for Generalized Free Energy.
 - **Freshness gate:** `uv run --frozen --no-sync python scripts/check_ontology_pin.py` re-verifies the copy against the pin and fails when they disagree.
 
 ## 2. Usage in GNN Files
@@ -49,7 +49,7 @@ vocabulary bridge, not from the declared `uri` values above:
 Ontological terms are associated with variables defined in a GNN model using a dedicated section.
 
 - **Section Header:** `## ActInfOntologyAnnotation`
-- **Syntax:** Within this section, each line maps a variable name from the GNN model's `StateSpaceBlock` to an ontological term defined in `act_inf_ontology_terms.json`.
+- **Syntax:** Within this section, each line maps a variable name from the GNN model's `StateSpaceBlock` to a term in the selected vocabulary.
   - Format: `VariableName=OntologyTerm`
   - One mapping per line.
 
@@ -73,7 +73,7 @@ The GNN processing pipeline includes Step 10 (`src/gnn/10_ontology.py`) that val
 For detailed implementation, see **[src/gnn/ontology/AGENTS.md](../../../src/gnn/ontology/AGENTS.md)**.
 
 - **Parsing:** The `ActInfOntologyAnnotation` section is parsed to extract all `VariableName=OntologyTerm` mappings.
-- **Validation:** Each `OntologyTerm` used in the GNN file is checked for its existence as a key in the loaded `act_inf_ontology_terms.json` file.
+- **Validation:** Each `OntologyTerm` used in the GNN file is checked for membership in the selected vocabulary.
   - If the term is found, the annotation is considered **valid**.
   - If the term is not found, the annotation is considered **invalid**.
 - **Identifier resolution:** Every matched term is resolved through the pinned vocabulary bridge, which records `ontology_id` (the release-v5 `term-*` identifier, or `null`), `ontology_status` (`resolved`, `unresolved`, `not_declared` or `bridge_unavailable`), `ontology_term` and `ontology_reason` per term. Each run also carries an `ontology_bridge` verification record and an `ontology_identifier_counts` summary, so a run whose pinned copy no longer matches the pin is visible in its own artifacts.

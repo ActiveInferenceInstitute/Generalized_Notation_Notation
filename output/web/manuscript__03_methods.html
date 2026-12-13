@@ -905,8 +905,8 @@ state factor, and flipped slice indices named, and the opt-in
 order at load time instead of failing them, recording the transposition
 per tensor.</p>
 <p>For a continuous linear-Gaussian specification, validation enforces
-the Gaussian shape contract of eq. <a href="manuscript__02_system_context.html#eq:lgssm_state">9</a> and
-eq. <a href="manuscript__02_system_context.html#eq:lgssm_obs">10</a>: <code>prior_mean</code> must carry
+the Gaussian shape contract of eq. <a href="manuscript__02_system_context.html#eq:lgssm_state">10</a> and
+eq. <a href="manuscript__02_system_context.html#eq:lgssm_obs">11</a>: <code>prior_mean</code> must carry
 exactly as many entries as the latent state, <code>Q</code> and
 <code>prior_cov</code> must be square in the state dimension, and
 <code>R</code> must be square in the observation dimension. A covariance
@@ -1129,7 +1129,7 @@ the reliability gate profiles for the continuous family; the tan row
 maintained set, so it is never profiled; a red Render-Subdir cell would
 mean a registry entry with no subdirectory. The table is read directly
 from <code>src/gnn/render/framework_registry.py</code> and the
-model-family manifest at commit <code>77901aa5e</code>, and its footer
+model-family manifest at commit <code>7b21c38ae</code>, and its footer
 summarizes the row counts. Take-away: registration, render presence, and
 profiling status are three different claims, and the table keeps them
 apart.</figcaption>
@@ -1154,7 +1154,7 @@ continuous strategies that emit reactive message-passing code over the
 Gaussian state-space model; the JAX, PyTorch, and NumPyro renderers
 generate standalone scripts that filter the belief state numerically —
 and, when the closed-loop declarations of eq. <a
-href="manuscript__02_system_context.html#eq:closed_loop">11</a> are present, steer it toward the preferred
+href="manuscript__02_system_context.html#eq:closed_loop">12</a> are present, steer it toward the preferred
 state — with the JAX lane enabling 64-bit precision for the covariance
 arithmetic; and the Stan renderer emits the model as a probabilistic
 program. The categorical-only backends — pymdp, ActiveInference.jl,
@@ -1356,7 +1356,7 @@ class="header-section-number">4.7</span> Reproducibility and
 Auto-Injection</h2>
 <p>Every count reported in this manuscript is emitted by the producer
 <code>scripts/z_generate_manuscript_variables.py</code> from the
-repository state at commit <code>77901aa5e</code>, not typed by hand.
+repository state at commit <code>7b21c38ae</code>, not typed by hand.
 The producer reads that commit’s source surfaces directly — the step
 modules, the source tree, the model-family manifest, and the framework
 registry — together with the project’s maintained ledgers, notably the

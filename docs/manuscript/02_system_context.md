@@ -70,6 +70,35 @@ The discrete categorical kind is the language's original and most densely exerci
 
 Recent work continues to refine how expected-free-energy objectives relate to variational inference and to alternative but equivalent formulations, which is why GNN keeps the objects of [@eq:generative_model] through [@eq:policy] explicit in the notation rather than burying them in backend-specific code [@champion2024reframingEfe;@nuijten2026typeInference;@nuijten2026efePlanningVariational]. A `ModelParameters` section fixes the scalars those objects depend on — factor cardinalities and precision terms — while a `Time` section declares whether the model is static or dynamic and, if dynamic, how the horizon $T$ and its discretization are organized. Because every one of these sections is explicit text, a GNN file is at once human-readable, diffable under version control, and unambiguous to a parser — the property that makes the declared source contract inspectable; numerical replay also depends on the chosen inference and runtime configuration.
 
+### Three distinct free energy functionals
+
+The Step {{GNN_STEP_ONTOLOGY}} vocabulary distinguishes `VariationalFreeEnergy` (VFE),
+`ExpectedFreeEnergy` (EFE) and `GeneralizedFreeEnergy` (GFE). For fixed
+observations with positive evidence, [@eq:vfe] bounds negative log evidence
+from above. The prospective score in [@eq:efe] uses predictive beliefs.
+A backend that maximizes a negative score must declare its sign, preference
+scale and information terms before its output can be compared with that score.
+
+For a finite GFE example following [@parr2019generalised, eqs. 19–20], fix
+a policy and a future step. Let $r$ be the predicted state law, $q$ a
+candidate state law, $A$ the likelihood and $c$ a preferred outcome law.
+Use natural logarithms and assume $q$ has support within that of $r$ and
+$Aq$ within that of $c$. The future contribution is
+
+$$
+J_{\pi,\tau}(q) = D_{\mathrm{KL}}(q\|r)
+ + D_{\mathrm{KL}}(Aq\|c) + \sum_s q(s) H(A_{\cdot s}).
+$$ {#eq:gfe_future}
+
+The first term measures state complexity. Risk and ambiguity use the
+candidate $q$. At $q=r$, with the same likelihood and preferences, this
+contribution equals the corresponding EFE term in [@eq:efe] when the
+information term uses the conditional law induced by $r$ and $A$.
+The full GFE also combines observed contributions and future contributions
+under the policy weights and includes the divergence of those weights from
+the policy prior. An ontology annotation identifies the objective. It makes
+no assertion that a backend evaluates it.
+
 ### The Continuous Linear-Gaussian Kind
 
 A file whose `StateSpaceBlock` declares `F`, `H`, `Q`, `R` together with `prior_mean` and `prior_cov` denotes a continuous-state linear-Gaussian state-space model stepped in discrete time: a Gaussian latent state $x_t \in \mathbb{R}^n$ evolves linearly, and a Gaussian observation $y_t \in \mathbb{R}^m$ reads it out linearly.
