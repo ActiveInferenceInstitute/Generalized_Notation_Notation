@@ -16,12 +16,19 @@ def test_factored_example_separates_a_plan_from_its_first_action() -> None:
     assert data["vfe"] == pytest.approx(1.705582, abs=5e-7, rel=0)
     assert data["costs"] == pytest.approx(
         [
-            -0.7998899522775879,
-            -0.7442510926875747,
+            -0.7998899522775873,
+            -0.7442510926875743,
             -0.6924448362662394,
             -0.7478012478408915,
         ],
         abs=2e-14,
+        rel=0,
+    )
+    # Entropy of the first and second reports minus their joint entropy,
+    # evaluated independently with rational mixing weights.
+    assert data["report_mutual_information"] == pytest.approx(
+        [0.032406413474, 0.030959277279, 0.029204896996, 0.030934481207],
+        abs=5e-13,
         rel=0,
     )
     assert data["unit"]["probabilities"] == pytest.approx(

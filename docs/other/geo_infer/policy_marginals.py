@@ -60,11 +60,12 @@ def study() -> dict:
     evidence = math.fsum(joint)
     posterior = [value / evidence for value in joint]
 
-    def score(plan: list[list[int]]) -> float:
+    def score(plan: list[list[int]]) -> tuple[float, float]:
         # Each start state determines both future states under this plan.
         first = [successor(state, plan[0]) for state in STATES]
         second = [successor(state, plan[1]) for state in first]
         terms = []
+        pairs = {}
         for y, z in product(REPORTS, repeat=2):
             conditional = [
                 probability(a, y) * probability(b, z)
@@ -72,14 +73,22 @@ def study() -> dict:
             ]
             masses = [q * p for q, p in zip(posterior, conditional, strict=True)]
             marginal = math.fsum(masses)
+            pairs[y, z] = marginal
             for mass, p in zip(masses, conditional, strict=True):
                 if mass > 0:
                     terms.append(
                         -mass * (utility(y) + utility(z) + math.log(p / marginal))
                     )
-        return math.fsum(terms)
+        left = {y: math.fsum(pairs[y, z] for z in REPORTS) for y in REPORTS}
+        right = {z: math.fsum(pairs[y, z] for y in REPORTS) for z in REPORTS}
+        shared = math.fsum(
+            p * math.log(p / (left[y] * right[z]))
+            for (y, z), p in pairs.items()
+            if p > 0
+        )
+        return math.fsum(terms), shared
 
-    costs = [score(plan) for plan in model["policies"]]
+    costs, shared = zip(*(score(plan) for plan in model["policies"]), strict=True)
     prior = model["policy_prior"]
 
     def probabilities(precision: float) -> list[float]:
@@ -115,7 +124,8 @@ def study() -> dict:
         "source_sha256": SOURCE_SHA256,
         "evidence": evidence,
         "vfe": -math.log(evidence),
-        "costs": costs,
+        "costs": list(costs),
+        "report_mutual_information": list(shared),
         "unit": decision(1),
         "scaled": decision(24),
         "action_tie": (lo + hi) / 2,
