@@ -236,3 +236,41 @@ def test_private_section_survives_every_format(parsed_model, fmt: GNNFormat) -> 
         assert "## X-Acme-LabBinding\nstep: incubate\ntemperature: 37" in markdown
         for name, body in BOUNDARY_EXTENSIONS.items():
             assert f"## {name}\n{body}" in markdown
+
+
+@pytest.mark.parametrize("empty_name", BOUNDARY_EXTENSIONS)
+@pytest.mark.parametrize("fmt", SERIALIZER_REGISTRY, ids=lambda fmt: fmt.value)
+def test_empty_extension_keeps_its_identity(empty_name: str, fmt: GNNFormat) -> None:
+    """Distinguish an explicitly empty section from an absent one on re-export."""
+    source = (
+        "## GNNVersionAndFlags\nGNN v1\n\n## ModelName\nMixed boundaries\n\n"
+        "## ModelAnnotation\nOne empty heading.\n"
+    )
+    bodies = {**BOUNDARY_EXTENSIONS, empty_name: ""}
+    present = MarkdownGNNParser().parse_string(
+        source + "".join(f"\n## {key}\n{body}\n" for key, body in bodies.items())
+    )
+    absent = MarkdownGNNParser().parse_string(
+        source
+        + "".join(f"\n## {key}\n{body}\n" for key, body in bodies.items() if body)
+    )
+    assert present.success and present.model is not None
+    assert absent.success and absent.model is not None
+    assert present.model.extensions == bodies
+    assert empty_name not in absent.model.extensions
+    expected = semantic_digest(present.model)
+    assert expected != semantic_digest(absent.model)
+
+    system = GNNParsingSystem()
+    direct = PARSER_REGISTRY[fmt]().parse_string(
+        SERIALIZER_REGISTRY[fmt]().serialize(present.model)
+    )
+    registered = system.parse_string(system.serialize(present.model, fmt), fmt)
+    for result in (direct, registered):
+        assert result.success and result.model is not None, result.errors
+        assert result.model.extensions == bodies
+        markdown = system.serialize(result.model, GNNFormat.MARKDOWN)
+        reopened = MarkdownGNNParser().parse_string(markdown)
+        assert reopened.success and reopened.model is not None, reopened.errors
+        assert reopened.model.extensions == bodies
+        assert semantic_digest(reopened.model) == expected

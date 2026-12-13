@@ -183,7 +183,8 @@ class MarkdownSerializer(BaseGNNSerializer):
                 and match_section_heading(name) is None
                 and "\n" not in name
             ):
-                add(name, content)
+                # An explicit extension heading carries meaning even with no body.
+                sections.append(f"## {name}\n{content}" if content else f"## {name}")
         add("Footer", model.extensions.get("footer", ""))
         signature = model.extensions.get("signature") or (
             f"Checksum: {model.checksum}" if model.checksum else ""
