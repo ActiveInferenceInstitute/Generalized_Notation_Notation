@@ -1,5 +1,7 @@
 # GNN interoperability guide
 
+Explore the [finite channels lab](channel_lab.html) and [companion papers](manuscript_atlas.md#compare-the-companion-papers) for worked examples of inference, transport and replay.
+
 `generalized-notation-notation` is the installed distribution. Its version, Python
 floor and console script are declared in [pyproject.toml](../../pyproject.toml)
 (Python `>=3.12,<3.15`, and `gnn = gnn.cli:main`). The current release is

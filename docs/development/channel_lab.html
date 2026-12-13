@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Finite channels · Generalized Notation Notation</title>
+<style>
+*{box-sizing:border-box} body{--ink:#102c3a;--green:#066855;--orange:#b54718;--line:#c9d4d4;--dim:#47606a;margin:0;background:#f6f6f0;color:var(--ink);font:16px/1.52 system-ui,sans-serif}
+main,header,footer{max-width:1220px;margin:auto;padding:0 4%}header{display:flex;align-items:center;justify-content:space-between;padding-block:23px;border-bottom:1px solid var(--line)}header strong,.overline{font:bold 12px ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase}.overline{color:var(--green)}header strong{display:flex;align-items:center;gap:13px}header svg{color:var(--green);width:42px}
+a{color:var(--green);text-underline-offset:4px}p{margin:0 0 15px}h1,h2{font-family:Georgia,serif;font-weight:400;letter-spacing:-.035em;line-height:1.09}
+h1{font-size:clamp(43px,5.6vw,73px);margin:34px 0 10px}h2{font-size:clamp(30px,3.25vw,43px);margin:14px 0}
+nav{display:flex;flex-wrap:wrap;gap:4px;margin:25px 0 35px;border-bottom:1px solid var(--line)}
+button,select{font:inherit;font-size:15px;color:inherit;cursor:pointer;border:1px solid var(--line);background:white;border-radius:5px;padding:8px 14px}
+nav button{display:flex;gap:8px;background:transparent;border:0;border-radius:0;border-bottom:3px solid transparent;padding:13px 13px 12px;font-weight:600}
+nav span{font:normal 12px ui-monospace,monospace;align-self:center}
+button:hover{background:#e3eee9}nav [aria-pressed=true]{color:var(--green);border-color:var(--green);background:#e5efea}
+:focus-visible{outline:3px solid #b44d21;outline-offset:3px}
+#experiment{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.65fr);gap:5%;align-items:start}
+#lead{color:var(--dim)}.control{border-top:1px solid var(--line);padding:14px 0}
+label{display:flex;justify-content:space-between;gap:9px;font-weight:600;align-items:center}
+input[type=range]{width:100%;margin:17px 0 4px;accent-color:var(--green);cursor:pointer}
+output{font:600 16px ui-monospace,monospace;color:var(--green)}.actions{display:flex;flex-wrap:wrap;gap:10px;margin:7px 0 26px}
+#preset{color:white;background:var(--green);border-color:var(--green)}
+#formula{font:19px/1.45 Georgia,serif;background:#e9ede7;border-left:3px solid var(--green);padding:13px 17px;overflow-wrap:anywhere}
+figure{margin:0;background:white;border:1px solid var(--line);padding:22px 24px 18px;border-radius:9px;box-shadow:0 4px 18px #102c3a07}
+#plot{display:block;width:100%;color:var(--ink);overflow:visible}
+#legend,#stats{display:flex;gap:12px;flex-wrap:wrap}#legend{font-size:14px;margin:0 0 9px;justify-content:space-between}
+#legend span{display:flex;align-items:center;gap:7px}
+#legend i{display:inline-block;width:23px;border-top:3px solid var(--green)}#legend .second{border-top:dashed 3px var(--orange)}
+#stats{border-top:1px solid var(--line);padding-top:15px;gap:14px}#stats div{flex:1;min-width:94px;font-size:13px;color:var(--dim)}#stats b{display:block;font:600 clamp(21px,2.3vw,31px) ui-monospace,monospace;letter-spacing:-.055em;color:var(--ink);margin:4px 0}
+figcaption{margin-top:14px;font-size:15px}.support{margin:40px 0 30px;border-top:1px solid var(--line);display:grid;grid-template-columns:1fr 1.65fr;gap:5%;padding-top:22px}.support p{color:var(--dim)}
+#links{display:flex;gap:8px 18px;flex-wrap:wrap;margin-bottom:14px}
+footer{padding-block:20px;border-top:1px solid var(--line);font-size:13px;color:var(--dim)}
+@media(max-width:820px){#experiment,.support{display:block}nav{margin:17px 0 24px}nav button{padding:10px 9px}#controls{margin-top:22px}.actions{margin-bottom:12px}figure{padding:14px}#stats{gap:6px}#stats div{min-width:74px;font-size:12px}#stats b{font-size:19px}header{padding-block:14px}header a{font-size:14px}header strong{font-size:11px}#formula{margin-bottom:22px}.support{margin:24px 0}#legend{font-size:12px}}
+@media(max-width:650px){
+  nav{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin-block:10px 18px}
+  nav button{justify-content:center;padding:11px 1px;font-size:14px}nav span{display:none}
+  #plot text{font-size:21px}h1{margin-top:22px}
+  .control{padding-block:9px}input[type=range]{margin-block:10px 0}
+  #formula{font-size:16px}#legend{gap:7px}#stats{padding-top:10px}
+}
+</style></head>
+<body><header><strong><svg viewBox="0 0 48 36" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2"><path d="M5 5L42 30M5 30L42 5M5 5H42M5 30H42"/></g><g fill="currentColor"><circle cx="5" cy="5" r="4"/><circle cx="5" cy="30" r="4"/><circle cx="42" cy="5" r="4"/><circle cx="42" cy="30" r="4"/></g></svg>GNN · Methods</strong><a href="#sources">Read the papers ↓</a></header>
+<main><h1>Finite channels</h1>
+<p>Change a prior, an action or an assumption. Follow its effect through five experiments in discrete inference.</p>
+<nav aria-label="Experiments"></nav>
+<noscript>Enable JavaScript to recalculate these examples locally.</noscript>
+<div id="experiment">
+<section><div class="overline" id="eyebrow"></div><h2 id="title"></h2>
+<p id="lead"></p><div id="controls"></div>
+<div class="actions"><button id="preset"></button><button id="reset">Reset</button></div>
+<p id="formula"></p></section>
+<figure><div id="legend"></div><svg id="plot" viewBox="0 0 600 343" role="img" aria-labelledby="plotTitle plotDescription"></svg>
+<div id="stats" aria-live="polite" aria-atomic="true"></div><figcaption id="caption"></figcaption></figure></div>
+<section class="support" id="sources"><div><div class="overline">Record the calculation</div><p>Each row is one point on the displayed grid.</p><button id="save">Save chart data ↓</button></div><div><div class="overline">Model and evidence</div><div id="links"></div><p id="boundary"></p></div></section>
+</main>
+<footer>Active Inference Institute · Generalized Notation Notation · All calculations run locally. The paper links open GitHub.</footer>
+<script src="channel_math.js"></script>
+<script src="channel_lab.js"></script>
+</body></html>
