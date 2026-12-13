@@ -10,7 +10,7 @@
 
 - [GNN Quick Start Tutorial](quickstart_tutorial.md)
 - [GNN Examples and Model Progression](gnn_examples_doc.md)
-
+- [Three free-energy questions about one Gaussian sensor](gaussian_functionals.md)
 
 ## Implementation Details
 This is a static reference directory. The above files can be explicitly referenced by external LLMs to retrieve detailed syntax and operational knowledge for GNN generation tasks.

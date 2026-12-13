@@ -9,6 +9,7 @@ should work end-to-end on a fresh clone + `uv sync`.
 |------|-------|------|
 | `quickstart_tutorial.md` | Beginner | First model in 15 minutes |
 | `gnn_examples_doc.md` | Beginner–Intermediate | Annotated walkthroughs of sample models |
+| `gaussian_functionals.md` | Intermediate | Separate observed inference, prediction and future optimization with a scalar Gaussian model |
 | `README.md` | Index | Entry point + navigation |
 
 ## Tutorial Contract
