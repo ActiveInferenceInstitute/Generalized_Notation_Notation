@@ -1,7 +1,7 @@
 # When the most probable plan starts with the less probable action
 
 A sensor reports west and weather signal **c**. The agent can stay or
-switch, then choose again. At a sufficiently precise policy posterior,
+switch, then choose again. For a range of policy precisions,
 the most probable two-step plan can be **switch, switch** even though
 the total probability of **stay** on the first step exceeds one half.
 Both answers come from the same distribution over plans.
@@ -23,8 +23,11 @@ The position sensor depends on location. The weather sensor depends on
 phase and location, in that order. Conditional independence gives a
 product of the two likelihoods at each time.
 
-With the six joint prior masses in the fixture, conditioning on outcome
-indices $(0,2)$ gives evidence $109/600$. The observed variational free
+Read the rounded ninths in the likelihood table as rational numbers.
+Then the six joint prior masses give evidence $109/600$ for observation
+indices $(0,2)$. Using the literal decimals lowers that sum by about
+$6.17 \times 10^{-18}$ before floating-point rounding.
+The observed variational free
 energy **at the exact posterior** is therefore $-\log(109/600)$, about
 1.705582 nats. This number is fixed before comparing any plans.
 
@@ -49,9 +52,23 @@ $$
 
 The last sum is $I_\pi(X;Y_1,Y_2)$. The chain rule gives
 $I_\pi(X;Y_1)+I_\pi(X;Y_2\mid Y_1)$. Thus the second step receives
-credit for what it adds after seeing the first report. Summing two
-unconditional information gains would count their shared information
-twice in this example. Normalizing each fixed log preference vector adds
+credit for what it adds after seeing the first report.
+
+How much would we overcount by adding two unconditional gains? For
+each fixed plan, the two reports are independent conditional on the
+starting state. The dynamics are deterministic and the sensor draws
+are independent given the states. Expanding the entropies gives
+
+$$
+I_\pi(X;Y_1)+I_\pi(X;Y_2)-I_\pi(X;Y_1,Y_2)
+= I_\pi(Y_1;Y_2).
+$$
+
+The four excesses in plan order are 0.032406, 0.030959, 0.029205
+and 0.030934 nats. With dependent reports given $X$, the right side
+would also subtract $I_\pi(Y_1;Y_2\mid X)$, so the sign could change.
+
+Normalizing each fixed log preference vector adds
 the same constant to every plan cost. The plan probabilities are unchanged.
 This convention permits negative costs. It evaluates expected free energy
 at a fixed forecast and leaves generalized free energy outside the example.
@@ -101,7 +118,7 @@ for plans 0 and 3 cancel and $D$ is positive. The remaining ratio is
 $Q_\gamma(1)/Q_\gamma(2)=(2/3)e^{(c-b)\gamma}>1$ there. Bisection
 locates the unique action tie near 21.475044. Between these switching
 points the two decision rules disagree. At either endpoint one rule
-ties. Use the unrounded probabilities to reproduce the thresholds.
+ties. Use the unrounded costs and priors to reproduce the thresholds.
 
 The [regression test](test_policy_marginals.py) checks the four costs,
 the unit-precision consumer values, the marginal equality, the plan
