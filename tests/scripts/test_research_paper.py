@@ -49,6 +49,64 @@ def cli(paper, *args):
     )
 
 
+IDENTITY = {
+    "author": "Daniel Ari Friedman",
+    "affiliation": "Active Inference Institute",
+    "orcid": "0000-0001-6232-9096",
+}
+
+
+def set_byline(manuscript, **settings):
+    path = manuscript / "config.yaml"
+    path.write_text(yaml.safe_dump({**yaml.safe_load(path.read_text()), **settings}))
+
+
+@pytest.mark.needs_pandoc
+def test_named_coauthors_preserve_order(manuscript):
+    set_byline(manuscript, author=["A. Garcia", "B. Chen"])
+    result = cli(manuscript, "check")
+    assert result.returncode == 0, result.stderr
+    assert json.loads(result.stdout)["authors"] == [
+        {"name": "A. Garcia"},
+        {"name": "B. Chen"},
+    ]
+
+
+@pytest.mark.parametrize(
+    "settings",
+    [
+        {"author": IDENTITY["affiliation"]},
+        {"affiliation": "Institute"},
+        {"author": ["A", "B"], "orcid": IDENTITY["orcid"]},
+        {**IDENTITY, "orcid": "0000-0001-6232-9097"},
+        {**IDENTITY, "affiliation": " "},
+        {**IDENTITY, "author": "A. Garcia\nB. Chen"},
+    ],
+)
+def test_reject_ambiguous_byline(manuscript, settings):
+    set_byline(manuscript, **settings)
+    result = cli(manuscript, "check")
+    assert result.returncode == 1 and "byline" in result.stderr
+
+
+def verify_byline(out, html, pdf):
+    author, institute, orcid = IDENTITY.values()
+    assert f'<meta name="author" content="{author}"' in html
+    assert f'<meta name="citation_author_institution" content="{institute}"' in html
+    assert f'<meta name="citation_author" content="{institute}"' not in html
+    assert f"https://orcid.org/{orcid}" in html
+    assert author in pdf and institute in pdf and orcid in pdf
+    info = subprocess.check_output(["pdfinfo", out / "paper.pdf"], text=True)
+    assert (
+        next(
+            line.split(":", 1)[1].strip()
+            for line in info.splitlines()
+            if line.startswith("Author:")
+        )
+        == author
+    )
+
+
 @pytest.mark.needs_pandoc
 def test_check_records_sources_and_hydrates_variables(manuscript):
     result = cli(manuscript, "check")
@@ -119,6 +177,7 @@ def test_duplicate_section_number_fails(manuscript):
 def test_build_offline_formats_and_leave_previous_build_on_failure(
     manuscript, tmp_path
 ):
+    set_byline(manuscript, **IDENTITY)
     out = tmp_path / "output"
     result = cli(manuscript, "build", "--out", str(out))
     assert result.returncode == 0, result.stderr
@@ -135,6 +194,7 @@ def test_build_offline_formats_and_leave_previous_build_on_failure(
     text = subprocess.check_output(["pdftotext", out / "paper.pdf", "-"], text=True)
     assert "We counted 2 bins" in text
     assert "Counting" in text
+    verify_byline(out, html, text)
     (manuscript / "references.bib").write_text("")
     assert cli(manuscript, "build", "--out", str(out)).returncode != 0
     assert (out / "manifest.json").read_bytes() == before
@@ -208,6 +268,7 @@ def test_reject_bad_pages(manuscript, case):
 def test_template_pdf_and_html_order(manuscript, tmp_path):
     pages = add_pages(manuscript)
     configure(manuscript, pages)
+    set_byline(manuscript, **IDENTITY)
     out = tmp_path / "illustrated"
     result = cli(manuscript, "build", "--out", str(out))
     assert result.returncode == 0, result.stderr
@@ -217,6 +278,7 @@ def test_template_pdf_and_html_order(manuscript, tmp_path):
     assert len(leaves) - 1 == record["template"]["pages"]
     assert "Counting two bins" in leaves[0]
     html = (out / "index.html").read_text()
+    verify_byline(out, html, leaves[0])
     for index, page in enumerate(pages[1:], 1):
         assert page["heading"] in leaves[index]
         assert page["alt"] in leaves[index]
