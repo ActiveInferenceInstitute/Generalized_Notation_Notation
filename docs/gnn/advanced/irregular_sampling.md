@@ -58,7 +58,7 @@ np.testing.assert_allclose(regular.Q, [[1 / 96, 1 / 16], [1 / 16, 1 / 2]])
 ## Preserve the observation protocol
 
 - The prior is defined at the first timestamp. Strictly increasing timestamps determine the gaps.
-- The measurement matrix has one row per timestamp and one column per channel. All entries must be finite. A false mask entry omits that channel. The middle zero in the example is a placeholder.
+- The measurement matrix has one row per timestamp and one column per channel. All entries must be finite. A false mask entry omits that channel. The filter ignores the middle zero because its mask entry is false. Replacing it with any other finite value leaves the estimate unchanged.
 - When only some channels are observed, select the matching rows of $H$ and the principal submatrix of $R$. A missing row adds no observation log density. The schedule is treated as fixed. Informative missingness needs a model of the reporting process.
 - The model assumes a constant drift and diffusion, independent increments and additive Gaussian sensor errors. It has no control input. The prior and sensor covariances must be positive definite. The backward pass requires nonsingular predicted state covariances.
 - `regular_spec` returns an in-memory parameter mapping for one fixed interval. It checks the native extractor’s stronger requirement of positive definite sampled process noise. It does not serialize an irregular schedule or add a renderer. The [oscillator example](../../../input/gnn_files/continuous/damped_oscillator_bias.md) keeps its declared discrete update.

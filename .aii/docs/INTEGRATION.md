@@ -50,7 +50,7 @@
 | `CITATION.cff` | `citation` | Machine-readable citation metadata. |
 | `tests` | `test` | Test suite. |
 | `docs` | `doc` | Documentation tree. |
-| `manuscript` | `publication` | Manuscript sources and artifacts. |
+| `docs/manuscript` | `publication` | Manuscript sources and artifacts. |
 | `CHANGELOG.md` | `doc` | Changelog. |
 
 ## Portable tasks
