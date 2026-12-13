@@ -134,12 +134,9 @@
 % Keep code readable without relying on the syntax highlighter's hue choices.
 \providecommand{\GNNcode}[1]{\textcolor{GNNInk}{#1}}
 \providecommand{\GNNkey}[1]{\textcolor{GNNAccent}{\textbf{#1}}}
-% Contents listing: article.cls prefixes every \l@section entry with
-% \addvspace{1.0em}, which across ten sections costs about ten lines and pushed
-% the ~40-entry listing one line past page 2 — leaving a third sheet carrying a
-% single "10 References" line. Tighten that inter-section gap for the duration
-% of \tableofcontents only, inside a group, so body spacing is untouched and no
-% entry is dropped (reducing \tocdepth would have hidden 29 real subsections).
+% Keep all three heading levels on page 6 after the five atlas plates.
+% Only the contents list uses tighter leading and reduced section gaps.
+% The atlas check verifies that the manuscript abstract starts on page 7.
   \providecommand{\addvspace}[1]{\vskip 2\p@}%
 % Document metadata. config.yaml declares a subtitle and a keyword list, and
 % the producer emits both as tokens, but the template's \hypersetup writes only
@@ -329,9 +326,11 @@ candidate dependencies. Attribute any difference to the first stage at
 which a recorded intermediate changes.
 \end{frame}
 
+\subsection{A minimal run from a clean
+checkout}\label{a-minimal-run-from-a-clean-checkout}
+
 \begin{frame}[fragile,allowframebreaks]{A minimal run from a clean
 checkout}
-\protect\phantomsection\label{a-minimal-run-from-a-clean-checkout}
 A bounded smoke run parses and validates the discrete examples. From the
 GNN checkout, install the locked development environment and select the
 parsing, type-checking, and validation stages:
@@ -410,9 +409,31 @@ sec.~3: same pipeline, same steps, per-kind
 rendering and execution reach.
 \end{frame}
 
+\begin{frame}[fragile,allowframebreaks]{Replaying the irregular
+observation example}
+\protect\phantomsection\label{replaying-the-irregular-observation-example}
+The calculation in sec.~5.2 uses the analysis
+module \breaktt{src/gnn/analysis/linear\_diffusion.py}. With SciPy
+installed in the development environment, run
+
+\begin{Shaded}
+\begin{Highlighting}[]
+\ExtensionTok{uv}\NormalTok{ run }\AttributeTok{{-}{-}frozen} \AttributeTok{{-}{-}no{-}sync}\NormalTok{ python }\AttributeTok{{-}m}\NormalTok{ pytest tests/analysis/test\_linear\_diffusion.py }\AttributeTok{{-}q}
+\end{Highlighting}
+\end{Shaded}
+
+The accompanying guide \breaktt{docs/gnn/advanced/irregular\_sampling.md}
+gives the inputs and the expected scalar update. The interactive example
+in the same directory evaluates the closed form. Vary the sign of the
+final reading and check that the smoothed mean changes sign while its
+variance stays fixed.
+\end{frame}
+
+\subsection{Checking declarations, translations and
+execution}\label{checking-declarations-translations-and-execution}
+
 \begin{frame}[fragile,allowframebreaks]{Checking declarations,
 translations and execution}
-\protect\phantomsection\label{checking-declarations-translations-and-execution}
 GNN provides strict gates with distinct verification scopes. The
 model-family acceptance gate runs the selected manifest families and
 evaluates their declared acceptance profiles; its receipt must record
@@ -490,9 +511,11 @@ Ruff linter over \texttt{src} and \texttt{scripts}, and the broader
 documentation, type, and security checks for a full pre-commit gate.
 \end{frame}
 
+\subsection{Rebuilding the manuscript from a recorded
+revision}\label{rebuilding-the-manuscript-from-a-recorded-revision}
+
 \begin{frame}[fragile,allowframebreaks]{Rebuilding the manuscript from a
 recorded revision}
-\protect\phantomsection\label{rebuilding-the-manuscript-from-a-recorded-revision}
 The producer derives repository counts and capability claims from
 tracked files at the current commit. It writes the token map and table
 claim ledger under \texttt{output/data/}. The template invokes that
@@ -596,15 +619,17 @@ than failing the build.
 
 Because the variables file is regenerated before rendering, the counts
 in the rendered PDF track the repository state at the commit recorded in
-\breaktt{output/data/manuscript\_variables.json} (\texttt{2b527ac14}): a
-code change that alters, for example, the test inventory (790 test
-files, 8057 test functions) propagates into the prose on the next
+\breaktt{output/data/manuscript\_variables.json} (\texttt{a6eb572f0}): a
+code change that alters, for example, the test inventory (791 test
+files, 8069 test functions) propagates into the prose on the next
 regeneration without any manual editing.
 \end{frame}
 
+\subsection{What to preserve with a reported
+result}\label{what-to-preserve-with-a-reported-result}
+
 \begin{frame}[fragile,allowframebreaks]{What to preserve with a reported
 result}
-\protect\phantomsection\label{what-to-preserve-with-a-reported-result}
 \begin{itemize}
 \tightlist
 \item

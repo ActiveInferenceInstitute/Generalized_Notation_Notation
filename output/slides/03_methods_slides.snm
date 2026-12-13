@@ -6,5 +6,8 @@
 \beamer@slide {when-a-recorded-choice-is-evidence}{28}
 \beamer@slide {what-a-runtime-receipt-can-establish}{32}
 \beamer@slide {comparing-a-filter-with-a-trajectory-sampler}{36}
-\beamer@slide {fig:orchestration}{40}
-\beamer@slide {processing-large-collections-in-bounded-batches}{50}
+\beamer@slide {sec:irregular_sampling}{37}
+\beamer@slide {eq:diffusion}{37}
+\beamer@slide {eq:diffusion_composition}{38}
+\beamer@slide {fig:orchestration}{42}
+\beamer@slide {processing-large-collections-in-bounded-batches}{52}

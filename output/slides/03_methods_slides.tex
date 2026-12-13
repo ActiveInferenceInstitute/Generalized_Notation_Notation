@@ -111,12 +111,9 @@
 % Keep code readable without relying on the syntax highlighter's hue choices.
 \providecommand{\GNNcode}[1]{\textcolor{GNNInk}{#1}}
 \providecommand{\GNNkey}[1]{\textcolor{GNNAccent}{\textbf{#1}}}
-% Contents listing: article.cls prefixes every \l@section entry with
-% \addvspace{1.0em}, which across ten sections costs about ten lines and pushed
-% the ~40-entry listing one line past page 2 — leaving a third sheet carrying a
-% single "10 References" line. Tighten that inter-section gap for the duration
-% of \tableofcontents only, inside a group, so body spacing is untouched and no
-% entry is dropped (reducing \tocdepth would have hidden 29 real subsections).
+% Keep all three heading levels on page 6 after the five atlas plates.
+% Only the contents list uses tighter leading and reduced section gaps.
+% The atlas check verifies that the manuscript abstract starts on page 7.
   \providecommand{\addvspace}[1]{\vskip 2\p@}%
 % Document metadata. config.yaml declares a subtitle and a keyword list, and
 % the producer emits both as tokens, but the template's \hypersetup writes only
@@ -858,6 +855,49 @@ sample sizes and Monte Carlo error. A deterministic floating-point
 tolerance alone cannot judge that comparison.
 \end{frame}
 
+\begin{frame}[allowframebreaks]{Changing the observation schedule
+without changing the process}
+\protect\phantomsection\label{sec:irregular_sampling}
+A position sensor can fall silent while the object continues to move. We
+need to specify what happens between readings before we can ask how an
+estimate changes with the sampling schedule. Consider a passive linear
+process \(dx=Mx\,dt+L\,dB\), where \(B\) is standard Brownian motion and
+\(W=LL^\top\). For a gap \(h\), integrating the dynamics gives the
+transition matrix and process covariance (Van Loan 1978; Särkkä and
+Solin 2019)
+
+\begin{equation}\protect\phantomsection\label{eq:diffusion}{F_h=\exp(Mh),\qquad Q_h=\int_0^h \exp(Ms) W \exp(M^\top s)\,ds .}\end{equation}
+
+The upper blocks of the matrix exponential of
+\(h\left(\begin{smallmatrix}M&W\\0&-M^\top\end{smallmatrix}\right)\) are
+\(F_h\) and a matrix \(U_h\) satisfying \(Q_h=U_hF_h^\top\). For long
+gaps a stable physical process may still have a rapidly growing inverse
+flow in the lower block. The analysis routine evaluates the exponential
+on a shorter interval, then repeatedly doubles the transition.
+Independent increments imply the more general composition law
+
+\end{frame}
+
+\begin{frame}[allowframebreaks]{Changing the observation schedule
+without changing the process}
+\begin{equation}\protect\phantomsection\label{eq:diffusion_composition}{F_{a+b}=F_bF_a,\qquad Q_{a+b}=F_b Q_a F_b^\top+Q_b .}\end{equation}
+
+The first noise increment evolves during the second interval. Adding the
+two covariances directly discards this effect. The routine takes \(M\)
+and \(W\) as explicit inputs. The Euler step of the earlier oscillator
+example remains a discrete model with its own declared covariance.
+
+For measurements at increasing times, we apply eq.~2 with
+the sampled transition for each gap. A fixed observation mask selects
+rows of the observation matrix and the corresponding principal submatrix
+of the sensor covariance. With no reading, the prediction becomes the
+filtered distribution. A backward pass then conditions earlier states on
+the subsequent data (Rauch et al. 1965). This analysis assumes that the
+schedule itself carries no information about the state. A detector that
+stops reporting when a signal crosses a threshold would require a
+different likelihood.
+\end{frame}
+
 \subsection{Recording long runs, checkpoints and
 recovery}\label{recording-long-runs-checkpoints-and-recovery}
 
@@ -994,7 +1034,7 @@ revisions}\label{binding-manuscript-claims-to-source-revisions}
 source revisions}
 Every count reported in this manuscript is emitted by the producer
 \breaktt{scripts/z\_generate\_manuscript\_variables.py} from the
-repository state at commit \texttt{2b527ac14}, not typed by hand. The
+repository state at commit \texttt{a6eb572f0}, not typed by hand. The
 producer reads that commit's source surfaces directly --- the step
 modules, the source tree, the model-family manifest, and the framework
 registry --- together with the project's maintained ledgers, notably the

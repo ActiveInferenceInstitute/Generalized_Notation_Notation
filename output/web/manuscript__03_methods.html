@@ -1323,6 +1323,52 @@ href="index.html#ref-sarkka2023" role="doc-biblioref">Särkkä and Svensson
 2023</a>)</span>. For posterior draws, include effective sample sizes
 and Monte Carlo error. A deterministic floating-point tolerance alone
 cannot judge that comparison.</p>
+<h3 data-number="4.4.3" id="sec:irregular_sampling"><span
+class="header-section-number">4.4.3</span> Changing the observation
+schedule without changing the process</h3>
+<p>A position sensor can fall silent while the object continues to move.
+We need to specify what happens between readings before we can ask how
+an estimate changes with the sampling schedule. Consider a passive
+linear process <span class="math inline">\(dx=Mx\,dt+L\,dB\)</span>,
+where <span class="math inline">\(B\)</span> is standard Brownian motion
+and <span class="math inline">\(W=LL^\top\)</span>. For a gap <span
+class="math inline">\(h\)</span>, integrating the dynamics gives the
+transition matrix and process covariance <span class="citation"
+data-cites="vanloan1978 sarkkasolin2019">(<a href="index.html#ref-vanloan1978"
+role="doc-biblioref">Van Loan 1978</a>; <a href="index.html#ref-sarkkasolin2019"
+role="doc-biblioref">Särkkä and Solin 2019</a>)</span></p>
+<p><span id="eq:diffusion"><span
+class="math display">\[F_h=\exp(Mh),\qquad Q_h=\int_0^h \exp(Ms) W
+\exp(M^\top s)\,ds .\qquad{(17)}\]</span></span></p>
+<p>The upper blocks of the matrix exponential of <span
+class="math inline">\(h\left(\begin{smallmatrix}M&amp;W\\0&amp;-M^\top\end{smallmatrix}\right)\)</span>
+are <span class="math inline">\(F_h\)</span> and a matrix <span
+class="math inline">\(U_h\)</span> satisfying <span
+class="math inline">\(Q_h=U_hF_h^\top\)</span>. For long gaps a stable
+physical process may still have a rapidly growing inverse flow in the
+lower block. The analysis routine evaluates the exponential on a shorter
+interval, then repeatedly doubles the transition. Independent increments
+imply the more general composition law</p>
+<p><span id="eq:diffusion_composition"><span
+class="math display">\[F_{a+b}=F_bF_a,\qquad Q_{a+b}=F_b Q_a
+F_b^\top+Q_b .\qquad{(18)}\]</span></span></p>
+<p>The first noise increment evolves during the second interval. Adding
+the two covariances directly discards this effect. The routine takes
+<span class="math inline">\(M\)</span> and <span
+class="math inline">\(W\)</span> as explicit inputs. The Euler step of
+the earlier oscillator example remains a discrete model with its own
+declared covariance.</p>
+<p>For measurements at increasing times, we apply eq. <a
+href="manuscript__02_system_context.html#eq:filter">2</a> with the sampled transition for each gap. A
+fixed observation mask selects rows of the observation matrix and the
+corresponding principal submatrix of the sensor covariance. With no
+reading, the prediction becomes the filtered distribution. A backward
+pass then conditions earlier states on the subsequent data <span
+class="citation" data-cites="rauch1965">(<a href="index.html#ref-rauch1965"
+role="doc-biblioref">Rauch et al. 1965</a>)</span>. This analysis
+assumes that the schedule itself carries no information about the state.
+A detector that stops reporting when a signal crosses a threshold would
+require a different likelihood.</p>
 <h2 data-number="4.5"
 id="recording-long-runs-checkpoints-and-recovery"><span
 class="header-section-number">4.5</span> Recording long runs,
@@ -1389,7 +1435,7 @@ class="header-section-number">4.7</span> Binding manuscript claims to
 source revisions</h2>
 <p>Every count reported in this manuscript is emitted by the producer
 <code>scripts/z_generate_manuscript_variables.py</code> from the
-repository state at commit <code>2b527ac14</code>, not typed by hand.
+repository state at commit <code>a6eb572f0</code>, not typed by hand.
 The producer reads that commit’s source surfaces directly — the step
 modules, the source tree, the model-family manifest, and the framework
 registry — together with the project’s maintained ledgers, notably the
