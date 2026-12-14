@@ -27,6 +27,9 @@ evidence, exact dyadic literals, H3 locality and notation-declared metadata.
 The `test_homeward_export` parameter IDs select each reference, habit, cue,
 movement or preference case independently. The two odor laws have exact
 checks for the first observation, a tie, unsupported cues and the next prior.
+The fixed cue sequence in `test_homeward_shared_cues_diverge_at_step_nine`
+checks that matching first posteriors can separate under later observations.
+Keep the prior, observations and intervening actions identical across filters.
 The state-ID controls reject duplicates, mixed resolutions and uppercase IDs.
 The 1/64 denominator bound applies to the reference. A custom
 combination of two independent cues can have denominator 4,096.

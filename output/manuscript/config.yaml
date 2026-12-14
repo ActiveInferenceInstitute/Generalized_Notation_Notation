@@ -39,7 +39,7 @@ keywords:
 metadata:
   documentclass: "extarticle"
   fontsize: "9pt"
-  geometry: "margin=2cm"
+  geometry: "left=10mm,right=10mm,top=20mm,bottom=20mm"
   license: "CC-BY-4.0"
   language: "en"
 

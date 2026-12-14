@@ -1,4 +1,4 @@
-This is XeTeX, Version 3.141592653-2.6-0.999998 (TeX Live 2026) (preloaded format=xelatex 2026.11.6)  13 DEC 2026 13:55
+This is XeTeX, Version 3.141592653-2.6-0.999998 (TeX Live 2026) (preloaded format=xelatex 2026.11.6)  14 DEC 2026 08:28
 entering extended mode
  %&-line parsing enabled.
 **_combined_manuscript.tex
@@ -715,14 +715,14 @@ LaTeX Font Info:    ... okay on input line 381.
 * layout: <same size as paper>
 * layoutoffset:(h,v)=(0.0pt,0.0pt)
 * modes:
-* h-part:(L,W,R)=(56.9055pt, 500.484pt, 56.9055pt)
+* h-part:(L,W,R)=(28.45274pt, 557.38951pt, 28.45274pt)
 * v-part:(T,H,B)=(56.9055pt, 681.15898pt, 56.9055pt)
 * \paperwidth=614.295pt
 * \paperheight=794.96999pt
-* \textwidth=500.484pt
+* \textwidth=557.38951pt
 * \textheight=681.15898pt
-* \oddsidemargin=-15.36449pt
-* \evensidemargin=-15.36449pt
+* \oddsidemargin=-43.81725pt
+* \evensidemargin=-43.81725pt
 * \topmargin=-52.36449pt
 * \headheight=12.0pt
 * \headsep=25.0pt
@@ -1129,20 +1129,19 @@ LaTeX Font Info:    Font shape `TU/latinmodern-math.otf(3)/m/n' will be
 LaTeX Font Info:    Font shape `TU/latinmodern-math.otf(3)/m/n' will be
 (Font)              scaled to size 4.49951pt on input line 575.
  [9] [10] [11] [12] [13]
-Underfull \hbox (badness 1038) in paragraph at lines 1137--1155
-[]\TU/lmr/m/n/9 The continuous canonical is \TU/lmtt/m/n/9 input/gnn_files/continuous/continuous_navigation.md \TU/lmr/m/n/9 (eq. [][]3[][] through eq. [][]7[][]). Its
+Underfull \hbox (badness 1852) in paragraph at lines 1149--1167
+[]\TU/lmr/m/n/9 The composed kinds show their structure in their key names. \TU/lmtt/m/n/9 input/gnn_files/multiagent/stigmergic_swarm.md \TU/lmr/m/n/9 declares
  []
 
-[14]
 File: ../figures/gnn_pipeline_dag.png Graphic file (type bmp)
 <../figures/gnn_pipeline_dag.png>
- [15]
+[14]
 File: ../figures/gnn_triple_play.png Graphic file (type bmp)
 <../figures/gnn_triple_play.png>
- [16] [17] [18] [19]
+ [15] [16] [17] [18]
 File: ../figures/gnn_backend_capability_matrix.png Graphic file (type bmp)
 <../figures/gnn_backend_capability_matrix.png>
- [20] [21] [22]
+ [19] [20] [21] [22]
 File: ../figures/gnn_orchestration.png Graphic file (type bmp)
 <../figures/gnn_orchestration.png>
  [23] [24] [25] [26] [27]
@@ -1163,22 +1162,21 @@ File: ../figures/gnn_atlas_conditioning.png Graphic file (type bmp)
 <../figures/gnn_atlas_conditioning.png>
 File: ../figures/gnn_atlas_landscape.png Graphic file (type bmp)
 <../figures/gnn_atlas_landscape.png>
- [40] [41]
 File: ../figures/gnn_atlas_information.png Graphic file (type bmp)
 <../figures/gnn_atlas_information.png>
- [42] [43] [44] [45] (./_combined_manuscript.bbl [46]) [47] (./_combined_manuscript.aux)
+ [40] [41] [42] [43] [44] [45] [46] (./_combined_manuscript.bbl [47]) [48] (./_combined_manuscript.aux)
  ***********
 LaTeX2e <2026-11-01>
 L3 programming layer <2026-09-09>
  ***********
  )
 Here is how much of TeX's memory you used:
- 25554 strings out of 469594
- 481271 string characters out of 5461176
- 1116313 words of memory out of 5000000
- 54324 multiletter control sequences out of 15000+600000
+ 25557 strings out of 469594
+ 481320 string characters out of 5461176
+ 1118548 words of memory out of 5000000
+ 54327 multiletter control sequences out of 15000+600000
  643752 words of font info for 164 fonts, out of 8000000 for 9000
  36 hyphenation exceptions out of 8191
- 90i,11n,114p,1648b,584s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 90i,11n,114p,1648b,684s stack positions out of 10000i,1000n,20000p,200000b,200000s
 
-Output written on _combined_manuscript.pdf (47 pages).
+Output written on _combined_manuscript.pdf (48 pages).
