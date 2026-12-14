@@ -15,3 +15,7 @@
 | AILM delivery | Separate an installed compatibility probe, optional GNN conformance, native formal gate, and publication acceptance. Check version parity across package, citation and manuscript configuration where the release checklist calls for it. [AILM release checklist](https://github.com/ActiveInferenceInstitute/active_inference_language_model/blob/4362573bdd4f6738f06b634a0e70f180d3b8062d/docs/method/release_checklist.md) |
 
 Repeat the affected check under a proposed pin only in an isolated candidate environment. Keep parser output, native conformance, numerical replay, supported Python/platform combinations and publication eligibility in separate result columns. Read any skip or optional backend result. A runtime carries each consumer's actual version constraints and lock, including Julia or Lean where declared.
+
+## Compare an old model through a new consumer
+
+Freeze one valid previously shipped model, its previously observed output, and the current native gate. Change only the proposed consumer installation first. Compare exact record identities before comparing numerical values. Then try a known unsupported layout to confirm that the consumer still refuses it. Separate a new backend default, a rejected input, and an output delta within tolerance in the report.
