@@ -13,3 +13,7 @@ uv run --frozen --no-sync gnn validate input/gnn_files/discrete/actinf_pomdp_age
 ```
 
 Use `gnn validate --strict` on the user model after the fixture. Put only intended files in the input directory for a multi-file check. For the parser and type-checker pipeline, choose an isolated output directory and select steps `3,5` as in the GNN course lab. Retain the report and the exact exit status. [GNN quickstart](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/blob/574a43ed25670d52e1e6c0a8418ab25cb2f47041/docs/quickstart.md) · [GNN syntax](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/blob/574a43ed25670d52e1e6c0a8418ab25cb2f47041/docs/gnn/gnn_syntax.md) · [Downstream adoption](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/blob/574a43ed25670d52e1e6c0a8418ab25cb2f47041/docs/gnn/integration/downstream_adoption.md)
+
+## Separate parser success from an executable model
+
+Pair a strict-parser pass with a documented backend that accepts fewer constructs or requires a particular array shape. Record parser and backend admission as two checks. Preserve the native diagnostic from a wrong axis or unsupported field, and stop before running the backend if its documented requirements are unmet.
