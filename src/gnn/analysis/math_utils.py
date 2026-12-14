@@ -1,9 +1,8 @@
 """
 Active Inference mathematical utility functions.
 
-Provides Shannon entropy, KL divergence, variational free energy,
-expected free energy, information gain, and comprehensive Active Inference
-metrics analysis.
+Provides Shannon entropy, KL divergence, historical energy approximations,
+information gain and Active Inference metrics. See finite_energy for strict costs.
 
 Extracted from post_simulation.py for maintainability.
 """
@@ -77,21 +76,11 @@ def compute_variational_free_energy(
     A_matrix: np.ndarray,
     prior: Optional[np.ndarray] = None,
 ) -> float:
-    """
-    Compute variational free energy: F = E_q[ln q(s)] - E_q[ln p(o,s)]
+    """Historical approximation retained for numerical compatibility.
 
-    The variational free energy consists of:
-    - Energy: -E_q[ln p(o|s)] - E_q[ln p(s)]
-    - Entropy: -E_q[ln q(s)]
-
-    Args:
-        observations: Current observations
-        beliefs: Current belief distribution over states q(s)
-        A_matrix: Observation likelihood matrix p(o|s)
-        prior: Prior distribution p(s), defaults to uniform
-
-    Returns:
-        Variational free energy value
+    For admitted shapes this sums log probabilities over every reading.
+    Observation values do not select a row. Use
+    :func:`gnn.analysis.observed_vfe` for a specific observed index.
     """
     q_s = np.asarray(beliefs, dtype=np.float64)
     if q_s.size == 0:
@@ -139,25 +128,11 @@ def compute_expected_free_energy(
     policy: int,
     horizon: int = 1,
 ) -> float:
-    """
-    Compute expected free energy G for a given policy.
+    """Historical policy score retained for numerical compatibility.
 
-    G = E_pi[D_KL(q(o|pi) || p(o))] + E_pi[H[p(o|s)]]
-
-    This combines:
-    - Epistemic value: Information gain about hidden states
-    - Pragmatic value: Expected utility/preference satisfaction
-
-    Args:
-        beliefs: Current belief distribution q(s)
-        A_matrix: Observation likelihood matrix p(o|s)
-        B_matrix: Transition matrix p(s'|s,a) - 3D array [s', s, a]
-        C_vector: Preference distribution (log preferences)
-        policy: Action index
-        horizon: Planning horizon (default 1)
-
-    Returns:
-        Expected free energy value
+    Adds predicted state entropy to preference cross-entropy and ignores
+    horizon. This can reverse the risk-plus-ambiguity ranking. Use
+    :func:`gnn.analysis.one_step_efe` for a one-action forecast.
     """
     q_s = np.asarray(beliefs, dtype=np.float64)
     if q_s.size == 0:

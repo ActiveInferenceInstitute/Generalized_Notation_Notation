@@ -46,6 +46,7 @@ from .analyzer import (
     visualize_cross_framework_metrics,
 )
 from .complexity import estimate_model_complexity, to_json_text
+from .finite_energy import generalized_free_energy, observed_vfe, one_step_efe
 from .post_simulation import (
     analyze_active_inference_metrics,
     analyze_execution_results,
@@ -141,6 +142,9 @@ __all__: list[Any] = [
     # Active Inference-specific statistical methods
     "compute_shannon_entropy",
     "compute_kl_divergence",
+    "observed_vfe",
+    "one_step_efe",
+    "generalized_free_energy",
     "compute_variational_free_energy",
     "compute_expected_free_energy",
     "compute_information_gain",
