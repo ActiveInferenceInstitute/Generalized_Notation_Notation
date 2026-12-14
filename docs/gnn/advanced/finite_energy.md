@@ -1,0 +1,76 @@
+# Three finite energy calculations for one meter
+
+A meter emits three possible readings from two hidden states. Given the same observation, an agent can ask how well its trial belief fits, which action to choose next, or how to score a joint choice of policies and future beliefs. Each question has a separate function in [gnn.analysis](../../../src/gnn/analysis/finite_energy.py). All three return costs in nats. Lower is better.
+
+## Which reading was observed?
+
+The [controlled instrument](https://github.com/ActiveInferenceInstitute/gnn-models/blob/e5e1e627843b9c5ebeb492c18e8912b0a99c78bc/src/gnn_models/data/controlled/controlled_observation.gnn.md) has likelihood A[reading, state] and transitions B[next state, previous state, action]. Columns sum to one, separately for every action. Its first reading occurs before any action.
+
+```python
+import numpy as np
+from gnn.analysis import generalized_free_energy, observed_vfe, one_step_efe
+
+A = np.array([[.6, .1], [.3, .2], [.1, .7]])
+B = np.array([[[.9, .2], [.4, .7]], [[.1, .8], [.6, .3]]])
+p = np.array([1/4, 3/4])
+q = np.array([2/3, 1/3])
+print([observed_vfe(o, q, p, A) for o in (0, 2)])
+```
+
+For one observed index $o$, variational free energy is
+
+$$
+F_o(q)=D_{\mathrm{KL}}(q\Vert p)-\sum_s q_s\log A_{os}.
+$$
+
+Holding the trial fixed gives **1.491655** for reading 0 and **2.037524** for reading 2. Reading 0 has probability $9/40$ and posterior $q$, so its value is exactly the surprisal. The alternative first reading 2 gives a different posterior. Its value includes a positive KL penalty.
+
+## Which action should follow reading 0?
+
+One-step expected free energy uses the predicted state law $r_u=B_u q$ and observation law $y_u=A r_u$. Supply normalized observation preferences $c$ with `preferences=` or supply finite logits with `preference_logits=`. The latter are normalized with a log softmax.
+
+$$
+G(r_u)=D_{\mathrm{KL}}(y_u\Vert c)+\sum_s r_u(s)H(A_{\cdot s})
+      =-\sum_o y_u(o)\log c_o-I_{r_u A}(S;O).
+$$
+
+```python
+c = np.full(3, 1/3)
+costs = [one_step_efe(q, A, B, u, preferences=c) for u in range(2)]
+print(costs)
+print(one_step_efe(q, A, B, 1, preference_logits=[0, 0, 0]))
+```
+
+| Action | Predicted probability of state zero | Strict cost | Historical approximation |
+| --- | ---: | ---: | ---: |
+| 0 | 11/15 | 0.910489 | 1.678527 |
+| 1 | 11/30 | 0.884991 | 1.755770 |
+
+Neutral preferences make cross-entropy constant. More mutual information makes **action 1** preferable. The [historical helpers](../../../src/gnn/analysis/math_utils.py) retain earlier numerical behavior. `compute_expected_free_energy` adds predicted state entropy to preference cross-entropy, favoring action 0 here. `compute_variational_free_energy` aggregates all readings, giving 4.484731 in both trials. Use the strict functions explicitly for new finite calculations. Existing pipeline outputs have not been migrated.
+
+## Which policy and future belief are being evaluated?
+
+This [finite convention](https://github.com/ActiveInferenceInstitute/fep_formal/blob/92b75286483c13af0cbede81aedf458eb6488086/specs/mathematical-foundations/EnergyFunctionals.lean) uses one action per policy, policy weights $w$, policy prior $h$, a shared observed term and one future candidate $b_u$ per action. Its generalized functional is
+
+$$
+\mathcal F=F_o(q)+D_{\mathrm{KL}}(w\Vert h)
+ +\sum_u w_u\left[D_{\mathrm{KL}}(b_u\Vert r_u)+G(b_u)\right].
+$$
+
+```python
+future = np.stack([B[:, :, u] @ q for u in range(2)])
+print(generalized_free_energy(
+    0, q, p, A, B, policy_weights=[2/3, 1/3], policy_prior=[1/2, 1/2],
+    future_beliefs=future, preferences=c,
+))
+```
+
+Here $b_u=r_u$ removes the future KL penalty. The full cost is **2.450277**. Policy weights and current belief happen to have the same entries in this example. They describe different random variables.
+
+## What inputs are admissible?
+
+Use nonempty, finite, real arrays and zero-based integer indices. Beliefs, priors, policy weights and preferences are vectors. Future candidates have shape [action, state]. Probability entries must lie in the unit interval with absolute sum tolerance $10^{-12}$. Preserve the stated axes even for one action. A stochastic transpose of a square array may pass numerical validation, so verify axis identities at extraction.
+
+The functions reject missing preference support for a possible outcome, impossible evidence and positive trial mass outside the relevant support. Zero-mass terms contribute zero. Zero-weight policies still require normalized candidate rows. No clipping, smoothing or unrequested normalization is applied. A second step, a masked observation or a controlled observation channel requires a separately specified model.
+
+Run the [regressions](../../../tests/analysis/test_finite_energy.py) with `uv run --extra dev python -m pytest tests/analysis/test_finite_energy.py -q --no-cov`.
