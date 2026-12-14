@@ -6,7 +6,7 @@ The [clocked detector](../gnn/advanced/clocked_detector.md) and its [finite GNN 
 
 The [threshold guide](../gnn/advanced/threshold_observations.md) and [interactive experiments](../gnn/advanced/threshold_observations.html) explore when silence is informative, when a second instrument helps and how plan probabilities imply action probabilities.
 
-The [Homeward example](../other/geo_infer/cascadia_river_homing.md#when-identical-posteriors-separate) explains when two filters agree on a cue, why its probability still matters and how the next state can break the agreement. The [evidence chapter](04_artifacts_and_evidence.md#sec:homeward_support) derives the condition on prior support.
+The [Homeward example](../other/geo_infer/cascadia_river_homing.md#when-identical-posteriors-separate) explains when two filters agree on a cue, why its probability still matters and how the next state can break the agreement. The [evidence chapter](04_artifacts_and_evidence.md) derives the condition on prior support.
 
 ## Read the manuscript
 
