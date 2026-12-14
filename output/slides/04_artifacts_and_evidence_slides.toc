@@ -1,11 +1,11 @@
 \beamer@sectionintoc {1}{What the implementation evidence establishes}{1}{0}{1}
-\beamer@subsectionintoc {1}{1}{What can be inferred at a time with no reading?}{4}{0}{1}
-\beamer@subsectionintoc {1}{2}{Comparing repeated and complementary measurements}{8}{0}{1}
-\beamer@subsectionintoc {1}{3}{What can a pair of individually uninformative reports reveal?}{16}{0}{1}
-\beamer@subsectionintoc {1}{4}{Can a correct observation law conceal a forecast error?}{22}{0}{1}
-\beamer@subsectionintoc {1}{5}{When do two observation models give the same posterior?}{31}{0}{1}
-\beamer@subsectionintoc {1}{6}{Where the example library exercises each backend}{35}{0}{1}
-\beamer@subsectionintoc {1}{7}{Testing semantic fidelity and numerical agreement}{46}{0}{1}
-\beamer@subsectionintoc {1}{8}{Keeping generated commentary separate from source}{56}{0}{1}
-\beamer@subsectionintoc {1}{9}{What repository counts measure}{59}{0}{1}
-\beamer@subsectionintoc {1}{10}{How to qualify a scientific claim}{66}{0}{1}
+\beamer@subsectionintoc {1}{1}{How do observation times affect state estimates?}{4}{0}{1}
+\beamer@subsectionintoc {1}{2}{Comparing repeated and complementary measurements}{11}{0}{1}
+\beamer@subsectionintoc {1}{3}{What can a pair of individually uninformative reports reveal?}{19}{0}{1}
+\beamer@subsectionintoc {1}{4}{Can a correct observation law conceal a forecast error?}{25}{0}{1}
+\beamer@subsectionintoc {1}{5}{When do two observation models give the same posterior?}{34}{0}{1}
+\beamer@subsectionintoc {1}{6}{Where the example library exercises each backend}{38}{0}{1}
+\beamer@subsectionintoc {1}{7}{Testing semantic fidelity and numerical agreement}{49}{0}{1}
+\beamer@subsectionintoc {1}{8}{Keeping generated commentary separate from source}{59}{0}{1}
+\beamer@subsectionintoc {1}{9}{What repository counts measure}{62}{0}{1}
+\beamer@subsectionintoc {1}{10}{How to qualify a scientific claim}{69}{0}{1}

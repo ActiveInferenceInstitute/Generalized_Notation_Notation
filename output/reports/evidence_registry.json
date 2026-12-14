@@ -1,17 +1,17 @@
 {
   "claim_boundary": "Compact evidence summary for manuscript validation; full fact dumps are opt-in debug output.",
-  "fact_count": 247,
+  "fact_count": 248,
   "freshness_warnings": [],
   "kind_counts": {
     "artifact": 57,
     "citation": 34,
-    "equation": 33,
+    "equation": 34,
     "figure": 27,
     "number": 57,
     "section": 32,
     "table": 7
   },
-  "omitted_fact_count": 47,
+  "omitted_fact_count": 48,
   "sample_facts": [
     {
       "active": true,
@@ -215,7 +215,7 @@
       "source_tier": "generated_metric",
       "stale": false,
       "tolerance": 0.0,
-      "value": "159666"
+      "value": "161099"
     },
     {
       "active": true,
@@ -227,7 +227,7 @@
       "source_tier": "generated_metric",
       "stale": false,
       "tolerance": 0.0,
-      "value": "1596.66"
+      "value": "1610.99"
     },
     {
       "active": true,
@@ -443,7 +443,7 @@
       "source_tier": "generated_metric",
       "stale": false,
       "tolerance": 0.0,
-      "value": "34259"
+      "value": "35692"
     },
     {
       "active": true,
@@ -455,7 +455,7 @@
       "source_tier": "generated_metric",
       "stale": false,
       "tolerance": 0.0,
-      "value": "342.59"
+      "value": "356.92"
     },
     {
       "active": true,
@@ -2195,6 +2195,18 @@
       "source_tier": "artifact",
       "stale": false,
       "tolerance": 0.0,
+      "value": "eq:ou_transition_sign"
+    },
+    {
+      "active": true,
+      "checked_at": "2026-11-27T05:07:15Z",
+      "kind": "equation",
+      "source": "docs/manuscript/04_artifacts_and_evidence.md",
+      "source_field": "",
+      "source_path": "docs/manuscript/04_artifacts_and_evidence.md",
+      "source_tier": "artifact",
+      "stale": false,
+      "tolerance": 0.0,
       "value": "eq:sign_disagreement"
     },
     {
@@ -2400,23 +2412,11 @@
       "stale": false,
       "tolerance": 0.0,
       "value": "output/figures/gnn_atlas_readout.png"
-    },
-    {
-      "active": true,
-      "checked_at": "2026-11-27T05:07:15Z",
-      "kind": "artifact",
-      "source": "filesystem",
-      "source_field": "",
-      "source_path": "output/figures/gnn_backend_capability_matrix.png",
-      "source_tier": "artifact",
-      "stale": false,
-      "tolerance": 0.0,
-      "value": "output/figures/gnn_backend_capability_matrix.png"
     }
   ],
   "schema": "template-evidence-registry-report-v1",
   "source_tiers": {
-    "artifact": 151,
+    "artifact": 152,
     "bibliography": 34,
     "claim_ledger": 5,
     "configuration": 12,
