@@ -79,3 +79,41 @@ pdftoppm -f 1 -l 6 -scale-to 1100 -png build/paper/paper.pdf build/paper/page
 ```
 
 The check validates inputs without compiling. The build stages hydrated Markdown, a bibliography and local figures in a temporary template project. It maps the cover to `paper.cover` and the four ordered sections to `paper.frontmatter`. The [isolated worker](../../scripts/research_template.py) runs the template's combined PDF renderer. SVG graphics are rasterized at 2,000 pixels wide for the PDF and embedded as vectors for HTML. Inspect the first six pages, the quantitative results, references and output hashes. The illustrated manifest adds the template revision, worker digest, page count and ordered page descriptions. A missing renderer, a dirty renderer tree or an incomplete layout stops publication. Papers without this opt-in retain the original Pandoc workflow.
+
+### Number the same equations in both editions
+
+For an illustrated paper, set `equations: aii-publish/v1` in
+`docs/manuscript/config.yaml`. Give every display a unique label and refer
+to it by that label, even when a reference appears in a different chapter.
+For example, a normalized binary distribution satisfies
+
+```markdown
+$$
+p_0 + p_1 = 1
+$$ {#eq:normalization}
+
+Applying [@eq:normalization] determines the second probability from the first.
+```
+
+The operator selects the executable outside the paper. Install this tested
+revision of [aii-publish](https://github.com/ActiveInferenceInstitute/aii-publish)
+in its own environment and run the check and build commands above.
+
+```sh
+PUBLISH="$HOME/gnn-equation-tools"
+git clone https://github.com/ActiveInferenceInstitute/aii-publish.git "$PUBLISH"
+git -C "$PUBLISH" checkout a3301c30bcf3aed71af29da657b2194d407801f4
+(cd "$PUBLISH" && uv sync --frozen)
+export AII_PUBLISH="$PUBLISH/.venv/bin/aii-publish"
+```
+
+The reader resolves variable tokens before indexing the whole paper. HTML
+uses MathML and links to numbered displays. The PDF uses native template
+numbering, with 12 mm side margins. The build compares the final LaTeX
+labels, order and numbers against the HTML index. Inspect `equations` and
+`template.equation_pages` in `manifest.json` for the mapping from a stable
+identifier to its number and physical PDF page, counting the cover as page one.
+The printed page number can differ. Each PDF destination must agree with
+the printed page label recorded by LaTeX. A missing label, unresolved reference
+or mismatch stops publication. This mode covers equations only. Papers
+without the setting keep their existing layout and tool requirements.

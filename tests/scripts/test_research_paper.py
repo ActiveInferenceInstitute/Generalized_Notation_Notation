@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import runpy
 import subprocess
 import sys
 from pathlib import Path
@@ -284,3 +285,80 @@ def test_template_pdf_and_html_order(manuscript, tmp_path):
         assert page["alt"] in leaves[index]
         assert html.index(pages[index - 1]["alt"]) < html.index(page["alt"])
     assert "We counted 2 bins" in "".join(leaves[5:])
+
+
+def with_equations(manuscript):
+    configure(manuscript, add_pages(manuscript))
+    set_byline(manuscript, **IDENTITY, equations="aii-publish/v1")
+    with (manuscript / "01_results.md").open("a") as file:
+        file.write("\n$$\np=1/2\n$$ {#eq:mass}\n\nSee [@eq:mass].\n")
+
+
+@pytest.mark.needs_pandoc
+def test_equation_tool_is_selected_only_by_the_operator(manuscript, monkeypatch):
+    with_equations(manuscript)
+    monkeypatch.delenv("AII_PUBLISH", raising=False)
+    result = cli(manuscript, "check")
+    assert result.returncode == 1
+    assert "AII_PUBLISH" in result.stderr
+
+
+@pytest.mark.needs_pandoc
+def test_equation_mode_rejects_unrecognized_configuration(manuscript):
+    set_byline(manuscript, equations="unreviewed-command")
+    result = cli(manuscript, "check")
+    assert result.returncode == 1
+    assert "equations" in result.stderr
+
+
+@pytest.mark.needs_pandoc
+def test_equation_mode_requires_the_illustrated_template(manuscript):
+    set_byline(manuscript, equations="aii-publish/v1")
+    result = cli(manuscript, "check")
+    assert result.returncode == 1
+    assert "front_matter" in result.stderr
+
+
+def test_native_equation_index_requires_matching_order_numbers_and_pages():
+    read = runpy.run_path(str(SCRIPT.with_name("research_template.py")))[
+        "equation_pages"
+    ]
+    index = [{"label": "eq:a", "number": 1}, {"label": "eq:b", "number": 2}]
+    first = r"\newlabel{eq:a}{{1}{7}{Title}{section*.6}{}}" + "\n"
+    second = r"\newlabel{eq:b}{{2}{8}{Title}{section*.7}{}}" + "\n"
+    pages = ["1"] + [str(i) for i in range(1, 9)]
+    destinations = {"equation.1": 8, "equation.2": 9}
+    assert read(first + second, index, pages, destinations) == {"eq:a": 8, "eq:b": 9}
+    for invalid in (
+        first,
+        second + first,
+        first + first,
+        first + second.replace("{2}", "{3}"),
+    ):
+        with pytest.raises(ValueError, match="HTML index"):
+            read(invalid, index, pages, destinations)
+    for target in (0, 6, 8, 10):
+        with pytest.raises(ValueError, match="destination"):
+            read(first + second, index, pages, {**destinations, "equation.2": target})
+
+
+@pytest.mark.needs_pandoc
+@pytest.mark.needs_paper_template
+@pytest.mark.needs_aii_publish
+def test_numbered_equation_in_both_editions(manuscript, tmp_path):
+    with_equations(manuscript)
+    out = tmp_path / "numbered"
+    result = cli(manuscript, "build", "--out", str(out))
+    assert result.returncode == 0, result.stderr
+    record = json.loads(result.stdout)
+    assert record["equations"] == [
+        {"kind": "equation", "label": "eq:mass", "number": 1}
+    ]
+    number = record["template"]["equation_pages"]["eq:mass"]
+    pdf = subprocess.check_output(["pdftotext", out / "paper.pdf", "-"], text=True)
+    assert "(1)" in pdf.split("\f")[number - 1]
+    assert "See eq. 1" in " ".join(pdf.split())
+    html = (out / "index.html").read_text()
+    assert html.count('id="eq:mass"') == 1
+    assert 'href="#eq:mass"' in html
+    assert "{#eq:" not in html
