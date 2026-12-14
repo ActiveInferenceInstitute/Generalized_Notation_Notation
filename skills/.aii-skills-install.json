@@ -4,24 +4,24 @@
     "aii-check-release-compatibility": {
       "LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
       "SKILL.md": "44389e52bd12fb55149c7cf7c81eceaaecf27b1e150209fef7e31128f9568133",
-      "references/consumer-checks.md": "62480244d9db2b1f8e8afcde41821b68186d1ea8e2404a9ef91827cb799e1485"
+      "references/consumer-checks.md": "9bc6becd3ddb1f3f5162fe82da224751358c1561dc7f1d6c66887f4898948949"
     },
     "aii-compare-inference": {
       "LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
       "SKILL.md": "f1257a8eed5ce27ffa994a022f11818912e6e9e635054df1c18ec8372cbeff4e",
       "references/pymdp-round-trip.md": "08f59693ed5f1a9c3a193715e009701b6f1872f0e0a85452ec1d45febf7a528a",
       "references/rxinfer-coin-flip.md": "7db74f1a489b92b808d3faac076e63501737532873fc4fa2f43bd7161c4b7a59",
-      "references/transition-axes.md": "536bbc8853e3d881bc1169bad17a6df432a48f18967dce7d698d8e7d62d5486c"
+      "references/transition-axes.md": "e79bc44dfa69b10829b90a7c89367a96b1c36712c66c9d7415a4a5d1ec7e6e63"
     },
     "aii-validate-gnn": {
       "LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
       "SKILL.md": "ab4cbaf6dc80c89816df496d029748ee17c0994b79b445438e17b18af6e2f55d",
-      "references/standalone-validation.md": "b08ea270ed73bb8c7f332e26c682ede3c90d905490644bbd8d096f8fbf899658"
+      "references/standalone-validation.md": "16bcd0d832c9b9dd824cde0ace0d253c564e1b35ddd865c9bd378e4f71eaf88b"
     },
     "aii-validate-gnn-model-record": {
       "LICENSE": "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30",
       "SKILL.md": "2fc7b615ac243ac0533e3690dbbebad911539a998e1783e0eaa77a64b00a4aa9",
-      "references/installed-reader.md": "3f2c76a910886bf3402942a4e2c0dad812b12fbb346f78ba2282c9f967e97f52"
+      "references/installed-reader.md": "d257d8afc107c1f52a01b4fdf34bea345d9e6ba413ec01f4b29bcb319c38662d"
     }
   },
   "target": "portable"
