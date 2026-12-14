@@ -18,6 +18,8 @@ src/gnn/execute/rxinfer/
 ├── rxinfer_runner.jl          # Diagnostic for unsupported TOML inputs
 ├── setup_environment.jl       # Pkg.activate() + Pkg.instantiate() (no runtime Pkg.add)
 ├── Project.toml               # Committed deps (RxInfer 6.1.0)
+├── HalfspaceNode.jl           # Checked copy of the course rule for installed tests
+├── test_models.jl             # Native numerical and diagnostic checks
 ├── Manifest.toml              # Committed lockfile
 └── src/GnnRxInferModels.jl    # Julia package holding the shared @model definitions
 ```
@@ -151,9 +153,10 @@ refusal. These consumer tests do not execute Julia or establish native inference
 
 ## RxInfer 6 migration and native verification
 
-The committed manifest resolves RxInfer **6.1.0** and ReactiveMP **7** on
-Julia **1.13.2**. Project compatibility starts at RxInfer 6.1.0 and Julia 1.10;
-the frozen native CI lane uses the manifest's Julia version. The upstream
+Julia **1.13.5** generated the [manifest](Manifest.toml) with RxInfer
+**6.1.0** and ReactiveMP **7**. Project compatibility starts at RxInfer
+6.1.0 and Julia 1.10. The [native workflow](../../../../.github/workflows/rxinfer.yml)
+runs Julia **1.13.2**. The upstream
 [v5-to-v6 migration guide](https://docs.rxinfer.com/stable/manuals/migration/v5-to-v6/)
 explains custom node/rule macros, `algorithm` replacing `meta`, and optional node
 packages. GNN's built-in Categorical, DiscreteTransition and Gaussian nodes are
@@ -168,3 +171,31 @@ joint enumeration, checks Gaussian conditioning against an independent
 information-form calculation, runs hierarchical/factored/learning inference and
 calls the trajectory example's custom rules. It does not establish every
 standalone planner, optional node package or Julia-version combination.
+
+## Verify an installed wheel
+
+Start outside the source checkout. Use an ordinary installed wheel in a
+virtual environment and put the Julia executable you intend to test on
+your path. The interpreter below locates the package through its installed
+distribution metadata.
+
+```bash
+project=$(python -I -c 'from importlib.metadata import distribution; print(distribution("generalized-notation-notation").locate_file("gnn/execute/rxinfer"))')
+julia --version
+julia --startup-file=no --project="$project" -e 'using Pkg; Pkg.instantiate()'
+julia --startup-file=no --project="$project" "$project/test_models.jl"
+```
+
+Record the actual Julia version alongside the project and manifest hashes.
+The runtime supplies some binary libraries directly. Its library versions
+can differ from those recorded by the Julia version that resolved the graph.
+The [joint filtering tests](../../../../tests/render/README.md#reproduce-the-renderer-tests)
+check the exact workflow runtime separately.
+
+The package includes a [local rule fixture](HalfspaceNode.jl) so the
+native tests can exercise the same Halfspace messages without reaching
+into a sibling checkout. The [distribution check](../../../../scripts/check_distribution_artifacts.py)
+compares this file against the [standalone course owner](../../../../docs/rxinfer/multiagent_trajectory_planning/HalfspaceNode.jl)
+inside the source distribution. The unsupported TOML check passes the
+packaged project file to the diagnostic, which checks that the file exists
+and declines inference. The full course retains its own project and data.

@@ -9,6 +9,18 @@ a resolvable wheel plan or classifier alone does not establish support.
 The ordinary source test suite has a separate Python 3.12–3.14 matrix, and
 comprehensive native coverage runs Python 3.12–3.14.
 
+## Native Julia inputs in a wheel
+
+The [distribution check](../../scripts/check_distribution_artifacts.py)
+compares the direct and rebuilt wheels with the source archive. Both
+wheels must carry the Julia projects, manifests, native test runners and
+supporting model files. The packaged Halfspace fixture must also match
+the standalone course rule. The receipt records the checked hashes in
+`native_inputs_sha256`.
+
+These hashes establish file identity. Run the [installed native checks](../../src/gnn/execute/rxinfer/README.md#verify-an-installed-wheel)
+to test the numerical results under each selected Julia runtime.
+
 ## GNN v5.3.0 Linux x86-64 base installation
 
 The [published v5.3.0 qualification](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/blob/854c4d8831c69bcf7be03c62bc3454c9f7be3147/release-qualification.json)
