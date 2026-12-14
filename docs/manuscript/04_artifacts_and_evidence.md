@@ -107,6 +107,21 @@ Use the alarm and silence history above. Set $c=1/2$ and $\beta=\ln 2$, so an al
 
 ![Posterior log odds of choosing the bypass after an alarm followed by silence. Open circles mark indifference. Filled circles compare the two forecasts at the same preference. The dotted line fixes the preference odds at two to one.](../../output/figures/gnn_atlas_readout.png){#fig:readout_choice width=98%}
 
+## When do two observation models give the same posterior? {#sec:homeward_support}
+
+A single successful comparison of state estimates can miss a difference in the sensor models. Let $p$ be a common prior on finitely many states. For one observed cue, write $a_s$ and $b_s$ for its likelihoods under the two models. Assume both normalizers $Z_a=\sum_s p_s a_s$ and $Z_b=\sum_s p_s b_s$ are positive. The posterior vectors satisfy
+
+$$
+q_a=q_b \quad\Longleftrightarrow\quad
+b_s=(Z_b/Z_a) a_s \quad\text{for every }s\text{ with }p_s>0 .
+$$ {#eq:homeward_support}
+
+To see this, equate $p_s a_s/Z_a$ and $p_s b_s/Z_b$ and cancel $p_s$ on its support. Conversely, substitution gives equality there and both posteriors vanish elsewhere. The normalizers may differ. At the exact posterior this changes variational free energy by $\ln(Z_a/Z_b)$ nats when switching from model $a$ to model $b$.
+
+The Homeward river model illustrates the support restriction in [@eq:homeward_support]. Its two initially possible cells have prior masses $3/4$ and $1/4$. For cue $1$, the reference likelihoods are $9/16$ and $3/32$. An agent with uninformative odor uses $3/16$ and $1/32$. Both agents infer $(18/19,1/19)$, yet the evidence falls from $57/128$ to $19/128$ and the free energy rises by $\ln 3$.
+
+Now fix the cue sequence $(1,4,4,0,5,4,4,4,11,7)$ and take the upstream action between observations. The exact filters in `tests/export/test_geo_infer_cascadia.py` agree through step $8$, counting from zero. At step $9$ the prior first reaches cell $9$. For the observed cue, the second likelihood is twice the first there and one third of it in the other contributing cells. The posterior mass on cell $9$ is $7/2612893$ in the reference model and $7/435488$ under uninformative odor. The comparison conditions on a prescribed sequence. It tests filtering independently of how the actions were chosen.
+
 ## Where the example library exercises each backend
 
 GNN ships a curated corpus of model families that exercise the language across the difficulty gradient from minimal parser fixtures to full multi-agent and scaling studies. The manifest registers {{GNN_FAMILY_COUNT}} families ({{GNN_FAMILY_LIST}}) across {{GNN_FAMILY_TARGET_DIR_COUNT}} target directories, and `input/gnn_files` holds {{GNN_INPUT_FAMILY_DIR_COUNT}} corpus directories containing {{GNN_EXAMPLE_COUNT}} concrete example models. The three sets are not coextensive, and the manuscript does not treat them as one. Registered in no family: {{GNN_UNREGISTERED_CORPUS_DIRS}} ({{GNN_UNREGISTERED_CORPUS_DIR_COUNT}} of the {{GNN_INPUT_FAMILY_DIR_COUNT}} corpus directories), covered in [@sec:limitations_next_steps]. {{GNN_UNSCANNED_CORPUS_NOTE}} Each family declares the simulation frameworks it is meant to drive, which is what lets the same text model fan out across the executable-model leg of the Triple Play [@gnn2023]. The families and their declared frameworks are enumerated below.
