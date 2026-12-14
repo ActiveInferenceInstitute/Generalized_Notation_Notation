@@ -48,6 +48,45 @@ print(one_step_efe(q, A, B, 1, preference_logits=[0, 0, 0]))
 
 Neutral preferences make cross-entropy constant. More mutual information makes **action 1** preferable. The [historical helpers](../../../src/gnn/analysis/math_utils.py) retain earlier numerical behavior. `compute_expected_free_energy` adds predicted state entropy to preference cross-entropy, favoring action 0 here. `compute_variational_free_energy` aggregates all readings, giving 4.484731 in both trials. Use the strict functions explicitly for new finite calculations. Existing pipeline outputs have not been migrated.
 
+## How can two uninformative reports carry information together?
+
+Let $X$ be a fair hidden bit and $Y$ an independent fair draw. The second report is $Z=X \oplus Y \oplus N$ with independent flip probability $e=P(N=1)$. Either report in isolation is fair at every state. The pair recovers $X$ through a binary symmetric channel. The ordered rows below correspond to 00, 01, 10 and 11.
+
+```python
+from gnn.analysis import one_step_efe_components
+
+e = 0.25
+pair = np.array([[1-e, e], [e, 1-e], [e, 1-e], [1-e, e]]) / 2
+hold = np.eye(2)[:, :, None]
+parts = one_step_efe_components([.5, .5], pair, hold, 0, preferences=[.25] * 4)
+print(parts.risk, parts.ambiguity, parts.total)
+print(parts.preference_surprisal, parts.mutual_information)
+```
+
+The predictive pair stays uniform. Under uniform preferences the risk stays zero. Write $h(e)$ for binary entropy in nats. Conditional entropy is $\log 2 + h(e)$, and the information is $\log 2 - h(e)$. The implementation computes information directly by averaging channel-column divergences against the predicted observation distribution. It never recovers it by subtracting two large preference costs.
+
+| Flip probability | Risk | Ambiguity | Preference surprisal | Information | Total EFE |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 0 | 0 | 0.693147 | 1.386294 | 0.693147 | 0.693147 |
+| 1/4 | 0 | 1.255482 | 1.386294 | 0.130812 | 1.255482 |
+| 1/2 | 0 | 1.386294 | 1.386294 | 0 | 1.386294 |
+
+### When can preference constraints change the ranking?
+
+Keep the separate preferences fair. Their two one-step costs sum to $\log 4$. Let each joint preference be between $1/(4U)$ and $U/4$. At $U=1.9$ and $e=1/4$, compare two admissible choices.
+
+```python
+width = 1.9
+low = 1 / width
+fixed = np.array([low, 2-low, 2-low, low]) / 4
+free = np.array([low, low, width, 4-2*low-width]) / 4
+for c_pair in (fixed, free):
+    joint = one_step_efe_components([.5, .5], pair, hold, 0, preferences=c_pair)
+    print(np.log(4) - joint.total)
+```
+
+The first example preserves both fair margins and gives a positive gap. The second allows the margins to move and gives a negative gap. Only the preferences changed. These two examples demonstrate possible rankings. The [numerical tests](../../../tests/analysis/test_efe_components.py) also check all 129 flip probabilities $i/128$ under uniform preferences. The [formal study](https://github.com/ActiveInferenceInstitute/fep_formal/issues/376) considers extrema across whole preference families. The floating-point examples alone cannot establish those extrema or distinguish exact ties near a threshold.
+
 ## Which policy and future belief are being evaluated?
 
 This [finite convention](https://github.com/ActiveInferenceInstitute/fep_formal/blob/92b75286483c13af0cbede81aedf458eb6488086/specs/mathematical-foundations/EnergyFunctionals.lean) uses one action per policy, policy weights $w$, policy prior $h$, a shared observed term and one future candidate $b_u$ per action. Its generalized functional is
