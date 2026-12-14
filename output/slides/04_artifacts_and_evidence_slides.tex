@@ -286,7 +286,7 @@ establishes}
 The sensor experiments below use stated model parameters. We give their
 derivations and test the numerical results independently. The
 implementation survey uses a different source of evidence. Its counts
-and figures come from repository artifacts at commit \texttt{aef8f9575}.
+and figures come from repository artifacts at commit \texttt{9c83526d6}.
 
 In the finite example, summing the posterior vectors with their
 predictive weights recovers the prior. In the oscillator, an independent
@@ -308,9 +308,11 @@ specified models. Establishing that a generated backend preserves it
 requires checking the same contrast after translation.
 \end{frame}
 
+\subsection{What can be inferred at a time with no
+reading?}\label{sec:missing_reading}
+
 \begin{frame}[allowframebreaks]{What can be inferred at a time with no
 reading?}
-\protect\phantomsection\label{sec:missing_reading}
 Take position \(p\) and velocity \(v\) with \(dp=v\,dt\) and
 \(dv=\sqrt{2}\,dB\). Give the two coordinates independent standard
 normal priors at time zero. The sensor observes position with
@@ -353,9 +355,11 @@ preserve the endpoint distribution by
 eq.~19.
 \end{frame}
 
+\subsection{Comparing repeated and complementary
+measurements}\label{sec:sign_plans}
+
 \begin{frame}[allowframebreaks]{Comparing repeated and complementary
 measurements}
-\protect\phantomsection\label{sec:sign_plans}
 Set \(m=T=0\) and \(s=r=1\) in eq.~20. No scheduled
 measurement leaves the mean at zero. A scheduled attempt with no alarm
 gives a posterior mean of \(-1/\sqrt{\pi}\) if delivery is reliable. At
@@ -463,9 +467,11 @@ four models each hold the instrument sequence fixed, so the comparison
 across plans remains external.
 \end{frame}
 
+\subsection{What can a pair of individually uninformative reports
+reveal?}\label{sec:paired_information}
+
 \begin{frame}[fragile,allowframebreaks]{What can a pair of individually
 uninformative reports reveal?}
-\protect\phantomsection\label{sec:paired_information}
 The joint observation in eq.~\ref{eq:sign_risk} matters even when each
 report alone is independent of the state. Consider a different finite
 instrument. Let the hidden state \(X\) and a fresh bit \(Y\) be
@@ -520,9 +526,34 @@ checks the expected cost decomposition separately from the observed and
 generalized functionals.
 \end{frame}
 
+\begin{frame}[fragile,allowframebreaks]{How can a near tie be decided
+exactly?}
+\protect\phantomsection\label{sec:exact_log_sign}
+For rational inputs, the sign in eq.~\ref{eq:pair_gap} can be decided
+without evaluating a logarithm. More generally, let \(w_i\) be rational
+coefficients and \(x_i\) positive rational numbers. Omit zero
+coefficients, including any zero-mass entropy terms. Choose a positive
+common denominator \(d\) for the coefficients and write \(k_i=dw_i\).
+Monotonicity of the logarithm gives
+
+\begin{equation}\protect\phantomsection\label{eq:exact_log_sign}{\operatorname{sgn}\left(\sum_i w_i\ln x_i\right)
+=\operatorname{sgn}\left(\prod_{k_i>0}x_i^{k_i}
+-\prod_{k_i<0}x_i^{-k_i}\right).}\end{equation}
+
+Both products are positive, with empty products equal to one. Clearing
+their denominators reduces the decision to an integer comparison. Equal
+products certify an exact tie for the specified rational model. The
+implementation in \breaktt{gnn.analysis.log\_contrast} limits the sizes
+of the integers before raising them to powers. Exceeding that budget
+leaves the comparison unresolved. The decision applies to the original
+inputs and says nothing about uncertainty in fitted probabilities.
+\end{frame}
+
+\subsection{Can a correct observation law conceal a forecast
+error?}\label{sec:clocked_forecast}
+
 \begin{frame}[allowframebreaks]{Can a correct observation law conceal a
 forecast error?}
-\protect\phantomsection\label{sec:clocked_forecast}
 Consider a reduction of sec.~4.5 that retains
 only a first-order sign chain with the correct adjacent sign
 transitions. It preserves every probability of the first two binary
@@ -650,9 +681,11 @@ one.
 
 \end{frame}
 
+\subsection{When do two observation models give the same
+posterior?}\label{sec:homeward_support}
+
 \begin{frame}[fragile,allowframebreaks]{When do two observation models
 give the same posterior?}
-\protect\phantomsection\label{sec:homeward_support}
 A single successful comparison of state estimates can miss a difference
 in the sensor models. Let \(p\) be a common prior on finitely many
 states. For one observed cue, write \(a_s\) and \(b_s\) for its
@@ -697,9 +730,11 @@ prescribed sequence. It tests filtering independently of how the actions
 were chosen.
 \end{frame}
 
+\subsection{Where the example library exercises each
+backend}\label{where-the-example-library-exercises-each-backend}
+
 \begin{frame}[fragile,allowframebreaks]{Where the example library
 exercises each backend}
-\protect\phantomsection\label{where-the-example-library-exercises-each-backend}
 GNN ships a curated corpus of model families that exercise the language
 across the difficulty gradient from minimal parser fixtures to full
 multi-agent and scaling studies. The manifest registers 9 families
@@ -862,7 +897,7 @@ deliberately sparse --- most families declare a single backend, and only
 continuous, discrete, and gridworld declare several. Read it as declared
 intent, not as profiled outcomes: the gates described below supply the
 outcomes. The matrix is generated from the two registries at commit
-aef8f9575.}]{../figures/gnn_family_framework_matrix.png}
+9c83526d6.}]{../figures/gnn_family_framework_matrix.png}
 
 \end{archiveimageframe}
 
@@ -894,7 +929,7 @@ exercises each backend}
 backend, and only continuous, discrete, and gridworld declare several.
 Read it as declared intent, not as profiled outcomes: the gates
 described below supply the outcomes. The matrix is generated from the
-two registries at commit \texttt{aef8f9575}.
+two registries at commit \texttt{9c83526d6}.
 
 \end{archivecaptionframe}
 
@@ -909,9 +944,11 @@ generators are exercised, and they are the substrate for the reliability
 gates described next.
 \end{frame}
 
+\subsection{Testing semantic fidelity and numerical
+agreement}\label{testing-semantic-fidelity-and-numerical-agreement}
+
 \begin{frame}[fragile,allowframebreaks]{Testing semantic fidelity and
 numerical agreement}
-\protect\phantomsection\label{testing-semantic-fidelity-and-numerical-agreement}
 Two command-defined gates check distinct parts of GNN's shared-source
 contract on selected family fixtures. Both live under \texttt{scripts/}
 and use the family manifest described above. Their actual source-bound
@@ -1062,9 +1099,11 @@ it is stated as a command, not as a pass count, and its pinned pair
 what makes ``interchange'' a checkable claim rather than a promise.
 \end{frame}
 
+\subsection{Keeping generated commentary separate from
+source}\label{keeping-generated-commentary-separate-from-source}
+
 \begin{frame}[fragile,allowframebreaks]{Keeping generated commentary
 separate from source}
-\protect\phantomsection\label{keeping-generated-commentary-separate-from-source}
 The LLM analysis step retains exact UTF-8 source parts, task identities,
 native responses and resumable checkpoints. Its opt-in
 \texttt{joint\_source} mode makes a final request containing the
@@ -1095,11 +1134,13 @@ The website presents retained evidence without strengthening those
 claims.
 \end{frame}
 
+\subsection{What repository counts
+measure}\label{what-repository-counts-measure}
+
 \begin{frame}[fragile,allowframebreaks]{What repository counts measure}
-\protect\phantomsection\label{what-repository-counts-measure}
 The repository's scale is itself evidence of the surface that the gates
 and pipeline cover, and it is reported in fig.~8
-directly from the tracked files at commit \texttt{aef8f9575}.
+directly from the tracked files at commit \texttt{9c83526d6}.
 
 \end{frame}
 
@@ -1115,7 +1156,7 @@ backends, render-target execution adapters, Model Context Protocol
 tools, source packages, test files, example models, and documentation
 files. Every bar is annotated with its exact value, and every value is a
 producer token read from output/data/manuscript\_variables.json at
-commit aef8f9575 --- the same token map that substitutes the prose
+commit 9c83526d6 --- the same token map that substitutes the prose
 counts. The figure-freshness suite binds the committed image digest and
 its recorded producer inputs and counts; semantic content and visual
 correctness require their own review. The two backend bars are
@@ -1140,7 +1181,7 @@ backends, render-target execution adapters, Model Context Protocol
 tools, source packages, test files, example models, and documentation
 files. Every bar is annotated with its exact value, and every value is a
 producer token read from \breaktt{output/data/manuscript\_variables.json}
-at commit \texttt{aef8f9575} --- the same token
+at commit \texttt{9c83526d6} --- the same token
 
 \end{archivecaptionframe}
 
@@ -1175,8 +1216,8 @@ surface the pipeline maintains, not as a quality measure.
 
 \begin{frame}[fragile,allowframebreaks]{What repository counts measure}
 
-The test suite comprises 797 test files containing 8125 test functions,
-exercising a source base of 835 Python files across 45 packages (249867
+The test suite comprises 798 test files containing 8132 test functions,
+exercising a source base of 836 Python files across 45 packages (249938
 lines of source). The pipeline's step modules --- the thin orchestrators
 named in tbl.~2 --- number 25, one per numbered
 step. The Model Context Protocol surface --- which exposes GNN's
@@ -1186,9 +1227,11 @@ artifacts from the rendering of figures, models, and reports are
 committed under \texttt{output/}, of which 13 are the manuscript's own.
 \end{frame}
 
+\subsection{How to qualify a scientific
+claim}\label{how-to-qualify-a-scientific-claim}
+
 \begin{frame}[fragile,allowframebreaks]{How to qualify a scientific
 claim}
-\protect\phantomsection\label{how-to-qualify-a-scientific-claim}
 A claim is manuscript-ready only when it is bound to a verifiable
 artifact. Concretely, every claim in this manuscript must rest on one of
 four support types:
