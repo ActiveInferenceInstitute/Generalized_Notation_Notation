@@ -50,16 +50,26 @@ directly, so include the locked `torch` extra alongside `dev`. The focused
 [OU example](../../docs/gnn/advanced/ou_prediction.md) needs only the JAX
 dependencies already in `dev`.
 
-The RxInfer cases also require a populated Julia project when the toolchain
-probe detects Julia. Use the Julia version recorded in the
-[manifest](../../src/gnn/execute/rxinfer/Manifest.toml). In a fresh depot
-instantiate the recorded dependencies first, then verify the imports and
-check that the project and manifest stayed unchanged.
+The joint Gaussian tests check the exact Julia version used in
+[renderer acceptance](../../.github/workflows/render-acceptance.yml).
+Put Julia **1.13.2** on `PATH`. The `julia_version` in the
+[manifest](../../src/gnn/execute/rxinfer/Manifest.toml) identifies the
+interpreter that resolved it. Using that version to run the tests can
+fail the runtime metadata assertions.
+
+Instantiate the committed RxInfer project in a fresh depot. Load all
+the modules used by the Step 12 dependency probe before running pytest.
+First compilation of the plotting and model packages can exceed the
+probe's 30-second limit. Keep the project and both lock files unchanged.
 
 ```bash
 julia --startup-file=no --project=src/gnn/execute/rxinfer -e 'using Pkg; Pkg.instantiate()'
-julia --startup-file=no --project=src/gnn/execute/rxinfer -e 'using RxInfer, Distributions, JSON'
-git diff --exit-code HEAD -- src/gnn/execute/rxinfer/Project.toml src/gnn/execute/rxinfer/Manifest.toml
+julia --startup-file=no --project=src/gnn/execute/rxinfer -e '
+    using RxInfer, JSON, Distributions, StatsBase, Plots, GnnRxInferModels
+    @assert VERSION == v"1.13.2"
+    @assert pkgversion(RxInfer) == v"6.1.0"
+'
+git diff --exit-code HEAD -- uv.lock src/gnn/execute/rxinfer/Project.toml src/gnn/execute/rxinfer/Manifest.toml
 ```
 
 A depot with the exact dependencies already installed can start at the
