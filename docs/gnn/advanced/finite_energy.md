@@ -87,6 +87,29 @@ for c_pair in (fixed, free):
 
 The first example preserves both fair margins and gives a positive gap. The second allows the margins to move and gives a negative gap. Only the preferences changed. These two examples demonstrate possible rankings. The [numerical tests](../../../tests/analysis/test_efe_components.py) also check all 129 flip probabilities $i/128$ under uniform preferences. The [formal study](https://github.com/ActiveInferenceInstitute/fep_formal/issues/376) considers extrema across whole preference families. The floating-point examples alone cannot establish those extrema or distinguish exact ties near a threshold.
 
+### Can a displayed zero establish a tie?
+
+Close to a threshold, subtracting two rounded costs can return zero or reverse a strict ranking. Start from the **rational model inputs** to decide the sign. A rational approximation of an already rounded result answers a different question.
+
+For a flip probability $e$ and joint preference ratios $x_i=4c_i$, the gap above is the sum of $\log 2$, $e\log e$, $(1-e)\log(1-e)$ and $\frac14\sum_i\log x_i$. The following input lies just below the first fixed-margin tie at this noise level.
+
+```python
+from fractions import Fraction as F
+from gnn.analysis import exact_log_sign
+
+e = F(17, 64)
+width = F(513672642067243, 281474976710656)
+low = 1 / width
+ratios = [low, 2-low, 2-low, low]
+gap = [(1, 2), (e, e), (1-e, 1-e)] + [(F(1, 4), x) for x in ratios]
+assert exact_log_sign(gap) == 1
+assert exact_log_sign([(1, 4), (-2, 2)]) == 0
+```
+
+The [exact comparator](../../../src/gnn/analysis/log_contrast.py) accepts an iterable of (coefficient, argument) pairs of Python integers and fractions. It returns $-1$, $0$ or $1$ according to the sign of the sum. The empty sum and $0\log 0$ contribute zero. A negative argument or a nonzero coefficient at zero raises `ValueError`. A float or Boolean raises `TypeError`. Validate probability laws and the intended comparison separately. The comparator only decides the expression supplied.
+
+To bound work it accepts at most 1,024 pairs and at most 4,096 bits per input numerator, denominator or running common denominator. It combines like arguments and divides integer exponents by their greatest common divisor. The sum of the reduced absolute exponents times the combined bit lengths of the corresponding numerator and denominator must be at most 1,048,576. An `OverflowError` leaves the sign undecided. The [tests](../../../tests/analysis/test_log_contrast.py) exercise both signs, exact cancellation and each refusal.
+
 ## Which policy and future belief are being evaluated?
 
 This [finite convention](https://github.com/ActiveInferenceInstitute/fep_formal/blob/92b75286483c13af0cbede81aedf458eb6488086/specs/mathematical-foundations/EnergyFunctionals.lean) uses one action per policy, policy weights $w$, policy prior $h$, a shared observed term and one future candidate $b_u$ per action. Its generalized functional is
