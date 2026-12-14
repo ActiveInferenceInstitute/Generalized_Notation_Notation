@@ -10,6 +10,16 @@
 
 ---
 
+## Maintain the installed native check
+
+Edit the [course rule](../../../../docs/rxinfer/multiagent_trajectory_planning/HalfspaceNode.jl)
+first and copy its exact bytes to [HalfspaceNode.jl](HalfspaceNode.jl).
+The [source tests](../../../../tests/execute/test_julia_project_hygiene.py)
+and [distribution checks](../../../../scripts/check_distribution_artifacts.py)
+reject drift. Run [the installed procedure](README.md#verify-an-installed-wheel)
+outside the checkout and record the actual Julia runtime and unchanged
+project files. Keep the course independently runnable.
+
 ## Core Functionality
 
 ### Primary Responsibilities

@@ -69,3 +69,20 @@ def test_continuous_family_lists_ngclearn_and_lgssm_exemplar() -> None:
     assert "ngclearn" in continuous.frameworks.split(",")
     assert "ngclearn_lgssm.md" in continuous.representative_files
     assert (REPO_ROOT / "input/gnn_files/continuous/ngclearn_lgssm.md").is_file()
+
+
+def test_installed_rxinfer_checks_use_a_local_copy_of_the_standalone_rule() -> None:
+    project = RXINFER_PROJECT.parent
+    rule = project / "HalfspaceNode.jl"
+    owner = REPO_ROOT / "docs/rxinfer/multiagent_trajectory_planning/HalfspaceNode.jl"
+    assert rule.is_file() and not rule.is_symlink()
+    assert rule.read_bytes() == owner.read_bytes()
+    assert "../" not in (project / "test_models.jl").read_text(encoding="utf-8")
+    includes = [
+        line.strip()
+        for line in (project / "test_models.jl")
+        .read_text(encoding="utf-8")
+        .splitlines()
+        if line.strip().startswith("include(")
+    ]
+    assert includes == ['include(joinpath(@__DIR__, "HalfspaceNode.jl"))']
