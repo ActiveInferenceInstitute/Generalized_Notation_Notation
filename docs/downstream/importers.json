@@ -652,7 +652,7 @@
         "kind": "content-hash",
         "path": "specs/gnn-bridge-w2-source-custody/source-pin.json",
         "tag": null,
-        "commit": "325dc92c138d82680894857cb055502e5e16a9f5",
+        "commit": "aaf21d3273f60a667bf3f11fd14bc461f253823a",
         "schema": null,
         "party": "gnn"
       },
