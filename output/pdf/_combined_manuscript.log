@@ -1,4 +1,4 @@
-This is XeTeX, Version 3.141592653-2.6-0.999998 (TeX Live 2026) (preloaded format=xelatex 2026.11.6)  14 DEC 2026 14:32
+This is XeTeX, Version 3.141592653-2.6-0.999998 (TeX Live 2026) (preloaded format=xelatex 2026.11.6)  14 DEC 2026 14:56
 entering extended mode
  %&-line parsing enabled.
 **_combined_manuscript.tex
@@ -1147,13 +1147,13 @@ File: ../figures/gnn_orchestration.png Graphic file (type bmp)
  [23] [24] [25] [26] [27] [28]
 File: ../figures/gnn_atlas_readout.png Graphic file (type bmp)
 <../figures/gnn_atlas_readout.png>
- [29]
+ [29] [30]
 File: ../figures/gnn_family_framework_matrix.png Graphic file (type bmp)
 <../figures/gnn_family_framework_matrix.png>
- [30] [31] [32]
+ [31] [32]
 File: ../figures/gnn_repo_metrics.png Graphic file (type bmp)
 <../figures/gnn_repo_metrics.png>
- [33] [34] [35] [36] [37] [38] [39] [40]
+ [33] [34] [35] [36] [37] [38] [39] [40] [41]
 File: ../figures/gnn_atlas_cover.png Graphic file (type bmp)
 <../figures/gnn_atlas_cover.png>
 File: ../figures/gnn_atlas_matrices.png Graphic file (type bmp)
@@ -1164,19 +1164,19 @@ File: ../figures/gnn_atlas_landscape.png Graphic file (type bmp)
 <../figures/gnn_atlas_landscape.png>
 File: ../figures/gnn_atlas_information.png Graphic file (type bmp)
 <../figures/gnn_atlas_information.png>
- [41] [42] [43] [44] [45] [46] [47] (./_combined_manuscript.bbl [48]) [49] (./_combined_manuscript.aux)
+ [42] [43] [44] [45] [46] [47] [48] (./_combined_manuscript.bbl [49]) [50] (./_combined_manuscript.aux)
  ***********
 LaTeX2e <2026-11-01>
 L3 programming layer <2026-09-09>
  ***********
  )
 Here is how much of TeX's memory you used:
- 25564 strings out of 469594
- 481431 string characters out of 5461176
- 1118949 words of memory out of 5000000
- 54334 multiletter control sequences out of 15000+600000
+ 25569 strings out of 469594
+ 481515 string characters out of 5461176
+ 1119387 words of memory out of 5000000
+ 54339 multiletter control sequences out of 15000+600000
  643752 words of font info for 164 fonts, out of 8000000 for 9000
  36 hyphenation exceptions out of 8191
  90i,11n,114p,1648b,684s stack positions out of 10000i,1000n,20000p,200000b,200000s
 
-Output written on _combined_manuscript.pdf (49 pages).
+Output written on _combined_manuscript.pdf (50 pages).
