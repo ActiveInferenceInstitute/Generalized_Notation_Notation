@@ -519,8 +519,9 @@ described in the [run ownership guide](docs/development/run_ownership_migration.
 ## Verification and execution rules
 
 Freeze the scope, owner, source baseline and acceptance criteria before each
-implementation PR. Use focused existing checks for the changed behavior;
-broaden only for new failures or changed contracts. Preserve public model/source
+implementation PR. Develop with focused existing checks and use the
+[local merge gate](AGENTS.md#current-verification) at the reviewed head. Run the
+additional profiles affected by the change. Preserve public model/source
 semantics, the 25-step workflow and explicit unsupported outcomes.
 `--autonomous` remains proposal-only; expanded authority requires a separately
 scoped runtime/security contract.

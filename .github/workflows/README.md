@@ -68,7 +68,7 @@ schedule, and manual runs in addition to any release behavior called out in a ro
 | [comprehensive-native-coverage.yml](comprehensive-native-coverage.yml) | `push` / `pull_request` → `main`; `workflow_dispatch` | Separate Python 3.12/3.13/3.14 reports from the exact source revision. The five frozen core, MCP, pipeline, THRML and Gradio native selections retain process/source identities, unchanged statement/exclusion scope, actual raw line-set unions, JUnit and hook-restoration receipts. The original core 60% gate remains; comprehensive acceptance enforces an 80% floor and the strict integer >80% comparison separately in each environment. |
 | [ci.yml](ci.yml) | Main/tag pushes, main pull requests, weekly Saturday 06:17 UTC, manual dispatch | Python 3.12/3.13/3.14 unit selections, with JUnit and coverage via `./run.sh coverage`. Main branch pushes retain the deterministic quality/pipeline/security subset. Quality delegates lint, types, MCP tests, collection and v3 acceptance to `run.sh`; deterministic docs audits belong to `docs-audit.yml`. Separate pipeline/extras lanes and Bandit evidence are preserved. PRs cancel superseded heads; other runs remain commit-keyed. |
 | [installed-platforms.yml](installed-platforms.yml) | Pushes to `main` and version tags, pull requests to `main`, and manual dispatch | Linux/Python 3.12, 3.13, and 3.14, macOS/Python 3.14, and Windows/Python 3.14 verify ordinary wheel and sdist installs outside the checkout. POSIX lanes resolve `all` and test Gradio and Pillow. Separate frozen runtime lanes exercise JAX/THRML, CLI/templates, API scratch concurrency, worker cancellation and RSS, and native platform boundaries. Receipts retain the source, wheel, lock, and platform identities. Selected skips fail acceptance. |
-| [local-gates.yml](local-gates.yml) | `push` / `pull_request` → `main`; `workflow_dispatch` | Repository gates for manuscript tokens, hydrated prose, figure freshness, MCP/skills, import boundaries, numbered orchestrators, flags, dependency consumers, validation surfaces and documentation paths. The doc-pattern audit belongs to `docs-audit.yml`. |
+| [local-gates.yml](local-gates.yml) | `push` / `pull_request` → `main`; `workflow_dispatch` | Runs `./run.sh repository`, the same manuscript and repository custody checks included in the default local gate. The doc-pattern audit belongs to `docs-audit.yml`. |
 | [fep-lean-paired-revision.yml](fep-lean-paired-revision.yml) | tags; `workflow_dispatch` (release-time only) | Strict current-source bridge and Q7 checks on Python 3.12/3.14 against the exact pinned FEP companion, retaining both revisions and runtime/source bookends. The bridge binds the declared notation contract. Current native proof requires separate Lean evidence. [Policy and direct execution](../../docs/development/fep_lean_paired_revision.md#current-source-qualification). |
 | [geo-infer-interchange.yml](geo-infer-interchange.yml) | `push` / `pull_request` → `main`; `workflow_dispatch` | Python 3.12 in separate GNN and GEO environments. Categorical, H3, Gaussian and factored interchange with the pinned GEO companion, deterministic replay and artifact digests. H3 state labels alone do not establish geographic or inference claims. |
 | [mcp-audit.yml](mcp-audit.yml) | `push` / `pull_request` → `main`; `workflow_dispatch` | MCP tool count ≥ 140 via `tests.mcp.test_mcp_audit.count_mcp_tools`. |
@@ -92,9 +92,9 @@ The Python test environments keep the same marker selection, coverage
 reports and `pytest-junit-<version>` artifacts. The quality lane emits the
 existing `mcp-capabilities` artifact; the pipeline lane emits its JUnit and
 source-bound count receipt. Full-matrix events run `test (3.13)`, `test (3.14)`
-and `pytest (3.12)`. No hosted test
-context is required by a ruleset: the only required context is
-`gitvault/gnn-repo-gates`.
+and `pytest (3.12)`. The [local merge gate](../../CONTRIBUTING.md#local-merge-qualification)
+supplies ordinary qualification. Use the approved publication route if an
+active ruleset requires the local `gitvault/gnn-repo-gates` status.
 
 Python 3.12 quality checks and its main test suite run on separate runners and
 report as `quality (3.12)` and `pytest (3.12)`. The former `test (3.12)`
