@@ -33,6 +33,21 @@ The conditional variance of the final reading is $S=V_1+1/4=127/60$. Scalar Gaus
 
 The numerical tests compare this fraction with the backward pass. They also assemble a full joint Gaussian for a different schedule with correlated sensor noise, remove the unobserved coordinates and condition directly. That comparison tests the filtered moments, smoothed moments and observation log density independently of the sequential implementation. Removing an externally omitted measurement time must preserve the endpoint distribution by [@eq:diffusion_composition].
 
+### Which readings can detect an incorrect transition? {#sec:ou_transition}
+
+Consider a stationary scalar Ornstein–Uhlenbeck process sampled at unit intervals. The initial state is standard normal. The decay is $F=e^{-1}$ and the independent Gaussian innovation has variance $Q=1-F^2$. A sensor reports the state plus independent standard normal noise. The first reading $y_1$ gives posterior mean $y_1/2$ and variance $1/2$ before either transition coefficient has been used.
+
+Write $V=F^2/2+Q$ for the next predictive variance. Compare the original model with a discrete alternative that reverses the sign of $F$. Given the same readings, their second posterior variances agree, while their means satisfy
+
+$$
+P_2^{+}=P_2^{-}=\frac{V}{1+V},\qquad
+m_2^{+}-m_2^{-}=\frac{F y_1}{1+V}.
+$$ {#eq:ou_transition_sign}
+
+Indeed, the two predicted means are $\pm F y_1/2$. The update multiplies each by $1/(1+V)$ and adds the common term $Vy_2/(1+V)$. The variance recursion depends on $F$ only through its square, so even a complete variance trace cannot identify the sign.
+
+The JAX renderer tests compare the filter to direct Gaussian conditioning on each prefix. The latent covariance has entries $e^{-|i-j|}$, and the sensor adds the identity to the observation covariance. Replacing the decay or process variance separately by $1/2$ changes the second posterior variance. Reversing the sign tests a different failure that only the mean comparison detects.
+
 ## Comparing repeated and complementary measurements {#sec:sign_plans}
 
 Set $m=T=0$ and $s=r=1$ in [@eq:silence]. No scheduled measurement leaves the mean at zero. A scheduled attempt with no alarm gives a posterior mean of $-1/\sqrt{\pi}$ if delivery is reliable. At $p=1/3$, the silence probability is $2/3$, and either cause of silence has posterior probability $1/2$. The mean becomes $-1/(2\sqrt{\pi})$ and the variance $1-1/(4\pi)$. Observing the reporting schedule changes the inference even when the record contains no numerical reading.
