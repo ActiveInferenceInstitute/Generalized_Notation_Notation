@@ -1,4 +1,4 @@
-# GNN Pipeline - Master Agent Scaffolding
+# Working on Generalized Notation Notation
 
 ## Overview
 
@@ -20,6 +20,21 @@ New to this repo as an agent? In order:
 3. **Version map**: [docs/VERSION_MAP.md](docs/VERSION_MAP.md) — release history and version-sensitive surfaces.
 4. **How to verify**: the canonical gate is `./run.sh gates` (`just gates`); verification commands live in [TO-DO.md](TO-DO.md); doc audits: `uv run python docs/development/docs_audit.py --strict --check-anchors --no-write`.
 ---
+
+## Trace a model change through the pipeline
+
+- For a language or parser change, compare the [categorical and continuous examples](README.md#choose-a-state-space-model).
+  Record the declared state and observation domains, axis order and action dependence.
+  Add a failing example for the malformed case that motivated the change.
+- For a renderer change, check what the selected framework admits, inspect
+  the emitted representation and run a supported case. Preserve explicit
+  unsupported outcomes. Keep a missing runtime distinct from a rejected model.
+- For an inference change, compare a numerical result with a small independent
+  calculation. State the time index, objective and sign. The [model discussion](docs/manuscript/02_system_context.md)
+  distinguishes variational, expected and generalized free energy.
+- For documentation changes, follow the [documentation checks](docs/README.md#documentation-quality-checks)
+  and the [verification rules](TO-DO.md#verification-and-execution-rules).
+  Report exactly which inputs, profiles and backends were exercised.
 
 ## Module Registry
 
