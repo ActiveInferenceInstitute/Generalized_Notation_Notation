@@ -135,9 +135,9 @@ which emits plain `\ref`. Reinstating it means guarding it AND converting the
 \renewcommand{\tableofcontents}{%
   \GNNatlas
   \begingroup
-  \fontsize{8.5}{9.45}\selectfont
+  \fontsize{8.5}{9.2}\selectfont
   \setlength{\parskip}{0pt}%
-  \renewcommand{\addvspace}[1]{\vskip 2\p@}%
+  \renewcommand{\addvspace}[1]{\vskip 1\p@}%
   \GNNoriginaltableofcontents
   \endgroup}
 \makeatother
