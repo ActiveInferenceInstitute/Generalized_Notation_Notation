@@ -181,6 +181,8 @@ base measure and sign whenever comparing scores.
 
 ## Next steps
 
+The [coupled trajectory example](../../../examples/gaussian_paths/README.md) extends this calculation to correlated paths, rectangular sensors and multiple agents. It uses singular vectors to solve the covariance equation and derives an error bound for non-Gaussian competitors.
+
 Change $d$ in the preference term, recompute $u_*$ and check that the
 observed posterior is unchanged. Then compare [irregular observations
 in a state-space model](../state_space_models.md), the
