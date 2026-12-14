@@ -1,15 +1,16 @@
 # Export Tests Agent
 
 ## Overview
-This directory owns pytest coverage for `src/export/`.
+This directory owns pytest coverage for `src/gnn/export/`.
 
 ## Purpose
 - Validate real export processors, round-trip behavior, and format-specific output contracts.
-- Keep tests aligned with `src/export/AGENTS.md` and `README.md`.
+- Keep tests aligned with `src/gnn/export/AGENTS.md` and `src/gnn/export/README.md`.
 - Do not place production implementation logic here.
 
 ## Verification
-Run `uv run --extra dev python -m pytest tests/export/ -q`.
+Run `uv run --frozen --extra dev --extra geo-infer python -m pytest tests/export/ -q --no-cov`
+so H3 cases execute.
 
 Gaussian interchange coverage lives in `test_geo_infer_gaussian.py` with the
 three-state, two-observation, one-control `gaussian_rectangular.md` source.
@@ -23,6 +24,12 @@ provenance, and rejects missing or duplicate physical metadata.
 in `cascadia/` (byte copies of the GEO-INFER-ACT example fixtures), compares
 it with the golden artifact through the API and the CLI, and checks B-axis
 evidence, exact dyadic literals, H3 locality and notation-declared metadata.
+The `test_homeward_export` parameter IDs select each reference, habit, cue,
+movement or preference case independently. The two odor laws have exact
+checks for the first observation, a tie, unsupported cues and the next prior.
+The state-ID controls reject duplicates, mixed resolutions and uppercase IDs.
+The 1/64 denominator bound applies to the reference. A custom
+combination of two independent cues can have denominator 4,096.
 
 `test_export_single_writer_family.py` checks that every `format_exporters`
 entry point writes through the `formatters` writer family, that the Markdown
