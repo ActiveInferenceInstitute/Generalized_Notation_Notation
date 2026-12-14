@@ -43,30 +43,30 @@
 \contentsline {subsection}{\numberline {5.3}What can a pair of individually uninformative reports reveal?}{27}{subsection.5.3}%
 \contentsline {subsubsection}{\numberline {5.3.1}How can a near tie be decided exactly?}{28}{subsubsection.5.3.1}%
 \contentsline {subsection}{\numberline {5.4}Can a correct observation law conceal a forecast error?}{28}{subsection.5.4}%
-\contentsline {subsection}{\numberline {5.5}When do two observation models give the same posterior?}{29}{subsection.5.5}%
-\contentsline {subsection}{\numberline {5.6}Where the example library exercises each backend}{29}{subsection.5.6}%
-\contentsline {subsection}{\numberline {5.7}Testing semantic fidelity and numerical agreement}{30}{subsection.5.7}%
-\contentsline {subsection}{\numberline {5.8}Keeping generated commentary separate from source}{32}{subsection.5.8}%
+\contentsline {subsection}{\numberline {5.5}When does changing a sensor or a preference alter a belief?}{29}{subsection.5.5}%
+\contentsline {subsection}{\numberline {5.6}Where the example library exercises each backend}{30}{subsection.5.6}%
+\contentsline {subsection}{\numberline {5.7}Testing semantic fidelity and numerical agreement}{31}{subsection.5.7}%
+\contentsline {subsection}{\numberline {5.8}Keeping generated commentary separate from source}{33}{subsection.5.8}%
 \contentsline {subsection}{\numberline {5.9}What repository counts measure}{33}{subsection.5.9}%
-\contentsline {subsection}{\numberline {5.10}How to qualify a scientific claim}{33}{subsection.5.10}%
-\contentsline {section}{\numberline {6}Reproducing a model and its published results}{35}{section.6}%
-\contentsline {subsection}{\numberline {6.1}A minimal run from a clean checkout}{35}{subsection.6.1}%
-\contentsline {subsection}{\numberline {6.2}Checking declarations, translations and execution}{36}{subsection.6.2}%
-\contentsline {subsection}{\numberline {6.3}Rebuilding the manuscript from a recorded revision}{36}{subsection.6.3}%
-\contentsline {subsection}{\numberline {6.4}What to preserve with a reported result}{37}{subsection.6.4}%
-\contentsline {section}{\numberline {7}Limits of the implementation and research directions}{38}{section.7}%
-\contentsline {subsection}{\numberline {7.1}Where comparisons remain incomplete}{38}{subsection.7.1}%
-\contentsline {subsection}{\numberline {7.2}What a new model family must demonstrate}{38}{subsection.7.2}%
-\contentsline {subsubsection}{\numberline {7.2.1}Nonlinear sensors and particle approximations}{38}{subsubsection.7.2.1}%
-\contentsline {subsubsection}{\numberline {7.2.2}Switching dynamics and coupled latent processes}{39}{subsubsection.7.2.2}%
-\contentsline {subsubsection}{\numberline {7.2.3}What changes when sampling depends on the state?}{39}{subsubsection.7.2.3}%
-\contentsline {subsubsection}{\numberline {7.2.4}Evidence for a shared implementation}{39}{subsubsection.7.2.4}%
-\contentsline {section}{\numberline {8}Source files and independent calculations}{40}{section.8}%
-\contentsline {subsection}{\numberline {8.1}How packages expose their interfaces}{40}{subsection.8.1}%
-\contentsline {subsection}{\numberline {8.2}Which files a reader should edit}{40}{subsection.8.2}%
-\contentsline {subsection}{\numberline {8.3}Recomputing the graphical abstracts}{41}{subsection.8.3}%
-\contentsline {section}{\numberline {9}Notation across model families and objectives}{45}{section.9}%
-\contentsline {subsection}{\numberline {9.1}How written sections encode a model}{45}{subsection.9.1}%
-\contentsline {subsection}{\numberline {9.2}Distinguishing mathematical roles by context}{46}{subsection.9.2}%
-\contentsline {subsection}{\numberline {9.3}Connecting symbols to ontology terms and software}{47}{subsection.9.3}%
-\contentsline {section}{\numberline {10}References}{48}{section.10}%
+\contentsline {subsection}{\numberline {5.10}How to qualify a scientific claim}{35}{subsection.5.10}%
+\contentsline {section}{\numberline {6}Reproducing a model and its published results}{36}{section.6}%
+\contentsline {subsection}{\numberline {6.1}A minimal run from a clean checkout}{36}{subsection.6.1}%
+\contentsline {subsection}{\numberline {6.2}Checking declarations, translations and execution}{37}{subsection.6.2}%
+\contentsline {subsection}{\numberline {6.3}Rebuilding the manuscript from a recorded revision}{37}{subsection.6.3}%
+\contentsline {subsection}{\numberline {6.4}What to preserve with a reported result}{38}{subsection.6.4}%
+\contentsline {section}{\numberline {7}Limits of the implementation and research directions}{39}{section.7}%
+\contentsline {subsection}{\numberline {7.1}Where comparisons remain incomplete}{39}{subsection.7.1}%
+\contentsline {subsection}{\numberline {7.2}What a new model family must demonstrate}{39}{subsection.7.2}%
+\contentsline {subsubsection}{\numberline {7.2.1}Nonlinear sensors and particle approximations}{39}{subsubsection.7.2.1}%
+\contentsline {subsubsection}{\numberline {7.2.2}Switching dynamics and coupled latent processes}{40}{subsubsection.7.2.2}%
+\contentsline {subsubsection}{\numberline {7.2.3}What changes when sampling depends on the state?}{40}{subsubsection.7.2.3}%
+\contentsline {subsubsection}{\numberline {7.2.4}Evidence for a shared implementation}{40}{subsubsection.7.2.4}%
+\contentsline {section}{\numberline {8}Source files and independent calculations}{41}{section.8}%
+\contentsline {subsection}{\numberline {8.1}How packages expose their interfaces}{41}{subsection.8.1}%
+\contentsline {subsection}{\numberline {8.2}Which files a reader should edit}{41}{subsection.8.2}%
+\contentsline {subsection}{\numberline {8.3}Recomputing the graphical abstracts}{42}{subsection.8.3}%
+\contentsline {section}{\numberline {9}Notation across model families and objectives}{46}{section.9}%
+\contentsline {subsection}{\numberline {9.1}How written sections encode a model}{46}{subsection.9.1}%
+\contentsline {subsection}{\numberline {9.2}Distinguishing mathematical roles by context}{47}{subsection.9.2}%
+\contentsline {subsection}{\numberline {9.3}Connecting symbols to ontology terms and software}{48}{subsection.9.3}%
+\contentsline {section}{\numberline {10}References}{49}{section.10}%

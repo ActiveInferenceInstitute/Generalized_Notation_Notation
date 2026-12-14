@@ -149,9 +149,9 @@ Use the alarm and silence history above. Set $c=1/2$ and $\beta=\ln 2$, so an al
 
 ![Posterior log odds of choosing the bypass after an alarm followed by silence. Open circles mark indifference. Filled circles compare the two forecasts at the same preference. The dotted line fixes the preference odds at two to one.](../../output/figures/gnn_atlas_readout.png){#fig:readout_choice width=98%}
 
-## When do two observation models give the same posterior? {#sec:homeward_support}
+## When does changing a sensor or a preference alter a belief? {#sec:homeward_support}
 
-A single successful comparison of state estimates can miss a difference in the sensor models. Let $p$ be a common prior on finitely many states. For one observed cue, write $a_s$ and $b_s$ for its likelihoods under the two models. Assume both normalizers $Z_a=\sum_s p_s a_s$ and $Z_b=\sum_s p_s b_s$ are positive. The posterior vectors satisfy
+**When do two observation models give the same posterior?** A single successful comparison of state estimates can miss a difference in the sensor models. Let $p$ be a common prior on finitely many states. For one observed cue, write $a_s$ and $b_s$ for its likelihoods under the two models. Assume both normalizers $Z_a=\sum_s p_s a_s$ and $Z_b=\sum_s p_s b_s$ are positive. The posterior vectors satisfy
 
 $$
 q_a=q_b \quad\Longleftrightarrow\quad
@@ -163,6 +163,93 @@ To see this, equate $p_s a_s/Z_a$ and $p_s b_s/Z_b$ and cancel $p_s$ on its supp
 The Homeward river model illustrates the support restriction in [@eq:homeward_support]. Its two initially possible cells have prior masses $3/4$ and $1/4$. For cue $1$, the reference likelihoods are $9/16$ and $3/32$. An agent with uninformative odor uses $3/16$ and $1/32$. Both agents infer $(18/19,1/19)$, yet the evidence falls from $57/128$ to $19/128$ and the free energy rises by $\ln 3$.
 
 Now fix the cue sequence $(1,4,4,0,5,4,4,4,11,7)$ and take the upstream action between observations. The exact filters in `tests/export/test_geo_infer_cascadia.py` agree through step $8$, counting from zero. At step $9$ the prior first reaches cell $9$. For the observed cue, the second likelihood is twice the first there and one third of it in the other contributing cells. The posterior mass on cell $9$ is $7/2612893$ in the reference model and $7/435488$ under uninformative odor. The comparison conditions on a prescribed sequence. It tests filtering independently of how the actions were chosen.
+
+**How much does a change in preference cost?** Consider the two agents in `input/gnn_files/continuous/joint_gaussian_agents.md`.
+Keep their controls fixed. Stack the states in time order, with forecast
+$r=N(m,P)$ and observation channel $A$ given by $Y=HX+\epsilon$,
+$\epsilon\sim N(0,R)$ independent of $X$. The model supplies the record
+and dynamics. A separate experiment supplies a preference $c_d=N(d,V)$.
+Assume $P,R,V$ are positive definite. The matrix $H$ may be rectangular
+or rank deficient. Use Lebesgue densities and natural logarithms.
+
+The posterior minimises [@eq:vfe] for the recorded trajectory.
+To score a future trajectory, treat the whole path as one variable in
+the factorisation $q(dx)A(dy\mid x)$. With $D$ denoting KL divergence,
+$Aq$ the output law and $h$ differential entropy, the continuous
+counterpart of [@eq:gfe_future] is
+
+$$
+J_d(q)=D(q\Vert r)+D(Aq\Vert c_d)+h(\epsilon).
+$$ {#eq:path_term}
+
+At the forecast $q=r$ this is the risk plus ambiguity form of EFE
+for the joint observation. The joint risk retains dependence between
+times. We vary $q$ over path laws with finite second moments and finite
+displayed divergences, without additional transition constraints.
+
+For a Gaussian trial $N(u,S)$ write $U=HSH^\top+R$ and
+$K=P^{-1}+H^\top V^{-1}H$. The terms in $2J_d$ that depend on $S$
+are $\operatorname{tr}(KS)-\log\det S-\log\det U$. Differentiation in
+the mean and covariance gives
+
+$$
+Ku_d=P^{-1}m+H^\top V^{-1}d,\qquad
+S^{-1}+H^\top U^{-1}H=K .
+$$ {#eq:path_optimum}
+
+To construct $S$, choose square $B,C$ with $B^\top K B=I$ and $CC^\top=R$.
+Put $S=BTB^\top$. In the right singular basis of $C^{-1}HB$, take $T$
+diagonal. For each squared singular value $\lambda$, including zeros
+on the null space, the covariance equation reduces to
+$1=1/t+\lambda/(1+\lambda t)$. Its unique positive root is
+$t=1+\lambda/(1/2+\sqrt{1/4+\lambda^2})$.
+
+Why does this solve the larger problem? Let $b_d=N(u_d,S)$ and
+$E_d(q)=J_d(q)-J_d(b_d)$. Then
+
+$$
+E_d(q)=D(q\Vert b_d)+D(Aq\Vert Ab_d).
+$$ {#eq:path_excess}
+
+Subtract the right side from the left. Expanding the divergences leaves
+the difference between expectations under $q$ and $b_d$ of
+$\log(b_d/r)(x)+\mathbb E[\log(Ab_d/c_d)(Y)\mid X=x]$.
+This polynomial in $x-u_d$ has zero linear and quadratic coefficients
+by [@eq:path_optimum]. It is constant, proving [@eq:path_excess].
+The state divergence establishes uniqueness even among non-Gaussian laws.
+
+Change the preference mean by $\delta$ with $V$ fixed. The optimum mean
+moves by $\Delta=K^{-1}H^\top V^{-1}\delta$ and its covariance stays
+fixed. Retaining the old optimum costs
+
+$$
+\begin{aligned}
+\rho=E_{d+\delta}(b_d)
+ &=\tfrac{1}{2}\Delta^\top K\Delta\\
+ &=\tfrac{1}{2}\delta^\top[V^{-1}-(V+HPH^\top)^{-1}]\delta\\
+ &\le D(c_d\Vert c_{d+\delta}).
+\end{aligned}
+$$ {#eq:path_regret}
+
+The first equality uses [@eq:path_excess] for two equal-covariance
+Gaussian pairs. The second follows by the matrix inversion lemma.
+The cost is independent of $R$ and vanishes precisely when
+$H^\top V^{-1}\delta=0$. For an approximate belief of mean $w$,
+centering both divergences in [@eq:path_excess] separates the mean
+term $\tfrac{1}{2}(w-u_d)^\top K(w-u_d)$ from a nonnegative remainder
+independent of $d$. Applying the reverse triangle inequality to the
+resulting norm gives
+
+$$
+\left|\sqrt{E_{d+\delta}(q)}-\sqrt{E_d(q)}\right|\le\sqrt{\rho}.
+$$ {#eq:path_shift_bound}
+
+The worked calculation in `examples/gaussian_paths/compare.py` constructs
+the full path covariance from the independent innovations. The independent
+checks in `tests/gnn/test_gaussian_paths.py` compare conditioning with a
+recursive filter, optimise a correlated example numerically and integrate
+a non-Gaussian competitor by quadrature. They include a preference change
+that leaves the optimal belief unchanged.
 
 ## Where the example library exercises each backend
 

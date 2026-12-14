@@ -1,17 +1,17 @@
 {
   "claim_boundary": "Compact evidence summary for manuscript validation; full fact dumps are opt-in debug output.",
-  "fact_count": 248,
+  "fact_count": 253,
   "freshness_warnings": [],
   "kind_counts": {
     "artifact": 57,
     "citation": 34,
-    "equation": 34,
+    "equation": 39,
     "figure": 27,
     "number": 57,
     "section": 32,
     "table": 7
   },
-  "omitted_fact_count": 48,
+  "omitted_fact_count": 53,
   "sample_facts": [
     {
       "active": true,
@@ -191,19 +191,19 @@
       "source_tier": "generated_metric",
       "stale": false,
       "tolerance": 0.0,
-      "value": "8"
+      "value": "10"
     },
     {
       "active": true,
       "checked_at": "2026-11-27T05:07:15Z",
       "kind": "number",
-      "source": "output/reports/manuscript_composition.json:$.ordered_inputs[7].ordinal",
-      "source_field": "$.ordered_inputs[7].ordinal",
+      "source": "output/reports/manuscript_composition.json:$.ordered_inputs[9].ordinal",
+      "source_field": "$.ordered_inputs[9].ordinal",
       "source_path": "output/reports/manuscript_composition.json",
       "source_tier": "generated_metric",
       "stale": false,
       "tolerance": 0.0,
-      "value": "8"
+      "value": "10"
     },
     {
       "active": true,
@@ -215,19 +215,19 @@
       "source_tier": "generated_metric",
       "stale": false,
       "tolerance": 0.0,
-      "value": "0.08"
+      "value": "0.1"
     },
     {
       "active": true,
       "checked_at": "2026-11-27T05:07:15Z",
       "kind": "number",
-      "source": "output/reports/manuscript_composition.json:$.ordered_inputs[7].ordinal (numeric variant)",
-      "source_field": "$.ordered_inputs[7].ordinal",
+      "source": "output/reports/manuscript_composition.json:$.ordered_inputs[9].ordinal (numeric variant)",
+      "source_field": "$.ordered_inputs[9].ordinal",
       "source_path": "output/reports/manuscript_composition.json",
       "source_tier": "generated_metric",
       "stale": false,
       "tolerance": 0.0,
-      "value": "0.08"
+      "value": "0.1"
     },
     {
       "active": true,
@@ -239,7 +239,7 @@
       "source_tier": "generated_metric",
       "stale": false,
       "tolerance": 0.0,
-      "value": "161099"
+      "value": "164976"
     },
     {
       "active": true,
@@ -251,7 +251,7 @@
       "source_tier": "generated_metric",
       "stale": false,
       "tolerance": 0.0,
-      "value": "1610.99"
+      "value": "1649.76"
     },
     {
       "active": true,
@@ -467,7 +467,7 @@
       "source_tier": "generated_metric",
       "stale": false,
       "tolerance": 0.0,
-      "value": "35692"
+      "value": "39569"
     },
     {
       "active": true,
@@ -479,7 +479,7 @@
       "source_tier": "generated_metric",
       "stale": false,
       "tolerance": 0.0,
-      "value": "356.92"
+      "value": "395.69"
     },
     {
       "active": true,
@@ -581,6 +581,30 @@
       "active": true,
       "checked_at": "2026-11-27T05:07:15Z",
       "kind": "number",
+      "source": "output/reports/manuscript_composition.json:$.ordered_inputs[7].ordinal",
+      "source_field": "$.ordered_inputs[7].ordinal",
+      "source_path": "output/reports/manuscript_composition.json",
+      "source_tier": "generated_metric",
+      "stale": false,
+      "tolerance": 0.0,
+      "value": "8"
+    },
+    {
+      "active": true,
+      "checked_at": "2026-11-27T05:07:15Z",
+      "kind": "number",
+      "source": "output/reports/manuscript_composition.json:$.ordered_inputs[7].ordinal (numeric variant)",
+      "source_field": "$.ordered_inputs[7].ordinal",
+      "source_path": "output/reports/manuscript_composition.json",
+      "source_tier": "generated_metric",
+      "stale": false,
+      "tolerance": 0.0,
+      "value": "0.08"
+    },
+    {
+      "active": true,
+      "checked_at": "2026-11-27T05:07:15Z",
+      "kind": "number",
       "source": "output/reports/manuscript_composition.json:$.ordered_inputs[7].size_bytes",
       "source_field": "$.ordered_inputs[7].size_bytes",
       "source_path": "output/reports/manuscript_composition.json",
@@ -648,30 +672,6 @@
       "stale": false,
       "tolerance": 0.0,
       "value": "119.34"
-    },
-    {
-      "active": true,
-      "checked_at": "2026-11-27T05:07:15Z",
-      "kind": "number",
-      "source": "output/reports/manuscript_composition.json:$.ordered_inputs[9].ordinal",
-      "source_field": "$.ordered_inputs[9].ordinal",
-      "source_path": "output/reports/manuscript_composition.json",
-      "source_tier": "generated_metric",
-      "stale": false,
-      "tolerance": 0.0,
-      "value": "10"
-    },
-    {
-      "active": true,
-      "checked_at": "2026-11-27T05:07:15Z",
-      "kind": "number",
-      "source": "output/reports/manuscript_composition.json:$.ordered_inputs[9].ordinal (numeric variant)",
-      "source_field": "$.ordered_inputs[9].ordinal",
-      "source_path": "output/reports/manuscript_composition.json",
-      "source_tier": "generated_metric",
-      "stale": false,
-      "tolerance": 0.0,
-      "value": "0.1"
     },
     {
       "active": true,
@@ -2308,6 +2308,66 @@
     {
       "active": true,
       "checked_at": "2026-11-27T05:07:15Z",
+      "kind": "equation",
+      "source": "docs/manuscript/04_artifacts_and_evidence.md",
+      "source_field": "",
+      "source_path": "docs/manuscript/04_artifacts_and_evidence.md",
+      "source_tier": "artifact",
+      "stale": false,
+      "tolerance": 0.0,
+      "value": "eq:path_term"
+    },
+    {
+      "active": true,
+      "checked_at": "2026-11-27T05:07:15Z",
+      "kind": "equation",
+      "source": "docs/manuscript/04_artifacts_and_evidence.md",
+      "source_field": "",
+      "source_path": "docs/manuscript/04_artifacts_and_evidence.md",
+      "source_tier": "artifact",
+      "stale": false,
+      "tolerance": 0.0,
+      "value": "eq:path_optimum"
+    },
+    {
+      "active": true,
+      "checked_at": "2026-11-27T05:07:15Z",
+      "kind": "equation",
+      "source": "docs/manuscript/04_artifacts_and_evidence.md",
+      "source_field": "",
+      "source_path": "docs/manuscript/04_artifacts_and_evidence.md",
+      "source_tier": "artifact",
+      "stale": false,
+      "tolerance": 0.0,
+      "value": "eq:path_excess"
+    },
+    {
+      "active": true,
+      "checked_at": "2026-11-27T05:07:15Z",
+      "kind": "equation",
+      "source": "docs/manuscript/04_artifacts_and_evidence.md",
+      "source_field": "",
+      "source_path": "docs/manuscript/04_artifacts_and_evidence.md",
+      "source_tier": "artifact",
+      "stale": false,
+      "tolerance": 0.0,
+      "value": "eq:path_regret"
+    },
+    {
+      "active": true,
+      "checked_at": "2026-11-27T05:07:15Z",
+      "kind": "equation",
+      "source": "docs/manuscript/04_artifacts_and_evidence.md",
+      "source_field": "",
+      "source_path": "docs/manuscript/04_artifacts_and_evidence.md",
+      "source_tier": "artifact",
+      "stale": false,
+      "tolerance": 0.0,
+      "value": "eq:path_shift_bound"
+    },
+    {
+      "active": true,
+      "checked_at": "2026-11-27T05:07:15Z",
       "kind": "artifact",
       "source": "filesystem",
       "source_field": "",
@@ -2352,71 +2412,11 @@
       "stale": false,
       "tolerance": 0.0,
       "value": "output/figures/gnn_atlas_conditioning.png"
-    },
-    {
-      "active": true,
-      "checked_at": "2026-11-27T05:07:15Z",
-      "kind": "artifact",
-      "source": "filesystem",
-      "source_field": "",
-      "source_path": "output/figures/gnn_atlas_cover.png",
-      "source_tier": "artifact",
-      "stale": false,
-      "tolerance": 0.0,
-      "value": "output/figures/gnn_atlas_cover.png"
-    },
-    {
-      "active": true,
-      "checked_at": "2026-11-27T05:07:15Z",
-      "kind": "artifact",
-      "source": "filesystem",
-      "source_field": "",
-      "source_path": "output/figures/gnn_atlas_information.png",
-      "source_tier": "artifact",
-      "stale": false,
-      "tolerance": 0.0,
-      "value": "output/figures/gnn_atlas_information.png"
-    },
-    {
-      "active": true,
-      "checked_at": "2026-11-27T05:07:15Z",
-      "kind": "artifact",
-      "source": "filesystem",
-      "source_field": "",
-      "source_path": "output/figures/gnn_atlas_landscape.png",
-      "source_tier": "artifact",
-      "stale": false,
-      "tolerance": 0.0,
-      "value": "output/figures/gnn_atlas_landscape.png"
-    },
-    {
-      "active": true,
-      "checked_at": "2026-11-27T05:07:15Z",
-      "kind": "artifact",
-      "source": "filesystem",
-      "source_field": "",
-      "source_path": "output/figures/gnn_atlas_matrices.png",
-      "source_tier": "artifact",
-      "stale": false,
-      "tolerance": 0.0,
-      "value": "output/figures/gnn_atlas_matrices.png"
-    },
-    {
-      "active": true,
-      "checked_at": "2026-11-27T05:07:15Z",
-      "kind": "artifact",
-      "source": "filesystem",
-      "source_field": "",
-      "source_path": "output/figures/gnn_atlas_readout.png",
-      "source_tier": "artifact",
-      "stale": false,
-      "tolerance": 0.0,
-      "value": "output/figures/gnn_atlas_readout.png"
     }
   ],
   "schema": "template-evidence-registry-report-v1",
   "source_tiers": {
-    "artifact": 152,
+    "artifact": 157,
     "bibliography": 34,
     "claim_ledger": 5,
     "configuration": 12,
