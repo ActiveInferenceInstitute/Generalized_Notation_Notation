@@ -422,7 +422,7 @@ retains its original release identity.
 | [actionlint.yml](workflows/actionlint.yml) | Workflow YAML validation |
 | [fep-lean-paired-revision.yml](workflows/fep-lean-paired-revision.yml), [fep-lean-pair.json](fep-lean-pair.json) | Pinned FEP bridge custody checks |
 | [geo-infer-interchange.yml](workflows/geo-infer-interchange.yml), [gnn-pair.json](gnn-pair.json) | Pinned GEO interchange checks |
-| [pair-pin-freshness.yml](workflows/pair-pin-freshness.yml) | Scheduled companion-pin freshness checks |
+| [pair-pin-freshness.yml](workflows/pair-pin-freshness.yml) | Companion checks on relevant PRs, version tags, schedule and manual dispatch |
 | [custody-re-render.yml](workflows/custody-re-render.yml) | Scheduled/manual fresh manuscript-render audit |
 
 CI runs on documentation PRs too. Documentation, paired-custody, security and

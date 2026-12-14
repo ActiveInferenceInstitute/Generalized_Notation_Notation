@@ -155,9 +155,18 @@ the acceptance and publication of the final evidence.
 Suppose the FEP drawing code changes, but the GNN grammar and all five
 other GNN contract files are identical. The pinned commit can still be an
 ancestor of the new FEP revision. Checking those six files alone misses
-the change. The [nightly check](../../.github/workflows/pair-pin-freshness.yml)
+the change. The [freshness check](../../.github/workflows/pair-pin-freshness.yml)
 examines both sets of files declared by the FEP source pin at the tip
-of its default branch. To reproduce it from the GNN root, use a complete
+of its default branch.
+
+A dependency update can change only `uv.lock` and leave both model laws
+unchanged. The old source digest still fails. On pull requests to main,
+the workflow selects the six bound GNN paths, the two pair pins, its own
+file and the checker. When a companion changes the owner list, compare it
+with the workflow paths. The nightly run still catches companion changes
+made without a GNN pull request. Tag and manual runs remain available.
+
+To reproduce the FEP comparison from the GNN root, use a complete
 local FEP history and a separate receipt directory.
 
 ```bash
