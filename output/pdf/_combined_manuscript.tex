@@ -6,7 +6,7 @@
   9pt,
 ]{extarticle}
 \usepackage{xcolor}
-\usepackage[margin=2cm]{geometry}
+\usepackage[left=10mm,right=10mm,top=20mm,bottom=20mm]{geometry}
 \usepackage{amsmath,amssymb}
 \setcounter{secnumdepth}{5}
 \usepackage{iftex}
@@ -165,14 +165,14 @@
   pdfcreator={LaTeX via pandoc}}
 
 \ifXeTeX
-\special{pdf:trailerid [ <71aef1d78ff7537218e1b8916a0a0bc8> <71aef1d78ff7537218e1b8916a0a0bc8> ]}
+\special{pdf:trailerid [ <543af59b6bac0313f4f56fac29495521> <543af59b6bac0313f4f56fac29495521> ]}
 \fi
 \ifPDFTeX
 \pdftrailerid{}
-\pdftrailer{/ID [ <71aef1d78ff7537218e1b8916a0a0bc8> <71aef1d78ff7537218e1b8916a0a0bc8> ]}
+\pdftrailer{/ID [ <543af59b6bac0313f4f56fac29495521> <543af59b6bac0313f4f56fac29495521> ]}
 \fi
 \ifLuaTeX
-\pdfvariable trailerid {[ <71aef1d78ff7537218e1b8916a0a0bc8> <71aef1d78ff7537218e1b8916a0a0bc8> ]}
+\pdfvariable trailerid {[ <543af59b6bac0313f4f56fac29495521> <543af59b6bac0313f4f56fac29495521> ]}
 \fi
 
 \title{GeneralizedNotationNotation for State-Space Models}
@@ -301,9 +301,9 @@
 \renewcommand{\tableofcontents}{%
   \GNNatlas
   \begingroup
-  \fontsize{8.5}{9.45}\selectfont
+  \fontsize{8.5}{9.2}\selectfont
   \setlength{\parskip}{0pt}%
-  \renewcommand{\addvspace}[1]{\vskip 2\p@}%
+  \renewcommand{\addvspace}[1]{\vskip 1\p@}%
   \GNNoriginaltableofcontents
   \endgroup}
 \makeatother
@@ -445,10 +445,10 @@ additionally require evidence of the model, algorithm and runtime used.
 \includegraphics[width=1\linewidth,height=0.5\textheight,keepaspectratio,alt={From
 a model file to an inspectable run. The 25 pipeline steps are grouped by
 purpose at source revision
-7a77b1876.}]{../figures/gnn_graphical_abstract.png}
+70e61139d.}]{../figures/gnn_graphical_abstract.png}
 \caption{From a model file to an inspectable run. The 25 pipeline steps
 are grouped by purpose at source revision
-\protect\texttt{7a77b1876}.}\label{fig:graphical_abstract}
+\protect\texttt{70e61139d}.}\label{fig:graphical_abstract}
 \end{figure}
 
 \newpage
@@ -1110,48 +1110,41 @@ documentation.
 \subsubsection{How to recognise the model in a
 file}\label{how-to-recognise-the-model-in-a-file}
 
-Each kind is best understood through a specification that exercises it,
-and the corpus pairs every kind with at least one canonical exemplar.
-Reading one file per kind side by side makes the notation-block
-difference --- the entire content of the taxonomy --- concrete.
+Compare the state declarations in two files. Both models infer a latent
+state from noisy measurements and use that estimate to guide action.
+They differ in the space of possible states and in how their parameters
+encode uncertainty.
 
-The discrete canonical is
-\breaktt{input/gnn\_files/discrete/actinf\_pomdp\_agent.md}, a fully
-controllable one-factor POMDP. Its \texttt{StateSpaceBlock} declares
-\texttt{A{[}3,3{]}}, \texttt{B{[}3,3,3{]}}, \texttt{C{[}3{]}},
-\texttt{D{[}3{]}}, and \texttt{E{[}3{]}} --- one observation modality,
-one hidden-state factor, and three actions --- and every tensor of
-eq.~\ref{eq:generative_model} through eq.~\ref{eq:policy} is present by
-name: \texttt{A} carries the likelihood mapping, \texttt{B} carries the
-controlled transitions in the canonical column-stochastic slice order,
-\texttt{C} holds log-preferences, \texttt{D} the initial-state prior,
-and \texttt{E} the habit prior. The \texttt{Connections} section then
-wires the inference cycle explicitly --- \texttt{D\textgreater{}s}
-conditions the initial belief, \texttt{s-A} ties states to observations,
-\texttt{C\textgreater{}G} and \texttt{E\textgreater{}\texorpdfstring{\ensuremath{\pi}}{pi}} feed preference
-and habit into policy scoring, and \texttt{\texorpdfstring{\ensuremath{\pi}}{pi}\textgreater{}u} closes the
-loop from policy to action --- so the file reads as a literal
-transcription of eq.~\ref{eq:vfe} and eq.~\ref{eq:efe} into declared
-variables and edges.
+\textbf{Finite states and categorical readings.} The file
+\breaktt{input/gnn\_files/discrete/actinf\_pomdp\_agent.md} specifies one
+hidden factor with three states, three possible observations and three
+actions. Its \texttt{StateSpaceBlock} gives the likelihood matrix
+\texttt{A{[}3,3{]}} and the controlled transitions
+\texttt{B{[}3,3,3{]}}. Each action selects a column-stochastic matrix
+whose rows index the next state. The log preferences \texttt{C{[}3{]}},
+initial belief \texttt{D{[}3{]}} and habit weights \texttt{E{[}3{]}}
+complete the inputs to eq.~\ref{eq:generative_model} through
+eq.~\ref{eq:policy}.
 
-The continuous canonical is
-\breaktt{input/gnn\_files/continuous/continuous\_navigation.md}
-(eq.~\ref{eq:lgssm_state} through eq.~\ref{eq:closed_loop}). Its
-\texttt{StateSpaceBlock} declares no categorical tensors at all:
-\texttt{x{[}2,1{]}} and \texttt{y{[}2,1{]}} are the Gaussian state and
-observation, \texttt{F{[}2,2{]}}, \texttt{H{[}2,2{]}},
-\texttt{Q{[}2,2{]}}, and \texttt{R{[}2,2{]}} carry the linear dynamics
-and noise, \texttt{prior\_mean{[}2{]}} and \texttt{prior\_cov{[}2,2{]}}
-fix the initial belief, and \texttt{goal\_mean{[}2{]}} and
-\texttt{control\_gain{[}1{]}} add the closed-loop control structure. The
-\breaktt{InitialParameterization} gives the matrices numerically ---
-identity dynamics and identity readout, diagonal process and observation
-noise, a prior centered on the origin, a preferred position, and the
-proportional gain --- and the \texttt{Equations} section restates
-eq.~\ref{eq:lgssm_state}, eq.~\ref{eq:lgssm_obs}, and
-eq.~\ref{eq:closed_loop} as the model's declared dynamics. The
-continuous renderer can preserve the declared state coordinates and
-noise laws directly.
+The \texttt{Connections} block distinguishes the prior on states
+(\texttt{D\textgreater{}s}) from the prior on policies
+(\texttt{E\textgreater{}\texorpdfstring{\ensuremath{\pi}}{pi}}). The edge \texttt{s-A} connects a state to
+the observation law. Preferences enter through
+\texttt{C\textgreater{}G}, the expected free energy influences policies
+through \texttt{G\textgreater{}\texorpdfstring{\ensuremath{\pi}}{pi}}, and \texttt{\texorpdfstring{\ensuremath{\pi}}{pi}\textgreater{}u}
+connects the policy to the selected action.
+
+\textbf{Continuous positions and Gaussian readings.} In
+\breaktt{input/gnn\_files/continuous/continuous\_navigation.md}, the
+state \texttt{x{[}2,1{]}} and observation \texttt{y{[}2,1{]}} are
+two-dimensional vectors. The dynamics and sensor matrices are
+identities. Process and measurement noise have covariance matrices
+\(Q=0.05I\) and \(R=0.1I\). The initial mean and covariance specify a
+Gaussian belief centred at the origin. After each observation, the
+controller applies a gain of \(0.3\) to the difference between the goal
+\((2,2)\) and the updated mean. The declarations thus specify both the
+filtering problem and the feedback law in eq.~\ref{eq:lgssm_state}
+through eq.~\ref{eq:closed_loop}.
 
 The composed kinds show their structure in their key names.
 \breaktt{input/gnn\_files/multiagent/stigmergic\_swarm.md} declares
@@ -1229,7 +1222,7 @@ from the Data Dependency Graph block of src/gnn/STEP\_INDEX.md, which
 mirrors the live step registry. Parsing (Step 3) precedes many later
 steps. Optional artifact enrichments are documented separately and are
 not shown as required edges. The figure is generated from
-src/gnn/STEP\_INDEX.md at commit 7a77b1876; its footer restates the step
+src/gnn/STEP\_INDEX.md at commit 70e61139d; its footer restates the step
 count, the number of required prerequisites, and the layout
 rule.}]{../figures/gnn_pipeline_dag.png}
 \caption{The 25-step GNN processing pipeline as a directed acyclic
@@ -1242,7 +1235,7 @@ mirrors the live step registry. Parsing (Step 3) precedes many later
 steps. Optional artifact enrichments are documented separately and are
 not shown as required edges. The figure is generated from
 \protect\breaktt{src/gnn/STEP\_INDEX.md} at commit
-\protect\texttt{7a77b1876}; its footer restates the step count, the
+\protect\texttt{70e61139d}; its footer restates the step count, the
 number of required prerequisites, and the layout
 rule.}\label{fig:pipeline}
 \end{figure}
@@ -1370,7 +1363,7 @@ provide evidence of agreement among the projections. The executable node
 summarizes 12 of 12 registered render targets with implemented Step 12
 execution adapters and previews three by name; execution depends on
 runtime readiness, admitted model kind, and a successful source-bound
-run receipt. Counts are producer tokens at commit 7a77b1876, and the
+run receipt. Counts are producer tokens at commit 70e61139d, and the
 panel is generated by scripts/manuscript\_fig\_triple\_play.py.
 Take-away: a model is authored once and then read, seen, and run from
 that single source.}]{../figures/gnn_triple_play.png}
@@ -1384,7 +1377,7 @@ projections. The executable node summarizes 12 of 12 registered render
 targets with implemented Step 12 execution adapters and previews three
 by name; execution depends on runtime readiness, admitted model kind,
 and a successful source-bound run receipt. Counts are producer tokens at
-commit \protect\texttt{7a77b1876}, and the panel is generated by
+commit \protect\texttt{70e61139d}, and the panel is generated by
 \protect\breaktt{scripts/manuscript\_fig\_triple\_play.py}. Take-away: a
 model is authored once and then read, seen, and run from that single
 source.}\label{fig:triple_play}
@@ -2040,7 +2033,7 @@ revisions}\label{binding-manuscript-claims-to-source-revisions}
 
 The repository counts in this manuscript come from
 \breaktt{scripts/z\_generate\_manuscript\_variables.py} using the
-repository state at commit \texttt{7a77b1876}. The producer reads that
+repository state at commit \texttt{70e61139d}. The producer reads that
 commit's source surfaces directly --- the step modules, the source tree,
 the model-family manifest, and the framework registry --- together with
 the project's maintained ledgers, notably the Model Context Protocol
@@ -2091,7 +2084,7 @@ establishes}\label{sec:artifacts_evidence}
 The sensor experiments below use stated model parameters. We give their
 derivations and test the numerical results independently. The
 implementation survey uses a different source of evidence. Its counts
-and figures come from repository artifacts at commit \texttt{7a77b1876}.
+and figures come from repository artifacts at commit \texttt{70e61139d}.
 
 In the finite example, summing the posterior vectors with their
 predictive weights recovers the prior. In the oscillator, an independent
@@ -2321,6 +2314,44 @@ compare the two forecasts at the same preference. The dotted line fixes
 the preference odds at two to one.}\label{fig:readout_choice}
 \end{figure}
 
+\subsection{When do two observation models give the same
+posterior?}\label{sec:homeward_support}
+
+A single successful comparison of state estimates can miss a difference
+in the sensor models. Let \(p\) be a common prior on finitely many
+states. For one observed cue, write \(a_s\) and \(b_s\) for its
+likelihoods under the two models. Assume both normalizers
+\(Z_a=\sum_s p_s a_s\) and \(Z_b=\sum_s p_s b_s\) are positive. The
+posterior vectors satisfy
+
+\begin{equation}\protect\phantomsection\label{eq:homeward_support}{q_a=q_b \quad\Longleftrightarrow\quad
+b_s=(Z_b/Z_a) a_s \quad\text{for every }s\text{ with }p_s>0 .}\end{equation}
+
+To see this, equate \(p_s a_s/Z_a\) and \(p_s b_s/Z_b\) and cancel
+\(p_s\) on its support. Conversely, substitution gives equality there
+and both posteriors vanish elsewhere. The normalizers may differ. At the
+exact posterior this changes variational free energy by \(\ln(Z_a/Z_b)\)
+nats when switching from model \(a\) to model \(b\).
+
+The Homeward river model illustrates the support restriction in
+eq.~\ref{eq:homeward_support}. Its two initially possible cells have
+prior masses \(3/4\) and \(1/4\). For cue \(1\), the reference
+likelihoods are \(9/16\) and \(3/32\). An agent with uninformative odor
+uses \(3/16\) and \(1/32\). Both agents infer \((18/19,1/19)\), yet the
+evidence falls from \(57/128\) to \(19/128\) and the free energy rises
+by \(\ln 3\).
+
+Now fix the cue sequence \((1,4,4,0,5,4,4,4,11,7)\) and take the
+upstream action between observations. The exact filters in
+\breaktt{tests/export/test\_geo\_infer\_cascadia.py} agree through step
+\(8\), counting from zero. At step \(9\) the prior first reaches cell
+\(9\). For the observed cue, the second likelihood is twice the first
+there and one third of it in the other contributing cells. The posterior
+mass on cell \(9\) is \(7/2612893\) in the reference model and
+\(7/435488\) under uninformative odor. The comparison conditions on a
+prescribed sequence. It tests filtering independently of how the actions
+were chosen.
+
 \subsection{Where the example library exercises each
 backend}\label{where-the-example-library-exercises-each-backend}
 
@@ -2440,7 +2471,7 @@ deliberately sparse --- most families declare a single backend, and only
 continuous, discrete, and gridworld declare several. Read it as declared
 intent, not as profiled outcomes: the gates described below supply the
 outcomes. The matrix is generated from the two registries at commit
-7a77b1876.}]{../figures/gnn_family_framework_matrix.png}
+70e61139d.}]{../figures/gnn_family_framework_matrix.png}
 \caption{Model-family coverage across the registered rendering backends:
 one row per family from
 \protect\breaktt{input/model\_family\_manifest.json}, one column per
@@ -2452,7 +2483,7 @@ families declare a single backend, and only continuous, discrete, and
 gridworld declare several. Read it as declared intent, not as profiled
 outcomes: the gates described below supply the outcomes. The matrix is
 generated from the two registries at commit
-\protect\texttt{7a77b1876}.}\label{fig:family_matrix}
+\protect\texttt{70e61139d}.}\label{fig:family_matrix}
 \end{figure}
 
 These families are not illustrative prose: they are the inputs over
@@ -2614,7 +2645,7 @@ measure}\label{what-repository-counts-measure}
 
 The repository's scale is itself evidence of the surface that the gates
 and pipeline cover, and it is reported in fig.~\ref{fig:repo_metrics}
-directly from the tracked files at commit \texttt{7a77b1876}.
+directly from the tracked files at commit \texttt{70e61139d}.
 
 \begin{figure}
 \centering
@@ -2624,7 +2655,7 @@ backends, render-target execution adapters, Model Context Protocol
 tools, source packages, test files, example models, and documentation
 files. Every bar is annotated with its exact value, and every value is a
 producer token read from output/data/manuscript\_variables.json at
-commit 7a77b1876 --- the same token map that substitutes the prose
+commit 70e61139d --- the same token map that substitutes the prose
 counts. The figure-freshness suite binds the committed image digest and
 its recorded producer inputs and counts; semantic content and visual
 correctness require their own review. The two backend bars are
@@ -2640,7 +2671,7 @@ Model Context Protocol tools, source packages, test files, example
 models, and documentation files. Every bar is annotated with its exact
 value, and every value is a producer token read from
 \protect\breaktt{output/data/manuscript\_variables.json} at commit
-\protect\texttt{7a77b1876} --- the same token map that substitutes the
+\protect\texttt{70e61139d} --- the same token map that substitutes the
 prose counts. The figure-freshness suite binds the committed image
 digest and its recorded producer inputs and counts; semantic content and
 visual correctness require their own review. The two backend bars are
@@ -2652,7 +2683,7 @@ native runs. Read the chart as the scale of the surface the pipeline
 maintains, not as a quality measure.}\label{fig:repo_metrics}
 \end{figure}
 
-The test suite comprises 795 test files containing 8105 test functions,
+The test suite comprises 795 test files containing 8106 test functions,
 exercising a source base of 834 Python files across 45 packages (249636
 lines of source). The pipeline's step modules --- the thin orchestrators
 named in tbl.~\ref{tbl:pipeline_steps} --- number 25, one per numbered
@@ -3005,9 +3036,9 @@ than failing the build.
 
 Because the variables file is regenerated before rendering, the counts
 in the rendered PDF track the repository state at the commit recorded in
-\breaktt{output/data/manuscript\_variables.json} (\texttt{7a77b1876}): a
+\breaktt{output/data/manuscript\_variables.json} (\texttt{70e61139d}): a
 code change that alters, for example, the test inventory (795 test
-files, 8105 test functions) propagates into the prose on the next
+files, 8106 test functions) propagates into the prose on the next
 regeneration without any manual editing.
 
 \subsection{What to preserve with a reported

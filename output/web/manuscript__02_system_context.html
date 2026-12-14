@@ -1409,49 +1409,40 @@ rather than an omission of the documentation.</p>
 <h3 data-number="3.3.8" id="how-to-recognise-the-model-in-a-file"><span
 class="header-section-number">3.3.8</span> How to recognise the model in
 a file</h3>
-<p>Each kind is best understood through a specification that exercises
-it, and the corpus pairs every kind with at least one canonical
-exemplar. Reading one file per kind side by side makes the
-notation-block difference — the entire content of the taxonomy —
-concrete.</p>
-<p>The discrete canonical is
-<code>input/gnn_files/discrete/actinf_pomdp_agent.md</code>, a fully
-controllable one-factor POMDP. Its <code>StateSpaceBlock</code> declares
-<code>A[3,3]</code>, <code>B[3,3,3]</code>, <code>C[3]</code>,
-<code>D[3]</code>, and <code>E[3]</code> — one observation modality, one
-hidden-state factor, and three actions — and every tensor of eq. <a
-href="#eq:generative_model">8</a> through eq. <a
-href="#eq:policy">15</a> is present by name: <code>A</code> carries the
-likelihood mapping, <code>B</code> carries the controlled transitions in
-the canonical column-stochastic slice order, <code>C</code> holds
-log-preferences, <code>D</code> the initial-state prior, and
-<code>E</code> the habit prior. The <code>Connections</code> section
-then wires the inference cycle explicitly — <code>D&gt;s</code>
-conditions the initial belief, <code>s-A</code> ties states to
-observations, <code>C&gt;G</code> and <code>E&gt;π</code> feed
-preference and habit into policy scoring, and <code>π&gt;u</code> closes
-the loop from policy to action — so the file reads as a literal
-transcription of eq. <a href="#eq:vfe">13</a> and eq. <a
-href="#eq:efe">14</a> into declared variables and edges.</p>
-<p>The continuous canonical is
-<code>input/gnn_files/continuous/continuous_navigation.md</code> (eq. <a
-href="#eq:lgssm_state">3</a> through eq. <a
-href="#eq:closed_loop">7</a>). Its <code>StateSpaceBlock</code> declares
-no categorical tensors at all: <code>x[2,1]</code> and
-<code>y[2,1]</code> are the Gaussian state and observation,
-<code>F[2,2]</code>, <code>H[2,2]</code>, <code>Q[2,2]</code>, and
-<code>R[2,2]</code> carry the linear dynamics and noise,
-<code>prior_mean[2]</code> and <code>prior_cov[2,2]</code> fix the
-initial belief, and <code>goal_mean[2]</code> and
-<code>control_gain[1]</code> add the closed-loop control structure. The
-<code>InitialParameterization</code> gives the matrices numerically —
-identity dynamics and identity readout, diagonal process and observation
-noise, a prior centered on the origin, a preferred position, and the
-proportional gain — and the <code>Equations</code> section restates
-eq. <a href="#eq:lgssm_state">3</a>, eq. <a href="#eq:lgssm_obs">4</a>,
-and eq. <a href="#eq:closed_loop">7</a> as the model’s declared
-dynamics. The continuous renderer can preserve the declared state
-coordinates and noise laws directly.</p>
+<p>Compare the state declarations in two files. Both models infer a
+latent state from noisy measurements and use that estimate to guide
+action. They differ in the space of possible states and in how their
+parameters encode uncertainty.</p>
+<p><strong>Finite states and categorical readings.</strong> The file
+<code>input/gnn_files/discrete/actinf_pomdp_agent.md</code> specifies
+one hidden factor with three states, three possible observations and
+three actions. Its <code>StateSpaceBlock</code> gives the likelihood
+matrix <code>A[3,3]</code> and the controlled transitions
+<code>B[3,3,3]</code>. Each action selects a column-stochastic matrix
+whose rows index the next state. The log preferences <code>C[3]</code>,
+initial belief <code>D[3]</code> and habit weights <code>E[3]</code>
+complete the inputs to eq. <a href="#eq:generative_model">8</a> through
+eq. <a href="#eq:policy">15</a>.</p>
+<p>The <code>Connections</code> block distinguishes the prior on states
+(<code>D&gt;s</code>) from the prior on policies (<code>E&gt;π</code>).
+The edge <code>s-A</code> connects a state to the observation law.
+Preferences enter through <code>C&gt;G</code>, the expected free energy
+influences policies through <code>G&gt;π</code>, and <code>π&gt;u</code>
+connects the policy to the selected action.</p>
+<p><strong>Continuous positions and Gaussian readings.</strong> In
+<code>input/gnn_files/continuous/continuous_navigation.md</code>, the
+state <code>x[2,1]</code> and observation <code>y[2,1]</code> are
+two-dimensional vectors. The dynamics and sensor matrices are
+identities. Process and measurement noise have covariance matrices <span
+class="math inline">\(Q=0.05I\)</span> and <span
+class="math inline">\(R=0.1I\)</span>. The initial mean and covariance
+specify a Gaussian belief centred at the origin. After each observation,
+the controller applies a gain of <span
+class="math inline">\(0.3\)</span> to the difference between the goal
+<span class="math inline">\((2,2)\)</span> and the updated mean. The
+declarations thus specify both the filtering problem and the feedback
+law in eq. <a href="#eq:lgssm_state">3</a> through eq. <a
+href="#eq:closed_loop">7</a>.</p>
 <p>The composed kinds show their structure in their key names.
 <code>input/gnn_files/multiagent/stigmergic_swarm.md</code> declares
 <code>A_agent1[4,9]</code>, <code>B_agent1[9,9,4]</code>,
@@ -1528,7 +1519,7 @@ of <code>src/gnn/STEP_INDEX.md</code>, which mirrors the live step
 registry. Parsing (Step 3) precedes many later steps. Optional artifact
 enrichments are documented separately and are not shown as required
 edges. The figure is generated from <code>src/gnn/STEP_INDEX.md</code>
-at commit <code>7a77b1876</code>; its footer restates the step count,
+at commit <code>70e61139d</code>; its footer restates the step count,
 the number of required prerequisites, and the layout rule.</figcaption>
 </figure>
 <p>The per-step responsibilities are enumerated in tbl. <a
@@ -1725,7 +1716,7 @@ projections. The executable node summarizes 12 of 12 registered render
 targets with implemented Step 12 execution adapters and previews three
 by name; execution depends on runtime readiness, admitted model kind,
 and a successful source-bound run receipt. Counts are producer tokens at
-commit <code>7a77b1876</code>, and the panel is generated by
+commit <code>70e61139d</code>, and the panel is generated by
 <code>scripts/manuscript_fig_triple_play.py</code>. Take-away: a model
 is authored once and then read, seen, and run from that single
 source.</figcaption>

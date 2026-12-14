@@ -114,7 +114,7 @@
 % Keep all three heading levels on page 6 after the five atlas plates.
 % Only the contents list uses tighter leading and reduced section gaps.
 % The atlas check verifies that the manuscript abstract starts on page 7.
-  \providecommand{\addvspace}[1]{\vskip 2\p@}%
+  \providecommand{\addvspace}[1]{\vskip 1\p@}%
 % Document metadata. config.yaml declares a subtitle and a keyword list, and
 % the producer emits both as tokens, but the template's \hypersetup writes only
 % pdftitle/pdfauthor/pdflang -- so `pdfinfo` reported no Subject and no
@@ -286,7 +286,7 @@ establishes}
 The sensor experiments below use stated model parameters. We give their
 derivations and test the numerical results independently. The
 implementation survey uses a different source of evidence. Its counts
-and figures come from repository artifacts at commit \texttt{7a77b1876}.
+and figures come from repository artifacts at commit \texttt{70e61139d}.
 
 In the finite example, summing the posterior vectors with their
 predictive weights recovers the prior. In the oscillator, an independent
@@ -593,6 +593,53 @@ one.
 
 \end{frame}
 
+\begin{frame}[fragile,allowframebreaks]{When do two observation models
+give the same posterior?}
+\protect\phantomsection\label{sec:homeward_support}
+A single successful comparison of state estimates can miss a difference
+in the sensor models. Let \(p\) be a common prior on finitely many
+states. For one observed cue, write \(a_s\) and \(b_s\) for its
+likelihoods under the two models. Assume both normalizers
+\(Z_a=\sum_s p_s a_s\) and \(Z_b=\sum_s p_s b_s\) are positive. The
+posterior vectors satisfy
+
+\begin{equation}\protect\phantomsection\label{eq:homeward_support}{q_a=q_b \quad\Longleftrightarrow\quad
+b_s=(Z_b/Z_a) a_s \quad\text{for every }s\text{ with }p_s>0 .}\end{equation}
+
+To see this, equate \(p_s a_s/Z_a\) and \(p_s b_s/Z_b\) and cancel
+\(p_s\) on its support. Conversely, substitution gives equality there
+and both posteriors vanish elsewhere. The normalizers may differ. At the
+exact posterior this changes variational free energy by \(\ln(Z_a/Z_b)\)
+nats when switching from model \(a\) to model \(b\).
+
+\end{frame}
+
+\begin{frame}[fragile,allowframebreaks]{When do two observation models
+give the same posterior?}
+The Homeward river model illustrates the support restriction in
+eq.~\ref{eq:homeward_support}. Its two initially possible cells have
+prior masses \(3/4\) and \(1/4\). For cue \(1\), the reference
+likelihoods are \(9/16\) and \(3/32\). An agent with uninformative odor
+uses \(3/16\) and \(1/32\). Both agents infer \((18/19,1/19)\), yet the
+evidence falls from \(57/128\) to \(19/128\) and the free energy rises
+by \(\ln 3\).
+
+Now fix the cue sequence \((1,4,4,0,5,4,4,4,11,7)\) and take the
+upstream action between observations. The exact filters in
+\breaktt{tests/export/test\_geo\_infer\_cascadia.py} agree through step
+\(8\), counting from zero. At step \(9\) the prior first reaches cell
+\(9\). For the observed cue, the second likelihood is twice the first
+there and one third of it in the other contributing cells. The posterior
+mass on cell \(9\) is \(7/2612893\) in the reference model and
+\(7/435488\) under uninformative odor. The comparison conditions on a
+\end{frame}
+
+\begin{frame}[fragile,allowframebreaks]{When do two observation models
+give the same posterior?}
+prescribed sequence. It tests filtering independently of how the actions
+were chosen.
+\end{frame}
+
 \begin{frame}[fragile,allowframebreaks]{Where the example library
 exercises each backend}
 \protect\phantomsection\label{where-the-example-library-exercises-each-backend}
@@ -758,7 +805,7 @@ deliberately sparse --- most families declare a single backend, and only
 continuous, discrete, and gridworld declare several. Read it as declared
 intent, not as profiled outcomes: the gates described below supply the
 outcomes. The matrix is generated from the two registries at commit
-7a77b1876.}]{../figures/gnn_family_framework_matrix.png}
+70e61139d.}]{../figures/gnn_family_framework_matrix.png}
 
 \end{archiveimageframe}
 
@@ -790,7 +837,7 @@ exercises each backend}
 backend, and only continuous, discrete, and gridworld declare several.
 Read it as declared intent, not as profiled outcomes: the gates
 described below supply the outcomes. The matrix is generated from the
-two registries at commit \texttt{7a77b1876}.
+two registries at commit \texttt{70e61139d}.
 
 \end{archivecaptionframe}
 
@@ -995,7 +1042,7 @@ claims.
 \protect\phantomsection\label{what-repository-counts-measure}
 The repository's scale is itself evidence of the surface that the gates
 and pipeline cover, and it is reported in fig.~8
-directly from the tracked files at commit \texttt{7a77b1876}.
+directly from the tracked files at commit \texttt{70e61139d}.
 
 \end{frame}
 
@@ -1011,7 +1058,7 @@ backends, render-target execution adapters, Model Context Protocol
 tools, source packages, test files, example models, and documentation
 files. Every bar is annotated with its exact value, and every value is a
 producer token read from output/data/manuscript\_variables.json at
-commit 7a77b1876 --- the same token map that substitutes the prose
+commit 70e61139d --- the same token map that substitutes the prose
 counts. The figure-freshness suite binds the committed image digest and
 its recorded producer inputs and counts; semantic content and visual
 correctness require their own review. The two backend bars are
@@ -1036,7 +1083,7 @@ backends, render-target execution adapters, Model Context Protocol
 tools, source packages, test files, example models, and documentation
 files. Every bar is annotated with its exact value, and every value is a
 producer token read from \breaktt{output/data/manuscript\_variables.json}
-at commit \texttt{7a77b1876} --- the same token
+at commit \texttt{70e61139d} --- the same token
 
 \end{archivecaptionframe}
 
@@ -1071,7 +1118,7 @@ surface the pipeline maintains, not as a quality measure.
 
 \begin{frame}[fragile,allowframebreaks]{What repository counts measure}
 
-The test suite comprises 795 test files containing 8105 test functions,
+The test suite comprises 795 test files containing 8106 test functions,
 exercising a source base of 834 Python files across 45 packages (249636
 lines of source). The pipeline's step modules --- the thin orchestrators
 named in tbl.~2 --- number 25, one per numbered
