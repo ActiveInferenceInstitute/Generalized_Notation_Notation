@@ -12,7 +12,7 @@ In the finite example, summing the posterior vectors with their predictive weigh
 
 There is also a negative result. Replacing the oscillator transition by an identity matrix preserves the dimensions of every input, yet destroys the two-sample observability argument. This separates a structural check from a scientific test of the dynamics. The result concerns this pair of specified models. Establishing that a generated backend preserves it requires checking the same contrast after translation.
 
-## What can be inferred at a time with no reading? {#sec:missing_reading}
+## How do observation times affect state estimates? {#sec:missing_reading}
 
 Take position $p$ and velocity $v$ with $dp=v\,dt$ and $dv=\sqrt{2}\,dB$. Give the two coordinates independent standard normal priors at time zero. The sensor observes position with independent Gaussian noise of variance $1/4$. It reports zero at time zero and one at time one. What can we say about position at time $1/4$?
 
@@ -33,9 +33,7 @@ The conditional variance of the final reading is $S=V_1+1/4=127/60$. Scalar Gaus
 
 The numerical tests compare this fraction with the backward pass. They also assemble a full joint Gaussian for a different schedule with correlated sensor noise, remove the unobserved coordinates and condition directly. That comparison tests the filtered moments, smoothed moments and observation log density independently of the sequential implementation. Removing an externally omitted measurement time must preserve the endpoint distribution by [@eq:diffusion_composition].
 
-### Which readings can detect an incorrect transition? {#sec:ou_transition}
-
-Consider a stationary scalar Ornstein–Uhlenbeck process sampled at unit intervals. The initial state is standard normal. The decay is $F=e^{-1}$ and the independent Gaussian innovation has variance $Q=1-F^2$. A sensor reports the state plus independent standard normal noise. The first reading $y_1$ gives posterior mean $y_1/2$ and variance $1/2$ before either transition coefficient has been used.
+**Which readings can detect an incorrect transition?** Consider a stationary scalar Ornstein–Uhlenbeck process sampled at unit intervals. The initial state is standard normal. The decay is $F=e^{-1}$ and the independent Gaussian innovation has variance $Q=1-F^2$. A sensor reports the state plus independent standard normal noise. The first reading $y_1$ gives posterior mean $y_1/2$ and variance $1/2$ before either transition coefficient has been used.
 
 Write $V=F^2/2+Q$ for the next predictive variance. Compare the original model with a discrete alternative that reverses the sign of $F$. Given the same readings, their second posterior variances agree, while their means satisfy
 

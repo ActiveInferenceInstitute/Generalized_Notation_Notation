@@ -43,8 +43,29 @@ the ordinary dev environment. The [E4 contract](../../docs/development/remaining
 owns precision, conditioning, exclusions and acceptance boundaries. These finite
 fixtures do not prove universal translation equivalence or refresh Lean evidence.
 
-Run:
+## Reproduce the renderer tests
+
+Run from the repository root. The discrete prediction cases import PyTorch
+directly, so include the locked `torch` extra alongside `dev`. The focused
+[OU example](../../docs/gnn/advanced/ou_prediction.md) needs only the JAX
+dependencies already in `dev`.
+
+The RxInfer cases also require a populated Julia project when the toolchain
+probe detects Julia. Use the Julia version recorded in the
+[manifest](../../src/gnn/execute/rxinfer/Manifest.toml). In a fresh depot
+instantiate the recorded dependencies first, then verify the imports and
+check that the project and manifest stayed unchanged.
 
 ```bash
-uv run --extra dev python -m pytest tests/render/ -q
+julia --startup-file=no --project=src/gnn/execute/rxinfer -e 'using Pkg; Pkg.instantiate()'
+julia --startup-file=no --project=src/gnn/execute/rxinfer -e 'using RxInfer, Distributions, JSON'
+git diff --exit-code HEAD -- src/gnn/execute/rxinfer/Project.toml src/gnn/execute/rxinfer/Manifest.toml
+```
+
+A depot with the exact dependencies already installed can start at the
+import check. Run the suite with skip reasons visible and record which
+optional tools actually ran.
+
+```bash
+uv run --locked --extra dev --extra torch python -m pytest tests/render/ -q -rs
 ```
