@@ -333,8 +333,11 @@ The scientific stack admits JAX 0.12. Every supported Python resolves one
 split: JAX 0.12.1, PyMDP 1.0.5 and Flax 0.12.12. PyMDP 1.0.5 carries no
 JAX upper bound, so its requirement needs no split. ActiveInference.jl retains its
 Distributions ceiling because DistributionsAD's extension fails with the newer
-`@check_args` API; its committed Project documents that exception. RxInfer
-resolves 6.1.0 on Julia 1.13.2. The separate FEP companion still requires its
+`@check_args` API; its committed Project documents that exception. Julia 1.13.5
+resolved the [RxInfer 6.1.0 project](src/gnn/execute/rxinfer/Manifest.toml).
+The [native workflow](.github/workflows/rxinfer.yml) runs Julia 1.13.2.
+See [installed Julia checks](src/gnn/execute/rxinfer/README.md#verify-an-installed-wheel)
+for the distinction. The separate FEP companion still requires its
 own exact uv 0.13.7. Lean execution selects the FEP_Formal companion in
 [the reviewed pair pin](.github/fep-lean-pair.json). The companion's declared
 project identity selects its CLI (`fep-formal` for the canonical project,

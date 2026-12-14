@@ -76,8 +76,10 @@ with fixed observations and controls. Its inference mode is
 are refused for this contract. The separate independent-agent route retains
 its existing result contract.
 
-Native qualification uses the committed Julia 1.13.2 and RxInfer 6.1.0
-environment. It compares Step 11 generated results at every observation prefix
+The [native workflow](../../../.github/workflows/rxinfer.yml) runs Julia
+1.13.2 against the RxInfer 6.1.0 manifest generated with Julia 1.13.5.
+The [installed wheel checks](../../../src/gnn/execute/rxinfer/README.md#verify-an-installed-wheel)
+also work outside the checkout. The joint Gaussian qualification compares Step 11 generated results at every observation prefix
 with independent dense Gaussian conditioning and checks control timing, future
 observation isolation, reordered axes, zero coupling, and result retention
 when the source digest fails. The Step 12 test also checks discovery, agreement
