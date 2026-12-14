@@ -1,6 +1,6 @@
 {
   "schema": "gnn-importer-registry/v1",
-  "observed": "2026-12-13",
+  "observed": "2026-12-14",
   "upstream": {
     "repository": "ActiveInferenceInstitute/Generalized_Notation_Notation",
     "tag": "v6.0.0",
@@ -811,8 +811,8 @@
       "pin": {
         "kind": "file",
         "path": ".github/gnn-pair.json",
-        "tag": "v6.0.0",
-        "commit": "574a43ed25670d52e1e6c0a8418ab25cb2f47041",
+        "tag": "v2026.12.12",
+        "commit": "2bb42d5b8acc5ccb20709aa83c9f7832933bbfd5",
         "schema": "gnn-importer-pin/v1"
       },
       "specs": {
