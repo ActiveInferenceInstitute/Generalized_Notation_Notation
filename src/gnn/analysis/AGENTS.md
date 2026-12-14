@@ -16,7 +16,7 @@
 
 ---
 
-When changing [finite costs](finite_energy.py), compare the [scalar tests](../../../tests/analysis/test_finite_energy.py) and the [two decompositions](../../../tests/analysis/test_efe_components.py). Verify structural zeros, asymmetric actions and the paired report example. Keep the historical helpers separate.
+When changing [finite costs](finite_energy.py), compare the [scalar tests](../../../tests/analysis/test_finite_energy.py) and the [two decompositions](../../../tests/analysis/test_efe_components.py). Verify structural zeros, asymmetric actions and the paired report example. Keep the historical helpers separate. For an [exact sign](log_contrast.py), test [cancellation, small differences and bounded integer arithmetic](../../../tests/analysis/test_log_contrast.py) without converting floats to rational model inputs.
 
 Verify the readout policy against [direct mutual information](../../../tests/analysis/test_sign_readout.py). Hold the latent forecast fixed across the two policies and marginalize the link when scoring information about the sign.
 
