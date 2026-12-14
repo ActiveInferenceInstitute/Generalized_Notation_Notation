@@ -3,7 +3,7 @@
 > **Document Metadata**
 > **Type**: Worked interchange example | **Audience**: Researchers, Developers | **Complexity**: Advanced
 > **Cross-References**: [README.md](README.md) | [AGENTS.md](AGENTS.md)
-> **Last Updated**: 2026-12-12 | **Version**: 0.3
+> **Last Updated**: 2026-12-14 | **Version**: 0.4
 
 ## What the example is
 
@@ -132,6 +132,34 @@ Follow the reference in **Model** at step 0.
    cue with faint odor for certainty. Choose a creek cue to see why zero
    evidence prevents normalization. Creek cues have support elsewhere in
    the network.
+
+### When identical posteriors separate
+
+Keep the environmental process fixed at the reference law. In the six-case
+design, compare `matched_reference` with `weak_agent_reference_process` at
+process seed 7 and agent seed 0. The two traces start with cues
+`1, 4, 4, 0, 5, 4, 4, 4, 11, 7` and nine intervening upstream moves
+(action 2). The [exact filtering test](../../../tests/export/test_geo_infer_cascadia.py)
+conditions on that fixed sequence. It does not simulate the agent's choices.
+
+For a common prior, multiplying the observed likelihood by the same positive
+factor at every state with prior mass changes the evidence by that factor.
+Dividing by the new evidence cancels it. That explains why the two posterior
+vectors agree at steps 0 through 8 even though their cue probabilities differ.
+
+At step 9 the shared prior gives cell 9 positive mass for the first time.
+For cue 7 the weak agent scales the likelihood by 2 in cell 9 and by 1/3
+in the other cells contributing to this update. No single factor cancels.
+
+| Agent | Evidence for cue 7 at step 9 | Posterior mass on cell 9 |
+| --- | --- | --- |
+| Reference | 7838679/13935616 | 7/2612893 |
+| Uninformative odor | 3/16 | 7/435488 |
+
+These are exact fractions for this prefix. Other cues or actions can change
+when the two filters separate. A comparison of only the first posterior
+would miss both the change in the first cue probability and the later
+difference in state estimates.
 
 ### Three different meanings of free energy
 
