@@ -22,6 +22,7 @@ sibling is a foreign git repository: never commit into it from GNN tooling.
 | [README.md](README.md) | Reader-facing entry point: contracts, export command, validation harness |
 | [cascadia_river_homing.md](cascadia_river_homing.md) | Worked H3 example: the Cascadia GNN source, exporter checks and fixtures |
 | [california_monitoring.md](california_monitoring.md) | Factored indicator sensors, producer qualification and statewide consumer boundaries |
+| [policy_marginals.md](policy_marginals.md) | [Replay](policy_marginals.py) and [check](test_policy_marginals.py) how plan and movement probabilities differ |
 
 ## Key paths (post-reorg)
 

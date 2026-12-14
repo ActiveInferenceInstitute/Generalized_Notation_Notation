@@ -5,9 +5,8 @@
   <meta name="generator" content="pandoc 3.13" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <meta name="author" content="Daniel Ari Friedman" />
-  <meta name="description" content="A text language and modular processing pipeline for Active Inference generative models" />
-  <title>GeneralizedNotationNotation: A Text Language for Active
-Inference Models</title>
+  <meta name="description" content="From latent dynamics and observation laws to inference and action" />
+  <title>GeneralizedNotationNotation for State-Space Models</title>
   <style>
     /* Default styles provided by pandoc.
     ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -219,34 +218,34 @@ Inference Models</title>
     pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
     }
     code span.al { color: #ff0000; font-weight: bold; } /* Alert */
-    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
-    code span.at { color: #7d9029; } /* Attribute */
-    code span.bn { color: #40a070; } /* BaseN */
-    code span.bu { color: #008000; } /* BuiltIn */
-    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
-    code span.ch { color: #4070a0; } /* Char */
+    code span.an { color: #8f8f8f; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7f7f7f; } /* Attribute */
+    code span.bn { color: #7e7e7e; } /* BaseN */
+    code span.bu { color: #4b4b4b; } /* BuiltIn */
+    code span.cf { color: #454545; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #676767; } /* Char */
     code span.cn { color: #880000; } /* Constant */
-    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
-    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.co { color: #8f8f8f; font-style: italic; } /* Comment */
+    code span.cv { color: #8f8f8f; font-weight: bold; font-style: italic; } /* CommentVar */
     code span.do { color: #ba2121; font-style: italic; } /* Documentation */
-    code span.dt { color: #902000; } /* DataType */
-    code span.dv { color: #40a070; } /* DecVal */
+    code span.dt { color: #3e3e3e; } /* DataType */
+    code span.dv { color: #7e7e7e; } /* DecVal */
     code span.er { color: #ff0000; font-weight: bold; } /* Error */
     code span.ex { } /* Extension */
-    code span.fl { color: #40a070; } /* Float */
-    code span.fu { color: #06287e; } /* Function */
-    code span.im { color: #008000; font-weight: bold; } /* Import */
-    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
-    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.fl { color: #7e7e7e; } /* Float */
+    code span.fu { color: #282828; } /* Function */
+    code span.im { color: #4b4b4b; font-weight: bold; } /* Import */
+    code span.in { color: #8f8f8f; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #454545; font-weight: bold; } /* Keyword */
     code span.op { color: #666666; } /* Operator */
-    code span.ot { color: #007020; } /* Other */
-    code span.pp { color: #bc7a00; } /* Preprocessor */
-    code span.sc { color: #4070a0; } /* SpecialChar */
-    code span.ss { color: #bb6688; } /* SpecialString */
-    code span.st { color: #4070a0; } /* String */
-    code span.va { color: #19177c; } /* Variable */
-    code span.vs { color: #4070a0; } /* VerbatimString */
-    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+    code span.ot { color: #454545; } /* Other */
+    code span.pp { color: #808080; } /* Preprocessor */
+    code span.sc { color: #676767; } /* SpecialChar */
+    code span.ss { color: #838383; } /* SpecialString */
+    code span.st { color: #676767; } /* String */
+    code span.va { color: #232323; } /* Variable */
+    code span.vs { color: #676767; } /* VerbatimString */
+    code span.wa { color: #8f8f8f; font-weight: bold; font-style: italic; } /* Warning */
     /* CSS for citations */
     div.csl-bib-body { }
     div.csl-entry {
@@ -400,19 +399,19 @@ window.MathJax.startup = Object.assign({}, window.MathJax.startup, {
 
 <style>
 :root {
-  --brand-1: #5b6ee0;
+  --brand-1: #a71313;
   --web-bg: #f8f8f8;
   --web-surface: #ffffff;
-  --web-text: #2c3e50;
-  --web-border: #bdc3c7;
+  --web-text: #222222;
+  --web-border: #cccccc;
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --brand-1: #7e8ce8;
-    --web-bg: #0f1420;
-    --web-surface: #161c2b;
-    --web-text: #e6eaf2;
-    --web-border: #2a3447;
+    --brand-1: #ff9999;
+    --web-bg: #101010;
+    --web-surface: #181818;
+    --web-text: #eeeeee;
+    --web-border: #343434;
   }
 }
 .theorem-box {
@@ -444,7 +443,7 @@ pre {
 }
 pre code { overflow-wrap: inherit; white-space: inherit; word-break: inherit; }
 div.sourceCode { max-width: 100%; overflow: visible; }
-pre.sourceCode { background: #2c3e50; color: #ecf0f1; }
+pre.sourceCode { background: #222222; color: #efefef; }
 pre.sourceCode code,
 pre.sourceCode code span { color: inherit; }
 pre > code.sourceCode { white-space: pre-wrap; }
@@ -547,14 +546,14 @@ figcaption {
 }
 
 h1, h2, h3, h4, h5, h6 {
-  color: #2c3e50;
-  border-bottom: 2px solid #3498db;
+  color: #222222;
+  border-bottom: 2px solid #ab1515;
   padding-bottom: 5px;
   overflow-wrap: anywhere;
 }
 
 code {
-  background-color: #ecf0f1;
+  background-color: #efefef;
   padding: 2px 4px;
   border-radius: 3px;
   font-family: 'Liberation Mono', 'Courier New', monospace;
@@ -563,8 +562,8 @@ code {
 }
 
 pre {
-  background-color: #2c3e50;
-  color: #ecf0f1;
+  background-color: #222222;
+  color: #efefef;
   padding: 15px;
   border-radius: 5px;
   max-width: 100%;
@@ -589,8 +588,8 @@ div.sourceCode {
 }
 
 pre.sourceCode {
-  background: #2c3e50;
-  color: #ecf0f1;
+  background: #222222;
+  color: #efefef;
 }
 
 pre.sourceCode code,
@@ -624,7 +623,7 @@ table {
 }
 
 .table-scroll:focus-visible {
-  outline: 3px solid #1f6f8b;
+  outline: 3px solid #911111;
   outline-offset: 3px;
 }
 
@@ -641,13 +640,13 @@ figure {
 }
 
 th, td {
-  border: 1px solid #bdc3c7;
+  border: 1px solid #cccccc;
   padding: 8px;
   text-align: left;
 }
 
 th {
-  background-color: #1f6f8b;
+  background-color: #911111;
   color: white;
 }
 
@@ -663,7 +662,7 @@ th code {
 img {
   max-width: 100%;
   height: auto;
-  border: 1px solid #bdc3c7;
+  border: 1px solid #cccccc;
   border-radius: 5px;
   margin: 20px 0;
   display: block;
@@ -688,12 +687,12 @@ a:hover {
 }
 
 a:focus-visible {
-  outline: 3px solid #1f6f8b;
+  outline: 3px solid #911111;
   outline-offset: 3px;
 }
 
 .toc {
-  background-color: #ecf0f1;
+  background-color: #efefef;
   padding: 20px;
   border-radius: 5px;
   margin-bottom: 30px;
@@ -742,7 +741,7 @@ mjx-container[display="true"] {
 .figure img {
   max-width: 100%;
   height: auto;
-  border: 2px solid #3498db;
+  border: 2px solid #ab1515;
   border-radius: 8px;
   box-shadow: 0 4px 8px rgba(0,0,0,0.1);
 }
@@ -763,7 +762,7 @@ mjx-container[display="true"] {
 }
 
 .figure-full-size-label {
-  color: #1f6f8b;
+  color: #911111;
   display: inline-block;
   font-family: sans-serif;
   font-size: 0.875rem;
@@ -774,7 +773,7 @@ mjx-container[display="true"] {
 }
 
 .figure-full-size-link:focus-visible {
-  outline: 3px solid #1f6f8b;
+  outline: 3px solid #911111;
   outline-offset: 4px;
 }
 
@@ -792,7 +791,7 @@ mjx-container[display="true"] {
 
 .figure-caption {
   font-style: italic;
-  color: #4b5563;
+  color: #545454;
   margin-top: 10px;
   text-align: center;
 }

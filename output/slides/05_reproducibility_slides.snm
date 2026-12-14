@@ -1,4 +1,4 @@
-\beamer@slide {pipeline-smoke-run}{3}
-\beamer@slide {validation-gates}{8}
-\beamer@slide {manuscript-reproducibility}{13}
-\beamer@slide {reproducibility-contract}{19}
+\beamer@slide {a-minimal-run-from-a-clean-checkout}{4}
+\beamer@slide {checking-declarations-translations-and-execution}{13}
+\beamer@slide {rebuilding-the-manuscript-from-a-recorded-revision}{18}
+\beamer@slide {what-to-preserve-with-a-reported-result}{24}

@@ -3,7 +3,7 @@
 > **Document Metadata**
 > **Type**: External project documentation (research archive) | **Audience**: Researchers, Developers | **Complexity**: Advanced
 > **Cross-References**: [AGENTS.md](AGENTS.md) | [Main documentation](../../README.md)
-> **Last Updated**: 2026-12-12 | **Version**: 0.2
+> **Last Updated**: 2026-10-12 | **Version**: 0.1
 
 ## Overview
 
@@ -60,8 +60,8 @@ uv run python -m gnn.export.geo_infer input/gnn_files/pomdp_gridworld/pomdp_grid
 ```
 
 This is the post-reorganization module path (`python -m gnn.export.geo_infer`).
-For `--space-kind h3`, use `uv run --frozen --extra geo-infer python`
-in the command above so the interpreter includes H3.
+The `--space-kind h3` option requires the optional H3 dependency: install
+with `uv sync --extra geo-infer` first.
 
 ## Worked example: Cascadia river homing
 
@@ -76,17 +76,24 @@ resolution-8 cells traced from measured NHDPlus HR lower Smith River flow
 lines, exact dyadic A–E, and a natal-stream homing task. Its GNN source and
 golden artifact are fixtures of `tests/export/test_geo_infer_cascadia.py`,
 which re-exports them byte for byte and rejects a transposed transition
-literal. Work through [one cue and action](cascadia_river_homing.md#from-one-cue-to-one-action)
-to see why equal posteriors can have different free energies. The
-[Homeward laboratory](cascadia_river_homing.md#homeward-laboratory)
-explains the isolated exporter, pinned checkout and paired replay.
+literal.
+
+## How a first movement depends on the decision rule
+
+In the [six-state example](policy_marginals.md), the most probable plan
+can begin with switch even though most of the probability mass favors
+staying on the first step. The [calculation](policy_marginals.py)
+reproduces the observed update and four policy costs, then finds the
+two precision thresholds. Only the unit-precision result describes the
+recorded GEO_INFER behavior.
 
 ## Validating interchange
 
 The validation harness lives in the GEO-INFER-TEST module of the sibling
 checkout. First install the separate environments using the
 [paired-runtime procedure](../../development/geo_infer_2026_09.md#independent-uv-toolchains):
-CI selects uv 0.13.6 for GNN. The pinned GEO checkout requires uv 0.13.7.
+GNN CI selects uv 0.13.6. GEO requires the exact version in its pinned
+`uv.toml`, currently 0.13.7 at `bbb76020`.
 Then run the installed GEO interpreter from its checkout, pointing it at this repo:
 
 ```
@@ -104,7 +111,7 @@ requirements.
 
 FEP_Formal verifies the well-formedness of GNN **source documents** in Lean 4,
 upstream of export (see [docs/other/fep_lean/](../fep_lean/README.md));
-explicitly, `fep-lean bridge verify-document` consumes GNN Markdown via
+explicitly, `fep-formal bridge verify-document` consumes GNN Markdown via
 `gnn.extract.pomdp_extractor` and cannot validate GEO_INFER's interchange
 artifact JSON (a different format, validated by `GNNArtifact`); the Lean
 gate applies to the notation before export. GEO_INFER consumes the **exported

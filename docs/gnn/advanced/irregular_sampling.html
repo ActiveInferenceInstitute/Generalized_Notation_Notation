@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Between two readings · State-space models in GNN</title>
+<style>
+*{box-sizing:border-box}
+body{background:#fff;color:#131313;font:17px/1.48 Arial,Helvetica,sans-serif;margin:0}
+main{max-width:1200px;padding:20px 4vw 42px;margin:auto}
+header,footer,.split{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap}
+header,footer{font-size:13px;letter-spacing:.055em;padding:14px 0;font-weight:700}
+header{border-bottom:1px solid}
+h1,h2{font-family:Georgia,serif;font-weight:400;line-height:1.05}
+h1{font-size:clamp(2.4rem,5.2vw,4.9rem);letter-spacing:-.04em;margin:32px 0 14px}
+h2{font-size:1.65rem;margin:0}
+p{max-width:74ch}
+a,output,.red{color:#a41212}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #a41212;outline-offset:4px}
+input{width:100%;margin:12px 0 18px;accent-color:#ac1616}
+output,td{font-variant-numeric:tabular-nums}
+button{cursor:pointer;border:1px solid #171717;background:white;color:#161616;font-size:15px;padding:8px 14px}
+button:hover{background:#111;color:white}
+label{font-weight:bold;font-size:15px;display:flex;justify-content:space-between;gap:8px}
+article{margin:28px 0;display:grid;grid-template-columns:minmax(0,1fr) minmax(230px,26%);gap:34px;border-top:1px solid #222;border-bottom:1px solid #222;padding:22px 0}
+aside{border-left:1px solid #ccc;padding-left:25px}
+aside h2{margin-bottom:25px}
+figure{margin:0;min-width:0}svg{display:block;width:100%;height:auto}
+figcaption,.note{color:#444;font-size:15px}
+table{border-collapse:collapse;width:100%;font-size:16px;margin:14px 0}
+th,td{padding:10px 5px;text-align:right;border-bottom:1px solid #ccc}
+th:first-child{text-align:left}
+summary{cursor:pointer;font-weight:bold}
+details{margin:26px 0}
+.math{font:1.15rem/1.6 Georgia,serif;margin:12px 0}
+footer{border-top:1px solid;margin-top:35px}
+@media(max-width:800px){article{grid-template-columns:1fr;gap:18px}aside{padding:19px 0 0;border-top:1px solid #ccc;border-left:0}aside h2{margin-bottom:15px}header,footer{font-size:11px}main{padding:12px 5vw}th,td{font-size:14px}h2{font-size:1.45rem}}
+@media print{article{grid-template-columns:1fr}aside input,button{display:none}aside{padding:0;border:none}}
+</style>
+</head>
+<body>
+<main>
+<header><span>GNN &nbsp; / &nbsp; STATE-SPACE MODELS</span><span class="red">CONTINUOUS TIME</span></header>
+<h1>Between two readings</h1>
+<p>A position sensor reads zero, goes silent, then reports again at time one. How much can the second reading tell us about the path during the gap?</p>
+<article>
+<figure>
+<svg id="plot" role="img" aria-labelledby="title description" viewBox="0 0 660 370">
+<title id="title">Position estimates between the readings</title><desc id="description"></desc><g id="drawing"></g>
+</svg>
+<figcaption>The dashed line uses only the first reading. The solid red curve uses both. The gray band shows the central 95% interval for position at each time given both readings. Squares mark the actual readings. The vertical line marks the time of interest.</figcaption>
+<table aria-live="polite">
+<thead><tr><th id="epoch">Position</th><th>Mean</th><th>Variance</th></tr></thead>
+<tbody><tr><th>Filtered</th><td id="fm">0</td><td id="fv"></td></tr>
+<tr class="red"><th>Smoothed</th><td id="sm"></td><td id="sv"></td></tr></tbody>
+</table>
+<p class="note" id="message"></p>
+</figure>
+<aside>
+<h2>Change the evidence</h2>
+<label for="time">Time in the gap <output id="tval" for="time"></output></label>
+<input type="range" min="0.01" max="0.99" step="0.01" id="time" value="0.25">
+<label for="last">Final position reading <output id="yval" for="last"></output></label>
+<input type="range" min="-3" max="3" step="0.05" id="last" value="1">
+<label for="noise">Sensor variance r <output id="rval" for="noise"></output></label>
+<input type="range" min="0.05" max="2" step="0.05" id="noise" value="0.25">
+<label for="rate">Acceleration intensity q <output id="qval" for="rate"></output></label>
+<input type="range" min="0" max="6" step="0.1" id="rate" value="2">
+<div class="split"><button id="reverse" type="button">Reverse sign</button><button id="reset" type="button">Reset</button></div>
+<p class="note">Reverse the sign of the last observation. The mean changes direction. The uncertainty stays the same.</p>
+</aside>
+</article>
+<h2>Check the calculation</h2>
+<p>Position changes at the current velocity. Velocity receives Brownian increments with variance q times the elapsed time. Both coordinates start independent with mean zero and variance one. Measurement errors are independent, and the times are fixed.</p>
+<details><summary>Derive the update from two Gaussian observations</summary>
+<p>The first observation reduces the position variance to a = r / (1 + r). At a time t inside the gap, write V for the filtered position variance and C for its covariance with the last reading, conditional on the first.</p>
+<div class="math">V = a + t² + qt³/3<br>C = a + t + q(t²/2 − t³/6)<br>S = a + 1 + q/3 + r</div>
+<p>The last reading y has conditional variance S. Conditioning on it changes the mean by Cy/S and reduces the variance by C²/S. At the initial settings the smoothed mean is exactly 487/2032. At time one the filter assimilates the final reading, so the two state estimates agree there.</p>
+<p>Zero intensity gives constant velocity. This deterministic case has a singular process covariance and lies outside the regular GNN extractor’s positive definite noise contract.</p>
+</details>
+<noscript>The interactive chart needs JavaScript. The derivation above works offline.</noscript>
+<footer><span>LINEAR GAUSSIAN INFERENCE</span><a href="https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/blob/main/docs/gnn/advanced/irregular_sampling.md">Derivation and Python example</a></footer>
+</main>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const controls = ["time","last","noise","rate"].map($);
+const fixed = n => n.toFixed(4);
+function draw(){
+  const [t,y,r,q]=controls.map(el=>el.valueAsNumber);
+  ["tval","yval","rval","qval"].forEach((key,i)=>$(key).value=controls[i].valueAsNumber.toFixed(2));
+  const a=r/(1+r),S=a+1+q/3+r;
+  function at(u){
+    const V=a+u*u+q*u*u*u/3,C=a+u+q*(u*u/2-u*u*u/6);
+    return {u,V,m:C*y/S,v:V-C*C/S};
+  }
+  const state=at(t);
+  $("epoch").textContent="At t = "+t.toFixed(2);
+  $("fv").textContent=fixed(state.V);
+  $("sm").textContent=fixed(state.m);
+  $("sv").textContent=fixed(state.v);
+  $("message").textContent="The last reading reduces the position variance at this time by "+(100*(1-state.v/state.V)).toFixed(1)+"%.";
+  $("description").textContent="At time "+t+" the filtered mean is zero and the smoothed mean is "+fixed(state.m)+". "+$("message").textContent;
+  const data=Array.from({length:121},(_,i)=>at(i/120));
+  const hi=p=>p.m+1.95996398454*Math.sqrt(p.v),lo=p=>p.m-1.95996398454*Math.sqrt(p.v);
+  const limit=Math.ceil(Math.max(1,Math.abs(y),...data.map(hi),...data.map(p=>-lo(p))));
+  const X=u=>64+566*u,Y=v=>173-136*v/limit;
+  const points=(arr,f)=>arr.map(p=>X(p.u)+","+Y(f(p))).join(" ");
+  const ink="#151515",red="#ab1818";
+  const line=(x,y,u,v,color,width=1,extra="")=>'<line x1="'+x+'" y1="'+y+'" x2="'+u+'" y2="'+v+'" stroke="'+color+'" stroke-width="'+width+'" '+extra+'/>';
+  const text=(x,y,s,align="middle")=>'<text x="'+x+'" y="'+y+'" font-size="18" text-anchor="'+align+'" fill="'+ink+'">'+s+'</text>';
+  let svg=text(9,20,"Position","start");
+  for(const v of [-limit,-limit/2,0,limit/2,limit]){
+    svg+=line(64,Y(v),630,Y(v),"#c8c8c8")+text(50,Y(v)+6,v,"end");
+  }
+  for(const u of [0,0.25,0.5,0.75,1]){
+    svg+=line(X(u),37,X(u),309,"#dfdfdf")+text(X(u),334,u);
+  }
+  svg+=text(347,363,"Time")+'<polygon fill="#dddddd" fill-opacity=".78" points="'+points(data,hi)+' '+points([...data].reverse(),lo)+'"/>';
+  svg+=line(64,Y(0),630,Y(0),ink,2,'stroke-dasharray="8 5"');
+  svg+='<polyline fill="none" stroke="'+red+'" stroke-width="3.3" points="'+points(data,p=>p.m)+'"/>';
+  svg+=line(X(t),37,X(t),309,ink,1.2);
+  for(const [u,v] of [[0,0],[1,y]])svg+='<rect x="'+(X(u)-6)+'" y="'+(Y(v)-6)+'" width="12" height="12" fill="'+ink+'"/>';
+  svg+='<circle cx="'+X(t)+'" cy="'+Y(0)+'" r="7" fill="white" stroke="'+ink+'" stroke-width="2"/>';
+  svg+='<circle cx="'+X(t)+'" cy="'+Y(state.m)+'" r="5" fill="'+red+'"/>';
+  $("drawing").innerHTML=svg;
+}
+controls.forEach(el=>el.addEventListener("input",draw));
+$("reset").onclick=()=>{controls.forEach(el=>el.value=el.defaultValue);draw()};
+$("reverse").onclick=()=>{$("last").valueAsNumber=-$("last").valueAsNumber;draw()};
+draw();
+</script>
+</body></html>

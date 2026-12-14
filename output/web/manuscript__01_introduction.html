@@ -5,9 +5,8 @@
   <meta name="generator" content="pandoc 3.13" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <meta name="author" content="Daniel Ari Friedman" />
-  <meta name="description" content="A text language and modular processing pipeline for Active Inference generative models" />
-  <title>GeneralizedNotationNotation: A Text Language for Active
-Inference Models</title>
+  <meta name="description" content="From latent dynamics and observation laws to inference and action" />
+  <title>GeneralizedNotationNotation for State-Space Models</title>
   <style>
     /* Default styles provided by pandoc.
     ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -219,34 +218,34 @@ Inference Models</title>
     pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
     }
     code span.al { color: #ff0000; font-weight: bold; } /* Alert */
-    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
-    code span.at { color: #7d9029; } /* Attribute */
-    code span.bn { color: #40a070; } /* BaseN */
-    code span.bu { color: #008000; } /* BuiltIn */
-    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
-    code span.ch { color: #4070a0; } /* Char */
+    code span.an { color: #8f8f8f; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7f7f7f; } /* Attribute */
+    code span.bn { color: #7e7e7e; } /* BaseN */
+    code span.bu { color: #4b4b4b; } /* BuiltIn */
+    code span.cf { color: #454545; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #676767; } /* Char */
     code span.cn { color: #880000; } /* Constant */
-    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
-    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.co { color: #8f8f8f; font-style: italic; } /* Comment */
+    code span.cv { color: #8f8f8f; font-weight: bold; font-style: italic; } /* CommentVar */
     code span.do { color: #ba2121; font-style: italic; } /* Documentation */
-    code span.dt { color: #902000; } /* DataType */
-    code span.dv { color: #40a070; } /* DecVal */
+    code span.dt { color: #3e3e3e; } /* DataType */
+    code span.dv { color: #7e7e7e; } /* DecVal */
     code span.er { color: #ff0000; font-weight: bold; } /* Error */
     code span.ex { } /* Extension */
-    code span.fl { color: #40a070; } /* Float */
-    code span.fu { color: #06287e; } /* Function */
-    code span.im { color: #008000; font-weight: bold; } /* Import */
-    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
-    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.fl { color: #7e7e7e; } /* Float */
+    code span.fu { color: #282828; } /* Function */
+    code span.im { color: #4b4b4b; font-weight: bold; } /* Import */
+    code span.in { color: #8f8f8f; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #454545; font-weight: bold; } /* Keyword */
     code span.op { color: #666666; } /* Operator */
-    code span.ot { color: #007020; } /* Other */
-    code span.pp { color: #bc7a00; } /* Preprocessor */
-    code span.sc { color: #4070a0; } /* SpecialChar */
-    code span.ss { color: #bb6688; } /* SpecialString */
-    code span.st { color: #4070a0; } /* String */
-    code span.va { color: #19177c; } /* Variable */
-    code span.vs { color: #4070a0; } /* VerbatimString */
-    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+    code span.ot { color: #454545; } /* Other */
+    code span.pp { color: #808080; } /* Preprocessor */
+    code span.sc { color: #676767; } /* SpecialChar */
+    code span.ss { color: #838383; } /* SpecialString */
+    code span.st { color: #676767; } /* String */
+    code span.va { color: #232323; } /* Variable */
+    code span.vs { color: #676767; } /* VerbatimString */
+    code span.wa { color: #8f8f8f; font-weight: bold; font-style: italic; } /* Warning */
     /* CSS for citations */
     div.csl-bib-body { }
     div.csl-entry {
@@ -400,19 +399,19 @@ window.MathJax.startup = Object.assign({}, window.MathJax.startup, {
 
 <style>
 :root {
-  --brand-1: #5b6ee0;
+  --brand-1: #a71313;
   --web-bg: #f8f8f8;
   --web-surface: #ffffff;
-  --web-text: #2c3e50;
-  --web-border: #bdc3c7;
+  --web-text: #222222;
+  --web-border: #cccccc;
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --brand-1: #7e8ce8;
-    --web-bg: #0f1420;
-    --web-surface: #161c2b;
-    --web-text: #e6eaf2;
-    --web-border: #2a3447;
+    --brand-1: #ff9999;
+    --web-bg: #101010;
+    --web-surface: #181818;
+    --web-text: #eeeeee;
+    --web-border: #343434;
   }
 }
 .theorem-box {
@@ -444,7 +443,7 @@ pre {
 }
 pre code { overflow-wrap: inherit; white-space: inherit; word-break: inherit; }
 div.sourceCode { max-width: 100%; overflow: visible; }
-pre.sourceCode { background: #2c3e50; color: #ecf0f1; }
+pre.sourceCode { background: #222222; color: #efefef; }
 pre.sourceCode code,
 pre.sourceCode code span { color: inherit; }
 pre > code.sourceCode { white-space: pre-wrap; }
@@ -547,14 +546,14 @@ figcaption {
 }
 
 h1, h2, h3, h4, h5, h6 {
-  color: #2c3e50;
-  border-bottom: 2px solid #3498db;
+  color: #222222;
+  border-bottom: 2px solid #ab1515;
   padding-bottom: 5px;
   overflow-wrap: anywhere;
 }
 
 code {
-  background-color: #ecf0f1;
+  background-color: #efefef;
   padding: 2px 4px;
   border-radius: 3px;
   font-family: 'Liberation Mono', 'Courier New', monospace;
@@ -563,8 +562,8 @@ code {
 }
 
 pre {
-  background-color: #2c3e50;
-  color: #ecf0f1;
+  background-color: #222222;
+  color: #efefef;
   padding: 15px;
   border-radius: 5px;
   max-width: 100%;
@@ -589,8 +588,8 @@ div.sourceCode {
 }
 
 pre.sourceCode {
-  background: #2c3e50;
-  color: #ecf0f1;
+  background: #222222;
+  color: #efefef;
 }
 
 pre.sourceCode code,
@@ -624,7 +623,7 @@ table {
 }
 
 .table-scroll:focus-visible {
-  outline: 3px solid #1f6f8b;
+  outline: 3px solid #911111;
   outline-offset: 3px;
 }
 
@@ -641,13 +640,13 @@ figure {
 }
 
 th, td {
-  border: 1px solid #bdc3c7;
+  border: 1px solid #cccccc;
   padding: 8px;
   text-align: left;
 }
 
 th {
-  background-color: #1f6f8b;
+  background-color: #911111;
   color: white;
 }
 
@@ -663,7 +662,7 @@ th code {
 img {
   max-width: 100%;
   height: auto;
-  border: 1px solid #bdc3c7;
+  border: 1px solid #cccccc;
   border-radius: 5px;
   margin: 20px 0;
   display: block;
@@ -688,12 +687,12 @@ a:hover {
 }
 
 a:focus-visible {
-  outline: 3px solid #1f6f8b;
+  outline: 3px solid #911111;
   outline-offset: 3px;
 }
 
 .toc {
-  background-color: #ecf0f1;
+  background-color: #efefef;
   padding: 20px;
   border-radius: 5px;
   margin-bottom: 30px;
@@ -742,7 +741,7 @@ mjx-container[display="true"] {
 .figure img {
   max-width: 100%;
   height: auto;
-  border: 2px solid #3498db;
+  border: 2px solid #ab1515;
   border-radius: 8px;
   box-shadow: 0 4px 8px rgba(0,0,0,0.1);
 }
@@ -763,7 +762,7 @@ mjx-container[display="true"] {
 }
 
 .figure-full-size-label {
-  color: #1f6f8b;
+  color: #911111;
   display: inline-block;
   font-family: sans-serif;
   font-size: 0.875rem;
@@ -774,7 +773,7 @@ mjx-container[display="true"] {
 }
 
 .figure-full-size-link:focus-visible {
-  outline: 3px solid #1f6f8b;
+  outline: 3px solid #911111;
   outline-offset: 4px;
 }
 
@@ -792,7 +791,7 @@ mjx-container[display="true"] {
 
 .figure-caption {
   font-style: italic;
-  color: #4b5563;
+  color: #545454;
   margin-top: 10px;
   text-align: center;
 }
@@ -810,165 +809,122 @@ mjx-container[display="true"] {
 <a class="skip-link" href="#main-content">Skip to main content</a>
 <main id="main-content" tabindex="-1">
 <h1 data-number="2" id="sec:introduction"><span
-class="header-section-number">2</span> Introduction</h1>
-<h2 data-number="2.1" id="motivation"><span
-class="header-section-number">2.1</span> Motivation</h2>
-<p>Active Inference has matured into a broad research program spanning
-the free energy principle <span class="citation"
-data-cites="friston2010">(<a href="index.html#ref-friston2010"
-role="doc-biblioref">Friston 2010</a>)</span>, discrete state-space
-formulations of perception and action <span class="citation"
-data-cites="dacosta2020">(<a href="index.html#ref-dacosta2020"
-role="doc-biblioref">Da Costa et al. 2020</a>)</span>, and a growing
-body of pedagogy and reference implementations <span class="citation"
-data-cites="parr2022 smith2022">(<a href="index.html#ref-parr2022"
-role="doc-biblioref">Parr et al. 2022</a>; <a href="index.html#ref-smith2022"
-role="doc-biblioref">Smith et al. 2022</a>)</span>. Recent
-graphical-specification and message-passing work makes the same
-practical pressure visible: active-inference agents need representations
-that can be inspected as model structure and then carried into
-executable inference updates without being reauthored by hand <span
-class="citation"
-data-cites="koudahl2023syntheticAgents1 vandelaaar2023syntheticAgents2 bagaev2021reactiveMessagePassing">(<a
-href="index.html#ref-koudahl2023syntheticAgents1" role="doc-biblioref">Koudahl et
-al. 2023</a>; <a href="index.html#ref-vandelaaar2023syntheticAgents2"
-role="doc-biblioref">Laar et al. 2023</a>; <a
-href="index.html#ref-bagaev2021reactiveMessagePassing" role="doc-biblioref">Bagaev
-and Vries 2021</a>)</span>. As the field has grown, so has a quieter
-problem: the models themselves are difficult to share, reproduce, and
-compare. A generative model that lives only as a tangle of matrix
-definitions inside one author’s script, a diagram in a slide deck, and a
-paragraph of prose in a paper has no single authoritative form. The same
-model is described three times, in three incompatible media, with no
-guarantee that they agree. When a reader wants to re-run that model in a
-different toolkit, they must reverse-engineer it from whichever fragment
-they happen to have.</p>
-<p>This is a reproducibility and interoperability crisis specific to the
-structure of Active Inference work. The discipline depends on precisely
-specified state spaces, observation and transition tensors, prior
-preferences, and policy structures; small notational ambiguities
-propagate into materially different behaviour. The heterogeneity of the
-models themselves compounds the problem: the field works in several
-model kinds at once — discrete categorical POMDPs over finite state
-spaces, continuous linear-Gaussian state-space models, multi-agent
-systems whose agents each carry their own generative vocabulary,
-hierarchical compositions layered over timescales — and each kind
-attracts its own notation, its own notebooks, and its own simulation
-stack. Yet the community has lacked a notation that is simultaneously
-human-readable, machine-parseable, and faithful to the underlying
-mathematics across those kinds. Generalized Notation Notation (GNN) was
-introduced to fill exactly that gap <span class="citation"
+class="header-section-number">2</span> What a state-space specification
+must preserve</h1>
+<h2 data-number="2.1"
+id="when-two-explanations-predict-the-same-reading"><span
+class="header-section-number">2.1</span> When two explanations predict
+the same reading</h2>
+<p>Suppose a sensor measures the sum of position and bias. Replacing one
+unit of position with one unit of bias leaves the predicted reading
+unchanged. Adding a velocity channel can still leave an ambiguity if the
+same bias enters both instruments. Knowing how position, velocity and
+bias evolve makes a different experiment possible. Record another sample
+and ask whether the two explanations continue to predict the same
+outputs. The answer depends on the transition law and the observation
+law together <span class="citation" data-cites="kalman1963">(<a
+href="index.html#ref-kalman1963" role="doc-biblioref">Kalman 1963</a>)</span>.</p>
+<p>This is a modelling question before it is a question about software.
+A diagram can reveal a missing dependency. A table can distinguish
+conditional probabilities from linear gains. A program has to implement
+both the intended temporal order and the treatment of noise. A reader
+comparing the three needs a way to trace each assumption to a common
+source. Generalized Notation Notation (GNN) was introduced for this
+purpose in Active Inference, with linguistic, visual and executable
+views called the Triple Play <span class="citation"
 data-cites="gnn2023">(<a href="index.html#ref-gnn2023" role="doc-biblioref">Smékal
-and Friedman 2023</a>)</span>: a standard, text-based way to write down
-an Active Inference generative model once, such that every downstream
-use derives from the same source of truth.</p>
-<h2 data-number="2.2" id="the-gnn-approach"><span
-class="header-section-number">2.2</span> The GNN Approach</h2>
-<p>GNN treats the model specification as a first-class artifact. A model
-is written in a plain-text language whose syntax captures the components
-an Active Inference modeller actually reasons about — state factors,
-observation modalities, the matrices that link them, control structure,
-and the temporal organization of the model — and whose declared matrix
-vocabulary fixes which kind of generative model the file denotes:
-categorical
-<code>A</code>/<code>B</code>/<code>C</code>/<code>D</code>[/<code>E</code>]
-tensors for a discrete state-space model, linear-Gaussian system
-matrices for a continuous one, per-agent and per-level compositions for
-structured variants. Because the specification is text, it lives
-comfortably in version control, diffs cleanly across revisions, and can
-be authored and reviewed by humans without specialized tooling.</p>
-<p>The defining commitment of GNN is what the project calls the Triple
-Play: a single text specification is the common origin for three
-coordinated renderings of the same model. The text form is the
-authoritative, editable description. From it, GNN produces graphical
-visualizations that expose the model’s factor and dependency structure
-for inspection and communication. And from the same source it produces
-executable cognitive models that can actually be run, so that the
-diagram, the equations, and the running code are all generated from one
-parsed document rather than three artifacts that merely claim to
-describe the same model. The Triple Play turns a model from a
-description scattered across media into one specification with traceable
-projections (see fig. <a href="manuscript__02_system_context.html#fig:triple_play">3</a>). Shared source
-identity supports their comparison; parameter, orientation, model-kind,
-and numerical checks are still required to establish fidelity.</p>
-<h2 data-number="2.3" id="contributions"><span
-class="header-section-number">2.3</span> Contributions</h2>
-<p>This work contributes a standard notation together with the
-infrastructure that makes it usable in practice:</p>
-<ul>
-<li><strong>A parseable, human-readable notation</strong> for Active
-Inference generative models, whose text form is authoritative and from
-which every other representation is derived.</li>
-<li><strong>A model-kind taxonomy with per-kind rendering and execution
-semantics</strong> — discrete categorical, continuous linear-Gaussian,
-multi-agent, hierarchical, learning, and structural kinds, classified
-structurally from the declared notation and rendered or
-recorded-unsupported per backend — so that what a specification can do
-on a given framework is a checkable property of the model’s kind, not a
-trial-and-error discovery.</li>
-<li><strong>A 25-step processing pipeline</strong> (0–24), whose stages
-are implemented across 45 source packages, that carries a specification
-from parsing and validation through visualization, rendering, and
-execution.</li>
-<li><strong>12 rendering backends</strong> (PyMDP, RxInfer.jl,
-ActiveInference.jl, JAX, DisCoPy, PyTorch, NumPyro, Stan, bnlearn,
-cpomdp, THRML, ngc-learn) that materialize a single GNN specification as
-backend-specific model code, of which 12 (PyMDP, RxInfer.jl,
-ActiveInference.jl, JAX, DisCoPy, PyTorch, NumPyro, Stan, bnlearn,
-cpomdp, THRML, ngc-learn) have Step 12 execution adapters. Actual
-execution requires an admitted model, a ready runtime, and a
-source-bound run receipt.</li>
-<li><strong>165 Model Context Protocol tools</strong> that expose the
-pipeline’s capabilities to agentic and programmatic clients, so the
-notation and its tooling are directly accessible to automated
-workflows.</li>
-<li><strong>9-family reliability gates</strong> that exercise the
-pipeline against a curated set of model families (basics, discrete,
-continuous, hierarchical, multiagent, precision, structured, gridworld,
-scaling-study), turning interoperability claims into checks that must
-pass rather than assertions that are merely made.</li>
-</ul>
-<h2 data-number="2.4" id="reader-orientation"><span
-class="header-section-number">2.4</span> Reader Orientation</h2>
-<p>The remainder of this manuscript is organized to move from language
-to mechanism to evidence. sec. <a href="manuscript__02_system_context.html#sec:system_context">3</a>
-states the notation and the model kinds it denotes — the discrete
-categorical factorization, its four matrices, and its two free-energy
-objectives as explicit equations (eq. <a
-href="manuscript__02_system_context.html#eq:generative_model">1</a> through eq. <a
-href="manuscript__02_system_context.html#eq:policy">8</a>), the continuous linear-Gaussian state-space
-kind with its optional closed-loop control structure (eq. <a
-href="manuscript__02_system_context.html#eq:lgssm_state">10</a> through eq. <a
-href="manuscript__02_system_context.html#eq:closed_loop">12</a>), and the multi-agent, hierarchical,
-learning, and structural compositions — and it presents the model-kind
-table (tbl. <a href="manuscript__02_system_context.html#tbl:model_kinds">1</a>), the pipeline structure
-(fig. <a href="manuscript__02_system_context.html#fig:pipeline">2</a>), the Triple Play (fig. <a
-href="manuscript__02_system_context.html#fig:triple_play">3</a>), and the per-step responsibility table
-(tbl. <a href="manuscript__02_system_context.html#tbl:pipeline_steps">2</a>). sec. <a
-href="manuscript__03_methods.html#sec:methods">4</a> follows a specification through the pipeline —
-parsing, kind-scoped type checking, rendering, execution, and reporting
-— and presents the backend registry (tbl. <a
-href="manuscript__03_methods.html#tbl:backend_registry">3</a>), the per-kind framework capability
-matrix (tbl. <a href="manuscript__03_methods.html#tbl:framework_capability">4</a>), the backend
-registry surface (fig. <a href="manuscript__03_methods.html#fig:backend_matrix">4</a>), and the
-long-running orchestration contracts (fig. <a
-href="manuscript__03_methods.html#fig:orchestration">5</a>). sec. <a
-href="manuscript__04_artifacts_and_evidence.html#sec:artifacts_evidence">5</a> reports what the project has
-produced and how each number is grounded, with the model-family registry
-(tbl. <a href="manuscript__04_artifacts_and_evidence.html#tbl:model_families">5</a>), the family-by-framework
-coverage (fig. <a href="manuscript__04_artifacts_and_evidence.html#fig:family_matrix">6</a>), and repository-scale
-metrics (fig. <a href="manuscript__04_artifacts_and_evidence.html#fig:repo_metrics">7</a>). fig. <a
-href="manuscript__00_abstract.html#fig:graphical_abstract">1</a> condenses this same arc —
-specification, validation, rendering, execution, analysis, and
-interchange — into the summary panel at the head of the manuscript.
-Claims of independent re-execution are addressed in sec. <a
-href="manuscript__05_reproducibility.html#sec:reproducibility">6</a>, the boundaries of the current system
-in sec. <a href="manuscript__06_limitations_and_next_steps.html#sec:limitations_next_steps">7</a>, the symbol and
-construct tables in sec. <a href="manuscript__98_symbols_glossary.html#sec:symbols_glossary">9</a>, and full
-source details in sec. <a href="manuscript__99_references.html#sec:references">10</a>. Read in this
-order, the manuscript moves from why a standard notation is needed,
-through how GNN realizes it across model kinds, to the scoped evidence
-available for the notation and its implementations.</p>
+and Friedman 2023</a>)</span>. We develop the state-space interpretation
+of that proposal and examine the evidence required for the views to
+agree.</p>
+<h2 data-number="2.2" id="from-latent-processes-to-decisions"><span
+class="header-section-number">2.2</span> From latent processes to
+decisions</h2>
+<p>A hidden Markov model for a sequence of symbols and a linear model of
+a moving object pose the same filtering question. Given the observations
+available now, what should we believe about the current state? A finite
+sum answers the first question. Propagating means and covariances
+suffices in the linear-Gaussian case <span class="citation"
+data-cites="rabiner1989 kalman1960 sarkka2023">(<a
+href="index.html#ref-rabiner1989" role="doc-biblioref">Rabiner 1989</a>; <a
+href="index.html#ref-kalman1960" role="doc-biblioref">Kalman 1960</a>; <a
+href="index.html#ref-sarkka2023" role="doc-biblioref">Särkkä and Svensson
+2023</a>)</span>. Both models can describe processes that the observer
+cannot influence.</p>
+<p>An input changes the question again. Given a prescribed input
+sequence, we can predict the observations an experiment should produce.
+To choose the inputs, a decision maker also needs an objective and a
+statement of which observations will be available at each choice. A
+partially observable Markov decision process (POMDP) makes those choices
+explicit through actions, dynamics, observations and a reward criterion
+<span class="citation" data-cites="kaelbling1998">(<a
+href="index.html#ref-kaelbling1998" role="doc-biblioref">Kaelbling et al.
+1998</a>)</span>. Active Inference can use preferences over outcomes and
+the value of information to assess policies <span class="citation"
+data-cites="dacosta2020 parr2022">(<a href="index.html#ref-dacosta2020"
+role="doc-biblioref">Da Costa et al. 2020</a>; <a href="index.html#ref-parr2022"
+role="doc-biblioref">Parr et al. 2022</a>)</span>. The same transition
+and observation arrays can consequently support different experiments.
+Storing the arrays alone does not identify which experiment ran.</p>
+<h2 data-number="2.3"
+id="how-notation-graphs-and-programs-divide-the-work"><span
+class="header-section-number">2.3</span> How notation, graphs and
+programs divide the work</h2>
+<p>Factor graphs make the local factors of a joint law explicit and
+support computations such as the forward and backward passes on a chain
+<span class="citation" data-cites="kschischang2001">(<a
+href="index.html#ref-kschischang2001" role="doc-biblioref">Kschischang et al.
+2001</a>)</span>. Probabilistic programming languages such as Stan
+provide a way to express a density and perform inference <span
+class="citation" data-cites="carpenter2017">(<a
+href="index.html#ref-carpenter2017" role="doc-biblioref">Carpenter et al.
+2017</a>)</span>. GNN records named variables, their shapes,
+dependencies, parameter values and time conventions in a reviewable
+document. A backend can use this information to construct a factor graph
+or a program. Determining which factorisation, approximation and
+numerical conventions survived the translation requires additional
+checks.</p>
+<p>For example, a categorical observation matrix and a continuous
+observation operator can both have two rows. In the first case a column
+distributes probability over exclusive outcomes. In the second, both
+channels can return values at the same instant. The distinction
+determines which sums must equal one, what the rows mean and what a
+valid test should compare. A common vocabulary is useful precisely
+because it lets us state these differences.</p>
+<p>The oscillator illustrates what can be read directly from a
+specification. These declarations come from its
+<code>StateSpaceBlock</code>.</p>
+<pre class="text"><code>x[3,1,type=float]
+y[2,1,type=float]
+H[2,3,type=float]</code></pre>
+<p>The rectangular map has room to combine several coordinates into each
+reading. It cannot recover a general three-coordinate state from one
+pair of noiseless outputs. The next step is to inspect
+<code>InitialParameterization</code> for the actual coefficients and
+<code>Time</code> for when the next sample arrives. That information
+makes the rank calculation in sec. <a href="manuscript__02_system_context.html#sec:system_context">3</a>
+possible.</p>
+<h2 data-number="2.4"
+id="contributions-and-routes-through-the-evidence"><span
+class="header-section-number">2.4</span> Contributions and routes
+through the evidence</h2>
+<p>We connect the two sensor examples to a single filtering identity in
+sec. <a href="manuscript__02_system_context.html#sec:system_context">3</a>. The examples lead to different
+diagnostics, including axis order, covariance propagation and
+observability. The discussion of action separately identifies the
+arguments of variational, expected and generalized free energy. The
+symbol tables in sec. <a href="manuscript__98_symbols_glossary.html#sec:symbols_glossary">9</a> distinguish
+repeated names across model families.</p>
+<p>For implementers, sec. <a href="manuscript__03_methods.html#sec:methods">4</a> follows the
+written model through the 25 pipeline steps, including backend selection
+and the limits of automated translation. sec. <a
+href="manuscript__04_artifacts_and_evidence.html#sec:artifacts_evidence">5</a> and sec. <a
+href="manuscript__05_reproducibility.html#sec:reproducibility">6</a> distinguish source identity, preserved
+semantics and numerical agreement. sec. <a
+href="manuscript__06_limitations_and_next_steps.html#sec:limitations_next_steps">7</a> proposes tests for richer
+dynamics. The supplement sec. <a href="manuscript__S01_source_surface.html#sec:atlas">8.3</a> gives
+independent calculations for the opening figures so that readers can
+check the scientific argument without running a simulation
+framework.</p>
 </main>
 </body>
 </html>

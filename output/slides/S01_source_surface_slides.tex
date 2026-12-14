@@ -106,16 +106,14 @@
 \usepackage{amsmath}
 \usepackage{amssymb}
 \usepackage{booktabs}
-% The template owns the title, author, DOI and page geometry. Apply colours
-% only inside its title page. Place fixed (non-floating) visual abstracts
-% before the contents so the first numbered text section remains the Abstract.
-  \providecommand{\Huge}{\fontsize{21}{25}\selectfont}%
-% Contents listing: article.cls prefixes every \l@section entry with
-% \addvspace{1.0em}, which across ten sections costs about ten lines and pushed
-% the ~40-entry listing one line past page 2 — leaving a third sheet carrying a
-% single "10 References" line. Tighten that inter-section gap for the duration
-% of \tableofcontents only, inside a group, so body spacing is untouched and no
-% entry is dropped (reducing \tocdepth would have hidden 29 real subsections).
+% The title page has a black background. All body links and syntax use print colours.
+  \providecommand{\Huge}{\fontsize{18}{22}\selectfont}%
+% Keep code readable without relying on the syntax highlighter's hue choices.
+\providecommand{\GNNcode}[1]{\textcolor{GNNInk}{#1}}
+\providecommand{\GNNkey}[1]{\textcolor{GNNAccent}{\textbf{#1}}}
+% Keep all three heading levels on page 6 after the five atlas plates.
+% Only the contents list uses tighter leading and reduced section gaps.
+% The atlas check verifies that the manuscript abstract starts on page 7.
   \providecommand{\addvspace}[1]{\vskip 2\p@}%
 % Document metadata. config.yaml declares a subtitle and a keyword list, and
 % the producer emits both as tokens, but the template's \hypersetup writes only
@@ -260,17 +258,31 @@
 \@ifundefined{xmpquote}{\newcommand{\xmpquote}[1]{#1}}{}
 \makeatother
 \hypersetup{
+  pdfauthor={Daniel Ari Friedman},
+  pdfsubject={Active Inference Institute},
   hidelinks,
   pdfcreator={LaTeX via pandoc}}
 
-\author{\texorpdfstring{}{}}
+\author{\texorpdfstring{Daniel Ari Friedman}{Daniel Ari Friedman}}
 \date{}
+\institute{Active Inference Institute}
 
+% GNN print palette
+\definecolor{GNNInk}{HTML}{131313}
+\definecolor{GNNAccent}{HTML}{A71313}
+\setbeamercolor{structure}{fg=GNNInk}
+\setbeamercolor{frametitle}{fg=GNNInk}
+\setbeamercolor{alerted text}{fg=GNNAccent}
+\setbeamercolor{bibliography entry author}{fg=GNNInk}
+\setbeamercolor{bibliography entry location}{fg=GNNInk}
+\setbeamercolor{bibliography entry note}{fg=GNNInk}
 \begin{document}
 
-\section{Supplemental Source Surface}\label{sec:source_surface}
+\section{Source files and independent
+calculations}\label{sec:source_surface}
 
-\begin{frame}[fragile,allowframebreaks]{Supplemental Source Surface}
+\begin{frame}[fragile,allowframebreaks]{Source files and independent
+calculations}
 This supplement records the top-level source surfaces a reader or
 reviewer should inspect before turning any prose in the main manuscript
 into a verifiable claim. Each surface below is authored material under
@@ -279,7 +291,7 @@ separately so that the boundary between hand-written source and
 reproducible output stays explicit.
 
 The \texttt{src/} tree is the executable core of GNN. It is organized
-into 45 Python packages spanning 830 source files and roughly 248703
+into 45 Python packages spanning 834 source files and roughly 249636
 lines of code. Alongside these packages sit the 25 top-level step
 modules (0--24) that implement the numbered pipeline as thin
 orchestrators delegating into the packages, each module owning one stage
@@ -288,7 +300,8 @@ type checking, code export, and executable cognitive simulation. A claim
 about declared pipeline behavior should identify its source
 \end{frame}
 
-\begin{frame}[fragile,allowframebreaks]{Supplemental Source Surface}
+\begin{frame}[fragile,allowframebreaks]{Source files and independent
+calculations}
 implementation; a claim about actual execution additionally requires a
 source-bound command and result receipt.
 
@@ -297,7 +310,7 @@ pipeline. Its \texttt{gnn\_files/} subtree contains 12 corpus
 directories organized by model family, together totaling 40 example
 files --- 30 discrete-state specifications and 10 continuous
 linear-Gaussian specifications, the partition the manuscript's
-model-kind accounting uses (sec.~3.2). The cold-start
+model-kind accounting uses (sec.~3.3). The cold-start
 index \breaktt{input/gnn\_files/INDEX.md} catalogues every exemplar with
 its kind and task folder, and the \texttt{recursive/} directory is
 reserved for bounded \texttt{-\/-autonomous} proposal-loop runs, holding
@@ -307,7 +320,8 @@ that subtree, so the 40-file count covers the whole tree. A
 families and their target directories. This manifest is the
 \end{frame}
 
-\begin{frame}[fragile,allowframebreaks]{Supplemental Source Surface}
+\begin{frame}[fragile,allowframebreaks]{Source files and independent
+calculations}
 authoritative registry that downstream steps and the manuscript variable
 producer read when they report family counts and cross-framework
 coverage; it should be consulted directly rather than inferred from
@@ -325,16 +339,17 @@ actually computes.
 
 \end{frame}
 
-\begin{frame}[fragile,allowframebreaks]{Supplemental Source Surface}
+\begin{frame}[fragile,allowframebreaks]{Source files and independent
+calculations}
 The \texttt{docs/} tree is the prose and reference surface, comprising
-705 files of specification, tutorial, and design documentation for the
+716 files of specification, tutorial, and design documentation for the
 GNN language and its Active Inference grounding (Smékal and Friedman
 2023). It is the place to verify that a manuscript statement about GNN
 syntax or semantics matches the documented language rather than a
 convenient paraphrase.
 
 The \texttt{output/} tree collects per-step pipeline artifacts: the data
-dumps, intermediate representations, validation reports, and the 12
+dumps, intermediate representations, validation reports, and the 13
 figure artifacts committed under it. Generated build artifacts can be
 regenerated from bound inputs, while raw receipts and numerical results
 preserve evidence of particular runs. Reproduction requires their source
@@ -344,9 +359,9 @@ establish current-run evidence. Notably,
 manuscript's substituted token values are materialized.
 \end{frame}
 
-\begin{frame}[fragile,allowframebreaks]{Package Boundaries and
-Downstream Importers}
-\protect\phantomsection\label{package-boundaries-and-downstream-importers}
+\begin{frame}[fragile,allowframebreaks]{How packages expose their
+interfaces}
+\protect\phantomsection\label{how-packages-expose-their-interfaces}
 The 45 packages are not free to import one another.
 \texttt{pyproject.toml} declares 12 import-linter contracts, each of
 which forbids a named set of imports. Most fix a direction of
@@ -363,8 +378,8 @@ re-exports the same objects, and the tests assert that identity. These
 contracts state which imports are refused. They do not establish that
 \end{frame}
 
-\begin{frame}[fragile,allowframebreaks]{Package Boundaries and
-Downstream Importers}
+\begin{frame}[fragile,allowframebreaks]{How packages expose their
+interfaces}
 the packages behind them can be installed separately.
 
 A repository that applies GNN records the upstream revision it consumes.
@@ -382,8 +397,8 @@ decides whether its specifications parse at the recorded revision.
 
 \end{frame}
 
-\begin{frame}[fragile,allowframebreaks]{Package Boundaries and
-Downstream Importers}
+\begin{frame}[fragile,allowframebreaks]{How packages expose their
+interfaces}
 A downstream application can inspect a model before choosing a renderer.
 The model record (\breaktt{gnn-model-record/v1}) binds the original
 source bytes to the parser view, extraction diagnostics, model kinds,
@@ -398,9 +413,9 @@ its axis provenance, and a numerical claim requires the source-bound
 comparisons described in the evidence chapter.
 \end{frame}
 
-\begin{frame}[fragile,allowframebreaks]{Authored Source Versus Generated
-Output}
-\protect\phantomsection\label{authored-source-versus-generated-output}
+\begin{frame}[fragile,allowframebreaks]{Which files a reader should
+edit}
+\protect\phantomsection\label{which-files-a-reader-should-edit}
 \texttt{src/}, \texttt{scripts/}, \texttt{input/}, and \texttt{docs/}
 are authored and reviewed. The \texttt{output/} tree holds generated
 artifacts and retained run evidence. Its \texttt{manuscript/} directory
@@ -408,7 +423,7 @@ contains token-substituted copies of the authored
 \breaktt{docs/manuscript/} sections. Regenerate build artifacts when
 their inputs change and retain the receipts that document historical
 outcomes. The commands in sec.~6 reproduce
-per-stage artifacts, the token map and hydrated sections, the 12
+per-stage artifacts, the token map and hydrated sections, the 13
 manuscript figures, and the template's PDF, HTML, slides, and validation
 reports. \breaktt{scripts/check\_manuscript\_tokens.py} checks that
 derived quantities use tokens. The resulting 97-entry map is committed
@@ -417,19 +432,42 @@ cross-checks the citation keys in the prose against
 \breaktt{docs/manuscript/references.bib}. This manuscript quotes no
 \end{frame}
 
-\begin{frame}[fragile,allowframebreaks]{Authored Source Versus Generated
-Output}
+\begin{frame}[fragile,allowframebreaks]{Which files a reader should
+edit}
 private or unpublished material.
+
+\textbf{Checking the choice between two readouts.} The clocked
+projection in \breaktt{docs/gnn/advanced/clocked\_projection.md} gives
+the earlier report likelihoods and a prior on the future sign and link.
+Multiplying the appropriate row by the prior and normalizing produces
+the masses for eq.~30. The policy comparison uses a
+separate pair of future observation laws. The projection's uniform
+preferences concern only its earlier records.
+
+\end{frame}
+
+\begin{frame}[fragile,allowframebreaks]{Which files a reader should
+edit}
+The calculation in \breaktt{src/gnn/analysis/clocked\_detector.py}
+evaluates the remaining entropy after silence. The tests in
+\breaktt{tests/analysis/test\_sign\_readout.py} instead form a joint
+table of signs and reports for each policy, compute mutual information
+directly, and subtract the prior penalty. The diagram in
+fig.~6 reads the clock from the parsed GNN
+source. Holding the forecast time fixed isolates the effect of the model
+reduction.
 \end{frame}
 
 \begin{frame}[fragile,allowframebreaks]{Recomputing the graphical
 abstracts}
 \protect\phantomsection\label{sec:atlas}
-The visual introduction follows the static perception example in
-\breaktt{input/gnn\_files/basics/static\_perception.md}. Its state \(s\)
-and outcome \(o\) are binary. The calculations below enumerate the model
-directly. They require neither a fitted parameter nor a simulation
-backend.
+The source examples are
+\breaktt{input/gnn\_files/basics/static\_perception.md} and
+\breaktt{input/gnn\_files/continuous/damped\_oscillator\_bias.md}. The
+public parser supplies both parameter sets to
+\breaktt{src/gnn/manuscript/atlas.py}. The calculations are
+deterministic. The observation below is illustrative and carries no
+claim of experimental measurement.
 
 \end{frame}
 
@@ -440,9 +478,9 @@ abstracts}
 
 \begin{archiveimageframe}
 
-\includegraphics[width=0.33\linewidth,height=0.40\textheight,keepaspectratio,alt={Joint
-mass at the two ends of the sensor
-channel.}]{../figures/gnn_atlas_cover.png}
+\includegraphics[width=0.58\linewidth,height=0.40\textheight,keepaspectratio,alt={A
+common time graph and two predictive laws at the first
+measurement.}]{../figures/gnn_atlas_cover.png}
 
 \end{archiveimageframe}
 
@@ -453,8 +491,8 @@ abstracts}
 
 \begin{archivecaptionframe}
 
-\figurename~8:\ Joint
-mass at the two ends of the sensor channel.
+\figurename~9:\ A
+common time graph and two predictive laws at the first measurement.
 
 \end{archivecaptionframe}
 
@@ -463,10 +501,12 @@ mass at the two ends of the sensor channel.
 \begin{frame}[fragile,allowframebreaks]{Recomputing the graphical
 abstracts}
 
-In fig.~8 each ribbon carries \(D_s A_{os}\). The
-right-hand outcomes appear in reverse order to make the crossing
-visible. Summing at the left recovers the prior. Summing at the right
-predicts the readings.
+The bars in fig.~9 are the entries of \(AD\). The
+curve is the first marginal of the Gaussian with mean \(Hm\) and
+covariance \(HPH^\top+R\). Its area integrates to one in measurement
+units. Its height has different units from the bars. The arrows describe
+the time structure shared by the examples, with the single-reading
+calculation using just the first slice.
 
 \end{frame}
 
@@ -477,9 +517,9 @@ abstracts}
 
 \begin{archiveimageframe}
 
-\includegraphics[width=0.39\linewidth,height=0.40\textheight,keepaspectratio,alt={Column
-checks for the likelihood and both transition
-slices.}]{../figures/gnn_atlas_matrices.png}
+\includegraphics[width=0.66\linewidth,height=0.40\textheight,keepaspectratio,alt={A
+conditional distribution beside the oscillator
+readout.}]{../figures/gnn_atlas_matrices.png}
 
 \end{archiveimageframe}
 
@@ -490,8 +530,8 @@ abstracts}
 
 \begin{archivecaptionframe}
 
-\figurename~9:\ Column
-checks for the likelihood and both transition slices.
+\figurename~10:\ A
+conditional distribution beside the oscillator readout.
 
 \end{archivecaptionframe}
 
@@ -500,10 +540,11 @@ checks for the likelihood and both transition slices.
 \begin{frame}[fragile,allowframebreaks]{Recomputing the graphical
 abstracts}
 
-The normalisation in fig.~9 fixes the last index
-of the transition tensor before summing over the next state. An
-independent test uses asymmetric slices because swapping indices of the
-symmetric example can leave its values unchanged.
+For fig.~10, multiply each matrix by its last
+coordinate vector. One result gives a categorical distribution and the
+other the change in two expected readings per unit of bias. Testing the
+effect of a named coordinate also diagnoses an ordering error that can
+leave dimensions unchanged.
 
 \end{frame}
 
@@ -514,9 +555,9 @@ abstracts}
 
 \begin{archiveimageframe}
 
-\includegraphics[width=0.5\linewidth,height=0.40\textheight,keepaspectratio,alt={The
-same joint masses rescaled within each
-outcome.}]{../figures/gnn_atlas_conditioning.png}
+\includegraphics[width=0.68\linewidth,height=0.40\textheight,keepaspectratio,alt={Joint
+mass and posterior mass for alternative
+readings.}]{../figures/gnn_atlas_conditioning.png}
 
 \end{archiveimageframe}
 
@@ -527,8 +568,8 @@ abstracts}
 
 \begin{archivecaptionframe}
 
-\figurename~10:\ The
-same joint masses rescaled within each outcome.
+\figurename~11:\ Joint
+mass and posterior mass for alternative readings.
 
 \end{archivecaptionframe}
 
@@ -537,10 +578,14 @@ same joint masses rescaled within each outcome.
 \begin{frame}[fragile,allowframebreaks]{Recomputing the graphical
 abstracts}
 
-Each posterior in fig.~10 comes from
-normalising the corresponding row of \(A\,\mathrm{diag}(D)\). Averaging
-these posteriors with their evidence weights gives back \(D\), a direct
-check of the update.
+Each joint bar in fig.~11 is a row of
+\(A\,\mathrm{diag}(D)\). Divide by its sum to recover the corresponding
+posterior. Weight those posteriors by their respective row sums and add.
+Each component reduces to \(D_j\sum_i A_{ij}=D_j\). The same example
+permits an independent variational check. For \(q=(x,1-x)\) the excess
+of eq.~13 over surprise is the divergence to this posterior.
+Averaging the posterior-to-prior divergences over observations yields
+mutual information, a different quantity from this excess.
 
 \end{frame}
 
@@ -551,9 +596,9 @@ abstracts}
 
 \begin{archiveimageframe}
 
-\includegraphics[width=0.5\linewidth,height=0.40\textheight,keepaspectratio,alt={The
-free energy gap for the first
-reading.}]{../figures/gnn_atlas_landscape.png}
+\includegraphics[width=0.68\linewidth,height=0.40\textheight,keepaspectratio,alt={A
+Gaussian update projected onto position and
+bias.}]{../figures/gnn_atlas_landscape.png}
 
 \end{archiveimageframe}
 
@@ -564,8 +609,8 @@ abstracts}
 
 \begin{archivecaptionframe}
 
-\figurename~11:\ The
-free energy gap for the first reading.
+\figurename~12:\ A
+Gaussian update projected onto position and bias.
 
 \end{archivecaptionframe}
 
@@ -574,10 +619,16 @@ free energy gap for the first reading.
 \begin{frame}[fragile,allowframebreaks]{Recomputing the graphical
 abstracts}
 
-For fig.~11 the generator evaluates
-\(F(q,o)=\sum_s q_s\log(q_s/(A_{os}D_s))\) directly. A separate check
-uses surprise plus the divergence to the posterior. The two expressions
-agree at both endpoints under the convention \(0\log 0=0\).
+For fig.~12 set \(y=(1,-\tfrac{1}{2})^\top\).
+Expand the joint quadratic in the exponent and complete the square.
+Write \(J_P P=I\) and \(J_R R=I\) for the two precision matrices. The
+posterior precision is \(\Lambda=J_P+H^\top J_R H\) and its mean solves
+\(\Lambda m^+=J_P m+H^\top J_R y\). Compare this result with
+eq.~6. For either ellipse, select position and
+bias from the mean and the corresponding principal covariance submatrix.
+Applying its Cholesky factor to the unit circle and translating by the
+selected mean traces the boundary. The outline represents a fixed
+distance, with no implied confidence percentage.
 
 \end{frame}
 
@@ -588,9 +639,9 @@ abstracts}
 
 \begin{archiveimageframe}
 
-\includegraphics[width=0.5\linewidth,height=0.40\textheight,keepaspectratio,alt={Expected
-information gain under a changing
-prior.}]{../figures/gnn_atlas_information.png}
+\includegraphics[width=0.68\linewidth,height=0.40\textheight,keepaspectratio,alt={A
+difference hidden at the initial sample becomes visible to both
+sensors.}]{../figures/gnn_atlas_information.png}
 
 \end{archiveimageframe}
 
@@ -601,8 +652,8 @@ abstracts}
 
 \begin{archivecaptionframe}
 
-\figurename~12:\ Expected
-information gain under a changing prior.
+\figurename~13:\ A
+difference hidden at the initial sample becomes visible to both sensors.
 
 \end{archivecaptionframe}
 
@@ -611,13 +662,13 @@ information gain under a changing prior.
 \begin{frame}[fragile,allowframebreaks]{Recomputing the graphical
 abstracts}
 
-For fig.~12 the generator computes
-\(H(O)-H(O\mid S)\) from the sensor columns. The posterior update
-supplies an independent calculation as a weighted sum of relative
-entropies. The change of variable matters here. In the free energy plot
-\(x\) indexes trial beliefs at a fixed prior. In the information plot it
-varies the prior itself. All logarithms are natural, so both quantities
-are in nats.
+For fig.~13, initialise the mean difference at
+\(d\) from eq.~5's null-space example. At each sample,
+record the product with \(H\) before multiplying the difference by
+\(F\). This yields \(HF^{t-1}d\) without drawing noise. The first zero
+and the next nonzero vector check the time convention.
+\breaktt{tests/main/test\_manuscript\_atlas.py} compares the recurrence
+with a matrix power and tests the identity-transition counterexample.
 \end{frame}
 
 \end{document}

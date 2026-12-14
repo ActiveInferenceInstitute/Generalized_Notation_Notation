@@ -1,8 +1,113 @@
-# Artifacts and Evidence {#sec:artifacts_evidence}
+---
+author: "{{GNN_FIRST_AUTHOR}}"
+institute: "{{GNN_AUTHOR_AFFILIATION}}"
+subject: "{{GNN_AUTHOR_AFFILIATION}}"
+---
 
-This section reports what the project has actually produced and how each quantitative claim is grounded. Every number below is substituted at render time from the deterministic producer, which reads the repository state at commit `{{GNN_GIT_COMMIT}}`, so each figure here is regenerated from the artifacts it describes rather than transcribed.
+# What the implementation evidence establishes {#sec:artifacts_evidence}
 
-## Model-Family Coverage
+The sensor experiments below use stated model parameters. We give their derivations and test the numerical results independently. The implementation survey uses a different source of evidence. Its counts and figures come from repository artifacts at commit `{{GNN_GIT_COMMIT}}`.
+
+In the finite example, summing the posterior vectors with their predictive weights recovers the prior. In the oscillator, an independent computation using precision matrices recovers both the updated mean and covariance. The first identity tests normalisation. The second is sensitive to the order of prediction and observation and to correlations between measurements. [@sec:atlas] gives the calculations and the implementation paths.
+
+There is also a negative result. Replacing the oscillator transition by an identity matrix preserves the dimensions of every input, yet destroys the two-sample observability argument. This separates a structural check from a scientific test of the dynamics. The result concerns this pair of specified models. Establishing that a generated backend preserves it requires checking the same contrast after translation.
+
+## What can be inferred at a time with no reading? {#sec:missing_reading}
+
+Take position $p$ and velocity $v$ with $dp=v\,dt$ and $dv=\sqrt{2}\,dB$. Give the two coordinates independent standard normal priors at time zero. The sensor observes position with independent Gaussian noise of variance $1/4$. It reports zero at time zero and one at time one. What can we say about position at time $1/4$?
+
+By [@eq:diffusion], a gap of duration $h$ gives
+
+$$
+F_h=\begin{pmatrix}1&h\\0&1\end{pmatrix},\qquad
+Q_h=\begin{pmatrix}2h^3/3&h^2\\h^2&2h\end{pmatrix}.
+$$ {#eq:integrated_acceleration}
+
+The determinant of $Q_h$ is $h^4/3$. Noise enters through velocity alone but produces a nonsingular joint covariance over any positive gap. The first observation leaves the position mean at zero and reduces its variance to $1/5$. At any intermediate time $t$, before seeing the final observation, the position variance is $V_t=1/5+t^2+2t^3/3$. Its covariance with the final reading, conditional on the first reading, is
+
+$$
+C_t=\tfrac15+t+2\int_0^t(t-s)(1-s)\,ds=\tfrac15+t+t^2-t^3/3 .
+$$ {#eq:cross_epoch}
+
+The conditional variance of the final reading is $S=V_1+1/4=127/60$. Scalar Gaussian conditioning now gives a smoothed mean $C_t/S$ and variance $V_t-C_t^2/S$. At $t=1/4$ the filtered mean is zero, while $C_t=487/960$ gives the smoothed mean $487/2032$. The improvement in precision depends on the measurement times and covariances. The direction of the correction depends on the reading.
+
+The numerical tests compare this fraction with the backward pass. They also assemble a full joint Gaussian for a different schedule with correlated sensor noise, remove the unobserved coordinates and condition directly. That comparison tests the filtered moments, smoothed moments and observation log density independently of the sequential implementation. Removing an externally omitted measurement time must preserve the endpoint distribution by [@eq:diffusion_composition].
+
+## Comparing repeated and complementary measurements {#sec:sign_plans}
+
+Set $m=T=0$ and $s=r=1$ in [@eq:silence]. No scheduled measurement leaves the mean at zero. A scheduled attempt with no alarm gives a posterior mean of $-1/\sqrt{\pi}$ if delivery is reliable. At $p=1/3$, the silence probability is $2/3$, and either cause of silence has posterior probability $1/2$. The mean becomes $-1/(2\sqrt{\pi})$ and the variance $1-1/(4\pi)$. Observing the reporting schedule changes the inference even when the record contains no numerical reading.
+
+Now suppose delivery is reliable and the question is whether $X>0$. We can take two binary readings of the same standard normal state. Each reports the sign of the state plus centred Gaussian noise. Instrument A has noise standard deviation $1/\sqrt{3}$ and B has standard deviation $1$. The noise pair is jointly Gaussian and independent of $X$. Repeating an instrument introduces a noise correlation $\rho\in[0,1]$. Different instruments have independent errors in the analogue measurements, though the readings share a state. Each plan fixes both choices before either observation.
+
+For scales $u,v$, put $c=\rho$ for a repeat and $c=0$ otherwise. Two centred Gaussian projections have different signs with probability equal to their angle divided by $\pi$, by rotational symmetry in their span [@goemans1995]. The first report's sign error $e_u$ and the disagreement probability $d$ therefore satisfy
+
+$$
+e_u=\frac{\arctan u}{\pi},\qquad
+d=\frac{1}{\pi}\arccos\!\left(
+\frac{1+cuv}{\sqrt{1+u^2}\sqrt{1+v^2}}\right).
+$$ {#eq:sign_disagreement}
+
+By simultaneous sign symmetry these rates also hold given $X>0$. In the order $(++,+-,-+,--)$, the probability vector conditional on a positive state is
+
+$$
+R=\tfrac{1}{2}(2-e_u-e_v-d,\ e_v-e_u+d,\ e_u-e_v+d,\ e_u+e_v-d).
+$$ {#eq:sign_cells}
+
+The row for a negative state is the reverse $R^*$. Hence the information about $S=\mathbf{1}_{X>0}$ in nats is $I=D_{\mathrm{KL}}(R\Vert(R+R^*)/2)$. Under a uniform preference over the four report pairs, the joint expected free energy for this target is $G=\ln 4-I$.
+
+For AA, write $b=1-2e_u=2/3$ and $q=1-d$. Discordant reports leave the sign equiprobable. Only agreement contributes to the gain. With binary entropy $h$ in nats,
+
+$$
+I_{\mathrm{AA}}=q[\ln 2-h((1-b/q)/2)],\qquad
+\frac{dI_{\mathrm{AA}}}{dq}=\tfrac{1}{2}\ln(1-b^2/q^2)<0.
+$$ {#eq:repeat_gain}
+
+As $\rho$ increases, $d$ decreases strictly. The AA gain falls from $0.344286$ to $0.242586$ nats. The AB gain stays at $0.290902$. There is exactly one crossing, at $\rho\simeq0.652836$. A sum of single-report gains would prefer AA throughout. Even independent noise draws can produce redundant evidence about a shared target.
+
+At $\rho=0.75$, take prior probabilities proportional to $(1,8,5,6)$ in the order AA, AB, BA, BB. With unit precision, [@eq:policy] assigns these plans probabilities $(0.05149,0.41555,0.25972,0.27324)$. AB is the modal plan, yet the probability of starting with B is $0.53296$. An executor must specify whether it selects a sequence, selects an action by marginal probability or samples. These calculations compare fixed plans. Allowing the second choice to depend on the first report would enlarge the decision problem.
+
+To test which claims carry over to a finite representation, encode each fixed plan as one GNN model. Use the sign as the hidden state and the entire report pair as one observation. Place $R$ and $R^*$ in the two columns of the likelihood matrix. The columns preserve the dependence of the two reports. Even independent measurement errors leave a shared, unknown magnitude after conditioning on the sign. A product of two separate sign likelihoods would generally change the experiment.
+
+A direct evaluation of the finite model gives an independent check. For $Y=(Y_1,Y_2)$ and uniform preference $U$, risk plus ambiguity is
+
+$$
+D_{\mathrm{KL}}(P(Y)\Vert U)+H(Y\mid S)
+=\ln4-H(Y)+H(Y\mid S)=\ln4-I(S;Y).
+$$ {#eq:sign_risk}
+
+The finite representation thus preserves inference about the sign and the specified decision score. It discards the continuous magnitude. The four models each hold the instrument sequence fixed, so the comparison across plans remains external.
+
+## Can a correct observation law conceal a forecast error? {#sec:clocked_forecast}
+
+Consider a reduction of [@sec:clocked_detector] that retains only a first-order sign chain with the correct adjacent sign transitions. It preserves every probability of the first two binary reports. It also makes the endpoint signs conditionally independent given the middle sign. In [@eq:clocked_signs] this replaces $c_{0,2}$ by $c_{0,1}c_{1,2}$. Define $\Delta=c_{0,2}-c_{0,1}c_{1,2}$.
+
+For positive finite gaps, $\Delta>0$. Given the middle signal value the endpoints are independent. Their conditional sign means are strictly increasing functions of that value. Conditioning on the middle sign alone leaves a continuous distribution of magnitudes, hence a strictly positive covariance between these functions. By symmetry this conditional covariance equals $\Delta$.
+
+Let $P$ and $Q$ denote the exact and reduced joint laws of the two reports and the future sign and link. Each sign path contributes a signed difference $\Delta s_0s_2/8$ before weighting by the link law. When the first link is down, summing over $s_0$ cancels the difference. When it is up, the first report fixes $s_0$ and the target includes $s_2$. All surviving contributions within a cell therefore have the same sign. Summing absolute differences gives
+
+$$
+\lVert P-Q\rVert_{\mathrm{TV}}=\frac{a\Delta}{2}.
+$$ {#eq:clocked_tv}
+
+For a concrete check, set both correlation half-lives to one time unit, $a=2/3$ and the times to $(0,1,3)$. Under both models the probability of an alarm followed by silence is $4/27$. The exact model assigns a larger probability to a third alarm. In the finite GNN representation the hidden categories are the four future sign and link combinations. Each likelihood column gives the earlier record pair conditional on one category. Bayes' rule then recovers the exact forecast at the chosen time. Changing the clock requires a new likelihood.
+
+**When the forecast changes the preferred instrument.** Keep the forecast time fixed. An ordinary link sends an alarm only for a positive sign with a working channel. A bypass reports the sign perfectly. Neither option changes the signal. Our inference target is the future sign alone, so we marginalize the channel state. A decision maker trying to diagnose the channel would face a different problem.
+
+Write $b=P(S_2=+,U_2=0\mid r)$ for a missed positive and $n=P(S_2=-\mid r)$ for a negative sign, given the two earlier records $r$. An ordinary alarm identifies the sign. Ordinary silence leaves masses $b$ and $n$ to distinguish. The bypass therefore adds $(b+n)h(b/(b+n))$ nats of information about the sign, where $h$ is binary entropy in natural units. The contribution is zero when silence is impossible.
+
+Let $\beta$ be the log preference odds of an alarm over silence, shared by both instruments. The bypass raises the chance of an alarm by $b$, so the common log normalizer cancels in [@eq:efe]. Give the bypass prior odds $\exp(-c)$ against the ordinary link. At unit policy precision, [@eq:policy] gives the posterior log odds
+
+$$
+L(\beta) = (b+n)h\!\left(\frac{b}{b+n}\right) + \beta b - c .
+$$ {#eq:readout_odds}
+
+The posterior favors the bypass for $L>0$. If $b>0$, the line crosses zero exactly once. If $b=0$, the instruments agree on every outcome with positive mass, and only the prior odds remain. We can now ask which scientific conclusions survive replacing the continuous signal with a sign chain.
+
+Use the alarm and silence history above. Set $c=1/2$ and $\beta=\ln 2$, so an alarm receives twice the preference weight of silence. The preference lies between the two crossings in @fig:readout_choice. The continuous model favors the bypass and the sign chain favors the ordinary link. Both margins are small. The reversal matters because a comparison of the report likelihoods alone would have found exact agreement.
+
+![Posterior log odds of choosing the bypass after an alarm followed by silence. Open circles mark indifference. Filled circles compare the two forecasts at the same preference. The dotted line fixes the preference odds at two to one.](../../output/figures/gnn_atlas_readout.png){#fig:readout_choice width=98%}
+
+## Where the example library exercises each backend
 
 GNN ships a curated corpus of model families that exercise the language across the difficulty gradient from minimal parser fixtures to full multi-agent and scaling studies. The manifest registers {{GNN_FAMILY_COUNT}} families ({{GNN_FAMILY_LIST}}) across {{GNN_FAMILY_TARGET_DIR_COUNT}} target directories, and `input/gnn_files` holds {{GNN_INPUT_FAMILY_DIR_COUNT}} corpus directories containing {{GNN_EXAMPLE_COUNT}} concrete example models. The three sets are not coextensive, and the manuscript does not treat them as one. Registered in no family: {{GNN_UNREGISTERED_CORPUS_DIRS}} ({{GNN_UNREGISTERED_CORPUS_DIR_COUNT}} of the {{GNN_INPUT_FAMILY_DIR_COUNT}} corpus directories), covered in [@sec:limitations_next_steps]. {{GNN_UNSCANNED_CORPUS_NOTE}} Each family declares the simulation frameworks it is meant to drive, which is what lets the same text model fan out across the executable-model leg of the Triple Play [@gnn2023]. The families and their declared frameworks are enumerated below.
 
@@ -14,11 +119,11 @@ Families that declare a capability axis (the continuous family declares the cont
 
 The family-by-framework structure is shown in @fig:family_matrix, which renders the coverage matrix directly from the family registry rather than from a hand-maintained table.
 
-![Model-family coverage across the registered rendering backends: one row per family from `input/model_family_manifest.json`, one column per backend from `src/gnn/render/framework_registry.py`, and a green cell wherever the family declares that backend in its `frameworks` field. The right-hand count states how many backends each family declares; the grid is deliberately sparse — most families declare a single backend, and only continuous, discrete, and gridworld declare several. Read it as declared intent, not as profiled outcomes: the gates described below supply the outcomes. The matrix is generated from the two registries at commit `{{GNN_GIT_COMMIT}}`.](../../output/figures/gnn_family_framework_matrix.png){#fig:family_matrix width=85%}
+![Model-family coverage across the registered rendering backends: one row per family from `input/model_family_manifest.json`, one column per backend from `src/gnn/render/framework_registry.py`, and a red cell wherever the family declares that backend in its `frameworks` field. The right-hand count states how many backends each family declares; the grid is deliberately sparse — most families declare a single backend, and only continuous, discrete, and gridworld declare several. Read it as declared intent, not as profiled outcomes: the gates described below supply the outcomes. The matrix is generated from the two registries at commit `{{GNN_GIT_COMMIT}}`.](../../output/figures/gnn_family_framework_matrix.png){#fig:family_matrix width=85%}
 
 These families are not illustrative prose: they are the inputs over which the parser, the type checker, and the cross-framework code generators are exercised, and they are the substrate for the reliability gates described next.
 
-## Semantic-Fidelity and Cross-Framework Reliability Gates
+## Testing semantic fidelity and numerical agreement
 
 Two command-defined gates check distinct parts of GNN's shared-source contract on selected family fixtures. Both live under `scripts/` and use the family manifest described above. Their actual source-bound command receipts determine the scope and outcome of verification; the presence of a gate is not itself a passing result.
 
@@ -38,13 +143,13 @@ Both gates are stated here as commands you can run, not as asserted pass counts.
 
 A third interchange check extends the same discipline across repositories: `scripts/run_geo_interchange_checks.py` validates the committed pin in `.github/gnn-pair.json` against a selected GEO-INFER checkout and replays exported GNN artifacts — the tracked gridworld, a compiled H3 stay/diffuse model, a rectangular Gaussian, and an explicit factored fixture — inside the GEO environment, writing its receipts even on failure. Like the gates above it is stated as a command, not as a pass count, and its pinned pair (`ActiveInferenceInstitute/GEO_INFER` at a recorded revision) is what makes "interchange" a checkable claim rather than a promise.
 
-## Source-Preserving LLM Processing
+## Keeping generated commentary separate from source
 
 The LLM analysis step retains exact UTF-8 source parts, task identities, native responses and resumable checkpoints. Its opt-in `joint_source` mode makes a final request containing the original source and all ordered fragment answers for each multipart task; `part_evidence` instead supplies derived answers and source identities. The latter mode does not present the original source jointly, and neither silently substitutes for the other. Every submitted source block, task and output reserve must fit the selected model's context; `joint_source` additionally requires the complete original to fit its final request. Exact source, request, response and dependency hashes bind cache and resume; incomplete or nonterminal native outputs remain unfinished.
 
 Context admission is limited to reviewed Ollama GGUF runtime contracts. It binds the exact model digest, advertised and loaded capacity, request messages, native usage and declared output reserve, with explicit no-shortening controls and overflow refusal. This is admission under a reviewed provider contract, not an independent tokenizer or attention measurement. A retained explicit `qwen3-coder:30b` profile checks controlled cross-part fact recovery and a resume with no new generations; they do not establish general scientific interpretation, arbitrarily large source coverage or another model's completion quality. The website presents retained evidence without strengthening those claims.
 
-## Repository Scale
+## What repository counts measure
 
 The repository's scale is itself evidence of the surface that the gates and pipeline cover, and it is reported in @fig:repo_metrics directly from the tracked files at commit `{{GNN_GIT_COMMIT}}`.
 
@@ -52,7 +157,7 @@ The repository's scale is itself evidence of the surface that the gates and pipe
 
 The test suite comprises {{GNN_TEST_FILE_COUNT}} test files containing {{GNN_TEST_COUNT}} test functions, exercising a source base of {{GNN_SRC_PY_FILE_COUNT}} Python files across {{GNN_SRC_PACKAGE_COUNT}} packages ({{GNN_SRC_LOC}} lines of source). The pipeline's step modules — the thin orchestrators named in [@tbl:pipeline_steps] — number {{GNN_MODULE_COUNT}}, one per numbered step. The Model Context Protocol surface — which exposes GNN's capabilities to external agents and tools — provides {{GNN_TOOL_COUNT}} tools across {{GNN_MCP_MODULE_COUNT}} modules. The pipeline itself runs as {{GNN_STEP_COUNT}} steps ({{GNN_STEP_RANGE}}), and {{GNN_OUTPUT_FIGURE_COUNT}} figure artifacts from the rendering of figures, models, and reports are committed under `output/`, of which {{GNN_MANUSCRIPT_FIGURE_COUNT}} are the manuscript's own.
 
-## Claim Discipline
+## How to qualify a scientific claim
 
 A claim is manuscript-ready only when it is bound to a verifiable artifact. Concretely, every claim in this manuscript must rest on one of four support types:
 

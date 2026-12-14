@@ -1,5 +1,5 @@
-\beamer@slide {language-constructs}{3}
+\beamer@slide {how-written-sections-encode-a-model}{3}
 \beamer@slide {tbl:gnn_constructs}{4}
-\beamer@slide {symbols-by-model-kind}{7}
-\beamer@slide {tbl:actinf_symbols}{8}
-\beamer@slide {ontology-bindings-and-implementations}{11}
+\beamer@slide {distinguishing-mathematical-roles-by-context}{7}
+\beamer@slide {tbl:actinf_symbols}{9}
+\beamer@slide {connecting-symbols-to-ontology-terms-and-software}{12}

@@ -46,18 +46,15 @@ from scripts.lib.manuscript_figure_tokens import load_tokens  # noqa: E402
 
 OUT_PATH = PROJECT_ROOT / "output" / "figures" / "gnn_graphical_abstract.png"
 
-# Stage palette — the same hue families the DAG and Triple Play figures use, so
-# the overview reads as part of one figure system: navy for the document,
-# the DAG's Core blue for parse/validate, Simulation red for render/execute,
-# Analysis purple, Output green for interchange.
-_NAVY = "#1E3A8A"
-_BLUE = "#2563EB"
-_RED = "#DC2626"
-_PURPLE = "#7C3AED"
-_GREEN = "#059669"
-_INK = "#0F172A"
-_SLATE = "#334155"
-_EDGE = "#1E293B"
+# Stage labels carry meaning even when reproduced in grayscale.
+_SOURCE = "#131313"
+_CORE = "#292929"
+_RED = "#b41010"
+_ANALYSIS = "#505050"
+_OUTPUT = "#690909"
+_INK = "#131313"
+_SLATE = "#363636"
+_EDGE = "#282828"
 
 # (title, color, pill token key, body text). The pill key selects which
 # producer step token supplies the number; body text is wrapped to the card
@@ -65,21 +62,21 @@ _EDGE = "#1E293B"
 _STAGE_SPEC: list[dict[str, object]] = [
     {
         "title": "GNN document",
-        "color": _NAVY,
+        "color": _SOURCE,
         "pill": "the source",
-        "body": "plain-text spec declaring A, B, C, D, E",
+        "body": "states, dynamics and sensors",
     },
     {
         "title": "Parse",
-        "color": _BLUE,
+        "color": _CORE,
         "pill": "GNN_STEP_GNN",
-        "body": "model discovery; typed export",
+        "body": "discovery and typed export",
     },
     {
         "title": "Validate",
-        "color": _BLUE,
+        "color": _CORE,
         "pill": "GNN_STEP_TYPE_CHECKER:GNN_STEP_VALIDATION",
-        "body": "type, schema, and B-orientation checks",
+        "body": "shapes, axes and model kind",
     },
     {
         "title": "Render",
@@ -95,13 +92,13 @@ _STAGE_SPEC: list[dict[str, object]] = [
     },
     {
         "title": "Analyze",
-        "color": _PURPLE,
+        "color": _ANALYSIS,
         "pill": "GNN_STEP_ANALYSIS",
-        "body": "aggregation; reports",
+        "body": "results and reports",
     },
     {
         "title": "Interchange",
-        "color": _GREEN,
+        "color": _OUTPUT,
         "pill": "cross-repo",
         "body": "GEO-INFER, fep_lean pinned-pair checks",
     },
@@ -285,8 +282,8 @@ def _draw_card(
                 pill_w,
                 0.26,
                 boxstyle="round,pad=0.0,rounding_size=0.11",
-                facecolor="#EEF2F7",
-                edgecolor="#CBD5E1",
+                facecolor="#f0f0f0",
+                edgecolor="#cccccc",
                 linewidth=0.8,
                 zorder=4,
             )
@@ -361,7 +358,7 @@ def main() -> Path:
         ha="center",
         va="center",
         fontsize=11,
-        color="#475569",
+        color="#505050",
         style="italic",
     )
     clip.add(subtitle_text, 0.1, _X_SPAN - 0.1, "subtitle")
@@ -394,21 +391,19 @@ def main() -> Path:
                 arrowstyle="-|>",
                 mutation_scale=12,
                 linewidth=1.8,
-                color="#475569",
+                color="#505050",
                 shrinkA=0,
                 shrinkB=0,
                 zorder=1,
             )
         )
 
-    # Callout strip: the two wave-2 capabilities, stated as one wrapped note.
+    # Complementary diagnostic examples for the two model kinds.
     callout = (
-        "New in validation \u2014 the B-tensor orientation check reads every B literal "
-        "as column-stochastic B[s\u2032, s, a] (the pymdp convention); --transpose-b maps "
-        "row-stochastic textbook literals onto the canonical order instead of failing "
-        "them. New in execution \u2014 the bnlearn lane generates runnable Python from "
-        "the same parsed model and skips with a recorded status when the bnlearn "
-        "runtime is absent."
+        "Finite states    A sensor column distributes probability over outcomes. "
+        "A transition slice fixes the action and maps current to next states.     "
+        "Continuous states    A sensor column gives the response to one coordinate. "
+        "The first update uses the initial covariance before adding process noise."
     )
     callout_lines = _wrap_to_width(fig, ax, callout, 9.3, _X_SPAN - 1.2)
     if len(callout_lines) > _CALLOUT_MAX_LINES:
@@ -432,7 +427,7 @@ def main() -> Path:
             (_X_MARGIN, _RULE_Y),
             _X_SPAN - 2 * _X_MARGIN,
             0.012,
-            facecolor="#CBD5E1",
+            facecolor="#cccccc",
             edgecolor="none",
             zorder=1,
         )

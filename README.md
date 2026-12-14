@@ -1,15 +1,16 @@
 # Generalized Notation Notation (GNN)
 
-**Describe an Active Inference generative model in Markdown, validate it, render
-framework-specific code, and inspect the evidence from its execution.**
+**Specify a state-space model in Markdown and follow it from validation to execution.**
+
+[Compare a binary sensor, a Gaussian oscillator and an Active Inference agent](docs/gnn/state_space_models.md). The [manuscript](docs/manuscript/README.md) derives their observation laws and explains when an experiment needs a policy.
 
 [![GitHub release](https://img.shields.io/github/v/release/ActiveInferenceInstitute/Generalized_Notation_Notation)](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/releases/latest)
 [![CI](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/actions/workflows/ci.yml)
-[![Python 3.12–3.14](https://img.shields.io/badge/python-3.12%E2%80%933.14-blue.svg)](pyproject.toml)
-[![Code: Apache-2.0](https://img.shields.io/badge/Code-Apache--2.0-blue.svg)](LICENSE)
+[![Python 3.12–3.14](https://img.shields.io/badge/python-3.12%E2%80%933.14-black.svg)](pyproject.toml)
+[![Code: Apache-2.0](https://img.shields.io/badge/Code-Apache--2.0-black.svg)](LICENSE)
 [![Spec and docs: CC BY 4.0](https://img.shields.io/badge/Spec%20%26%20docs-CC%20BY%204.0-lightgrey.svg)](LICENSES/CC-BY-4.0.txt)
-[![Project DOI](https://img.shields.io/badge/Project%20DOI-10.5281%2Fzenodo.7803313-blue.svg)](https://doi.org/10.5281/zenodo.7803313)
-[![Software archive](https://img.shields.io/badge/Software%20archive-10.5281%2Fzenodo.24747746-blue.svg)](https://doi.org/10.5281/zenodo.24747746)
+[![Project DOI](https://img.shields.io/badge/Project%20DOI-10.5281%2Fzenodo.7803313-black.svg)](https://doi.org/10.5281/zenodo.7803313)
+[![Software archive](https://img.shields.io/badge/Software%20archive-10.5281%2Fzenodo.24747746-black.svg)](https://doi.org/10.5281/zenodo.24747746)
 
 [Quick start](#quick-start) · [Models and backends](#model-kinds-and-framework-support) ·
 [Documentation](#documentation) · [Examples](#examples) ·
@@ -33,6 +34,30 @@ evidence traceable as models move between domains.
 
 *Five conceptual stages in the 25-step workflow. Backend admission depends on
 the model contract; the illustration contains no measured results.*
+
+### Choose a state-space model
+
+Start with the relationship between latent states and observations. Then decide
+whether actions affect the next state and which inference task the model needs.
+
+| Question | Source to inspect | What to compare |
+| --- | --- | --- |
+| Can a noisy observation distinguish two hidden states? | [Two-state categorical model](input/gnn_files/discrete/two_state_bistable.md) | The observation probabilities and the transition for each action |
+| Can we estimate motion when the sensor is biased? | [Damped oscillator](input/gnn_files/continuous/damped_oscillator_bias.md) | The state transition, sensor map and noise covariances |
+| How does a belief guide a control decision? | [Continuous navigation](input/gnn_files/continuous/continuous_navigation.md) | The observation update and the effect of control on future states |
+
+After [installation](#quick-start), validate a discrete and a continuous
+description side by side.
+
+```bash
+uv run --frozen --no-sync gnn validate input/gnn_files/discrete/two_state_bistable.md --strict
+uv run --frozen --no-sync gnn validate input/gnn_files/continuous/damped_oscillator_bias.md --strict
+```
+
+Each command should identify its input as valid and report variable and
+connection counts. For execution, check [model and framework support](#model-kinds-and-framework-support)
+and inspect the backend result. A structurally valid file can describe a
+model outside a particular backend's supported class.
 
 ### Core Design Principles
 
@@ -487,3 +512,7 @@ Copyright 2023-2026 Daniel Ari Friedman. GNN is maintained by the
 
 These licenses apply from GNN 5.4.0. Releases up to and including 5.3.0 were
 published under CC BY-NC-SA 4.0 and remain available under those terms.
+
+## Active Inference Skills
+
+See the [repository skill bundle](skills/README.md) for portable procedures, their source revisions, and installation instructions.

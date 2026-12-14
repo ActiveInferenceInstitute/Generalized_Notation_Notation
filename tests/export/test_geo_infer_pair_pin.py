@@ -11,6 +11,7 @@ not at the pinned revision before running any round trip.
 from __future__ import annotations
 
 import json
+import os
 import re
 import shlex
 import subprocess
@@ -170,7 +171,10 @@ def test_workflow_installs_each_repository_with_its_exact_uv_toolchain() -> None
     uv_requirement = tomllib.loads((ROOT / "uv.toml").read_text())["required-version"]
     # uv.toml declares a floor with a minor ceiling (>=0.13.6,<0.14); the hosted
     # pin stays exact and must satisfy it.
-    expected_versions = {"geo-infer": "0.13.7", "gnn": "0.13.6"}
+    expected_versions = {
+        "geo-infer": "${{ steps.geo_uv.outputs.version }}",
+        "gnn": "0.13.6",
+    }
     active_uv = None
     installs = {}
     setup_versions = []
@@ -201,8 +205,11 @@ def test_workflow_installs_each_repository_with_its_exact_uv_toolchain() -> None
                     "$GNN_PYTHON",
                 ]
                 assert step["env"]["GNN_PYTHON"] == "${{ matrix.python }}"
-                assert "docs/other/geo_infer/test_qualify_export.py" in command
-                assert "tests/export/test_geo_infer_cascadia.py" in command
+                assert {
+                    "docs/other/geo_infer/test_qualify_export.py",
+                    "docs/other/geo_infer/test_policy_marginals.py",
+                    "tests/export/test_geo_infer_cascadia.py",
+                } <= set(command)
                 qualification_checked = True
     assert setup_versions == [expected_versions["geo-infer"], expected_versions["gnn"]]
     assert list(installs) == ["geo-infer", "gnn"]
@@ -238,3 +245,64 @@ def test_workflow_installs_each_repository_with_its_exact_uv_toolchain() -> None
         "geo-infer-test",
     ]
     assert qualification_checked
+
+
+def test_geo_uv_version_is_read_from_the_verified_companion(tmp_path: Path) -> None:
+    """Exercise the exact workflow snippet against commits with different pins."""
+    workflow = yaml.safe_load(
+        (ROOT / ".github/workflows/geo-infer-interchange.yml").read_text(
+            encoding="utf-8"
+        )
+    )
+    steps = workflow["jobs"]["geo-infer-interchange"]["steps"]
+    resolve = next(step for step in steps if step.get("id") == "geo_uv")
+    assert resolve["working-directory"] == "geo-infer"
+    assert (
+        resolve["env"]["EXPECTED_GEO_REVISION"] == "${{ steps.pair.outputs.revision }}"
+    )
+    setup = next(step for step in steps if step.get("name") == "Install GEO uv")
+    assert steps.index(resolve) < steps.index(setup)
+    assert setup["with"]["version"] == "${{ steps.geo_uv.outputs.version }}"
+    checkout = tmp_path / "geo-infer"
+    prior = _init_repo_with_commit(checkout, "companion without a tool pin")
+    output = tmp_path / "output"
+    config = checkout / "uv.toml"
+
+    def commit(version: str) -> str:
+        config.write_text(f'required-version = "{version}"\n', encoding="utf-8")
+        subprocess.run(["git", "add", "uv.toml"], cwd=checkout, check=True)
+        subprocess.run(["git", "commit", "-qm", version], cwd=checkout, check=True)
+        return subprocess.check_output(
+            ["git", "rev-parse", "HEAD"], cwd=checkout, text=True
+        ).strip()
+
+    def run(revision: str, expected: str | None = None) -> None:
+        output.write_text("", encoding="utf-8")
+        env = dict(
+            os.environ, EXPECTED_GEO_REVISION=revision, GITHUB_OUTPUT=str(output)
+        )
+        result = subprocess.run(
+            [sys.executable, "-"],
+            cwd=checkout,
+            env=env,
+            text=True,
+            input=resolve["run"].split("\n", 1)[1].rsplit("\nPY", 1)[0],
+            capture_output=True,
+        )
+        if expected is None:
+            assert result.returncode != 0
+            assert not output.read_text(encoding="utf-8")
+        else:
+            assert result.returncode == 0, result.stderr
+            assert output.read_text(encoding="utf-8") == f"version={expected}\n"
+
+    run(prior)
+    first = commit("==0.13.7")
+    run(first, "0.13.7")
+    run(prior)
+    config.write_text('required-version = "==0.13.8"\n', encoding="utf-8")
+    run(first)
+    second = commit("==0.13.8")
+    run(second, "0.13.8")
+    for invalid in (">=0.13.7", "==0.13", "==00.13.7", "==0.13.7rc1"):
+        run(commit(invalid))

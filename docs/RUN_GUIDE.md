@@ -96,11 +96,11 @@ This repository is the GNN **producer**, not a self-pinned importer. It has no
 one or confuse its companion pins with importer schema `gnn-importer-pin/v1`.
 The existing [downstream registry](downstream/README.md) records consumers'
 actual pin paths, `.github/GNN.md` pointers, job keys and validation scopes.
-The current release is `v5.1.0` at
-`75c834bd8519dc7b5adc4d24f16bf393cfd1ecdf`; the registry records both the
-members that have moved to it and those still on `v5.0.3` at `8f293d9b` while
-they cut over. The pointer explains what a consumer parses, not universal
-coverage of every sketch. The commonly published display name is
+The [registry baseline](downstream/importers.json) is `v6.0.0` at
+`574a43ed25670d52e1e6c0a8418ab25cb2f47041`. Each member records its
+own accepted producer, whether a versioned dependency, a source revision
+or a set of file hashes. A passing parser check covers the named inputs.
+The commonly published display name is
 `gnn conformance (pinned)`; some job keys differ, as the registry states.
 
 Its read-only [machine projection](downstream/importers.json) declares
@@ -115,7 +115,7 @@ pointer at origin; that networked drift check is not part of this arm.
 GNN's own companion pins are [`.github/gnn-pair.json`](../.github/gnn-pair.json)
 (GEO_INFER `bbb76020ff1cbf03a2d81c5d0289b28e9a3c72c3`) and
 [`.github/fep-lean-pair.json`](../.github/fep-lean-pair.json)
-(fep_formal `8f60e65d2aa18e6f45e78204b12242ff023167ad`). Their workflows are
+(fep_formal `ed275920b4dcd40396f5bb286c2582b5e6a7ac7c`). Their workflows are
 [Paired GEO_INFER interchange](../.github/workflows/geo-infer-interchange.yml)
 and [Paired fep_formal revision](../.github/workflows/fep-lean-paired-revision.yml).
 They do not use the importer conformance job or importer pin schema.
@@ -126,7 +126,11 @@ That composite action is not a claim about this repository's setup.
 
 ## Manuscript rendering and custody
 
-Template Stage 03 renders the PDF, HTML, and slide decks. Stage 04 validates
+Template Stage 03 renders the PDF, HTML, and slide decks. The preparation
+step applies the [print palette](../src/gnn/manuscript/print_style.py) to
+the HTML styles and recompiles the generated Beamer decks with XeLaTeX
+and shell escape disabled. The combined PDF uses the project preamble.
+Use the same pinned toolchain throughout the build. Stage 04 validates
 the publication and seals the template's evidence. The [custody workflow](../.github/workflows/custody-re-render.yml)
 checks for drift against the template default branch. For reproduction, use the
 revision recorded in `docs/releases/receipts/manuscript_render_manifest.json` at

@@ -123,3 +123,81 @@ def test_curve_grids_accept_real_scalars_and_reject_booleans(
         assert model.free_energy(x, 0) == pytest.approx(model.free_energy(float(x), 0))
     with pytest.raises(ValueError):
         model.information(False)
+
+
+def test_first_sensor_update_against_information_coordinates() -> None:
+    from gnn.manuscript.atlas import OSCILLATOR, Oscillator
+
+    m = Oscillator.read(ROOT / OSCILLATOR)
+    y = np.array([1.0, -0.5])
+    mean, covariance = m.condition(y)
+    precision = np.linalg.inv(m.prior_cov) + m.H.T @ np.linalg.solve(m.R, m.H)
+    natural = np.linalg.solve(m.prior_cov, m.prior_mean) + m.H.T @ np.linalg.solve(
+        m.R, y
+    )
+    np.testing.assert_allclose(covariance @ precision, np.eye(3), atol=1e-12)
+    np.testing.assert_allclose(mean, np.linalg.solve(precision, natural), atol=1e-12)
+    assert np.linalg.eigvalsh(covariance).min() > 0
+    # Moving the process noise before the first observation changes the answer.
+    prediction = m.F @ m.prior_cov @ m.F.T + m.Q
+    assert not np.allclose(
+        covariance,
+        np.linalg.inv(np.linalg.inv(prediction) + m.H.T @ np.linalg.solve(m.R, m.H)),
+    )
+
+
+def test_observability_requires_the_transition() -> None:
+    from gnn.manuscript.atlas import OSCILLATOR, Oscillator
+
+    m = Oscillator.read(ROOT / OSCILLATOR)
+    observations = m.responses()
+    assert observations.shape == (12, 2)
+    np.testing.assert_allclose(observations[:2], [[0.0, 0.0], [-0.1, 0.07]], atol=1e-14)
+    assert np.linalg.matrix_rank(m.H) == 2
+    assert np.linalg.matrix_rank(np.vstack((m.H, m.H @ m.F))) == 3
+    np.testing.assert_allclose(
+        observations[-1], m.H @ np.linalg.matrix_power(m.F, 11) @ m.contrast
+    )
+    # Repeating the same readout without time evolution loses the distinction.
+    assert np.linalg.matrix_rank(np.vstack((m.H, m.H @ np.eye(3)))) == 2
+
+
+@pytest.mark.parametrize(
+    ("old", "new"),
+    [
+        ("(0.008, 0.06)", "(0.009, 0.06)"),
+        ("(0.04, 0.008)", "(-0.04, 0.008)"),
+        ("(0.01, 0.002, 0.0)", "(0, 0.002, 0.0)"),
+        ("H[2,3,type=float]", "H[3,2,type=float]"),
+        ("(1.0, 0.0, 1.0)", "(1.0, 0.0, 0.0)"),
+        ("num_timesteps: 12", "num_timesteps: 1"),
+    ],
+)
+def test_oscillator_rejects_broken_assumptions(
+    tmp_path: Path, old: str, new: str
+) -> None:
+    from gnn.manuscript.atlas import OSCILLATOR, Oscillator
+
+    path = tmp_path / "oscillator.md"
+    source = (ROOT / OSCILLATOR).read_text(encoding="utf-8")
+    assert old in source
+    path.write_text(source.replace(old, new, 1), encoding="utf-8")
+    with pytest.raises(ValueError):
+        Oscillator.read(path)
+
+
+def test_publication_palette_preserves_prose_and_fragment_links() -> None:
+    from gnn.manuscript.print_style import slide_source, web_source
+
+    text = '<style>body{background:#0f1420;color:#e6eaf2}</style><a href="#2563eb">#abcdef</a>'
+    styled = web_source(text)
+    assert 'href="#2563eb">#abcdef</a>' in styled
+    assert "background:#101010;color:#eeeeee" in styled
+    assert styled == web_source(styled)
+    source = "\\documentclass[]{beamer}\n\\begin{document}\nA\n\\end{document}"
+    tex = slide_source(source)
+    assert tex == slide_source(tex)
+    assert tex.endswith(source[source.index(r"\begin{document}") :])
+    assert r"\setbeamercolor{structure}" in tex
+    with pytest.raises(ValueError):
+        slide_source("missing document")

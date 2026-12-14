@@ -1,4 +1,4 @@
-\begin{thebibliography}{15}
+\begin{thebibliography}{32}
 \providecommand{\natexlab}[1]{#1}
 \providecommand{\url}[1]{\texttt{#1}}
 \expandafter\ifx\csname urlstyle\endcsname\relax
@@ -9,6 +9,18 @@
 Dmitry Bagaev and Bert de~Vries.
 \newblock Reactive message passing for scalable bayesian inference, 2021.
 \newblock URL \url{https://arxiv.org/abs/2112.13251}.
+
+\bibitem[Blei et~al.(2017)Blei, Kucukelbir, and McAuliffe]{blei2017}
+David~M. Blei, Alp Kucukelbir, and Jon~D. McAuliffe.
+\newblock Variational inference: A review for statisticians.
+\newblock \emph{Journal of the American Statistical Association}, 112\penalty0 (518):\penalty0 859--877, 2017.
+\newblock \doi{10.1080/01621459.2017.1285773}.
+
+\bibitem[Carpenter et~al.(2017)Carpenter, Gelman, Hoffman, Lee, Goodrich, Betancourt, Brubaker, Guo, Li, and Riddell]{carpenter2017}
+Bob Carpenter, Andrew Gelman, Matthew~D. Hoffman, Daniel Lee, Ben Goodrich, Michael Betancourt, Marcus Brubaker, Jiqiang Guo, Peter Li, and Allen Riddell.
+\newblock {Stan}: A probabilistic programming language.
+\newblock \emph{Journal of Statistical Software}, 76\penalty0 (1):\penalty0 1--32, 2017.
+\newblock \doi{10.18637/jss.v076.i01}.
 
 \bibitem[Champion et~al.(2024)Champion, Bowman, Markovi{\'c}, and Grze{\'s}]{champion2024reframingEfe}
 Th{\'e}ophile Champion, Howard Bowman, Dimitrije Markovi{\'c}, and Marek Grze{\'s}.
@@ -33,16 +45,65 @@ Karl Friston.
 \newblock \emph{Nature Reviews Neuroscience}, 11\penalty0 (2):\penalty0 127--138, 2010.
 \newblock \doi{10.1038/nrn2787}.
 
+\bibitem[Ghahramani and Hinton(2000)]{ghahramani2000}
+Zoubin Ghahramani and Geoffrey~E. Hinton.
+\newblock Variational learning for switching state-space models.
+\newblock \emph{Neural Computation}, 12\penalty0 (4):\penalty0 831--864, 2000.
+\newblock \doi{10.1162/089976600300015619}.
+
+\bibitem[Goemans and Williamson(1995)]{goemans1995}
+Michel~X. Goemans and David~P. Williamson.
+\newblock Improved approximation algorithms for maximum cut and satisfiability problems using semidefinite programming.
+\newblock \emph{Journal of the ACM}, 42\penalty0 (6):\penalty0 1115--1145, 1995.
+\newblock \doi{10.1145/227683.227684}.
+
+\bibitem[Gordon et~al.(1993)Gordon, Salmond, and Smith]{gordon1993}
+N.~J. Gordon, D.~J. Salmond, and A.~F.~M. Smith.
+\newblock Novel approach to nonlinear/non-{Gaussian} {Bayesian} state estimation.
+\newblock \emph{IEE Proceedings F (Radar and Signal Processing)}, 140\penalty0 (2):\penalty0 107--113, 1993.
+\newblock \doi{10.1049/ip-f-2.1993.0015}.
+
+\bibitem[Han et~al.(2015)Han, Mo, Wu, Weerakkody, Sinopoli, and Shi]{han2015}
+Duo Han, Yilin Mo, Junfeng Wu, Sean Weerakkody, Bruno Sinopoli, and Ling Shi.
+\newblock Stochastic event-triggered sensor schedule for remote state estimation.
+\newblock \emph{IEEE Transactions on Automatic Control}, 60\penalty0 (10):\penalty0 2661--2675, 2015.
+\newblock \doi{10.1109/TAC.2015.2406975}.
+
 \bibitem[Heins et~al.(2022)Heins, Millidge, Demekas, Klein, Friston, Couzin, and Tschantz]{heins2022}
 Conor Heins, Beren Millidge, Daphne Demekas, Brennan Klein, Karl Friston, Iain~D. Couzin, and Alexander Tschantz.
 \newblock pymdp: A python library for active inference in discrete state spaces.
 \newblock \emph{Journal of Open Source Software}, 7\penalty0 (73):\penalty0 4098, 2022.
 \newblock \doi{10.21105/joss.04098}.
 
-\bibitem[Koudahl et~al.(2023)Koudahl, van~de Laar, and de~Vries]{koudahl2023syntheticAgents1}
-Magnus Koudahl, Thijs van~de Laar, and Bert de~Vries.
-\newblock Realising synthetic active inference agents, part i: Epistemic objectives and graphical specification language, 2023.
-\newblock URL \url{https://arxiv.org/abs/2306.08014}.
+\bibitem[Kaelbling et~al.(1998)Kaelbling, Littman, and Cassandra]{kaelbling1998}
+Leslie~Pack Kaelbling, Michael~L. Littman, and Anthony~R. Cassandra.
+\newblock Planning and acting in partially observable stochastic domains.
+\newblock \emph{Artificial Intelligence}, 101\penalty0 (1--2):\penalty0 99--134, 1998.
+\newblock \doi{10.1016/S0004-3702(98)00023-X}.
+
+\bibitem[Kalman(1960)]{kalman1960}
+R.~E. Kalman.
+\newblock A new approach to linear filtering and prediction problems.
+\newblock \emph{Journal of Basic Engineering}, 82\penalty0 (1):\penalty0 35--45, 1960.
+\newblock \doi{10.1115/1.3662552}.
+
+\bibitem[Kalman(1963)]{kalman1963}
+R.~E. Kalman.
+\newblock Mathematical description of linear dynamical systems.
+\newblock \emph{Journal of the Society for Industrial and Applied Mathematics, Series A: Control}, 1\penalty0 (2):\penalty0 152--192, 1963.
+\newblock \doi{10.1137/0301010}.
+
+\bibitem[Kschischang et~al.(2001)Kschischang, Frey, and Loeliger]{kschischang2001}
+Frank~R. Kschischang, Brendan~J. Frey, and Hans-Andrea Loeliger.
+\newblock Factor graphs and the sum-product algorithm.
+\newblock \emph{IEEE Transactions on Information Theory}, 47\penalty0 (2):\penalty0 498--519, 2001.
+\newblock \doi{10.1109/18.910572}.
+
+\bibitem[Lee(1992)]{lee1992}
+Chu-In~Charles Lee.
+\newblock On {Laplace} continued fraction for the normal integral.
+\newblock \emph{Annals of the Institute of Statistical Mathematics}, 44\penalty0 (1):\penalty0 107--120, 1992.
+\newblock URL \url{https://www.ism.ac.jp/editsec/aism/pdf/044_1_0107.pdf}.
 
 \bibitem[Nuijten et~al.(2026{\natexlab{a}})Nuijten, Lukashchuk, van~de Laar, and de~Vries]{nuijten2026typeInference}
 Wouter W.~L. Nuijten, Mykola Lukashchuk, Thijs van~de Laar, and Bert de~Vries.
@@ -67,18 +128,30 @@ Thomas Parr, Giovanni Pezzulo, and Karl~J. Friston.
 \newblock MIT Press, 2022.
 \newblock \doi{10.7551/mitpress/12441.001.0001}.
 
+\bibitem[Rabiner(1989)]{rabiner1989}
+Lawrence~R. Rabiner.
+\newblock A tutorial on hidden {Markov} models and selected applications in speech recognition.
+\newblock \emph{Proceedings of the IEEE}, 77\penalty0 (2):\penalty0 257--286, 1989.
+\newblock \doi{10.1109/5.18626}.
+
 \bibitem[Rangarajan and Rao(2026)]{rangarajan2026hierarchicalSuccessor}
 Prashant Rangarajan and Rajesh P.~N. Rao.
 \newblock Hierarchical active inference using successor representations, 2026.
 \newblock URL \url{https://arxiv.org/abs/2604.15679}.
 
+\bibitem[Rauch et~al.(1965)Rauch, Tung, and Striebel]{rauch1965}
+H.~E. Rauch, F.~Tung, and C.~T. Striebel.
+\newblock Maximum likelihood estimates of linear dynamic systems.
+\newblock \emph{AIAA Journal}, 3\penalty0 (8):\penalty0 1445--1450, 1965.
+\newblock \doi{10.2514/3.3166}.
+
 \bibitem[Sm{\'e}kal and Friedman(2023)]{gnn2023}
 Jakub Sm{\'e}kal and Daniel~Ari Friedman.
 \newblock Generalized notation notation for active inference models.
-\newblock \emph{Active Inference Journal}, 2023.
-\newblock \doi{10.5281/zenodo.22820299}.
-\newblock URL \url{https://zenodo.org/records/22820299}.
-\newblock Initial publication describing the GNN framework.
+\newblock \emph{Zenodo}, 2023.
+\newblock \doi{10.5281/zenodo.7803328}.
+\newblock URL \url{https://zenodo.org/records/7803328}.
+\newblock Version 1, April 5.
 
 \bibitem[Smith et~al.(2022)Smith, Friston, and Whyte]{smith2022}
 Ryan Smith, Karl~J. Friston, and Christopher~J. Whyte.
@@ -86,9 +159,39 @@ Ryan Smith, Karl~J. Friston, and Christopher~J. Whyte.
 \newblock \emph{Journal of Mathematical Psychology}, 107:\penalty0 102632, 2022.
 \newblock \doi{10.1016/j.jmp.2021.102632}.
 
-\bibitem[van~de Laar et~al.(2023)van~de Laar, Koudahl, and de~Vries]{vandelaaar2023syntheticAgents2}
-Thijs van~de Laar, Magnus Koudahl, and Bert de~Vries.
-\newblock Realising synthetic active inference agents, part ii: Variational message updates, 2023.
-\newblock URL \url{https://arxiv.org/abs/2306.02733}.
+\bibitem[Särkkä and Solin(2019)]{sarkkasolin2019}
+Simo Särkkä and Arno Solin.
+\newblock \emph{Applied Stochastic Differential Equations}.
+\newblock Cambridge University Press, 2019.
+\newblock \doi{10.1017/9781108186735}.
+
+\bibitem[Särkkä and Svensson(2023)]{sarkka2023}
+Simo Särkkä and Lennart Svensson.
+\newblock \emph{Bayesian Filtering and Smoothing}.
+\newblock Cambridge University Press, 2 edition, 2023.
+\newblock \doi{10.1017/9781108917407}.
+
+\bibitem[Tallis(1961)]{tallis1961}
+G.~M. Tallis.
+\newblock The moment generating function of the truncated multi-normal distribution.
+\newblock \emph{Journal of the Royal Statistical Society, Series B (Methodological)}, 23\penalty0 (1):\penalty0 223--229, 1961.
+\newblock \doi{10.1111/j.2517-6161.1961.tb00408.x}.
+
+\bibitem[Talts et~al.(2018)Talts, Betancourt, Simpson, Vehtari, and Gelman]{talts2018}
+Sean Talts, Michael Betancourt, Daniel Simpson, Aki Vehtari, and Andrew Gelman.
+\newblock Validating {Bayesian} inference algorithms with simulation-based calibration, 2018.
+\newblock URL \url{https://arxiv.org/abs/1804.06788}.
+
+\bibitem[Van~Loan(1978)]{vanloan1978}
+Charles~F. Van~Loan.
+\newblock Computing integrals involving the matrix exponential.
+\newblock \emph{IEEE Transactions on Automatic Control}, 23\penalty0 (3):\penalty0 395--404, 1978.
+\newblock \doi{10.1109/TAC.1978.1101743}.
+
+\bibitem[Wilson et~al.(2017)Wilson, Bryan, Cranston, Kitzes, Nederbragt, and Teal]{wilson2017}
+Greg Wilson, Jennifer Bryan, Karen Cranston, Justin Kitzes, Lex Nederbragt, and Tracy~K. Teal.
+\newblock Good enough practices in scientific computing.
+\newblock \emph{PLOS Computational Biology}, 13\penalty0 (6):\penalty0 e1005510, 2017.
+\newblock \doi{10.1371/journal.pcbi.1005510}.
 
 \end{thebibliography}
