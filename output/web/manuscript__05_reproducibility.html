@@ -891,7 +891,7 @@ and check that the smoothed mean changes sign while its variance stays
 fixed.</p>
 <p><strong>Checking the forecast as well as the
 observations</strong></p>
-<p>For sec. <a href="manuscript__04_artifacts_and_evidence.html#sec:clocked_forecast">5.3</a>, run</p>
+<p>For sec. <a href="manuscript__04_artifacts_and_evidence.html#sec:clocked_forecast">5.4</a>, run</p>
 <div class="sourceCode" id="cb6"><pre
 class="sourceCode bash"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run <span class="at">--frozen</span> <span class="at">--no-sync</span> python <span class="at">-m</span> pytest tests/analysis/test_clocked_detector.py <span class="at">-q</span></span></code></pre></div>
 <p>The test integrates over the middle Gaussian value and compares the
@@ -899,7 +899,7 @@ resulting joint law with eq. <a href="manuscript__03_methods.html#eq:clocked_si
 parses the finite model in
 <code>docs/gnn/advanced/clocked_projection.md</code> and checks every
 conditional forecast. A separate comparison verifies eq. <a
-href="manuscript__04_artifacts_and_evidence.html#eq:clocked_tv">29</a>. The private clock section carries the
+href="manuscript__04_artifacts_and_evidence.html#eq:clocked_tv">30</a>. The private clock section carries the
 schedule as data for this example. The format checks compare selected
 mathematical fields and extension text. They leave raw formatting and
 full document identity outside the claim.</p>
@@ -1031,8 +1031,8 @@ failing the build.</p>
 <p>Because the variables file is regenerated before rendering, the
 counts in the rendered PDF track the repository state at the commit
 recorded in <code>output/data/manuscript_variables.json</code>
-(<code>6dc380fb2</code>): a code change that alters, for example, the
-test inventory (796 test files, 8121 test functions) propagates into the
+(<code>aef8f9575</code>): a code change that alters, for example, the
+test inventory (797 test files, 8125 test functions) propagates into the
 prose on the next regeneration without any manual editing.</p>
 <h2 data-number="6.4" id="what-to-preserve-with-a-reported-result"><span
 class="header-section-number">6.4</span> What to preserve with a

@@ -286,7 +286,7 @@ establishes}
 The sensor experiments below use stated model parameters. We give their
 derivations and test the numerical results independently. The
 implementation survey uses a different source of evidence. Its counts
-and figures come from repository artifacts at commit \texttt{6dc380fb2}.
+and figures come from repository artifacts at commit \texttt{aef8f9575}.
 
 In the finite example, summing the posterior vectors with their
 predictive weights recovers the prior. In the oscillator, an independent
@@ -461,6 +461,63 @@ The finite representation thus preserves inference about the sign and
 the specified decision score. It discards the continuous magnitude. The
 four models each hold the instrument sequence fixed, so the comparison
 across plans remains external.
+\end{frame}
+
+\begin{frame}[fragile,allowframebreaks]{What can a pair of individually
+uninformative reports reveal?}
+\protect\phantomsection\label{sec:paired_information}
+The joint observation in eq.~\ref{eq:sign_risk} matters even when each
+report alone is independent of the state. Consider a different finite
+instrument. Let the hidden state \(X\) and a fresh bit \(Y\) be
+independent and fair. A second report \(Z=X \oplus Y \oplus N\) uses an
+independent noise bit with \(P(N=1)=e\). Holding the state fixed, the
+likelihood column for \(X=0\) assigns probabilities \((1-e,e,e,1-e)/2\)
+to the ordered pairs \(00,01,10,11\). The other column exchanges \(e\)
+and \(1-e\).
+
+\end{frame}
+
+\begin{frame}[fragile,allowframebreaks]{What can a pair of individually
+uninformative reports reveal?}
+Both report margins are fair in either column. The pair is uniform after
+averaging over the state. Observing the pair reveals a noisy copy of
+\(X\) through its parity. Write \(h\) for binary entropy in nats and
+\(c_i>0\) for the four joint preferences with \(\sum_i c_i=1\). With
+fair preferences for the separate reports, the difference between their
+combined expected free energy and the joint cost is
+
+\begin{equation}\protect\phantomsection\label{eq:pair_gap}{G_Y+G_Z-G_{Y,Z}
+=\ln 2-h(e)+\frac{1}{4}\sum_{i=1}^4\ln(4c_i).}\end{equation}
+
+Indeed, the separate costs sum to \(\ln 4\). The joint ambiguity is
+\(\ln 2+h(e)\) and the risk is the divergence from the uniform pair law
+to \(c\). Thus uniform preferences leave exactly the information in the
+parity bit. At a fair flip this information vanishes.
+
+\end{frame}
+
+\begin{frame}[fragile,allowframebreaks]{What can a pair of individually
+uninformative reports reveal?}
+The sign can also change while the observation law stays fixed. At
+\(e=1/4\), exponentiating four times eq.~\ref{eq:pair_gap} gives
+\((27/16)\prod_i(4c_i)\). Set \(U=19/10\) and \(L=1/U\). The ratio
+vector \((L,2-L,2-L,L)\) preserves fair margins and has product above
+\(16/27\). The vector \((L,L,U,4-2L-U)\) allows the margins to change
+and has product below \(16/27\). Each vector sums to four and obeys the
+same bounds \([L,U]\). The two rankings therefore differ. This
+calculation compares two admissible preferences without assuming either
+is optimal.
+
+\end{frame}
+
+\begin{frame}[fragile,allowframebreaks]{What can a pair of individually
+uninformative reports reveal?}
+The single-action implementation in \breaktt{gnn.analysis.finite\_energy}
+evaluates information directly from the channel columns. The
+corresponding tests in \breaktt{tests/analysis/test\_efe\_components.py}
+also compute expected posterior divergence for an asymmetric meter. This
+checks the expected cost decomposition separately from the observed and
+generalized functionals.
 \end{frame}
 
 \begin{frame}[allowframebreaks]{Can a correct observation law conceal a
@@ -805,7 +862,7 @@ deliberately sparse --- most families declare a single backend, and only
 continuous, discrete, and gridworld declare several. Read it as declared
 intent, not as profiled outcomes: the gates described below supply the
 outcomes. The matrix is generated from the two registries at commit
-6dc380fb2.}]{../figures/gnn_family_framework_matrix.png}
+aef8f9575.}]{../figures/gnn_family_framework_matrix.png}
 
 \end{archiveimageframe}
 
@@ -837,7 +894,7 @@ exercises each backend}
 backend, and only continuous, discrete, and gridworld declare several.
 Read it as declared intent, not as profiled outcomes: the gates
 described below supply the outcomes. The matrix is generated from the
-two registries at commit \texttt{6dc380fb2}.
+two registries at commit \texttt{aef8f9575}.
 
 \end{archivecaptionframe}
 
@@ -1042,7 +1099,7 @@ claims.
 \protect\phantomsection\label{what-repository-counts-measure}
 The repository's scale is itself evidence of the surface that the gates
 and pipeline cover, and it is reported in fig.~8
-directly from the tracked files at commit \texttt{6dc380fb2}.
+directly from the tracked files at commit \texttt{aef8f9575}.
 
 \end{frame}
 
@@ -1058,7 +1115,7 @@ backends, render-target execution adapters, Model Context Protocol
 tools, source packages, test files, example models, and documentation
 files. Every bar is annotated with its exact value, and every value is a
 producer token read from output/data/manuscript\_variables.json at
-commit 6dc380fb2 --- the same token map that substitutes the prose
+commit aef8f9575 --- the same token map that substitutes the prose
 counts. The figure-freshness suite binds the committed image digest and
 its recorded producer inputs and counts; semantic content and visual
 correctness require their own review. The two backend bars are
@@ -1083,7 +1140,7 @@ backends, render-target execution adapters, Model Context Protocol
 tools, source packages, test files, example models, and documentation
 files. Every bar is annotated with its exact value, and every value is a
 producer token read from \breaktt{output/data/manuscript\_variables.json}
-at commit \texttt{6dc380fb2} --- the same token
+at commit \texttt{aef8f9575} --- the same token
 
 \end{archivecaptionframe}
 
@@ -1118,8 +1175,8 @@ surface the pipeline maintains, not as a quality measure.
 
 \begin{frame}[fragile,allowframebreaks]{What repository counts measure}
 
-The test suite comprises 796 test files containing 8121 test functions,
-exercising a source base of 835 Python files across 45 packages (249807
+The test suite comprises 797 test files containing 8125 test functions,
+exercising a source base of 835 Python files across 45 packages (249867
 lines of source). The pipeline's step modules --- the thin orchestrators
 named in tbl.~2 --- number 25, one per numbered
 step. The Model Context Protocol surface --- which exposes GNN's
