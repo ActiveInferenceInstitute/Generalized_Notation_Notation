@@ -465,7 +465,10 @@ described in the [run ownership guide](docs/development/run_ownership_migration.
 - [ ] **Resolve BoundaryAnnotation with the notation and consumer owners (P2).**
   Keep the design and archived candidate under
   [#432](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/issues/432).
-  Decide how opt-in structure coexists with earlier free-form sections.
+  The [private thermometer trial](examples/boundary/README.md) checks
+  coexisting opaque notes, a one-field unit change and both serializer
+  paths without altering the notation. Decide how a shared opt-in
+  structure coexists with earlier free-form sections.
   Preserve text and exports when disabled. Require exact native MESSAGEix and
   STURM checks, Python serializer fidelity, FEP/Lean section inventory and
   updated documentation and custody before claiming portable support.

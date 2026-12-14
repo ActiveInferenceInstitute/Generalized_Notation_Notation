@@ -91,6 +91,10 @@ its value. Omitting that heading removes the entry and changes the semantic
 digest. An integration can opt in by reading its private section and validating
 that body against its own versioned contract. Check for the key before
 validating its value so an empty section reaches the validator.
+The [thermometer example](../../../examples/boundary/README.md) checks a
+separate private heading. It follows a one-field change through every
+serializer and calculates the effect of a coordinate change on a Gaussian
+observation density.
 
 When converting a structured model to Markdown, choose JSON output if an
 extension contains a non-text value, significant outer whitespace, a carriage
