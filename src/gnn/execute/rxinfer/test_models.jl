@@ -11,8 +11,8 @@ const Models = GnnRxInferModels
     @test pkgversion(ReactiveMP).major == 7
 end
 
-# Exercise the custom node shipped with the standalone trajectory example.
-include(joinpath(@__DIR__, "../../../../docs/rxinfer/multiagent_trajectory_planning/HalfspaceNode.jl"))
+# The distribution check binds this local fixture to the standalone course.
+include(joinpath(@__DIR__, "HalfspaceNode.jl"))
 using .HalfspaceNode: Halfspace
 
 @testset "Trajectory Halfspace rules use the RxInfer 6 API" begin
@@ -119,7 +119,8 @@ end
 
 @testset "Standalone TOML dispatch refuses to claim inference" begin
     runner = joinpath(@__DIR__, "rxinfer_runner.jl")
-    config = joinpath(@__DIR__, "../../../../docs/rxinfer/multiagent_trajectory_planning/config.toml")
+    # The diagnostic checks for an existing file and never interprets it.
+    config = joinpath(@__DIR__, "Project.toml")
     cmd = `$(Base.julia_cmd()) --startup-file=no --project=$(@__DIR__) $runner`
     mktempdir() do dir
         for (args, status, diagnostic) in (

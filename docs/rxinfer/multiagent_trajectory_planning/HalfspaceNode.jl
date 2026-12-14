@@ -8,7 +8,7 @@ export Halfspace
 """
     Halfspace
 
-A custom RxInfer node implementing a probabilistic constraint that enforces a variable to be 
+A custom RxInfer node implementing a probabilistic constraint that enforces a variable to be
 greater than a threshold.
 
 ## Mathematical Background
@@ -59,7 +59,7 @@ This rule creates a Normal distribution with:
 - Variance: `mean(q_σ2)`
 
 This effectively pushes the output distribution away from the constraint boundary
-(represented by `a`) by an amount proportional to the constraint strength (`γ`) 
+(represented by `a`) by an amount proportional to the constraint strength (`γ`)
 and softness (`σ2`).
 =#
 @define_message_update_rule(
@@ -94,4 +94,4 @@ they are close to being violated.
     )),
 )
 
-end # module 
+end # module

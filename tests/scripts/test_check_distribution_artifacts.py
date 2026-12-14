@@ -30,9 +30,27 @@ METADATA = (
     b"Metadata-Version: 2.4\nName: demo\nVersion: 1.0\n"
     b"Requires-Python: >=3.12\nRequires-Dist: numpy\nProvides-Extra: dev\n"
 )
+NODE = "gnn/execute/rxinfer/HalfspaceNode.jl"
+COURSE = "docs/rxinfer/multiagent_trajectory_planning/HalfspaceNode.jl"
+NATIVE = {
+    f"gnn/execute/{path}": b"# native input\n"
+    for path in (
+        "rxinfer/Project.toml",
+        "rxinfer/Manifest.toml",
+        "rxinfer/src/GnnRxInferModels.jl",
+        "rxinfer/test_models.jl",
+        "rxinfer/rxinfer_runner.jl",
+        "rxinfer/HalfspaceNode.jl",
+        "activeinference_jl/Project.toml",
+        "activeinference_jl/Manifest.toml",
+        "activeinference_jl/activeinference_runner.jl",
+        "activeinference_jl/test_runner.jl",
+    )
+}
 MEMBERS = {
     "gnn/__init__.py": b"VERSION = '1.0'\n",
     "gnn/py.typed": b"",
+    **NATIVE,
     f"{DIST_INFO}/METADATA": METADATA,
 }
 
@@ -66,11 +84,28 @@ def _wheel(
     return path
 
 
-def _sdist(path: Path, pkg_info: bytes = METADATA) -> Path:
+def _sdist(
+    path: Path,
+    pkg_info: bytes = METADATA,
+    *,
+    course: bytes | None = NATIVE[NODE],
+    source_override: dict[str, bytes] | None = None,
+    duplicate: bool = False,
+) -> Path:
     with tarfile.open(path, "w:gz") as archive:
         info = tarfile.TarInfo("demo-1.0/PKG-INFO")
         info.size = len(pkg_info)
         archive.addfile(info, io.BytesIO(pkg_info))
+        owned = {f"src/{name}": body for name, body in NATIVE.items()}
+        if course is not None:
+            owned[COURSE] = course
+        owned.update(source_override or {})
+        for name, body in owned.items():
+            entry = tarfile.TarInfo(f"demo-1.0/{name}")
+            entry.size = len(body)
+            archive.addfile(entry, io.BytesIO(body))
+            if duplicate and name == COURSE:
+                archive.addfile(entry, io.BytesIO(body))
     return path
 
 
@@ -83,6 +118,9 @@ def test_matching_distributions_pass_and_report(tmp_path: Path) -> None:
     )
     assert result["wheel_members_verified"] == len(MEMBERS) + 1
     assert result["pep561_marker"] == "gnn/py.typed"
+    assert result["native_inputs_sha256"] == {
+        name: hashlib.sha256(content).hexdigest() for name, content in NATIVE.items()
+    }
     assert result["metadata"]["Name"] == ["demo"]
     assert set(result["artifacts_sha256"]) == {"wheel", "rebuilt_wheel", "sdist"}
 
@@ -168,3 +206,47 @@ def test_duplicate_member_fails(tmp_path: Path) -> None:
             archive.writestr("gnn/__init__.py", b"again\n")
     with pytest.raises(ValueError, match="duplicate archive members"):
         _load_gate().wheel_inventory(path)
+
+
+@pytest.mark.parametrize("omitted", NATIVE)
+def test_matching_wheels_cannot_both_omit_native_inputs(
+    tmp_path: Path, omitted: str
+) -> None:
+    members = {n: b for n, b in MEMBERS.items() if n != omitted}
+    with pytest.raises(ValueError, match="native input"):
+        _load_gate().verify_distributions(
+            _wheel(tmp_path / "a.whl", members),
+            _wheel(tmp_path / "b.whl", members),
+            _sdist(tmp_path / "s.tar.gz"),
+        )
+
+
+@pytest.mark.parametrize("course", [None, b"# different rule"])
+def test_both_wheels_must_match_course_owner(
+    tmp_path: Path, course: bytes | None
+) -> None:
+    with pytest.raises(ValueError, match="HalfspaceNode"):
+        _load_gate().verify_distributions(
+            _wheel(tmp_path / "a.whl"),
+            _wheel(tmp_path / "b.whl"),
+            _sdist(tmp_path / "s.tar.gz", course=course),
+        )
+
+
+def test_rewritten_julia_manifest_fails_even_when_wheels_agree(tmp_path: Path) -> None:
+    manifest = "src/gnn/execute/rxinfer/Manifest.toml"
+    with pytest.raises(ValueError, match="Manifest.toml"):
+        _load_gate().verify_distributions(
+            _wheel(tmp_path / "a.whl"),
+            _wheel(tmp_path / "b.whl"),
+            _sdist(tmp_path / "s.tar.gz", source_override={manifest: b"different"}),
+        )
+
+
+def test_duplicate_course_entry_in_source_is_ambiguous(tmp_path: Path) -> None:
+    with pytest.raises(ValueError, match="duplicate native input"):
+        _load_gate().verify_distributions(
+            _wheel(tmp_path / "a.whl"),
+            _wheel(tmp_path / "b.whl"),
+            _sdist(tmp_path / "s.tar.gz", duplicate=True),
+        )

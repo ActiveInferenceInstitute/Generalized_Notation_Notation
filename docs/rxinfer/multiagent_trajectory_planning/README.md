@@ -60,7 +60,7 @@ acceptance must be established independently. Run production GNN via the
 
 ### Prerequisites
 
-- Julia 1.10 or newer (the committed manifest is resolved with Julia 1.13.2)
+- Julia 1.10 or newer (Julia 1.13.5 resolved this manifest, and the [workflow](../../../.github/workflows/rxinfer.yml) runs Julia 1.13.2)
 - RxInfer 6.1.0 / ReactiveMP 7, Plots, LinearAlgebra, LogExpFunctions, StableRNGs; dependencies are in the local Project/Manifest.
 
 ### Quick Start
