@@ -306,7 +306,9 @@ def template_pdf(stage, document, manuscript, bibliography, figures, author, rec
             },
             "authors": author,
             "metadata": {
-                "geometry": "margin=0.8in",
+                "geometry": "left=12mm,right=12mm,top=18mm,bottom=18mm"
+                if record.get("equations")
+                else "margin=0.8in",
                 "fontsize": "11pt",
                 "language": "en",
             },
@@ -318,6 +320,8 @@ def template_pdf(stage, document, manuscript, bibliography, figures, author, rec
             },
         }
         (source / "config.yaml").write_text(yaml.safe_dump(settings), encoding="utf-8")
+        if record.get("equations"):
+            (work / "equations.json").write_text(json.dumps(record["equations"]))
         result = subprocess.run(
             [interpreter, "-B", "-I", ADAPTER, work],
             cwd=root,
@@ -334,6 +338,45 @@ def template_pdf(stage, document, manuscript, bibliography, figures, author, rec
             "adapter_sha256": digest(ADAPTER),
             **json.loads((work / "render.json").read_text()),
         }
+
+
+def equation_html(document: dict, config: dict) -> tuple[dict, list]:
+    """Number one complete HTML tree. The PDF template consumes the original labels."""
+    if "equations" not in config:
+        return document, []
+    if config["equations"] != "aii-publish/v1":
+        raise PaperError("Expected equations: aii-publish/v1")
+    if "front_matter" not in config:
+        raise PaperError(
+            "Numbered equations require the illustrated front_matter template"
+        )
+    tool = Path(os.environ.get("AII_PUBLISH", ""))
+    if not tool.is_absolute() or not tool.is_file() or not os.access(tool, os.X_OK):
+        raise PaperError(
+            "Set AII_PUBLISH to the absolute path of the aii-publish executable"
+        )
+    with TemporaryDirectory(prefix="gnn-number-") as temp:
+        root = Path(temp)
+        source, target, index = (
+            root / f"{x}.json" for x in ("source", "html", "labels")
+        )
+        source.write_text(json.dumps(document), encoding="utf-8")
+        common = [tool, source, "--require-labels"]
+        checked = json.loads(run(*common, "--check"))
+        run(*common, "--target", "html", "--index", index, "-o", target)
+        if checked != json.loads(index.read_bytes()):
+            raise PaperError("Equation index changed after preflight")
+        equations = checked["formalisms"]
+        if not equations or any(
+            row["kind"] != "equation"
+            or not row["label"].startswith("eq:")
+            or row["number"] != n
+            for n, row in enumerate(equations, 1)
+        ):
+            raise PaperError(
+                "Expected a sequence of equation displays with eq: identifiers"
+            )
+        return json.loads(target.read_bytes()), equations
 
 
 def load_paper(repo: Path):
@@ -390,13 +433,14 @@ def load_paper(repo: Path):
     document = json.loads(
         run("pandoc", "--from", reader, "--to", "json", source=source)
     )
+    online, equations = equation_html(document, config)
     entries = json.loads(
         run("pandoc", "--from", "biblatex", "--to", "csljson", bibliography)
     )
     known = {entry["id"] for entry in entries}
     cited = set()
     figures = {}
-    for node in nodes(document["blocks"]):
+    for node in nodes(online["blocks"]):
         if node["t"] == "Cite":
             cited.update(cite["citationId"] for cite in node["c"][0])
         elif node["t"] == "Image":
@@ -437,7 +481,9 @@ def load_paper(repo: Path):
     if pages:
         record["front_matter"] = pages
         record["format"] = "illustrated-research-paper-v1"
-    return manuscript, bibliography, document, figures, author, record
+    if equations:
+        record["equations"] = equations
+    return manuscript, bibliography, document, online, figures, author, record
 
 
 def font_options():
@@ -479,7 +525,9 @@ def font_options():
 def render(repo: Path, out: Path) -> dict:
     import fcntl
 
-    manuscript, bibliography, document, figures, author, record = load_paper(repo)
+    manuscript, bibliography, document, online, figures, author, record = load_paper(
+        repo
+    )
     out.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(dir=out, prefix=".paper-") as tmp:
         stage = Path(tmp)
@@ -509,12 +557,20 @@ def render(repo: Path, out: Path) -> dict:
         ]
         details, tags = byline_details(author)
         header = stage / "byline.html"
+        if record.get("equations"):
+            tags += """<style>
+.aii-equation{display:flex;gap:1em;align-items:center;overflow:auto;padding:.4em 0}
+.aii-equation math{margin:auto}
+.equation-number{font-variant-numeric:tabular-nums;margin-left:auto}
+.aii-equation:target{border-left:3px solid #941e17}
+body{background:#fff;color:#151515} a,a:visited{color:#8d1814}
+</style>"""
         header.write_text(tags, encoding="utf-8")
         html = {
-            **document,
+            **online,
             "blocks": details
             + html_pages(record.get("front_matter", []))
-            + document["blocks"],
+            + online["blocks"],
         }
         run(
             *args,

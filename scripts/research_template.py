@@ -9,6 +9,30 @@ from pathlib import Path
 import yaml
 
 
+def equation_pages(
+    aux: str,
+    equations: list[dict],
+    page_labels: list[str],
+    destinations: dict[str, int],
+) -> dict[str, int]:
+    """Reconcile the final LaTeX pass against the independent HTML index."""
+    labels = re.findall(
+        r"^\\newlabel\{(eq:[^{}]+)\}\{\{(\d+)\}\{(\d+)\}", aux, re.MULTILINE
+    )
+    expected = [(item["label"], item["number"]) for item in equations]
+    if [(key, int(number)) for key, number, _ in labels] != expected:
+        raise ValueError("PDF equation labels or numbers differ from the HTML index")
+    result = {}
+    for key, number, printed in labels:
+        physical = destinations.get("equation." + number, 0)
+        if not 6 < physical <= len(page_labels) or page_labels[physical - 1] != printed:
+            raise ValueError(
+                f"Invalid PDF destination for {key} on printed page {printed}"
+            )
+        result[key] = physical
+    return result
+
+
 def main(work: Path) -> None:
     import infrastructure
     from infrastructure.rendering import RenderingConfig, RenderManager
@@ -49,8 +73,22 @@ def main(work: Path) -> None:
                 != original.convert("RGB").tobytes()
             ):
                 raise ValueError(f"Incorrect artwork on page for {stem}")
+    render = {"pages": len(reader.pages)}
+    index = work / "equations.json"
+    if index.is_file():
+        aux = (pdf.parent / "_combined_manuscript.aux").read_text(encoding="utf-8")
+        render["equation_pages"] = equation_pages(
+            aux,
+            json.loads(index.read_bytes()),
+            reader.page_labels,
+            {
+                name: reader.get_destination_page_number(destination) + 1
+                for name, destination in reader.named_destinations.items()
+                if name.startswith("equation.")
+            },
+        )
     (work / "paper.pdf").write_bytes(pdf.read_bytes())
-    (work / "render.json").write_text(json.dumps({"pages": len(reader.pages)}))
+    (work / "render.json").write_text(json.dumps(render))
 
 
 if __name__ == "__main__":
