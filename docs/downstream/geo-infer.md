@@ -24,7 +24,19 @@ artifacts and run in separate Python environments.
 
 ## Pinned GNN revision
 
-The [pin on `main`](https://github.com/ActiveInferenceInstitute/GEO_INFER/blob/bbb76020ff1cbf03a2d81c5d0289b28e9a3c72c3/.github/gnn-pair.json)
+On 2026-12-14 the [GEO_INFER declaration](https://github.com/ActiveInferenceInstitute/GEO_INFER/blob/3571cf8d41ed8e514d4295b5fd6a5cf007c56e67/.github/gnn-pair.json)
+selected [GNN v2026.12.12](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/releases/tag/v2026.12.12)
+at `2bb42d5b8acc5ccb20709aa83c9f7832933bbfd5`. To reproduce the importer,
+use this GNN revision with GEO_INFER at `3571cf8d41ed8e514d4295b5fd6a5cf007c56e67`.
+
+For the opposite direction, the [GNN interchange pin](../../.github/gnn-pair.json)
+selects a GEO_INFER revision for GNN's paired checks. The two declarations
+answer different questions. Verify the tag, the selected source files and
+the execution evidence separately.
+
+### Earlier selections
+
+The [earlier pin](https://github.com/ActiveInferenceInstitute/GEO_INFER/blob/bbb76020ff1cbf03a2d81c5d0289b28e9a3c72c3/.github/gnn-pair.json)
 read on 2026-12-07 records `v6.0.0` at `574a43ed25670d52e1e6c0a8418ab25cb2f47041`.
 
 Earlier v5.4.0 observation.
