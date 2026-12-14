@@ -400,12 +400,12 @@ Current CI and exact-source receipts establish operational status. The
 [workflow index](.github/workflows/README.md) owns triggers, Python matrices,
 native selections, security checks and coverage requirements.
 
-The canonical local gate is `./run.sh gates` (`just gates` runs the same arm):
-`ruff format --check`, `ruff check`, `mypy`, the parallel `pytest` selection
-under the coverage floor, the documentation, terminology and capability-contract
-audits, and the v3 orchestration acceptance gate. It mirrors the `quality` job in
-[`ci.yml`](.github/workflows/ci.yml) plus the unit-suite selection and coverage
-floor, so a local green gate and a green CI gate are the same evidence class.
+Run `./run.sh gates` (`just gates`) on the clean candidate for
+[ordinary merge qualification](CONTRIBUTING.md#local-merge-qualification).
+It runs Ruff, mypy, the parallel pytest selection and coverage floor,
+documentation and capability audits, manuscript and repository custody checks,
+MCP checks and v3 orchestration acceptance. Hosted workflows provide supplemental
+evidence for ordinary integration.
 
 After frozen development setup:
 

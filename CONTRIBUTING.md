@@ -9,7 +9,7 @@ Thank you for your interest in contributing to GNN! This project benefits from c
 - **Python 3.12–3.14** for the package. Use Python 3.14 for the default development profile.
 - **uv 0.13.6** to reproduce CI's package-manager version. See the [setup guide](docs/SETUP.md) for installation.
 - **Git** for version control
-- **just** for the recipe examples. The [manual commands](#ci-and-automation) use uv directly.
+- **just** for the recipe examples. The [local merge gate](#local-merge-qualification) use uv directly.
 
 ### Setup
 
@@ -57,7 +57,7 @@ Open a [GitHub Discussion](https://github.com/ActiveInferenceInstitute/Generaliz
    ```
 
 2. **Make your changes** following the conventions below.
-3. **Run the tests** to ensure nothing is broken:
+3. **Run the development tests** while working:
 
    ```bash
    just test
@@ -69,7 +69,8 @@ Open a [GitHub Discussion](https://github.com/ActiveInferenceInstitute/Generaliz
    git commit -m "Add support for new matrix type in GNN parser"
    ```
 
-5. **Push** to your fork and **open a Pull Request** against `main`.
+5. **Qualify the clean commit locally** using the [merge gate](#local-merge-qualification).
+   Push to your fork and open a pull request against `main` with the results.
 
 ## Code Conventions
 
@@ -121,38 +122,30 @@ Some steps keep their entry point elsewhere: `validation/` exports
 - If adding a pipeline step, update `AGENTS.md`, `DOCS.md`, and `README.md`
 - Use concrete examples and real outputs over promotional language
 
-### CI and automation
+### Local merge qualification
 
-Pull requests against `main` run the primary CI and documentation audit even
-when the diff contains only documentation. See the [workflow roster](.github/workflows/README.md)
-for the separate dependency review, CodeQL, and workflow lint triggers.
-
-Before opening a PR, align locally where possible:
+The [verification contract](AGENTS.md#current-verification) defines ordinary
+merge qualification. From a clean checkout of the committed candidate on the
+default Python 3.14 profile, run:
 
 ```bash
-# Using just (recommended)
-just lint                  # Ruff lint check
-just test                  # Fast test suite
-just test-mod MODULE       # Test specific module
-
-# Or manually
-uv sync --frozen --extra dev --python 3.14
-uv run --frozen --no-sync pytest -m "not pipeline and not mcp and not ollama and not env_heavy and not toolchain" --tb=short -q
-uv run --frozen --no-sync ruff check src/
-uv run --frozen --no-sync python docs/development/docs_audit.py --strict --check-anchors --no-write
+git rev-parse HEAD
+./run.sh gates
 ```
 
-For workflow YAML edits, run `actionlint .github/workflows/*.yml`. When your
-change affects a pipeline, MCP, or native backend path, run the relevant
-selection with its required runtime. The [testing guide](docs/testing/README.md)
-lists the test profiles.
+The command syncs the frozen development environment and runs the aggregate
+gate. Record the reviewed base, tested commit, tool versions and outcomes in
+the PR. For workflow YAML edits, also run `actionlint .github/workflows/*.yml`.
+Use the relevant [test profiles](docs/testing/README.md) for changes that affect
+pipeline, MCP, or native backend contracts. GitHub Actions provides
+[supplemental checks](.github/workflows/README.md).
 
 ## Pull Request Guidelines
 
 - Keep PRs focused on a single change
 - Include a description of what changed and why
 - Reference any related issues (e.g., "Fixes #42")
-- Ensure all tests pass before requesting review
+- Include passing local gate results for the exact commit before requesting merge
 - Update documentation if your change affects user-facing behavior
 
 ## Style Guide
