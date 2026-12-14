@@ -269,11 +269,22 @@ Use exact uv 0.13.6 and the frozen development environment. The
 Python defaults and compatibility exceptions. The canonical gate is
 `./run.sh gates` (`just gates` runs the same arm): `ruff format --check`,
 `ruff check`, `mypy`, the parallel `pytest` selection under the coverage floor,
-the documentation, terminology and capability-contract audits, and the v3
-orchestration acceptance gate. `just release-preflight` runs the deterministic
-preflight before hosted qualification;
-[workflow guidance](.github/workflows/README.md) owns hosted selections and
-[TO-DO.md](TO-DO.md#verification-and-execution-rules) owns verification obligations.
+the documentation, terminology and capability-contract audits, repository
+custody checks and v3 orchestration acceptance. Run the local gate on the exact
+clean pull-request head and run the relevant additional profiles for changed
+contracts. Record the head, reviewed base, tool versions, commands and results
+in the PR. After merge, confirm the integrated revision contains the qualified
+tree. Use the approved publication route for any active required status.
+
+GitHub Actions supplies supplemental evidence for ordinary source integration.
+The focused repository custody arm, `./run.sh repository`, also drives the
+[hosted Local gates workflow](.github/workflows/local-gates.yml). Use the exact
+PR base when the manuscript custody procedure calls for comparing inherited
+drift. Run `main` qualification with no `GNN_MANUSCRIPT_BASE_REF` override.
+`just release-preflight` runs deterministic checks for the separate
+[release procedure](docs/releases/README.md#repeatable-release-qualification).
+[TO-DO.md](TO-DO.md#verification-and-execution-rules) owns affected-profile
+verification obligations.
 Use current runs for test totals, readiness and performance; historical receipts
 retain the versions and source revisions actually measured.
 

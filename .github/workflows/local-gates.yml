@@ -1,22 +1,8 @@
 name: Local gates
 
-# Gates that were previously runnable only by hand via `just` and wired
-# into no workflow (found in the 2026-09-07 local/CI parity audit):
-#   - just tokens       (manuscript token/citation integrity)
-#   - just hydrated-prose (SC-22 PR-time guard: hydrated prose vs token map)
-#   - just skills-health (MCP tool + SKILL.md resolvability)
-#   - just import-linter (import boundary contracts)
-#   - just thin-orchestrators (numbered orchestrator line caps)
-#   - just flag-parity (CLI flags vs maintained-doc mentions)
-#   - just dep-hygiene (optional-dependency consumers + stale mypy overrides)
-#   - just validate-surface (validate_gnn* public surface audit)
-# Doc-pattern checks now have one owner: ./run.sh docs in docs-audit.yml.
-#
-# Deliberately NOT wired here: `just gridworld` — since 2026-09-19 the recipe
-# runs the full GridWorld pipeline end-to-end (local Julia toolchains) and
-# then validates `scripts/check_pomdp_gridworld_outputs.py output`. The
-# run-tree is volatile (docs/development/output_tracking.md); the separate
-# weekly/manual gridworld.yml provisions its toolchains and checks fresh output.
+# Supplemental hosted execution of the repository custody checks. The default
+# local aggregate also runs this arm. Use ./run.sh docs for the doc-pattern
+# checks and the separate GridWorld procedure for its native toolchains.
 
 on:
   push:
@@ -75,49 +61,5 @@ jobs:
           version: "0.13.6"
           enable-cache: true
 
-      - name: Install dependencies (dev)
-        run: uv sync --frozen --extra dev
-
-      - name: Manuscript token audit
-        run: uv run --frozen --no-sync python scripts/check_manuscript_tokens.py --strict
-
-      - name: Committed manuscript publication custody
-        run: uv run --frozen --no-sync python scripts/z_verify_fresh_render.py --committed-only
-
-      # SC-22 PR-time drift guard: the committed hydrated prose must be what
-      # the committed token map hydrates to. A PR that regenerated the map
-      # without the full ritual (figures -> template Stage 03 -> preparation ->
-      # template Stage 04 -> record) fails here instead of in custody-re-render.yml after merge.
-      - name: Hydrated prose matches token map
-        run: uv run --frozen --no-sync python scripts/check_hydrated_prose.py
-
-      - name: Manuscript figure freshness
-        run: uv run --frozen --no-sync python -m pytest tests/test_manuscript_figure_freshness.py -q -p no:cacheprovider
-
-      - name: MCP + skills resolvability health gate
-        run: uv run --frozen --no-sync python scripts/check_mcp_skills_health.py --strict
-
-      - name: Import-linter boundaries
-        run: uv run --frozen --no-sync lint-imports
-
-      - name: Thin orchestrator line cap
-        run: uv run --frozen --no-sync python scripts/check_thin_orchestrators.py
-
-      - name: Stdlib-shadow guard on numbered scripts
-        run: uv run --frozen --no-sync python scripts/check_stdlib_shadow_guard.py
-
-      - name: Pinned ontology vocabulary bridge
-        run: uv run --frozen --no-sync python scripts/check_ontology_pin.py
-
-      - name: CLI flag parity
-        run: uv run --frozen --no-sync python scripts/check_flag_parity.py
-
-      - name: Dependency hygiene
-        run: uv run --frozen --no-sync python scripts/check_dep_hygiene.py
-
-      - name: Validate surface audit
-        run: uv run --frozen --no-sync python scripts/audit_validate_surface.py
-
-      - name: Doc path reference gate
-        run: uv run --frozen --no-sync python scripts/check_doc_path_references.py
-
+      - name: Run repository custody checks
+        run: ./run.sh repository

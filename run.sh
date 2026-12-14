@@ -7,8 +7,8 @@
 #              docs/terminology/doc-contract and capability-contract audits,
 #              pytest under the coverage floor, the MCP
 #              functional surface plus a full-tree collection check, and the
-#              v3 orchestration acceptance gate. Mirrors the ci.yml `quality`
-#              job plus the unit-suite selection and coverage floor from `test`.
+#              v3 orchestration acceptance gate and repository custody checks.
+#   repository the repository custody checks also run by local-gates.yml
 #   sync       uv sync --frozen --extra dev
 #   lint       ruff check (src/gnn, scripts, tests, docs, interop) + ruff
 #              format --check (src, scripts, tests, docs)
@@ -35,7 +35,8 @@ cd "$(dirname "$0")"
 # directory must still import this checkout's `gnn`, not whichever checkout an
 # editable install or a relative `src` would resolve to from there.
 export PYTHONHASHSEED=0
-export PYTHONPATH="$(pwd -P)/src${PYTHONPATH:+:$PYTHONPATH}"
+PYTHONPATH="$(pwd -P)/src${PYTHONPATH:+:$PYTHONPATH}"
+export PYTHONPATH
 
 need_uv() {
     command -v uv >/dev/null || {
@@ -129,6 +130,23 @@ gate_acceptance() {
     uv run --frozen --no-sync python scripts/run_v3_orchestration_acceptance.py --strict
 }
 
+gate_repository() {
+    sync_env
+    uv run --frozen --no-sync python scripts/check_manuscript_tokens.py --strict
+    uv run --frozen --no-sync python scripts/z_verify_fresh_render.py --committed-only
+    uv run --frozen --no-sync python scripts/check_hydrated_prose.py
+    uv run --frozen --no-sync python -m pytest tests/test_manuscript_figure_freshness.py -q -p no:cacheprovider
+    uv run --frozen --no-sync python scripts/check_mcp_skills_health.py --strict
+    uv run --frozen --no-sync lint-imports
+    uv run --frozen --no-sync python scripts/check_thin_orchestrators.py
+    uv run --frozen --no-sync python scripts/check_stdlib_shadow_guard.py
+    uv run --frozen --no-sync python scripts/check_ontology_pin.py
+    uv run --frozen --no-sync python scripts/check_flag_parity.py
+    uv run --frozen --no-sync python scripts/check_dep_hygiene.py
+    uv run --frozen --no-sync python scripts/audit_validate_surface.py
+    uv run --frozen --no-sync python scripts/check_doc_path_references.py
+}
+
 gate_preflight() {
     sync_env
     uv run --frozen --no-sync python -m pytest \
@@ -149,6 +167,8 @@ gate_all() {
     gate_type
     echo "== gate: docs / terminology / capability contracts =="
     gate_docs
+    echo "== gate: repository custody =="
+    gate_repository
     echo "== gate: pytest + coverage floor =="
     gate_coverage
     echo "== gate: MCP functional surface + collection =="
@@ -162,6 +182,7 @@ mode="${1:-gates}"
 if (($#)); then shift; fi
 case "$mode" in
   gates)      gate_all ;;
+  repository) gate_repository ;;
   sync)       sync_env ;;
   lint)       gate_lint ;;
   type)       gate_type ;;
@@ -172,5 +193,5 @@ case "$mode" in
   acceptance) gate_acceptance ;;
   preflight)  gate_preflight ;;
   help|-h|--help) sed -n '2,/^set -euo/p' "$0" | sed '$d' | sed 's/^# \{0,1\}//' ;;
-  *) echo "Usage: $0 {gates|sync|lint|type|test|coverage|docs|contracts|acceptance|preflight|help}" >&2; exit 2 ;;
+  *) echo "Usage: $0 {gates|repository|sync|lint|type|test|coverage|docs|contracts|acceptance|preflight|help}" >&2; exit 2 ;;
 esac

@@ -250,9 +250,9 @@ manifests only.
 
 ## Verification
 
-Run `./run.sh gates` from the repository root for the local aggregate gate; it mirrors
-the CI `quality` job plus the unit-suite selection and coverage floor declared in
-[run.sh](../../run.sh). Maintained documentation links and anchors are checked by:
+Run [`./run.sh gates`](../../run.sh) from the repository root for
+[local merge qualification](../../CONTRIBUTING.md#local-merge-qualification).
+Maintained documentation links and anchors are checked by:
 
 ```bash
 uv run --frozen --no-sync python docs/development/docs_audit.py --strict --check-anchors --no-write
