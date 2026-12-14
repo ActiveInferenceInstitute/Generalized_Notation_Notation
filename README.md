@@ -35,6 +35,30 @@ evidence traceable as models move between domains.
 *Five conceptual stages in the 25-step workflow. Backend admission depends on
 the model contract; the illustration contains no measured results.*
 
+### Choose a state-space model
+
+Start with the relationship between latent states and observations. Then decide
+whether actions affect the next state and which inference task the model needs.
+
+| Question | Source to inspect | What to compare |
+| --- | --- | --- |
+| Can a noisy observation distinguish two hidden states? | [Two-state categorical model](input/gnn_files/discrete/two_state_bistable.md) | The observation probabilities and the transition for each action |
+| Can we estimate motion when the sensor is biased? | [Damped oscillator](input/gnn_files/continuous/damped_oscillator_bias.md) | The state transition, sensor map and noise covariances |
+| How does a belief guide a control decision? | [Continuous navigation](input/gnn_files/continuous/continuous_navigation.md) | The observation update and the effect of control on future states |
+
+After [installation](#quick-start), validate a discrete and a continuous
+description side by side.
+
+```bash
+uv run --frozen --no-sync gnn validate input/gnn_files/discrete/two_state_bistable.md --strict
+uv run --frozen --no-sync gnn validate input/gnn_files/continuous/damped_oscillator_bias.md --strict
+```
+
+Each command should identify its input as valid and report variable and
+connection counts. For execution, check [model and framework support](#model-kinds-and-framework-support)
+and inspect the backend result. A structurally valid file can describe a
+model outside a particular backend's supported class.
+
 ### Core Design Principles
 
 - **Readable models:** state spaces, connections, parameters, equations, time and
