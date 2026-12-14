@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>When do the estimates separate? · GNN</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:1rem/1.52 system-ui,sans-serif;color:#171716;background:#fff}
+main{width:min(92%,64rem);margin:2.2rem auto}header{border-top:6px solid;padding:.8rem 0;display:flex;justify-content:space-between;gap:1rem;font:700 .78rem/1.5 ui-monospace,monospace;letter-spacing:.08em}
+h1{font:600 clamp(2rem,5vw,3.2rem)/1.1 Georgia,serif;letter-spacing:-.035em;margin:.75rem 0}
+h2{font-size:1.12rem;margin:1rem 0 .45rem}p{max-width:76ch;margin:.6rem 0 1rem}
+a,.red{color:#ad1519}a:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #b11;outline-offset:4px}
+.controls,.metrics{display:grid;grid-template-columns:1fr 1fr;gap:1rem 2rem}
+.controls{padding:1rem;background:#f6f5f3;border-top:1px solid #151515}
+label{display:block;font-weight:600}select,input{display:block;width:100%;font:inherit;min-height:2.75rem;margin-top:.35rem;accent-color:#b31219}
+select{color:inherit;border:1px solid #666;background:white;padding:.35rem}output{font-variant-numeric:tabular-nums}
+.metrics{margin:1rem 0;grid-template-columns:repeat(3,1fr);gap:.7rem}
+.metrics>div{border-top:2px solid;padding:.6rem 0;font-size:.92rem}.metrics b{display:block;font:600 clamp(1.2rem,3vw,1.9rem) ui-monospace,monospace;letter-spacing:-.04em;margin:.3rem 0}
+figure{margin:0}svg{display:block;width:100%;overflow:visible}figcaption,footer{color:#464646;font-size:.9rem}
+.legend{display:flex;gap:1.5rem;font-size:.9rem;font-weight:600;flex-wrap:wrap}
+#explain{border-left:4px solid #ad1519;padding:0 .9rem;max-width:none}
+details{border-top:1px solid #888;margin:1.5rem 0;padding-top:.7rem}
+summary{font-weight:650;cursor:pointer}table{border-collapse:collapse;font-size:.95rem;width:100%;font-variant-numeric:tabular-nums}th,td{padding:.32rem;text-align:right;border-bottom:1px solid #ddd}
+th:first-child{text-align:left}tr[aria-current=true]{background:#f3f1ef;font-weight:700}footer{margin-top:1rem}
+@media(max-width:620px){main{margin-top:1rem}.controls{grid-template-columns:1fr;gap:.65rem}.metrics{grid-template-columns:1fr 1fr}.metrics>div:last-child{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between}.legend{gap:.5rem 1rem}table{font-size:.8rem}th,td{padding:.24rem .1rem}}
+</style>
+<main>
+<header><span>GNN / CONTINUOUS MODELS</span><a href="ou_prediction.md">DERIVATION</a></header>
+<h1>When do the estimates separate?</h1>
+<p>Two filters see the same sensor readings. One uses a stationary Ornstein–Uhlenbeck model. Change one coefficient in the other filter and see when its uncertainty first changes.</p>
+<div class="controls">
+<label for="change">Change to the second filter
+<select id="change">
+<option value="F">Set decay F to 0.5</option>
+<option value="Q" selected>Set process variance Q to 0.5</option>
+<option value="same">Use the reference coefficients</option>
+</select></label>
+<label for="step">Readings used &nbsp; <output id="n" for="step">2 of 8</output>
+<input type="range" min="1" max="8" value="2" step="1" id="step"></label>
+</div>
+<h2>Posterior state variance</h2>
+<div aria-live="polite" aria-atomic="true">
+<div class="metrics">
+<div>Reference<b id="ref"></b></div><div class="red">Second filter<b id="alt"></b></div><div>Difference<b id="gap"></b></div>
+</div>
+<p id="explain"></p>
+</div>
+<figure>
+<div class="legend"><span>● &nbsp;Reference</span><span class="red">■ &nbsp;Second filter</span></div>
+<svg id="graph" role="img" aria-labelledby="plotTitle plotDesc"></svg>
+<figcaption>The vertical scale starts at 0.32 to show small differences. Each point conditions only on readings through that step. The vertical line marks the selected step.</figcaption>
+</figure>
+<details>
+<summary>Compare all eight updates, including posterior means</summary>
+<table><thead><tr><th scope="col">Step</th><th scope="col">Sensor</th><th scope="col">Mean 1</th><th scope="col">Mean 2</th><th scope="col">Var 1</th><th scope="col">Var 2</th></tr></thead><tbody id="rows"></tbody></table>
+</details>
+<h2>What does the comparison test?</h2>
+<p>Both filters start at mean zero and variance one. The sensor adds independent noise of variance one. The first reading halves the state variance. For each later step the prediction has variance <i>V</i> = <i>F</i>²<i>P</i> + <i>Q</i>, where <i>P</i> is the previous posterior variance. The reading reduces it to <i>V</i> / (1 + <i>V</i>).</p>
+<p>The reference uses <i>F</i> = exp(−1) and <i>Q</i> = 1 − exp(−2). Equal variances alone cannot establish equal dynamics. Two pairs of coefficients can yield the same prediction variance.</p>
+<footer>Eight fixed readings from a seed 42 JAX 0.12.1 simulation of the scalar reference model. The browser recomputes the two filters locally. The <a href="ou_prediction.md">companion check</a> independently conditions the joint Gaussian at each prefix.</footer>
+<noscript>Use the derivation link above for the first two updates without JavaScript.</noscript>
+</main>
+<script>
+const el=id=>document.getElementById(id)
+const y=[1.0590271662872408,2.2536105156769315,0.5574024178926651,1.106550107907573,0.21834946862045412,0.9122324821800644,2.948947034919763,-0.2600873244640476]
+function filter(f,q){
+ let mean=0,p=1
+ return y.map((value,i)=>{
+  if(i){mean*=f;p=f*f*p+q}
+  p=p/(1+p)
+  mean+=p*(value-mean)
+  return {mean,p}
+ })
+}
+const F=Math.exp(-1),Q=-Math.expm1(-2),a=filter(F,Q)
+function render(){
+ const mode=el('change').value,n=Number(el('step').value)-1
+ const b=filter(mode==='F'?.5:F,mode==='Q'?.5:Q)
+ const delta=b[n].p-a[n].p
+ el('n').textContent=(n+1)+' of 8'
+ el('ref').textContent=a[n].p.toFixed(6)
+ el('alt').textContent=b[n].p.toFixed(6)
+ el('gap').textContent=(delta>0?'+':'')+delta.toFixed(6)
+ const reason=mode==='same'?'The two filters have the same coefficients. Every update agrees.':n===0?'The first reading uses the prior. Neither transition coefficient has entered the calculation yet.':mode==='Q'?'The smaller process variance makes the second filter more certain. Its confidence depends on the assumed dynamics.':'The larger decay coefficient carries more uncertainty forward. The second filter gives the new reading more weight.'
+ el('explain').textContent=reason
+ el('rows').innerHTML=y.map((v,i)=>'<tr aria-current="'+(i===n)+'"><th scope="row">'+(i+1)+'</th>'+[v,a[i].mean,b[i].mean,a[i].p,b[i].p].map(x=>'<td>'+x.toFixed(4)+'</td>').join('')+'</tr>').join('')
+ const graph=el('graph'),w=Math.max(275,graph.clientWidth),h=w<510?235:285
+ const x=i=>48+i*(w-63)/7,v=p=>h-43-(h-65)*(p-.32)/.20
+ graph.setAttribute('viewBox','0 0 '+w+' '+h)
+ let s='<title id="plotTitle">Posterior variances by reading</title><desc id="plotDesc">'+reason+' Numeric values follow in the table.</desc>'
+ const line=(x1,y1,x2,y2,c)=>'<line x1="'+x1+'" y1="'+y1+'" x2="'+x2+'" y2="'+y2+'" stroke="'+c+'"/>'
+ const txt=(x,y,t)=>'<text x="'+x+'" y="'+y+'" font-size="12" text-anchor="middle">'+t+'</text>'
+ for(let i=0;i<6;i++){
+  const p=.32+i*.04
+  s+=line(42,v(p),w-10,v(p),'#d9d9d9')+txt(19,v(p)+4,p.toFixed(2))
+ }
+ s+=line(x(n),12,x(n),h-40,'#555')
+ y.forEach((_,i)=>s+=txt(x(i),h-24,i+1))
+ s+=txt(w/2,h-3,'Reading number')
+ for(const [rows,c,dash] of [[a,'#151515',''],[b,'#ae151b','6 4']]){
+  s+='<polyline fill="none" stroke-width="2" stroke="'+c+'" stroke-dasharray="'+dash+'" points="'+rows.map((r,i)=>x(i)+','+v(r.p)).join(' ')+'"/>'
+  rows.forEach((r,i)=>{
+   const t=i===n?7:5
+   s+=dash?'<rect x="'+(x(i)-t/2)+'" y="'+(v(r.p)-t/2)+'" width="'+t+'" height="'+t+'" fill="'+c+'"/>':'<circle cx="'+x(i)+'" cy="'+v(r.p)+'" r="'+t+'" fill="white" stroke="'+c+'" stroke-width="2"/>'
+  })
+ }
+ graph.innerHTML=s
+}
+el('change').addEventListener('change',render)
+el('step').addEventListener('input',render)
+window.addEventListener('resize',render)
+render()
+</script>
+</html>

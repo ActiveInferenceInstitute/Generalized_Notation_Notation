@@ -8,7 +8,7 @@ This folder contains module-focused tests for render processors, framework gener
 
 - `test_activeinference_matrix_formatting.py` — ActiveInference.jl renderer helper functions: robust conversion of Python data structures (lists, tuples, nesting) to Julia matrix literals.
 - `test_continuous_public_contract.py` — public continuous dispatch and execution output contracts.
-- `test_continuous_renderers.py` — continuous (linear-Gaussian) branch of the JAX / NumPyro / PyTorch / Stan renderers.
+- `test_continuous_renderers.py` — continuous (linear-Gaussian) branch of the JAX / NumPyro / PyTorch / Stan renderers. The [OU prediction checks](../../docs/gnn/advanced/ou_prediction.md) condition on every prefix and test two incorrect transition laws.
 - `test_discopy_improvements.py` — DisCoPy translator error handling and setup reporting under differing DisCoPy/JAX availability.
 - `test_discopy_symmetry_contract.py` — DisCoPy matrix permutation metadata and dimension-mismatch rejection contract.
 - `test_fep_bridge_render.py` — accepted FEP bridge source renders through both public structured inputs.
