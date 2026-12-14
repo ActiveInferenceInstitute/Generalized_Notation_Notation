@@ -256,6 +256,14 @@ TOOLCHAIN_MARKERS: dict[str, tuple[Callable[[], bool], str]] = {
         lambda: shutil.which("pandoc") is not None,
         "Pandoc is not on PATH",
     ),
+    "needs_aii_publish": (
+        lambda: (
+            os.path.isabs(os.environ.get("AII_PUBLISH", ""))
+            and os.path.isfile(os.environ["AII_PUBLISH"])
+            and os.access(os.environ["AII_PUBLISH"], os.X_OK)
+        ),
+        "AII_PUBLISH must name the absolute path of the aii-publish executable",
+    ),
     "needs_paper_template": (
         lambda: (
             bool(os.environ.get("TEMPLATE_ROOT"))
