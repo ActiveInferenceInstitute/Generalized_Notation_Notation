@@ -9,6 +9,7 @@ This directory contains documentation and references for the Advanced domain of 
 ## Available Documents
 
 - [Three finite energy calculations](finite_energy.md) distinguishes observed evidence, a one-step decision and a policy-weighted functional.
+- [Which observations test a transition?](ou_prediction.md) and [interactive comparison](ou_prediction.html) connect the scalar OU law to the JAX runner and an independent joint Gaussian calculation.
 - [Filtering and smoothing across a missing observation](irregular_sampling.md) derives the exact update and includes an [interactive calculation](irregular_sampling.html).
 - [Clocked forecast](clocked_detector.md) and [finite projection](clocked_projection.md). Compare the report law and the conditional forecast separately.
 - [Threshold reports and sensor choice](threshold_observations.md) with [interactive experiments](threshold_observations.html). Check the reporting rule, dependence and policy prior separately.

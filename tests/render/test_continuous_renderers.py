@@ -12,6 +12,7 @@ tests/helpers/toolchain_probes.py), not by in-file skips.
 from __future__ import annotations
 
 import json
+import math
 import os
 import py_compile
 import subprocess
@@ -19,6 +20,7 @@ import sys
 from pathlib import Path
 from typing import Any, Dict, cast
 
+import numpy as np
 import pytest
 
 from gnn.extract.pomdp_extractor import extract_pomdp_from_file
@@ -80,10 +82,11 @@ def _assert_schema(
     with_control: bool,
     dims: int = 2,
     timesteps: int = T,
+    sensors: int = 2,
 ) -> None:
     assert res["framework"] == framework
     assert res["model_kind"] == "continuous"
-    assert res["num_states"] == dims and res["num_observations"] == 2
+    assert res["num_states"] == dims and res["num_observations"] == sensors
     assert len(res["beliefs"]) == timesteps and len(res["beliefs"][0]) == dims
     assert (
         len(res["posterior_cov"]) == timesteps and len(res["posterior_cov"][0]) == dims
@@ -111,6 +114,71 @@ def test_jax_continuous_renders_and_runs(tmp_path: Path, with_control: bool) -> 
     res = _run(Path(arts[0]), "GNN_OUTPUT_DIR", tmp_path / "out")
     _assert_schema(res, "jax", with_control)
     assert "jax_version" in res
+
+
+def _ou_runner(tmp_path: Path, seed: int, **changes: float) -> Dict[str, Any]:
+    """Unit-rate, stationary scalar OU channel, with unit sensor variance."""
+    values = {"F": math.exp(-1), "Q": -math.expm1(-2)}
+    assert changes.keys() <= values.keys()
+    values.update(changes)
+    spec = _spec(False)
+    spec["initialparameterization"] = {
+        "F": [[values["F"]]],
+        "Q": [[values["Q"]]],
+        "H": [[1.0]],
+        "R": [[1.0]],
+        "prior_mean": [0.0],
+        "prior_cov": [[1.0]],
+    }
+    spec["model_parameters"] = {"num_timesteps": T, "dt": 1.0, "random_seed": seed}
+    ok, msg, artifacts = render_gnn_to_jax(spec, tmp_path / "ou.py")
+    assert ok, msg
+    result = _run(Path(artifacts[0]), "GNN_OUTPUT_DIR", tmp_path / "out")
+    _assert_schema(result, "jax", False, dims=1, timesteps=T, sensors=1)
+    assert result["dtype"] == "float64"
+    assert result["random_seed"] == seed
+    return result
+
+
+def _ou_condition(observations: list[list[float]], index: int) -> tuple[float, float]:
+    """Condition the stationary Gaussian directly, without a filtering recursion."""
+    times = np.arange(len(observations))
+    covariance = np.exp(-np.abs(times[:, None] - times[None, :]))
+    # X has variance 1. Independent unit noise adds I only to Cov(Y,Y).
+    cross = covariance[index]
+    weights = np.linalg.solve(covariance + np.eye(len(times)), cross)
+    return float(weights @ np.asarray(observations)[:, 0]), float(1 - weights @ cross)
+
+
+@pytest.mark.parametrize("seed", [7, 42])
+def test_ou_predictions_match_joint_conditioning(tmp_path: Path, seed: int) -> None:
+    result = _ou_runner(tmp_path, seed)
+    observations = result["observations_continuous"]
+    assert result["conditioning_horizon"] == list(range(1, T + 1))
+    assert len(observations) == T
+    # Include each observation once. Conditioning on the entire path instead
+    # would return smoothed early estimates and give a smaller first variance.
+    for i in range(T):
+        expected = _ou_condition(observations[: i + 1], i)
+        actual = result["beliefs"][i][0], result["posterior_cov"][i][0][0]
+        np.testing.assert_allclose(actual, expected, rtol=0, atol=1e-12)
+    _, smoothed = _ou_condition(observations, 0)
+    assert smoothed < result["posterior_cov"][0][0][0] - 1e-3
+
+
+@pytest.mark.parametrize("coefficient", ["F", "Q"])
+def test_ou_initial_update_cannot_detect_wrong_dynamics(
+    tmp_path: Path, coefficient: str
+) -> None:
+    result = _ou_runner(tmp_path, 42, **{coefficient: 0.5})
+    observations = result["observations_continuous"]
+    # Compare with the reference law at this run's own observations, so
+    # a different draw cannot explain the discrepancy in the variance.
+    mean, variance = _ou_condition(observations[:1], 0)
+    first = result["beliefs"][0][0], result["posterior_cov"][0][0][0]
+    np.testing.assert_allclose(first, (mean, variance), rtol=0, atol=1e-12)
+    _, expected = _ou_condition(observations[:2], 1)
+    assert abs(result["posterior_cov"][1][0][0] - expected) > 1e-3
 
 
 def test_numpyro_continuous_renders_and_runs_nuts(tmp_path: Path) -> None:
