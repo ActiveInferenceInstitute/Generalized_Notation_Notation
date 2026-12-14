@@ -12,6 +12,11 @@
 \beamer@slide {eq:readout_odds}{30}
 \beamer@slide {fig:readout_choice}{32}
 \beamer@slide {eq:homeward_support}{35}
-\beamer@slide {tbl:model_families}{42}
-\beamer@slide {fig:family_matrix}{45}
-\beamer@slide {fig:repo_metrics}{64}
+\beamer@slide {eq:path_term}{38}
+\beamer@slide {eq:path_optimum}{39}
+\beamer@slide {eq:path_excess}{40}
+\beamer@slide {eq:path_regret}{41}
+\beamer@slide {eq:path_shift_bound}{42}
+\beamer@slide {tbl:model_families}{47}
+\beamer@slide {fig:family_matrix}{50}
+\beamer@slide {fig:repo_metrics}{69}
