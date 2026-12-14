@@ -9,4 +9,6 @@ This directory owns pytest coverage for `src/gnn/render/`.
 - Do not place production implementation logic here.
 
 ## Verification
-Run `uv run --extra dev python -m pytest tests/render/ -q`.
+Use the [renderer setup](README.md#reproduce-the-renderer-tests) to check Julia and RxInfer before the suite.
+Run `uv run --locked --extra dev --extra torch python -m pytest tests/render/ -q -rs`.
+Keep the skip reasons with the results so that backend coverage is explicit.
