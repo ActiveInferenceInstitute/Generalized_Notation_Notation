@@ -94,6 +94,18 @@ The sign can also change while the observation law stays fixed. At $e=1/4$, expo
 
 The single-action implementation in `gnn.analysis.finite_energy` evaluates information directly from the channel columns. The corresponding tests in `tests/analysis/test_efe_components.py` also compute expected posterior divergence for an asymmetric meter. This checks the expected cost decomposition separately from the observed and generalized functionals.
 
+### How can a near tie be decided exactly? {#sec:exact_log_sign}
+
+For rational inputs, the sign in [@eq:pair_gap] can be decided without evaluating a logarithm. More generally, let $w_i$ be rational coefficients and $x_i$ positive rational numbers. Omit zero coefficients, including any zero-mass entropy terms. Choose a positive common denominator $d$ for the coefficients and write $k_i=dw_i$. Monotonicity of the logarithm gives
+
+$$
+\operatorname{sgn}\left(\sum_i w_i\ln x_i\right)
+=\operatorname{sgn}\left(\prod_{k_i>0}x_i^{k_i}
+-\prod_{k_i<0}x_i^{-k_i}\right).
+$$ {#eq:exact_log_sign}
+
+Both products are positive, with empty products equal to one. Clearing their denominators reduces the decision to an integer comparison. Equal products certify an exact tie for the specified rational model. The implementation in `gnn.analysis.log_contrast` limits the sizes of the integers before raising them to powers. Exceeding that budget leaves the comparison unresolved. The decision applies to the original inputs and says nothing about uncertainty in fitted probabilities.
+
 ## Can a correct observation law conceal a forecast error? {#sec:clocked_forecast}
 
 Consider a reduction of [@sec:clocked_detector] that retains only a first-order sign chain with the correct adjacent sign transitions. It preserves every probability of the first two binary reports. It also makes the endpoint signs conditionally independent given the middle sign. In [@eq:clocked_signs] this replaces $c_{0,2}$ by $c_{0,1}c_{1,2}$. Define $\Delta=c_{0,2}-c_{0,1}c_{1,2}$.

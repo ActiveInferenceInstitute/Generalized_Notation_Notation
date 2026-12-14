@@ -818,8 +818,8 @@ version control; the generated artifacts it produces are described
 separately so that the boundary between hand-written source and
 reproducible output stays explicit.</p>
 <p>The <code>src/</code> tree is the executable core of GNN. It is
-organized into 45 Python packages spanning 835 source files and roughly
-249867 lines of code. Alongside these packages sit the 25 top-level step
+organized into 45 Python packages spanning 836 source files and roughly
+249938 lines of code. Alongside these packages sit the 25 top-level step
 modules (0–24) that implement the numbered pipeline as thin
 orchestrators delegating into the packages, each module owning one stage
 of the progression from a parsed GNN text model through visualization,
@@ -938,7 +938,7 @@ clocked projection in
 <code>docs/gnn/advanced/clocked_projection.md</code> gives the earlier
 report likelihoods and a prior on the future sign and link. Multiplying
 the appropriate row by the prior and normalizing produces the masses for
-eq. <a href="manuscript__04_artifacts_and_evidence.html#eq:readout_odds">31</a>. The policy comparison uses a
+eq. <a href="manuscript__04_artifacts_and_evidence.html#eq:readout_odds">32</a>. The policy comparison uses a
 separate pair of future observation laws. The projection’s uniform
 preferences concern only its earlier records.</p>
 <p>The calculation in <code>src/gnn/analysis/clocked_detector.py</code>

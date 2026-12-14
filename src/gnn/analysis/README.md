@@ -8,6 +8,8 @@ Use [observed_vfe, one_step_efe and generalized_free_energy](finite_energy.py) t
 
 Use `one_step_efe_components` to inspect risk, ambiguity, preference surprisal and mutual information in nats. The [paired report example](../../../docs/gnn/advanced/finite_energy.md#how-can-two-uninformative-reports-carry-information-together) holds the predictive law fixed while changing the noise.
 
+For rational model inputs, [`exact_log_sign`](log_contrast.py) distinguishes an algebraic tie from the loss of precision in a subtraction. The [worked example](../../../docs/gnn/advanced/finite_energy.md#can-a-displayed-zero-establish-a-tie) covers a small positive gap and documents the input limits.
+
 ## Result semantics and comparisons
 
 The shared result adapter validates categorical rows and Gaussian means/covariances while preserving native agent/factor views. Numerical comparisons require compatible, source-bound model and inference identities. Missing bindings or unavailable scientific quantities retain reasons; shape agreement and display names cannot establish agreement. Operational timing/counts remain descriptive unless the attempted models, configuration and environment admit a comparison. See [the v4 migration](../../../docs/development/run_ownership_migration.md#scientific-comparison-admission).
