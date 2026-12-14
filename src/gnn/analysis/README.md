@@ -6,6 +6,8 @@ This module provides comprehensive statistical analysis, performance profiling, 
 
 Use [observed_vfe, one_step_efe and generalized_free_energy](finite_energy.py) to evaluate a single categorical channel. The [worked decision](../../../docs/gnn/advanced/finite_energy.md) gives the input axes, treatment of support and a case where a historical approximation reverses the policy ranking.
 
+Use `one_step_efe_components` to inspect risk, ambiguity, preference surprisal and mutual information in nats. The [paired report example](../../../docs/gnn/advanced/finite_energy.md#how-can-two-uninformative-reports-carry-information-together) holds the predictive law fixed while changing the noise.
+
 ## Result semantics and comparisons
 
 The shared result adapter validates categorical rows and Gaussian means/covariances while preserving native agent/factor views. Numerical comparisons require compatible, source-bound model and inference identities. Missing bindings or unavailable scientific quantities retain reasons; shape agreement and display names cannot establish agreement. Operational timing/counts remain descriptive unless the attempted models, configuration and environment admit a comparison. See [the v4 migration](../../../docs/development/run_ownership_migration.md#scientific-comparison-admission).

@@ -16,6 +16,8 @@
 
 ---
 
+When changing [finite costs](finite_energy.py), compare the [scalar tests](../../../tests/analysis/test_finite_energy.py) and the [two decompositions](../../../tests/analysis/test_efe_components.py). Verify structural zeros, asymmetric actions and the paired report example. Keep the historical helpers separate.
+
 Verify the readout policy against [direct mutual information](../../../tests/analysis/test_sign_readout.py). Hold the latent forecast fixed across the two policies and marginalize the link when scoring information about the sign.
 
 Check [clocked forecasts](clocked_detector.py) with [independent Gaussian integration and native GNN extraction](../../../tests/analysis/test_clocked_detector.py). A match on both reports alone cannot certify the forecast.
