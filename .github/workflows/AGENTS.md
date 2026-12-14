@@ -38,7 +38,7 @@ Defines behavior and guardrails for workflows in this directory. Human index of 
 ## Standards
 
 - Pin every third-party action to a full commit SHA with the version as a trailing comment (e.g. `uses: actions/checkout@<sha> # v7.0.1`) for supply-chain hardening; Dependabot reads the version comment. Resolve SHAs with `git ls-remote` — never guess.
-- Pin GNN-owned `astral-sh/setup-uv` steps with `version: "0.13.6"` (the exact Dockerfile/uv.toml requirement).
+- Pin GNN-owned `astral-sh/setup-uv` steps with `version: "0.13.6"` (the CI pin within the range in `uv.toml`).
 - The paired GEO installation has a named companion-only exception: read the exact version from the pinned GEO_INFER `uv.toml` after verifying the checkout and file bytes. Use separate pinned setup steps for the two repositories; select GNN's uv 0.13.6 again before GNN installation or `uv run` checks.
 - Use explicit `timeout-minutes`.
 - Apply least-privilege `permissions` globally and per job.

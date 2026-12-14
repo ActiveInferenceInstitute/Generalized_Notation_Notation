@@ -205,6 +205,11 @@ def test_workflow_installs_each_repository_with_its_exact_uv_toolchain() -> None
                     "$GNN_PYTHON",
                 ]
                 assert step["env"]["GNN_PYTHON"] == "${{ matrix.python }}"
+                assert {
+                    "docs/other/geo_infer/test_qualify_export.py",
+                    "docs/other/geo_infer/test_policy_marginals.py",
+                    "tests/export/test_geo_infer_cascadia.py",
+                } <= set(command)
                 qualification_checked = True
     assert setup_versions == [expected_versions["geo-infer"], expected_versions["gnn"]]
     assert list(installs) == ["geo-infer", "gnn"]
