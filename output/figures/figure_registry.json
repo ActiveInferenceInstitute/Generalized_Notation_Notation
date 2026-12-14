@@ -159,13 +159,13 @@
         "GNN_MCP_TOOL_COUNT": "165",
         "GNN_SRC_PACKAGE_COUNT": "45",
         "GNN_STEP_COUNT": "25",
-        "GNN_TEST_FILE_COUNT": "798",
+        "GNN_TEST_FILE_COUNT": "799",
         "GNN_VERSION": "2026.12.12"
       },
       "filename": "gnn_repo_metrics.png",
       "generated_by": "scripts/manuscript_fig_repo_metrics.py",
       "label": "fig:repo_metrics",
-      "png_sha256": "47c76e679eb35f69741bd6c801d90693661149514b5cea8f45f3dfd3ef3e79d1",
+      "png_sha256": "c8f9eb0eff8d95026fa08732d4e8c58e681f56cc8b6c68f34588a987dc8428ca",
       "source_sha256": {}
     },
     {
