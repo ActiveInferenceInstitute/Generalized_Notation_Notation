@@ -6,7 +6,7 @@ subject: "Active Inference Institute"
 
 # What the implementation evidence establishes {#sec:artifacts_evidence}
 
-The sensor experiments below use stated model parameters. We give their derivations and test the numerical results independently. The implementation survey uses a different source of evidence. Its counts and figures come from repository artifacts at commit `6dc380fb2`.
+The sensor experiments below use stated model parameters. We give their derivations and test the numerical results independently. The implementation survey uses a different source of evidence. Its counts and figures come from repository artifacts at commit `aef8f9575`.
 
 In the finite example, summing the posterior vectors with their predictive weights recovers the prior. In the oscillator, an independent computation using precision matrices recovers both the updated mean and covariance. The first identity tests normalisation. The second is sensitive to the order of prediction and observation and to correlations between measurements. [@sec:atlas] gives the calculations and the implementation paths.
 
@@ -77,6 +77,23 @@ $$ {#eq:sign_risk}
 
 The finite representation thus preserves inference about the sign and the specified decision score. It discards the continuous magnitude. The four models each hold the instrument sequence fixed, so the comparison across plans remains external.
 
+## What can a pair of individually uninformative reports reveal? {#sec:paired_information}
+
+The joint observation in [@eq:sign_risk] matters even when each report alone is independent of the state. Consider a different finite instrument. Let the hidden state $X$ and a fresh bit $Y$ be independent and fair. A second report $Z=X \oplus Y \oplus N$ uses an independent noise bit with $P(N=1)=e$. Holding the state fixed, the likelihood column for $X=0$ assigns probabilities $(1-e,e,e,1-e)/2$ to the ordered pairs $00,01,10,11$. The other column exchanges $e$ and $1-e$.
+
+Both report margins are fair in either column. The pair is uniform after averaging over the state. Observing the pair reveals a noisy copy of $X$ through its parity. Write $h$ for binary entropy in nats and $c_i>0$ for the four joint preferences with $\sum_i c_i=1$. With fair preferences for the separate reports, the difference between their combined expected free energy and the joint cost is
+
+$$
+G_Y+G_Z-G_{Y,Z}
+=\ln 2-h(e)+\frac{1}{4}\sum_{i=1}^4\ln(4c_i).
+$$ {#eq:pair_gap}
+
+Indeed, the separate costs sum to $\ln 4$. The joint ambiguity is $\ln 2+h(e)$ and the risk is the divergence from the uniform pair law to $c$. Thus uniform preferences leave exactly the information in the parity bit. At a fair flip this information vanishes.
+
+The sign can also change while the observation law stays fixed. At $e=1/4$, exponentiating four times [@eq:pair_gap] gives $(27/16)\prod_i(4c_i)$. Set $U=19/10$ and $L=1/U$. The ratio vector $(L,2-L,2-L,L)$ preserves fair margins and has product above $16/27$. The vector $(L,L,U,4-2L-U)$ allows the margins to change and has product below $16/27$. Each vector sums to four and obeys the same bounds $[L,U]$. The two rankings therefore differ. This calculation compares two admissible preferences without assuming either is optimal.
+
+The single-action implementation in `gnn.analysis.finite_energy` evaluates information directly from the channel columns. The corresponding tests in `tests/analysis/test_efe_components.py` also compute expected posterior divergence for an asymmetric meter. This checks the expected cost decomposition separately from the observed and generalized functionals.
+
 ## Can a correct observation law conceal a forecast error? {#sec:clocked_forecast}
 
 Consider a reduction of [@sec:clocked_detector] that retains only a first-order sign chain with the correct adjacent sign transitions. It preserves every probability of the first two binary reports. It also makes the endpoint signs conditionally independent given the middle sign. In [@eq:clocked_signs] this replaces $c_{0,2}$ by $c_{0,1}c_{1,2}$. Define $\Delta=c_{0,2}-c_{0,1}c_{1,2}$.
@@ -145,7 +162,7 @@ Families that declare a capability axis (the continuous family declares the cont
 
 The family-by-framework structure is shown in @fig:family_matrix, which renders the coverage matrix directly from the family registry rather than from a hand-maintained table.
 
-![Model-family coverage across the registered rendering backends: one row per family from `input/model_family_manifest.json`, one column per backend from `src/gnn/render/framework_registry.py`, and a red cell wherever the family declares that backend in its `frameworks` field. The right-hand count states how many backends each family declares; the grid is deliberately sparse — most families declare a single backend, and only continuous, discrete, and gridworld declare several. Read it as declared intent, not as profiled outcomes: the gates described below supply the outcomes. The matrix is generated from the two registries at commit `6dc380fb2`.](../../output/figures/gnn_family_framework_matrix.png){#fig:family_matrix width=85%}
+![Model-family coverage across the registered rendering backends: one row per family from `input/model_family_manifest.json`, one column per backend from `src/gnn/render/framework_registry.py`, and a red cell wherever the family declares that backend in its `frameworks` field. The right-hand count states how many backends each family declares; the grid is deliberately sparse — most families declare a single backend, and only continuous, discrete, and gridworld declare several. Read it as declared intent, not as profiled outcomes: the gates described below supply the outcomes. The matrix is generated from the two registries at commit `aef8f9575`.](../../output/figures/gnn_family_framework_matrix.png){#fig:family_matrix width=85%}
 
 These families are not illustrative prose: they are the inputs over which the parser, the type checker, and the cross-framework code generators are exercised, and they are the substrate for the reliability gates described next.
 
@@ -177,11 +194,11 @@ Context admission is limited to reviewed Ollama GGUF runtime contracts. It binds
 
 ## What repository counts measure
 
-The repository's scale is itself evidence of the surface that the gates and pipeline cover, and it is reported in @fig:repo_metrics directly from the tracked files at commit `6dc380fb2`.
+The repository's scale is itself evidence of the surface that the gates and pipeline cover, and it is reported in @fig:repo_metrics directly from the tracked files at commit `aef8f9575`.
 
-![Repository-scale counts on a logarithmic axis: pipeline steps, model families, registered backends, render-target execution adapters, Model Context Protocol tools, source packages, test files, example models, and documentation files. Every bar is annotated with its exact value, and every value is a producer token read from `output/data/manuscript_variables.json` at commit `6dc380fb2` — the same token map that substitutes the prose counts. The figure-freshness suite binds the committed image digest and its recorded producer inputs and counts; semantic content and visual correctness require their own review. The two backend bars are deliberately distinct: *registered backends* (12) counts render targets, *render-target adapters* (12) counts the render-target subset with implemented Step 12 execution adapters. It excludes the separate execution-only Lean bridge and is not a count of observed native runs. Read the chart as the scale of the surface the pipeline maintains, not as a quality measure.](../../output/figures/gnn_repo_metrics.png){#fig:repo_metrics width=80%}
+![Repository-scale counts on a logarithmic axis: pipeline steps, model families, registered backends, render-target execution adapters, Model Context Protocol tools, source packages, test files, example models, and documentation files. Every bar is annotated with its exact value, and every value is a producer token read from `output/data/manuscript_variables.json` at commit `aef8f9575` — the same token map that substitutes the prose counts. The figure-freshness suite binds the committed image digest and its recorded producer inputs and counts; semantic content and visual correctness require their own review. The two backend bars are deliberately distinct: *registered backends* (12) counts render targets, *render-target adapters* (12) counts the render-target subset with implemented Step 12 execution adapters. It excludes the separate execution-only Lean bridge and is not a count of observed native runs. Read the chart as the scale of the surface the pipeline maintains, not as a quality measure.](../../output/figures/gnn_repo_metrics.png){#fig:repo_metrics width=80%}
 
-The test suite comprises 796 test files containing 8121 test functions, exercising a source base of 835 Python files across 45 packages (249807 lines of source). The pipeline's step modules — the thin orchestrators named in [@tbl:pipeline_steps] — number 25, one per numbered step. The Model Context Protocol surface — which exposes GNN's capabilities to external agents and tools — provides 165 tools across 36 modules. The pipeline itself runs as 25 steps (0–24), and 13 figure artifacts from the rendering of figures, models, and reports are committed under `output/`, of which 13 are the manuscript's own.
+The test suite comprises 797 test files containing 8125 test functions, exercising a source base of 835 Python files across 45 packages (249867 lines of source). The pipeline's step modules — the thin orchestrators named in [@tbl:pipeline_steps] — number 25, one per numbered step. The Model Context Protocol surface — which exposes GNN's capabilities to external agents and tools — provides 165 tools across 36 modules. The pipeline itself runs as 25 steps (0–24), and 13 figure artifacts from the rendering of figures, models, and reports are committed under `output/`, of which 13 are the manuscript's own.
 
 ## How to qualify a scientific claim
 

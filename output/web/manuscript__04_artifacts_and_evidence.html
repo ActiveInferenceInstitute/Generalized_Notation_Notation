@@ -815,7 +815,7 @@ establishes</h1>
 their derivations and test the numerical results independently. The
 implementation survey uses a different source of evidence. Its counts
 and figures come from repository artifacts at commit
-<code>6dc380fb2</code>.</p>
+<code>aef8f9575</code>.</p>
 <p>In the finite example, summing the posterior vectors with their
 predictive weights recovers the prior. In the oscillator, an independent
 computation using precision matrices recovers both the updated mean and
@@ -980,8 +980,62 @@ class="math display">\[D_{\mathrm{KL}}(P(Y)\Vert U)+H(Y\mid S)
 the specified decision score. It discards the continuous magnitude. The
 four models each hold the instrument sequence fixed, so the comparison
 across plans remains external.</p>
-<h2 data-number="5.3" id="sec:clocked_forecast"><span
-class="header-section-number">5.3</span> Can a correct observation law
+<h2 data-number="5.3" id="sec:paired_information"><span
+class="header-section-number">5.3</span> What can a pair of individually
+uninformative reports reveal?</h2>
+<p>The joint observation in eq. <a href="#eq:sign_risk">28</a> matters
+even when each report alone is independent of the state. Consider a
+different finite instrument. Let the hidden state <span
+class="math inline">\(X\)</span> and a fresh bit <span
+class="math inline">\(Y\)</span> be independent and fair. A second
+report <span class="math inline">\(Z=X \oplus Y \oplus N\)</span> uses
+an independent noise bit with <span
+class="math inline">\(P(N=1)=e\)</span>. Holding the state fixed, the
+likelihood column for <span class="math inline">\(X=0\)</span> assigns
+probabilities <span class="math inline">\((1-e,e,e,1-e)/2\)</span> to
+the ordered pairs <span class="math inline">\(00,01,10,11\)</span>. The
+other column exchanges <span class="math inline">\(e\)</span> and <span
+class="math inline">\(1-e\)</span>.</p>
+<p>Both report margins are fair in either column. The pair is uniform
+after averaging over the state. Observing the pair reveals a noisy copy
+of <span class="math inline">\(X\)</span> through its parity. Write
+<span class="math inline">\(h\)</span> for binary entropy in nats and
+<span class="math inline">\(c_i&gt;0\)</span> for the four joint
+preferences with <span class="math inline">\(\sum_i c_i=1\)</span>. With
+fair preferences for the separate reports, the difference between their
+combined expected free energy and the joint cost is</p>
+<p><span id="eq:pair_gap"><span class="math display">\[G_Y+G_Z-G_{Y,Z}
+=\ln
+2-h(e)+\frac{1}{4}\sum_{i=1}^4\ln(4c_i).\qquad{(29)}\]</span></span></p>
+<p>Indeed, the separate costs sum to <span class="math inline">\(\ln
+4\)</span>. The joint ambiguity is <span class="math inline">\(\ln
+2+h(e)\)</span> and the risk is the divergence from the uniform pair law
+to <span class="math inline">\(c\)</span>. Thus uniform preferences
+leave exactly the information in the parity bit. At a fair flip this
+information vanishes.</p>
+<p>The sign can also change while the observation law stays fixed. At
+<span class="math inline">\(e=1/4\)</span>, exponentiating four times
+eq. <a href="#eq:pair_gap">29</a> gives <span
+class="math inline">\((27/16)\prod_i(4c_i)\)</span>. Set <span
+class="math inline">\(U=19/10\)</span> and <span
+class="math inline">\(L=1/U\)</span>. The ratio vector <span
+class="math inline">\((L,2-L,2-L,L)\)</span> preserves fair margins and
+has product above <span class="math inline">\(16/27\)</span>. The vector
+<span class="math inline">\((L,L,U,4-2L-U)\)</span> allows the margins
+to change and has product below <span
+class="math inline">\(16/27\)</span>. Each vector sums to four and obeys
+the same bounds <span class="math inline">\([L,U]\)</span>. The two
+rankings therefore differ. This calculation compares two admissible
+preferences without assuming either is optimal.</p>
+<p>The single-action implementation in
+<code>gnn.analysis.finite_energy</code> evaluates information directly
+from the channel columns. The corresponding tests in
+<code>tests/analysis/test_efe_components.py</code> also compute expected
+posterior divergence for an asymmetric meter. This checks the expected
+cost decomposition separately from the observed and generalized
+functionals.</p>
+<h2 data-number="5.4" id="sec:clocked_forecast"><span
+class="header-section-number">5.4</span> Can a correct observation law
 conceal a forecast error?</h2>
 <p>Consider a reduction of sec. <a href="manuscript__03_methods.html#sec:clocked_detector">4.5</a>
 that retains only a first-order sign chain with the correct adjacent
@@ -1011,7 +1065,7 @@ class="math inline">\(s_2\)</span>. All surviving contributions within a
 cell therefore have the same sign. Summing absolute differences
 gives</p>
 <p><span id="eq:clocked_tv"><span class="math display">\[\lVert
-P-Q\rVert_{\mathrm{TV}}=\frac{a\Delta}{2}.\qquad{(29)}\]</span></span></p>
+P-Q\rVert_{\mathrm{TV}}=\frac{a\Delta}{2}.\qquad{(30)}\]</span></span></p>
 <p>For a concrete check, set both correlation half-lives to one time
 unit, <span class="math inline">\(a=2/3\)</span> and the times to <span
 class="math inline">\((0,1,3)\)</span>. Under both models the
@@ -1047,7 +1101,7 @@ against the ordinary link. At unit policy precision, eq. <a
 href="manuscript__02_system_context.html#eq:policy">15</a> gives the posterior log odds</p>
 <p><span id="eq:readout_odds"><span class="math display">\[L(\beta) =
 (b+n)h\!\left(\frac{b}{b+n}\right) + \beta b - c
-.\qquad{(30)}\]</span></span></p>
+.\qquad{(31)}\]</span></span></p>
 <p>The posterior favors the bypass for <span
 class="math inline">\(L&gt;0\)</span>. If <span
 class="math inline">\(b&gt;0\)</span>, the line crosses zero exactly
@@ -1073,8 +1127,8 @@ indifference. Filled circles compare the two forecasts at the same
 preference. The dotted line fixes the preference odds at two to
 one.</figcaption>
 </figure>
-<h2 data-number="5.4" id="sec:homeward_support"><span
-class="header-section-number">5.4</span> When do two observation models
+<h2 data-number="5.5" id="sec:homeward_support"><span
+class="header-section-number">5.5</span> When do two observation models
 give the same posterior?</h2>
 <p>A single successful comparison of state estimates can miss a
 difference in the sensor models. Let <span
@@ -1088,7 +1142,7 @@ b_s\)</span> are positive. The posterior vectors satisfy</p>
 <p><span id="eq:homeward_support"><span class="math display">\[q_a=q_b
 \quad\Longleftrightarrow\quad
 b_s=(Z_b/Z_a) a_s \quad\text{for every }s\text{ with }p_s&gt;0
-.\qquad{(31)}\]</span></span></p>
+.\qquad{(32)}\]</span></span></p>
 <p>To see this, equate <span class="math inline">\(p_s a_s/Z_a\)</span>
 and <span class="math inline">\(p_s b_s/Z_b\)</span> and cancel <span
 class="math inline">\(p_s\)</span> on its support. Conversely,
@@ -1099,7 +1153,7 @@ class="math inline">\(\ln(Z_a/Z_b)\)</span> nats when switching from
 model <span class="math inline">\(a\)</span> to model <span
 class="math inline">\(b\)</span>.</p>
 <p>The Homeward river model illustrates the support restriction in
-eq. <a href="#eq:homeward_support">31</a>. Its two initially possible
+eq. <a href="#eq:homeward_support">32</a>. Its two initially possible
 cells have prior masses <span class="math inline">\(3/4\)</span> and
 <span class="math inline">\(1/4\)</span>. For cue <span
 class="math inline">\(1\)</span>, the reference likelihoods are <span
@@ -1125,9 +1179,9 @@ class="math inline">\(7/2612893\)</span> in the reference model and
 <span class="math inline">\(7/435488\)</span> under uninformative odor.
 The comparison conditions on a prescribed sequence. It tests filtering
 independently of how the actions were chosen.</p>
-<h2 data-number="5.5"
+<h2 data-number="5.6"
 id="where-the-example-library-exercises-each-backend"><span
-class="header-section-number">5.5</span> Where the example library
+class="header-section-number">5.6</span> Where the example library
 exercises each backend</h2>
 <p>GNN ships a curated corpus of model families that exercise the
 language across the difficulty gradient from minimal parser fixtures to
@@ -1268,15 +1322,15 @@ declares; the grid is deliberately sparse — most families declare a
 single backend, and only continuous, discrete, and gridworld declare
 several. Read it as declared intent, not as profiled outcomes: the gates
 described below supply the outcomes. The matrix is generated from the
-two registries at commit <code>6dc380fb2</code>.</figcaption>
+two registries at commit <code>aef8f9575</code>.</figcaption>
 </figure>
 <p>These families are not illustrative prose: they are the inputs over
 which the parser, the type checker, and the cross-framework code
 generators are exercised, and they are the substrate for the reliability
 gates described next.</p>
-<h2 data-number="5.6"
+<h2 data-number="5.7"
 id="testing-semantic-fidelity-and-numerical-agreement"><span
-class="header-section-number">5.6</span> Testing semantic fidelity and
+class="header-section-number">5.7</span> Testing semantic fidelity and
 numerical agreement</h2>
 <p>Two command-defined gates check distinct parts of GNN’s shared-source
 contract on selected family fixtures. Both live under
@@ -1389,9 +1443,9 @@ writing its receipts even on failure. Like the gates above it is stated
 as a command, not as a pass count, and its pinned pair
 (<code>ActiveInferenceInstitute/GEO_INFER</code> at a recorded revision)
 is what makes “interchange” a checkable claim rather than a promise.</p>
-<h2 data-number="5.7"
+<h2 data-number="5.8"
 id="keeping-generated-commentary-separate-from-source"><span
-class="header-section-number">5.7</span> Keeping generated commentary
+class="header-section-number">5.8</span> Keeping generated commentary
 separate from source</h2>
 <p>The LLM analysis step retains exact UTF-8 source parts, task
 identities, native responses and resumable checkpoints. Its opt-in
@@ -1416,13 +1470,13 @@ recovery and a resume with no new generations; they do not establish
 general scientific interpretation, arbitrarily large source coverage or
 another model’s completion quality. The website presents retained
 evidence without strengthening those claims.</p>
-<h2 data-number="5.8" id="what-repository-counts-measure"><span
-class="header-section-number">5.8</span> What repository counts
+<h2 data-number="5.9" id="what-repository-counts-measure"><span
+class="header-section-number">5.9</span> What repository counts
 measure</h2>
 <p>The repository’s scale is itself evidence of the surface that the
 gates and pipeline cover, and it is reported in fig. <a
 href="#fig:repo_metrics">8</a> directly from the tracked files at commit
-<code>6dc380fb2</code>.</p>
+<code>aef8f9575</code>.</p>
 <figure id="fig:repo_metrics">
 <a class="figure-full-size-link" href="../figures/gnn_repo_metrics.png" target="_blank" rel="noopener" aria-label="Open full-size Figure 8, Repository-scale counts on a logarithmic axis: pipeline steps, model families, registered…"><img src="../figures/gnn_repo_metrics.png" style="width:80.0%"
 alt="Horizontal bar chart on a logarithmic axis of repository-scale counts: pipeline steps, model families, registered backends, render-target adapters, MCP tools, source packages, test files, example models and documentation files. Each bar is annotated with its exact value; all values come from output/data/manuscript_variables.json." /><span class="figure-full-size-label" aria-hidden="true">Open full-size figure</span></a>
@@ -1432,7 +1486,7 @@ render-target execution adapters, Model Context Protocol tools, source
 packages, test files, example models, and documentation files. Every bar
 is annotated with its exact value, and every value is a producer token
 read from <code>output/data/manuscript_variables.json</code> at commit
-<code>6dc380fb2</code> — the same token map that substitutes the prose
+<code>aef8f9575</code> — the same token map that substitutes the prose
 counts. The figure-freshness suite binds the committed image digest and
 its recorded producer inputs and counts; semantic content and visual
 correctness require their own review. The two backend bars are
@@ -1443,9 +1497,9 @@ separate execution-only Lean bridge and is not a count of observed
 native runs. Read the chart as the scale of the surface the pipeline
 maintains, not as a quality measure.</figcaption>
 </figure>
-<p>The test suite comprises 796 test files containing 8121 test
+<p>The test suite comprises 797 test files containing 8125 test
 functions, exercising a source base of 835 Python files across 45
-packages (249807 lines of source). The pipeline’s step modules — the
+packages (249867 lines of source). The pipeline’s step modules — the
 thin orchestrators named in tbl. <a href="manuscript__02_system_context.html#tbl:pipeline_steps">2</a> —
 number 25, one per numbered step. The Model Context Protocol surface —
 which exposes GNN’s capabilities to external agents and tools — provides
@@ -1453,8 +1507,8 @@ which exposes GNN’s capabilities to external agents and tools — provides
 (0–24), and 13 figure artifacts from the rendering of figures, models,
 and reports are committed under <code>output/</code>, of which 13 are
 the manuscript’s own.</p>
-<h2 data-number="5.9" id="how-to-qualify-a-scientific-claim"><span
-class="header-section-number">5.9</span> How to qualify a scientific
+<h2 data-number="5.10" id="how-to-qualify-a-scientific-claim"><span
+class="header-section-number">5.10</span> How to qualify a scientific
 claim</h2>
 <p>A claim is manuscript-ready only when it is bound to a verifiable
 artifact. Concretely, every claim in this manuscript must rest on one of
