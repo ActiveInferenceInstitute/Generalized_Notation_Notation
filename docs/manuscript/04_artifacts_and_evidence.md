@@ -149,7 +149,9 @@ Use the alarm and silence history above. Set $c=1/2$ and $\beta=\ln 2$, so an al
 
 ![Posterior log odds of choosing the bypass after an alarm followed by silence. Open circles mark indifference. Filled circles compare the two forecasts at the same preference. The dotted line fixes the preference odds at two to one.](../../output/figures/gnn_atlas_readout.png){#fig:readout_choice width=98%}
 
-## When do two observation models give the same posterior? {#sec:homeward_support}
+## When does changing a sensor or a preference alter a belief?
+
+### When do two observation models give the same posterior? {#sec:homeward_support}
 
 A single successful comparison of state estimates can miss a difference in the sensor models. Let $p$ be a common prior on finitely many states. For one observed cue, write $a_s$ and $b_s$ for its likelihoods under the two models. Assume both normalizers $Z_a=\sum_s p_s a_s$ and $Z_b=\sum_s p_s b_s$ are positive. The posterior vectors satisfy
 
@@ -164,7 +166,7 @@ The Homeward river model illustrates the support restriction in [@eq:homeward_su
 
 Now fix the cue sequence $(1,4,4,0,5,4,4,4,11,7)$ and take the upstream action between observations. The exact filters in `tests/export/test_geo_infer_cascadia.py` agree through step $8$, counting from zero. At step $9$ the prior first reaches cell $9$. For the observed cue, the second likelihood is twice the first there and one third of it in the other contributing cells. The posterior mass on cell $9$ is $7/2612893$ in the reference model and $7/435488$ under uninformative odor. The comparison conditions on a prescribed sequence. It tests filtering independently of how the actions were chosen.
 
-## How much does a change in preference cost? {#sec:shifted_gaussian}
+### How much does a change in preference cost? {#sec:shifted_gaussian}
 
 Consider the two agents in `input/gnn_files/continuous/joint_gaussian_agents.md`.
 Keep their controls fixed. Stack the states in time order, with forecast
