@@ -172,6 +172,53 @@ def test_homeward_export(case: str) -> None:
 
 
 @pytest.mark.needs_h3
+def test_homeward_shared_cues_diverge_at_step_nine() -> None:
+    """Replay a fixed prefix of the seed-7 reference process in exact arithmetic."""
+    reference = _export()["matrices"]
+    name, values = _edit("weak_odor", reference)
+    weak = _export(_replace_tensor(name, values))["matrices"]
+    assert reference["D"] == weak["D"]
+    assert reference["B"] == weak["B"]
+
+    # Hold observations and the nine intervening actions fixed. No sampling
+    # or policy optimization is needed to compare the two filters.
+    cues = (1, 4, 4, 0, 5, 4, 4, 4, 11, 7)
+
+    def replay(likelihood: list, last_evidence: Fraction) -> list[list[Fraction]]:
+        prior = list(map(Fraction, reference["D"]))
+        history = []
+        for t, cue in enumerate(cues):
+            assert (prior[9] > 0) == (t == 9)
+            joint = [
+                p * Fraction(a) for p, a in zip(prior, likelihood[cue], strict=True)
+            ]
+            evidence = sum(joint)
+            assert evidence > 0
+            posterior = [mass / evidence for mass in joint]
+            history.append(posterior)
+            if t == len(cues) - 1:
+                assert evidence == last_evidence
+                break
+            prior = [
+                sum(
+                    (
+                        Fraction(actions[2]) * q
+                        for actions, q in zip(row, posterior, strict=True)
+                    ),
+                    Fraction(0),
+                )
+                for row in reference["B"]
+            ]
+        return history
+
+    reference_path = replay(reference["A"], Fraction(7838679, 13935616))
+    weak_path = replay(weak["A"], Fraction(3, 16))
+    assert reference_path[:9] == weak_path[:9]
+    assert reference_path[9][9] == Fraction(7, 2612893)
+    assert weak_path[9][9] == Fraction(7, 435488)
+
+
+@pytest.mark.needs_h3
 def test_cli_h3_export_matches_the_golden_artifact(tmp_path: Path) -> None:
     output = tmp_path / "cascadia.geo-infer.json"
     subprocess.run(
