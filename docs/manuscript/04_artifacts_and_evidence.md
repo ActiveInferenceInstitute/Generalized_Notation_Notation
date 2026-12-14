@@ -77,6 +77,23 @@ $$ {#eq:sign_risk}
 
 The finite representation thus preserves inference about the sign and the specified decision score. It discards the continuous magnitude. The four models each hold the instrument sequence fixed, so the comparison across plans remains external.
 
+## What can a pair of individually uninformative reports reveal? {#sec:paired_information}
+
+The joint observation in [@eq:sign_risk] matters even when each report alone is independent of the state. Consider a different finite instrument. Let the hidden state $X$ and a fresh bit $Y$ be independent and fair. A second report $Z=X \oplus Y \oplus N$ uses an independent noise bit with $P(N=1)=e$. Holding the state fixed, the likelihood column for $X=0$ assigns probabilities $(1-e,e,e,1-e)/2$ to the ordered pairs $00,01,10,11$. The other column exchanges $e$ and $1-e$.
+
+Both report margins are fair in either column. The pair is uniform after averaging over the state. Observing the pair reveals a noisy copy of $X$ through its parity. Write $h$ for binary entropy in nats and $c_i>0$ for the four joint preferences with $\sum_i c_i=1$. With fair preferences for the separate reports, the difference between their combined expected free energy and the joint cost is
+
+$$
+G_Y+G_Z-G_{Y,Z}
+=\ln 2-h(e)+\frac{1}{4}\sum_{i=1}^4\ln(4c_i).
+$$ {#eq:pair_gap}
+
+Indeed, the separate costs sum to $\ln 4$. The joint ambiguity is $\ln 2+h(e)$ and the risk is the divergence from the uniform pair law to $c$. Thus uniform preferences leave exactly the information in the parity bit. At a fair flip this information vanishes.
+
+The sign can also change while the observation law stays fixed. At $e=1/4$, exponentiating four times [@eq:pair_gap] gives $(27/16)\prod_i(4c_i)$. Set $U=19/10$ and $L=1/U$. The ratio vector $(L,2-L,2-L,L)$ preserves fair margins and has product above $16/27$. The vector $(L,L,U,4-2L-U)$ allows the margins to change and has product below $16/27$. Each vector sums to four and obeys the same bounds $[L,U]$. The two rankings therefore differ. This calculation compares two admissible preferences without assuming either is optimal.
+
+The single-action implementation in `gnn.analysis.finite_energy` evaluates information directly from the channel columns. The corresponding tests in `tests/analysis/test_efe_components.py` also compute expected posterior divergence for an asymmetric meter. This checks the expected cost decomposition separately from the observed and generalized functionals.
+
 ## Can a correct observation law conceal a forecast error? {#sec:clocked_forecast}
 
 Consider a reduction of [@sec:clocked_detector] that retains only a first-order sign chain with the correct adjacent sign transitions. It preserves every probability of the first two binary reports. It also makes the endpoint signs conditionally independent given the middle sign. In [@eq:clocked_signs] this replaces $c_{0,2}$ by $c_{0,1}c_{1,2}$. Define $\Delta=c_{0,2}-c_{0,1}c_{1,2}$.
