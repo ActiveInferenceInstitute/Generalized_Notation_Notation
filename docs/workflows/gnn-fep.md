@@ -340,13 +340,13 @@ consumer. Its pin covers two repositories. Select `--pin-party gnn`
 to read the GNN entry in the nested owner record.
 
 1. [The reciprocal pair](../../.github/fep-lean-pair.json) selects
-   `fep_formal` revision `ed275920b4dcd40396f5bb286c2582b5e6a7ac7c`.
-   At that revision the [source pin](https://github.com/ActiveInferenceInstitute/fep_formal/blob/ed275920b4dcd40396f5bb286c2582b5e6a7ac7c/specs/gnn-bridge-w2-source-custody/source-pin.json)
+   `fep_formal` revision `1e4514ee4c3319269f52f9764df3c23f25732f97`.
+   At that revision the [source pin](https://github.com/ActiveInferenceInstitute/fep_formal/blob/1e4514ee4c3319269f52f9764df3c23f25732f97/specs/gnn-bridge-w2-source-custody/source-pin.json)
    records the two descriptive commits and the hashes of their owner files.
-2. The [Q7 receipt](https://github.com/ActiveInferenceInstitute/fep_formal/blob/ed275920b4dcd40396f5bb286c2582b5e6a7ac7c/specs/gnn-bridge-q7-continuous-ou-proof/native_receipt_20261213_fep37c0742_gnn325dc92.json)
-   records a native run against FEP `37c07422` and GNN `325dc92c`.
+2. The [Q7 receipt](https://github.com/ActiveInferenceInstitute/fep_formal/blob/1e4514ee4c3319269f52f9764df3c23f25732f97/specs/gnn-bridge-q7-continuous-ou-proof/native_receipt_20261214_fep717a227_gnnaaf21d3.json)
+   records a native run against FEP `717a2279` and GNN `aaf21d32`.
    The reciprocal reference selects the merge carrying this evidence.
-   The [nightly comparison](../development/fep_lean_paired_revision.md#what-happens-when-a-companion-advances)
+   The [source comparison](../development/fep_lean_paired_revision.md#what-happens-when-a-companion-advances)
    checks the declared files on both sides against their own checkouts.
 3. The importer checks pin structure and the syntax of the input fixtures.
    FEP's own checks cover the owner hashes, generated artifacts and Lean
@@ -354,7 +354,7 @@ to read the GNN entry in the nested owner record.
    content of the model documents stays fixed.
 
 When comparing default branches with the recorded pair, follow the
-[bridge procedure](https://github.com/ActiveInferenceInstitute/fep_formal/blob/ed275920b4dcd40396f5bb286c2582b5e6a7ac7c/docs/design/gnn-bridge/README.md).
+[bridge procedure](https://github.com/ActiveInferenceInstitute/fep_formal/blob/1e4514ee4c3319269f52f9764df3c23f25732f97/docs/design/gnn-bridge/README.md).
 Keep old receipts tied to the revisions that produced them.
 
 ## Migration: the step every member takes
