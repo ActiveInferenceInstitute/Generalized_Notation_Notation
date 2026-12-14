@@ -9,6 +9,7 @@
 ## Contained Indices
 
 - [Three finite energy calculations](finite_energy.md) distinguishes observed evidence, a one-step decision and a policy-weighted functional.
+- [Which observations test a transition?](ou_prediction.md) and [interactive comparison](ou_prediction.html) connect the scalar OU law to the JAX runner and an independent joint Gaussian calculation.
 - [Irregular sampling derivation](irregular_sampling.md) and [interactive check](irregular_sampling.html). Keep the closed form aligned with the independently tested Gaussian smoother.
 - [Clocked forecast](clocked_detector.md) and [finite projection](clocked_projection.md). Compare the report law and the conditional forecast separately.
 - [Threshold reports and sensor choice](threshold_observations.md) with [interactive experiments](threshold_observations.html). Check the reporting rule, dependence and policy prior separately.

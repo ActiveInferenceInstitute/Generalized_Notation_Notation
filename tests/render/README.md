@@ -8,7 +8,7 @@ This folder contains module-focused tests for render processors, framework gener
 
 - `test_activeinference_matrix_formatting.py` — ActiveInference.jl renderer helper functions: robust conversion of Python data structures (lists, tuples, nesting) to Julia matrix literals.
 - `test_continuous_public_contract.py` — public continuous dispatch and execution output contracts.
-- `test_continuous_renderers.py` — continuous (linear-Gaussian) branch of the JAX / NumPyro / PyTorch / Stan renderers.
+- `test_continuous_renderers.py` — continuous (linear-Gaussian) branch of the JAX / NumPyro / PyTorch / Stan renderers. The [OU prediction checks](../../docs/gnn/advanced/ou_prediction.md) condition on every prefix and test two incorrect transition laws.
 - `test_discopy_improvements.py` — DisCoPy translator error handling and setup reporting under differing DisCoPy/JAX availability.
 - `test_discopy_symmetry_contract.py` — DisCoPy matrix permutation metadata and dimension-mismatch rejection contract.
 - `test_fep_bridge_render.py` — accepted FEP bridge source renders through both public structured inputs.
@@ -43,8 +43,39 @@ the ordinary dev environment. The [E4 contract](../../docs/development/remaining
 owns precision, conditioning, exclusions and acceptance boundaries. These finite
 fixtures do not prove universal translation equivalence or refresh Lean evidence.
 
-Run:
+## Reproduce the renderer tests
+
+Run from the repository root. The discrete prediction cases import PyTorch
+directly, so include the locked `torch` extra alongside `dev`. The focused
+[OU example](../../docs/gnn/advanced/ou_prediction.md) needs only the JAX
+dependencies already in `dev`.
+
+The joint Gaussian tests check the exact Julia version used in
+[renderer acceptance](../../.github/workflows/render-acceptance.yml).
+Put Julia **1.13.2** on `PATH`. The `julia_version` in the
+[manifest](../../src/gnn/execute/rxinfer/Manifest.toml) identifies the
+interpreter that resolved it. Using that version to run the tests can
+fail the runtime metadata assertions.
+
+Instantiate the committed RxInfer project in a fresh depot. Load all
+the modules used by the Step 12 dependency probe before running pytest.
+First compilation of the plotting and model packages can exceed the
+probe's 30-second limit. Keep the project and both lock files unchanged.
 
 ```bash
-uv run --extra dev python -m pytest tests/render/ -q
+julia --startup-file=no --project=src/gnn/execute/rxinfer -e 'using Pkg; Pkg.instantiate()'
+julia --startup-file=no --project=src/gnn/execute/rxinfer -e '
+    using RxInfer, JSON, Distributions, StatsBase, Plots, GnnRxInferModels
+    @assert VERSION == v"1.13.2"
+    @assert pkgversion(RxInfer) == v"6.1.0"
+'
+git diff --exit-code HEAD -- uv.lock src/gnn/execute/rxinfer/Project.toml src/gnn/execute/rxinfer/Manifest.toml
+```
+
+A depot with the exact dependencies already installed can start at the
+import check. Run the suite with skip reasons visible and record which
+optional tools actually ran.
+
+```bash
+uv run --locked --extra dev --extra torch python -m pytest tests/render/ -q -rs
 ```
