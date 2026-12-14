@@ -114,7 +114,7 @@
 % Keep all three heading levels on page 6 after the five atlas plates.
 % Only the contents list uses tighter leading and reduced section gaps.
 % The atlas check verifies that the manuscript abstract starts on page 7.
-  \providecommand{\addvspace}[1]{\vskip 2\p@}%
+  \providecommand{\addvspace}[1]{\vskip 1\p@}%
 % Document metadata. config.yaml declares a subtitle and a keyword list, and
 % the producer emits both as tokens, but the template's \hypersetup writes only
 % pdftitle/pdfauthor/pdflang -- so `pdfinfo` reported no Subject and no
@@ -1141,7 +1141,7 @@ revisions}\label{binding-manuscript-claims-to-source-revisions}
 source revisions}
 The repository counts in this manuscript come from
 \breaktt{scripts/z\_generate\_manuscript\_variables.py} using the
-repository state at commit \texttt{7a77b1876}. The producer reads that
+repository state at commit \texttt{70e61139d}. The producer reads that
 commit's source surfaces directly --- the step modules, the source tree,
 the model-family manifest, and the framework registry --- together with
 the project's maintained ledgers, notably the Model Context Protocol

@@ -114,7 +114,7 @@
 % Keep all three heading levels on page 6 after the five atlas plates.
 % Only the contents list uses tighter leading and reduced section gaps.
 % The atlas check verifies that the manuscript abstract starts on page 7.
-  \providecommand{\addvspace}[1]{\vskip 2\p@}%
+  \providecommand{\addvspace}[1]{\vskip 1\p@}%
 % Document metadata. config.yaml declares a subtitle and a keyword list, and
 % the producer emits both as tokens, but the template's \hypersetup writes only
 % pdftitle/pdfauthor/pdflang -- so `pdfinfo` reported no Subject and no
@@ -940,61 +940,54 @@ documentation.
 \begin{frame}[fragile,allowframebreaks]{How to recognise the model in a
 file}
 \protect\phantomsection\label{how-to-recognise-the-model-in-a-file}
-Each kind is best understood through a specification that exercises it,
-and the corpus pairs every kind with at least one canonical exemplar.
-Reading one file per kind side by side makes the notation-block
-difference --- the entire content of the taxonomy --- concrete.
+Compare the state declarations in two files. Both models infer a latent
+state from noisy measurements and use that estimate to guide action.
+They differ in the space of possible states and in how their parameters
+encode uncertainty.
 
-The discrete canonical is
-\breaktt{input/gnn\_files/discrete/actinf\_pomdp\_agent.md}, a fully
-controllable one-factor POMDP. Its \texttt{StateSpaceBlock} declares
-\texttt{A{[}3,3{]}}, \texttt{B{[}3,3,3{]}}, \texttt{C{[}3{]}},
-\texttt{D{[}3{]}}, and \texttt{E{[}3{]}} --- one observation modality,
-one hidden-state factor, and three actions --- and every tensor of
-eq.~\ref{eq:generative_model} through eq.~\ref{eq:policy} is present by
-name: \texttt{A} carries the likelihood mapping, \texttt{B} carries the
-controlled transitions in the canonical column-stochastic slice order,
-\texttt{C} holds log-preferences, \texttt{D} the initial-state prior,
-\end{frame}
-
-\begin{frame}[fragile,allowframebreaks]{How to recognise the model in a
-file}
-and \texttt{E} the habit prior. The \texttt{Connections} section then
-wires the inference cycle explicitly --- \texttt{D\textgreater{}s}
-conditions the initial belief, \texttt{s-A} ties states to observations,
-\texttt{C\textgreater{}G} and \texttt{E\textgreater{}\texorpdfstring{\ensuremath{\pi}}{pi}} feed preference
-and habit into policy scoring, and \texttt{\texorpdfstring{\ensuremath{\pi}}{pi}\textgreater{}u} closes the
-loop from policy to action --- so the file reads as a literal
-transcription of eq.~\ref{eq:vfe} and eq.~\ref{eq:efe} into declared
-variables and edges.
+\textbf{Finite states and categorical readings.} The file
+\breaktt{input/gnn\_files/discrete/actinf\_pomdp\_agent.md} specifies one
+hidden factor with three states, three possible observations and three
+actions. Its \texttt{StateSpaceBlock} gives the likelihood matrix
+\texttt{A{[}3,3{]}} and the controlled transitions
+\texttt{B{[}3,3,3{]}}. Each action selects a column-stochastic matrix
+whose rows index the next state. The log preferences \texttt{C{[}3{]}},
+initial belief \texttt{D{[}3{]}} and habit weights \texttt{E{[}3{]}}
+complete the inputs to eq.~\ref{eq:generative_model} through
+eq.~\ref{eq:policy}.
 
 \end{frame}
 
 \begin{frame}[fragile,allowframebreaks]{How to recognise the model in a
 file}
-The continuous canonical is
-\breaktt{input/gnn\_files/continuous/continuous\_navigation.md}
-(eq.~\ref{eq:lgssm_state} through eq.~\ref{eq:closed_loop}). Its
-\texttt{StateSpaceBlock} declares no categorical tensors at all:
-\texttt{x{[}2,1{]}} and \texttt{y{[}2,1{]}} are the Gaussian state and
-observation, \texttt{F{[}2,2{]}}, \texttt{H{[}2,2{]}},
-\texttt{Q{[}2,2{]}}, and \texttt{R{[}2,2{]}} carry the linear dynamics
-and noise, \texttt{prior\_mean{[}2{]}} and \texttt{prior\_cov{[}2,2{]}}
-fix the initial belief, and \texttt{goal\_mean{[}2{]}} and
-\texttt{control\_gain{[}1{]}} add the closed-loop control structure. The
-\breaktt{InitialParameterization} gives the matrices numerically ---
-identity dynamics and identity readout, diagonal process and observation
-noise, a prior centered on the origin, a preferred position, and the
-proportional gain --- and the \texttt{Equations} section restates
+The \texttt{Connections} block distinguishes the prior on states
+(\texttt{D\textgreater{}s}) from the prior on policies
+(\texttt{E\textgreater{}\texorpdfstring{\ensuremath{\pi}}{pi}}). The edge \texttt{s-A} connects a state to
+the observation law. Preferences enter through
+\texttt{C\textgreater{}G}, the expected free energy influences policies
+through \texttt{G\textgreater{}\texorpdfstring{\ensuremath{\pi}}{pi}}, and \texttt{\texorpdfstring{\ensuremath{\pi}}{pi}\textgreater{}u}
+connects the policy to the selected action.
+
 \end{frame}
 
 \begin{frame}[fragile,allowframebreaks]{How to recognise the model in a
 file}
-eq.~\ref{eq:lgssm_state}, eq.~\ref{eq:lgssm_obs}, and
-eq.~\ref{eq:closed_loop} as the model's declared dynamics. The
-continuous renderer can preserve the declared state coordinates and
-noise laws directly.
+\textbf{Continuous positions and Gaussian readings.} In
+\breaktt{input/gnn\_files/continuous/continuous\_navigation.md}, the
+state \texttt{x{[}2,1{]}} and observation \texttt{y{[}2,1{]}} are
+two-dimensional vectors. The dynamics and sensor matrices are
+identities. Process and measurement noise have covariance matrices
+\(Q=0.05I\) and \(R=0.1I\). The initial mean and covariance specify a
+Gaussian belief centred at the origin. After each observation, the
+controller applies a gain of \(0.3\) to the difference between the goal
+\((2,2)\) and the updated mean. The declarations thus specify both the
+filtering problem and the feedback law in eq.~\ref{eq:lgssm_state}
+through eq.~\ref{eq:closed_loop}.
 
+\end{frame}
+
+\begin{frame}[fragile,allowframebreaks]{How to recognise the model in a
+file}
 The composed kinds show their structure in their key names.
 \breaktt{input/gnn\_files/multiagent/stigmergic\_swarm.md} declares
 \texttt{A\_agent1{[}4,9{]}}, \texttt{B\_agent1{[}9,9,4{]}},
@@ -1007,13 +1000,13 @@ joint table.
 \breaktt{input/gnn\_files/hierarchical/hierarchical\_pomdp.md} declares
 \texttt{A\_level1{[}4,4{]}} and \texttt{A\_level2{[}4,2{]}} with
 matching per-level transitions and priors --- the
+\texttt{block\_reset\_v1} execution contract preserves those levels and
+resets through JAX rather than flattening this fixture or routing it
+through RxInfer.jl. In every case the classification is a mechanical
 \end{frame}
 
 \begin{frame}[fragile,allowframebreaks]{How to recognise the model in a
 file}
-\texttt{block\_reset\_v1} execution contract preserves those levels and
-resets through JAX rather than flattening this fixture or routing it
-through RxInfer.jl. In every case the classification is a mechanical
 reading of the declared names, which is the property that keeps the
 taxonomy honest: a file is its kind because of what it declares, not
 because of where it sits.
@@ -1090,7 +1083,7 @@ from the Data Dependency Graph block of src/gnn/STEP\_INDEX.md, which
 mirrors the live step registry. Parsing (Step 3) precedes many later
 steps. Optional artifact enrichments are documented separately and are
 not shown as required edges. The figure is generated from
-src/gnn/STEP\_INDEX.md at commit 7a77b1876; its footer restates the step
+src/gnn/STEP\_INDEX.md at commit 70e61139d; its footer restates the step
 count, the number of required prerequisites, and the layout
 rule.}]{../figures/gnn_pipeline_dag.png}
 
@@ -1124,7 +1117,7 @@ steps}
 3) precedes many later steps. Optional artifact enrichments are
 documented separately and are not shown as required edges. The figure is
 generated from \breaktt{src/gnn/STEP\_INDEX.md} at commit
-\texttt{7a77b1876}; its footer restates the step count, the number of
+\texttt{70e61139d}; its footer restates the step count, the number of
 required prerequisites, and the layout rule.
 
 \end{archivecaptionframe}
@@ -1350,7 +1343,7 @@ provide evidence of agreement among the projections. The executable node
 summarizes 12 of 12 registered render targets with implemented Step 12
 execution adapters and previews three by name; execution depends on
 runtime readiness, admitted model kind, and a successful source-bound
-run receipt. Counts are producer tokens at commit 7a77b1876, and the
+run receipt. Counts are producer tokens at commit 70e61139d, and the
 panel is generated by scripts/manuscript\_fig\_triple\_play.py.
 Take-away: a model is authored once and then read, seen, and run from
 that single source.}]{../figures/gnn_triple_play.png}
@@ -1385,7 +1378,7 @@ executable node summarizes 12 of 12 registered render targets with
 implemented Step 12 execution adapters and previews three by name;
 execution depends on runtime readiness, admitted model kind, and a
 successful source-bound run receipt. Counts are producer tokens at
-commit \texttt{7a77b1876}, and the panel is generated by
+commit \texttt{70e61139d}, and the panel is generated by
 \breaktt{scripts/manuscript\_fig\_triple\_play.py}. Take-away: a model is
 authored once and then read,
 
