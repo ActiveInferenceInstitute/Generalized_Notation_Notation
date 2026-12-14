@@ -227,8 +227,8 @@ fixed. Retaining the old optimum costs
 $$
 \begin{aligned}
 \rho=E_{d+\delta}(b_d)
- &=\tfrac12\Delta^\top K\Delta\\
- &=\tfrac12\delta^\top[V^{-1}-(V+HPH^\top)^{-1}]\delta\\
+ &=\tfrac{1}{2}\Delta^\top K\Delta\\
+ &=\tfrac{1}{2}\delta^\top[V^{-1}-(V+HPH^\top)^{-1}]\delta\\
  &\le D(c_d\Vert c_{d+\delta}).
 \end{aligned}
 $$ {#eq:path_regret}
@@ -238,7 +238,7 @@ Gaussian pairs. The second follows by the matrix inversion lemma.
 The cost is independent of $R$ and vanishes precisely when
 $H^\top V^{-1}\delta=0$. For an approximate belief of mean $w$,
 centering both divergences in [@eq:path_excess] separates the mean
-term $\tfrac12(w-u_d)^\top K(w-u_d)$ from a nonnegative remainder
+term $\tfrac{1}{2}(w-u_d)^\top K(w-u_d)$ from a nonnegative remainder
 independent of $d$. Applying the reverse triangle inequality to the
 resulting norm gives
 
