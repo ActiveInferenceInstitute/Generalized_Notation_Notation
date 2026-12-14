@@ -53,6 +53,7 @@ from .finite_energy import (
     one_step_efe,
     one_step_efe_components,
 )
+from .log_contrast import exact_log_sign
 from .post_simulation import (
     analyze_active_inference_metrics,
     analyze_execution_results,
@@ -152,6 +153,7 @@ __all__: list[Any] = [
     "one_step_efe",
     "EFEComponents",
     "one_step_efe_components",
+    "exact_log_sign",
     "generalized_free_energy",
     "compute_variational_free_energy",
     "compute_expected_free_energy",
