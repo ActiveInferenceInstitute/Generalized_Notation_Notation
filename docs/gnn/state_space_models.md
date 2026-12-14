@@ -72,4 +72,6 @@ works through all three rows with one channel. It shows why a reading of
 $-1$ can move the posterior to the left while a preferred outcome of $2$
 moves the optimal future belief to the right.
 
+The [coupled Gaussian example](../../examples/gaussian_paths/README.md) keeps correlations between agents and times. It checks the observed evidence against a recursive filter and distinguishes the fixed forecast score from the minimum over future path beliefs.
+
 Continue with the [illustrated derivations](../manuscript/S01_source_surface.md), [figure checks](../development/manuscript_atlas.md) and [research extensions](../manuscript/06_limitations_and_next_steps.md).
