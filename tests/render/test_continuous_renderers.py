@@ -179,6 +179,27 @@ def test_ou_initial_update_cannot_detect_wrong_dynamics(
     np.testing.assert_allclose(first, (mean, variance), rtol=0, atol=1e-12)
     _, expected = _ou_condition(observations[:2], 1)
     assert abs(result["posterior_cov"][1][0][0] - expected) > 1e-3
+    f = 0.5 if coefficient == "F" else math.exp(-1)
+    q = 0.5 if coefficient == "Q" else -math.expm1(-2)
+    prediction = f**2 / 2 + q
+    assert result["posterior_cov"][1][0][0] == pytest.approx(
+        prediction / (1 + prediction), abs=1e-12
+    )
+
+
+def test_ou_transition_sign_is_invisible_to_the_variance(tmp_path: Path) -> None:
+    """Use the same observations for the negative and positive transition laws."""
+    f = math.exp(-1)
+    result = _ou_runner(tmp_path, 42, F=-f)
+    y = result["observations_continuous"]
+    for i in range(T):
+        _, variance = _ou_condition(y[: i + 1], i)
+        assert result["posterior_cov"][i][0][0] == pytest.approx(variance, abs=1e-12)
+    positive, _ = _ou_condition(y[:2], 1)
+    difference = positive - result["beliefs"][1][0]
+    expected = f * y[0][0] / (2 - f**2 / 2)
+    assert abs(expected) > 1e-3
+    assert difference == pytest.approx(expected, abs=1e-12)
 
 
 def test_numpyro_continuous_renders_and_runs_nuts(tmp_path: Path) -> None:

@@ -17,7 +17,7 @@ All innovations are independent of the prior and of one another. The relation $F
 
 ## How the first two observations separate the models
 
-The posterior after observing $y_1$ has mean $y_1/2$ and variance $1/2$ for any choice of $F$ and $Q$. Before observing $y_2$, the predictive state variance is $V=F^2/2+Q$. The second posterior variance is $V/(1+V)$. Changing either coefficient alone now changes the answer, independently of which values the sensor reports.
+The posterior after observing $y_1$ has mean $y_1/2$ and variance $1/2$ for any choice of $F$ and $Q$. Before observing $y_2$, the predictive state variance is $V=F^2/2+Q$. The second posterior variance is $V/(1+V)$. Changing $|F|$ or $Q$ alone now changes the answer, independently of which values the sensor reports.
 
 | Assumed dynamics | First posterior variance | Second posterior variance |
 | --- | ---: | ---: |
@@ -25,7 +25,7 @@ The posterior after observing $y_1$ has mean $y_1/2$ and variance $1/2$ for any 
 | Replace only the decay by 0.5 | 0.500000 | 0.497403 |
 | Replace only the process variance by 0.5 | 0.500000 | 0.362110 |
 
-This check can detect the two substitutions in the table. A single variance cannot identify both parameters. Any two pairs with the same $F^2/2+Q$ have the same second posterior variance. Their predictive means can still differ.
+This check can detect the two substitutions in the table. A single variance cannot identify both parameters. Any two pairs with the same $F^2/2+Q$ have the same second posterior variance. Their predictive means can still differ. For example, the discrete model with $-F$ has exactly the same variance at every step as the model with $F$. Given identical observations, the second posterior means differ by $F y_1/(1+V)$ in the order positive minus negative. This sign change is a control outside the scalar OU family.
 
 ## Check each prefix without reproducing the filter
 
@@ -48,5 +48,7 @@ uv run --locked --extra dev python -m pytest tests/render/test_continuous_render
 The tests render and execute JAX programs with eight readings for seeds 7 and 42. They compare both posterior quantities with the joint-law calculation using absolute tolerance $10^{-12}$ and zero relative tolerance. Two additional programs change one coefficient at a time. Each control uses its own readings, and the second posterior variance must deviate by more than $10^{-3}$.
 
 The [historical bridge execution](https://github.com/ActiveInferenceInstitute/fep_formal/tree/717a2279cf1e7509b046599e5020ff7addd63553/specs/gnn-runner-execution) used one observation. Leave that input and receipt intact. In a derived scalar experiment, set the requested run length with `num_timesteps` under `ModelParameters`. Record the corresponding `ModelTimeHorizon` under `Time` when extending this finite model. Changing only the latter leaves the explicit simulation length in place.
+
+A third control reverses the transition sign and checks both the variance agreement and the difference of the second means.
 
 The experiment measures filtering on a small stationary family. It gives no general guarantee about every renderer, every time discretization or all floating-point inputs. The [static scalar proof](https://github.com/ActiveInferenceInstitute/fep_formal/tree/717a2279cf1e7509b046599e5020ff7addd63553/specs/gnn-bridge-q7-continuous-ou-proof) concerns coefficients and real-arithmetic prediction bounds.
