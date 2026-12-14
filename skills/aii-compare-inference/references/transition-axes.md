@@ -16,3 +16,7 @@ Swap the two action slices while keeping the original labels and evidence tape. 
 | The swapped-action run also agrees with the analytic baseline | Check whether the control produced a distinct tensor and that an affected action was actually used. The control has yet to establish sensitivity. |
 
 Record each diagnosis as a hypothesis until a fixed-input comparison confirms it.
+
+## Check that matching vectors use matching labels
+
+A backend that reports labels `[warm, cold]` and masses `[0.65, 0.35]` agrees with another reporting `[cold, warm]` and `[0.35, 0.65]`. Align by verified label identity before computing a residual. Then hold the labels fixed and swap the masses in one output. The comparison should detect a residual of 0.30 even though both arrays still normalize.
