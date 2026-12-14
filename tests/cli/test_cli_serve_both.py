@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import http.client
 import json
+import secrets
 import socket
 import time
 from collections.abc import Iterator
@@ -20,12 +21,17 @@ HOST = "127.0.0.1"
 
 @pytest.fixture
 def api_ports() -> Iterator[tuple[socket.socket, socket.socket]]:
+    # The CLI must rebind by number. On macOS another worker binding port
+    # zero can receive our just-released second port, since ephemeral ports
+    # are allocated consecutively. Sample below the default ephemeral ranges
+    # on macOS and Linux, and retry the entire pair if either port is busy.
     for _ in range(20):
+        port = 16_384 + secrets.randbelow(16_383)
         with socket.socket() as runs, socket.socket() as jobs:
-            runs.bind((HOST, 0))
             try:
-                jobs.bind((HOST, runs.getsockname()[1] + 1))
-            except (OSError, OverflowError):
+                runs.bind((HOST, port))
+                jobs.bind((HOST, port + 1))
+            except OSError:
                 continue
             yield runs, jobs
             return

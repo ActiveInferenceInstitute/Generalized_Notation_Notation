@@ -130,18 +130,18 @@ def main() -> None:
     table.set_fontsize(11)
     table.scale(1.0, 1.6)
 
-    header_bg = "#1f3b57"
-    cross_bg = "#fde9a8"
-    declared_bg = "#e8e2cd"
-    nosub_bg = "#f6d4d4"
-    stripe_bg = "#eef2f6"
+    header_bg = "#141414"
+    cross_bg = "#ffe3e3"
+    declared_bg = "#c7c7c7"
+    nosub_bg = "#ffaaaa"
+    stripe_bg = "#efefef"
 
     for (r, c), cell in (
         table.get_cells().items()
         if hasattr(table, "get_cells")
         else table.get_celld().items()
     ):
-        cell.set_edgecolor("#9aa6b2")
+        cell.set_edgecolor("#999999")
         cell.set_linewidth(0.6)
         if r == 0:
             cell.set_facecolor(header_bg)

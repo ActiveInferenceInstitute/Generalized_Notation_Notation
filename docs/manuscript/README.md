@@ -1,18 +1,20 @@
-# Manuscript - GeneralizedNotationNotation
+# GeneralizedNotationNotation for State-Space Models
 
-This directory contains the canonical manuscript sources for:
+The [state-space guide](../gnn/state_space_models.md) introduces the examples. The [mathematical chapter](02_system_context.md) follows a common filtering equation into finite and Gaussian models, observability and policy selection. [Methods](03_methods.md) and [implementation evidence](04_artifacts_and_evidence.md) explain which results a run can support.
 
-**GeneralizedNotationNotation: A Text Language for Active Inference Models**
+The [clocked detector](../gnn/advanced/clocked_detector.md) and its [finite GNN projection](../gnn/advanced/clocked_projection.md) show how a reduction can preserve the distribution of observations yet change the forecast.
 
-A standardized text-based language and processing pipeline for Active Inference generative models, transforming specifications into validation, visualization, simulation, and analysis outputs.
+The [threshold guide](../gnn/advanced/threshold_observations.md) and [interactive experiments](../gnn/advanced/threshold_observations.html) explore when silence is informative, when a second instrument helps and how plan probabilities imply action probabilities.
 
 ## Read the manuscript
 
-The cover and the next four pages follow one [static perception model](../../input/gnn_files/basics/static_perception.md) from joint probability through tensor orientation, conditioning, variational free energy and expected information gain. The [source supplement](S01_source_surface.md) explains the calculations. See the [graphical abstract guide](../development/manuscript_atlas.md) for reproduction and page checks.
+The first five pages pair [binary perception](../../input/gnn_files/basics/static_perception.md) with a [damped oscillator](../../input/gnn_files/continuous/damped_oscillator_bias.md). Compare the two sensor matrices, condition on a reading in each model and test what a second observation can reveal. The [source supplement](S01_source_surface.md) and [figure guide](../development/manuscript_atlas.md) provide derivations and reproduction checks.
 
 - [Combined manuscript PDF](../../output/pdf/GeneralizedNotationNotation_combined.pdf)
 - [HTML manuscript index](../../output/web/index.html). Open it locally with the rest of the web directory to retain section navigation and figures.
 - [Section slide decks](../../output/slides/), with a PDF for each section.
+
+Pandoc reads each section separately for Beamer. The YAML header at the start of each numbered source uses the manuscript author and affiliation from `config.yaml` through the generated variable map. Keep these fields on new sections so PDF readers can identify the author even when a deck is distributed by itself.
 
 Published editions have a PDF fixed to their release version.
 
@@ -66,5 +68,5 @@ The [run guide](../RUN_GUIDE.md#manuscript-rendering-and-custody) gives the exac
 commands, environment settings, and artifacts to retain. Use its verification
 path to compare an unchanged baseline with a fresh validated render. Use its
 renewal path to record publication evidence after an intentional source or
-template update. [Reproducibility](05_reproducibility.md#manuscript-reproducibility)
+template update. [Reproducibility](05_reproducibility.md#rebuilding-the-manuscript-from-a-recorded-revision)
 describes the variable and figure contracts.

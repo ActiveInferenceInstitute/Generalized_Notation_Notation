@@ -155,14 +155,11 @@ distinguishes three functionals. The Homeward viewer uses the first two.
 ## Homeward laboratory
 
 The reference uses committed fixtures. Custom experiments require an
-isolated exporter. Start in a **GEO_INFER checkout with the Homeward
-laboratory**, including `homeward.py` and `homeward_smoke.json`. For the
-prepublication edition, use `Homeward-GEO.bundle` and the matching
-`AGENT_PROMPT.md` to set up the checkout. The public reference
-checkout alone may lack this workflow. Follow
-`GEO-INFER-ACT/examples/cascadia/AGENT_PROMPT.md` through the verified
-reference, keeping its `LAB`, `UV_PROJECT_ENVIRONMENT="$LAB/venv"`, output
-path and `PATH` in each terminal. The example below uses GEO's uv 0.13.7.
+isolated exporter. Follow the [GEO_INFER agent prompt](https://github.com/ActiveInferenceInstitute/GEO_INFER/blob/main/GEO-INFER-ACT/examples/cascadia/AGENT_PROMPT.md)
+to install Homeward, open the verified dashboard and run the small paired
+experiment. For the manual commands below, keep the prompt's `LAB`,
+`UV_PROJECT_ENVIRONMENT="$LAB/venv"` and `PATH` in each terminal. Use the uv
+version pinned by your GEO_INFER checkout.
 
 Choose **one** preparation route from the GEO root. For a fresh isolated
 exporter, let GEO fetch the tag and check its commit.
@@ -216,7 +213,7 @@ folder, including the ZIP and checksum. To open it in the local experiment
 app, use the verified reference output path from the prompt.
 
 ```bash
-uv run --no-sync python "$C/homeward.py" app --reference cascadia_outputs \
+"$LAB/venv/bin/python" -u "$C/homeward.py" app --reference "$LAB/reference" \
   --tools "$LAB/tools" --output "$LAB/jobs" --include "$LAB/smoke" --port 0
 ```
 

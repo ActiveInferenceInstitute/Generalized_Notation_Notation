@@ -66,43 +66,50 @@ _FIGURES = [
         "fig:atlas_cover",
         "manuscript_fig_atlas_cover.py",
         "gnn_atlas_cover.png",
-        "Two bundles of lines connect latent states to observations. Their widths show joint probability and their colours preserve the state of origin.",
+        "Three latent nodes emit readings over time. The first binary reading has unequal masses. The first oscillator sensor has a Gaussian density.",
     ),
     (
         "fig:atlas_matrices",
         "manuscript_fig_atlas_matrices.py",
         "gnn_atlas_matrices.png",
-        "The sensor favours a matching outcome in each column. Action zero favours staying in place and action one favours switching states.",
+        "The highlighted column of A is an outcome distribution. The highlighted column of H gives the different gains with which the same bias enters the two sensors.",
     ),
     (
         "fig:atlas_conditioning",
         "manuscript_fig_atlas_conditioning.py",
         "gnn_atlas_conditioning.png",
-        "For each outcome a partial bar shows the joint masses. Dividing by their total expands the bar into the posterior over the two states.",
+        "Two alternative readings favour opposite states. In each pair the shorter bar gives joint masses and the full bar preserves their ratio after conditioning.",
     ),
     (
         "fig:atlas_landscape",
         "manuscript_fig_atlas_landscape.py",
         "gnn_atlas_landscape.png",
-        "The free energy curve reaches its minimum at the posterior. The vertical distance to the surprise line shows the cost of using another belief.",
+        "The initially axis-aligned ellipse contracts and tilts downwards after the observation, indicating a negative posterior covariance between position and bias.",
     ),
     (
         "fig:atlas_information",
         "manuscript_fig_atlas_information.py",
         "gnn_atlas_information.png",
-        "A lower curve gives the information revealed by the sensor. The gap to the upper entropy curve is the remaining state uncertainty.",
+        "The two initial states have equal expected sensor readings at first. After one transition, one difference falls below zero and the other rises above it.",
+    ),
+    (
+        "fig:readout_choice",
+        "manuscript_fig_sign_readout.py",
+        "gnn_atlas_readout.png",
+        "The continuous model crosses indifference before the sign chain. At twice the alarm weight, "
+        "the red line favors the bypass while the dashed black line favors the ordinary link.",
     ),
     (
         "fig:graphical_abstract",
         "manuscript_fig_graphical_abstract.py",
         "gnn_graphical_abstract.png",
         "End-to-end summary panel of the GNN pipeline in seven left-to-right stage "
-        "cards: a plain-text GNN document declaring A, B, C, D and E; parsing; "
-        "validation and type checking with the B-tensor orientation check; code "
+        "cards: a plain-text GNN document declaring states and sensors; parsing; "
+        "validation and type checking including tensor checks; code "
         "rendering to the registered backends; supervised dispatch through execution "
-        "adapters including the bnlearn lane; analysis; and cross-repository interchange with "
+        "adapters, analysis; and cross-repository interchange with "
         "GEO-INFER and fep_lean. Step pills name the pipeline step behind each "
-        "stage, a callout states the two newest capabilities, and a footer strip "
+        "stage, a note contrasts observation models, and a footer strip "
         "carries the producer's scale counts for steps, families, backends and "
         "MCP tools.",
     ),
@@ -180,32 +187,42 @@ _FIGURES = [
 # against HEAD (``check_manuscript_tokens --strict``) — a figure built from a
 # source the prose does not describe fails instead of shipping.
 _FIGURE_SOURCES: dict[str, tuple[str, ...]] = {
+    "fig:readout_choice": (
+        "docs/gnn/advanced/clocked_projection.md",
+        "src/gnn/analysis/clocked_detector.py",
+        "scripts/manuscript_fig_sign_readout.py",
+    ),
     "fig:atlas_cover": (
         "input/gnn_files/basics/static_perception.md",
+        "input/gnn_files/continuous/damped_oscillator_bias.md",
         "src/gnn/manuscript/atlas.py",
         "scripts/lib/manuscript_atlas.py",
         "scripts/manuscript_fig_atlas_cover.py",
     ),
     "fig:atlas_matrices": (
         "input/gnn_files/basics/static_perception.md",
+        "input/gnn_files/continuous/damped_oscillator_bias.md",
         "src/gnn/manuscript/atlas.py",
         "scripts/lib/manuscript_atlas.py",
         "scripts/manuscript_fig_atlas_matrices.py",
     ),
     "fig:atlas_conditioning": (
         "input/gnn_files/basics/static_perception.md",
+        "input/gnn_files/continuous/damped_oscillator_bias.md",
         "src/gnn/manuscript/atlas.py",
         "scripts/lib/manuscript_atlas.py",
         "scripts/manuscript_fig_atlas_conditioning.py",
     ),
     "fig:atlas_landscape": (
         "input/gnn_files/basics/static_perception.md",
+        "input/gnn_files/continuous/damped_oscillator_bias.md",
         "src/gnn/manuscript/atlas.py",
         "scripts/lib/manuscript_atlas.py",
         "scripts/manuscript_fig_atlas_landscape.py",
     ),
     "fig:atlas_information": (
         "input/gnn_files/basics/static_perception.md",
+        "input/gnn_files/continuous/damped_oscillator_bias.md",
         "src/gnn/manuscript/atlas.py",
         "scripts/lib/manuscript_atlas.py",
         "scripts/manuscript_fig_atlas_information.py",

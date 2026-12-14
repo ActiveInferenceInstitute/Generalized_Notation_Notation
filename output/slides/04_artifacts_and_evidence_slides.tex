@@ -106,16 +106,14 @@
 \usepackage{amsmath}
 \usepackage{amssymb}
 \usepackage{booktabs}
-% The template owns the title, author, DOI and page geometry. Apply colours
-% only inside its title page. Place fixed (non-floating) visual abstracts
-% before the contents so the first numbered text section remains the Abstract.
-  \providecommand{\Huge}{\fontsize{21}{25}\selectfont}%
-% Contents listing: article.cls prefixes every \l@section entry with
-% \addvspace{1.0em}, which across ten sections costs about ten lines and pushed
-% the ~40-entry listing one line past page 2 — leaving a third sheet carrying a
-% single "10 References" line. Tighten that inter-section gap for the duration
-% of \tableofcontents only, inside a group, so body spacing is untouched and no
-% entry is dropped (reducing \tocdepth would have hidden 29 real subsections).
+% The title page has a black background. All body links and syntax use print colours.
+  \providecommand{\Huge}{\fontsize{18}{22}\selectfont}%
+% Keep code readable without relying on the syntax highlighter's hue choices.
+\providecommand{\GNNcode}[1]{\textcolor{GNNInk}{#1}}
+\providecommand{\GNNkey}[1]{\textcolor{GNNAccent}{\textbf{#1}}}
+% Keep all three heading levels on page 6 after the five atlas plates.
+% Only the contents list uses tighter leading and reduced section gaps.
+% The atlas check verifies that the manuscript abstract starts on page 7.
   \providecommand{\addvspace}[1]{\vskip 2\p@}%
 % Document metadata. config.yaml declares a subtitle and a keyword list, and
 % the producer emits both as tokens, but the template's \hypersetup writes only
@@ -260,26 +258,344 @@
 \@ifundefined{xmpquote}{\newcommand{\xmpquote}[1]{#1}}{}
 \makeatother
 \hypersetup{
+  pdfauthor={Daniel Ari Friedman},
+  pdfsubject={Active Inference Institute},
   hidelinks,
   pdfcreator={LaTeX via pandoc}}
 
-\author{\texorpdfstring{}{}}
+\author{\texorpdfstring{Daniel Ari Friedman}{Daniel Ari Friedman}}
 \date{}
+\institute{Active Inference Institute}
 
+% GNN print palette
+\definecolor{GNNInk}{HTML}{131313}
+\definecolor{GNNAccent}{HTML}{A71313}
+\setbeamercolor{structure}{fg=GNNInk}
+\setbeamercolor{frametitle}{fg=GNNInk}
+\setbeamercolor{alerted text}{fg=GNNAccent}
+\setbeamercolor{bibliography entry author}{fg=GNNInk}
+\setbeamercolor{bibliography entry location}{fg=GNNInk}
+\setbeamercolor{bibliography entry note}{fg=GNNInk}
 \begin{document}
 
-\section{Artifacts and Evidence}\label{sec:artifacts_evidence}
+\section{What the implementation evidence
+establishes}\label{sec:artifacts_evidence}
 
-\begin{frame}[fragile,allowframebreaks]{Artifacts and Evidence}
-This section reports what the project has actually produced and how each
-quantitative claim is grounded. Every number below is substituted at
-render time from the deterministic producer, which reads the repository
-state at commit \texttt{7b21c38ae}, so each figure here is regenerated
-from the artifacts it describes rather than transcribed.
+\begin{frame}[fragile,allowframebreaks]{What the implementation evidence
+establishes}
+The sensor experiments below use stated model parameters. We give their
+derivations and test the numerical results independently. The
+implementation survey uses a different source of evidence. Its counts
+and figures come from repository artifacts at commit \texttt{7a77b1876}.
+
+In the finite example, summing the posterior vectors with their
+predictive weights recovers the prior. In the oscillator, an independent
+computation using precision matrices recovers both the updated mean and
+covariance. The first identity tests normalisation. The second is
+sensitive to the order of prediction and observation and to correlations
+between measurements. sec.~8.3 gives the calculations and
+the implementation paths.
+
 \end{frame}
 
-\begin{frame}[fragile,allowframebreaks]{Model-Family Coverage}
-\protect\phantomsection\label{model-family-coverage}
+\begin{frame}[fragile,allowframebreaks]{What the implementation evidence
+establishes}
+There is also a negative result. Replacing the oscillator transition by
+an identity matrix preserves the dimensions of every input, yet destroys
+the two-sample observability argument. This separates a structural check
+from a scientific test of the dynamics. The result concerns this pair of
+specified models. Establishing that a generated backend preserves it
+requires checking the same contrast after translation.
+\end{frame}
+
+\begin{frame}[allowframebreaks]{What can be inferred at a time with no
+reading?}
+\protect\phantomsection\label{sec:missing_reading}
+Take position \(p\) and velocity \(v\) with \(dp=v\,dt\) and
+\(dv=\sqrt{2}\,dB\). Give the two coordinates independent standard
+normal priors at time zero. The sensor observes position with
+independent Gaussian noise of variance \(1/4\). It reports zero at time
+zero and one at time one. What can we say about position at time
+\(1/4\)?
+
+By eq.~18, a gap of duration \(h\) gives
+
+\begin{equation}\protect\phantomsection\label{eq:integrated_acceleration}{F_h=\begin{pmatrix}1&h\\0&1\end{pmatrix},\qquad
+Q_h=\begin{pmatrix}2h^3/3&h^2\\h^2&2h\end{pmatrix}.}\end{equation}
+
+The determinant of \(Q_h\) is \(h^4/3\). Noise enters through velocity
+alone but produces a nonsingular joint covariance over any positive gap.
+The first observation leaves the position mean at zero and reduces its
+variance to \(1/5\). At any intermediate time \(t\), before seeing the
+final observation, the position variance is \(V_t=1/5+t^2+2t^3/3\). Its
+covariance with the final reading, conditional on the first reading, is
+
+\end{frame}
+
+\begin{frame}[allowframebreaks]{What can be inferred at a time with no
+reading?}
+\begin{equation}\protect\phantomsection\label{eq:cross_epoch}{C_t=\tfrac15+t+2\int_0^t(t-s)(1-s)\,ds=\tfrac15+t+t^2-t^3/3 .}\end{equation}
+
+The conditional variance of the final reading is \(S=V_1+1/4=127/60\).
+Scalar Gaussian conditioning now gives a smoothed mean \(C_t/S\) and
+variance \(V_t-C_t^2/S\). At \(t=1/4\) the filtered mean is zero, while
+\(C_t=487/960\) gives the smoothed mean \(487/2032\). The improvement in
+precision depends on the measurement times and covariances. The
+direction of the correction depends on the reading.
+
+The numerical tests compare this fraction with the backward pass. They
+also assemble a full joint Gaussian for a different schedule with
+correlated sensor noise, remove the unobserved coordinates and condition
+directly. That comparison tests the filtered moments, smoothed moments
+and observation log density independently of the sequential
+implementation. Removing an externally omitted measurement time must
+preserve the endpoint distribution by
+eq.~19.
+\end{frame}
+
+\begin{frame}[allowframebreaks]{Comparing repeated and complementary
+measurements}
+\protect\phantomsection\label{sec:sign_plans}
+Set \(m=T=0\) and \(s=r=1\) in eq.~20. No scheduled
+measurement leaves the mean at zero. A scheduled attempt with no alarm
+gives a posterior mean of \(-1/\sqrt{\pi}\) if delivery is reliable. At
+\(p=1/3\), the silence probability is \(2/3\), and either cause of
+silence has posterior probability \(1/2\). The mean becomes
+\(-1/(2\sqrt{\pi})\) and the variance \(1-1/(4\pi)\). Observing the
+reporting schedule changes the inference even when the record contains
+no numerical reading.
+
+\end{frame}
+
+\begin{frame}[allowframebreaks]{Comparing repeated and complementary
+measurements}
+Now suppose delivery is reliable and the question is whether \(X>0\). We
+can take two binary readings of the same standard normal state. Each
+reports the sign of the state plus centred Gaussian noise. Instrument A
+has noise standard deviation \(1/\sqrt{3}\) and B has standard deviation
+\(1\). The noise pair is jointly Gaussian and independent of \(X\).
+Repeating an instrument introduces a noise correlation \(\rho\in[0,1]\).
+Different instruments have independent errors in the analogue
+measurements, though the readings share a state. Each plan fixes both
+choices before either observation.
+
+\end{frame}
+
+\begin{frame}[allowframebreaks]{Comparing repeated and complementary
+measurements}
+For scales \(u,v\), put \(c=\rho\) for a repeat and \(c=0\) otherwise.
+Two centred Gaussian projections have different signs with probability
+equal to their angle divided by \(\pi\), by rotational symmetry in their
+span (Goemans and Williamson 1995). The first report's sign error
+\(e_u\) and the disagreement probability \(d\) therefore satisfy
+
+\begin{equation}\protect\phantomsection\label{eq:sign_disagreement}{e_u=\frac{\arctan u}{\pi},\qquad
+d=\frac{1}{\pi}\arccos\!\left(
+\frac{1+cuv}{\sqrt{1+u^2}\sqrt{1+v^2}}\right).}\end{equation}
+
+By simultaneous sign symmetry these rates also hold given \(X>0\). In
+the order \((++,+-,-+,--)\), the probability vector conditional on a
+positive state is
+
+\end{frame}
+
+\begin{frame}[allowframebreaks]{Comparing repeated and complementary
+measurements}
+\begin{equation}\protect\phantomsection\label{eq:sign_cells}{R=\tfrac{1}{2}(2-e_u-e_v-d,\ e_v-e_u+d,\ e_u-e_v+d,\ e_u+e_v-d).}\end{equation}
+
+The row for a negative state is the reverse \(R^*\). Hence the
+information about \(S=\mathbf{1}_{X>0}\) in nats is
+\(I=D_{\mathrm{KL}}(R\Vert(R+R^*)/2)\). Under a uniform preference over
+the four report pairs, the joint expected free energy for this target is
+\(G=\ln 4-I\).
+
+For AA, write \(b=1-2e_u=2/3\) and \(q=1-d\). Discordant reports leave
+the sign equiprobable. Only agreement contributes to the gain. With
+binary entropy \(h\) in nats,
+
+\begin{equation}\protect\phantomsection\label{eq:repeat_gain}{I_{\mathrm{AA}}=q[\ln 2-h((1-b/q)/2)],\qquad
+\frac{dI_{\mathrm{AA}}}{dq}=\tfrac{1}{2}\ln(1-b^2/q^2)<0.}\end{equation}
+
+As \(\rho\) increases, \(d\) decreases strictly. The AA gain falls from
+\(0.344286\) to \(0.242586\) nats. The AB gain stays at \(0.290902\).
+There is exactly one crossing, at \(\rho\simeq0.652836\). A sum of
+single-report gains would prefer AA throughout. Even independent noise
+draws can produce redundant evidence about a shared target.
+
+\end{frame}
+
+\begin{frame}[allowframebreaks]{Comparing repeated and complementary
+measurements}
+At \(\rho=0.75\), take prior probabilities proportional to \((1,8,5,6)\)
+in the order AA, AB, BA, BB. With unit precision, eq.~15
+assigns these plans probabilities \((0.05149,0.41555,0.25972,0.27324)\).
+AB is the modal plan, yet the probability of starting with B is
+\(0.53296\). An executor must specify whether it selects a sequence,
+selects an action by marginal probability or samples. These calculations
+compare fixed plans. Allowing the second choice to depend on the first
+report would enlarge the decision problem.
+
+\end{frame}
+
+\begin{frame}[allowframebreaks]{Comparing repeated and complementary
+measurements}
+To test which claims carry over to a finite representation, encode each
+fixed plan as one GNN model. Use the sign as the hidden state and the
+entire report pair as one observation. Place \(R\) and \(R^*\) in the
+two columns of the likelihood matrix. The columns preserve the
+dependence of the two reports. Even independent measurement errors leave
+a shared, unknown magnitude after conditioning on the sign. A product of
+two separate sign likelihoods would generally change the experiment.
+
+\end{frame}
+
+\begin{frame}[allowframebreaks]{Comparing repeated and complementary
+measurements}
+A direct evaluation of the finite model gives an independent check. For
+\(Y=(Y_1,Y_2)\) and uniform preference \(U\), risk plus ambiguity is
+
+\begin{equation}\protect\phantomsection\label{eq:sign_risk}{D_{\mathrm{KL}}(P(Y)\Vert U)+H(Y\mid S)
+=\ln4-H(Y)+H(Y\mid S)=\ln4-I(S;Y).}\end{equation}
+
+The finite representation thus preserves inference about the sign and
+the specified decision score. It discards the continuous magnitude. The
+four models each hold the instrument sequence fixed, so the comparison
+across plans remains external.
+\end{frame}
+
+\begin{frame}[allowframebreaks]{Can a correct observation law conceal a
+forecast error?}
+\protect\phantomsection\label{sec:clocked_forecast}
+Consider a reduction of sec.~4.5 that retains
+only a first-order sign chain with the correct adjacent sign
+transitions. It preserves every probability of the first two binary
+reports. It also makes the endpoint signs conditionally independent
+given the middle sign. In eq.~22 this replaces
+\(c_{0,2}\) by \(c_{0,1}c_{1,2}\). Define
+\(\Delta=c_{0,2}-c_{0,1}c_{1,2}\).
+
+For positive finite gaps, \(\Delta>0\). Given the middle signal value
+the endpoints are independent. Their conditional sign means are strictly
+increasing functions of that value. Conditioning on the middle sign
+alone leaves a continuous distribution of magnitudes, hence a strictly
+positive covariance between these functions. By symmetry this
+conditional covariance equals \(\Delta\).
+
+\end{frame}
+
+\begin{frame}[allowframebreaks]{Can a correct observation law conceal a
+forecast error?}
+Let \(P\) and \(Q\) denote the exact and reduced joint laws of the two
+reports and the future sign and link. Each sign path contributes a
+signed difference \(\Delta s_0s_2/8\) before weighting by the link law.
+When the first link is down, summing over \(s_0\) cancels the
+difference. When it is up, the first report fixes \(s_0\) and the target
+includes \(s_2\). All surviving contributions within a cell therefore
+have the same sign. Summing absolute differences gives
+
+\end{frame}
+
+\begin{frame}[allowframebreaks]{Can a correct observation law conceal a
+forecast error?}
+\begin{equation}\protect\phantomsection\label{eq:clocked_tv}{\lVert P-Q\rVert_{\mathrm{TV}}=\frac{a\Delta}{2}.}\end{equation}
+
+For a concrete check, set both correlation half-lives to one time unit,
+\(a=2/3\) and the times to \((0,1,3)\). Under both models the
+probability of an alarm followed by silence is \(4/27\). The exact model
+assigns a larger probability to a third alarm. In the finite GNN
+representation the hidden categories are the four future sign and link
+combinations. Each likelihood column gives the earlier record pair
+conditional on one category. Bayes' rule then recovers the exact
+forecast at the chosen time. Changing the clock requires a new
+likelihood.
+
+\end{frame}
+
+\begin{frame}[allowframebreaks]{Can a correct observation law conceal a
+forecast error?}
+\textbf{When the forecast changes the preferred instrument.} Keep the
+forecast time fixed. An ordinary link sends an alarm only for a positive
+sign with a working channel. A bypass reports the sign perfectly.
+Neither option changes the signal. Our inference target is the future
+sign alone, so we marginalize the channel state. A decision maker trying
+to diagnose the channel would face a different problem.
+
+Write \(b=P(S_2=+,U_2=0\mid r)\) for a missed positive and
+\(n=P(S_2=-\mid r)\) for a negative sign, given the two earlier records
+\(r\). An ordinary alarm identifies the sign. Ordinary silence leaves
+masses \(b\) and \(n\) to distinguish. The bypass therefore adds
+\((b+n)h(b/(b+n))\) nats of information about the sign, where \(h\) is
+binary entropy in natural units. The contribution is zero when silence
+is impossible.
+
+\end{frame}
+
+\begin{frame}[allowframebreaks]{Can a correct observation law conceal a
+forecast error?}
+Let \(\beta\) be the log preference odds of an alarm over silence,
+shared by both instruments. The bypass raises the chance of an alarm by
+\(b\), so the common log normalizer cancels in eq.~14. Give
+the bypass prior odds \(\exp(-c)\) against the ordinary link. At unit
+policy precision, eq.~15 gives the posterior log odds
+
+\begin{equation}\protect\phantomsection\label{eq:readout_odds}{L(\beta) = (b+n)h\!\left(\frac{b}{b+n}\right) + \beta b - c .}\end{equation}
+
+The posterior favors the bypass for \(L>0\). If \(b>0\), the line
+crosses zero exactly once. If \(b=0\), the instruments agree on every
+outcome with positive mass, and only the prior odds remain. We can now
+ask which scientific conclusions survive replacing the continuous signal
+with a sign chain.
+
+\end{frame}
+
+\begin{frame}[allowframebreaks]{Can a correct observation law conceal a
+forecast error?}
+Use the alarm and silence history above. Set \(c=1/2\) and
+\(\beta=\ln 2\), so an alarm receives twice the preference weight of
+silence. The preference lies between the two crossings in
+fig.~6. The continuous model favors the bypass
+and the sign chain favors the ordinary link. Both margins are small. The
+reversal matters because a comparison of the report likelihoods alone
+would have found exact agreement.
+
+\end{frame}
+
+\begin{frame}[allowframebreaks]{Can a correct observation law conceal a
+forecast error?}
+
+\refstepcounter{figure}\label{fig:readout_choice}
+
+\begin{archiveimageframe}
+
+\includegraphics[width=0.98\linewidth,height=0.40\textheight,keepaspectratio,alt={Posterior
+log odds of choosing the bypass after an alarm followed by silence. Open
+circles mark indifference. Filled circles compare the two forecasts at
+the same preference. The dotted line fixes the preference odds at two to
+one.}]{../figures/gnn_atlas_readout.png}
+
+\end{archiveimageframe}
+
+\end{frame}
+
+\begin{frame}[allowframebreaks]{Can a correct observation law conceal a
+forecast error?}
+
+\begin{archivecaptionframe}
+
+\figurename~6:\ Posterior
+log odds of choosing the bypass after an alarm followed by silence. Open
+circles mark indifference. Filled circles compare the two forecasts at
+the same preference. The dotted line fixes the preference odds at two to
+one.
+
+\end{archivecaptionframe}
+
+
+\end{frame}
+
+\begin{frame}[fragile,allowframebreaks]{Where the example library
+exercises each backend}
+\protect\phantomsection\label{where-the-example-library-exercises-each-backend}
 GNN ships a curated corpus of model families that exercise the language
 across the difficulty gradient from minimal parser fixtures to full
 multi-agent and scaling studies. The manifest registers 9 families
@@ -296,7 +612,8 @@ the scanned tree: none, because all 9 target directories are themselves
 simulation frameworks it is meant to drive, which is what lets the same
 \end{frame}
 
-\begin{frame}[fragile,allowframebreaks]{Model-Family Coverage}
+\begin{frame}[fragile,allowframebreaks]{Where the example library
+exercises each backend}
 text model fan out across the executable-model leg of the Triple Play
 (Smékal and Friedman 2023). The families and their declared frameworks
 are enumerated below.
@@ -313,7 +630,8 @@ file of a given kind.
 
 \end{frame}
 
-\begin{frame}[fragile,allowframebreaks]{Model-Family Coverage}
+\begin{frame}[fragile,allowframebreaks]{Where the example library
+exercises each backend}
 Families that declare a capability axis (the continuous family declares
 the continuous-render axis) carry a backend split in
 tbl.~\ref{tbl:model_families} generated directly from the registry's
@@ -328,7 +646,8 @@ registry (tbl.~4 is the per-kind key).
 
 \end{frame}
 
-\begin{frame}[fragile,allowframebreaks]{Model-Family Coverage}
+\begin{frame}[fragile,allowframebreaks]{Where the example library
+exercises each backend}
 \begin{longtable}[]{@{}
   >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}
   >{\raggedright\arraybackslash}p{(\linewidth - 4\tabcolsep) * \real{0.3333}}
@@ -341,7 +660,7 @@ the manifest; the capability splits appended to some descriptions are
 generated from \protect\breaktt{src/gnn/render/framework\_registry.py}
 flags, not authored in the manifest, so they cannot disagree with the
 registry. Read with tbl.~3 (what each backend
-is) and fig.~6 (the same coverage as a
+is) and fig.~7 (the same coverage as a
 matrix).}\label{tbl:model_families}\tabularnewline
 \toprule\noalign{}
 \begin{minipage}[b]{\linewidth}\raggedright
@@ -388,7 +707,8 @@ POMDP fixture used for cross-framework acceptance checks. \\
 
 \end{frame}
 
-\begin{frame}[fragile,allowframebreaks]{Model-Family Coverage}
+\begin{frame}[fragile,allowframebreaks]{Where the example library
+exercises each backend}
 
 {\def\LTcaptype{none} % do not increment counter
 \begin{longtable}[]{@{}
@@ -413,14 +733,16 @@ conservatively for acceptance. \\
 
 \end{frame}
 
-\begin{frame}[fragile,allowframebreaks]{Model-Family Coverage}
+\begin{frame}[fragile,allowframebreaks]{Where the example library
+exercises each backend}
 The family-by-framework structure is shown in
-fig.~6, which renders the coverage matrix directly
+fig.~7, which renders the coverage matrix directly
 from the family registry rather than from a hand-maintained table.
 
 \end{frame}
 
-\begin{frame}[fragile,allowframebreaks]{Model-Family Coverage}
+\begin{frame}[fragile,allowframebreaks]{Where the example library
+exercises each backend}
 
 \refstepcounter{figure}\label{fig:family_matrix}
 
@@ -429,27 +751,28 @@ from the family registry rather than from a hand-maintained table.
 \includegraphics[width=0.85\linewidth,height=0.40\textheight,keepaspectratio,alt={Model-family
 coverage across the registered rendering backends: one row per family
 from input/model\_family\_manifest.json, one column per backend from
-src/gnn/render/framework\_registry.py, and a green cell wherever the
+src/gnn/render/framework\_registry.py, and a red cell wherever the
 family declares that backend in its frameworks field. The right-hand
 count states how many backends each family declares; the grid is
 deliberately sparse --- most families declare a single backend, and only
 continuous, discrete, and gridworld declare several. Read it as declared
 intent, not as profiled outcomes: the gates described below supply the
 outcomes. The matrix is generated from the two registries at commit
-7b21c38ae.}]{../figures/gnn_family_framework_matrix.png}
+7a77b1876.}]{../figures/gnn_family_framework_matrix.png}
 
 \end{archiveimageframe}
 
 \end{frame}
 
-\begin{frame}[fragile,allowframebreaks]{Model-Family Coverage}
+\begin{frame}[fragile,allowframebreaks]{Where the example library
+exercises each backend}
 
 \begin{archivecaptionframe}
 
-\figurename~6:\ Model-family
+\figurename~7:\ Model-family
 coverage across the registered rendering backends: one row per family
 from \breaktt{input/model\_family\_manifest.json}, one column per backend
-from \breaktt{src/gnn/render/framework\_registry.py}, and a green cell
+from \breaktt{src/gnn/render/framework\_registry.py}, and a red cell
 wherever the family declares that backend in its \texttt{frameworks}
 field. The right-hand count states how many backends each family
 declares; the grid is deliberately sparse --- most families declare a
@@ -459,20 +782,22 @@ single
 
 \end{frame}
 
-\begin{frame}[fragile,allowframebreaks]{Model-Family Coverage}
+\begin{frame}[fragile,allowframebreaks]{Where the example library
+exercises each backend}
 
 \begin{archivecaptionframe}
 
 backend, and only continuous, discrete, and gridworld declare several.
 Read it as declared intent, not as profiled outcomes: the gates
 described below supply the outcomes. The matrix is generated from the
-two registries at commit \texttt{7b21c38ae}.
+two registries at commit \texttt{7a77b1876}.
 
 \end{archivecaptionframe}
 
 \end{frame}
 
-\begin{frame}[fragile,allowframebreaks]{Model-Family Coverage}
+\begin{frame}[fragile,allowframebreaks]{Where the example library
+exercises each backend}
 
 These families are not illustrative prose: they are the inputs over
 which the parser, the type checker, and the cross-framework code
@@ -480,9 +805,9 @@ generators are exercised, and they are the substrate for the reliability
 gates described next.
 \end{frame}
 
-\begin{frame}[fragile,allowframebreaks]{Semantic-Fidelity and
-Cross-Framework Reliability Gates}
-\protect\phantomsection\label{semantic-fidelity-and-cross-framework-reliability-gates}
+\begin{frame}[fragile,allowframebreaks]{Testing semantic fidelity and
+numerical agreement}
+\protect\phantomsection\label{testing-semantic-fidelity-and-numerical-agreement}
 Two command-defined gates check distinct parts of GNN's shared-source
 contract on selected family fixtures. Both live under \texttt{scripts/}
 and use the family manifest described above. Their actual source-bound
@@ -501,8 +826,8 @@ hash. The digest binds the represented contract; it does not prove that
 extraction was correct, that generated inference implements the intended
 \end{frame}
 
-\begin{frame}[fragile,allowframebreaks]{Semantic-Fidelity and
-Cross-Framework Reliability Gates}
+\begin{frame}[fragile,allowframebreaks]{Testing semantic fidelity and
+numerical agreement}
 mathematics (Da Costa et al. 2020), or that independent numerical
 executions agree. The gate reports scoped fidelity per selected model
 and format.
@@ -520,8 +845,8 @@ from the generated JAX filter. The first observation uses the declared
 prior without an extra prediction. Exact source bytes, variable and axis
 \end{frame}
 
-\begin{frame}[fragile,allowframebreaks]{Semantic-Fidelity and
-Cross-Framework Reliability Gates}
+\begin{frame}[fragile,allowframebreaks]{Testing semantic fidelity and
+numerical agreement}
 identities, conditioning horizons, numerical precision and
 quantity-specific tolerances remain explicit. Counterexamples change
 source identity, orientation, transition/action timing, conditioning,
@@ -539,8 +864,8 @@ cannot replace this reconstruction. FEP\_Formal independently replays
 the same restricted cases with forward Bayes and recursive Kalman/Joseph
 \end{frame}
 
-\begin{frame}[fragile,allowframebreaks]{Semantic-Fidelity and
-Cross-Framework Reliability Gates}
+\begin{frame}[fragile,allowframebreaks]{Testing semantic fidelity and
+numerical agreement}
 updates, using different algorithms from finite path enumeration and
 joint-Gaussian conditioning. Separate Lean checks establish
 finite-weight normalization and scalar measurement/covariance identities
@@ -552,8 +877,8 @@ evidence planes.
 
 \end{frame}
 
-\begin{frame}[fragile,allowframebreaks]{Semantic-Fidelity and
-Cross-Framework Reliability Gates}
+\begin{frame}[fragile,allowframebreaks]{Testing semantic fidelity and
+numerical agreement}
 An additional \breaktt{gnn-semantic-witness-v3} contract admits two
 independent stationary passive Gaussian agents. It reconstructs their
 authored source independently, builds the joint block-diagonal Gaussian
@@ -570,8 +895,8 @@ source or conditioning contracts refuse explicitly.
 
 \end{frame}
 
-\begin{frame}[fragile,allowframebreaks]{Semantic-Fidelity and
-Cross-Framework Reliability Gates}
+\begin{frame}[fragile,allowframebreaks]{Testing semantic fidelity and
+numerical agreement}
 The generated website exposes reported outcomes through offline
 status/text filters, posterior and covariance-variance traces, and
 residual views, with full tables and raw receipts available alongside
@@ -585,8 +910,8 @@ claim.
 
 \end{frame}
 
-\begin{frame}[fragile,allowframebreaks]{Semantic-Fidelity and
-Cross-Framework Reliability Gates}
+\begin{frame}[fragile,allowframebreaks]{Testing semantic fidelity and
+numerical agreement}
 The cross-framework reliability gate,
 \breaktt{scripts/run\_cross\_framework\_reliability.py}, takes a single
 GNN model and renders it across multiple simulation backends, then
@@ -603,8 +928,8 @@ trace lengths, timesteps, and reported seeds, recording absent
 comparable fields separately. These checks do not establish numerical
 \end{frame}
 
-\begin{frame}[fragile,allowframebreaks]{Semantic-Fidelity and
-Cross-Framework Reliability Gates}
+\begin{frame}[fragile,allowframebreaks]{Testing semantic fidelity and
+numerical agreement}
 equivalence: a mismatch may arise from extraction, code generation,
 runtime or toolchain behavior, inference mode, dtype, or a backend
 defect. Numerical comparisons require compatible models and inference
@@ -619,8 +944,8 @@ the drift the auto-injection contract exists to prevent.
 
 \end{frame}
 
-\begin{frame}[fragile,allowframebreaks]{Semantic-Fidelity and
-Cross-Framework Reliability Gates}
+\begin{frame}[fragile,allowframebreaks]{Testing semantic fidelity and
+numerical agreement}
 A third interchange check extends the same discipline across
 repositories: \breaktt{scripts/run\_geo\_interchange\_checks.py}
 validates the committed pin in \breaktt{.github/gnn-pair.json} against a
@@ -633,9 +958,9 @@ it is stated as a command, not as a pass count, and its pinned pair
 what makes ``interchange'' a checkable claim rather than a promise.
 \end{frame}
 
-\begin{frame}[fragile,allowframebreaks]{Source-Preserving LLM
-Processing}
-\protect\phantomsection\label{source-preserving-llm-processing}
+\begin{frame}[fragile,allowframebreaks]{Keeping generated commentary
+separate from source}
+\protect\phantomsection\label{keeping-generated-commentary-separate-from-source}
 The LLM analysis step retains exact UTF-8 source parts, task identities,
 native responses and resumable checkpoints. Its opt-in
 \texttt{joint\_source} mode makes a final request containing the
@@ -651,8 +976,8 @@ native outputs remain unfinished.
 
 \end{frame}
 
-\begin{frame}[fragile,allowframebreaks]{Source-Preserving LLM
-Processing}
+\begin{frame}[fragile,allowframebreaks]{Keeping generated commentary
+separate from source}
 Context admission is limited to reviewed Ollama GGUF runtime contracts.
 It binds the exact model digest, advertised and loaded capacity, request
 messages, native usage and declared output reserve, with explicit
@@ -666,15 +991,15 @@ The website presents retained evidence without strengthening those
 claims.
 \end{frame}
 
-\begin{frame}[fragile,allowframebreaks]{Repository Scale}
-\protect\phantomsection\label{repository-scale}
+\begin{frame}[fragile,allowframebreaks]{What repository counts measure}
+\protect\phantomsection\label{what-repository-counts-measure}
 The repository's scale is itself evidence of the surface that the gates
-and pipeline cover, and it is reported in fig.~7
-directly from the tracked files at commit \texttt{7b21c38ae}.
+and pipeline cover, and it is reported in fig.~8
+directly from the tracked files at commit \texttt{7a77b1876}.
 
 \end{frame}
 
-\begin{frame}[fragile,allowframebreaks]{Repository Scale}
+\begin{frame}[fragile,allowframebreaks]{What repository counts measure}
 
 \refstepcounter{figure}\label{fig:repo_metrics}
 
@@ -686,7 +1011,7 @@ backends, render-target execution adapters, Model Context Protocol
 tools, source packages, test files, example models, and documentation
 files. Every bar is annotated with its exact value, and every value is a
 producer token read from output/data/manuscript\_variables.json at
-commit 7b21c38ae --- the same token map that substitutes the prose
+commit 7a77b1876 --- the same token map that substitutes the prose
 counts. The figure-freshness suite binds the committed image digest and
 its recorded producer inputs and counts; semantic content and visual
 correctness require their own review. The two backend bars are
@@ -701,23 +1026,23 @@ as a quality measure.}]{../figures/gnn_repo_metrics.png}
 
 \end{frame}
 
-\begin{frame}[fragile,allowframebreaks]{Repository Scale}
+\begin{frame}[fragile,allowframebreaks]{What repository counts measure}
 
 \begin{archivecaptionframe}
 
-\figurename~7:\ Repository-scale
+\figurename~8:\ Repository-scale
 counts on a logarithmic axis: pipeline steps, model families, registered
 backends, render-target execution adapters, Model Context Protocol
 tools, source packages, test files, example models, and documentation
 files. Every bar is annotated with its exact value, and every value is a
 producer token read from \breaktt{output/data/manuscript\_variables.json}
-at commit \texttt{7b21c38ae} --- the same token
+at commit \texttt{7a77b1876} --- the same token
 
 \end{archivecaptionframe}
 
 \end{frame}
 
-\begin{frame}[fragile,allowframebreaks]{Repository Scale}
+\begin{frame}[fragile,allowframebreaks]{What repository counts measure}
 
 \begin{archivecaptionframe}
 
@@ -732,7 +1057,7 @@ the render-target subset with implemented Step 12 execution
 
 \end{frame}
 
-\begin{frame}[fragile,allowframebreaks]{Repository Scale}
+\begin{frame}[fragile,allowframebreaks]{What repository counts measure}
 
 \begin{archivecaptionframe}
 
@@ -744,28 +1069,30 @@ surface the pipeline maintains, not as a quality measure.
 
 \end{frame}
 
-\begin{frame}[fragile,allowframebreaks]{Repository Scale}
+\begin{frame}[fragile,allowframebreaks]{What repository counts measure}
 
-The test suite comprises 790 test files containing 8053 test functions,
-exercising a source base of 830 Python files across 45 packages (248703
+The test suite comprises 795 test files containing 8105 test functions,
+exercising a source base of 834 Python files across 45 packages (249636
 lines of source). The pipeline's step modules --- the thin orchestrators
 named in tbl.~2 --- number 25, one per numbered
 step. The Model Context Protocol surface --- which exposes GNN's
 capabilities to external agents and tools --- provides 165 tools across
-36 modules. The pipeline itself runs as 25 steps (0--24), and 12 figure
+36 modules. The pipeline itself runs as 25 steps (0--24), and 13 figure
 artifacts from the rendering of figures, models, and reports are
-committed under \texttt{output/}, of which 12 are the manuscript's own.
+committed under \texttt{output/}, of which 13 are the manuscript's own.
 \end{frame}
 
-\begin{frame}[fragile,allowframebreaks]{Claim Discipline}
-\protect\phantomsection\label{claim-discipline}
+\begin{frame}[fragile,allowframebreaks]{How to qualify a scientific
+claim}
+\protect\phantomsection\label{how-to-qualify-a-scientific-claim}
 A claim is manuscript-ready only when it is bound to a verifiable
 artifact. Concretely, every claim in this manuscript must rest on one of
 four support types:
 
 \end{frame}
 
-\begin{frame}[fragile,allowframebreaks]{Claim Discipline}
+\begin{frame}[fragile,allowframebreaks]{How to qualify a scientific
+claim}
 \begin{itemize}
 \tightlist
 \item
@@ -789,7 +1116,8 @@ four support types:
 
 \end{frame}
 
-\begin{frame}[fragile,allowframebreaks]{Claim Discipline}
+\begin{frame}[fragile,allowframebreaks]{How to qualify a scientific
+claim}
 The pipeline records its own evidence trail under \texttt{output/}. The
 run-level summary is written to \breaktt{output/PIPELINE\_REPORT.md}, and
 the per-step execution record --- including which steps ran, their

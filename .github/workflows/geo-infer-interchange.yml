@@ -51,8 +51,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # GEO_INFER's numpy<2 cap (GEO-INFER-BAYES) has cp312 wheels as its
-        # ceiling and GNN's floor is 3.12, so 3.12 is the one shared interpreter.
+        # The qualified pair uses Python 3.12 in two independent environments.
         python: ["3.12"]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -90,11 +89,40 @@ jobs:
           git -C gnn rev-parse HEAD > receipts/gnn-revision.txt
           git -C geo-infer rev-parse HEAD > receipts/geo-infer-revision.txt
           cp gnn/.github/gnn-pair.json receipts/pair.json
+      - name: Read uv version from the pinned GEO revision
+        id: geo_uv
+        working-directory: geo-infer
+        env:
+          EXPECTED_GEO_REVISION: ${{ steps.pair.outputs.revision }}
+        run: |
+          python - <<'PY'
+          import os
+          import re
+          import subprocess
+          import tomllib
+          from pathlib import Path
+
+          revision = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
+          if revision != os.environ["EXPECTED_GEO_REVISION"]:
+              raise SystemExit("GEO checkout differs from the pinned revision")
+          raw = subprocess.check_output(["git", "show", f"{revision}:uv.toml"])
+          if Path("uv.toml").read_bytes() != raw:
+              raise SystemExit("GEO uv.toml differs from the pinned bytes")
+          requirement = tomllib.loads(raw.decode("utf-8")).get("required-version")
+          part = r"(?:0|[1-9][0-9]*)"
+          version = None
+          if isinstance(requirement, str):
+              version = re.fullmatch(rf"==({part}\.{part}\.{part})", requirement)
+          if version is None:
+              raise SystemExit("GEO uv.toml must pin required-version as ==MAJOR.MINOR.PATCH")
+          with Path(os.environ["GITHUB_OUTPUT"]).open("a", encoding="utf-8") as output:
+              output.write(f"version={version[1]}\n")
+          PY
       - name: Install GEO uv
         uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
         with:
           # GEO owns its exact toolchain independently of GNN.
-          version: "0.13.7"
+          version: ${{ steps.geo_uv.outputs.version }}
           enable-cache: false
           cache-dependency-glob: geo-infer/uv.lock
           cache-suffix: gnn-interchange-core
@@ -117,25 +145,26 @@ jobs:
       - name: Install GNN uv
         uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
         with:
-          # Keep the GNN CI pin within the range declared in uv.toml.
+          # Use the GNN CI version within the range allowed by its uv.toml.
           version: "0.13.6"
           enable-cache: false
           cache-dependency-glob: gnn/uv.lock
       - name: Install GNN locked runtime
         env:
           # GNN follows the matrix interpreter so both sides pair on the same
-          # Python; GEO_INFER stays <=3.12 (numpy<2 wheel ceiling).
+          # Python version, with independent dependency locks.
           GNN_PYTHON: ${{ matrix.python }}
         run: |
           uv sync --no-cache --project gnn --locked --python "$GNN_PYTHON" --extra dev --extra geo-infer
           uv cache prune
-      - name: Cascadia export qualification controls
+      - name: Cascadia export and factored decision controls
         working-directory: gnn
         env:
           GNN_PYTHON: ${{ matrix.python }}
         run: |
           uv run --frozen --no-sync --python "$GNN_PYTHON" python -m pytest \
             docs/other/geo_infer/test_qualify_export.py \
+            docs/other/geo_infer/test_policy_marginals.py \
             tests/export/test_geo_infer_cascadia.py -q --no-cov
       - name: Paired categorical, H3, Gaussian and factored round trips
         run: |

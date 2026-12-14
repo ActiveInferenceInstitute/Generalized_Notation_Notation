@@ -5,8 +5,8 @@ render framework-specific code, execute admitted models and inspect the evidence
 
 [![GitHub release](https://img.shields.io/github/v/release/ActiveInferenceInstitute/Generalized_Notation_Notation)](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/releases/latest)
 [![CI](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/actions/workflows/ci.yml)
-[![CI Python: 3.12–3.14](https://img.shields.io/badge/CI%20Python-3.12%E2%80%933.14-3776ab.svg)](workflows/ci.yml)
-[![Code: Apache-2.0](https://img.shields.io/badge/code-Apache--2.0-blue.svg)](../LICENSE)
+[![CI Python: 3.12–3.14](https://img.shields.io/badge/CI%20Python-3.12%E2%80%933.14-black.svg)](workflows/ci.yml)
+[![Code: Apache-2.0](https://img.shields.io/badge/code-Apache--2.0-black.svg)](../LICENSE)
 [![Spec and docs: CC BY 4.0](https://img.shields.io/badge/spec%20%26%20docs-CC%20BY%204.0-lightgrey.svg)](../LICENSES/CC-BY-4.0.txt)
 
 GNN is a human-readable, machine-parsable **Markdown notation** for
@@ -29,14 +29,17 @@ scientific workflow** spanning parsing, validation, visualization, simulation,
 analysis and publication. Start with the CLI below, or explore the
 [Python and service interfaces](#interfaces).
 
-**Software:** 5.4.0. [Published release records](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/releases) own accepted tags and assets.
+Check the [package metadata](../pyproject.toml) for the version in this
+checkout. To reproduce a published run, use its [release tag and assets](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/releases)
+together. The [worked state-space comparison](../docs/gnn/state_space_models.md)
+starts with a binary sensor and a Gaussian oscillator.
 
 The [downstream importer registry](../docs/downstream/README.md) records the
 verified public pins. Consumers use `gnn.importers` to normalize pin files and
 validate model specifications. The
 [GNN–FEP contract](../docs/workflows/gnn-fep.md) describes the separate
-source-hash pair. See the [5.4.0 changes](../CHANGELOG.md#540---2026-11-30)
-and the [package metadata](../pyproject.toml).
+source-hash pair. Use the [version map](../docs/VERSION_MAP.md) to find
+the applicable language, workflow and distribution records.
 
 ## Start here
 
@@ -109,7 +112,9 @@ Configuration starts in [input/config.yaml](../input/config.yaml). LLM work
 reports coverage and context refusals; completion is accepted only for the
 source/prompt requests actually executed.
 
-## What GNN 4 delivers
+<a id="what-gnn-4-delivers"></a>
+
+## What the workflow checks
 
 - **Model assumptions you can read.** Declare state spaces, connections,
   parameters, equations, time and ontology annotations for categorical POMDP

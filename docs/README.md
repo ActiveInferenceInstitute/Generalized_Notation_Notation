@@ -1,7 +1,6 @@
 # Generalized Notation Notation (GNN) Documentation
 
-This is the primary human-facing documentation hub. Other navigation files have
-narrow roles:
+Start with [choosing a state-space model](gnn/state_space_models.md) to compare a binary sensor, a passive oscillator and a controller. The [manuscript](manuscript/README.md) develops the mathematics. Use these indexes to find implementation details.
 
 - [START_HERE.md](START_HERE.md) is a short audience map.
 - [INDEX.md](INDEX.md) is a flat link index.

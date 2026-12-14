@@ -91,16 +91,14 @@
 \usepackage{amsmath}
 \usepackage{amssymb}
 \usepackage{booktabs}
-% The template owns the title, author, DOI and page geometry. Apply colours
-% only inside its title page. Place fixed (non-floating) visual abstracts
-% before the contents so the first numbered text section remains the Abstract.
-  \providecommand{\Huge}{\fontsize{21}{25}\selectfont}%
-% Contents listing: article.cls prefixes every \l@section entry with
-% \addvspace{1.0em}, which across ten sections costs about ten lines and pushed
-% the ~40-entry listing one line past page 2 — leaving a third sheet carrying a
-% single "10 References" line. Tighten that inter-section gap for the duration
-% of \tableofcontents only, inside a group, so body spacing is untouched and no
-% entry is dropped (reducing \tocdepth would have hidden 29 real subsections).
+% The title page has a black background. All body links and syntax use print colours.
+  \providecommand{\Huge}{\fontsize{18}{22}\selectfont}%
+% Keep code readable without relying on the syntax highlighter's hue choices.
+\providecommand{\GNNcode}[1]{\textcolor{GNNInk}{#1}}
+\providecommand{\GNNkey}[1]{\textcolor{GNNAccent}{\textbf{#1}}}
+% Keep all three heading levels on page 6 after the five atlas plates.
+% Only the contents list uses tighter leading and reduced section gaps.
+% The atlas check verifies that the manuscript abstract starts on page 7.
   \providecommand{\addvspace}[1]{\vskip 2\p@}%
 % Document metadata. config.yaml declares a subtitle and a keyword list, and
 % the producer emits both as tokens, but the template's \hypersetup writes only
@@ -245,30 +243,45 @@
 \@ifundefined{xmpquote}{\newcommand{\xmpquote}[1]{#1}}{}
 \makeatother
 \hypersetup{
+  pdfauthor={Daniel Ari Friedman},
+  pdfsubject={Active Inference Institute},
   hidelinks,
   pdfcreator={LaTeX via pandoc}}
 
-\author{\texorpdfstring{}{}}
+\author{\texorpdfstring{Daniel Ari Friedman}{Daniel Ari Friedman}}
 \date{}
+\institute{Active Inference Institute}
 
+% GNN print palette
+\definecolor{GNNInk}{HTML}{131313}
+\definecolor{GNNAccent}{HTML}{A71313}
+\setbeamercolor{structure}{fg=GNNInk}
+\setbeamercolor{frametitle}{fg=GNNInk}
+\setbeamercolor{alerted text}{fg=GNNAccent}
+\setbeamercolor{bibliography entry author}{fg=GNNInk}
+\setbeamercolor{bibliography entry location}{fg=GNNInk}
+\setbeamercolor{bibliography entry note}{fg=GNNInk}
 \begin{document}
 
-\section{Symbols and Glossary}\label{sec:symbols_glossary}
+\section{Notation across model families and
+objectives}\label{sec:symbols_glossary}
 
-\begin{frame}[allowframebreaks]{Symbols and Glossary}
+\begin{frame}[allowframebreaks]{Notation across model families and
+objectives}
 This glossary defines the Generalized Notation Notation (GNN) language
 constructs used to specify generative models, together with the Active
 Inference symbols those constructs carry across the model kinds of
-sec.~3.2. Definitions follow the GNN syntax
+sec.~3.3. Definitions follow the GNN syntax
 specification and the exemplar specifications distributed with the
 repository --- the discrete POMDP exemplars and the continuous
-linear-Gaussian exemplars alike --- and they align with the standard
-formulations of both kinds (Smékal and Friedman 2023; Da Costa et al.
-2020; Parr et al. 2022).
+linear-Gaussian exemplars alike --- and they align with finite and
+continuous formulations (Smékal and Friedman 2023; Da Costa et al. 2020;
+Parr et al. 2022; Särkkä and Svensson 2023).
 \end{frame}
 
-\begin{frame}[fragile,allowframebreaks]{Language Constructs}
-\protect\phantomsection\label{language-constructs}
+\begin{frame}[fragile,allowframebreaks]{How written sections encode a
+model}
+\protect\phantomsection\label{how-written-sections-encode-a-model}
 A GNN file is an ordered, UTF-8 Markdown document whose level-2 headers
 name required and optional sections. The strict schema validator
 enforces section order, declaration grammar, and connection syntax; the
@@ -277,7 +290,8 @@ they are catalogued in tbl.~\ref{tbl:gnn_constructs}.
 
 \end{frame}
 
-\begin{frame}[fragile,allowframebreaks]{Language Constructs}
+\begin{frame}[fragile,allowframebreaks]{How written sections encode a
+model}
 \begin{longtable}[]{@{}
   >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.5000}}
   >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.5000}}@{}}
@@ -338,7 +352,8 @@ variable to a CamelCase Active Inference ontology term. \\
 
 \end{frame}
 
-\begin{frame}[fragile,allowframebreaks]{Language Constructs}
+\begin{frame}[fragile,allowframebreaks]{How written sections encode a
+model}
 
 {\def\LTcaptype{none} % do not increment counter
 \begin{longtable}[]{@{}
@@ -382,7 +397,8 @@ mapping). \\
 
 \end{frame}
 
-\begin{frame}[fragile,allowframebreaks]{Language Constructs}
+\begin{frame}[fragile,allowframebreaks]{How written sections encode a
+model}
 
 {\def\LTcaptype{none} % do not increment counter
 \begin{longtable}[]{@{}
@@ -407,15 +423,29 @@ an initialization for a matrix or vector. \\
 }
 \end{frame}
 
-\begin{frame}[fragile,allowframebreaks]{Symbols by Model Kind}
-\protect\phantomsection\label{symbols-by-model-kind}
+\begin{frame}[fragile,allowframebreaks]{Distinguishing mathematical
+roles by context}
+\protect\phantomsection\label{distinguishing-mathematical-roles-by-context}
+In eq.~1, \(z_t\) is a state and \(y_t\) a reading.
+The kernel \(K_t\) advances the state and \(L_t\) describes the
+instrument. In eq.~2, superscripts \(-\) and \(+\) mark
+beliefs before and after the current reading. The observation evidence
+\(Z_t\) is a mass for discrete readings and a density for continuous
+ones. In eq.~6, \(K\) without a time subscript
+denotes the Kalman gain. The symbol \(P\) there is a covariance matrix.
+In the categorical equations \(P(\cdot)\) is a probability law.
+
+\end{frame}
+
+\begin{frame}[fragile,allowframebreaks]{Distinguishing mathematical
+roles by context}
 The exemplar specifications declare the generative-model components of
 Active Inference, mapping each GNN variable to its probabilistic meaning
 (Da Costa et al. 2020; Smith et al. 2022; Parr et al. 2022). Because the
 notation spans model kinds, the same letter can name different objects
 in different kinds --- most prominently \texttt{F}, which is the
-variational free energy of eq.~6 in the discrete kind and the
-state-transition matrix of eq.~10 in the continuous
+variational free energy of eq.~13 in the discrete kind and the
+state-transition matrix of eq.~3 in the continuous
 kind --- so each row of tbl.~\ref{tbl:actinf_symbols} names the kind its
 reading belongs to and the equation in sec.~3
 that fixes it. These authored cross-references support review of
@@ -424,7 +454,8 @@ still requires validation when either changes.
 
 \end{frame}
 
-\begin{frame}[fragile,allowframebreaks]{Symbols by Model Kind}
+\begin{frame}[fragile,allowframebreaks]{Distinguishing mathematical
+roles by context}
 \begin{longtable}[]{@{}
   >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.5000}}
   >{\raggedright\arraybackslash}p{(\linewidth - 2\tabcolsep) * \real{0.5000}}@{}}
@@ -436,16 +467,16 @@ discrete-kind rows as the categorical generative-model tensors
 states, habit prior) with \protect\texttt{s}, \protect\texttt{o},
 \protect\texttt{\texorpdfstring{\ensuremath{\pi}}{pi}}, and \protect\texttt{u} as the inference variables
 and \protect\texttt{F} and \protect\texttt{G} as the two free-energy
-functionals minimized at eq.~6 and eq.~7; read the
+functionals minimized at eq.~13 and eq.~14; read the
 continuous-kind rows as the linear-Gaussian parameterization --- system
 matrices, covariances, Gaussian prior, and the optional closed-loop
-declarations of eq.~12. The rows where one letter
+declarations of eq.~7. The rows where one letter
 carries two kind-scoped readings (\protect\texttt{F},
 \protect\texttt{u}, \protect\texttt{t}) are deliberate: the notation
 reuses a compact alphabet across kinds, and the declared matrix
 vocabulary of the \protect\texttt{StateSpaceBlock} --- not the letter
 alone --- is what fixes the reading, which is exactly what the kind
-classification of sec.~3.2 computes. Use the table as
+classification of sec.~3.3 computes. Use the table as
 a decoding key when reading a \protect\texttt{StateSpaceBlock}: every
 declared matrix name should map to exactly one kind-scoped row here, and
 the \protect\breaktt{\#\#\ ActInfOntologyAnnotation} bindings described
@@ -469,69 +500,68 @@ M\allowbreak{}e\allowbreak{}a\allowbreak{}n\allowbreak{}i\allowbreak{}n\allowbre
 \endhead
 \texttt{A} & Discrete kind: likelihood (observation) matrix encoding
 \(P(o \mid s)\), a column-stochastic map from hidden states to
-observation outcomes (eq.~2). \\
+observation outcomes (eq.~9). \\
 \texttt{B} & Discrete kind: transition tensor encoding
 \(P(s' \mid s, u)\), one column-stochastic slice per action in the
 canonical \texttt{B{[}next\_state{]}{[}previous\_state{]}{[}action{]}}
-order (eq.~3). \\
+order (eq.~10). \\
 \texttt{C} & Discrete kind: preference vector --- log-preferences over
 observation outcomes that bias the agent toward preferred outcomes
-(eq.~4). \\
+(eq.~11). \\
 \texttt{D} & Discrete kind: prior vector over initial hidden states
-(eq.~5). \\
+(eq.~12). \\
 \texttt{E} & Discrete kind: habit vector supplying the prior over
-candidate policies (eq.~8). \\
-\texttt{s} & Discrete kind: current hidden-state distribution;
-\texttt{s\_prime} (\texttt{s\textquotesingle{}}) is the next
-hidden-state distribution. \\
-\texttt{o} & Discrete kind: current observation, an integer index over
-outcome modalities. \\
+candidate policies (eq.~15). \\
+\texttt{s} & Discrete kind: a state value in the probability equations.
+A vector of beliefs over these values is a distribution. \\
+\texttt{o} & Discrete kind: current observation, an outcome index within
+a modality. \\
 \texttt{\texorpdfstring{\ensuremath{\pi}}{pi}} & Discrete kind: a candidate sequence of actions. Expected
 free energy and the habit prior determine its weight in the policy
-posterior (eq.~8). \\
+posterior (eq.~15). \\
 \texttt{u} & Discrete kind: a control action. The policy posterior
 induces a distribution over the current action. Continuous kind: the
 control input added to the state each step
-(eq.~10). \\
+(eq.~3). \\
 \texttt{F} & Discrete kind: variational free energy, minimized during
-state inference (eq.~6) (Friston 2010). Continuous kind: the
+state inference (eq.~13) (Friston 2010). Continuous kind: the
 state-transition matrix of the linear-Gaussian model
-(eq.~10). \\
+(eq.~3). \\
 \texttt{G} & Discrete kind: a policy's total expected free energy over
-the planning horizon (eq.~7) (Da Costa et al. 2020). \\
+the planning horizon (eq.~14) (Da Costa et al. 2020). \\
 \(J_{\pi,\tau}\) & Discrete kind. One future contribution to generalized
-free energy at a given policy and time (eq.~9). \\
+free energy at a given policy and time (eq.~17). \\
 \texttt{\texorpdfstring{\ensuremath{\gamma}}{gamma}} & Discrete kind: policy precision, scaling the expected free
-energy term in the policy posterior (eq.~8). \\
+energy term in the policy posterior (eq.~15). \\
 \texttt{t} & Discrete time step; the horizon \(T\) bounds the product in
-eq.~1. Continuous kind: the time index of the
+eq.~8. Continuous kind: the time index of the
 state-space model. \\
 \texttt{H} & Continuous kind: observation matrix mapping the latent
-state to the observation (eq.~11). \\
+state to the observation (eq.~4). \\
 \texttt{Q} & Continuous kind: process-noise covariance of the state
-evolution (eq.~10). \\
+evolution (eq.~3). \\
 \texttt{R} & Continuous kind: observation-noise covariance of the
-readout (eq.~11). \\
+readout (eq.~4). \\
 \texttt{x} & Continuous kind: the Gaussian latent state \(x_t\);
 \texttt{x{[}2,1,type=float{]}} in the navigation exemplar declares a
 two-dimensional position. \\
 \texttt{y} & Continuous kind: the continuous observation read out
-linearly from the state (eq.~11). \\
+linearly from the state (eq.~4). \\
 \texttt{prior\_mean} & Continuous kind: prior mean \(\mu_0\) over the
-initial latent state (eq.~10). \\
+initial latent state (eq.~3). \\
 \texttt{prior\_cov} & Continuous kind: prior covariance \(\Sigma_0\)
-over the initial latent state (eq.~10). \\
+over the initial latent state (eq.~3). \\
 \texttt{goal\_mean} & Continuous kind: preferred state \(\mu^\star\) the
-closed-loop controller steers toward (eq.~12). \\
+closed-loop controller steers toward (eq.~7). \\
 \texttt{control\_gain} & Continuous kind: scalar proportional gain \(k\)
-on the belief error in the closed loop (eq.~12). \\
+on the belief error in the closed loop (eq.~7). \\
 \bottomrule\noalign{}
 \end{longtable}
 \end{frame}
 
-\begin{frame}[fragile,allowframebreaks]{Ontology Bindings and
-Implementations}
-\protect\phantomsection\label{ontology-bindings-and-implementations}
+\begin{frame}[fragile,allowframebreaks]{Connecting symbols to ontology
+terms and software}
+\protect\phantomsection\label{connecting-symbols-to-ontology-terms-and-software}
 The \breaktt{\#\#\ ActInfOntologyAnnotation} section binds each variable
 to a canonical term --- \breaktt{A=LikelihoodMatrix},
 \breaktt{B=TransitionMatrix}, \breaktt{C=LogPreferenceVector},
@@ -548,8 +578,8 @@ semantic analysis and validation. The bindings are per-kind by
 construction: a continuous exemplar binds \texttt{F} to
 \end{frame}
 
-\begin{frame}[fragile,allowframebreaks]{Ontology Bindings and
-Implementations}
+\begin{frame}[fragile,allowframebreaks]{Connecting symbols to ontology
+terms and software}
 \breaktt{StateTransitionMatrix}, never to a free-energy term, so the
 ontology layer carries the same kind-scoped reading
 tbl.~\ref{tbl:actinf_symbols} fixes by hand. The same GNN specification

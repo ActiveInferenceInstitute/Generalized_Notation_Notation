@@ -74,6 +74,44 @@
 }{% if KOMA class
   \KOMAoptions{parskip=half}}
 \makeatother
+\usepackage{color}
+\usepackage{fancyvrb}
+\newcommand{\VerbBar}{|}
+\newcommand{\VERB}{\Verb[commandchars=\\\{\}]}
+\DefineVerbatimEnvironment{Highlighting}{Verbatim}{commandchars=\\\{\}}
+% Add ',fontsize=\small' for more characters per line
+\newenvironment{Shaded}{}{}
+\newcommand{\AlertTok}[1]{\textcolor{GNNInk}{\textbf{#1}}}
+\newcommand{\AnnotationTok}[1]{\textcolor{GNNInk}{\textbf{\textit{#1}}}}
+\newcommand{\AttributeTok}[1]{\textcolor{GNNInk}{#1}}
+\newcommand{\BaseNTok}[1]{\textcolor{GNNInk}{#1}}
+\newcommand{\BuiltInTok}[1]{\textcolor{GNNInk}{#1}}
+\newcommand{\CharTok}[1]{\textcolor{GNNInk}{#1}}
+\newcommand{\CommentTok}[1]{\textcolor{GNNInk}{\textit{#1}}}
+\newcommand{\CommentVarTok}[1]{\textcolor{GNNInk}{\textbf{\textit{#1}}}}
+\newcommand{\ConstantTok}[1]{\textcolor{GNNInk}{#1}}
+\newcommand{\ControlFlowTok}[1]{\textcolor{GNNInk}{\textbf{#1}}}
+\newcommand{\DataTypeTok}[1]{\textcolor{GNNInk}{#1}}
+\newcommand{\DecValTok}[1]{\textcolor{GNNInk}{#1}}
+\newcommand{\DocumentationTok}[1]{\textcolor{GNNInk}{\textit{#1}}}
+\newcommand{\ErrorTok}[1]{\textcolor{GNNInk}{\textbf{#1}}}
+\newcommand{\ExtensionTok}[1]{#1}
+\newcommand{\FloatTok}[1]{\textcolor{GNNInk}{#1}}
+\newcommand{\FunctionTok}[1]{\textcolor{GNNInk}{#1}}
+\newcommand{\ImportTok}[1]{\textcolor{GNNInk}{\textbf{#1}}}
+\newcommand{\InformationTok}[1]{\textcolor{GNNInk}{\textbf{\textit{#1}}}}
+\newcommand{\KeywordTok}[1]{\textcolor{GNNInk}{\textbf{#1}}}
+\newcommand{\NormalTok}[1]{#1}
+\newcommand{\OperatorTok}[1]{\textcolor{GNNInk}{#1}}
+\newcommand{\OtherTok}[1]{\textcolor{GNNInk}{#1}}
+\newcommand{\PreprocessorTok}[1]{\textcolor{GNNInk}{#1}}
+\newcommand{\RegionMarkerTok}[1]{#1}
+\newcommand{\SpecialCharTok}[1]{\textcolor{GNNInk}{#1}}
+\newcommand{\SpecialStringTok}[1]{\textcolor{GNNInk}{#1}}
+\newcommand{\StringTok}[1]{\textcolor{GNNInk}{#1}}
+\newcommand{\VariableTok}[1]{\textcolor{GNNInk}{#1}}
+\newcommand{\VerbatimStringTok}[1]{\textcolor{GNNInk}{#1}}
+\newcommand{\WarningTok}[1]{\textcolor{GNNInk}{\textbf{\textit{#1}}}}
 \usepackage{longtable,booktabs,array}
 \usepackage{caption}
 \captionsetup[table]{skip=6pt}
@@ -91,16 +129,14 @@
 \usepackage{amsmath}
 \usepackage{amssymb}
 \usepackage{booktabs}
-% The template owns the title, author, DOI and page geometry. Apply colours
-% only inside its title page. Place fixed (non-floating) visual abstracts
-% before the contents so the first numbered text section remains the Abstract.
-  \providecommand{\Huge}{\fontsize{21}{25}\selectfont}%
-% Contents listing: article.cls prefixes every \l@section entry with
-% \addvspace{1.0em}, which across ten sections costs about ten lines and pushed
-% the ~40-entry listing one line past page 2 — leaving a third sheet carrying a
-% single "10 References" line. Tighten that inter-section gap for the duration
-% of \tableofcontents only, inside a group, so body spacing is untouched and no
-% entry is dropped (reducing \tocdepth would have hidden 29 real subsections).
+% The title page has a black background. All body links and syntax use print colours.
+  \providecommand{\Huge}{\fontsize{18}{22}\selectfont}%
+% Keep code readable without relying on the syntax highlighter's hue choices.
+\providecommand{\GNNcode}[1]{\textcolor{GNNInk}{#1}}
+\providecommand{\GNNkey}[1]{\textcolor{GNNAccent}{\textbf{#1}}}
+% Keep all three heading levels on page 6 after the five atlas plates.
+% Only the contents list uses tighter leading and reduced section gaps.
+% The atlas check verifies that the manuscript abstract starts on page 7.
   \providecommand{\addvspace}[1]{\vskip 2\p@}%
 % Document metadata. config.yaml declares a subtitle and a keyword list, and
 % the producer emits both as tokens, but the template's \hypersetup writes only
@@ -245,184 +281,152 @@
 \@ifundefined{xmpquote}{\newcommand{\xmpquote}[1]{#1}}{}
 \makeatother
 \hypersetup{
+  pdfauthor={Daniel Ari Friedman},
+  pdfsubject={Active Inference Institute},
   hidelinks,
   pdfcreator={LaTeX via pandoc}}
 
-\author{\texorpdfstring{}{}}
+\author{\texorpdfstring{Daniel Ari Friedman}{Daniel Ari Friedman}}
 \date{}
+\institute{Active Inference Institute}
 
+% GNN print palette
+\definecolor{GNNInk}{HTML}{131313}
+\definecolor{GNNAccent}{HTML}{A71313}
+\setbeamercolor{structure}{fg=GNNInk}
+\setbeamercolor{frametitle}{fg=GNNInk}
+\setbeamercolor{alerted text}{fg=GNNAccent}
+\setbeamercolor{bibliography entry author}{fg=GNNInk}
+\setbeamercolor{bibliography entry location}{fg=GNNInk}
+\setbeamercolor{bibliography entry note}{fg=GNNInk}
 \begin{document}
 
-\section{Introduction}\label{sec:introduction}
+\section{What a state-space specification must
+preserve}\label{sec:introduction}
 
-\begin{frame}[allowframebreaks]{Motivation}
-\protect\phantomsection\label{motivation}
-Active Inference has matured into a broad research program spanning the
-free energy principle (Friston 2010), discrete state-space formulations
-of perception and action (Da Costa et al. 2020), and a growing body of
-pedagogy and reference implementations (Parr et al. 2022; Smith et al.
-2022). Recent graphical-specification and message-passing work makes the
-same practical pressure visible: active-inference agents need
-representations that can be inspected as model structure and then
-carried into executable inference updates without being reauthored by
-hand (Koudahl et al. 2023; Laar et al. 2023; Bagaev and Vries 2021). As
-the field has grown, so has a quieter problem: the models themselves are
-difficult to share, reproduce, and compare. A generative model that
-lives only as a tangle of matrix definitions inside one author's script,
-a diagram in a slide deck, and a paragraph of prose in a paper has no
-\end{frame}
-
-\begin{frame}[allowframebreaks]{Motivation}
-single authoritative form. The same model is described three times, in
-three incompatible media, with no guarantee that they agree. When a
-reader wants to re-run that model in a different toolkit, they must
-reverse-engineer it from whichever fragment they happen to have.
-
-This is a reproducibility and interoperability crisis specific to the
-structure of Active Inference work. The discipline depends on precisely
-specified state spaces, observation and transition tensors, prior
-preferences, and policy structures; small notational ambiguities
-propagate into materially different behaviour. The heterogeneity of the
-models themselves compounds the problem: the field works in several
-model kinds at once --- discrete categorical POMDPs over finite state
-spaces, continuous linear-Gaussian state-space models, multi-agent
-systems whose agents each carry their own generative vocabulary,
-hierarchical compositions layered over timescales --- and each kind
-\end{frame}
-
-\begin{frame}[allowframebreaks]{Motivation}
-attracts its own notation, its own notebooks, and its own simulation
-stack. Yet the community has lacked a notation that is simultaneously
-human-readable, machine-parseable, and faithful to the underlying
-mathematics across those kinds. Generalized Notation Notation (GNN) was
-introduced to fill exactly that gap (Smékal and Friedman 2023): a
-standard, text-based way to write down an Active Inference generative
-model once, such that every downstream use derives from the same source
-of truth.
-\end{frame}
-
-\begin{frame}[fragile,allowframebreaks]{The GNN Approach}
-\protect\phantomsection\label{the-gnn-approach}
-GNN treats the model specification as a first-class artifact. A model is
-written in a plain-text language whose syntax captures the components an
-Active Inference modeller actually reasons about --- state factors,
-observation modalities, the matrices that link them, control structure,
-and the temporal organization of the model --- and whose declared matrix
-vocabulary fixes which kind of generative model the file denotes:
-categorical \texttt{A}/\texttt{B}/\texttt{C}/\texttt{D}{[}/\texttt{E}{]}
-tensors for a discrete state-space model, linear-Gaussian system
-matrices for a continuous one, per-agent and per-level compositions for
-structured variants. Because the specification is text, it lives
-comfortably in version control, diffs cleanly across revisions, and can
-be authored and reviewed by humans without specialized tooling.
+\begin{frame}[allowframebreaks]{When two explanations predict the same
+reading}
+\protect\phantomsection\label{when-two-explanations-predict-the-same-reading}
+Suppose a sensor measures the sum of position and bias. Replacing one
+unit of position with one unit of bias leaves the predicted reading
+unchanged. Adding a velocity channel can still leave an ambiguity if the
+same bias enters both instruments. Knowing how position, velocity and
+bias evolve makes a different experiment possible. Record another sample
+and ask whether the two explanations continue to predict the same
+outputs. The answer depends on the transition law and the observation
+law together (Kalman 1963).
 
 \end{frame}
 
-\begin{frame}[fragile,allowframebreaks]{The GNN Approach}
-The defining commitment of GNN is what the project calls the Triple
-Play: a single text specification is the common origin for three
-coordinated renderings of the same model. The text form is the
-authoritative, editable description. From it, GNN produces graphical
-visualizations that expose the model's factor and dependency structure
-for inspection and communication. And from the same source it produces
-executable cognitive models that can actually be run, so that the
-diagram, the equations, and the running code are all generated from one
-parsed document rather than three artifacts that merely claim to
-describe the same model. The Triple Play turns a model from a
-description scattered across media into one specification with traceable
-projections (see fig.~3). Shared source identity
-supports their comparison; parameter, orientation, model-kind, and
-numerical checks are still required to establish fidelity.
+\begin{frame}[allowframebreaks]{When two explanations predict the same
+reading}
+This is a modelling question before it is a question about software. A
+diagram can reveal a missing dependency. A table can distinguish
+conditional probabilities from linear gains. A program has to implement
+both the intended temporal order and the treatment of noise. A reader
+comparing the three needs a way to trace each assumption to a common
+source. Generalized Notation Notation (GNN) was introduced for this
+purpose in Active Inference, with linguistic, visual and executable
+views called the Triple Play (Smékal and Friedman 2023). We develop the
+state-space interpretation of that proposal and examine the evidence
+required for the views to agree.
 \end{frame}
 
-\begin{frame}[allowframebreaks]{Contributions}
-\protect\phantomsection\label{contributions}
-This work contributes a standard notation together with the
-infrastructure that makes it usable in practice:
+\begin{frame}[allowframebreaks]{From latent processes to decisions}
+\protect\phantomsection\label{from-latent-processes-to-decisions}
+A hidden Markov model for a sequence of symbols and a linear model of a
+moving object pose the same filtering question. Given the observations
+available now, what should we believe about the current state? A finite
+sum answers the first question. Propagating means and covariances
+suffices in the linear-Gaussian case (Rabiner 1989; Kalman 1960; Särkkä
+and Svensson 2023). Both models can describe processes that the observer
+cannot influence.
+
+An input changes the question again. Given a prescribed input sequence,
+we can predict the observations an experiment should produce. To choose
+the inputs, a decision maker also needs an objective and a statement of
+which observations will be available at each choice. A partially
+observable Markov decision process (POMDP) makes those choices explicit
+through actions, dynamics, observations and a reward criterion
+(Kaelbling et al. 1998). Active Inference can use preferences over
+\end{frame}
+
+\begin{frame}[allowframebreaks]{From latent processes to decisions}
+outcomes and the value of information to assess policies (Da Costa et
+al. 2020; Parr et al. 2022). The same transition and observation arrays
+can consequently support different experiments. Storing the arrays alone
+does not identify which experiment ran.
+\end{frame}
+
+\begin{frame}[fragile,allowframebreaks]{How notation, graphs and
+programs divide the work}
+\protect\phantomsection\label{how-notation-graphs-and-programs-divide-the-work}
+Factor graphs make the local factors of a joint law explicit and support
+computations such as the forward and backward passes on a chain
+(Kschischang et al. 2001). Probabilistic programming languages such as
+Stan provide a way to express a density and perform inference (Carpenter
+et al. 2017). GNN records named variables, their shapes, dependencies,
+parameter values and time conventions in a reviewable document. A
+backend can use this information to construct a factor graph or a
+program. Determining which factorisation, approximation and numerical
+conventions survived the translation requires additional checks.
 
 \end{frame}
 
-\begin{frame}[allowframebreaks]{Contributions}
-\begin{itemize}
-\tightlist
-\item
-  \textbf{A parseable, human-readable notation} for Active Inference
-  generative models, whose text form is authoritative and from which
-  every other representation is derived.
-\item
-  \textbf{A model-kind taxonomy with per-kind rendering and execution
-  semantics} --- discrete categorical, continuous linear-Gaussian,
-  multi-agent, hierarchical, learning, and structural kinds, classified
-  structurally from the declared notation and rendered or
-  recorded-unsupported per backend --- so that what a specification can
-  do on a given framework is a checkable property of the model's kind,
-  not a trial-and-error discovery.
-\item
-  \textbf{A 25-step processing pipeline} (0--24), whose stages are
-  implemented across 45 source packages, that carries a specification
-  from parsing and validation through visualization, rendering, and
-  execution.
-\item
-  \textbf{12 rendering backends} (PyMDP, RxInfer.jl, ActiveInference.jl,
-  JAX, DisCoPy, PyTorch, NumPyro, Stan, bnlearn, cpomdp, THRML,
-  ngc-learn) that materialize a single GNN specification as
-  backend-specific model code, of which 12 (PyMDP, RxInfer.jl,
-  ActiveInference.jl, JAX, DisCoPy, PyTorch, NumPyro, Stan, bnlearn,
-  cpomdp, THRML, ngc-learn) have Step 12 execution adapters. Actual
-  execution requires an admitted model, a ready runtime, and a
-  source-bound run receipt.
-\item
-  \textbf{165 Model Context Protocol tools} that expose the pipeline's
-  capabilities to agentic and programmatic clients, so the notation and
-  its tooling are directly accessible to automated workflows.
-\item
-  \textbf{9-family reliability gates} that exercise the pipeline against
-  a curated set of model families (basics, discrete, continuous,
-  hierarchical, multiagent, precision, structured, gridworld,
-  scaling-study), turning interoperability claims into checks that must
-  pass rather than assertions that are merely made.
-\end{itemize}
+\begin{frame}[fragile,allowframebreaks]{How notation, graphs and
+programs divide the work}
+For example, a categorical observation matrix and a continuous
+observation operator can both have two rows. In the first case a column
+distributes probability over exclusive outcomes. In the second, both
+channels can return values at the same instant. The distinction
+determines which sums must equal one, what the rows mean and what a
+valid test should compare. A common vocabulary is useful precisely
+because it lets us state these differences.
+
+The oscillator illustrates what can be read directly from a
+specification. These declarations come from its
+\texttt{StateSpaceBlock}.
+
 \end{frame}
 
-\begin{frame}[allowframebreaks]{Reader Orientation}
-\protect\phantomsection\label{reader-orientation}
-The remainder of this manuscript is organized to move from language to
-mechanism to evidence. sec.~3 states the notation
-and the model kinds it denotes --- the discrete categorical
-factorization, its four matrices, and its two free-energy objectives as
-explicit equations (eq.~1 through
-eq.~8), the continuous linear-Gaussian state-space kind
-with its optional closed-loop control structure
-(eq.~10 through eq.~12), and the
-multi-agent, hierarchical, learning, and structural compositions --- and
-it presents the model-kind table (tbl.~1), the
-pipeline structure (fig.~2), the Triple Play
-(fig.~3), and the per-step responsibility table
-(tbl.~2). sec.~4 follows a
-specification through the pipeline --- parsing, kind-scoped type
-checking, rendering, execution, and reporting --- and presents the
-backend registry (tbl.~3), the per-kind
-framework capability matrix (tbl.~4), the
-backend registry surface (fig.~4), and the
+\begin{frame}[fragile,allowframebreaks]{How notation, graphs and
+programs divide the work}
+\begin{Shaded}
+\begin{Highlighting}[]
+\NormalTok{x[3,1,type=float]}
+\NormalTok{y[2,1,type=float]}
+\NormalTok{H[2,3,type=float]}
+\end{Highlighting}
+\end{Shaded}
+
+The rectangular map has room to combine several coordinates into each
+reading. It cannot recover a general three-coordinate state from one
+pair of noiseless outputs. The next step is to inspect
+\breaktt{InitialParameterization} for the actual coefficients and
+\texttt{Time} for when the next sample arrives. That information makes
+the rank calculation in sec.~3 possible.
 \end{frame}
 
-\begin{frame}[allowframebreaks]{Reader Orientation}
-long-running orchestration contracts (fig.~5).
-sec.~5 reports what the project has produced
-and how each number is grounded, with the model-family registry
-(tbl.~5), the family-by-framework coverage
-(fig.~6), and repository-scale metrics
-(fig.~7). fig.~1
-condenses this same arc --- specification, validation, rendering,
-execution, analysis, and interchange --- into the summary panel at the
-head of the manuscript. Claims of independent re-execution are addressed
-in sec.~6, the boundaries of the current system
-in sec.~7, the symbol and construct
-tables in sec.~9, and full source details in
-sec.~10. Read in this order, the manuscript moves from
-why a standard notation is needed, through how GNN realizes it across
-model kinds, to the scoped evidence available for the notation and its
-implementations.
+\begin{frame}[allowframebreaks]{Contributions and routes through the
+evidence}
+\protect\phantomsection\label{contributions-and-routes-through-the-evidence}
+We connect the two sensor examples to a single filtering identity in
+sec.~3. The examples lead to different
+diagnostics, including axis order, covariance propagation and
+observability. The discussion of action separately identifies the
+arguments of variational, expected and generalized free energy. The
+symbol tables in sec.~9 distinguish repeated
+names across model families.
+
+For implementers, sec.~4 follows the written model
+through the 25 pipeline steps, including backend selection and the
+limits of automated translation. sec.~5 and
+sec.~6 distinguish source identity, preserved
+semantics and numerical agreement. sec.~7
+proposes tests for richer dynamics. The supplement sec.~8.3
+gives independent calculations for the opening figures so that readers
+can check the scientific argument without running a simulation
+framework.
 \end{frame}
 
 \end{document}

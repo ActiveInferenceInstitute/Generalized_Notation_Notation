@@ -1,54 +1,69 @@
 \babel@toc {english}{}\relax
 \contentsline {section}{\numberline {1}Abstract}{7}{section.1}%
-\contentsline {section}{\numberline {2}Introduction}{8}{section.2}%
-\contentsline {subsection}{\numberline {2.1}Motivation}{8}{subsection.2.1}%
-\contentsline {subsection}{\numberline {2.2}The GNN Approach}{8}{subsection.2.2}%
-\contentsline {subsection}{\numberline {2.3}Contributions}{8}{subsection.2.3}%
-\contentsline {subsection}{\numberline {2.4}Reader Orientation}{9}{subsection.2.4}%
-\contentsline {section}{\numberline {3}System Context}{10}{section.3}%
-\contentsline {subsection}{\numberline {3.1}The GNN Language}{10}{subsection.3.1}%
-\contentsline {subsection}{\numberline {3.2}Model Kinds}{10}{subsection.3.2}%
-\contentsline {subsubsection}{\numberline {3.2.1}The Discrete Categorical Kind}{11}{subsubsection.3.2.1}%
-\contentsline {subsubsection}{\numberline {3.2.2}Three distinct free energy functionals}{12}{subsubsection.3.2.2}%
-\contentsline {subsubsection}{\numberline {3.2.3}The Continuous Linear-Gaussian Kind}{12}{subsubsection.3.2.3}%
-\contentsline {subsubsection}{\numberline {3.2.4}Multi-Agent, Hierarchical, and Structural Kinds}{13}{subsubsection.3.2.4}%
-\contentsline {subsubsection}{\numberline {3.2.5}Reading Exemplars by Kind}{13}{subsubsection.3.2.5}%
-\contentsline {subsubsection}{\numberline {3.2.6}What the Kind Classification Governs}{14}{subsubsection.3.2.6}%
-\contentsline {subsection}{\numberline {3.3}The Processing Pipeline}{14}{subsection.3.3}%
-\contentsline {subsection}{\numberline {3.4}The Triple Play}{15}{subsection.3.4}%
-\contentsline {section}{\numberline {4}Methods}{18}{section.4}%
-\contentsline {subsection}{\numberline {4.1}Parsing and Multi-Format Export}{18}{subsection.4.1}%
+\contentsline {section}{\numberline {2}What a state-space specification must preserve}{8}{section.2}%
+\contentsline {subsection}{\numberline {2.1}When two explanations predict the same reading}{8}{subsection.2.1}%
+\contentsline {subsection}{\numberline {2.2}From latent processes to decisions}{8}{subsection.2.2}%
+\contentsline {subsection}{\numberline {2.3}How notation, graphs and programs divide the work}{8}{subsection.2.3}%
+\contentsline {subsection}{\numberline {2.4}Contributions and routes through the evidence}{8}{subsection.2.4}%
+\contentsline {section}{\numberline {3}State-space laws, Bayesian inference and control}{9}{section.3}%
+\contentsline {subsection}{\numberline {3.1}What the model declares and what the analyst asks}{9}{subsection.3.1}%
+\contentsline {subsection}{\numberline {3.2}Prediction, filtering and smoothing on one time axis}{9}{subsection.3.2}%
+\contentsline {subsection}{\numberline {3.3}How declarations determine model kinds}{9}{subsection.3.3}%
+\contentsline {subsubsection}{\numberline {3.3.1}Continuous states observed at discrete times}{10}{subsubsection.3.3.1}%
+\contentsline {subsubsection}{\numberline {3.3.2}How one reading reshapes uncertainty}{10}{subsubsection.3.3.2}%
+\contentsline {subsubsection}{\numberline {3.3.3}How time makes a hidden direction observable}{11}{subsubsection.3.3.3}%
+\contentsline {subsubsection}{\numberline {3.3.4}Finite states with and without a decision problem}{11}{subsubsection.3.3.4}%
+\contentsline {subsubsection}{\numberline {3.3.5}What is varied, predicted or preferred?}{12}{subsubsection.3.3.5}%
+\contentsline {subsubsection}{\numberline {3.3.6}When two future contributions coincide}{13}{subsubsection.3.3.6}%
+\contentsline {subsubsection}{\numberline {3.3.7}Composing agents, levels and factors}{13}{subsubsection.3.3.7}%
+\contentsline {subsubsection}{\numberline {3.3.8}How to recognise the model in a file}{14}{subsubsection.3.3.8}%
+\contentsline {subsubsection}{\numberline {3.3.9}What classification licenses a backend to do}{14}{subsubsection.3.3.9}%
+\contentsline {subsection}{\numberline {3.4}Dependencies between processing steps}{15}{subsection.3.4}%
+\contentsline {subsection}{\numberline {3.5}The Triple Play links text, graphics and executable programs}{16}{subsection.3.5}%
+\contentsline {section}{\numberline {4}From written assumptions to executable models}{18}{section.4}%
+\contentsline {subsection}{\numberline {4.1}Parsing declarations and checking exported representations}{18}{subsection.4.1}%
 \contentsline {subsubsection}{\numberline {4.1.1}What a round trip can conceal}{18}{subsubsection.4.1.1}%
-\contentsline {subsection}{\numberline {4.2}Type Checking and Validation}{18}{subsection.4.2}%
-\contentsline {subsection}{\numberline {4.3}Rendering to Multiple Backends}{19}{subsection.4.3}%
-\contentsline {subsubsection}{\numberline {4.3.1}Rendering by Model Kind}{19}{subsubsection.4.3.1}%
+\contentsline {subsection}{\numberline {4.2}Validating shapes, axis order and covariance assumptions}{18}{subsection.4.2}%
+\contentsline {subsection}{\numberline {4.3}How renderers translate a model into backend code}{19}{subsection.4.3}%
+\contentsline {subsubsection}{\numberline {4.3.1}Matching a declared composition to a renderer}{20}{subsubsection.4.3.1}%
 \contentsline {subsubsection}{\numberline {4.3.2}When a recorded choice is evidence}{21}{subsubsection.4.3.2}%
-\contentsline {subsection}{\numberline {4.4}Execution}{21}{subsection.4.4}%
-\contentsline {subsubsection}{\numberline {4.4.1}Executing by Model Kind}{21}{subsubsection.4.4.1}%
-\contentsline {subsection}{\numberline {4.5}Long-Running Orchestration Contracts}{22}{subsection.4.5}%
-\contentsline {subsection}{\numberline {4.6}Analysis, Visualization, and Reporting}{22}{subsection.4.6}%
-\contentsline {subsection}{\numberline {4.7}Reproducibility and Auto-Injection}{22}{subsection.4.7}%
-\contentsline {subsubsection}{\numberline {4.7.1}Bounded file processing}{24}{subsubsection.4.7.1}%
-\contentsline {section}{\numberline {5}Artifacts and Evidence}{25}{section.5}%
-\contentsline {subsection}{\numberline {5.1}Model-Family Coverage}{25}{subsection.5.1}%
-\contentsline {subsection}{\numberline {5.2}Semantic-Fidelity and Cross-Framework Reliability Gates}{26}{subsection.5.2}%
-\contentsline {subsection}{\numberline {5.3}Source-Preserving LLM Processing}{27}{subsection.5.3}%
-\contentsline {subsection}{\numberline {5.4}Repository Scale}{28}{subsection.5.4}%
-\contentsline {subsection}{\numberline {5.5}Claim Discipline}{28}{subsection.5.5}%
-\contentsline {section}{\numberline {6}Reproducibility}{30}{section.6}%
-\contentsline {subsection}{\numberline {6.1}Pipeline Smoke Run}{30}{subsection.6.1}%
-\contentsline {subsection}{\numberline {6.2}Validation Gates}{30}{subsection.6.2}%
-\contentsline {subsection}{\numberline {6.3}Manuscript Reproducibility}{31}{subsection.6.3}%
-\contentsline {subsection}{\numberline {6.4}Reproducibility Contract}{31}{subsection.6.4}%
-\contentsline {section}{\numberline {7}Limitations and Next Steps}{33}{section.7}%
-\contentsline {subsection}{\numberline {7.1}Current Limitations}{33}{subsection.7.1}%
-\contentsline {subsection}{\numberline {7.2}Next Steps}{33}{subsection.7.2}%
-\contentsline {section}{\numberline {8}Supplemental Source Surface}{35}{section.8}%
-\contentsline {subsection}{\numberline {8.1}Package Boundaries and Downstream Importers}{35}{subsection.8.1}%
-\contentsline {subsection}{\numberline {8.2}Authored Source Versus Generated Output}{36}{subsection.8.2}%
-\contentsline {subsection}{\numberline {8.3}Recomputing the graphical abstracts}{36}{subsection.8.3}%
-\contentsline {section}{\numberline {9}Symbols and Glossary}{38}{section.9}%
-\contentsline {subsection}{\numberline {9.1}Language Constructs}{38}{subsection.9.1}%
-\contentsline {subsection}{\numberline {9.2}Symbols by Model Kind}{39}{subsection.9.2}%
-\contentsline {subsection}{\numberline {9.3}Ontology Bindings and Implementations}{40}{subsection.9.3}%
-\contentsline {section}{\numberline {10}References}{41}{section.10}%
+\contentsline {subsection}{\numberline {4.4}Which models can a runtime execute?}{21}{subsection.4.4}%
+\contentsline {subsubsection}{\numberline {4.4.1}What a runtime receipt can establish}{21}{subsubsection.4.4.1}%
+\contentsline {subsubsection}{\numberline {4.4.2}Comparing a filter with a trajectory sampler}{22}{subsubsection.4.4.2}%
+\contentsline {subsubsection}{\numberline {4.4.3}Changing the observation schedule without changing the process}{22}{subsubsection.4.4.3}%
+\contentsline {subsubsection}{\numberline {4.4.4}What a silent detector reveals about a continuous state}{22}{subsubsection.4.4.4}%
+\contentsline {subsection}{\numberline {4.5}Forecasting a continuous signal through a switching link}{23}{subsection.4.5}%
+\contentsline {subsection}{\numberline {4.6}Recording long runs, checkpoints and recovery}{23}{subsection.4.6}%
+\contentsline {subsection}{\numberline {4.7}Tracing results from execution to report}{23}{subsection.4.7}%
+\contentsline {subsection}{\numberline {4.8}Binding manuscript claims to source revisions}{23}{subsection.4.8}%
+\contentsline {subsubsection}{\numberline {4.8.1}Processing large collections in bounded batches}{25}{subsubsection.4.8.1}%
+\contentsline {section}{\numberline {5}What the implementation evidence establishes}{26}{section.5}%
+\contentsline {subsection}{\numberline {5.1}What can be inferred at a time with no reading?}{26}{subsection.5.1}%
+\contentsline {subsection}{\numberline {5.2}Comparing repeated and complementary measurements}{26}{subsection.5.2}%
+\contentsline {subsection}{\numberline {5.3}Can a correct observation law conceal a forecast error?}{27}{subsection.5.3}%
+\contentsline {subsection}{\numberline {5.4}Where the example library exercises each backend}{28}{subsection.5.4}%
+\contentsline {subsection}{\numberline {5.5}Testing semantic fidelity and numerical agreement}{29}{subsection.5.5}%
+\contentsline {subsection}{\numberline {5.6}Keeping generated commentary separate from source}{31}{subsection.5.6}%
+\contentsline {subsection}{\numberline {5.7}What repository counts measure}{32}{subsection.5.7}%
+\contentsline {subsection}{\numberline {5.8}How to qualify a scientific claim}{32}{subsection.5.8}%
+\contentsline {section}{\numberline {6}Reproducing a model and its published results}{34}{section.6}%
+\contentsline {subsection}{\numberline {6.1}A minimal run from a clean checkout}{34}{subsection.6.1}%
+\contentsline {subsection}{\numberline {6.2}Checking declarations, translations and execution}{35}{subsection.6.2}%
+\contentsline {subsection}{\numberline {6.3}Rebuilding the manuscript from a recorded revision}{35}{subsection.6.3}%
+\contentsline {subsection}{\numberline {6.4}What to preserve with a reported result}{36}{subsection.6.4}%
+\contentsline {section}{\numberline {7}Limits of the implementation and research directions}{37}{section.7}%
+\contentsline {subsection}{\numberline {7.1}Where comparisons remain incomplete}{37}{subsection.7.1}%
+\contentsline {subsection}{\numberline {7.2}What a new model family must demonstrate}{37}{subsection.7.2}%
+\contentsline {subsubsection}{\numberline {7.2.1}Nonlinear sensors and particle approximations}{38}{subsubsection.7.2.1}%
+\contentsline {subsubsection}{\numberline {7.2.2}Switching dynamics and coupled latent processes}{38}{subsubsection.7.2.2}%
+\contentsline {subsubsection}{\numberline {7.2.3}What changes when sampling depends on the state?}{38}{subsubsection.7.2.3}%
+\contentsline {subsubsection}{\numberline {7.2.4}Evidence for a shared implementation}{38}{subsubsection.7.2.4}%
+\contentsline {section}{\numberline {8}Source files and independent calculations}{39}{section.8}%
+\contentsline {subsection}{\numberline {8.1}How packages expose their interfaces}{39}{subsection.8.1}%
+\contentsline {subsection}{\numberline {8.2}Which files a reader should edit}{40}{subsection.8.2}%
+\contentsline {subsection}{\numberline {8.3}Recomputing the graphical abstracts}{40}{subsection.8.3}%
+\contentsline {section}{\numberline {9}Notation across model families and objectives}{43}{section.9}%
+\contentsline {subsection}{\numberline {9.1}How written sections encode a model}{43}{subsection.9.1}%
+\contentsline {subsection}{\numberline {9.2}Distinguishing mathematical roles by context}{44}{subsection.9.2}%
+\contentsline {subsection}{\numberline {9.3}Connecting symbols to ontology terms and software}{45}{subsection.9.3}%
+\contentsline {section}{\numberline {10}References}{46}{section.10}%

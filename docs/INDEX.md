@@ -29,6 +29,8 @@ Open integration work uses the [canonical backlog](../TO-DO.md).
 
 ## Language
 
+- [Choose a state-space model and check its first observation](gnn/state_space_models.md)
+
 - [Examples index (exemplar spec files)](../input/gnn_files/INDEX.md)
 - [GNN documentation hub](gnn/README.md)
 - [GNN overview](gnn/gnn_overview.md)

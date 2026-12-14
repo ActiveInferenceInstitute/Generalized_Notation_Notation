@@ -5,9 +5,8 @@
   <meta name="generator" content="pandoc 3.13" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <meta name="author" content="Daniel Ari Friedman" />
-  <meta name="description" content="A text language and modular processing pipeline for Active Inference generative models" />
-  <title>GeneralizedNotationNotation: A Text Language for Active
-Inference Models</title>
+  <meta name="description" content="From latent dynamics and observation laws to inference and action" />
+  <title>GeneralizedNotationNotation for State-Space Models</title>
   <style>
     /* Default styles provided by pandoc.
     ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -219,34 +218,34 @@ Inference Models</title>
     pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
     }
     code span.al { color: #ff0000; font-weight: bold; } /* Alert */
-    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
-    code span.at { color: #7d9029; } /* Attribute */
-    code span.bn { color: #40a070; } /* BaseN */
-    code span.bu { color: #008000; } /* BuiltIn */
-    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
-    code span.ch { color: #4070a0; } /* Char */
+    code span.an { color: #8f8f8f; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7f7f7f; } /* Attribute */
+    code span.bn { color: #7e7e7e; } /* BaseN */
+    code span.bu { color: #4b4b4b; } /* BuiltIn */
+    code span.cf { color: #454545; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #676767; } /* Char */
     code span.cn { color: #880000; } /* Constant */
-    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
-    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.co { color: #8f8f8f; font-style: italic; } /* Comment */
+    code span.cv { color: #8f8f8f; font-weight: bold; font-style: italic; } /* CommentVar */
     code span.do { color: #ba2121; font-style: italic; } /* Documentation */
-    code span.dt { color: #902000; } /* DataType */
-    code span.dv { color: #40a070; } /* DecVal */
+    code span.dt { color: #3e3e3e; } /* DataType */
+    code span.dv { color: #7e7e7e; } /* DecVal */
     code span.er { color: #ff0000; font-weight: bold; } /* Error */
     code span.ex { } /* Extension */
-    code span.fl { color: #40a070; } /* Float */
-    code span.fu { color: #06287e; } /* Function */
-    code span.im { color: #008000; font-weight: bold; } /* Import */
-    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
-    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.fl { color: #7e7e7e; } /* Float */
+    code span.fu { color: #282828; } /* Function */
+    code span.im { color: #4b4b4b; font-weight: bold; } /* Import */
+    code span.in { color: #8f8f8f; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #454545; font-weight: bold; } /* Keyword */
     code span.op { color: #666666; } /* Operator */
-    code span.ot { color: #007020; } /* Other */
-    code span.pp { color: #bc7a00; } /* Preprocessor */
-    code span.sc { color: #4070a0; } /* SpecialChar */
-    code span.ss { color: #bb6688; } /* SpecialString */
-    code span.st { color: #4070a0; } /* String */
-    code span.va { color: #19177c; } /* Variable */
-    code span.vs { color: #4070a0; } /* VerbatimString */
-    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+    code span.ot { color: #454545; } /* Other */
+    code span.pp { color: #808080; } /* Preprocessor */
+    code span.sc { color: #676767; } /* SpecialChar */
+    code span.ss { color: #838383; } /* SpecialString */
+    code span.st { color: #676767; } /* String */
+    code span.va { color: #232323; } /* Variable */
+    code span.vs { color: #676767; } /* VerbatimString */
+    code span.wa { color: #8f8f8f; font-weight: bold; font-style: italic; } /* Warning */
     /* CSS for citations */
     div.csl-bib-body { }
     div.csl-entry {
@@ -400,19 +399,19 @@ window.MathJax.startup = Object.assign({}, window.MathJax.startup, {
 
 <style>
 :root {
-  --brand-1: #5b6ee0;
+  --brand-1: #a71313;
   --web-bg: #f8f8f8;
   --web-surface: #ffffff;
-  --web-text: #2c3e50;
-  --web-border: #bdc3c7;
+  --web-text: #222222;
+  --web-border: #cccccc;
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --brand-1: #7e8ce8;
-    --web-bg: #0f1420;
-    --web-surface: #161c2b;
-    --web-text: #e6eaf2;
-    --web-border: #2a3447;
+    --brand-1: #ff9999;
+    --web-bg: #101010;
+    --web-surface: #181818;
+    --web-text: #eeeeee;
+    --web-border: #343434;
   }
 }
 .theorem-box {
@@ -444,7 +443,7 @@ pre {
 }
 pre code { overflow-wrap: inherit; white-space: inherit; word-break: inherit; }
 div.sourceCode { max-width: 100%; overflow: visible; }
-pre.sourceCode { background: #2c3e50; color: #ecf0f1; }
+pre.sourceCode { background: #222222; color: #efefef; }
 pre.sourceCode code,
 pre.sourceCode code span { color: inherit; }
 pre > code.sourceCode { white-space: pre-wrap; }
@@ -547,14 +546,14 @@ figcaption {
 }
 
 h1, h2, h3, h4, h5, h6 {
-  color: #2c3e50;
-  border-bottom: 2px solid #3498db;
+  color: #222222;
+  border-bottom: 2px solid #ab1515;
   padding-bottom: 5px;
   overflow-wrap: anywhere;
 }
 
 code {
-  background-color: #ecf0f1;
+  background-color: #efefef;
   padding: 2px 4px;
   border-radius: 3px;
   font-family: 'Liberation Mono', 'Courier New', monospace;
@@ -563,8 +562,8 @@ code {
 }
 
 pre {
-  background-color: #2c3e50;
-  color: #ecf0f1;
+  background-color: #222222;
+  color: #efefef;
   padding: 15px;
   border-radius: 5px;
   max-width: 100%;
@@ -589,8 +588,8 @@ div.sourceCode {
 }
 
 pre.sourceCode {
-  background: #2c3e50;
-  color: #ecf0f1;
+  background: #222222;
+  color: #efefef;
 }
 
 pre.sourceCode code,
@@ -624,7 +623,7 @@ table {
 }
 
 .table-scroll:focus-visible {
-  outline: 3px solid #1f6f8b;
+  outline: 3px solid #911111;
   outline-offset: 3px;
 }
 
@@ -641,13 +640,13 @@ figure {
 }
 
 th, td {
-  border: 1px solid #bdc3c7;
+  border: 1px solid #cccccc;
   padding: 8px;
   text-align: left;
 }
 
 th {
-  background-color: #1f6f8b;
+  background-color: #911111;
   color: white;
 }
 
@@ -663,7 +662,7 @@ th code {
 img {
   max-width: 100%;
   height: auto;
-  border: 1px solid #bdc3c7;
+  border: 1px solid #cccccc;
   border-radius: 5px;
   margin: 20px 0;
   display: block;
@@ -688,12 +687,12 @@ a:hover {
 }
 
 a:focus-visible {
-  outline: 3px solid #1f6f8b;
+  outline: 3px solid #911111;
   outline-offset: 3px;
 }
 
 .toc {
-  background-color: #ecf0f1;
+  background-color: #efefef;
   padding: 20px;
   border-radius: 5px;
   margin-bottom: 30px;
@@ -742,7 +741,7 @@ mjx-container[display="true"] {
 .figure img {
   max-width: 100%;
   height: auto;
-  border: 2px solid #3498db;
+  border: 2px solid #ab1515;
   border-radius: 8px;
   box-shadow: 0 4px 8px rgba(0,0,0,0.1);
 }
@@ -763,7 +762,7 @@ mjx-container[display="true"] {
 }
 
 .figure-full-size-label {
-  color: #1f6f8b;
+  color: #911111;
   display: inline-block;
   font-family: sans-serif;
   font-size: 0.875rem;
@@ -774,7 +773,7 @@ mjx-container[display="true"] {
 }
 
 .figure-full-size-link:focus-visible {
-  outline: 3px solid #1f6f8b;
+  outline: 3px solid #911111;
   outline-offset: 4px;
 }
 
@@ -792,7 +791,7 @@ mjx-container[display="true"] {
 
 .figure-caption {
   font-style: italic;
-  color: #4b5563;
+  color: #545454;
   margin-top: 10px;
   text-align: center;
 }
@@ -810,7 +809,8 @@ mjx-container[display="true"] {
 <a class="skip-link" href="#main-content">Skip to main content</a>
 <main id="main-content" tabindex="-1">
 <h1 data-number="6" id="sec:reproducibility"><span
-class="header-section-number">6</span> Reproducibility</h1>
+class="header-section-number">6</span> Reproducing a model and its
+published results</h1>
 <p>Reproducibility in GNN is a source- and run-binding contract across
 the 0–24 processing steps. Fixed-source parsing and token production are
 distinct from stochastic inference, dependency provisioning, and
@@ -819,24 +819,35 @@ the selected inputs, configuration, source revision, dependencies,
 dtype, seed, and retained command and artifact receipts. The commands
 below reproduce the pipeline, the validation gates, and the manuscript
 from clean checkouts of GNN and its render template.</p>
-<h2 data-number="6.1" id="pipeline-smoke-run"><span
-class="header-section-number">6.1</span> Pipeline Smoke Run</h2>
+<p>Reproduction starts by deciding what should agree. For the opening
+pages, preserve the text files, parser revision, chosen reading,
+numerical precision and figure sources. For an experiment, also preserve
+the observations, model parameters, random streams and inference
+settings <span class="citation" data-cites="wilson2017">(<a
+href="index.html#ref-wilson2017" role="doc-biblioref">Wilson et al.
+2017</a>)</span>. When comparing versions, run the same fixed fixture
+first under the recorded dependencies and then under the candidate
+dependencies. Attribute any difference to the first stage at which a
+recorded intermediate changes.</p>
+<h2 data-number="6.1" id="a-minimal-run-from-a-clean-checkout"><span
+class="header-section-number">6.1</span> A minimal run from a clean
+checkout</h2>
 <p>A bounded smoke run parses and validates the discrete examples. From
 the GNN checkout, install the locked development environment and select
 the parsing, type-checking, and validation stages:</p>
-<div class="sourceCode" id="cb1"><pre
-class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> sync <span class="at">--frozen</span> <span class="at">--extra</span> dev</span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run <span class="at">--frozen</span> <span class="at">--no-sync</span> python src/gnn/main.py <span class="dt">\</span></span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">--target-dir</span> input/gnn_files/discrete <span class="dt">\</span></span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">--output-dir</span> <span class="st">&quot;</span><span class="va">$(</span><span class="fu">mktemp</span> <span class="at">-d</span><span class="va">)</span><span class="st">&quot;</span> <span class="at">--only-steps</span> 3,5,6 <span class="at">--skip-llm</span></span></code></pre></div>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> sync <span class="at">--frozen</span> <span class="at">--extra</span> dev</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run <span class="at">--frozen</span> <span class="at">--no-sync</span> python src/gnn/main.py <span class="dt">\</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">--target-dir</span> input/gnn_files/discrete <span class="dt">\</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">--output-dir</span> <span class="st">&quot;</span><span class="va">$(</span><span class="fu">mktemp</span> <span class="at">-d</span><span class="va">)</span><span class="st">&quot;</span> <span class="at">--only-steps</span> 3,5,6 <span class="at">--skip-llm</span></span></code></pre></div>
 <p>For pipeline-wide coverage, omit the step selection. The broader
 command includes setup, tests, and any admitted rendering and
 execution:</p>
-<div class="sourceCode" id="cb2"><pre
-class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run <span class="at">--frozen</span> <span class="at">--no-sync</span> python src/gnn/main.py <span class="dt">\</span></span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">--target-dir</span> input/gnn_files/discrete <span class="dt">\</span></span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">--output-dir</span> /tmp/gnn-smoke <span class="dt">\</span></span>
-<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">--skip-llm</span></span></code></pre></div>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run <span class="at">--frozen</span> <span class="at">--no-sync</span> python src/gnn/main.py <span class="dt">\</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">--target-dir</span> input/gnn_files/discrete <span class="dt">\</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">--output-dir</span> /tmp/gnn-smoke <span class="dt">\</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">--skip-llm</span></span></code></pre></div>
 <p>The pipeline writes artifacts under the chosen output directory. The
 <code>--skip-llm</code> flag skips LLM processing and selects rule-based
 intelligent analysis. Setup and optional backend tools can still use the
@@ -853,11 +864,11 @@ every registered family.</p>
 continuous linear-Gaussian kind smoke-runs the same way, and the
 contrast between the two runs is itself a check of the per-kind
 contract:</p>
-<div class="sourceCode" id="cb3"><pre
-class="sourceCode bash"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run <span class="at">--frozen</span> <span class="at">--no-sync</span> python src/gnn/main.py <span class="dt">\</span></span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">--target-dir</span> input/gnn_files/continuous <span class="dt">\</span></span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">--output-dir</span> /tmp/gnn-smoke-continuous <span class="dt">\</span></span>
-<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">--skip-llm</span></span></code></pre></div>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run <span class="at">--frozen</span> <span class="at">--no-sync</span> python src/gnn/main.py <span class="dt">\</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">--target-dir</span> input/gnn_files/continuous <span class="dt">\</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">--output-dir</span> /tmp/gnn-smoke-continuous <span class="dt">\</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">--skip-llm</span></span></code></pre></div>
 <p>This selects the continuous specifications for the same pipeline.
 Admitted, ready continuous-capable lanes can render and execute
 filtering (and, for the closed-loop exemplar, belief-steering) programs;
@@ -866,21 +877,73 @@ readiness and budget failures retain their own outcomes. A reader
 comparing the two receipts sees the kind taxonomy behaving as described
 in sec. <a href="manuscript__02_system_context.html#sec:system_context">3</a>: same pipeline, same steps,
 per-kind rendering and execution reach.</p>
-<h2 data-number="6.2" id="validation-gates"><span
-class="header-section-number">6.2</span> Validation Gates</h2>
+<p><strong>Replaying the irregular observation example</strong></p>
+<p>The calculation in sec. <a href="manuscript__04_artifacts_and_evidence.html#sec:missing_reading">5.1</a> uses
+the analysis module <code>src/gnn/analysis/linear_diffusion.py</code>.
+With SciPy installed in the development environment, run</p>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run <span class="at">--frozen</span> <span class="at">--no-sync</span> python <span class="at">-m</span> pytest tests/analysis/test_linear_diffusion.py <span class="at">-q</span></span></code></pre></div>
+<p>The accompanying guide
+<code>docs/gnn/advanced/irregular_sampling.md</code> gives the inputs
+and the expected scalar update. The interactive example in the same
+directory evaluates the closed form. Vary the sign of the final reading
+and check that the smoothed mean changes sign while its variance stays
+fixed.</p>
+<p><strong>Checking the forecast as well as the
+observations</strong></p>
+<p>For sec. <a href="manuscript__04_artifacts_and_evidence.html#sec:clocked_forecast">5.3</a>, run</p>
+<div class="sourceCode" id="cb6"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run <span class="at">--frozen</span> <span class="at">--no-sync</span> python <span class="at">-m</span> pytest tests/analysis/test_clocked_detector.py <span class="at">-q</span></span></code></pre></div>
+<p>The test integrates over the middle Gaussian value and compares the
+resulting joint law with eq. <a href="manuscript__03_methods.html#eq:clocked_signs">22</a>. It
+parses the finite model in
+<code>docs/gnn/advanced/clocked_projection.md</code> and checks every
+conditional forecast. A separate comparison verifies eq. <a
+href="manuscript__04_artifacts_and_evidence.html#eq:clocked_tv">29</a>. The private clock section carries the
+schedule as data for this example. The format checks compare selected
+mathematical fields and extension text. They leave raw formatting and
+full document identity outside the claim.</p>
+<p><strong>Reproducing the threshold and sensor-choice
+experiments</strong></p>
+<p>The calculations in sec. <a href="manuscript__03_methods.html#sec:threshold_detector">4.4.4</a>
+and sec. <a href="manuscript__04_artifacts_and_evidence.html#sec:sign_plans">5.2</a> use explicit inputs to the
+analysis module <code>threshold_sensor.py</code>. Run the following from
+the repository root.</p>
+<div class="sourceCode" id="cb7"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run <span class="at">--frozen</span> <span class="at">--no-sync</span> python <span class="at">-m</span> pytest <span class="dt">\</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>    tests/analysis/test_threshold_sensor.py <span class="dt">\</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>    tests/analysis/test_sign_projection.py <span class="at">-q</span></span></code></pre></div>
+<p>The tests integrate the continuous likelihood against the forecast
+and independently integrate the conditional report probabilities for
+correlated sensors. They check the crossing by bracketing it, test
+perfectly shared errors and compare the modal sequence to the
+first-action probabilities. The guide
+<code>docs/gnn/advanced/threshold_observations.md</code> includes a
+Python replay. Open the adjacent HTML file offline to vary delivery
+loss, correlation and precision. The continuous experiments use explicit
+parameters outside the parser. The finite models in the same directory
+pass through the strict GNN extractor. The projection test resolves each
+variable’s ontology identifier, checks the source of every matrix and
+evaluates eq. <a href="manuscript__04_artifacts_and_evidence.html#eq:sign_risk">28</a>. This test covers
+extraction and the mathematical calculation. Execution by generated
+programs requires separate evidence.</p>
+<h2 data-number="6.2"
+id="checking-declarations-translations-and-execution"><span
+class="header-section-number">6.2</span> Checking declarations,
+translations and execution</h2>
 <p>GNN provides strict gates with distinct verification scopes. The
 model-family acceptance gate runs the selected manifest families and
 evaluates their declared acceptance profiles; its receipt must record
 actual execution, unsupported and skipped work, and failures:</p>
-<div class="sourceCode" id="cb4"><pre
-class="sourceCode bash"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run python scripts/run_model_family_acceptance.py <span class="dt">\</span></span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">--manifest</span> input/model_family_manifest.json <span class="dt">\</span></span>
-<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">--output-dir</span> output/model_family_acceptance <span class="at">--strict</span></span></code></pre></div>
+<div class="sourceCode" id="cb8"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run python scripts/run_model_family_acceptance.py <span class="dt">\</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">--manifest</span> input/model_family_manifest.json <span class="dt">\</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">--output-dir</span> output/model_family_acceptance <span class="at">--strict</span></span></code></pre></div>
 <p>The following checks isolate representation errors before running an
 inference backend.</p>
-<div class="sourceCode" id="cb5"><pre
-class="sourceCode bash"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run python <span class="at">-m</span> pytest <span class="at">-q</span> tests/parsers/test_formal_serializer_shapes.py <span class="dt">\</span></span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>  tests/gnn/test_matrix_literal.py tests/parsers/test_markdown_section_headings.py</span></code></pre></div>
+<div class="sourceCode" id="cb9"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run python <span class="at">-m</span> pytest <span class="at">-q</span> tests/parsers/test_formal_serializer_shapes.py <span class="dt">\</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>  tests/gnn/test_matrix_literal.py tests/parsers/test_markdown_section_headings.py</span></code></pre></div>
 <p>The first suite inspects declarations, recovers the model and checks
 format detection without a filename extension. The matrix suite compares
 numeric arrays across readers using the same example files. Its small
@@ -897,13 +960,13 @@ ActiveInference.jl, DisCoPy) — refusing any framework outside that set —
 and records explicit compatible and unsupported statuses rather than
 silently degrading. Both write their ledgers to an output directory of
 your choosing:</p>
-<div class="sourceCode" id="cb6"><pre
-class="sourceCode bash"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run python scripts/run_semantic_fidelity_gate.py <span class="dt">\</span></span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">--manifest</span> input/model_family_manifest.json <span class="dt">\</span></span>
-<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">--output-dir</span> output/semantic_fidelity <span class="at">--strict</span></span>
-<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run python scripts/run_cross_framework_reliability.py <span class="dt">\</span></span>
-<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">--manifest</span> input/model_family_manifest.json <span class="dt">\</span></span>
-<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">--output-dir</span> output/cross_framework <span class="at">--strict</span></span></code></pre></div>
+<div class="sourceCode" id="cb10"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run python scripts/run_semantic_fidelity_gate.py <span class="dt">\</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">--manifest</span> input/model_family_manifest.json <span class="dt">\</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">--output-dir</span> output/semantic_fidelity <span class="at">--strict</span></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run python scripts/run_cross_framework_reliability.py <span class="dt">\</span></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">--manifest</span> input/model_family_manifest.json <span class="dt">\</span></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">--output-dir</span> output/cross_framework <span class="at">--strict</span></span></code></pre></div>
 <p>Under <code>--strict</code>, required mismatches make these gates
 exit non-zero, so these commands double as assertions in an automated
 reproduction run. Code-quality reproducibility is enforced separately
@@ -911,8 +974,10 @@ through the developer command reference: <code>just lint</code> runs the
 Ruff linter over <code>src</code> and <code>scripts</code>, and the
 broader <code>just quality</code> recipe chains formatting, terminology,
 documentation, type, and security checks for a full pre-commit gate.</p>
-<h2 data-number="6.3" id="manuscript-reproducibility"><span
-class="header-section-number">6.3</span> Manuscript Reproducibility</h2>
+<h2 data-number="6.3"
+id="rebuilding-the-manuscript-from-a-recorded-revision"><span
+class="header-section-number">6.3</span> Rebuilding the manuscript from
+a recorded revision</h2>
 <p>The producer derives repository counts and capability claims from
 tracked files at the current commit. It writes the token map and table
 claim ledger under <code>output/data/</code>. The template invokes that
@@ -920,9 +985,9 @@ producer and hydrates the manuscript into
 <code>output/manuscript/</code>. From the GNN checkout, check the
 existing publication custody before rebuilding and regenerate the
 figures:</p>
-<div class="sourceCode" id="cb7"><pre
-class="sourceCode bash"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run <span class="at">--frozen</span> <span class="at">--no-sync</span> python scripts/z_verify_fresh_render.py <span class="at">--committed-only</span></span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run <span class="at">--frozen</span> <span class="at">--no-sync</span> python <span class="at">-m</span> scripts.manuscript_build_figures</span></code></pre></div>
+<div class="sourceCode" id="cb11"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run <span class="at">--frozen</span> <span class="at">--no-sync</span> python scripts/z_verify_fresh_render.py <span class="at">--committed-only</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run <span class="at">--frozen</span> <span class="at">--no-sync</span> python <span class="at">-m</span> scripts.manuscript_build_figures</span></code></pre></div>
 <p>Use the template revision declared in
 <code>docs/releases/receipts/manuscript_render_manifest.json</code> to
 reproduce the publication. From a separate checkout of the template
@@ -930,32 +995,32 @@ containing this repository as a real directory at
 <code>projects/active/GeneralizedNotationNotation</code>, export the
 measured template revision and build epoch and render the PDF, HTML, and
 slide decks:</p>
-<div class="sourceCode" id="cb8"><pre
-class="sourceCode bash"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">GNN_TEMPLATE_REVISION</span><span class="op">=</span><span class="st">&quot;</span><span class="va">$(</span><span class="fu">git</span> rev-parse HEAD<span class="va">)</span><span class="st">&quot;</span></span>
-<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">SOURCE_DATE_EPOCH</span><span class="op">=</span><span class="st">&quot;</span><span class="va">$(</span><span class="fu">git</span> log <span class="at">-1</span> <span class="at">--format</span><span class="op">=</span>%ct<span class="va">)</span><span class="st">&quot;</span></span>
-<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> sync <span class="at">--frozen</span></span>
-<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run <span class="at">--frozen</span> <span class="at">--no-sync</span> python scripts/pipeline/stage_03_render.py <span class="dt">\</span></span>
-<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">--project</span> GeneralizedNotationNotation</span></code></pre></div>
+<div class="sourceCode" id="cb12"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">GNN_TEMPLATE_REVISION</span><span class="op">=</span><span class="st">&quot;</span><span class="va">$(</span><span class="fu">git</span> rev-parse HEAD<span class="va">)</span><span class="st">&quot;</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">SOURCE_DATE_EPOCH</span><span class="op">=</span><span class="st">&quot;</span><span class="va">$(</span><span class="fu">git</span> log <span class="at">-1</span> <span class="at">--format</span><span class="op">=</span>%ct<span class="va">)</span><span class="st">&quot;</span></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> sync <span class="at">--frozen</span></span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run <span class="at">--frozen</span> <span class="at">--no-sync</span> python scripts/pipeline/stage_03_render.py <span class="dt">\</span></span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">--project</span> GeneralizedNotationNotation</span></code></pre></div>
 <p>From the GNN checkout, prepare the rendered evidence by removing
 personal path prefixes:</p>
-<div class="sourceCode" id="cb9"><pre
-class="sourceCode bash"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run <span class="at">--frozen</span> <span class="at">--no-sync</span> python scripts/z_record_manuscript_render_manifest.py <span class="at">--prepare</span></span></code></pre></div>
+<div class="sourceCode" id="cb13"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run <span class="at">--frozen</span> <span class="at">--no-sync</span> python scripts/z_record_manuscript_render_manifest.py <span class="at">--prepare</span></span></code></pre></div>
 <p>From the same template root, validate the publication and write the
 Stage 04 reports:</p>
-<div class="sourceCode" id="cb10"><pre
-class="sourceCode bash"><code class="sourceCode bash"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run <span class="at">--frozen</span> <span class="at">--no-sync</span> python scripts/pipeline/stage_04_validate.py <span class="dt">\</span></span>
-<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">--project</span> GeneralizedNotationNotation</span></code></pre></div>
+<div class="sourceCode" id="cb14"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run <span class="at">--frozen</span> <span class="at">--no-sync</span> python scripts/pipeline/stage_04_validate.py <span class="dt">\</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">--project</span> GeneralizedNotationNotation</span></code></pre></div>
 <p>The validation stage checks the rendered outputs and their evidence,
 including the generated tables and their claims. From the GNN checkout,
 compare the fresh evidence with the existing custody manifest:</p>
-<div class="sourceCode" id="cb11"><pre
-class="sourceCode bash"><code class="sourceCode bash"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run <span class="at">--frozen</span> <span class="at">--no-sync</span> python scripts/z_verify_fresh_render.py</span></code></pre></div>
+<div class="sourceCode" id="cb15"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run <span class="at">--frozen</span> <span class="at">--no-sync</span> python scripts/z_verify_fresh_render.py</span></code></pre></div>
 <p>For an intentional source or template update, run the rendering and
 validation commands and explicitly record the renewed custody manifest
 from the project checkout:</p>
-<div class="sourceCode" id="cb12"><pre
-class="sourceCode bash"><code class="sourceCode bash"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run <span class="at">--frozen</span> <span class="at">--no-sync</span> python scripts/z_record_manuscript_render_manifest.py</span>
-<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run <span class="at">--frozen</span> <span class="at">--no-sync</span> python scripts/z_verify_fresh_render.py <span class="at">--committed-only</span></span></code></pre></div>
+<div class="sourceCode" id="cb16"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run <span class="at">--frozen</span> <span class="at">--no-sync</span> python scripts/z_record_manuscript_render_manifest.py</span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="ex">uv</span> run <span class="at">--frozen</span> <span class="at">--no-sync</span> python scripts/z_verify_fresh_render.py <span class="at">--committed-only</span></span></code></pre></div>
 <p>Commit the manifest with the new publication and Stage 04 evidence.
 The scheduled custody check leaves the baseline manifest intact.</p>
 <p>The render needs a LaTeX installation providing the packages listed
@@ -966,11 +1031,12 @@ failing the build.</p>
 <p>Because the variables file is regenerated before rendering, the
 counts in the rendered PDF track the repository state at the commit
 recorded in <code>output/data/manuscript_variables.json</code>
-(<code>7b21c38ae</code>): a code change that alters, for example, the
-test inventory (790 test files, 8053 test functions) propagates into the
+(<code>7a77b1876</code>): a code change that alters, for example, the
+test inventory (795 test files, 8105 test functions) propagates into the
 prose on the next regeneration without any manual editing.</p>
-<h2 data-number="6.4" id="reproducibility-contract"><span
-class="header-section-number">6.4</span> Reproducibility Contract</h2>
+<h2 data-number="6.4" id="what-to-preserve-with-a-reported-result"><span
+class="header-section-number">6.4</span> What to preserve with a
+reported result</h2>
 <ul>
 <li>Do not cite results that cannot be regenerated or directly traced to
 a command in this repository.</li>
@@ -979,7 +1045,7 @@ manuscript source under <code>docs/manuscript/</code>. Regenerate owned
 build artifacts when their inputs change, and preserve the raw command
 receipts and numerical results needed to substantiate historical
 runs.</li>
-<li>Express every quantitative claim in the prose as a double-brace
+<li>Express generated repository counts in the prose as a double-brace
 <code>{{...}}</code> token substituted by
 <code>scripts/z_generate_manuscript_variables.py</code>, never as a
 hard-coded number.</li>

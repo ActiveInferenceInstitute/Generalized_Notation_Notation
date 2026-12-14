@@ -1,4 +1,4 @@
-"""Generate the landscape plate from the manuscript's static perception model."""
+"""Generate the landscape plate for the state-space manuscript."""
 
 import sys
 from pathlib import Path

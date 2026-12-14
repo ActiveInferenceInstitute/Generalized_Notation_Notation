@@ -73,7 +73,7 @@ def draw_arrow(
     ax: Axes,
     start: tuple[float, float],
     end: tuple[float, float],
-    color: str = "#334155",
+    color: str = "#363636",
 ) -> None:
     """Draw a dark directional arrow between two points."""
     arrow = FancyArrowPatch(
@@ -102,8 +102,8 @@ def main() -> Path:
         11.3,
         5.35,
         boxstyle="round,pad=0.02,rounding_size=0.08",
-        facecolor="#f1f5f9",
-        edgecolor="#0f766e",
+        facecolor="#f6f6f6",
+        edgecolor="#991313",
         linewidth=2.4,
         linestyle="--",
         zorder=1,
@@ -117,7 +117,7 @@ def main() -> Path:
         va="center",
         fontsize=11.5,
         fontweight="bold",
-        color="#0f766e",
+        color="#991313",
         zorder=2,
     )
 
@@ -126,19 +126,19 @@ def main() -> Path:
         (
             2.2,
             "1. Durable\nObservation Streams\n(src/gnn/pipeline/\ndurable_streams.py)",
-            "#1e3a8a",
+            "#131313",
             ["StreamManifest", "ExecutionTrace", "replay"],
         ),
         (
             6.0,
             "2. Resumable\nRun Sessions\n(src/gnn/pipeline/\nrun_session.py)",
-            "#7c3aed",
+            "#505050",
             ["checkpoint", "resume", "status", "safe cleanup"],
         ),
         (
             9.8,
             "3. Auditable\nContainer Plans\n(src/gnn/pipeline/\ncontainer_plan.py)",
-            "#b45309",
+            "#891111",
             ["generate", "static security review", "rollback"],
         ),
     ]
@@ -156,7 +156,7 @@ def main() -> Path:
             1.35,
             title,
             facecolor=color,
-            edgecolor="#0f172a",
+            edgecolor="#131313",
             fontsize=11,
         )
         draw_arrow(ax, (x, header_y - 0.7), (x, stage_top + stage_h / 2 + 0.08))
@@ -169,8 +169,8 @@ def main() -> Path:
                 3.0,
                 stage_h,
                 stage,
-                facecolor="#475569",
-                edgecolor="#0f172a",
+                facecolor="#505050",
+                edgecolor="#131313",
                 fontsize=10.5,
                 textcolor="white",
             )
@@ -187,7 +187,7 @@ def main() -> Path:
         "GNN v3.0.0 — Long-Running Orchestration",
         fontsize=18,
         fontweight="bold",
-        color="#0f172a",
+        color="#131313",
         pad=14,
     )
     ax.text(
@@ -199,7 +199,7 @@ def main() -> Path:
         va="center",
         fontsize=10.5,
         style="italic",
-        color="#334155",
+        color="#363636",
     )
 
     fig.tight_layout()

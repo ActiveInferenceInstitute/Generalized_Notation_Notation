@@ -10,7 +10,7 @@
 
 The JAX submodule focuses on two concrete use cases:
 
-- a **general Active Inference–style model** (standalone JAX script with belief updates and expected free energy);
+- a **general Active Inference–style model** (standalone JAX script with belief updates and a documented action heuristic);
 - a **POMDP solver and a combined hierarchical / multi-agent variant** for richer models.
 
 All public entrypoints live in `jax_renderer.py` and are re-exported by `src/gnn/render/jax/__init__.py`.

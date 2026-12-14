@@ -1,14 +1,19 @@
-# Symbols and Glossary {#sec:symbols_glossary}
+---
+author: "{{GNN_FIRST_AUTHOR}}"
+institute: "{{GNN_AUTHOR_AFFILIATION}}"
+subject: "{{GNN_AUTHOR_AFFILIATION}}"
+---
+
+# Notation across model families and objectives {#sec:symbols_glossary}
 
 This glossary defines the Generalized Notation Notation (GNN) language constructs
 used to specify generative models, together with the Active Inference symbols
 those constructs carry across the model kinds of [@sec:model_kinds]. Definitions
 follow the GNN syntax specification and the exemplar specifications distributed
 with the repository — the discrete POMDP exemplars and the continuous
-linear-Gaussian exemplars alike — and they align with the standard formulations
-of both kinds [@gnn2023; @dacosta2020; @parr2022].
+linear-Gaussian exemplars alike — and they align with finite and continuous formulations [@gnn2023; @dacosta2020; @parr2022; @sarkka2023].
 
-## Language Constructs
+## How written sections encode a model
 
 A GNN file is an ordered, UTF-8 Markdown document whose level-2 headers name
 required and optional sections. The strict schema validator enforces section
@@ -37,7 +42,9 @@ load-bearing sections a parser must recognize; they are catalogued in [@tbl:gnn_
 | `default=…` | A v1.1 declaration hint (`uniform`, `zeros`, `ones`, `eye`, `random`) supplying an initialization for a matrix or vector. |
 : The GNN language constructs a conforming parser must recognize, with the meaning each carries. The first rows are the required sections that pin a model's identity, variables, and factor graph; the optional sections that follow carry parameterization, ontology bindings, timing, equations, and provenance. The operator rows are the connection vocabulary the `Connections` section is written in — directed `A>B`, undirected `A-B`, and their labeled v1.1 forms — and `default=…` supplies initialization hints. Definitions follow the GNN syntax specification and the exemplar specifications under `input/gnn_files`, and the strict schema validator enforces section order and declaration grammar before any downstream step runs. The construct vocabulary is deliberately kind-agnostic: the same `StateSpaceBlock`, `Connections`, and operator syntax declare a discrete categorical model, a continuous linear-Gaussian model, or a composed multi-agent or hierarchical one — what differs between kinds is which matrix names the block declares, as [@tbl:actinf_symbols] details. {#tbl:gnn_constructs}
 
-## Symbols by Model Kind
+## Distinguishing mathematical roles by context
+
+In [@eq:state_space], $z_t$ is a state and $y_t$ a reading. The kernel $K_t$ advances the state and $L_t$ describes the instrument. In [@eq:filter], superscripts $-$ and $+$ mark beliefs before and after the current reading. The observation evidence $Z_t$ is a mass for discrete readings and a density for continuous ones. In [@eq:gaussian_update], $K$ without a time subscript denotes the Kalman gain. The symbol $P$ there is a covariance matrix. In the categorical equations $P(\cdot)$ is a probability law.
 
 The exemplar specifications declare the generative-model components of Active
 Inference, mapping each GNN variable to its probabilistic meaning
@@ -57,8 +64,8 @@ consistency still requires validation when either changes.
 | `C` | Discrete kind: preference vector — log-preferences over observation outcomes that bias the agent toward preferred outcomes ([@eq:preference]). |
 | `D` | Discrete kind: prior vector over initial hidden states ([@eq:prior]). |
 | `E` | Discrete kind: habit vector supplying the prior over candidate policies ([@eq:policy]). |
-| `s` | Discrete kind: current hidden-state distribution; `s_prime` (`s'`) is the next hidden-state distribution. |
-| `o` | Discrete kind: current observation, an integer index over outcome modalities. |
+| `s` | Discrete kind: a state value in the probability equations. A vector of beliefs over these values is a distribution. |
+| `o` | Discrete kind: current observation, an outcome index within a modality. |
 | `π` | Discrete kind: a candidate sequence of actions. Expected free energy and the habit prior determine its weight in the policy posterior ([@eq:policy]). |
 | `u` | Discrete kind: a control action. The policy posterior induces a distribution over the current action. Continuous kind: the control input added to the state each step ([@eq:lgssm_state]). |
 | `F` | Discrete kind: variational free energy, minimized during state inference ([@eq:vfe]) [@friston2010]. Continuous kind: the state-transition matrix of the linear-Gaussian model ([@eq:lgssm_state]). |
@@ -77,7 +84,7 @@ consistency still requires validation when either changes.
 | `control_gain` | Continuous kind: scalar proportional gain $k$ on the belief error in the closed loop ([@eq:closed_loop]). |
 : The Active Inference symbols a GNN specification carries, scoped by model kind and bound to the equation of [@sec:system_context] that fixes each role. Read the discrete-kind rows as the categorical generative-model tensors (likelihood, controlled transitions, log-preferences, prior over initial states, habit prior) with `s`, `o`, `π`, and `u` as the inference variables and `F` and `G` as the two free-energy functionals minimized at [@eq:vfe] and [@eq:efe]; read the continuous-kind rows as the linear-Gaussian parameterization — system matrices, covariances, Gaussian prior, and the optional closed-loop declarations of [@eq:closed_loop]. The rows where one letter carries two kind-scoped readings (`F`, `u`, `t`) are deliberate: the notation reuses a compact alphabet across kinds, and the declared matrix vocabulary of the `StateSpaceBlock` — not the letter alone — is what fixes the reading, which is exactly what the kind classification of [@sec:model_kinds] computes. Use the table as a decoding key when reading a `StateSpaceBlock`: every declared matrix name should map to exactly one kind-scoped row here, and the `## ActInfOntologyAnnotation` bindings described below are what make that mapping machine-checkable downstream. {#tbl:actinf_symbols}
 
-## Ontology Bindings and Implementations
+## Connecting symbols to ontology terms and software
 
 The `## ActInfOntologyAnnotation` section binds each variable to a canonical term
 — `A=LikelihoodMatrix`, `B=TransitionMatrix`, `C=LogPreferenceVector`,

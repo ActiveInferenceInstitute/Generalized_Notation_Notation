@@ -1,0 +1,80 @@
+{
+  "host_baseline": "0db39f7095494b0cfbaabccd80abd433f9043366",
+  "host_repository": "ActiveInferenceInstitute/Generalized_Notation_Notation",
+  "schema": "aii-host-skill-bundle/v1",
+  "selected_ids": [
+    "aii-check-release-compatibility",
+    "aii-compare-inference",
+    "aii-validate-gnn",
+    "aii-validate-gnn-model-record"
+  ],
+  "selection": {
+    "direct_skills": [
+      "aii-check-release-compatibility",
+      "aii-compare-inference",
+      "aii-validate-gnn",
+      "aii-validate-gnn-model-record"
+    ],
+    "prerequisite_skills": [],
+    "repository": "ActiveInferenceInstitute/Generalized_Notation_Notation",
+    "revision": "ea5132424026d2d3659acff06abbc2eba990fb67",
+    "routes": [
+      {
+        "qualification": "pass",
+        "revision": "677207b09f88e02ec843f9927ffb5e037b0b1eaf",
+        "route_id": "gnn-model-record-contract",
+        "run_ids": [
+          "gnn-model-record-installed-wheel"
+        ],
+        "runtime": "local",
+        "skills": [
+          "aii-validate-gnn-model-record"
+        ],
+        "url": "https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/blob/677207b09f88e02ec843f9927ffb5e037b0b1eaf/examples/model_records/incomplete.md"
+      },
+      {
+        "qualification": "pass",
+        "revision": "574a43ed25670d52e1e6c0a8418ab25cb2f47041",
+        "route_id": "gnn-native-transition-axes",
+        "run_ids": [
+          "gnn-transition-axis-parity"
+        ],
+        "runtime": "local",
+        "skills": [
+          "aii-compare-inference"
+        ],
+        "url": "https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/blob/574a43ed25670d52e1e6c0a8418ab25cb2f47041/input/gnn_files/discrete/two_state_bistable.md"
+      },
+      {
+        "qualification": "pass",
+        "revision": "ea5132424026d2d3659acff06abbc2eba990fb67",
+        "route_id": "gnn-strict-parser",
+        "run_ids": [
+          "gnn-strict-validation"
+        ],
+        "runtime": "local",
+        "skills": [
+          "aii-validate-gnn"
+        ],
+        "url": "https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/blob/ea5132424026d2d3659acff06abbc2eba990fb67/docs/quickstart.md"
+      },
+      {
+        "qualification": "reference",
+        "revision": "ea5132424026d2d3659acff06abbc2eba990fb67",
+        "route_id": "repo-622673569",
+        "run_ids": [],
+        "runtime": null,
+        "skills": [
+          "aii-validate-gnn",
+          "aii-check-release-compatibility"
+        ],
+        "url": "https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/blob/ea5132424026d2d3659acff06abbc2eba990fb67/docs/quickstart.md"
+      }
+    ],
+    "url": "https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/blob/ea5132424026d2d3659acff06abbc2eba990fb67/docs/quickstart.md"
+  },
+  "skills_source": {
+    "commit": "bf2042e70430b9ec5787559c7fca26b87d3c15aa",
+    "repository": "ActiveInferenceInstitute/aii-active-inference-skills"
+  }
+}

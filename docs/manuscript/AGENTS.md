@@ -13,7 +13,7 @@ This directory follows the docxology/template manuscript contract:
 
 ## Editing Rules
 
-- Treat this scaffold as an outline until project-specific evidence is bound.
+- Preserve the links between each mathematical example, its parsed source and its independent check. Use black, white and grayscale with red highlights on the cover and four graphical abstracts.
 - Do not fabricate results, benchmark numbers, citations, DOIs, or release claims.
 - Keep project-specific computation in source modules and scripts; keep manuscript files as prose and evidence maps.
 - Prefer explicit paths to source surfaces when describing evidence.
@@ -21,7 +21,7 @@ This directory follows the docxology/template manuscript contract:
 
 ## Current Scope
 
-A standardized text-based language and processing pipeline for Active Inference generative models, transforming specifications into validation, visualization, simulation, and analysis outputs.
+State-space models in GNN, from passive filtering to Active Inference. The [illustrated examples](../development/manuscript_atlas.md) connect binary observations, Gaussian updates and observability.
 
 Evidence boundary: Do not treat root output churn as manuscript evidence until the specific run target and generated artifacts are recorded.
 

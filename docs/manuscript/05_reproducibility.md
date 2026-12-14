@@ -1,8 +1,16 @@
-# Reproducibility {#sec:reproducibility}
+---
+author: "{{GNN_FIRST_AUTHOR}}"
+institute: "{{GNN_AUTHOR_AFFILIATION}}"
+subject: "{{GNN_AUTHOR_AFFILIATION}}"
+---
+
+# Reproducing a model and its published results {#sec:reproducibility}
 
 Reproducibility in GNN is a source- and run-binding contract across the {{GNN_STEP_RANGE}} processing steps. Fixed-source parsing and token production are distinct from stochastic inference, dependency provisioning, and environment-dependent execution. Reproducing a reported outcome requires the selected inputs, configuration, source revision, dependencies, dtype, seed, and retained command and artifact receipts. The commands below reproduce the pipeline, the validation gates, and the manuscript from clean checkouts of GNN and its render template.
 
-## Pipeline Smoke Run
+Reproduction starts by deciding what should agree. For the opening pages, preserve the text files, parser revision, chosen reading, numerical precision and figure sources. For an experiment, also preserve the observations, model parameters, random streams and inference settings [@wilson2017]. When comparing versions, run the same fixed fixture first under the recorded dependencies and then under the candidate dependencies. Attribute any difference to the first stage at which a recorded intermediate changes.
+
+## A minimal run from a clean checkout
 
 A bounded smoke run parses and validates the discrete examples. From the GNN checkout, install the locked development environment and select the parsing, type-checking, and validation stages:
 
@@ -35,7 +43,39 @@ uv run --frozen --no-sync python src/gnn/main.py \
 
 This selects the continuous specifications for the same pipeline. Admitted, ready continuous-capable lanes can render and execute filtering (and, for the closed-loop exemplar, belief-steering) programs; categorical-only targets record `unsupported`, while readiness and budget failures retain their own outcomes. A reader comparing the two receipts sees the kind taxonomy behaving as described in [@sec:system_context]: same pipeline, same steps, per-kind rendering and execution reach.
 
-## Validation Gates
+**Replaying the irregular observation example**
+
+The calculation in [@sec:missing_reading] uses the analysis module `src/gnn/analysis/linear_diffusion.py`. With SciPy installed in the development environment, run
+
+```bash
+uv run --frozen --no-sync python -m pytest tests/analysis/test_linear_diffusion.py -q
+```
+
+The accompanying guide `docs/gnn/advanced/irregular_sampling.md` gives the inputs and the expected scalar update. The interactive example in the same directory evaluates the closed form. Vary the sign of the final reading and check that the smoothed mean changes sign while its variance stays fixed.
+
+**Checking the forecast as well as the observations**
+
+For [@sec:clocked_forecast], run
+
+```bash
+uv run --frozen --no-sync python -m pytest tests/analysis/test_clocked_detector.py -q
+```
+
+The test integrates over the middle Gaussian value and compares the resulting joint law with [@eq:clocked_signs]. It parses the finite model in `docs/gnn/advanced/clocked_projection.md` and checks every conditional forecast. A separate comparison verifies [@eq:clocked_tv]. The private clock section carries the schedule as data for this example. The format checks compare selected mathematical fields and extension text. They leave raw formatting and full document identity outside the claim.
+
+**Reproducing the threshold and sensor-choice experiments**
+
+The calculations in [@sec:threshold_detector] and [@sec:sign_plans] use explicit inputs to the analysis module `threshold_sensor.py`. Run the following from the repository root.
+
+```bash
+uv run --frozen --no-sync python -m pytest \
+    tests/analysis/test_threshold_sensor.py \
+    tests/analysis/test_sign_projection.py -q
+```
+
+The tests integrate the continuous likelihood against the forecast and independently integrate the conditional report probabilities for correlated sensors. They check the crossing by bracketing it, test perfectly shared errors and compare the modal sequence to the first-action probabilities. The guide `docs/gnn/advanced/threshold_observations.md` includes a Python replay. Open the adjacent HTML file offline to vary delivery loss, correlation and precision. The continuous experiments use explicit parameters outside the parser. The finite models in the same directory pass through the strict GNN extractor. The projection test resolves each variable’s ontology identifier, checks the source of every matrix and evaluates [@eq:sign_risk]. This test covers extraction and the mathematical calculation. Execution by generated programs requires separate evidence.
+
+## Checking declarations, translations and execution
 
 GNN provides strict gates with distinct verification scopes. The model-family acceptance gate runs the selected manifest families and evaluates their declared acceptance profiles; its receipt must record actual execution, unsupported and skipped work, and failures:
 
@@ -74,7 +114,7 @@ uv run python scripts/run_cross_framework_reliability.py \
 
 Under `--strict`, required mismatches make these gates exit non-zero, so these commands double as assertions in an automated reproduction run. Code-quality reproducibility is enforced separately through the developer command reference: `just lint` runs the Ruff linter over `src` and `scripts`, and the broader `just quality` recipe chains formatting, terminology, documentation, type, and security checks for a full pre-commit gate.
 
-## Manuscript Reproducibility
+## Rebuilding the manuscript from a recorded revision
 
 The producer derives repository counts and capability claims from tracked files at the current commit. It writes the token map and table claim ledger under `output/data/`. The template invokes that producer and hydrates the manuscript into `output/manuscript/`. From the GNN checkout, check the existing publication custody before rebuilding and regenerate the figures:
 
@@ -125,10 +165,10 @@ The render needs a LaTeX installation providing the packages listed in `docs/man
 
 Because the variables file is regenerated before rendering, the counts in the rendered PDF track the repository state at the commit recorded in `output/data/manuscript_variables.json` (`{{GNN_GIT_COMMIT}}`): a code change that alters, for example, the test inventory ({{GNN_TEST_FILE_COUNT}} test files, {{GNN_TEST_FUNCTION_COUNT}} test functions) propagates into the prose on the next regeneration without any manual editing.
 
-## Reproducibility Contract
+## What to preserve with a reported result
 
 - Do not cite results that cannot be regenerated or directly traced to a command in this repository.
 - Keep generated outputs under `output/` and maintained manuscript source under `docs/manuscript/`. Regenerate owned build artifacts when their inputs change, and preserve the raw command receipts and numerical results needed to substantiate historical runs.
-- Express every quantitative claim in the prose as a double-brace `{{...}}` token substituted by `scripts/z_generate_manuscript_variables.py`, never as a hard-coded number.
+- Express generated repository counts in the prose as a double-brace `{{...}}` token substituted by `scripts/z_generate_manuscript_variables.py`, never as a hard-coded number.
 - Keep private data, credentials, and unpublished sensitive details out of the manuscript and out of version control.
 - Record the exact verification commands — the smoke run, the acceptance and fidelity gates, and `just lint` — before marking this manuscript publication-ready.

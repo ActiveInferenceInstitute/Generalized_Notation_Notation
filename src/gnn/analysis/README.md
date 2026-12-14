@@ -12,6 +12,16 @@ one side is unavailable for alignment; it cannot be silently discarded. Results
 with those optional declarations absent on both sides retain their
 existing admission requirements.
 
+## Linear diffusions and irregular observations
+
+[LinearDiffusion](linear_diffusion.py) samples an explicit continuous generator, filters at irregular times and smooths over a fixed channel mask. The [worked derivation](../../../docs/gnn/advanced/irregular_sampling.md) includes the exact scalar result and a regular-interval conversion through the native GNN extractor. SciPy supplies the matrix exponential on demand. Existing simulation results retain their declared time discretization.
+
+[Comparing two readouts](../../../docs/gnn/advanced/clocked_detector.md#does-the-forecast-change-which-sensor-to-use) shows how reducing a continuous process to a sign chain can change a policy ranking even when both records have the same likelihood.
+
+[Clocked detectors](clocked_detector.py) forecast the joint sign and link state after two records. The [derivation](../../../docs/gnn/advanced/clocked_detector.md) compares a continuous signal with its first-order sign approximation.
+
+[Threshold sensors](threshold_sensor.py) condition a Gaussian forecast on one scheduled binary report and compare two-instrument plans for learning a sign. The [guide](../../../docs/gnn/advanced/threshold_observations.md) separates the two experiments and includes a reproducible comparison.
+
 ## Module Structure
 
 ```

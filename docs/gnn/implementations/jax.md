@@ -1,106 +1,132 @@
-# JAX Framework Implementation
+# JAX filtering, prediction and action scores
 
-> **GNN Integration Layer**: Python / XLA
-> **Framework Base**: `jax` & `jax.numpy`
-> **Simulation Architecture**: Online True POMDP Generative Model
-> **Documentation Version**: 2.0.0
+> Documentation version 2.0.0 · Python / JAX
 
 ## Overview
 
-The Generalized Notation Notation (GNN) pipeline translates theoretical model specifications into heavily optimized, compiled Python code natively utilizing the `jax` ecosystem. As the primary high-performance numerical computing target, JAX serves to evaluate Active Inference mechanics across enormous vector spaces at computational speeds orders of magnitude faster than baseline python execution.
+An observation can change a belief without any decision being made.
+Identify the model family before interpreting a trace. In particular,
+the field named `expected_free_energy` in the generic categorical program
+has its own computational convention. Two models can have identical
+filters yet select opposite actions.
 
-This document details the exact mechanisms through which a GNN JSON specification is extracted, built into a JAX pseudo-Agent node, evaluated continuously within an independent generative POMDP environment, and serialized into high-fidelity telemetry artifacts.
-**Registry capability** (`src/gnn/render/framework_registry.py`): JAX covers both
-model kinds — discrete categorical POMDP specs (A/B/C/D[/E]) and continuous
-linear-Gaussian state-space models (`supports_continuous: True`, dispatched by
-`detect_model_kind`) — and is fully executable (`supports_execution: True`):
-Step 12 runs each generated script via `src/gnn/execute/jax/jax_runner.py`.
+## Architecture and input parameters
 
-## Architecture
+[Step 11 dispatch](../../../src/gnn/render/jax/jax_renderer.py) selects
+a program from the declared model and execution contract. Check
+[backend admission](README.md) first.
 
-The JAX implementation operates entirely on stateless mathematical function transformations:
+| Model | State update | What can be compared |
+| --- | --- | --- |
+| Static categorical | Update the current belief with each reading | Posterior masses, observing the same data in the same order |
+| Passive categorical dynamics | Condition, then apply transition slice zero | Filtered and next predicted masses |
+| Generic categorical decision model | Condition, score each action and propagate the selected transition | Each action score, its convention and its minimizing index |
+| Linear Gaussian | Propagate means and covariances and condition on measurements | Innovations, posterior means and posterior covariances |
 
-1. **Parameter Parsing**: `pomdp_processor.py` (Translating GNN variable states into multidimensional numpy matrices)
-2. **Generative Loop Generation**: `jax_renderer.py` (Building the target python script defining functional state transitions and environmental loops)
-3. **Execution Context**: `jax_runner.py` (Executing the generated python script and managing filesystem persistence)
+Factorized, multi-agent and dedicated POMDP entry points have their own
+contracts. The following score calculation refers specifically to the
+[generic categorical generator](../../../src/gnn/render/jax/jax_model_generator.py).
+The name of the compute backend alone cannot identify an objective.
 
-### Model Initialization & Variable Extraction
+### Read one categorical step in causal order
 
-Unlike object-oriented systems (like PyMDP), JAX initializes parameter matrices universally as immutable `jnp.ndarray` structures stored within a monolithic parameters dictionary `params`.
+Columns of $A$ index hidden states and rows index observations.
+$B_{iju}$ is the chance of arriving at state $i$ from state $j$ under
+action $u$. $D$ is the initial state law. $C$ contains outcome payoffs.
+The initial true state and the agent's initial belief are different
+objects even when they share the same prior.
 
-GNN dynamically calculates explicit dimensional mappings:
+1. Draw a reading from the column of $A$ selected by the true state.
+2. Multiply the agent's incoming belief by the likelihood row for that
+   reading. Normalize to obtain the filtered belief $q$. A zero total
+   mass means this update is undefined.
+3. With decisions enabled, compute $r_u=B_u q$ and $p_u=A r_u$ for
+   each action. Choose the index of the smallest score.
+4. Propagate the environment from its sampled state and the agent from
+   its filtered distribution. The stored belief describes the instant
+   **before** this transition. A static model keeps the updated belief.
+   A passive dynamical model advances without choosing an action.
 
-- **State Space (`num_states`)**: Inferred dynamically from `A_matrix.shape[1]`
-- **Action Space (`num_actions`)**: Inferred dynamically from `B_matrix.shape[2]`
-- **Observation Space (`num_obs`)**: Inferred dynamically from `A_matrix.shape[0]`
+<a id="expected-free-energy-mechanics"></a>
+
+## Which score does the generated program minimize?
+
+The generated function `compute_expected_free_energy` uses the following
+heuristic, written here without its numerical safeguards.
+
+$$
+S(u)=H(p_u)-p_u^\top C+0.1\,D_{\rm KL}(r_u\Vert D).
+$$
+
+The first term is **positive predictive entropy**. Information gain
+would subtract the mean conditional entropy. The second term uses a
+linear payoff. The last term compares predicted state masses with the
+initial state law. The implementation adds $10^{-8}$ inside logarithms
+and omits state terms at or below that threshold. These details matter
+near a zero. A finite score from the regularized calculation cannot
+establish finite mathematical KL for disjoint supports.
+
+For comparison, one expected free energy convention uses a normalized
+preference law $c$ and the observation channel.
+
+$$
+G(u)=D_{\rm KL}(p_u\Vert c)+\sum_s r_u(s)H(A_{\cdot s}).
+$$
+
+Taking $c=\mathrm{softmax}(C)$ is an explicit modelling choice.
+It yields $G(u)=-p_u^\top C+\log\sum_o e^{C_o}-I_{r_u}(X;Y)$.
+The sign of predictive entropy differs between this expression and
+the generated heuristic. The two scores can rank actions differently.
+
+### A two-action check by hand
+
+Let $A$ be the identity, $C=(0,0)$ and $D=(1/2,1/2)$.
+Give every column of $B_0$ the law $(0.9,0.1)$ and every column
+of $B_1$ the law $(0.5,0.5)$. Both forecasts are independent of the
+filtered state. In this example the observation entropy given the state
+is zero and the preference law is uniform.
+
+| Action | Predictive entropy | State KL to D | Generated score S | Risk plus ambiguity G |
+| --- | ---: | ---: | ---: | ---: |
+| 0 | 0.325083 | 0.368064 | **0.361889** | 0.368064 |
+| 1 | 0.693147 | 0 | 0.693147 | **0** |
+
+Entries are rounded to six decimals. Under minimization the generated
+rule selects action 0 and the comparison objective selects action 1.
+A change of objective would change behavior, even with the same random
+seed. Keep the per-action vector, the selected index and the formula
+together when comparing implementations.
+
+### How to check a generated program
+
+After importing `compute_expected_free_energy` and `choose_action` from
+a generated two-state, two-observation, two-action program, run this
+calculation in that program's environment. The transition slices are
+stacked along the last axis.
 
 ```python
-# Functional architecture utilized by GNN to manage stateless execution
+import jax.numpy as jnp
+import numpy as np
+
 params = {
-    "A_matrix": jnp.array(A_matrix),
-    "B_matrix": jnp.array(B_matrix),
-    "C_vector": jnp.array(C_vector),
-    "D_vector": jnp.array(D_vector),
+    "A_matrix": jnp.eye(2),
+    "B_matrix": jnp.stack(
+        [jnp.array([[0.9, 0.9], [0.1, 0.1]]), jnp.full((2, 2), 0.5)],
+        axis=-1,
+    ),
+    "C_vector": jnp.zeros(2),
+    "D_vector": jnp.full(2, 0.5),
 }
+choice, scores = choose_action(params, params["D_vector"])
+np.testing.assert_allclose(scores, [0.361889, 0.693147], atol=1e-6, rtol=0)
+assert int(choice) == 0
 ```
 
-## Perception-Action Loop (The Generative Process)
-
-JAX employs a pseudo-random number generation (PRNG) paradigm requiring explicit random keys (`jax.random.PRNGKey`). Maintaining true causal separation between the environment and the stateless agent functions requires tracking a generative loop managed completely independently of the JAX `belief` array.
-
-1. **Initialize Environmental True State**:
-   The `run_simulation` structure triggers the true environment by splitting the primary sequence key and sampling the Prior definition `D`.
-
-   ```python
-   # Stochastic draw from Prior distribution
-   key, subkey = jax.random.split(key)
-   true_state_idx = jax.random.categorical(subkey, jnp.log(params["D_vector"] + 1e-8))
-   ```
-
-2. **Step-wise Environment Generation**:
-   The environment explicitly pulls an observation index representing an emission from the true state index using the Likelihood `A` matrix. JAX handles this via log-probability categorical mapping. This prevents arbitrary coupling of the agent's expectation and the genuine environment structure.
-
-   ```python
-   # Stochastic draw from A matrix conditioned on current True State
-   key, subkey = jax.random.split(key)
-   obs_probs = params["A_matrix"][:, true_state_idx]
-   obs_idx = jax.random.categorical(subkey, jnp.log(obs_probs + 1e-8))
-
-   # Translate integer emission to binary one-hot representation for inner agent equations
-   obs_one_hot = jnp.zeros(params["A_matrix"].shape[0])
-   obs_one_hot = obs_one_hot.at[obs_idx].set(1.0)
-   ```
-
-3. **Inference and Control Calculation (Agent)**:
-   The pseudo-agent ingests the explicit one-hot `obs_one_hot` array inside `simulate_step`.
-
-   ```python
-   # JIT-optimized internal functional composition
-   result = simulate_step(params, belief, obs_one_hot)
-
-   # Explicit data serialization
-   actions.append(result["action"])
-   efes.append(result["all_efe_values"])
-   ```
-
-4. **Environment Transition**:
-   Following the pure active inference formulation, the physical environment transitions inside real spacetime based on the selected action interacting against the generative structure (the `B` matrix probabilities mapped to the historical true state).
-
-   ```python
-   # Stochastic decay of the actual true_state index evaluated against JAX matrix
-   key, subkey = jax.random.split(key)
-   next_state_probs = params["B_matrix"][:, true_state_idx, action_idx]
-   true_state_idx = jax.random.categorical(subkey, jnp.log(next_state_probs + 1e-8))
-   ```
-
-## Expected Free Energy Mechanics
-
-JAX functional operations mathematically parallel standard active inference metrics for Expected Free Energy `G(π)`.
-
-1. **Ambiguity** (Expected Uncertainty): `jnp.sum(A_matrix * jnp.log(A_matrix + 1e-16), axis=0)`
-2. **Risk** (Expected Divergence): `jnp.sum(predicted_obs * jnp.log(predicted_obs / C_vector))`
-
-*Important Tracking Detail*: As a native tensor execution engine, JAX computes expected free energy concurrently across the entire dimensional depth of the action space (`num_actions`). This results in explicit 1D arrays matching the length of available behaviors for every single timestep analyzed. JAX relies on `jax.nn.softmax` scaled by an inverse precision hyperparameter over the **negative** EFE array to evaluate categorical choices. `argmax` represents the final executed action index.
+The observation likelihood and prior determine an observed posterior.
+The calculation above ranks predicted outcomes. A prospective
+contribution to generalized free energy additionally specifies which
+future beliefs can vary. See [three Gaussian questions](../tutorials/gaussian_functionals.md)
+for an example where all three calculations have different answers.
 
 ## Continuous (linear-Gaussian) models
 
@@ -143,62 +169,50 @@ models. [RxInfer](rxinfer.md#two-coupled-gaussian-agents) supports the same join
 filtering contract. Other targets return an unsupported outcome. Read the
 [coupled Gaussian source](../../../input/gnn_files/continuous/joint_gaussian_agents.md).
 
-## Telemetry & Logging Output
+## Read the generic categorical trace
 
-At runtime, the JAX execution context compiles all trajectory metrics internally inside its loop arrays (such as the `observations_log`), avoiding arbitrary dictionary references prior to serialization. It writes telemetry to the directory named by the `JAX_OUTPUT_DIR` environment variable (set by Step 12 to the per-model `<model>/jax/` execution folder); the renderer's built-in default is `output/jax_simulations/<model>/simulation_data`.
+The generated simulation writes JSON through `save_simulation_results`.
+Use the nested fields below when comparing runs of this generator.
 
-**Logged Vectors**:
+| Field | Meaning |
+| --- | --- |
+| `simulation_trace.observations` | One sampled observation index per epoch |
+| `simulation_trace.beliefs` | Posterior masses with shape time by state |
+| `simulation_trace.actions` | Selected action indices, empty in inference-only runs |
+| `simulation_trace.efe_history` | One score per time and action, empty in inference-only runs |
+| `metrics.expected_free_energy_convention` | Formula for the scored trace, null in inference-only runs |
+| `metrics.average_efe` | Mean over **all** scored entries, null in inference-only runs |
+| `simulation_trace.belief_confidence` | Maximum posterior mass at each time |
 
-- `beliefs`: Array depth `[num_timesteps, num_states]` recording Bayesian posterior likelihoods.
-- `actions`: Array length `[num_timesteps]` composed of integer behavior selections.
-- `observations`: Array length `[num_timesteps]`. Explicit emissions produced by the causal observation environment step loop prior to agent filtering.
-- `efe_history`: Tensor `[num_timesteps, num_actions]` recording all internal negative divergence limits calculated for every potential branch on every timestep.
+To report the mean **selected** score, first check that the run has
+actions. For a trace loaded as `trace = data["simulation_trace"]`, use
 
-```json
-"simulation_trace": {
-  "observations": [1, 1, 1, 0, 2],
-  "beliefs": [[0.05, 0.89, 0.05], [0.003, 0.99, 0.003], ...],
-  "actions": [0, 0, 0, 1, 2],
-  "efe_history": [
-    [-0.405, -0.405, -1.96], 
-    [-0.405, -0.405, -1.45], 
-    ...
-  ] 
-}
+```python
+import numpy as np
+
+actions = np.asarray(trace["actions"], dtype=int)
+values = np.asarray(trace["efe_history"])
+if not len(actions):
+    raise ValueError("No action scores in this trace")
+if values.ndim != 2 or values.shape[0] != len(actions):
+    raise ValueError("Expected one row of scores per action decision")
+if np.any(actions < 0) or np.any(actions >= values.shape[1]):
+    raise ValueError("Action index out of range")
+selected = values[np.arange(len(actions)), actions]
+print(selected.mean())
 ```
 
-The compiled JAX simulation traces achieve deterministic equivalence against native PyMDP implementations operating with identical pseudo-random seeding indices.
+A matching seed across libraries does not imply the same observations
+or trajectories. For a filter comparison, replay identical observations,
+priors, transition slices and action indices. Then compare each normalized
+posterior and the corresponding prediction before comparing objectives.
 
----
+## Source references and further reading
 
-## Source Code Connections
-
-| Pipeline Stage | Module | Key Function | Lines |
-|---|---|---|---|
-| Rendering | [jax_renderer.py](../../../src/gnn/render/jax/jax_renderer.py) | `render_gnn_to_jax()` | Entry point |
-| Simulation Code Gen | [jax_renderer.py](../../../src/gnn/render/jax/jax_renderer.py) | `run_simulation` (template) | — |
-| Results Serialization | [jax_renderer.py](../../../src/gnn/render/jax/jax_renderer.py) | `save_simulation_results` (template) | — |
-| Execution | [jax_runner.py](../../../src/gnn/execute/jax/jax_runner.py) | `execute_jax_script()` | — |
-| Device Selection | [jax_runner.py](../../../src/gnn/execute/jax/jax_runner.py) | `initialize_jax_devices()` | — |
-| Continuous Code Gen | [continuous_script.py](../../../src/gnn/render/continuous_script.py) | `generate_continuous_script()` | — |
-| Analysis | [analyzer.py](../../../src/gnn/analysis/jax/analyzer.py) | `generate_analysis_from_logs()` | — |
-| Raw Output Parsing | [analyzer.py](../../../src/gnn/analysis/jax/analyzer.py) | `parse_raw_output()` | — |
-| Cross-Framework | [visualizations.py](../../../src/gnn/analysis/visualizations.py) | `generate_efe_convergence_comparison()` | — |
-
----
-
-## Improvement Opportunities
-
-| ID | Area | Description | Impact |
-|---|---|---|---|
-| J-1 | Execution | ~~JAX runner lacked execution log persistence~~ — now saves `execution_log.json`, `stdout.txt`, `stderr.txt` | ✅ FIXED |
-| J-2 | Rendering | `save_simulation_results` uses f-string template with `{{` escaping — complex and error-prone for maintenance | Medium |
-| J-3 | Analysis | EFE multi-dimensional array requires `np.mean(axis=1)` collapse — could be standardized at serialization time | Low |
-| J-4 | Execution | ~~No `JAX_OUTPUT_DIR` pass-through~~ — now sets `JAX_OUTPUT_DIR` env var matching `PYMDP_OUTPUT_DIR` pattern | ✅ FIXED |
-
-## See Also / Next Steps
-
-- **[Cross-Framework Methodology](../integration/framework_integration_guide.md)**: Details on the correlation methodology and benchmarking metrics.
-- **[Architecture Reference](../reference/architecture_reference.md)**: Deep dive into the pipeline orchestrator and module integration.
-- **[GNN Implementations Index](README.md)**: Return to the master framework implementer manifest.
-- **[Back to GNN START_HERE](../../START_HERE.md)**
+- [Generic categorical simulation and serialization](../../../src/gnn/render/jax/jax_model_generator.py)
+- [JAX dispatch and supported entry points](../../../src/gnn/render/jax/jax_renderer.py)
+- [Continuous script generation](../../../src/gnn/render/continuous_script.py)
+- [Step 12 execution and device selection](../../../src/gnn/execute/jax/jax_runner.py)
+- [Framework integration](../integration/framework_integration_guide.md)
+- [State-space model selection](../state_space_models.md)
+- [Implementations index](README.md)
