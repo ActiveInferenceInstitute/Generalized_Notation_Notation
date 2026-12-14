@@ -1,6 +1,6 @@
 name: Pair pin freshness
 
-# Nightly content-and-ancestry freshness gate for the two committed pair
+# Review and nightly content-and-ancestry freshness gate for the two committed pair
 # pins (BC-12, scope-comp-consumers section 5.3): each pinned companion
 # revision must remain ancestor-or-equal of the companion repository's
 # default-branch HEAD, and the FEP bridge pair must also still match its
@@ -37,6 +37,21 @@ name: Pair pin freshness
 # See docs/development/fep_lean_paired_revision.md.
 
 on:
+  # Match the GNN owners in the FEP source pin, plus both pins and the
+  # files that perform the comparison. Review this list with roster changes.
+  pull_request:
+    branches: [main]
+    paths:
+      - "docs/gnn/gnn_syntax.md"
+      - "docs/other/fep_lean/bridge-contract.md"
+      - "pyproject.toml"
+      - "src/gnn/main.py"
+      - "src/gnn/pipeline/step_registry.py"
+      - "uv.lock"
+      - ".github/fep-lean-pair.json"
+      - ".github/gnn-pair.json"
+      - ".github/workflows/pair-pin-freshness.yml"
+      - "scripts/check_pair_pin_freshness.py"
   push:
     tags: ["v[0-9]*"]
   schedule:
