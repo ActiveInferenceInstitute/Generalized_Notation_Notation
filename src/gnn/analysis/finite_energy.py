@@ -6,6 +6,7 @@ zero. Requests for impossible observations or infinite costs raise ValueError.
 """
 
 import math
+from dataclasses import dataclass
 from numbers import Real
 
 import numpy as np
@@ -113,7 +114,22 @@ def _predict(matrix: _Vector, belief: _Vector) -> _Vector:
     return result
 
 
-def _efe(a: _Vector, r: _Vector, log_c: _Vector) -> float:
+@dataclass(frozen=True, slots=True)
+class EFEComponents:
+    """One-step costs in nats. Subtract information from preference surprisal."""
+
+    risk: float
+    ambiguity: float
+    preference_surprisal: float
+    mutual_information: float
+
+    @property
+    def total(self) -> float:
+        """Return risk plus ambiguity, in the scalar evaluator's operation order."""
+        return self.risk + self.ambiguity
+
+
+def _efe(a: _Vector, r: _Vector, log_c: _Vector) -> EFEComponents:
     y = _predict(a, r)
     use = y > 0
     if not np.isfinite(log_c[use]).all():
@@ -125,7 +141,41 @@ def _efe(a: _Vector, r: _Vector, log_c: _Vector) -> float:
     result = float(risk + ambiguity)
     if not math.isfinite(result):
         raise ValueError("expected cost exceeds float64 range")
-    return result
+    # Compute information directly under the joint law. A row outside
+    # predictive support can still be positive in an unreachable state.
+    log_y = np.zeros_like(y)
+    np.log(y, out=log_y, where=use)
+    info = (a * (log_a - log_y[:, None])).sum(axis=0) @ r
+    surprisal = -float(y[use] @ log_c[use])
+    if not math.isfinite(surprisal):
+        raise ValueError("preference surprisal exceeds float64 range")
+    return EFEComponents(float(risk), float(ambiguity), surprisal, float(info))
+
+
+def one_step_efe_components(
+    belief: ArrayLike,
+    likelihood: ArrayLike,
+    transition: ArrayLike,
+    action: int,
+    *,
+    preferences: ArrayLike | None = None,
+    preference_logits: ArrayLike | None = None,
+) -> EFEComponents:
+    """Decompose one action under the predicted joint law, in nats.
+
+    Risk is KL(predicted observations || preferences). Ambiguity is
+    mean channel entropy. Preference surprisal is cross-entropy against
+    preferences. Information is the mean KL of a channel column against
+    the predicted observation law. Both averages use the next-state law.
+    """
+    q = _law("belief", belief)
+    a, b = _model(q, likelihood, transition)
+    u = _index("action", action, b.shape[2])
+    return _efe(
+        a,
+        _predict(b[:, :, u], q),
+        _log_preferences(a.shape[0], preferences, preference_logits),
+    )
 
 
 def one_step_efe(
@@ -141,14 +191,14 @@ def one_step_efe(
 
     Supply normalized observation preferences or finite logits. Lower is better.
     """
-    q = _law("belief", belief)
-    a, b = _model(q, likelihood, transition)
-    u = _index("action", action, b.shape[2])
-    return _efe(
-        a,
-        _predict(b[:, :, u], q),
-        _log_preferences(a.shape[0], preferences, preference_logits),
-    )
+    return one_step_efe_components(
+        belief,
+        likelihood,
+        transition,
+        action,
+        preferences=preferences,
+        preference_logits=preference_logits,
+    ).total
 
 
 def generalized_free_energy(
@@ -188,5 +238,7 @@ def generalized_free_energy(
     total = past + _kl(w, pi)
     for u in np.flatnonzero(w):
         r = _predict(b[:, :, u], q)
-        total += float(w[u]) * (_kl(candidates[u], r) + _efe(a, candidates[u], log_c))
+        total += float(w[u]) * (
+            _kl(candidates[u], r) + _efe(a, candidates[u], log_c).total
+        )
     return total

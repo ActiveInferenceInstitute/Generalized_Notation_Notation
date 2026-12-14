@@ -46,7 +46,13 @@ from .analyzer import (
     visualize_cross_framework_metrics,
 )
 from .complexity import estimate_model_complexity, to_json_text
-from .finite_energy import generalized_free_energy, observed_vfe, one_step_efe
+from .finite_energy import (
+    EFEComponents,
+    generalized_free_energy,
+    observed_vfe,
+    one_step_efe,
+    one_step_efe_components,
+)
 from .post_simulation import (
     analyze_active_inference_metrics,
     analyze_execution_results,
@@ -144,6 +150,8 @@ __all__: list[Any] = [
     "compute_kl_divergence",
     "observed_vfe",
     "one_step_efe",
+    "EFEComponents",
+    "one_step_efe_components",
     "generalized_free_energy",
     "compute_variational_free_energy",
     "compute_expected_free_energy",
