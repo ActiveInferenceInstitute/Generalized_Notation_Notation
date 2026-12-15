@@ -13,6 +13,34 @@ documents under the rendered target directory, and drives
 `fep-formal bridge verify-document` for each — writing per-document receipts
 into the framework output directory.
 
+## Select the GNN sources from an installed package
+
+The FEP bridge imports the extractor and schema from a trusted GNN source
+checkout. A runner loaded from that checkout can infer its own root.
+When using a wheel or source distribution, point `FEP_FORMAL_ROOT` at the
+prepared companion and pass the matching GNN checkout separately.
+
+```python
+from pathlib import Path
+from gnn.execute.executor import GNNExecutor
+from gnn.execute.lean import run_lean_scripts, verify_document
+
+source = Path("path/to/Generalized_Notation_Notation").resolve()
+document = Path("rendered/controller.md")
+result = verify_document(document, gnn_root=source)
+batch_ok = run_lean_scripts("rendered", "receipts", gnn_root=source)
+execution = GNNExecutor().execute_gnn_model(
+    str(document), "lean", options={"gnn_root": str(source)}
+)
+```
+
+Choose a checkout whose code you trust and whose revision you have recorded.
+The path check confirms that the expected source files exist within the
+selected tree. FEP checks import origins. The caller remains responsible for
+matching the revision to the installed package. A missing or invalid selection
+fails before launching verification. The runner never searches the current
+directory for an alternative checkout.
+
 ## Public API
 
 - `FEP_FORMAL_ROOT_ENV` — environment variable naming the canonical checkout.
@@ -22,7 +50,8 @@ into the framework output directory.
   gnn_root, timeout)` — verify one document; returns a record with
   `success`, the parsed receipt, or a fail-closed `error`.
 - `run_lean_scripts(rendered_simulators_dir, execution_output_dir=None,
-  recursive_search=True, verbose=False)` — per-framework runner (same
+  recursive_search=True, verbose=False, timeout=None, *, gnn_root=None,
+  cancel_token=None)` — per-framework runner (same
   signature contract as the other executors); `True` only when every
   document verifies (or there is nothing to verify).
 
