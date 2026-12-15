@@ -187,3 +187,127 @@ def test_only_raw_layout_differs_after_removing_a_blank_line(example):
     assert compare_semantics(separate, canonical)[2] == ["raw_sections"]
     assert semantic_digest(separate) != semantic_digest(canonical)
     assert example["experiment"](separate) == example["experiment"](canonical)
+
+
+def interval_source():
+    return (ROOT / "interval.md").read_text(encoding="utf-8")
+
+
+def test_bin_posterior_against_integrated_likelihood(example):
+    model = model_from(interval_source())
+    kelvin, fahrenheit = example["interval_experiment"](model)
+    point, _ = example["experiment"](model_from(SOURCE))
+    # Integrate p(x) times P(lower <= Y < upper | x) over the latent state.
+    # This route never forms the moments of a truncated predictive normal.
+    dx = 0.002
+    points = [270 + dx * (i + 0.5) for i in range(20000)]
+    weights = [
+        math.exp(-((x - 290) ** 2) / 8)
+        / math.sqrt(8 * math.pi)
+        * (math.erf((292.5 - x) / math.sqrt(2)) - math.erf((291.5 - x) / math.sqrt(2)))
+        / 2
+        for x in points
+    ]
+    z = math.fsum(weights)
+    mean = math.fsum(x * w for x, w in zip(points, weights, strict=True)) / z
+    variance = (
+        math.fsum((x - mean) ** 2 * w for x, w in zip(points, weights, strict=True)) / z
+    )
+    assert kelvin.mean == pytest.approx(mean, abs=1e-11)
+    assert kelvin.variance == pytest.approx(variance, abs=1e-11)
+    assert kelvin.mass == pytest.approx(z * dx, abs=1e-13)
+    assert kelvin.vfe == pytest.approx(-math.log(z * dx), abs=1e-12)
+    assert kelvin.mass == pytest.approx(point.mass, abs=1e-13)
+    assert kelvin.variance > point.variance
+    assert kelvin.mean < point.mean
+    assert fahrenheit.mean == pytest.approx(1.8 * (mean - 273.15) + 32, abs=1e-11)
+    assert fahrenheit.variance == pytest.approx(1.8**2 * variance, abs=1e-11)
+    assert fahrenheit.vfe == pytest.approx(kelvin.vfe, abs=1e-12)
+
+
+def test_bin_refinement_recovers_coarse_posterior(example):
+    def bin_at(centre, half_width):
+        doc = (
+            interval_source()
+            .replace("292.0", str(centre))
+            .replace("half_width = 0.5", f"half_width = {half_width}")
+        )
+        return example["interval_experiment"](model_from(doc))[0]
+
+    whole = bin_at(292.0, 0.5)
+    left, right = bin_at(291.75, 0.25), bin_at(292.25, 0.25)
+    assert whole.mass == pytest.approx(left.mass + right.mass, abs=1e-13)
+    w = left.mass / whole.mass
+    assert whole.mean == pytest.approx(w * left.mean + (1 - w) * right.mean, abs=1e-11)
+    within = w * left.variance + (1 - w) * right.variance
+    between = w * (1 - w) * (left.mean - right.mean) ** 2
+    assert between > 0
+    assert whole.variance == pytest.approx(within + between, abs=1e-11)
+
+
+@pytest.mark.parametrize("fmt", SERIALIZER_REGISTRY, ids=lambda fmt: fmt.value)
+def test_interval_round_trip_and_form_mismatch(example, fmt):
+    system = GNNParsingSystem()
+    source = interval_source()
+    model = model_from(source)
+    expected = example["interval_experiment"](model)
+    for form in ("interval", "point"):
+        current = model_from(source.replace("form=interval", f"form={form}"))
+        direct = PARSER_REGISTRY[fmt]().parse_string(
+            SERIALIZER_REGISTRY[fmt]().serialize(current)
+        )
+        registered = system.parse_string(system.serialize(current, fmt), fmt)
+        for result in (direct, registered):
+            assert result.success and result.model is not None, result.errors
+            assert result.model.extensions == current.extensions
+            assert set(compare_semantics(current, result.model)[2]) <= {"raw_sections"}
+            if form == "interval":
+                assert example["interval_experiment"](result.model) == expected
+            else:
+                assert semantic_digest(result.model) != semantic_digest(model)
+                with pytest.raises(ValueError, match="form"):
+                    example["interval_experiment"](result.model)
+            with pytest.raises(ValueError, match="form|distinct"):
+                example["experiment"](result.model)
+
+
+@pytest.mark.parametrize(
+    ("before", "after", "reason"),
+    [
+        ("half_width = 0.5", "half_width = 0", "positive"),
+        ("half_width = 0.5", "half_width = -0.5", "positive"),
+        ("half_width = 0.5", "half_width = True", "finite"),
+        ("half_width = 0.5", "half_width = 0.00001", "supported"),
+        ("observed = 292.0", "observed = 400.0", "supported"),
+        ("half_width[1", "half_width[2", "scalar"),
+        ("convention.bin=centred", "convention.bin=lower edge", "bin"),
+        ("reading: unit=K", "reading: unit=degC", "unit"),
+        ("form=interval", "form=range", "form"),
+    ],
+)
+def test_incompatible_interval(example, before, after, reason):
+    source = interval_source()
+    assert before in source
+    with pytest.raises(ValueError, match=reason):
+        example["interval_experiment"](model_from(source.replace(before, after, 1)))
+
+
+def test_equal_mass_bins_can_select_opposite_updates(example):
+    def report(y):
+        doc = interval_source().replace("observed = 292.0", f"observed = {y}")
+        return example["interval_experiment"](model_from(doc))[0]
+
+    low, high = report(278.0), report(302.0)
+    assert low.mean < 290 < high.mean
+    assert low.mean + high.mean == pytest.approx(580, abs=1e-12)
+    assert low.variance == pytest.approx(high.variance, abs=1e-12)
+    assert low.mass == pytest.approx(high.mass, rel=1e-12, abs=0)
+    # Independent tail integral in standard units.
+    x = 11.5 / math.sqrt(5)
+    dx = 1 / (math.sqrt(5) * 20000)
+    integral = math.fsum(
+        math.exp(-0.5 * (x + (i + 0.5) * dx) ** 2) for i in range(20000)
+    )
+    assert high.mass == pytest.approx(
+        dx * integral / math.sqrt(2 * math.pi), rel=1e-9, abs=0
+    )

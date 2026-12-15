@@ -46,6 +46,40 @@ Indeed, the two predicted means are $\pm F y_1/2$. The update multiplies each by
 
 The JAX renderer tests compare the filter to direct Gaussian conditioning on each prefix. The latent covariance has entries $e^{-|i-j|}$, and the sensor adds the identity to the observation covariance. Replacing the decay or process variance separately by $1/2$ changes the second posterior variance. Reversing the sign tests a different failure that only the mean comparison detects.
 
+**How does the precision of a report change the posterior?**
+
+A thermometer displays the centre of a bin. Treating that number as an exact
+sample discards the distinction between two likelihoods. To isolate the
+difference, let $X\sim N(\mu,P)$ and $Y=X+\epsilon$ with independent
+$\epsilon\sim N(0,R)$ and $P,R>0$. The two models in
+`examples/boundary/` distinguish a point reading from a report of the
+event $B=\{y-h\le Y<y+h\}$, with $h>0$. The second model supplies the
+half-width and the convention that $y$ is the centre.
+
+Write $S=P+R$ and $K=P/S$. At a known reading $u$ the posterior has
+mean $\mu+K(u-\mu)$ and variance $KR$. Averaging over the truncated
+forecast and using total variance gives
+
+$$
+\begin{aligned}
+\mathbb E[X\mid B] &= \mu+K(\mathbb E[Y\mid B]-\mu),\\
+\operatorname{Var}(X\mid B) &= KR+K^2\operatorname{Var}(Y\mid B).
+\end{aligned}
+$$ {#eq:bin_conditioning}
+
+The extra term in [@eq:bin_conditioning] is strictly positive. Conditioning
+on the centre alone understates the uncertainty. Splitting the bin in two
+and mixing the two posterior laws in proportion to their predictive masses
+recovers the same moments. The tests also integrate the prior times the
+conditional bin probability directly over $X$.
+
+At the exact posterior, [@eq:vfe] gives $-\log\Pr(B)$ for the interval.
+For a change of units $Y'=aY+b$ with $a>0$, transforming both endpoints
+preserves that value. The point observation has a density relative to the
+chosen coordinate. Its negative log density increases by $\log a$.
+Thus the declared observation form determines even the transformation
+law of the score.
+
 ## Comparing repeated and complementary measurements {#sec:sign_plans}
 
 Set $m=T=0$ and $s=r=1$ in [@eq:silence]. No scheduled measurement leaves the mean at zero. A scheduled attempt with no alarm gives a posterior mean of $-1/\sqrt{\pi}$ if delivery is reliable. At $p=1/3$, the silence probability is $2/3$, and either cause of silence has posterior probability $1/2$. The mean becomes $-1/(2\sqrt{\pi})$ and the variance $1-1/(4\pi)$. Observing the reporting schedule changes the inference even when the record contains no numerical reading.

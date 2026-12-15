@@ -286,7 +286,7 @@ establishes}
 The sensor experiments below use stated model parameters. We give their
 derivations and test the numerical results independently. The
 implementation survey uses a different source of evidence. Its counts
-and figures come from repository artifacts at commit \texttt{63c44460c}.
+and figures come from repository artifacts at commit \texttt{4e0d8e513}.
 
 In the finite example, summing the posterior vectors with their
 predictive weights recovers the prior. In the oscillator, an independent
@@ -311,8 +311,8 @@ requires checking the same contrast after translation.
 \subsection{How do observation times affect state
 estimates?}\label{sec:missing_reading}
 
-\begin{frame}[allowframebreaks]{How do observation times affect state
-estimates?}
+\begin{frame}[fragile,allowframebreaks]{How do observation times affect
+state estimates?}
 Take position \(p\) and velocity \(v\) with \(dp=v\,dt\) and
 \(dv=\sqrt{2}\,dB\). Give the two coordinates independent standard
 normal priors at time zero. The sensor observes position with
@@ -334,8 +334,8 @@ covariance with the final reading, conditional on the first reading, is
 
 \end{frame}
 
-\begin{frame}[allowframebreaks]{How do observation times affect state
-estimates?}
+\begin{frame}[fragile,allowframebreaks]{How do observation times affect
+state estimates?}
 \begin{equation}\protect\phantomsection\label{eq:cross_epoch}{C_t=\tfrac15+t+2\int_0^t(t-s)(1-s)\,ds=\tfrac15+t+t^2-t^3/3 .}\end{equation}
 
 The conditional variance of the final reading is \(S=V_1+1/4=127/60\).
@@ -356,8 +356,8 @@ eq.~19.
 
 \end{frame}
 
-\begin{frame}[allowframebreaks]{How do observation times affect state
-estimates?}
+\begin{frame}[fragile,allowframebreaks]{How do observation times affect
+state estimates?}
 \textbf{Which readings can detect an incorrect transition?} Consider a
 stationary scalar Ornstein--Uhlenbeck process sampled at unit intervals.
 The initial state is standard normal. The decay is \(F=e^{-1}\) and the
@@ -368,8 +368,8 @@ before either transition coefficient has been used.
 
 \end{frame}
 
-\begin{frame}[allowframebreaks]{How do observation times affect state
-estimates?}
+\begin{frame}[fragile,allowframebreaks]{How do observation times affect
+state estimates?}
 Write \(V=F^2/2+Q\) for the next predictive variance. Compare the
 original model with a discrete alternative that reverses the sign of
 \(F\). Given the same readings, their second posterior variances agree,
@@ -385,14 +385,58 @@ a complete variance trace cannot identify the sign.
 
 \end{frame}
 
-\begin{frame}[allowframebreaks]{How do observation times affect state
-estimates?}
+\begin{frame}[fragile,allowframebreaks]{How do observation times affect
+state estimates?}
 The JAX renderer tests compare the filter to direct Gaussian
 conditioning on each prefix. The latent covariance has entries
 \(e^{-|i-j|}\), and the sensor adds the identity to the observation
 covariance. Replacing the decay or process variance separately by
 \(1/2\) changes the second posterior variance. Reversing the sign tests
 a different failure that only the mean comparison detects.
+
+\textbf{How does the precision of a report change the posterior?}
+
+\end{frame}
+
+\begin{frame}[fragile,allowframebreaks]{How do observation times affect
+state estimates?}
+A thermometer displays the centre of a bin. Treating that number as an
+exact sample discards the distinction between two likelihoods. To
+isolate the difference, let \(X\sim N(\mu,P)\) and \(Y=X+\epsilon\) with
+independent \(\epsilon\sim N(0,R)\) and \(P,R>0\). The two models in
+\breaktt{examples/boundary/} distinguish a point reading from a report of
+the event \(B=\{y-h\le Y<y+h\}\), with \(h>0\). The second model
+supplies the half-width and the convention that \(y\) is the centre.
+
+\end{frame}
+
+\begin{frame}[fragile,allowframebreaks]{How do observation times affect
+state estimates?}
+Write \(S=P+R\) and \(K=P/S\). At a known reading \(u\) the posterior
+has mean \(\mu+K(u-\mu)\) and variance \(KR\). Averaging over the
+truncated forecast and using total variance gives
+
+\begin{equation}\protect\phantomsection\label{eq:bin_conditioning}{\begin{aligned}
+\mathbb E[X\mid B] &= \mu+K(\mathbb E[Y\mid B]-\mu),\\
+\operatorname{Var}(X\mid B) &= KR+K^2\operatorname{Var}(Y\mid B).
+\end{aligned}}\end{equation}
+
+The extra term in eq.~\ref{eq:bin_conditioning} is strictly positive.
+Conditioning on the centre alone understates the uncertainty. Splitting
+the bin in two and mixing the two posterior laws in proportion to their
+predictive masses recovers the same moments. The tests also integrate
+the prior times the conditional bin probability directly over \(X\).
+
+\end{frame}
+
+\begin{frame}[fragile,allowframebreaks]{How do observation times affect
+state estimates?}
+At the exact posterior, eq.~13 gives \(-\log\Pr(B)\) for the
+interval. For a change of units \(Y'=aY+b\) with \(a>0\), transforming
+both endpoints preserves that value. The point observation has a density
+relative to the chosen coordinate. Its negative log density increases by
+\(\log a\). Thus the declared observation form determines even the
+transformation law of the score.
 \end{frame}
 
 \subsection{Comparing repeated and complementary
@@ -1039,7 +1083,7 @@ deliberately sparse --- most families declare a single backend, and only
 continuous, discrete, and gridworld declare several. Read it as declared
 intent, not as profiled outcomes: the gates described below supply the
 outcomes. The matrix is generated from the two registries at commit
-63c44460c.}]{../figures/gnn_family_framework_matrix.png}
+4e0d8e513.}]{../figures/gnn_family_framework_matrix.png}
 
 \end{archiveimageframe}
 
@@ -1071,7 +1115,7 @@ exercises each backend}
 backend, and only continuous, discrete, and gridworld declare several.
 Read it as declared intent, not as profiled outcomes: the gates
 described below supply the outcomes. The matrix is generated from the
-two registries at commit \texttt{63c44460c}.
+two registries at commit \texttt{4e0d8e513}.
 
 \end{archivecaptionframe}
 
@@ -1282,7 +1326,7 @@ measure}\label{what-repository-counts-measure}
 \begin{frame}[fragile,allowframebreaks]{What repository counts measure}
 The repository's scale is itself evidence of the surface that the gates
 and pipeline cover, and it is reported in fig.~8
-directly from the tracked files at commit \texttt{63c44460c}.
+directly from the tracked files at commit \texttt{4e0d8e513}.
 
 \end{frame}
 
@@ -1298,7 +1342,7 @@ backends, render-target execution adapters, Model Context Protocol
 tools, source packages, test files, example models, and documentation
 files. Every bar is annotated with its exact value, and every value is a
 producer token read from output/data/manuscript\_variables.json at
-commit 63c44460c --- the same token map that substitutes the prose
+commit 4e0d8e513 --- the same token map that substitutes the prose
 counts. The figure-freshness suite binds the committed image digest and
 its recorded producer inputs and counts; semantic content and visual
 correctness require their own review. The two backend bars are
@@ -1323,7 +1367,7 @@ backends, render-target execution adapters, Model Context Protocol
 tools, source packages, test files, example models, and documentation
 files. Every bar is annotated with its exact value, and every value is a
 producer token read from \breaktt{output/data/manuscript\_variables.json}
-at commit \texttt{63c44460c} --- the same token
+at commit \texttt{4e0d8e513} --- the same token
 
 \end{archivecaptionframe}
 
@@ -1358,7 +1402,7 @@ surface the pipeline maintains, not as a quality measure.
 
 \begin{frame}[fragile,allowframebreaks]{What repository counts measure}
 
-The test suite comprises 800 test files containing 8157 test functions,
+The test suite comprises 800 test files containing 8162 test functions,
 exercising a source base of 836 Python files across 45 packages (249938
 lines of source). The pipeline's step modules --- the thin orchestrators
 named in tbl.~2 --- number 25, one per numbered
