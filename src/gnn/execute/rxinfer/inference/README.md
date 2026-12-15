@@ -21,7 +21,7 @@ From the repository root with Julia 1.13.5 on a Unix-like system, run
 
 ```sh
 root=src/gnn/execute/rxinfer
-JULIA_LOAD_PATH="@:@stdlib" julia --startup-file=no --history-file=no \
+JULIA_LOAD_PATH="@:@stdlib" julia --startup-file=no \
   --project="$root/inference" -e '
     using Pkg
     Pkg.instantiate()
