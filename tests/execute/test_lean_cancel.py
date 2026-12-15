@@ -19,7 +19,9 @@ no ``needs_lean`` markers.
 from __future__ import annotations
 
 import inspect
+import json
 import sys
+from hashlib import sha256
 from pathlib import Path
 from typing import Any, Dict, List
 
@@ -199,6 +201,17 @@ def test_default_none_keeps_existing_paths_valid(
 
     def fake_envelope(command: List[str], **kwargs: Any) -> Dict[str, Any]:
         calls.append({"command": command, **kwargs})
+        document = Path(command[command.index("--document") + 1])
+        receipt = Path(command[command.index("--receipt") + 1])
+        receipt.write_text(json.dumps({
+            "schema_version": 2,
+            "document": sha256(document.read_bytes()).hexdigest(),
+            "model_family": "finite",
+            "extracted_family": "finite",
+            "toolchain": {"lean": "Lean 4"},
+            "status": "ok",
+            "warnings": [],
+        }))
         return {
             "success": True,
             "return_code": 0,
