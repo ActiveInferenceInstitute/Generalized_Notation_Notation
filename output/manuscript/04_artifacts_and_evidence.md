@@ -6,7 +6,7 @@ subject: "Active Inference Institute"
 
 # What the implementation evidence establishes {#sec:artifacts_evidence}
 
-The sensor experiments below use stated model parameters. We give their derivations and test the numerical results independently. The implementation survey uses a different source of evidence. Its counts and figures come from repository artifacts at commit `04074ddda`.
+The sensor experiments below use stated model parameters. We give their derivations and test the numerical results independently. The implementation survey uses a different source of evidence. Its counts and figures come from repository artifacts at commit `aa1dfb746`.
 
 In the finite example, summing the posterior vectors with their predictive weights recovers the prior. In the oscillator, an independent computation using precision matrices recovers both the updated mean and covariance. The first identity tests normalisation. The second is sensitive to the order of prediction and observation and to correlations between measurements. [@sec:atlas] gives the calculations and the implementation paths.
 
@@ -51,7 +51,7 @@ The JAX renderer tests compare the filter to direct Gaussian conditioning on eac
 A thermometer displays the centre of a bin. Treating that number as an exact
 sample discards the distinction between two likelihoods. To isolate the
 difference, let $X\sim N(\mu,P)$ and $Y=X+\epsilon$ with independent
-$\epsilon\sim N(0,R)$ and $P,R>0$. The two models in
+$\epsilon\sim N(0,R)$ and $P,R>0$. The point and interval models in
 `examples/boundary/` distinguish a point reading from a report of the
 event $B=\{y-h\le Y<y+h\}$, with $h>0$. The second model supplies the
 half-width and the convention that $y$ is the centre.
@@ -79,6 +79,29 @@ preserves that value. The point observation has a density relative to the
 chosen coordinate. Its negative log density increases by $\log a$.
 Thus the declared observation form determines even the transformation
 law of the score.
+
+**How much of a measurement survives a single bit?**
+
+The third example, `examples/boundary/threshold.md`, always delivers a
+bit $D$ indicating whether $Y\ge t$. It gives neither the magnitude nor
+a bin centre. Let $c=(t-\mu)/\sqrt S$, let $\phi,\Phi$ denote the standard
+normal density and distribution function, and write $\pi_-=\Phi(c)$ and
+$\pi_+=1-\Phi(c)$. The two conditional means shift from $\mu$ by
+$-P\phi(c)/(\sqrt S\,\pi_-)$ and $P\phi(c)/(\sqrt S\,\pi_+)$ respectively.
+By total variance, the reduction in expected squared error from observing
+the bit and reporting the posterior mean is
+
+$$
+P-\mathbb E[\operatorname{Var}(X\mid D)]
+=\operatorname{Var}(\mathbb E[X\mid D])
+=\frac{P^2}{S}\frac{\phi(c)^2}{\pi_-\pi_+}.
+$$ {#eq:threshold_reduction}
+
+A full reading reduces the expected squared error by $P^2/S$. At $t=\mu$,
+[@eq:threshold_reduction] therefore gives a retained fraction of $2/\pi$.
+This dimensionless fraction measures prediction under squared loss.
+The surprise of either report at that threshold is $\log 2$ nats. The
+distinction also matters when delivery itself is uncertain.
 
 ## Comparing repeated and complementary measurements {#sec:sign_plans}
 
@@ -308,7 +331,7 @@ Families that declare a capability axis (the continuous family declares the cont
 
 The family-by-framework structure is shown in @fig:family_matrix, which renders the coverage matrix directly from the family registry rather than from a hand-maintained table.
 
-![Model-family coverage across the registered rendering backends: one row per family from `input/model_family_manifest.json`, one column per backend from `src/gnn/render/framework_registry.py`, and a red cell wherever the family declares that backend in its `frameworks` field. The right-hand count states how many backends each family declares; the grid is deliberately sparse — most families declare a single backend, and only continuous, discrete, and gridworld declare several. Read it as declared intent, not as profiled outcomes: the gates described below supply the outcomes. The matrix is generated from the two registries at commit `04074ddda`.](../../output/figures/gnn_family_framework_matrix.png){#fig:family_matrix width=85%}
+![Model-family coverage across the registered rendering backends: one row per family from `input/model_family_manifest.json`, one column per backend from `src/gnn/render/framework_registry.py`, and a red cell wherever the family declares that backend in its `frameworks` field. The right-hand count states how many backends each family declares; the grid is deliberately sparse — most families declare a single backend, and only continuous, discrete, and gridworld declare several. Read it as declared intent, not as profiled outcomes: the gates described below supply the outcomes. The matrix is generated from the two registries at commit `aa1dfb746`.](../../output/figures/gnn_family_framework_matrix.png){#fig:family_matrix width=85%}
 
 These families are not illustrative prose: they are the inputs over which the parser, the type checker, and the cross-framework code generators are exercised, and they are the substrate for the reliability gates described next.
 
@@ -340,11 +363,11 @@ Context admission is limited to reviewed Ollama GGUF runtime contracts. It binds
 
 ## What repository counts measure
 
-The repository's scale is itself evidence of the surface that the gates and pipeline cover, and it is reported in @fig:repo_metrics directly from the tracked files at commit `04074ddda`.
+The repository's scale is itself evidence of the surface that the gates and pipeline cover, and it is reported in @fig:repo_metrics directly from the tracked files at commit `aa1dfb746`.
 
-![Repository-scale counts on a logarithmic axis: pipeline steps, model families, registered backends, render-target execution adapters, Model Context Protocol tools, source packages, test files, example models, and documentation files. Every bar is annotated with its exact value, and every value is a producer token read from `output/data/manuscript_variables.json` at commit `04074ddda` — the same token map that substitutes the prose counts. The figure-freshness suite binds the committed image digest and its recorded producer inputs and counts; semantic content and visual correctness require their own review. The two backend bars are deliberately distinct: *registered backends* (12) counts render targets, *render-target adapters* (12) counts the render-target subset with implemented Step 12 execution adapters. It excludes the separate execution-only Lean bridge and is not a count of observed native runs. Read the chart as the scale of the surface the pipeline maintains, not as a quality measure.](../../output/figures/gnn_repo_metrics.png){#fig:repo_metrics width=80%}
+![Repository-scale counts on a logarithmic axis: pipeline steps, model families, registered backends, render-target execution adapters, Model Context Protocol tools, source packages, test files, example models, and documentation files. Every bar is annotated with its exact value, and every value is a producer token read from `output/data/manuscript_variables.json` at commit `aa1dfb746` — the same token map that substitutes the prose counts. The figure-freshness suite binds the committed image digest and its recorded producer inputs and counts; semantic content and visual correctness require their own review. The two backend bars are deliberately distinct: *registered backends* (12) counts render targets, *render-target adapters* (12) counts the render-target subset with implemented Step 12 execution adapters. It excludes the separate execution-only Lean bridge and is not a count of observed native runs. Read the chart as the scale of the surface the pipeline maintains, not as a quality measure.](../../output/figures/gnn_repo_metrics.png){#fig:repo_metrics width=80%}
 
-The test suite comprises 800 test files containing 8166 test functions, exercising a source base of 836 Python files across 45 packages (249938 lines of source). The pipeline's step modules — the thin orchestrators named in [@tbl:pipeline_steps] — number 25, one per numbered step. The Model Context Protocol surface — which exposes GNN's capabilities to external agents and tools — provides 165 tools across 36 modules. The pipeline itself runs as 25 steps (0–24), and 13 figure artifacts from the rendering of figures, models, and reports are committed under `output/`, of which 13 are the manuscript's own.
+The test suite comprises 800 test files containing 8172 test functions, exercising a source base of 836 Python files across 45 packages (249938 lines of source). The pipeline's step modules — the thin orchestrators named in [@tbl:pipeline_steps] — number 25, one per numbered step. The Model Context Protocol surface — which exposes GNN's capabilities to external agents and tools — provides 165 tools across 36 modules. The pipeline itself runs as 25 steps (0–24), and 13 figure artifacts from the rendering of figures, models, and reports are committed under `output/`, of which 13 are the manuscript's own.
 
 ## How to qualify a scientific claim
 
