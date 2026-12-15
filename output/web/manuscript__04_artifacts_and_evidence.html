@@ -815,7 +815,7 @@ establishes</h1>
 their derivations and test the numerical results independently. The
 implementation survey uses a different source of evidence. Its counts
 and figures come from repository artifacts at commit
-<code>63c44460c</code>.</p>
+<code>4e0d8e513</code>.</p>
 <p>In the finite example, summing the posterior vectors with their
 predictive weights recovers the prior. In the oscillator, an independent
 computation using precision matrices recovers both the updated mean and
@@ -908,6 +908,45 @@ identity to the observation covariance. Replacing the decay or process
 variance separately by <span class="math inline">\(1/2\)</span> changes
 the second posterior variance. Reversing the sign tests a different
 failure that only the mean comparison detects.</p>
+<p><strong>How does the precision of a report change the
+posterior?</strong></p>
+<p>A thermometer displays the centre of a bin. Treating that number as
+an exact sample discards the distinction between two likelihoods. To
+isolate the difference, let <span class="math inline">\(X\sim
+N(\mu,P)\)</span> and <span class="math inline">\(Y=X+\epsilon\)</span>
+with independent <span class="math inline">\(\epsilon\sim
+N(0,R)\)</span> and <span class="math inline">\(P,R&gt;0\)</span>. The
+two models in <code>examples/boundary/</code> distinguish a point
+reading from a report of the event <span
+class="math inline">\(B=\{y-h\le Y&lt;y+h\}\)</span>, with <span
+class="math inline">\(h&gt;0\)</span>. The second model supplies the
+half-width and the convention that <span
+class="math inline">\(y\)</span> is the centre.</p>
+<p>Write <span class="math inline">\(S=P+R\)</span> and <span
+class="math inline">\(K=P/S\)</span>. At a known reading <span
+class="math inline">\(u\)</span> the posterior has mean <span
+class="math inline">\(\mu+K(u-\mu)\)</span> and variance <span
+class="math inline">\(KR\)</span>. Averaging over the truncated forecast
+and using total variance gives</p>
+<p><span id="eq:bin_conditioning"><span
+class="math display">\[\begin{aligned}
+\mathbb E[X\mid B] &amp;= \mu+K(\mathbb E[Y\mid B]-\mu),\\
+\operatorname{Var}(X\mid B) &amp;= KR+K^2\operatorname{Var}(Y\mid B).
+\end{aligned}\qquad{(26)}\]</span></span></p>
+<p>The extra term in eq. <a href="#eq:bin_conditioning">26</a> is
+strictly positive. Conditioning on the centre alone understates the
+uncertainty. Splitting the bin in two and mixing the two posterior laws
+in proportion to their predictive masses recovers the same moments. The
+tests also integrate the prior times the conditional bin probability
+directly over <span class="math inline">\(X\)</span>.</p>
+<p>At the exact posterior, eq. <a href="manuscript__02_system_context.html#eq:vfe">13</a> gives <span
+class="math inline">\(-\log\Pr(B)\)</span> for the interval. For a
+change of units <span class="math inline">\(Y&#39;=aY+b\)</span> with
+<span class="math inline">\(a&gt;0\)</span>, transforming both endpoints
+preserves that value. The point observation has a density relative to
+the chosen coordinate. Its negative log density increases by <span
+class="math inline">\(\log a\)</span>. Thus the declared observation
+form determines even the transformation law of the score.</p>
 <h2 data-number="5.2" id="sec:sign_plans"><span
 class="header-section-number">5.2</span> Comparing repeated and
 complementary measurements</h2>
@@ -949,14 +988,14 @@ therefore satisfy</p>
 <p><span id="eq:sign_disagreement"><span
 class="math display">\[e_u=\frac{\arctan u}{\pi},\qquad
 d=\frac{1}{\pi}\arccos\!\left(
-\frac{1+cuv}{\sqrt{1+u^2}\sqrt{1+v^2}}\right).\qquad{(26)}\]</span></span></p>
+\frac{1+cuv}{\sqrt{1+u^2}\sqrt{1+v^2}}\right).\qquad{(27)}\]</span></span></p>
 <p>By simultaneous sign symmetry these rates also hold given <span
 class="math inline">\(X&gt;0\)</span>. In the order <span
 class="math inline">\((++,+-,-+,--)\)</span>, the probability vector
 conditional on a positive state is</p>
 <p><span id="eq:sign_cells"><span
 class="math display">\[R=\tfrac{1}{2}(2-e_u-e_v-d,\ e_v-e_u+d,\
-e_u-e_v+d,\ e_u+e_v-d).\qquad{(27)}\]</span></span></p>
+e_u-e_v+d,\ e_u+e_v-d).\qquad{(28)}\]</span></span></p>
 <p>The row for a negative state is the reverse <span
 class="math inline">\(R^*\)</span>. Hence the information about <span
 class="math inline">\(S=\mathbf{1}_{X&gt;0}\)</span> in nats is <span
@@ -970,7 +1009,7 @@ sign equiprobable. Only agreement contributes to the gain. With binary
 entropy <span class="math inline">\(h\)</span> in nats,</p>
 <p><span id="eq:repeat_gain"><span
 class="math display">\[I_{\mathrm{AA}}=q[\ln 2-h((1-b/q)/2)],\qquad
-\frac{dI_{\mathrm{AA}}}{dq}=\tfrac{1}{2}\ln(1-b^2/q^2)&lt;0.\qquad{(28)}\]</span></span></p>
+\frac{dI_{\mathrm{AA}}}{dq}=\tfrac{1}{2}\ln(1-b^2/q^2)&lt;0.\qquad{(29)}\]</span></span></p>
 <p>As <span class="math inline">\(\rho\)</span> increases, <span
 class="math inline">\(d\)</span> decreases strictly. The AA gain falls
 from <span class="math inline">\(0.344286\)</span> to <span
@@ -1006,7 +1045,7 @@ preference <span class="math inline">\(U\)</span>, risk plus ambiguity
 is</p>
 <p><span id="eq:sign_risk"><span
 class="math display">\[D_{\mathrm{KL}}(P(Y)\Vert U)+H(Y\mid S)
-=\ln4-H(Y)+H(Y\mid S)=\ln4-I(S;Y).\qquad{(29)}\]</span></span></p>
+=\ln4-H(Y)+H(Y\mid S)=\ln4-I(S;Y).\qquad{(30)}\]</span></span></p>
 <p>The finite representation thus preserves inference about the sign and
 the specified decision score. It discards the continuous magnitude. The
 four models each hold the instrument sequence fixed, so the comparison
@@ -1014,7 +1053,7 @@ across plans remains external.</p>
 <h2 data-number="5.3" id="sec:paired_information"><span
 class="header-section-number">5.3</span> What can a pair of individually
 uninformative reports reveal?</h2>
-<p>The joint observation in eq. <a href="#eq:sign_risk">29</a> matters
+<p>The joint observation in eq. <a href="#eq:sign_risk">30</a> matters
 even when each report alone is independent of the state. Consider a
 different finite instrument. Let the hidden state <span
 class="math inline">\(X\)</span> and a fresh bit <span
@@ -1037,7 +1076,7 @@ fair preferences for the separate reports, the difference between their
 combined expected free energy and the joint cost is</p>
 <p><span id="eq:pair_gap"><span class="math display">\[G_Y+G_Z-G_{Y,Z}
 =\ln
-2-h(e)+\frac{1}{4}\sum_{i=1}^4\ln(4c_i).\qquad{(30)}\]</span></span></p>
+2-h(e)+\frac{1}{4}\sum_{i=1}^4\ln(4c_i).\qquad{(31)}\]</span></span></p>
 <p>Indeed, the separate costs sum to <span class="math inline">\(\ln
 4\)</span>. The joint ambiguity is <span class="math inline">\(\ln
 2+h(e)\)</span> and the risk is the divergence from the uniform pair law
@@ -1046,7 +1085,7 @@ leave exactly the information in the parity bit. At a fair flip this
 information vanishes.</p>
 <p>The sign can also change while the observation law stays fixed. At
 <span class="math inline">\(e=1/4\)</span>, exponentiating four times
-eq. <a href="#eq:pair_gap">30</a> gives <span
+eq. <a href="#eq:pair_gap">31</a> gives <span
 class="math inline">\((27/16)\prod_i(4c_i)\)</span>. Set <span
 class="math inline">\(U=19/10\)</span> and <span
 class="math inline">\(L=1/U\)</span>. The ratio vector <span
@@ -1068,7 +1107,7 @@ functionals.</p>
 <h3 data-number="5.3.1" id="sec:exact_log_sign"><span
 class="header-section-number">5.3.1</span> How can a near tie be decided
 exactly?</h3>
-<p>For rational inputs, the sign in eq. <a href="#eq:pair_gap">30</a>
+<p>For rational inputs, the sign in eq. <a href="#eq:pair_gap">31</a>
 can be decided without evaluating a logarithm. More generally, let <span
 class="math inline">\(w_i\)</span> be rational coefficients and <span
 class="math inline">\(x_i\)</span> positive rational numbers. Omit zero
@@ -1079,7 +1118,7 @@ Monotonicity of the logarithm gives</p>
 <p><span id="eq:exact_log_sign"><span
 class="math display">\[\operatorname{sgn}\left(\sum_i w_i\ln x_i\right)
 =\operatorname{sgn}\left(\prod_{k_i&gt;0}x_i^{k_i}
--\prod_{k_i&lt;0}x_i^{-k_i}\right).\qquad{(31)}\]</span></span></p>
+-\prod_{k_i&lt;0}x_i^{-k_i}\right).\qquad{(32)}\]</span></span></p>
 <p>Both products are positive, with empty products equal to one.
 Clearing their denominators reduces the decision to an integer
 comparison. Equal products certify an exact tie for the specified
@@ -1119,7 +1158,7 @@ class="math inline">\(s_2\)</span>. All surviving contributions within a
 cell therefore have the same sign. Summing absolute differences
 gives</p>
 <p><span id="eq:clocked_tv"><span class="math display">\[\lVert
-P-Q\rVert_{\mathrm{TV}}=\frac{a\Delta}{2}.\qquad{(32)}\]</span></span></p>
+P-Q\rVert_{\mathrm{TV}}=\frac{a\Delta}{2}.\qquad{(33)}\]</span></span></p>
 <p>For a concrete check, set both correlation half-lives to one time
 unit, <span class="math inline">\(a=2/3\)</span> and the times to <span
 class="math inline">\((0,1,3)\)</span>. Under both models the
@@ -1155,7 +1194,7 @@ against the ordinary link. At unit policy precision, eq. <a
 href="manuscript__02_system_context.html#eq:policy">15</a> gives the posterior log odds</p>
 <p><span id="eq:readout_odds"><span class="math display">\[L(\beta) =
 (b+n)h\!\left(\frac{b}{b+n}\right) + \beta b - c
-.\qquad{(33)}\]</span></span></p>
+.\qquad{(34)}\]</span></span></p>
 <p>The posterior favors the bypass for <span
 class="math inline">\(L&gt;0\)</span>. If <span
 class="math inline">\(b&gt;0\)</span>, the line crosses zero exactly
@@ -1197,7 +1236,7 @@ b_s\)</span> are positive. The posterior vectors satisfy</p>
 <p><span id="eq:homeward_support"><span class="math display">\[q_a=q_b
 \quad\Longleftrightarrow\quad
 b_s=(Z_b/Z_a) a_s \quad\text{for every }s\text{ with }p_s&gt;0
-.\qquad{(34)}\]</span></span></p>
+.\qquad{(35)}\]</span></span></p>
 <p>To see this, equate <span class="math inline">\(p_s a_s/Z_a\)</span>
 and <span class="math inline">\(p_s b_s/Z_b\)</span> and cancel <span
 class="math inline">\(p_s\)</span> on its support. Conversely,
@@ -1208,7 +1247,7 @@ class="math inline">\(\ln(Z_a/Z_b)\)</span> nats when switching from
 model <span class="math inline">\(a\)</span> to model <span
 class="math inline">\(b\)</span>.</p>
 <p>The Homeward river model illustrates the support restriction in
-eq. <a href="#eq:homeward_support">34</a>. Its two initially possible
+eq. <a href="#eq:homeward_support">35</a>. Its two initially possible
 cells have prior masses <span class="math inline">\(3/4\)</span> and
 <span class="math inline">\(1/4\)</span>. For cue <span
 class="math inline">\(1\)</span>, the reference likelihoods are <span
@@ -1256,7 +1295,7 @@ divergence, <span class="math inline">\(Aq\)</span> the output law and
 <span class="math inline">\(h\)</span> differential entropy, the
 continuous counterpart of eq. <a href="manuscript__02_system_context.html#eq:gfe_future">17</a> is</p>
 <p><span id="eq:path_term"><span class="math display">\[J_d(q)=D(q\Vert
-r)+D(Aq\Vert c_d)+h(\epsilon).\qquad{(35)}\]</span></span></p>
+r)+D(Aq\Vert c_d)+h(\epsilon).\qquad{(36)}\]</span></span></p>
 <p>At the forecast <span class="math inline">\(q=r\)</span> this is the
 risk plus ambiguity form of EFE for the joint observation. The joint
 risk retains dependence between times. We vary <span
@@ -1272,7 +1311,7 @@ class="math inline">\(\operatorname{tr}(KS)-\log\det S-\log\det
 U\)</span>. Differentiation in the mean and covariance gives</p>
 <p><span id="eq:path_optimum"><span
 class="math display">\[Ku_d=P^{-1}m+H^\top V^{-1}d,\qquad
-S^{-1}+H^\top U^{-1}H=K .\qquad{(36)}\]</span></span></p>
+S^{-1}+H^\top U^{-1}H=K .\qquad{(37)}\]</span></span></p>
 <p>To construct <span class="math inline">\(S\)</span>, choose square
 <span class="math inline">\(B,C\)</span> with <span
 class="math inline">\(B^\top K B=I\)</span> and <span
@@ -1290,7 +1329,7 @@ class="math inline">\(b_d=N(u_d,S)\)</span> and <span
 class="math inline">\(E_d(q)=J_d(q)-J_d(b_d)\)</span>. Then</p>
 <p><span id="eq:path_excess"><span
 class="math display">\[E_d(q)=D(q\Vert b_d)+D(Aq\Vert
-Ab_d).\qquad{(37)}\]</span></span></p>
+Ab_d).\qquad{(38)}\]</span></span></p>
 <p>Subtract the right side from the left. Expanding the divergences
 leaves the difference between expectations under <span
 class="math inline">\(q\)</span> and <span
@@ -1298,8 +1337,8 @@ class="math inline">\(b_d\)</span> of <span
 class="math inline">\(\log(b_d/r)(x)+\mathbb E[\log(Ab_d/c_d)(Y)\mid
 X=x]\)</span>. This polynomial in <span
 class="math inline">\(x-u_d\)</span> has zero linear and quadratic
-coefficients by eq. <a href="#eq:path_optimum">36</a>. It is constant,
-proving eq. <a href="#eq:path_excess">37</a>. The state divergence
+coefficients by eq. <a href="#eq:path_optimum">37</a>. It is constant,
+proving eq. <a href="#eq:path_excess">38</a>. The state divergence
 establishes uniqueness even among non-Gaussian laws.</p>
 <p>Change the preference mean by <span
 class="math inline">\(\delta\)</span> with <span
@@ -1312,20 +1351,20 @@ class="math display">\[\begin{aligned}
 &amp;=\tfrac{1}{2}\Delta^\top K\Delta\\
 &amp;=\tfrac{1}{2}\delta^\top[V^{-1}-(V+HPH^\top)^{-1}]\delta\\
 &amp;\le D(c_d\Vert c_{d+\delta}).
-\end{aligned}\qquad{(38)}\]</span></span></p>
-<p>The first equality uses eq. <a href="#eq:path_excess">37</a> for two
+\end{aligned}\qquad{(39)}\]</span></span></p>
+<p>The first equality uses eq. <a href="#eq:path_excess">38</a> for two
 equal-covariance Gaussian pairs. The second follows by the matrix
 inversion lemma. The cost is independent of <span
 class="math inline">\(R\)</span> and vanishes precisely when <span
 class="math inline">\(H^\top V^{-1}\delta=0\)</span>. For an approximate
 belief of mean <span class="math inline">\(w\)</span>, centering both
-divergences in eq. <a href="#eq:path_excess">37</a> separates the mean
+divergences in eq. <a href="#eq:path_excess">38</a> separates the mean
 term <span class="math inline">\(\tfrac{1}{2}(w-u_d)^\top
 K(w-u_d)\)</span> from a nonnegative remainder independent of <span
 class="math inline">\(d\)</span>. Applying the reverse triangle
 inequality to the resulting norm gives</p>
 <p><span id="eq:path_shift_bound"><span
-class="math display">\[\left|\sqrt{E_{d+\delta}(q)}-\sqrt{E_d(q)}\right|\le\sqrt{\rho}.\qquad{(39)}\]</span></span></p>
+class="math display">\[\left|\sqrt{E_{d+\delta}(q)}-\sqrt{E_d(q)}\right|\le\sqrt{\rho}.\qquad{(40)}\]</span></span></p>
 <p>The worked calculation in
 <code>examples/gaussian_paths/compare.py</code> constructs the full path
 covariance from the independent innovations. The independent checks in
@@ -1476,7 +1515,7 @@ declares; the grid is deliberately sparse — most families declare a
 single backend, and only continuous, discrete, and gridworld declare
 several. Read it as declared intent, not as profiled outcomes: the gates
 described below supply the outcomes. The matrix is generated from the
-two registries at commit <code>63c44460c</code>.</figcaption>
+two registries at commit <code>4e0d8e513</code>.</figcaption>
 </figure>
 <p>These families are not illustrative prose: they are the inputs over
 which the parser, the type checker, and the cross-framework code
@@ -1630,7 +1669,7 @@ measure</h2>
 <p>The repository’s scale is itself evidence of the surface that the
 gates and pipeline cover, and it is reported in fig. <a
 href="#fig:repo_metrics">8</a> directly from the tracked files at commit
-<code>63c44460c</code>.</p>
+<code>4e0d8e513</code>.</p>
 <figure id="fig:repo_metrics">
 <a class="figure-full-size-link" href="../figures/gnn_repo_metrics.png" target="_blank" rel="noopener" aria-label="Open full-size Figure 8, Repository-scale counts on a logarithmic axis: pipeline steps, model families, registered…"><img src="../figures/gnn_repo_metrics.png" style="width:80.0%"
 alt="Horizontal bar chart on a logarithmic axis of repository-scale counts: pipeline steps, model families, registered backends, render-target adapters, MCP tools, source packages, test files, example models and documentation files. Each bar is annotated with its exact value; all values come from output/data/manuscript_variables.json." /><span class="figure-full-size-label" aria-hidden="true">Open full-size figure</span></a>
@@ -1640,7 +1679,7 @@ render-target execution adapters, Model Context Protocol tools, source
 packages, test files, example models, and documentation files. Every bar
 is annotated with its exact value, and every value is a producer token
 read from <code>output/data/manuscript_variables.json</code> at commit
-<code>63c44460c</code> — the same token map that substitutes the prose
+<code>4e0d8e513</code> — the same token map that substitutes the prose
 counts. The figure-freshness suite binds the committed image digest and
 its recorded producer inputs and counts; semantic content and visual
 correctness require their own review. The two backend bars are
@@ -1651,7 +1690,7 @@ separate execution-only Lean bridge and is not a count of observed
 native runs. Read the chart as the scale of the surface the pipeline
 maintains, not as a quality measure.</figcaption>
 </figure>
-<p>The test suite comprises 800 test files containing 8157 test
+<p>The test suite comprises 800 test files containing 8162 test
 functions, exercising a source base of 836 Python files across 45
 packages (249938 lines of source). The pipeline’s step modules — the
 thin orchestrators named in tbl. <a href="manuscript__02_system_context.html#tbl:pipeline_steps">2</a> —
