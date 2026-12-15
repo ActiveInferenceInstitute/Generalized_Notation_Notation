@@ -8,6 +8,7 @@ from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
 from statistics import NormalDist
+from typing import Literal
 
 from gnn.parsers import GNNInternalRepresentation, MarkdownGNNParser
 from gnn.parsers.common import ConnectionType, DataType
@@ -118,9 +119,10 @@ def _condition(mu: float, p: float, r: float, y: float, half_width: float) -> Up
 
 
 def _parameters(
-    model: GNNInternalRepresentation, reading_form: str
-) -> dict[str, float]:
-    """Require the declared form, dimensions and matching numerical inputs."""
+    model: GNNInternalRepresentation, report: Literal["point", "centred", "threshold"]
+) -> tuple[dict[str, float], str | None]:
+    """Match a report to its form, convention and distinct parameter names."""
+    reading_form = "point" if report == "point" else "interval"
     trial = read_trial(model)
     if trial is None:
         raise ValueError("missing private boundary trial")
@@ -142,11 +144,20 @@ def _parameters(
         or model.connections[0].target_variables != ["reading"]
     ):
         raise ValueError("expected one directed thermometer connection")
-    names = {"prior_mean", "prior_variance", "noise_variance", "observed"}
-    if reading_form == "interval":
-        if trial.fields["reading"].get("convention.bin") != "centred":
+    names = {"prior_mean", "prior_variance", "noise_variance"}
+    bin_kind = trial.fields["reading"].get("convention.bin")
+    if report == "threshold":
+        if bin_kind not in {"below", "at-or-above"}:
+            raise ValueError("expected a threshold bin of below or at-or-above")
+        names.add("threshold")
+    elif report == "centred":
+        if bin_kind != "centred":
             raise ValueError("expected the centre of a bin")
-        names.add("half_width")
+        names.update(("observed", "half_width"))
+    else:
+        if bin_kind is not None:
+            raise ValueError("point form cannot declare a bin")
+        names.add("observed")
     parameters = {parameter.name: parameter.value for parameter in model.parameters}
     if len(parameters) != len(model.parameters) or set(parameters) != names:
         raise ValueError(f"expected {len(names)} distinct thermometer parameters")
@@ -166,12 +177,12 @@ def _parameters(
         raise ValueError("expected scalar float declarations")
     if min(parameters["prior_variance"], parameters["noise_variance"]) <= 0:
         raise ValueError("both variances must be positive")
-    return parameters
+    return parameters, bin_kind
 
 
 def experiment(model: GNNInternalRepresentation) -> tuple[Update, Update]:
     """Condition on a point and compare two descriptions of the same density."""
-    parameters = _parameters(model, "point")
+    parameters, _ = _parameters(model, "point")
     mu, y = parameters["prior_mean"], parameters["observed"]
     p, r = parameters["prior_variance"], parameters["noise_variance"]
     scale = 9 / 5
@@ -240,11 +251,29 @@ def _condition_bin(mu: float, p: float, r: float, y: float, width: float) -> Bin
         variance = second - first**2
     if not (a <= first <= b and 0 < variance <= 1):
         raise ValueError("unresolved conditional moments")
+    return _event_posterior(mu, p, r, first, variance, mass, -math.log(mass))
+
+
+def _event_posterior(
+    mu: float,
+    p: float,
+    r: float,
+    first: float,
+    variance: float,
+    mass: float,
+    vfe: float,
+) -> BinUpdate:
+    """Lift conditional moments of the standardized reading to the hidden state."""
+    total = p + r
     gain = p / total
+    point_variance = p * (r / total) if p <= r else r * gain
+    posterior_variance = point_variance + gain * p * variance
+    if not 0 < posterior_variance < math.inf:
+        raise ValueError("unresolved posterior variance")
     return BinUpdate(
-        mu + gain * sigma * first,
-        gain * r + gain * p * variance,
-        -math.log(mass),
+        mu + (p / math.sqrt(total)) * first,
+        posterior_variance,
+        vfe,
         mass,
     )
 
@@ -253,7 +282,7 @@ def interval_experiment(
     model: GNNInternalRepresentation,
 ) -> tuple[BinUpdate, BinUpdate]:
     """Condition on one physical interval in kelvins and degrees Fahrenheit."""
-    parameters = _parameters(model, "interval")
+    parameters, _ = _parameters(model, "centred")
     mu, y = parameters["prior_mean"], parameters["observed"]
     p, r = parameters["prior_variance"], parameters["noise_variance"]
     width = parameters["half_width"]
@@ -272,24 +301,54 @@ def interval_experiment(
     )
 
 
+def threshold_experiment(
+    model: GNNInternalRepresentation,
+) -> tuple[BinUpdate, BinUpdate]:
+    """Condition on a bit reporting Y below or at least the stated threshold."""
+    parameters, side = _parameters(model, "threshold")
+    mu = parameters["prior_mean"]
+    p, r = parameters["prior_variance"], parameters["noise_variance"]
+    total = p + r
+    if not math.isfinite(total):
+        raise ValueError("expected a finite predictive variance")
+
+    # Reflect a lower report so both events are upper tails. The standardized
+    # threshold is invariant under a positive affine change of coordinates.
+    direction = 1.0 if side == "at-or-above" else -1.0
+    cut = direction * (parameters["threshold"] - mu) / math.sqrt(total)
+    if not -6 <= cut <= 6:
+        raise ValueError("threshold outside the supported standardized range")
+    small = 0.5 * math.erfc(abs(cut) / math.sqrt(2))
+    mass = small if cut >= 0 else 1 - small
+    vfe = -math.log(small) if cut >= 0 else -math.log1p(-small)
+    ratio = NormalDist().pdf(cut) / mass
+    variance = 1 + ratio * (cut - ratio)
+    if not 0 < variance <= 1:
+        raise ValueError("unresolved threshold moments")
+    kelvin = _event_posterior(mu, p, r, direction * ratio, variance, mass, vfe)
+    scale = 9 / 5
+    fahrenheit = BinUpdate(
+        scale * (kelvin.mean - 273.15) + 32, scale**2 * kelvin.variance, vfe, mass
+    )
+    if not all(math.isfinite(x) for x in (fahrenheit.mean, fahrenheit.variance)):
+        raise ValueError("threshold moments overflow the Fahrenheit coordinate")
+    return kelvin, fahrenheit
+
+
 if __name__ == "__main__":
-    result = MarkdownGNNParser().parse_string(
-        Path(__file__).with_name("temperature.md").read_text(encoding="utf-8")
-    )
-    if not result.success or result.model is None:
-        raise ValueError(result.errors)
-    trial = read_trial(result.model)
-    if trial is not None:
-        print("Uninterpreted fields", trial.unknown)
-    kelvin, fahrenheit = experiment(result.model)
-    print("K", kelvin)
-    print("°F", fahrenheit)
-    print("VFE difference in nats", fahrenheit.vfe - kelvin.vfe)
-    interval = MarkdownGNNParser().parse_string(
-        Path(__file__).with_name("interval.md").read_text(encoding="utf-8")
-    )
-    if not interval.success or interval.model is None:
-        raise ValueError(interval.errors)
-    kelvin_bin, fahrenheit_bin = interval_experiment(interval.model)
-    print("K interval", kelvin_bin)
-    print("°F interval", fahrenheit_bin)
+    for name, calculate in (
+        ("temperature", experiment),
+        ("interval", interval_experiment),
+        ("threshold", threshold_experiment),
+    ):
+        path = Path(__file__).with_name(f"{name}.md")
+        result = MarkdownGNNParser().parse_string(path.read_text(encoding="utf-8"))
+        if not result.success or result.model is None:
+            raise ValueError(result.errors)
+        trial = read_trial(result.model)
+        if trial is not None:
+            print(name, "uninterpreted fields", trial.unknown)
+        kelvin, fahrenheit = calculate(result.model)
+        print(name, "K", kelvin)
+        print(name, "°F", fahrenheit)
+        print("VFE difference in nats", fahrenheit.vfe - kelvin.vfe)
