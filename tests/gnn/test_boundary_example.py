@@ -353,3 +353,56 @@ def test_narrow_bin_moments_in_both_coordinates(example, centre, half_width):
         assert result.vfe == pytest.approx(-math.log(mass), abs=2e-12)
     assert kelvin.mean == pytest.approx(mean, abs=1e-12)
     assert fahrenheit.mean == pytest.approx(1.8 * (mean - 273.15) + 32, abs=1e-12)
+
+
+def _point_model(p, r, y):
+    return model_from(
+        SOURCE.replace("prior_variance = 4.0", f"prior_variance = {p}")
+        .replace("noise_variance = 1.0", f"noise_variance = {r}")
+        .replace("observed = 292.0", f"observed = {y}")
+    )
+
+
+def test_point_comparison_interval_in_opposite_tails(example):
+    # Integrate the positive density directly without subtracting CDFs.
+    n = 4096
+    integral = math.fsum(
+        (1 if i in (0, n) else 4 if i % 2 else 2) * math.exp(-0.5 * (8.5 + i / n) ** 2)
+        for i in range(n + 1)
+    )
+    expected = integral / (3 * n * math.sqrt(2 * math.pi))
+    for y in (281.0, 299.0):
+        kelvin, fahrenheit = example["experiment"](_point_model(0.5, 0.5, y))
+        for update in (kelvin, fahrenheit):
+            assert update.mass == pytest.approx(expected, rel=1e-12, abs=0)
+        # The score is still the point surprisal, not the comparison bin's.
+        assert kelvin.vfe == pytest.approx(
+            0.5 * (math.log(2 * math.pi) + 81), rel=1e-14
+        )
+        assert fahrenheit.vfe - kelvin.vfe == pytest.approx(math.log(1.8), abs=1e-12)
+
+
+def test_weak_observation_retains_posterior_information(example):
+    from decimal import Decimal, localcontext
+
+    with localcontext() as context:
+        context.prec = 60
+        p = Decimal("1e-8")
+        expected = float(((1 + p).ln() - p / (1 + p)) / 2)
+    for update in example["experiment"](_point_model(1e-8, 1.0, 290.0)):
+        assert update.kl == pytest.approx(expected, rel=1e-14, abs=0)
+
+
+def test_large_variances_keep_finite_point_evidence(example):
+    # Scaling stress only. The unit-width comparison is almost flat on this scale.
+    for update, scale in zip(
+        example["experiment"](_point_model(1e156, 1e156, 292.0)),
+        (1.0, 1.8),
+        strict=True,
+    ):
+        assert update.variance == pytest.approx(scale**2 * 5e155, rel=1e-14)
+        assert update.kl == pytest.approx((math.log(2) - 0.5) / 2, rel=1e-14)
+        assert update.vfe == pytest.approx(math.log(scale * math.sqrt(4e156 * math.pi)))
+        assert update.mass == pytest.approx(
+            1 / math.sqrt(4e156 * math.pi), rel=1e-14, abs=0
+        )
