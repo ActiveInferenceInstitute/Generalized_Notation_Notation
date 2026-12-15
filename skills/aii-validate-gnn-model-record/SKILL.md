@@ -24,7 +24,7 @@ Preserve stdout, the exit status and the observed schema or error type separatel
 
 ## First check
 
-Start with the compliant fixture and its unreadable control under the same installed reader. Compare the identities, findings and exit outcomes before admitting the extraction downstream. If the executing interpreter or schema does not match, stop and record the mismatch.
+Compare the compliant output with the incomplete and unreadable controls from the same installed reader. Return an exit, input identity and relevant flags for each. If a well-formed record points to a different source hash, keep the record for diagnosis and reject it for this consumer. A readable incomplete input and a missing file can share a nonzero exit while leaving different evidence.
 
 ## Choose a reference
 
