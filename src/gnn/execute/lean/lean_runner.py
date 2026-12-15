@@ -15,11 +15,14 @@ import os
 import re
 import tempfile
 import tomllib
+from collections import Counter
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
+from hashlib import file_digest, sha256
 from pathlib import Path
 from types import MappingProxyType
 from typing import Any, Final, Optional, Union
+from unicodedata import normalize
 
 from gnn.execute.subprocess_envelope import (
     NEVER_STARTED,
@@ -35,6 +38,8 @@ FEP_LEAN_ROOT_ENV: Final = "FEP_LEAN_ROOT"
 
 #: Default ceiling for one verify-document invocation (Lean + Mathlib).
 _VERIFY_TIMEOUT_SECONDS = 1800
+_RECEIPT_SCHEMA_VERSION = 2
+_MODEL_FAMILIES = frozenset(("finite", "continuous"))
 
 #: Reviewed companion project identities: namespace, console script, entry point.
 #: `fep-formal` is the canonical project; `fep_lean` is the released project name
@@ -241,30 +246,114 @@ def verify_document(
     gnn_root_path = (
         Path(gnn_root).resolve() if gnn_root else Path(__file__).resolve().parents[4]
     )
-    if receipt is not None:
-        receipt_path = Path(receipt).resolve()
-        receipt_path.parent.mkdir(parents=True, exist_ok=True)
-        _temp_dir = None
-    else:
-        # Scoped temp dir (cleaned up in the finally below); the previous
-        # mkdtemp leaked one directory per bare verify_document call that
-        # did not supply a receipt path.
-        _temp_dir = tempfile.TemporaryDirectory(prefix="gnn-lean-verify-")
-        receipt_path = Path(_temp_dir.name) / f"{document_path.stem}-receipt.json"
-
+    destination = Path(receipt).absolute() if receipt is not None else None
     try:
-        return _verify_document_impl(
-            document_path,
-            gnn_root_path,
-            receipt_path,
-            model,
-            fail_on_warnings,
-            timeout,
-            cancel_token=cancel_token,
+        if destination is not None:
+            if destination.resolve() == document_path or (
+                destination.exists() and destination.samefile(document_path)
+            ):
+                raise ValueError("Lean receipt must not alias the input document")
+            _check_receipt_destination(destination)
+            destination.parent.mkdir(parents=True, exist_ok=True)
+
+        with tempfile.TemporaryDirectory(
+            prefix=".gnn-lean-verify-",
+            dir=destination.parent if destination is not None else None,
+        ) as directory:
+            staged = Path(directory) / "receipt.json"
+            record = _verify_document_impl(
+                document_path,
+                gnn_root_path,
+                staged,
+                model,
+                fail_on_warnings,
+                timeout,
+                cancel_token=cancel_token,
+            )
+            if record["success"] and destination is not None:
+                # The bridge protects its staging path. Check the publish path
+                # separately so a receipt can only replace another receipt.
+                try:
+                    _check_receipt_destination(destination)
+                    staged.replace(destination)
+                except (OSError, ValueError) as error:
+                    record.pop("receipt")
+                    _receipt_failure(record, str(error))
+            return record
+    except (OSError, ValueError) as error:
+        return {
+            "success": False,
+            "document": str(document_path),
+            "error": str(error),
+            "return_code": NEVER_STARTED,
+            "returncode": NEVER_STARTED,
+        }
+
+
+def _unique_json_object(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    obj: dict[str, Any] = {}
+    for key, value in pairs:
+        if key in obj:
+            raise ValueError("duplicate JSON member")
+        obj[key] = value
+    return obj
+
+
+def _invalid_json_constant(_value: str) -> None:
+    raise ValueError("invalid JSON constant")
+
+
+def _read_receipt(path: Path) -> dict[str, Any]:
+    if path.is_symlink() or not path.is_file():
+        raise ValueError("missing or non-regular bridge receipt")
+    try:
+        payload = json.loads(
+            path.read_text(encoding="utf-8"),
+            object_pairs_hook=_unique_json_object,
+            parse_constant=_invalid_json_constant,
         )
-    finally:
-        if _temp_dir is not None:
-            _temp_dir.cleanup()
+    except (UnicodeError, ValueError, RecursionError) as error:
+        raise ValueError("unparseable bridge receipt JSON") from error
+    if not isinstance(payload, dict):
+        raise ValueError("bridge receipt must be a JSON object")
+    version = payload.get("schema_version")
+    if type(version) is not int or version != _RECEIPT_SCHEMA_VERSION:
+        raise ValueError("unsupported bridge receipt schema")
+    digest = payload.get("document")
+    if not isinstance(digest, str) or re.fullmatch(r"[0-9a-f]{64}", digest) is None:
+        raise ValueError("invalid bridge receipt document SHA-256")
+    if any(
+        payload.get(key) not in ("finite", "continuous")
+        for key in ("model_family", "extracted_family")
+    ):
+        raise ValueError("invalid bridge receipt model family")
+    if payload.get("status") not in ("ok", "failed", "skipped"):
+        raise ValueError("invalid bridge receipt status")
+    toolchain = payload.get("toolchain")
+    warnings = payload.get("warnings")
+    if not isinstance(toolchain, dict) or not isinstance(toolchain.get("lean"), str):
+        raise ValueError("invalid bridge receipt toolchain")
+    if not isinstance(warnings, list) or any(
+        not isinstance(item, str) for item in warnings
+    ):
+        raise ValueError("invalid bridge receipt warnings")
+    return payload
+
+
+def _check_receipt_destination(path: Path) -> None:
+    if path.is_symlink():
+        raise ValueError("refusing to replace a Lean receipt symlink")
+    if path.exists():
+        _read_receipt(path)
+
+
+def _document_sha256(path: Path) -> str:
+    with path.open("rb") as document:
+        return file_digest(document, "sha256").hexdigest()
+
+
+def _receipt_failure(record: dict[str, Any], message: str) -> None:
+    record.update(success=False, error=message, receipt_error=message)
 
 
 def _verify_document_impl(
@@ -276,6 +365,8 @@ def _verify_document_impl(
     timeout: int,
     cancel_token: CancelToken | None,
 ) -> dict[str, Any]:
+    if model not in _MODEL_FAMILIES:
+        raise ValueError("unknown Lean model family")
     root = Path(_lean_cwd(gnn_root_path))
     arguments = [
         fep_bridge_executable(root),
@@ -303,6 +394,7 @@ def _verify_document_impl(
             "return_code": NEVER_STARTED,
             "returncode": NEVER_STARTED,
         }
+    document_sha256 = _document_sha256(document_path)
     command = list(invocation.command)
 
     record: dict[str, Any] = {
@@ -326,13 +418,30 @@ def _verify_document_impl(
         # callers can distinguish cancellation from a bridge failure.
         record["cancelled"] = True
         record["error_type"] = envelope.get("error_type", "Cancelled")
-    if envelope["success"]:
-        record["success"] = True
-        if receipt_path.is_file():
-            try:
-                record["receipt"] = json.loads(receipt_path.read_text())
-            except json.JSONDecodeError:
-                record["receipt_error"] = "unparseable receipt JSON"
+        record["error"] = envelope.get("error") or "verify-document cancelled"
+        return record
+    if envelope["success"] and envelope["return_code"] == 0:
+        try:
+            payload = _read_receipt(receipt_path)
+            if (
+                payload["document"] != document_sha256
+                or _document_sha256(document_path) != document_sha256
+            ):
+                raise ValueError(
+                    "bridge receipt does not match the current document bytes"
+                )
+            if payload["model_family"] != model or payload["extracted_family"] != model:
+                raise ValueError(
+                    "bridge receipt model family differs from the requested family"
+                )
+            if payload["status"] != "ok":
+                raise ValueError("bridge receipt did not report status ok")
+            if fail_on_warnings and payload["warnings"]:
+                raise ValueError("bridge receipt reported warnings")
+        except (OSError, ValueError) as error:
+            _receipt_failure(record, str(error))
+        else:
+            record.update(success=True, receipt=payload)
         return record
 
     if envelope["return_code"] == NEVER_STARTED:
@@ -393,9 +502,20 @@ def run_lean_scripts(
         logger.info("ℹ️ No Lean/GNN documents found to verify")
         return True
 
+    stem_keys = [normalize("NFC", path.stem).casefold() for path in documents]
+    stem_counts = Counter(stem_keys)
+    collision_dir = output_dir / "by-path"
+    if any(count > 1 for count in stem_counts.values()) and collision_dir.is_symlink():
+        logger.error("Refusing linked Lean receipt directory: %s", collision_dir)
+        return False
     all_ok = True
-    for document in documents:
-        receipt_path = output_dir / f"{document.stem}-receipt.json"
+    for document, stem_key in zip(documents, stem_keys, strict=True):
+        if stem_counts[stem_key] == 1:
+            receipt_path = output_dir / f"{document.stem}-receipt.json"
+        else:
+            relative = document.relative_to(target).as_posix()
+            path_digest = sha256(os.fsencode(relative)).hexdigest()
+            receipt_path = collision_dir / f"{path_digest}-receipt.json"
         if timeout is not None:
             record = verify_document(
                 document, receipt_path, timeout=timeout, cancel_token=cancel_token
