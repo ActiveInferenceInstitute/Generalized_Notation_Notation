@@ -406,3 +406,140 @@ def test_large_variances_keep_finite_point_evidence(example):
         assert update.mass == pytest.approx(
             1 / math.sqrt(4e156 * math.pi), rel=1e-14, abs=0
         )
+
+
+@pytest.mark.parametrize("bin_kind", ["centred", "below", "at-or-above"])
+def test_point_cannot_declare_a_bin(example, bin_kind):
+    model = model_from(
+        SOURCE.replace("form=point", f"form=point; convention.bin={bin_kind}")
+    )
+    old = semantic_digest(model)
+    with pytest.raises(ValueError, match="point.*bin"):
+        example["experiment"](model)
+    assert semantic_digest(model) == old
+
+
+def _threshold_source(side="at-or-above", value=292.0):
+    return (
+        (ROOT / "threshold.md")
+        .read_text(encoding="utf-8")
+        .replace("convention.bin=at-or-above", f"convention.bin={side}")
+        .replace("threshold = 292.0", f"threshold = {value}")
+    )
+
+
+@pytest.mark.parametrize("side", ["below", "at-or-above"])
+def test_threshold_conditions_on_the_event_not_the_cut_point(example, side):
+    model = model_from(_threshold_source(side))
+    kelvin, fahrenheit = example["threshold_experiment"](model)
+    # Integrate the conditional alarm probability over the prior state.
+    # This route never uses a truncated predictive distribution.
+    dx = 0.002
+    samples = [270 + dx * (i + 0.5) for i in range(20000)]
+    direction = 1 if side == "at-or-above" else -1
+    weights = [
+        math.exp(-((x - 290) ** 2) / 8)
+        / math.sqrt(8 * math.pi)
+        * 0.5
+        * math.erfc(direction * (292 - x) / math.sqrt(2))
+        for x in samples
+    ]
+    total = math.fsum(weights)
+    pairs = list(zip(samples, weights, strict=True))
+    mean = math.fsum(x * w for x, w in pairs) / total
+    variance = math.fsum((x - mean) ** 2 * w for x, w in pairs) / total
+    for result, scale, offset in [(kelvin, 1, 0), (fahrenheit, 1.8, 32 - 1.8 * 273.15)]:
+        assert result.mass == pytest.approx(dx * total, abs=1e-13)
+        assert result.vfe == pytest.approx(-math.log(dx * total), abs=1e-12)
+        assert result.mean == pytest.approx(scale * mean + offset, abs=1e-11)
+        assert result.variance == pytest.approx(scale**2 * variance, abs=1e-11)
+    if side == "at-or-above":
+        point, _ = example["experiment"](model_from(SOURCE))
+        assert kelvin.mean > point.mean
+        assert kelvin.variance > point.variance
+
+
+@pytest.mark.parametrize("threshold", [280.0, 290.0, 292.0, 300.0])
+def test_threshold_recombination_and_squared_error_reduction(example, threshold):
+    low, high = [
+        example["threshold_experiment"](model_from(_threshold_source(side, threshold)))[
+            0
+        ]
+        for side in ("below", "at-or-above")
+    ]
+    assert low.mass + high.mass == pytest.approx(1, abs=1e-15)
+    assert low.mean < 290 < high.mean
+    assert low.mass * low.mean + high.mass * high.mean == pytest.approx(290, abs=1e-12)
+    within = low.mass * low.variance + high.mass * high.variance
+    between = low.mass * high.mass * (high.mean - low.mean) ** 2
+    assert within + between == pytest.approx(4, abs=1e-12)
+    full_reduction = 4 - 4 / 5
+    assert 0 < between < full_reduction
+    if threshold == 290:
+        assert between / full_reduction == pytest.approx(2 / math.pi, abs=1e-13)
+        assert low.vfe == high.vfe == pytest.approx(math.log(2), abs=1e-14)
+
+
+def test_threshold_rare_complement_preserves_small_surprisal(example):
+    def evaluate(side):
+        src = _threshold_source(side, 296.0).replace(
+            "prior_variance = 4.0", "prior_variance = 0.5"
+        )
+        src = src.replace("noise_variance = 1.0", "noise_variance = 0.5")
+        return example["threshold_experiment"](model_from(src))[0]
+
+    rare, likely = evaluate("at-or-above"), evaluate("below")
+    assert rare.mass == pytest.approx(9.86587645037698e-10, rel=2e-14, abs=0)
+    assert likely.vfe == pytest.approx(-math.log1p(-rare.mass), rel=1e-14, abs=0)
+
+
+@pytest.mark.parametrize(
+    ("before", "after", "reason"),
+    [
+        ("; convention.bin=at-or-above", "", "threshold bin"),
+        ("at-or-above", "centred", "threshold bin"),
+        ("at-or-above", "above-or-below", "threshold bin"),
+        ("form=interval", "form=point", "form"),
+        ("threshold", "observed", "distinct"),
+        ("threshold[1", "threshold[2", "scalar"),
+        ("threshold = 292.0", "threshold = 310.0", "supported"),
+        ("threshold = 292.0", "threshold = False", "finite"),
+    ],
+)
+def test_threshold_rejects_incompatible_reports(example, before, after, reason):
+    source = _threshold_source()
+    assert before in source
+    with pytest.raises(ValueError, match=reason):
+        example["threshold_experiment"](model_from(source.replace(before, after)))
+
+
+@pytest.mark.parametrize("fmt", SERIALIZER_REGISTRY, ids=lambda fmt: fmt.value)
+def test_threshold_side_is_required_on_both_routes(example, fmt):
+    system = GNNParsingSystem()
+    digests = [set(), set()]
+    for side in ("below", "at-or-above"):
+        source = _threshold_source(side)
+        model = model_from(source)
+        expected = example["threshold_experiment"](model)
+        missing = model_from(source.replace(f"; convention.bin={side}", ""))
+        for current in (model, missing):
+            direct = PARSER_REGISTRY[fmt]().parse_string(
+                SERIALIZER_REGISTRY[fmt]().serialize(current)
+            )
+            registered = system.parse_string(system.serialize(current, fmt), fmt)
+            for idx, result in enumerate((direct, registered)):
+                assert result.success and result.model is not None, result.errors
+                assert result.model.extensions == current.extensions
+                assert set(compare_semantics(current, result.model)[2]) <= {
+                    "raw_sections"
+                }
+                for other in ("experiment", "interval_experiment"):
+                    with pytest.raises(ValueError, match="form|bin"):
+                        example[other](result.model)
+                if current is model:
+                    digests[idx].add(semantic_digest(result.model))
+                    assert example["threshold_experiment"](result.model) == expected
+                else:
+                    with pytest.raises(ValueError, match="threshold bin"):
+                        example["threshold_experiment"](result.model)
+    assert [len(values) for values in digests] == [2, 2]
