@@ -161,3 +161,82 @@ def test_lost_joint_support_is_distinct_from_an_impossible_report():
     tiny = np.nextafter(0.0, 1.0)
     with pytest.raises(ValueError, match="underflow"):
         evaluate_sensing([[tiny, 1], [1, 0]], SWITCH, [0.25, 0.75], [0, 1])
+
+
+@pytest.mark.parametrize("offset", [0.0, 1e16, 1e17])
+@pytest.mark.parametrize("readout", [None, np.eye(3)])
+def test_sensing_gain_keeps_terminal_information_at_large_common_cost(offset, readout):
+    # Half of the terminal events reveal the state. The other half erase it.
+    b = np.array([[0.5, 0], [0, 0.5], [0.5, 0.5]])[:, :, None]
+    v = evaluate_sensing(np.eye(2), b, [0.5, 0.5], [-offset, -offset, 0], F=readout)
+    assert v.preference.gain == 0
+    assert v.efe.gain == pytest.approx(-0.5 * math.log(2), abs=1e-14)
+    assert v.efe.gain >= -v.mutual_information
+
+
+@pytest.mark.parametrize("offset", [0.0, 1e16, 1e17])
+def test_sensing_policy_preserves_entropy_advantage_at_large_common_cost(offset):
+    b = np.array([[[0.5, 0.25]], [[0, 0.25]], [[0.5, 0.5]]])
+    model = ([[1]], b, [1], [-offset, -offset, 0])
+    v = evaluate_sensing(*model)
+    assert v.efe.fixed_action == v.efe.actions[0] == 1
+    assert v.preference.fixed_action == v.preference.actions[0] == 0
+    assert v.efe.gain == 0
+    assert v.action_posterior[0, 1] == pytest.approx(
+        math.sqrt(2) / (1 + math.sqrt(2)), abs=1e-14
+    )
+
+    # When a habit excludes a cheaper action, center again on supported choices.
+    b = np.concatenate([b, np.array([[[0]], [[0]], [[1]]])], axis=2)
+    v = evaluate_sensing([[1]], b, [1], model[-1], habits=[0.5, 0.5, 0])
+    np.testing.assert_allclose(
+        v.action_posterior,
+        [[1 / (1 + math.sqrt(2)), math.sqrt(2) / (1 + math.sqrt(2)), 0]],
+    )
+    hot = evaluate_sensing(*model, habits=[0.6, 0.4], precision=0)
+    np.testing.assert_allclose(hot.action_posterior, [[0.6, 0.4]])
+
+
+def test_preference_contrast_keeps_small_difference_beside_common_cost():
+    # The last two outcomes cost one nat apart, on top of a shared 5e16 nats.
+    b = np.array([[[0.5, 0.5]], [[0.5, 0]], [[0, 0.5]]])
+    v = evaluate_sensing([[1]], b, [1], [-1e17, -1, 0])
+    assert v.preference.fixed_action == v.efe.fixed_action == 1
+    assert v.action_posterior[0, 1] == pytest.approx(1 / (1 + math.exp(-0.5)))
+
+
+def test_contingent_gain_retains_both_preference_and_information_differences():
+    # A common loss of 5e16 nats leaves only the last half of the law informative.
+    keep = np.array([[0.5, 0.5], [0.5, 0], [0, 0.5]])
+    b = np.stack([keep, keep[:, ::-1]], axis=2)
+    v = evaluate_sensing(np.eye(2), b, [0.5, 0.5], [-1e17, -1, 0])
+    np.testing.assert_array_equal(v.preference.actions, [1, 0])
+    np.testing.assert_array_equal(v.efe.actions, [1, 0])
+    assert v.preference.gain == pytest.approx(0.25, abs=1e-14)
+    assert v.efe.gain == pytest.approx(0.25 - 0.5 * math.log(2), abs=1e-14)
+
+
+def test_explicit_control_value_still_accepts_six_arguments():
+    row = np.array([2.0])
+    v = ControlValue(row, row[None, :], 0, np.array([0]), 2.0, 1.5)
+    assert v.gain == 0.5
+
+
+@pytest.mark.parametrize("signal", [2.0**-20, 2.0**-36, 2.0**-56])
+@pytest.mark.parametrize("excluded", [False, True])
+def test_asymmetric_habits_retain_a_small_preference_signal(signal, excluded):
+    # The first two actions have the same entropy. Their logits differ by signal/2
+    # after expectation, giving unit log odds before the asymmetric habit.
+    b = np.array([[[0.75, 0.25]], [[0.25, 0.75]]])
+    habits = [0.8, 0.2]
+    if excluded:
+        b = np.concatenate([b, np.array([[[0.5]], [[0.5]]])], axis=2)
+        habits.append(0.0)
+    v = evaluate_sensing(
+        [[1]], b, [1], [0, signal], habits=habits, precision=2 / signal
+    )
+    assert v.preference.fixed_action == 1
+    assert v.efe.fixed_action == (2 if excluded else 1)
+    assert v.action_posterior[0, 1] == pytest.approx(math.e / (4 + math.e), abs=1e-14)
+    if excluded:
+        assert v.action_posterior[0, 2] == 0

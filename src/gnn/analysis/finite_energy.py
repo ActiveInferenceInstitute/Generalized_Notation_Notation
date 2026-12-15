@@ -6,7 +6,7 @@ zero. Requests for impossible observations or infinite costs raise ValueError.
 """
 
 import math
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from itertools import chain
 from numbers import Real
 
@@ -87,6 +87,17 @@ def _model(
     return a, b
 
 
+def _logit_costs(logits: ArrayLike) -> tuple[_Vector, _Vector]:
+    # Keep differences before the shared log-normalizer can round them away.
+    x = _array("preference_logits", logits, 1)
+    with np.errstate(over="ignore", under="ignore"):
+        loss = x.max() - x
+        log_c = -loss - math.log(float(np.exp(-loss).sum()))
+    if not np.isfinite(log_c).all():
+        raise ValueError("logit range exceeds float64")
+    return log_c, loss
+
+
 def _log_preferences(
     n: int, probabilities: ArrayLike | None, logits: ArrayLike | None
 ) -> _Vector:
@@ -95,12 +106,7 @@ def _log_preferences(
         log_c = np.full(c.shape, -np.inf)
         np.log(c, out=log_c, where=c > 0)
     elif probabilities is None and logits is not None:
-        x = _array("preference_logits", logits, 1)
-        with np.errstate(over="ignore", under="ignore"):
-            x = x - x.max()
-            log_c = x - math.log(float(np.exp(x).sum()))
-        if not np.isfinite(log_c).all():
-            raise ValueError("logit range exceeds float64")
+        log_c, _ = _logit_costs(logits)
     else:
         raise ValueError("supply exactly one of preferences and preference_logits")
     if log_c.size != n:
@@ -133,6 +139,15 @@ class EFEComponents:
 def _efe(a: _Vector | None, r: _Vector, log_c: _Vector) -> EFEComponents:
     # Keep the identity channel implicit for a terminal state readout.
     y = r if a is None else _predict(a, r)
+    return _efe_at_outcomes(a, r, y, log_c)
+
+
+def _efe_at_outcomes(
+    a: _Vector | None,
+    r: _Vector,
+    y: _Vector,
+    log_c: _Vector,
+) -> EFEComponents:
     use = y > 0
     if not np.isfinite(log_c[use]).all():
         raise ValueError("predicted observations outside preference support")
@@ -255,7 +270,8 @@ class ControlValue:
 
     fixed_costs[action] uses the prior. conditional_costs[report, action]
     uses each posterior. actions[report] and fixed_action choose the first
-    computed minimum. An unreachable report has zero costs and action -1.
+    minimum of the cost contrasts. An unreachable report has zero costs and
+    action -1. Gain retains contrasts below the spacing of the absolute costs.
     """
 
     fixed_costs: _Vector
@@ -264,11 +280,12 @@ class ControlValue:
     actions: NDArray[np.intp]
     fixed: float
     observed: float
+    _gain: float | None = field(default=None, repr=False)
 
     @property
     def gain(self) -> float:
-        """Return the reduction in optimal cost from observing the report."""
-        return self.fixed - self.observed
+        """Use direct cost contrasts when available, even if display costs tie."""
+        return self.fixed - self.observed if self._gain is None else self._gain
 
 
 @dataclass(frozen=True, slots=True)
@@ -288,15 +305,46 @@ class SensingResult:
     action_posterior: _Vector
 
 
-def _control_value(costs: _Vector, evidence: _Vector) -> ControlValue:
+def _preference_contrasts(mass: _Vector, loss: _Vector, anchor: int) -> _Vector:
+    """Compare terminal laws before adding their common preference cost."""
+    try:
+        return np.array([math.fsum((row - mass[anchor]) * loss) for row in mass])
+    except OverflowError as exc:
+        raise ValueError("preference contrast exceeds float64 range") from exc
+
+
+def _control_value(
+    costs: _Vector,
+    evidence: _Vector,
+    contrasts: _Vector,
+    information: _Vector | None = None,
+) -> ControlValue:
     fixed, conditional = costs[0], costs[1:]
-    best = int(fixed.argmin())
-    actions = conditional.argmin(axis=1)
-    actions[evidence == 0] = -1
-    observed = float(evidence @ conditional.min(axis=1))
+    scores = contrasts
+    if information is not None:
+        anchor = costs.argmin(axis=1, keepdims=True)
+        ref = np.take_along_axis(information, anchor, axis=1)
+        scores = contrasts - (information - ref)
+    best = int(scores[0].argmin())
+    actions = scores[1:].argmin(axis=1)
+    rows = np.arange(evidence.size)
+    observed = float(evidence @ conditional[rows, actions])
     if not math.isfinite(observed):
         raise ValueError("expected cost exceeds float64 range")
-    return ControlValue(fixed, conditional, best, actions, float(fixed[best]), observed)
+
+    # Prior preference cost equals its report-weighted conditional average.
+    # Compare actions *within* each row, credit the selected conditional
+    # information, then charge the fixed action's unconditional information.
+    advantage = contrasts[1:, best] - contrasts[1:][rows, actions]
+    summands = (evidence * advantage).tolist()
+    if information is not None:
+        summands.extend(evidence * information[1:][rows, actions])
+        summands.append(-float(information[0, best]))
+    gain = math.fsum(summands)
+    actions[evidence == 0] = -1
+    return ControlValue(
+        fixed, conditional, best, actions, float(fixed[best]), observed, gain
+    )
 
 
 def _action_posterior(costs: _Vector, prior: _Vector, precision: float) -> _Vector:
@@ -348,7 +396,9 @@ def evaluate_sensing(
     f = None if F is None else _law("F", F, 2)
     if f is not None and f.shape[1] != b.shape[0]:
         raise ValueError("expected F[outcome,next] matching B[next,state,action]")
-    log_c = _log_preferences(b.shape[0] if f is None else f.shape[0], None, C)
+    log_c, loss = _logit_costs(C)
+    if log_c.size != (b.shape[0] if f is None else f.shape[0]):
+        raise ValueError("one preference per observation required")
     n_actions = b.shape[2]
     prior = (
         np.full(n_actions, 1 / n_actions) if habits is None else _law("habits", habits)
@@ -373,21 +423,42 @@ def evaluate_sensing(
     # Row zero holds the prior calculation shared by both objectives.
     preference = np.zeros((1 + evidence.size, n_actions))
     efe = np.zeros_like(preference)
+    contrasts = np.zeros_like(preference)
+    terminal_info = np.zeros_like(preference)
+    soft_costs = np.zeros_like(preference)
+    # Equal-loss outcomes contribute only through their combined probability.
+    loss, groups = np.unique(loss, return_inverse=True)
+    mass = np.empty((n_actions, loss.size))
     for i, belief in enumerate(chain((d,), posterior)):
         if i and not reachable[i - 1]:
             continue
         for u in range(n_actions):
-            terms = _efe(f, _predict(b[:, :, u], belief), log_c)
+            r = _predict(b[:, :, u], belief)
+            y = r if f is None else _predict(f, r)
+            terms = _efe_at_outcomes(f, r, y, log_c)
             preference[i, u] = terms.preference_surprisal
             efe[i, u] = terms.total
+            terminal_info[i, u] = terms.mutual_information
+            mass[u] = np.bincount(groups, weights=y)
+        anchor = int(preference[i].argmin())
+        contrasts[i] = _preference_contrasts(mass, loss, anchor)
+        if i:
+            # An excluded cheap action can hide all supported differences.
+            supported = int(np.where(prior > 0, efe[i], np.inf).argmin())
+            relative = (
+                contrasts[i]
+                if anchor == supported
+                else _preference_contrasts(mass, loss, supported)
+            )
+            soft_costs[i] = relative - (terminal_info[i] - terminal_info[i, supported])
 
-    policy = _action_posterior(efe[1:], prior, gamma)
+    policy = _action_posterior(soft_costs[1:], prior, gamma)
     policy[~reachable] = 0
     return SensingResult(
         evidence,
         posterior,
         information,
-        _control_value(preference, evidence),
-        _control_value(efe, evidence),
+        _control_value(preference, evidence, contrasts),
+        _control_value(efe, evidence, contrasts, terminal_info),
         policy,
     )
