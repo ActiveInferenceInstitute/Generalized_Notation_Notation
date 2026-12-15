@@ -1,6 +1,8 @@
 """Physical source selection is separate from the installed Lean runner and FEP runtime."""
 
 import inspect
+import json
+from hashlib import sha256
 from pathlib import Path
 
 import pytest
@@ -28,9 +30,19 @@ def dispatch(tmp_path, monkeypatch):
     """Record the selected paths at the bridge boundary without importing a model."""
     calls = []
 
-    def verify(document, source, _receipt, _model, _warnings, timeout, **_kwargs):
+    def verify(document, source, receipt, model, _warnings, timeout, **_kwargs):
         calls.append((document, source, timeout))
-        return {"success": True}
+        payload = {
+            "schema_version": 2,
+            "document": sha256(document.read_bytes()).hexdigest(),
+            "model_family": model,
+            "extracted_family": model,
+            "toolchain": {"lean": "Lean 4"},
+            "status": "ok",
+            "warnings": [],
+        }
+        receipt.write_text(json.dumps(payload))
+        return {"success": True, "receipt": payload}
 
     monkeypatch.setattr(runner, "resolve_fep_formal_root", lambda: tmp_path / "fep")
     monkeypatch.setattr(runner, "_verify_document_impl", verify)
