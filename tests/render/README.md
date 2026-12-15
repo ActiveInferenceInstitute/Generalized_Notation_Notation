@@ -50,12 +50,20 @@ directly, so include the locked `torch` extra alongside `dev`. The focused
 [OU example](../../docs/gnn/advanced/ou_prediction.md) needs only the JAX
 dependencies already in `dev`.
 
-The joint Gaussian tests check the exact Julia version used in
-[renderer acceptance](../../.github/workflows/render-acceptance.yml).
-Put Julia **1.13.2** on `PATH`. The `julia_version` in the
-[manifest](../../src/gnn/execute/rxinfer/Manifest.toml) identifies the
-interpreter that resolved it. Using that version to run the tests can
-fail the runtime metadata assertions.
+The joint Gaussian tests check the exact Julia version selected by the
+[RxInfer workflow](../../.github/workflows/rxinfer.yml). Put the official
+Julia **1.13.5** distribution on `PATH`. The separate
+[renderer acceptance](../../.github/workflows/render-acceptance.yml)
+uses Julia 1.13.2 for syntax checks.
+
+The [runtime check](../../.github/check_julia_runtime.jl) compares Julia and
+its bundled package identities with the RxInfer, ActiveInference.jl and
+trajectory manifests. It then queries the loaded libcurl, libcrypto, PCRE2
+and zlib libraries, checks that they resolve inside the Julia distribution
+and records their file hashes. A system package manager can link different
+libraries even when `julia --version` agrees. The check covers these four
+libraries only. It cannot establish the identity of all optional artifacts
+or the numerical behaviour of the models.
 
 Instantiate the committed RxInfer project in a fresh depot. Load all
 the modules used by the Step 12 dependency probe before running pytest.
@@ -63,10 +71,11 @@ First compilation of the plotting and model packages can exceed the
 probe's 30-second limit. Keep the project and both lock files unchanged.
 
 ```bash
+JULIA_LOAD_PATH=@stdlib julia --startup-file=no --history-file=no .github/check_julia_runtime.jl
 julia --startup-file=no --project=src/gnn/execute/rxinfer -e 'using Pkg; Pkg.instantiate()'
 julia --startup-file=no --project=src/gnn/execute/rxinfer -e '
     using RxInfer, JSON, Distributions, StatsBase, Plots, GnnRxInferModels
-    @assert VERSION == v"1.13.2"
+    @assert VERSION == v"1.13.5"
     @assert pkgversion(RxInfer) == v"6.1.0"
 '
 git diff --exit-code HEAD -- uv.lock src/gnn/execute/rxinfer/Project.toml src/gnn/execute/rxinfer/Manifest.toml

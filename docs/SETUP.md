@@ -348,7 +348,7 @@ intended surface; the installer command above covers every one of them.
 > `optax`, `numpyro`, and `discopy` are **core** dependencies installed by a
 > plain `uv sync` — no extra is required for the Step 12 Python backends.
 > Julia backends (RxInfer.jl, ActiveInference.jl) additionally require a local
-> Julia installation (the current qualified profile uses Julia 1.13.2 and
+> Julia installation (the [native profile](../.github/workflows/rxinfer.yml) selects Julia 1.13.5 and
 > RxInfer 6.1.0). Their project environments are committed
 > under `src/gnn/execute/rxinfer/` and `src/gnn/execute/activeinference_jl/`; run
 > `julia --project=<dir> -e 'using Pkg; Pkg.instantiate()'` once per project.

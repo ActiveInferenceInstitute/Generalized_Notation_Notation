@@ -449,7 +449,7 @@ end
     )
     assert coupled["framework"] == "rxinfer"
     assert coupled["inference_mode"] == "gaussian_filtering"
-    assert coupled["runtime_metadata"]["julia_version"] == "1.13.2"
+    assert coupled["runtime_metadata"]["julia_version"] == "1.13.5"
     assert coupled["runtime_metadata"]["rxinfer_version"] == "6.1.0"
     assert coupled["runtime_metadata"]["generated_script_sha256"] == artifact_digest
     assert (
@@ -568,7 +568,7 @@ def test_native_rxinfer_step12_collects_the_executed_joint_filter(tmp_path):
     assert result["framework"] == "rxinfer"
     assert result["inference_mode"] == "gaussian_filtering"
     assert [agent["id"] for agent in result["agent_layout"]] == ["north", "south"]
-    assert result["runtime_metadata"]["julia_version"] == "1.13.2"
+    assert result["runtime_metadata"]["julia_version"] == "1.13.5"
     assert result["runtime_metadata"]["rxinfer_version"] == "6.1.0"
     assert result["runtime_metadata"]["generated_script_sha256"] == script_digest
     _, spec = _spec()
