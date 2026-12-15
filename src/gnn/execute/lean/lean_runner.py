@@ -212,6 +212,36 @@ def lean_toolchain_available() -> bool:
     return resolve_fep_formal_root() is not None
 
 
+_CHECKOUT_HINT = "Pass gnn_root pointing to the GNN source checkout containing src/gnn"
+
+
+def _gnn_checkout(selected: str | Path | None) -> Path | None:
+    """Bind the two FEP import routes to a source tree without importing either."""
+    try:
+        if selected is None:
+            module = Path(__file__).resolve()
+            if module.parts[-5:] != ("src", "gnn", "execute", "lean", "lean_runner.py"):
+                return None
+            root = module.parents[4]
+        elif isinstance(selected, (str, Path)) and str(selected).strip():
+            root = Path(selected).resolve(strict=True)
+        else:
+            return None
+        package = root / "src" / "gnn"
+        for name in (
+            "__init__.py",
+            "extract/__init__.py",
+            "extract/pomdp_extractor.py",
+            "schema/__init__.py",
+        ):
+            file = package / name
+            if not file.is_file() or not file.resolve().is_relative_to(package):
+                return None
+    except (OSError, RuntimeError, ValueError):
+        return None
+    return root
+
+
 def verify_document(
     document: Union[str, Path],
     receipt: Union[str, Path] | None = None,
@@ -237,9 +267,19 @@ def verify_document(
         )
         return {"success": False, "error": "FEP_Formal not available"}
 
+    gnn_root_path = _gnn_checkout(gnn_root)
+    if gnn_root_path is None:
+        return {
+            "success": False,
+            "error": _CHECKOUT_HINT,
+            "return_code": NEVER_STARTED,
+            "returncode": NEVER_STARTED,
+        }
+
     document_path = Path(document).resolve()
-    gnn_root_path = (
-        Path(gnn_root).resolve() if gnn_root else Path(__file__).resolve().parents[4]
+    logger.debug(
+        "Lean verification uses %s GNN sources",
+        "explicitly selected" if gnn_root is not None else "in-tree",
     )
     if receipt is not None:
         receipt_path = Path(receipt).resolve()
@@ -361,6 +401,7 @@ def run_lean_scripts(
     verbose: bool = False,
     timeout: Optional[int] = None,
     *,
+    gnn_root: Union[str, Path] | None = None,
     cancel_token: CancelToken | None = None,
 ) -> bool:
     """Verify every emitted Lean/GNN document under the target directory.
@@ -372,7 +413,8 @@ def run_lean_scripts(
     When ``timeout`` is given it overrides the per-document ceiling;
     ``None`` keeps ``verify_document``'s default. ``cancel_token`` threads
     into every per-document call; the envelope owns the cooperative checks
-    (pre-spawn and mid-flight).
+    (pre-spawn and mid-flight). Pass ``gnn_root`` from an installed distribution
+    to select a trusted source checkout for bridge imports.
     """
     if resolve_fep_formal_root() is None:
         logger.info(
@@ -380,6 +422,12 @@ def run_lean_scripts(
             FEP_FORMAL_ROOT_ENV,
         )
         return False
+
+    if gnn_root is not None:
+        gnn_root = _gnn_checkout(gnn_root)
+        if gnn_root is None:
+            logger.error(_CHECKOUT_HINT)
+            return False
 
     target = Path(rendered_simulators_dir)
     glob = target.rglob if recursive_search else target.glob
@@ -398,10 +446,16 @@ def run_lean_scripts(
         receipt_path = output_dir / f"{document.stem}-receipt.json"
         if timeout is not None:
             record = verify_document(
-                document, receipt_path, timeout=timeout, cancel_token=cancel_token
+                document,
+                receipt_path,
+                gnn_root=gnn_root,
+                timeout=timeout,
+                cancel_token=cancel_token,
             )
         else:
-            record = verify_document(document, receipt_path, cancel_token=cancel_token)
+            record = verify_document(
+                document, receipt_path, gnn_root=gnn_root, cancel_token=cancel_token
+            )
         ok = bool(record.get("success"))
         all_ok = all_ok and ok
         status_icon = "✅" if ok else "❌"
