@@ -76,6 +76,40 @@ midpoints spanning ten prior standard deviations on either side of the mean.
 They recover the evidence density and first two posterior moments without
 using the update formulas.
 
+## How small can the diagnostic probability be?
+
+For the point model, let $S=P+R$, $K=P/S$ and $z=(y-\mu)/\sqrt{S}$.
+Substituting the exact Gaussian posterior gives
+
+$$
+2D_{\mathrm{KL}}(q\Vert p_X)=-\log(1-K)-K+Kz^2,\qquad
+2F(q,y)=\log(2\pi S)+z^2.
+$$
+
+The mean shift contributes $Kz^2$. The remaining information comes from
+the contraction of posterior variance. At the prior mean, $P=10^{-8}$ and
+$R=1$, the gain is tiny but the reading is informative. Direct subtraction
+can round the KL to zero. For $K\le 1/8$ the consumer sums $K^n/n$ from
+$n=2$ to $20$. The omitted positive remainder is at most
+$K^{21}/(21(1-K))$. For larger gains the log ratio uses $1+P/R$ so that
+a gain rounded to one does not erase the finite sensor variance. The code
+also forms the posterior variance by multiplying the smaller variance by a
+ratio bounded by one.
+
+A different subtraction affects the one-kelvin comparison interval. With
+$P=R=0.5$ the reports 281 K and 299 K are symmetric about 290 K. The
+interval around each has mass approximately $9.47848537\times10^{-18}$.
+Both upper-tail CDF values can round to one. Reflecting the positive tail
+before differencing preserves this symmetry. For very narrow standardized
+intervals the comparison reuses the centred integration below when the
+exponent bound holds. Probabilities below floating-point range can still
+underflow. A zero in this diagnostic cannot establish physical impossibility.
+
+The comparison mass leaves the conditioning event unchanged. In the
+299 K example the point score is about 41.41894 nats in kelvin coordinates.
+A bin-conditioned posterior would answer a different question and remains
+subject to the interval consumer's limits below.
+
 ## Condition on a displayed bin
 
 Suppose a display rounds to whole kelvins. A report of 292 K then tells us

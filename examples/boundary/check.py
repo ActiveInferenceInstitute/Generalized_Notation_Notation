@@ -77,15 +77,44 @@ class Update:
     mass: float
 
 
+def _normal_mass(a: float, b: float) -> float:
+    """Reflect right-tail bins before differencing the two tail probabilities."""
+    left, right = (-b, -a) if a > 0 else (a, b)
+    return 0.5 * (math.erfc(-right / math.sqrt(2)) - math.erfc(-left / math.sqrt(2)))
+
+
 def _condition(mu: float, p: float, r: float, y: float, half_width: float) -> Update:
     """Solve the scalar Gaussian update and evaluate the objective at the posterior."""
-    m = mu + p / (p + r) * (y - mu)
-    v = p * r / (p + r)
-    kl = 0.5 * (math.log(p / v) + (v + (m - mu) ** 2) / p - 1)
-    cost = 0.5 * (math.log(2 * math.pi * r) + (v + (y - m) ** 2) / r)
-    predictive = NormalDist(mu, math.sqrt(p + r))
-    mass = predictive.cdf(y + half_width) - predictive.cdf(y - half_width)
-    return Update(m, v, kl, kl + cost, mass)
+    total = p + r
+    if not math.isfinite(total):
+        raise ValueError("expected a finite predictive variance")
+    sigma = math.sqrt(total)
+    gain, z = p / total, (y - mu) / sigma
+    m = mu + gain * (y - mu)
+    v = p * (r / total) if p <= r else r * gain
+
+    # The variance term in twice the KL is -log(1 - gain) - gain.
+    # Sum the positive series near zero. Near one the gain can round to 1.
+    if gain <= 0.125:
+        contraction = math.fsum(gain**n / n for n in range(2, 21))
+    else:
+        ratio = p / r
+        log_ratio = (
+            math.log1p(ratio) if math.isfinite(ratio) else math.log(p) - math.log(r)
+        )
+        contraction = log_ratio - gain
+    kl = 0.5 * (contraction + gain * z * z)
+    # At the exact posterior the VFE equals negative log predictive density.
+    vfe = math.log(sigma) + 0.5 * (math.log(2 * math.pi) + z * z)
+
+    # This interval is a separate diagnostic. Extremely wide forecasts can
+    # put the two standardized endpoints within a few ulps of each other.
+    h = half_width / sigma
+    if h <= 0.125 and abs(z * h) + h * h / 2 <= 0.8:
+        mass = _narrow_moments(z, h)[0]
+    else:
+        mass = _normal_mass(z - h, z + h)
+    return Update(m, v, kl, vfe, mass)
 
 
 def _parameters(
@@ -204,11 +233,7 @@ def _condition_bin(mu: float, p: float, r: float, y: float, width: float) -> Bin
     if h <= 0.125:
         mass, first, variance = _narrow_moments(centre, h)
     else:
-        # Reflect right-tail bins to avoid subtracting CDFs close to one.
-        left, right = (-b, -a) if a > 0 else (a, b)
-        mass = 0.5 * (
-            math.erfc(-right / math.sqrt(2)) - math.erfc(-left / math.sqrt(2))
-        )
+        mass = _normal_mass(a, b)
         standard = NormalDist()
         first = (standard.pdf(a) - standard.pdf(b)) / mass
         second = 1 + (a * standard.pdf(a) - b * standard.pdf(b)) / mass
