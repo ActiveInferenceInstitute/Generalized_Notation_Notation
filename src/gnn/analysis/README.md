@@ -4,6 +4,8 @@ This module provides comprehensive statistical analysis, performance profiling, 
 
 ## Finite energy costs
 
+Use [`evaluate_sensing`](../../../docs/gnn/advanced/finite_energy.md#what-is-a-report-worth-before-choosing-an-action) to compare a fixed action with a choice conditioned on a report. The switch example separates the information in the report from the reduction in terminal cost.
+
 Use [observed_vfe, one_step_efe and generalized_free_energy](finite_energy.py) to evaluate a single categorical channel. The [worked decision](../../../docs/gnn/advanced/finite_energy.md) gives the input axes, treatment of support and a case where a historical approximation reverses the policy ranking.
 
 Use `one_step_efe_components` to inspect risk, ambiguity, preference surprisal and mutual information in nats. The [paired report example](../../../docs/gnn/advanced/finite_energy.md#how-can-two-uninformative-reports-carry-information-together) holds the predictive law fixed while changing the noise.
