@@ -1,17 +1,17 @@
 {
   "claim_boundary": "Compact evidence summary for manuscript validation; full fact dumps are opt-in debug output.",
-  "fact_count": 254,
+  "fact_count": 255,
   "freshness_warnings": [],
   "kind_counts": {
     "artifact": 57,
     "citation": 34,
-    "equation": 40,
+    "equation": 41,
     "figure": 27,
     "number": 57,
     "section": 32,
     "table": 7
   },
-  "omitted_fact_count": 54,
+  "omitted_fact_count": 55,
   "sample_facts": [
     {
       "active": true,
@@ -239,7 +239,7 @@
       "source_tier": "generated_metric",
       "stale": false,
       "tolerance": 0.0,
-      "value": "166581"
+      "value": "167704"
     },
     {
       "active": true,
@@ -251,7 +251,7 @@
       "source_tier": "generated_metric",
       "stale": false,
       "tolerance": 0.0,
-      "value": "1665.81"
+      "value": "1677.04"
     },
     {
       "active": true,
@@ -467,7 +467,7 @@
       "source_tier": "generated_metric",
       "stale": false,
       "tolerance": 0.0,
-      "value": "41174"
+      "value": "42297"
     },
     {
       "active": true,
@@ -479,7 +479,7 @@
       "source_tier": "generated_metric",
       "stale": false,
       "tolerance": 0.0,
-      "value": "411.74"
+      "value": "422.97"
     },
     {
       "active": true,
@@ -2219,6 +2219,18 @@
       "source_tier": "artifact",
       "stale": false,
       "tolerance": 0.0,
+      "value": "eq:threshold_reduction"
+    },
+    {
+      "active": true,
+      "checked_at": "2026-11-27T05:07:15Z",
+      "kind": "equation",
+      "source": "docs/manuscript/04_artifacts_and_evidence.md",
+      "source_field": "",
+      "source_path": "docs/manuscript/04_artifacts_and_evidence.md",
+      "source_tier": "artifact",
+      "stale": false,
+      "tolerance": 0.0,
       "value": "eq:sign_disagreement"
     },
     {
@@ -2400,23 +2412,11 @@
       "stale": false,
       "tolerance": 0.0,
       "value": "output/data/manuscript_variables.json"
-    },
-    {
-      "active": true,
-      "checked_at": "2026-11-27T05:07:15Z",
-      "kind": "artifact",
-      "source": "filesystem",
-      "source_field": "",
-      "source_path": "output/data/manuscript_variables_receipt.json",
-      "source_tier": "artifact",
-      "stale": false,
-      "tolerance": 0.0,
-      "value": "output/data/manuscript_variables_receipt.json"
     }
   ],
   "schema": "template-evidence-registry-report-v1",
   "source_tiers": {
-    "artifact": 158,
+    "artifact": 159,
     "bibliography": 34,
     "claim_ledger": 5,
     "configuration": 12,

@@ -51,7 +51,7 @@ The JAX renderer tests compare the filter to direct Gaussian conditioning on eac
 A thermometer displays the centre of a bin. Treating that number as an exact
 sample discards the distinction between two likelihoods. To isolate the
 difference, let $X\sim N(\mu,P)$ and $Y=X+\epsilon$ with independent
-$\epsilon\sim N(0,R)$ and $P,R>0$. The two models in
+$\epsilon\sim N(0,R)$ and $P,R>0$. The point and interval models in
 `examples/boundary/` distinguish a point reading from a report of the
 event $B=\{y-h\le Y<y+h\}$, with $h>0$. The second model supplies the
 half-width and the convention that $y$ is the centre.
@@ -79,6 +79,29 @@ preserves that value. The point observation has a density relative to the
 chosen coordinate. Its negative log density increases by $\log a$.
 Thus the declared observation form determines even the transformation
 law of the score.
+
+**How much of a measurement survives a single bit?**
+
+The third example, `examples/boundary/threshold.md`, always delivers a
+bit $D$ indicating whether $Y\ge t$. It gives neither the magnitude nor
+a bin centre. Let $c=(t-\mu)/\sqrt S$, let $\phi,\Phi$ denote the standard
+normal density and distribution function, and write $\pi_-=\Phi(c)$ and
+$\pi_+=1-\Phi(c)$. The two conditional means shift from $\mu$ by
+$-P\phi(c)/(\sqrt S\,\pi_-)$ and $P\phi(c)/(\sqrt S\,\pi_+)$ respectively.
+By total variance, the reduction in expected squared error from observing
+the bit and reporting the posterior mean is
+
+$$
+P-\mathbb E[\operatorname{Var}(X\mid D)]
+=\operatorname{Var}(\mathbb E[X\mid D])
+=\frac{P^2}{S}\frac{\phi(c)^2}{\pi_-\pi_+}.
+$$ {#eq:threshold_reduction}
+
+A full reading reduces the expected squared error by $P^2/S$. At $t=\mu$,
+[@eq:threshold_reduction] therefore gives a retained fraction of $2/\pi$.
+This dimensionless fraction measures prediction under squared loss.
+The surprise of either report at that threshold is $\log 2$ nats. The
+distinction also matters when delivery itself is uncertain.
 
 ## Comparing repeated and complementary measurements {#sec:sign_plans}
 
