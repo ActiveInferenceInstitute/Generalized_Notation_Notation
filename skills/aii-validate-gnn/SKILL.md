@@ -28,7 +28,7 @@ Record one verdict per requested stage with the tool revision, input digest, exi
 
 ## First check
 
-Start with the pinned passing strict-parser fixture before substituting the user’s model. Return the exit code and first diagnostic or recognized model summary. If the parser accepts the declaration but the requested backend is unavailable, record parser acceptance and leave execution unverified.
+Use the maintained strict-parser fixture and return the recognised topology, effective parser version and diagnostics. Then inspect the user's axes and intended backend separately. A model with plausible dimensions and exchanged semantic axes needs an independent orientation check before numerical comparison. If the renderer is unavailable, report the observed structural verdict and leave execution unverified.
 
 ## Choose a reference
 

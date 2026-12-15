@@ -19,3 +19,7 @@ Repeat the affected check under a proposed pin only in an isolated candidate env
 ## Compare an old model through a new consumer
 
 Freeze one valid previously shipped model, its previously observed output, and the current native gate. Change only the proposed consumer installation first. Compare exact record identities before comparing numerical values. Then try a known unsupported layout to confirm that the consumer still refuses it. Separate a new backend default, a rejected input, and an output delta within tolerance in the report.
+
+## Interpret a candidate that skips part of the gate
+
+Compare one fixture digest under the old and proposed pins. Suppose both parse successfully and the proposed environment skips the native backend. Record one observed candidate parse result and an unavailable candidate numeric result. A smaller parser-only change can be considered for a consumer that requires just that capability. A consumer that declares posterior parity still needs a completed native comparison under the proposed pin.

@@ -21,3 +21,7 @@ For a packaged qualification, run outside the GNN checkout and inspect `gnn.mode
 ## Refuse a record from another input
 
 Generate a valid record for a fixture, then pair it with a different source file of the same name. The record schema can pass while the source digest fails. Recompute the digest from the original source bytes before admitting typed fields. Preserve both byte identities and explicitly hold the extraction when they differ.
+
+## Separate a typed result from a usable extraction
+
+Record the input readability and source hash first. Then check the advertised schema, compliance outcome, type-check result, and axis declarations required by the consuming application. If a compliant record omits an optional field the consumer requires, report the observed compliance and that consumer's incomplete input separately. Repeat the extraction against the exact same model bytes when comparing reader installations.

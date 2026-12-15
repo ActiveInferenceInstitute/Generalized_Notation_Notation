@@ -17,3 +17,7 @@ Use `gnn validate --strict` on the user model after the fixture. Put only intend
 ## Separate parser success from an executable model
 
 Pair a strict-parser pass with a documented backend that accepts fewer constructs or requires a particular array shape. Record parser and backend admission as two checks. Preserve the native diagnostic from a wrong axis or unsupported field, and stop before running the backend if its documented requirements are unmet.
+
+## Check a well-formed declaration against its model meaning
+
+For a model with two states and two actions, equal axis lengths can hide exchanged state and action axes. Preserve the declaration's labels and use an independent expected transition for one known current-state/action pair. A passing structural check still applies to the input the parser inspected. Compare the model's semantic orientation at the typed or native stage that exposes those axes before interpreting its probabilities.
