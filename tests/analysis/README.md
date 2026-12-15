@@ -6,6 +6,7 @@ This folder contains module-focused tests for analysis processing, empty-input h
 
 ## Test Files
 
+- [Sensing checks](test_sensing.py) enumerate joint paths and all contingent actions, including a case where preference cost and terminal EFE move in opposite directions.
 - [Finite energy checks](test_finite_energy.py) compare posterior KL and joint mutual information with the strict energy costs. They also preserve the historical decision reversal.
 - `test_active_inference_math.py` — unit tests for the Active Inference mathematical functions (entropy, KL divergence, free energies, information gain) in `src/gnn/analysis/post_simulation.py`.
 - `test_analysis_empty_input.py` — empty-input handling for analysis processors.

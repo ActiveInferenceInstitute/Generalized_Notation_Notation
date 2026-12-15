@@ -48,6 +48,72 @@ print(one_step_efe(q, A, B, 1, preference_logits=[0, 0, 0]))
 
 Neutral preferences make cross-entropy constant. More mutual information makes **action 1** preferable. The [historical helpers](../../../src/gnn/analysis/math_utils.py) retain earlier numerical behavior. `compute_expected_free_energy` adds predicted state entropy to preference cross-entropy, favoring action 0 here. `compute_variational_free_energy` aggregates all readings, giving 4.484731 in both trials. Use the strict functions explicitly for new finite calculations. Existing pipeline outputs have not been migrated.
 
+## What is a report worth before choosing an action?
+
+Suppose a switch can keep or flip a fair bit. We prefer the final bit to be zero.
+A perfect meter lets us keep zero and flip one. How much does this help?
+
+```python
+import numpy as np
+from gnn.analysis import evaluate_sensing
+
+meter = np.eye(2)
+switch = np.stack([np.eye(2), np.eye(2)[::-1]], axis=2)
+result = evaluate_sensing(meter, switch, [0.5, 0.5], [1, 0])
+print(result.preference.actions)  # [0 1]
+print(result.mutual_information, result.preference.gain, result.efe.gain)
+```
+
+| Cost in nats | Best fixed action | Best action after reading | Gain |
+| --- | ---: | ---: | ---: |
+| Terminal preference surprisal | 0.813262 | 0.313262 | 0.500000 |
+| Terminal expected free energy | 0.120115 | 0.313262 | −0.193147 |
+
+The report supplies $\log 2$ nats about the **initial** bit. With a fixed action,
+the terminal readout still reveals $\log 2$ nats about the **final** bit.
+After conditioning on the perfect meter and choosing the action, the final bit
+is certain. The terminal information term drops to zero. This explains the
+negative EFE gain. The initial information is reported separately and never
+subtracted a second time.
+
+Use `evaluate_sensing(A, B, D, C, *, F=None, habits=None, precision=1.0)`.
+The joint law at a fixed action $u$ is
+
+$$
+p_u(s,r,n,o)=D_s A_{rs} B_{nsu} F_{on}.
+$$
+
+Supply `D[state]`, `A[report, state]`, `B[next, state, action]` and
+`F[outcome, next]` as probability laws summing to one on axis zero. The
+numbers of initial and next states can differ. Omitting `F` reads out the
+next state exactly. Supply finite logits `C[outcome]` for the terminal
+preferences $c=\operatorname{softmax}(C)$. For an existing strictly positive
+preference distribution, pass its natural logarithm.
+
+The result contains `evidence[report]`, `posterior[report, state]` and
+`mutual_information` $I(S;R)$. The two objectives are expected $-\log c_O$
+(`preference`) and this same cost less $I(N;O)$ (`efe`). For each objective,
+`fixed_costs[action]` uses the prior and `conditional_costs[report, action]`
+uses the corresponding posterior. Recompute the terminal information under
+each of those laws. In general, averaging conditional EFE at one action gives
+a different value than evaluating EFE at the prior.
+
+- `fixed` is the minimum prior cost and `fixed_action` is its index.
+- `observed` averages the row minima weighted by predictive evidence.
+  `actions[report]` gives the minimizing action for each reachable report.
+  Exact ties in computed costs choose the lowest zero-based index.
+- `gain` is `fixed - observed`. These are optimal costs before any charge for sensing.
+- `action_posterior[report, action]` gives a separate soft choice proportional to
+  $h_u\exp(-\gamma G_{ru})$, where $G$ is conditional terminal EFE,
+  $h$ is the normalized `habits[action]` vector (uniform by default) and
+  $\gamma$ is nonnegative finite `precision`. Zero habits exclude actions from
+  this posterior only. At zero precision each reachable row reproduces the habits.
+- A report with zero evidence has zero rows in both posteriors and both cost
+  matrices. Its action index is $-1$. Filter on positive evidence before indexing.
+
+The [sensing tests](../../../tests/analysis/test_sensing.py) enumerate all paths
+and all contingent action plans for a noisy meter and a distinct terminal channel.
+
 ## How can two uninformative reports carry information together?
 
 Let $X$ be a fair hidden bit and $Y$ an independent fair draw. The second report is $Z=X \oplus Y \oplus N$ with independent flip probability $e=P(N=1)$. Either report in isolation is fair at every state. The pair recovers $X$ through a binary symmetric channel. The ordered rows below correspond to 00, 01, 10 and 11.
