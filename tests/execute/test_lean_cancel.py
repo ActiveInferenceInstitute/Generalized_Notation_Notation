@@ -74,7 +74,7 @@ def _write_document(directory: Path, stem: str) -> Path:
 
 
 def test_prespawn_cancel_reports_cancellation_and_never_spawns(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, lean_checkout: Path
 ) -> None:
     """A pre-fired token reaches the envelope; the record reports cancellation."""
     calls: List[Dict[str, Any]] = []
@@ -91,10 +91,12 @@ def test_prespawn_cancel_reports_cancellation_and_never_spawns(
     token.cancel("unit-test")
 
     record = lean_runner.verify_document(
-        document, tmp_path / "receipt.json", cancel_token=token
+        document, tmp_path / "receipt.json", cancel_token=token, gnn_root=lean_checkout
     )
 
     assert len(calls) == 1, f"expected one envelope call; got {calls}"
+    command = calls[0]["command"]
+    assert command[command.index("--gnn-root") + 1] == str(lean_checkout.resolve())
     assert calls[0]["cancel_token"] is token, "token object must reach the envelope"
     assert calls[0]["env"]["UV_PROJECT_ENVIRONMENT"] == str(tmp_path / "fep_lean/.venv")
     assert "uv==0.13.0" in calls[0]["command"]
@@ -108,7 +110,7 @@ def test_prespawn_cancel_reports_cancellation_and_never_spawns(
 
 
 def test_token_threads_through_public_chain_to_impl(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, lean_checkout: Path
 ) -> None:
     """``verify_document`` forwards ``cancel_token`` into ``_verify_document_impl``."""
     seen: Dict[str, Any] = {}
@@ -124,7 +126,7 @@ def test_token_threads_through_public_chain_to_impl(
     token = CancelToken()
     document = _write_document(tmp_path, "agent")
     record = lean_runner.verify_document(
-        document, tmp_path / "receipt.json", cancel_token=token
+        document, tmp_path / "receipt.json", cancel_token=token, gnn_root=lean_checkout
     )
 
     assert record == {"success": False, "error": "stubbed impl"}
@@ -133,7 +135,7 @@ def test_token_threads_through_public_chain_to_impl(
 
 
 def test_run_lean_scripts_threads_token_to_every_document(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, lean_checkout: Path
 ) -> None:
     """The batch entry hands the same token object to every per-document hop."""
     calls: List[Dict[str, Any]] = []
@@ -153,7 +155,11 @@ def test_run_lean_scripts_threads_token_to_every_document(
     token = CancelToken()
     token.cancel("unit-test")
     ok = lean_runner.run_lean_scripts(
-        target, tmp_path / "lean_out", recursive_search=True, cancel_token=token
+        target,
+        tmp_path / "lean_out",
+        recursive_search=True,
+        cancel_token=token,
+        gnn_root=lean_checkout,
     )
 
     assert ok is False
@@ -162,7 +168,7 @@ def test_run_lean_scripts_threads_token_to_every_document(
 
 
 def test_prespawn_cancel_with_real_envelope_never_spawns(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, lean_checkout: Path
 ) -> None:
     """With the real envelope a pre-fired token cancels before any spawn."""
     # Sandbox resolution precedes the pre-spawn cancel check inside the
@@ -176,7 +182,7 @@ def test_prespawn_cancel_with_real_envelope_never_spawns(
     token.cancel("pre-spawn")
 
     record = lean_runner.verify_document(
-        document, tmp_path / "receipt.json", cancel_token=token
+        document, tmp_path / "receipt.json", cancel_token=token, gnn_root=lean_checkout
     )
 
     assert record["success"] is False
@@ -188,7 +194,7 @@ def test_prespawn_cancel_with_real_envelope_never_spawns(
 
 
 def test_default_none_keeps_existing_paths_valid(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, lean_checkout: Path
 ) -> None:
     """No token: both signatures default to None and records stay cancel-free."""
     for name in ("verify_document", "run_lean_scripts"):
@@ -231,7 +237,9 @@ def test_default_none_keeps_existing_paths_valid(
     monkeypatch.setattr(lean_runner, "run_subprocess_envelope", fake_envelope)
 
     document = _write_document(tmp_path, "agent")
-    record = lean_runner.verify_document(document, tmp_path / "receipt.json")
+    record = lean_runner.verify_document(
+        document, tmp_path / "receipt.json", gnn_root=lean_checkout
+    )
 
     assert calls[0]["cancel_token"] is None
     assert record["success"] is True

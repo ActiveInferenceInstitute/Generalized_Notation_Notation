@@ -68,7 +68,9 @@ def wire_bridge(tmp_path, monkeypatch):
         "document_changed",
     ],
 )
-def test_zero_exit_requires_a_current_valid_receipt(tmp_path, wire_bridge, defect):
+def test_zero_exit_requires_a_current_valid_receipt(
+    tmp_path, lean_checkout, wire_bridge, defect
+):
     document = tmp_path / "sample.md"
     document.write_bytes(b"## GNNSection\n")
     final = tmp_path / "report.json"
@@ -100,14 +102,14 @@ def test_zero_exit_requires_a_current_valid_receipt(tmp_path, wire_bridge, defec
         path.write_bytes(raw)
 
     wire_bridge(write)
-    result = lean_runner.verify_document(document, final)
+    result = lean_runner.verify_document(document, final, gnn_root=lean_checkout)
     assert result["success"] is False
     assert result["receipt_error"]
     assert final.read_text() == previous
 
 
 def test_fresh_receipt_replaces_last_result_and_can_allow_warnings(
-    tmp_path, wire_bridge
+    tmp_path, lean_checkout, wire_bridge
 ):
     document = tmp_path / "sample.md"
     document.write_bytes(b"## GNNSection\n")
@@ -121,7 +123,11 @@ def test_fresh_receipt_replaces_last_result_and_can_allow_warnings(
 
     wire_bridge(write)
     result = lean_runner.verify_document(
-        document, final, model="continuous", fail_on_warnings=False
+        document,
+        final,
+        model="continuous",
+        fail_on_warnings=False,
+        gnn_root=lean_checkout,
     )
 
     assert result["success"] is True
@@ -132,7 +138,9 @@ def test_fresh_receipt_replaces_last_result_and_can_allow_warnings(
 @pytest.mark.parametrize(
     "options", [{"cancelled": True}, {"success": False, "return_code": 9}]
 )
-def test_failure_even_with_fresh_valid_bytes(tmp_path, wire_bridge, options):
+def test_failure_even_with_fresh_valid_bytes(
+    tmp_path, lean_checkout, wire_bridge, options
+):
     document = tmp_path / "sample.md"
     document.touch()
     final = tmp_path / "report.json"
@@ -142,7 +150,7 @@ def test_failure_even_with_fresh_valid_bytes(tmp_path, wire_bridge, options):
         ),
         **options,
     )
-    result = lean_runner.verify_document(document, final)
+    result = lean_runner.verify_document(document, final, gnn_root=lean_checkout)
     assert result["success"] is False
     if "cancelled" in options:
         assert result["cancelled"] is True
@@ -150,7 +158,7 @@ def test_failure_even_with_fresh_valid_bytes(tmp_path, wire_bridge, options):
 
 
 def test_recursive_batch_preserves_unique_names_and_keeps_same_stem_receipts(
-    tmp_path, wire_bridge
+    tmp_path, lean_checkout, wire_bridge
 ):
     target = tmp_path / "inputs"
     documents = [
@@ -167,14 +175,14 @@ def test_recursive_batch_preserves_unique_names_and_keeps_same_stem_receipts(
     )
 
     output = tmp_path / "receipts"
-    assert lean_runner.run_lean_scripts(target, output) is True
+    assert lean_runner.run_lean_scripts(target, output, gnn_root=lean_checkout) is True
     receipts = sorted(output.rglob("*-receipt.json"))
     assert len(receipts) == len(documents)
     assert (output / "unique-receipt.json").is_file()
     assert {json.loads(path.read_text())["document"] for path in receipts} == {
         receipt_for(document)["document"] for document in documents
     }
-    assert lean_runner.run_lean_scripts(target, output) is True
+    assert lean_runner.run_lean_scripts(target, output, gnn_root=lean_checkout) is True
     assert sorted(output.rglob("*-receipt.json")) == receipts
 
 
@@ -182,7 +190,7 @@ def test_recursive_batch_preserves_unique_names_and_keeps_same_stem_receipts(
     "destination_type", ["document", "hardlink", "symlink", "unrelated"]
 )
 def test_publish_destination_cannot_clobber_other_inputs(
-    tmp_path, wire_bridge, destination_type
+    tmp_path, lean_checkout, wire_bridge, destination_type
 ):
     document = tmp_path / "sample.md"
     document.write_bytes(b"## GNNSection\n")
@@ -201,12 +209,14 @@ def test_publish_destination_cannot_clobber_other_inputs(
 
     wire_bridge(unexpected_bridge)
     prior = destination.read_bytes()
-    record = lean_runner.verify_document(document, destination)
+    record = lean_runner.verify_document(document, destination, gnn_root=lean_checkout)
     assert record["success"] is False
     assert destination.read_bytes() == prior
 
 
-def test_latest_checked_receipt_without_publishing(tmp_path, wire_bridge):
+def test_latest_checked_receipt_without_publishing(
+    tmp_path, lean_checkout, wire_bridge
+):
     source = tmp_path / "sample.md"
     source.touch()
     wire_bridge(
@@ -214,13 +224,15 @@ def test_latest_checked_receipt_without_publishing(tmp_path, wire_bridge):
             json.dumps(receipt_for(document, family))
         )
     )
-    record = lean_runner.verify_document(source)
+    record = lean_runner.verify_document(source, gnn_root=lean_checkout)
     assert record["success"] is True
     assert record["receipt"] == receipt_for(source)
     assert list(tmp_path.iterdir()) == [source]
 
 
-def test_batch_rejects_linked_managed_receipt_directory(tmp_path, wire_bridge):
+def test_batch_rejects_linked_managed_receipt_directory(
+    tmp_path, lean_checkout, wire_bridge
+):
     target = tmp_path / "inputs"
     for relative in ("a/shared.md", "b/shared.md"):
         document = target / relative
@@ -236,5 +248,5 @@ def test_batch_rejects_linked_managed_receipt_directory(tmp_path, wire_bridge):
         pytest.fail("a linked receipt directory must fail before any dispatch")
 
     wire_bridge(unexpected_bridge)
-    assert lean_runner.run_lean_scripts(target, output) is False
+    assert lean_runner.run_lean_scripts(target, output, gnn_root=lean_checkout) is False
     assert not list(outside.iterdir())
