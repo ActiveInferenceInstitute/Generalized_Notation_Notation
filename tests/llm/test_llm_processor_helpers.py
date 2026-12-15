@@ -4,7 +4,7 @@ prompt executor (cache / timeout / auth fail-fast funnel)."""
 import asyncio
 import sys
 from pathlib import Path
-from typing import Any, cast
+from typing import Any
 
 import pytest
 
@@ -197,7 +197,9 @@ class TestExecutePrompt:
             label="label",
             custom=False,
             max_tokens=10,
-            max_prompt_timeout=0.05,
+            # The deadline includes cache and scheduling work before dispatch.
+            # Only the timeout test needs a short deadline.
+            max_prompt_timeout=5.0,
             failed_auth_providers=set(),
             auth_errors=[],
         )
@@ -221,11 +223,14 @@ class TestExecutePrompt:
         assert len(calls) == 1
 
     def test_auth_failed_provider_short_circuits(self, tmp_path: Path) -> None:
+        calls = []
+
         class P:
             def get_default_provider(self) -> object:
                 return _StubProvider("openai")
 
             def get_response(self, **kw: object) -> None:
+                calls.append(kw)
                 raise AssertionError("provider must not be called after auth failure")
 
         out = self._run(
@@ -234,6 +239,7 @@ class TestExecutePrompt:
             failed_auth_providers={"openai"},
         )
         assert out == _prompt_fallback_text("label", custom=False)
+        assert not calls
 
     def test_successful_response_is_cached(self, tmp_path: Path) -> None:
         cache = LLMCache(cache_dir=tmp_path)
@@ -277,33 +283,31 @@ class TestExecutePrompt:
         failed: set[str] = set()
         auth_errors: list[dict[str, str]] = []
 
+        calls = []
+
         class P:
-            def get_default_provider(self) -> None:
-                return None
+            def get_default_provider(self) -> object:
+                return _StubProvider("openai")
 
             async def get_response(self, **kw: object) -> object:
+                calls.append(kw)
                 raise RuntimeError("401 invalid_api_key for OpenAI")
 
+        processor = P()
+
         def call(label: str) -> str:
-            return asyncio.run(
-                _execute_prompt(
-                    cast(Any, P()),
-                    cache,
-                    cache_content="gnn",
-                    model_name="model",
-                    messages=[],
-                    prompt_text=f"prompt-{label}",
-                    label=label,
-                    custom=False,
-                    max_tokens=10,
-                    max_prompt_timeout=0.05,
-                    failed_auth_providers=failed,
-                    auth_errors=auth_errors,
-                )
+            return self._run(
+                processor,
+                cache=cache,
+                prompt_text=f"prompt-{label}",
+                label=label,
+                failed_auth_providers=failed,
+                auth_errors=auth_errors,
             )
 
         first = call("label")
         assert first == _prompt_fallback_text("label", custom=False)
+        assert len(calls) == 1
         assert failed == {"openai"}
         assert auth_errors == [
             {"provider": "openai", "error": "401 invalid_api_key for OpenAI"}
@@ -313,6 +317,7 @@ class TestExecutePrompt:
         second = call("label2")
         assert second == _prompt_fallback_text("label2", custom=False)
         assert len(auth_errors) == 1
+        assert len(calls) == 1
 
     def test_timeout_returns_timeout_message(self, tmp_path: Path) -> None:
         class P:
@@ -322,7 +327,9 @@ class TestExecutePrompt:
             async def get_response(self, **kw: object) -> None:
                 await asyncio.sleep(0.5)
 
-        out = self._run(P(), cache=LLMCache(cache_dir=tmp_path))
+        out = self._run(
+            P(), cache=LLMCache(cache_dir=tmp_path), max_prompt_timeout=0.05
+        )
         assert out == "Prompt execution timed out after 0.05 seconds"
 
     def test_non_auth_error_yields_fallback_text(self, tmp_path: Path) -> None:
