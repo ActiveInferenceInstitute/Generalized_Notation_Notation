@@ -678,6 +678,7 @@ class GNNExecutor:
         return verify_document(
             model_path,
             opts.get("receipt"),
+            gnn_root=opts.get("gnn_root"),
             model=opts.get("model", "finite"),
             fail_on_warnings=bool(opts.get("fail_on_warnings", True)),
             timeout=opts.get("timeout", timeout if timeout is not None else 1800),
