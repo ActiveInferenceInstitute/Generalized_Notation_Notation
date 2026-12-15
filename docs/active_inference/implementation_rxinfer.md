@@ -7,7 +7,7 @@ categorical and linear-Gaussian models. The committed
 [Project.toml](../../src/gnn/execute/rxinfer/Project.toml) and
 [Manifest.toml](../../src/gnn/execute/rxinfer/Manifest.toml) select RxInfer 6.1.0 /
 ReactiveMP 7. The [native workflow](../../.github/workflows/rxinfer.yml) qualifies
-Julia 1.13.2, model families, numerical witnesses and custom trajectory rules.
+Julia 1.13.5, model families, numerical witnesses and custom trajectory rules.
 
 ## Source Code Signposting
 

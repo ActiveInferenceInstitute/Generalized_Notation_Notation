@@ -8,7 +8,12 @@ repository to GitHub's landing page and orchestration platform.
 Its core design requirement is to facilitate real-implementation test coverage through automated, reliable, and secure Continuous Integration workflows. It natively scaffolds standard GitHub integrations such as `Dependabot` version bumping, Action Linting, Pytest Runner orchestration, Docs Audits, and Python CodeQL scanning with small explicit Python helpers for paired-runtime checks and release-status collection.
 
 ## Components
-The integration footprint includes YAML configuration, documentation and standard-library Python helpers. `release_gate.py` collects exact-source workflow/job status; `fep_paired_runtime.py` validates paired runtime inputs. Their adjacent tests cover their contracts.
+The integration includes YAML configuration, documentation and standard-library helpers.
+`release_gate.py` collects exact-source workflow and job status.
+`fep_paired_runtime.py` validates paired runtime inputs. Their adjacent tests cover
+the Python contracts. [The Julia check](check_julia_runtime.jl) compares the
+runtime with three committed manifests and records versions and digests of
+four loaded libraries in the [RxInfer workflow](workflows/rxinfer.yml).
 
 [README.md](README.md) is the GitHub repository landing page. Its generated
 [overview artwork](gnn-overview-2026-10-21.png) and
