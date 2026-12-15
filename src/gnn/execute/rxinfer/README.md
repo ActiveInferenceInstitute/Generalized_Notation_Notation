@@ -156,7 +156,9 @@ refusal. These consumer tests do not execute Julia or establish native inference
 Julia **1.13.5** generated the [manifest](Manifest.toml) with RxInfer
 **6.1.0** and ReactiveMP **7**. Project compatibility starts at RxInfer
 6.1.0 and Julia 1.10. The [native workflow](../../../../.github/workflows/rxinfer.yml)
-runs Julia **1.13.2**. The upstream
+uses Julia **1.13.5**. The [distribution check](../../../../.github/check_julia_runtime.jl)
+compares three manifest identities and queries four loaded libraries before
+the workflow runs native inference. The upstream
 [v5-to-v6 migration guide](https://docs.rxinfer.com/stable/manuals/migration/v5-to-v6/)
 explains custom node/rule macros, `algorithm` replacing `meta`, and optional node
 packages. GNN's built-in Categorical, DiscreteTransition and Gaussian nodes are

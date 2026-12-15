@@ -77,7 +77,8 @@ are refused for this contract. The separate independent-agent route retains
 its existing result contract.
 
 The [native workflow](../../../.github/workflows/rxinfer.yml) runs Julia
-1.13.2 against the RxInfer 6.1.0 manifest generated with Julia 1.13.5.
+1.13.5 against the RxInfer 6.1.0 manifest. It checks the bundled libraries
+before running the native models.
 The [installed wheel checks](../../../src/gnn/execute/rxinfer/README.md#verify-an-installed-wheel)
 also work outside the checkout. The joint Gaussian qualification compares Step 11 generated results at every observation prefix
 with independent dense Gaussian conditioning and checks control timing, future

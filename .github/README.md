@@ -417,7 +417,7 @@ retains its original release identity.
 | [dependency-review.yml](workflows/dependency-review.yml) | PR dependency/license review; [fork limitations](https://docs.github.com/en/code-security/supply-chain-security/understanding-your-software-supply-chain/about-dependency-review#dependency-review-for-forked-repositories) |
 | [supply-chain-audit.yml](workflows/supply-chain-audit.yml) | Scheduled vulnerability checks on locked exports |
 | [full-extras.yml](workflows/full-extras.yml) | Scheduled/manual all-extras installation and acceptance |
-| [rxinfer.yml](workflows/rxinfer.yml) | Native RxInfer 6.1 / ReactiveMP 7 tests on Julia 1.13.2, with environment-drift checks |
+| [rxinfer.yml](workflows/rxinfer.yml) | Native RxInfer 6.1 / ReactiveMP 7 tests on Julia 1.13.5 with [native library checks](check_julia_runtime.jl) |
 | [gridworld.yml](workflows/gridworld.yml) | GridWorld publication checks |
 | [actionlint.yml](workflows/actionlint.yml) | Workflow YAML validation |
 | [fep-lean-paired-revision.yml](workflows/fep-lean-paired-revision.yml), [fep-lean-pair.json](fep-lean-pair.json) | Pinned FEP bridge custody checks |

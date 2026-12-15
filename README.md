@@ -335,9 +335,10 @@ JAX upper bound, so its requirement needs no split. ActiveInference.jl retains i
 Distributions ceiling because DistributionsAD's extension fails with the newer
 `@check_args` API; its committed Project documents that exception. Julia 1.13.5
 resolved the [RxInfer 6.1.0 project](src/gnn/execute/rxinfer/Manifest.toml).
-The [native workflow](.github/workflows/rxinfer.yml) runs Julia 1.13.2.
-See [installed Julia checks](src/gnn/execute/rxinfer/README.md#verify-an-installed-wheel)
-for the distinction. The separate FEP companion still requires its
+The [native workflow](.github/workflows/rxinfer.yml) uses that same Julia
+version and [checks the loaded libraries](.github/check_julia_runtime.jl)
+before testing inference. See the [installed Julia checks](src/gnn/execute/rxinfer/README.md#verify-an-installed-wheel)
+to test a wheel outside the checkout. The separate FEP companion still requires its
 own exact uv 0.13.7. Lean execution selects the FEP_Formal companion in
 [the reviewed pair pin](.github/fep-lean-pair.json). The companion's declared
 project identity selects its CLI (`fep-formal` for the canonical project,
