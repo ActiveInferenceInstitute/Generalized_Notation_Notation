@@ -218,6 +218,15 @@ render.rxinfer (.jl script) → julia --project=src/gnn/execute/rxinfer → simu
 
 ---
 
+## Maintain both native projects
+
+The full project owns Step 12, setup validation and Plots. The optional
+[inference project](inference/README.md) loads the same model definitions
+through a relative Julia include. Keep the two package identities aligned.
+Regenerate its project and manifest with Julia Pkg from the full project.
+Qualify both against the same `test_models.jl` before and after packaging.
+The trajectory course retains its own plotting environment.
+
 ## Testing
 
 ### Test Files
