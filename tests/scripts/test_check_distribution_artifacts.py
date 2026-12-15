@@ -36,6 +36,9 @@ NATIVE = {
     f"gnn/execute/{path}": b"# native input\n"
     for path in (
         "rxinfer/Project.toml",
+        "rxinfer/inference/Project.toml",
+        "rxinfer/inference/Manifest.toml",
+        "rxinfer/inference/src/GnnRxInferModels.jl",
         "rxinfer/Manifest.toml",
         "rxinfer/src/GnnRxInferModels.jl",
         "rxinfer/test_models.jl",

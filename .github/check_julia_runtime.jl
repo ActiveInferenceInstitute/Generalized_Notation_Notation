@@ -1,10 +1,11 @@
-# Run with the official Julia distribution before either RxInfer environment
+# Run with the official Julia distribution before any RxInfer environment
 # is instantiated. A lock file alone cannot identify the loaded native code.
 using Libdl, SHA, TOML
 using LibCURL_jll, OpenSSL_jll, PCRE2_jll, Zlib_jll
 
 const PROJECTS = (
     "src/gnn/execute/rxinfer",
+    "src/gnn/execute/rxinfer/inference",
     "src/gnn/execute/activeinference_jl",
     "docs/rxinfer/multiagent_trajectory_planning",
 )

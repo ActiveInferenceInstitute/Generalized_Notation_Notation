@@ -86,3 +86,47 @@ def test_installed_rxinfer_checks_use_a_local_copy_of_the_standalone_rule() -> N
         if line.strip().startswith("include(")
     ]
     assert includes == ['include(joinpath(@__DIR__, "HalfspaceNode.jl"))']
+
+
+def test_inference_profile_preserves_model_and_exact_dependency_closure() -> None:
+    """Keep the default plotting project and all shared package identities intact."""
+    root = RXINFER_PROJECT.parent
+    inference = root / "inference"
+    full = tomllib.loads(RXINFER_PROJECT.read_text(encoding="utf-8"))
+    reduced = tomllib.loads((inference / "Project.toml").read_text(encoding="utf-8"))
+    assert "Plots" in full["deps"]
+    assert reduced == {
+        **full,
+        "deps": {k: v for k, v in full["deps"].items() if k != "Plots"},
+    }
+    manifest = tomllib.loads(RXINFER_MANIFEST.read_text(encoding="utf-8"))
+    lock = tomllib.loads((inference / "Manifest.toml").read_text(encoding="utf-8"))
+    assert lock["manifest_format"] == manifest["manifest_format"]
+    assert lock["julia_version"] == manifest["julia_version"]
+    assert lock["project_hash"] and lock["project_hash"] != manifest["project_hash"]
+
+    # Follow strong dependency edges in the full manifest from every remaining
+    # direct root. Weak dependencies need not appear in the reduced graph.
+    expected = {full["name"]}
+    pending = list(reduced["deps"])
+    while pending:
+        name = pending.pop()
+        if name not in expected:
+            expected.add(name)
+            (entry,) = manifest["deps"][name]
+            pending.extend(entry.get("deps", []))
+    assert set(lock["deps"]) == expected
+    assert not expected.intersection({"Plots", "GR", "GR_jll", "FFMPEG_jll"})
+    assert not any(name.startswith("Qt6") for name in expected)
+    for name in expected:
+        (actual,) = lock["deps"][name]
+        (original,) = manifest["deps"][name]
+        for key in ("uuid", "git-tree-sha1", "version", "path"):
+            assert original.get(key) == actual.get(key), (name, key)
+        deps = reduced["deps"] if name == full["name"] else original.get("deps", [])
+        assert set(actual.get("deps", [])) == set(deps), name
+    loader = inference / "src" / "GnnRxInferModels.jl"
+    assert not loader.is_symlink()
+    assert loader.read_text(encoding="utf-8").strip() == (
+        'Base.include(@__MODULE__, joinpath(@__DIR__, "..", "..", "src", "GnnRxInferModels.jl"))'
+    )
