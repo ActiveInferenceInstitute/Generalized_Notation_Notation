@@ -121,13 +121,14 @@ The common offset cancels. Rank preferences by $\Delta L_u$ and EFE by
 $\Delta L_u-I_u$, with $I_u=I(N;O)$ under that belief and action.
 The soft choice uses a reference action with positive habit.
 
-The implementation groups outcomes by their original logits. It sums
-each repeated group's mass with compensated summation. Distinct logits can
-share a rounded loss, so the comparison retains both parts of the shifted
-cost using FastTwoSum. For a level $x$ choose $d$ as zero clipped to the
-logit range. Then $|d|\le |x|$ and the high and low parts of $d-x$ are
-$h=d-x$ and $l=d-(x+h)$ with each operation rounded to binary64.
-The common $d$ drops out of the probability contrast.
+Rounding individual products or equal-cost group masses can hide a real
+difference or invent a preference. The implementation expresses each
+finite binary64 input at a shared power-of-two denominator per tensor.
+It multiplies and sums the scaled integers through the terminal channel,
+transition and conditional state weights. It rounds the preference
+differences after subtracting a row minimum and dividing by the exact
+conditioning mass. This keeps information terms and absolute display
+costs in floating point. It gives no extra precision to the input model.
 
 Let $a$ be the best fixed EFE action and $b_r$ the best action for report
 $r$. By total expectation the prior preference cost of $a$ equals the
@@ -144,13 +145,14 @@ report has gain $-I(R;O\mid a)$ by the chain rule for the fixed-action
 law $R\to S\to N\to O$. The optimal EFE gain is therefore at least
 $-I(S;R)$. The preference gain is nonnegative.
 
-The comparison uses NumPy and the Python standard library. With $R$ reports,
-$U$ actions, $m$ terminal outcomes and $K$ distinct logit costs, grouping
-equal logits takes $O(m\log m)$ time once. Relative to the terminal predictions,
-the comparison adds $O((R+1)U(m+K))$ work and $O((R+1)U+UK+m)$ storage.
-It keeps one report's grouped action laws at a time. It does not enumerate
-contingent plans. Differences still depend on the resolution of the input
-logits and the predicted probabilities.
+The comparison uses NumPy and Python integers. With $s$ initial states,
+$n$ next states, $m$ outcomes, $r$ reports and $u$ actions, the extra
+preference calculation takes $O(mn+nsu+(r+1)su)$ integer operations.
+It projects the loss vector through the channels once. The $mn$ term
+vanishes for the implicit readout. The largest intermediate arrays
+hold the scaled inputs, state/action losses and report/action costs.
+Integer widths depend on the binary exponents of the supplied numbers.
+The implementation does not enumerate contingent plans.
 
 The [sensing tests](../../../tests/analysis/test_sensing.py) enumerate all paths
 and all contingent action plans for a noisy meter and a distinct terminal channel.
