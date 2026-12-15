@@ -282,3 +282,45 @@ def test_equal_logit_groups_do_not_depend_on_outcome_order(common):
         return -math.fsum(x * np.log(x))
 
     assert v.efe.gain == pytest.approx(entropy(a) - entropy((a + b) / 2), abs=1e-14)
+
+
+@pytest.mark.parametrize("explicit", [False, True])
+@pytest.mark.parametrize("sign", [-1, 1])
+def test_cancelled_products_cannot_create_a_preference_advantage(explicit, sign):
+    p = np.array([0.5, 0.375, 0.125])
+    q = p[[1, 2, 0]]
+    keep = np.stack([p, q], axis=1)
+    b = np.stack([keep, keep[:, ::-1]], axis=2)
+    z = sign * (1e17 + 16)
+    # (p-q) . (-z,2z,z) is (-1+4-3) z/8, exactly zero.
+    v = evaluate_sensing(
+        np.eye(2), b, [0.5, 0.5], [-z, 2 * z, z], F=np.eye(3) if explicit else None
+    )
+    assert v.preference.gain == 0
+    np.testing.assert_array_equal(v.preference.actions, [0, 0])
+    np.testing.assert_allclose(v.action_posterior, 0.5, rtol=0, atol=1e-15)
+    mixed = (p + q) / 2
+    expected = math.fsum(mixed * np.log(mixed)) - math.fsum(p * np.log(p))
+    assert v.efe.gain == pytest.approx(expected, abs=1e-14)
+
+
+@pytest.mark.parametrize("explicit", [False, True])
+@pytest.mark.parametrize("power", [55, 58])
+def test_small_mass_survives_an_equal_logit_group_and_mixing(explicit, power):
+    t, unit = 2.0**-power, 2.0**-54
+    p = np.array([0.5, t, 0.5 - unit, unit - t, 0.0])
+    q = p[[0, 4, 2, 3, 1]]
+    keep = np.stack([p, q], axis=1)
+    b = np.stack([keep, keep[:, ::-1]], axis=2)
+    # Rounding the group mass .5+t to .5 would erase a one-nat signal.
+    v = evaluate_sensing(
+        np.eye(2),
+        b,
+        [0.5, 0.5],
+        [-1 / t, -1 / t, 0, 0, 0],
+        F=np.eye(5) if explicit else None,
+    )
+    assert v.preference.gain == 0.5
+    assert v.preference.fixed_action == 0
+    np.testing.assert_array_equal(v.preference.actions, [1, 0])
+    assert v.action_posterior[0, 1] == pytest.approx(1 / (1 + math.exp(-1)), abs=1e-14)

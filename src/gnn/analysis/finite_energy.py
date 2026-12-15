@@ -139,15 +139,6 @@ class EFEComponents:
 def _efe(a: _Vector | None, r: _Vector, log_c: _Vector) -> EFEComponents:
     # Keep the identity channel implicit for a terminal state readout.
     y = r if a is None else _predict(a, r)
-    return _efe_at_outcomes(a, r, y, log_c)
-
-
-def _efe_at_outcomes(
-    a: _Vector | None,
-    r: _Vector,
-    y: _Vector,
-    log_c: _Vector,
-) -> EFEComponents:
     use = y > 0
     if not np.isfinite(log_c[use]).all():
         raise ValueError("predicted observations outside preference support")
@@ -305,39 +296,59 @@ class SensingResult:
     action_posterior: _Vector
 
 
-def _loss_groups(
+def _scaled_integers(x: _Vector) -> tuple[NDArray[np.object_], int]:
+    """Store binary64 coefficients at their exact common power-of-two scale."""
+    ratios = [float(v).as_integer_ratio() for v in x.flat]
+    scale = max(d for _, d in ratios)
+    integers = [n * (scale // d) for n, d in ratios]
+    return np.array(integers, dtype=object).reshape(x.shape), scale
+
+
+def _preference_contrasts(
+    a: _Vector,
+    b: _Vector,
+    d: _Vector,
+    f: _Vector | None,
     logits: _Vector,
-) -> tuple[_Vector, NDArray[np.intp], list[tuple[int, NDArray[np.intp]]]]:
-    """Group by raw logits, since distinct values can share a rounded loss."""
-    order = np.argsort(logits)
-    levels = logits[order]
-    start = np.r_[0, np.flatnonzero(levels[1:] != levels[:-1]) + 1]
-    first = order[start]
-    levels = logits[first]
-    counts = np.diff(start, append=order.size)
-    repeated = [
-        (int(k), order[start[k] : start[k] + counts[k]])
-        for k in np.flatnonzero(counts > 1)
-    ]
+    prior: _Vector,
+) -> tuple[_Vector, _Vector]:
+    """Contrast expected logit losses before rounding products or masses.
 
-    # Shift by the point of the logit interval nearest zero. Its magnitude
-    # never exceeds that of a level, so FastTwoSum retains both parts of
-    # origin - level. The shared origin cancels for probability laws.
-    origin = np.clip(0.0, levels[0], levels[-1])
-    high = origin - levels
-    low = origin - (levels + high)
-    parts = np.stack([high, low], axis=1) if low.any() else high[:, None]
-    return parts, first, repeated
+    Each contraction multiplies integers and carries one denominator. The
+    report and prior scales cancel on conditioning. Row zero uses the prior.
+    """
+    costs, scale = _scaled_integers(logits)
+    costs = costs.max() - costs
+    if f is not None:
+        terminal, factor = _scaled_integers(f)
+        costs = costs @ terminal
+        scale *= factor
+    transition, factor = _scaled_integers(b)
+    per_state = (costs @ transition.reshape(b.shape[0], -1)).reshape(b.shape[1:])
+    scale *= factor
 
+    states, _ = _scaled_integers(d)
+    channel, _ = _scaled_integers(a)
+    weights = np.vstack((states, channel * states))
+    expected = weights @ per_state
+    denominator = weights.sum(axis=1, keepdims=True) * scale
+    denominator[denominator == 0] = 1  # unreachable rows have zero numerators
 
-def _preference_contrasts(mass: _Vector, loss: _Vector, anchor: int) -> _Vector:
-    """Compare terminal laws before adding their common preference cost."""
-    try:
-        return np.array(
-            [math.fsum(((row - mass[anchor])[:, None] * loss).flat) for row in mass]
-        )
-    except OverflowError as exc:
-        raise ValueError("preference contrast exceeds float64 range") from exc
+    def relative(anchor: NDArray[np.object_]) -> _Vector:
+        try:
+            return np.asarray((expected - anchor) / denominator, dtype=np.float64)
+        except OverflowError as exc:
+            raise ValueError("preference contrast exceeds float64 range") from exc
+
+    hard = relative(expected.min(axis=1, keepdims=True))
+    support = prior > 0
+    # A zero habit may exclude the best action. Center that comparison anew.
+    soft = (
+        hard
+        if support.all()
+        else relative(expected[:, support].min(axis=1, keepdims=True))
+    )
+    return hard, soft
 
 
 def _control_value(
@@ -450,38 +461,22 @@ def evaluate_sensing(
     # Row zero holds the prior calculation shared by both objectives.
     preference = np.zeros((1 + evidence.size, n_actions))
     efe = np.zeros_like(preference)
-    contrasts = np.zeros_like(preference)
+    contrasts, soft_costs = _preference_contrasts(a, b, d, f, logits, prior)
     terminal_info = np.zeros_like(preference)
-    soft_costs = np.zeros_like(preference)
-    # Equal-loss outcomes contribute only through their combined probability.
-    loss, first, repeated = _loss_groups(logits)
-    mass = np.empty((n_actions, first.size))
     for i, belief in enumerate(chain((d,), posterior)):
         if i and not reachable[i - 1]:
             continue
         for u in range(n_actions):
-            r = _predict(b[:, :, u], belief)
-            y = r if f is None else _predict(f, r)
-            terms = _efe_at_outcomes(f, r, y, log_c)
+            terms = _efe(f, _predict(b[:, :, u], belief), log_c)
             preference[i, u] = terms.preference_surprisal
             efe[i, u] = terms.total
             terminal_info[i, u] = terms.mutual_information
-            mass[u] = y[first]
-            for k, group in repeated:
-                mass[u, k] = math.fsum(y[group])
-        anchor = int(preference[i].argmin())
-        contrasts[i] = _preference_contrasts(mass, loss, anchor)
-        if i:
-            # An excluded cheap action can hide all supported differences.
-            supported = int(np.where(prior > 0, efe[i], np.inf).argmin())
-            relative = (
-                contrasts[i]
-                if anchor == supported
-                else _preference_contrasts(mass, loss, supported)
-            )
-            soft_costs[i] = relative - (terminal_info[i] - terminal_info[i, supported])
 
-    policy = _action_posterior(soft_costs[1:], prior, gamma)
+    supported = np.where(prior > 0, efe[1:], np.inf).argmin(axis=1, keepdims=True)
+    reference = np.take_along_axis(terminal_info[1:], supported, axis=1)
+    policy = _action_posterior(
+        soft_costs[1:] - (terminal_info[1:] - reference), prior, gamma
+    )
     policy[~reachable] = 0
     return SensingResult(
         evidence,
