@@ -311,3 +311,45 @@ def test_equal_mass_bins_can_select_opposite_updates(example):
     assert high.mass == pytest.approx(
         dx * integral / math.sqrt(2 * math.pi), rel=1e-9, abs=0
     )
+
+
+@pytest.mark.parametrize(
+    ("centre", "half_width"),
+    [(295.9989, 0.0005001), (284.0011, 0.0005001), (295.86, 0.125), (290.0, 0.001)],
+)
+def test_narrow_bin_moments_in_both_coordinates(example, centre, half_width):
+    # Predictive variance is one. A low noise floor exposes cancellation in
+    # E[Z²] - E[Z]² when only a narrow interval near six sigma was observed.
+    p, r = 0.999999999999, 0.000000000001
+    source = (
+        interval_source()
+        .replace("prior_variance = 4.0", "prior_variance = 0.999999999999")
+        .replace("noise_variance = 1.0", "noise_variance = 0.000000000001")
+        .replace("observed = 292.0", f"observed = {centre}")
+        .replace("half_width = 0.5", f"half_width = {half_width}")
+    )
+    kelvin, fahrenheit = example["interval_experiment"](model_from(source))
+
+    # Independent Simpson integral of density and conditional moments. Keep
+    # the small offsets separate from the roughly 290 K absolute temperature.
+    n = 1024
+    delta = centre - 290
+    offsets = [half_width * (2 * i - n) / n for i in range(n + 1)]
+    weights = [
+        (1 if i in (0, n) else 4 if i % 2 else 2) * math.exp(-0.5 * (delta + u) ** 2)
+        for i, u in enumerate(offsets)
+    ]
+    total = math.fsum(weights)
+    mass = total * 2 * half_width / (3 * n * math.sqrt(2 * math.pi))
+    pairs = list(zip(offsets, weights, strict=True))
+    mean_offset = math.fsum(w * u for u, w in pairs) / total
+    mean = 290 + p * (delta + mean_offset)
+    variance = (
+        p * r + p**2 * math.fsum(w * (u - mean_offset) ** 2 for u, w in pairs) / total
+    )
+    for result, scale in [(kelvin, 1.0), (fahrenheit, 1.8)]:
+        assert result.variance / scale**2 == pytest.approx(variance, rel=5e-11, abs=0)
+        assert result.mass == pytest.approx(mass, rel=2e-12, abs=0)
+        assert result.vfe == pytest.approx(-math.log(mass), abs=2e-12)
+    assert kelvin.mean == pytest.approx(mean, abs=1e-12)
+    assert fahrenheit.mean == pytest.approx(1.8 * (mean - 273.15) + 32, abs=1e-12)
