@@ -205,11 +205,12 @@ def test_preference_contrast_keeps_small_difference_beside_common_cost():
     assert v.action_posterior[0, 1] == pytest.approx(1 / (1 + math.exp(-0.5)))
 
 
-def test_contingent_gain_retains_both_preference_and_information_differences():
-    # A common loss of 5e16 nats leaves only the last half of the law informative.
+@pytest.mark.parametrize("outlier", [-1e17, 1e17])
+def test_contingent_gain_retains_both_preference_and_information_differences(outlier):
+    # The first outcome's probability is independent of the action and report.
     keep = np.array([[0.5, 0.5], [0.5, 0], [0, 0.5]])
     b = np.stack([keep, keep[:, ::-1]], axis=2)
-    v = evaluate_sensing(np.eye(2), b, [0.5, 0.5], [-1e17, -1, 0])
+    v = evaluate_sensing(np.eye(2), b, [0.5, 0.5], [outlier, -1, 0])
     np.testing.assert_array_equal(v.preference.actions, [1, 0])
     np.testing.assert_array_equal(v.efe.actions, [1, 0])
     assert v.preference.gain == pytest.approx(0.25, abs=1e-14)
@@ -240,3 +241,44 @@ def test_asymmetric_habits_retain_a_small_preference_signal(signal, excluded):
     assert v.action_posterior[0, 1] == pytest.approx(math.e / (4 + math.e), abs=1e-14)
     if excluded:
         assert v.action_posterior[0, 2] == 0
+
+
+@pytest.mark.parametrize(
+    "logits, laws, advantage",
+    [
+        # A large positive logit must not collapse two other distinct levels.
+        ([1e17, 1, 0], [[0.5, 0.5], [0, 0.5], [0.5, 0]], 0.5),
+        # Opposite extremes cancel, leaving one nat less a bit of information.
+        ([-1e17, 1, 1e17], [[0.5, 0], [0, 1], [0.5, 0]], 1 - math.log(2)),
+        # Subtracting eight rounds both large levels to the same float.
+        ([1e17, 1e17 + 16, 8], [[0.5, 0], [0, 0.5], [0.5, 0.5]], 8.0),
+        ([-1e17, -1e17 + 16, -8], [[0.5, 0], [0, 0.5], [0.5, 0.5]], 8.0),
+    ],
+)
+def test_raw_logit_differences_survive_a_large_positive_extreme(
+    logits, laws, advantage
+):
+    b = np.array(laws)[:, None, :]
+    v = evaluate_sensing([[1]], b, [1], logits)
+    assert v.preference.fixed_action == v.efe.fixed_action == 1
+    assert v.action_posterior[0, 1] == pytest.approx(
+        1 / (1 + math.exp(-advantage)), abs=1e-14
+    )
+
+
+@pytest.mark.parametrize("common", [-1e17, 0.0, 1e17])
+def test_equal_logit_groups_do_not_depend_on_outcome_order(common):
+    t = 2.0**-55
+    a = np.array([0.5, t, t, t, t, 0.5 - 4 * t])
+    b = a[[1, 2, 3, 4, 0, 5]]
+    keep = np.stack([a, b], axis=1)
+    transition = np.stack([keep, keep[:, ::-1]], axis=2)
+    v = evaluate_sensing(np.eye(2), transition, [0.5, 0.5], [common] * 5 + [0])
+    assert v.preference.gain == 0
+    np.testing.assert_array_equal(v.preference.actions, [0, 0])
+    np.testing.assert_allclose(v.action_posterior, 0.5, atol=1e-15, rtol=0)
+
+    def entropy(x):
+        return -math.fsum(x * np.log(x))
+
+    assert v.efe.gain == pytest.approx(entropy(a) - entropy((a + b) / 2), abs=1e-14)

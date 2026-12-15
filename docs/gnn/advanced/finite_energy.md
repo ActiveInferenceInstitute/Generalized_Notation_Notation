@@ -121,6 +121,14 @@ The common offset cancels. Rank preferences by $\Delta L_u$ and EFE by
 $\Delta L_u-I_u$, with $I_u=I(N;O)$ under that belief and action.
 The soft choice uses a reference action with positive habit.
 
+The implementation groups outcomes by their original logits. It sums
+each repeated group's mass with compensated summation. Distinct logits can
+share a rounded loss, so the comparison retains both parts of the shifted
+cost using FastTwoSum. For a level $x$ choose $d$ as zero clipped to the
+logit range. Then $|d|\le |x|$ and the high and low parts of $d-x$ are
+$h=d-x$ and $l=d-(x+h)$ with each operation rounded to binary64.
+The common $d$ drops out of the probability contrast.
+
 Let $a$ be the best fixed EFE action and $b_r$ the best action for report
 $r$. By total expectation the prior preference cost of $a$ equals the
 average of its conditional costs. Thus the gain can be evaluated as
@@ -138,7 +146,7 @@ $-I(S;R)$. The preference gain is nonnegative.
 
 The comparison uses NumPy and the Python standard library. With $R$ reports,
 $U$ actions, $m$ terminal outcomes and $K$ distinct logit costs, grouping
-equal costs takes $O(m\log m)$ time once. Relative to the terminal predictions,
+equal logits takes $O(m\log m)$ time once. Relative to the terminal predictions,
 the comparison adds $O((R+1)U(m+K))$ work and $O((R+1)U+UK+m)$ storage.
 It keeps one report's grouped action laws at a time. It does not enumerate
 contingent plans. Differences still depend on the resolution of the input

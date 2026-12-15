@@ -95,7 +95,7 @@ def _logit_costs(logits: ArrayLike) -> tuple[_Vector, _Vector]:
         log_c = -loss - math.log(float(np.exp(-loss).sum()))
     if not np.isfinite(log_c).all():
         raise ValueError("logit range exceeds float64")
-    return log_c, loss
+    return log_c, x
 
 
 def _log_preferences(
@@ -158,12 +158,12 @@ def _efe_at_outcomes(
     np.log(y, out=log_y, where=use)
     if a is None:
         ambiguity = 0.0
-        info = -r @ log_y
+        info = math.fsum(-r * log_y)
     else:
         log_a = np.zeros_like(a)
         np.log(a, out=log_a, where=a > 0)
         ambiguity = -float((a * log_a).sum(axis=0) @ r)
-        info = (a * (log_a - log_y[:, None])).sum(axis=0) @ r
+        info = math.fsum((a * (log_a - log_y[:, None])).sum(axis=0) * r)
     if not math.isfinite(float(risk + ambiguity)):
         raise ValueError("expected cost exceeds float64 range")
     surprisal = -float(y[use] @ log_c[use])
@@ -305,10 +305,37 @@ class SensingResult:
     action_posterior: _Vector
 
 
+def _loss_groups(
+    logits: _Vector,
+) -> tuple[_Vector, NDArray[np.intp], list[tuple[int, NDArray[np.intp]]]]:
+    """Group by raw logits, since distinct values can share a rounded loss."""
+    order = np.argsort(logits)
+    levels = logits[order]
+    start = np.r_[0, np.flatnonzero(levels[1:] != levels[:-1]) + 1]
+    first = order[start]
+    levels = logits[first]
+    counts = np.diff(start, append=order.size)
+    repeated = [
+        (int(k), order[start[k] : start[k] + counts[k]])
+        for k in np.flatnonzero(counts > 1)
+    ]
+
+    # Shift by the point of the logit interval nearest zero. Its magnitude
+    # never exceeds that of a level, so FastTwoSum retains both parts of
+    # origin - level. The shared origin cancels for probability laws.
+    origin = np.clip(0.0, levels[0], levels[-1])
+    high = origin - levels
+    low = origin - (levels + high)
+    parts = np.stack([high, low], axis=1) if low.any() else high[:, None]
+    return parts, first, repeated
+
+
 def _preference_contrasts(mass: _Vector, loss: _Vector, anchor: int) -> _Vector:
     """Compare terminal laws before adding their common preference cost."""
     try:
-        return np.array([math.fsum((row - mass[anchor]) * loss) for row in mass])
+        return np.array(
+            [math.fsum(((row - mass[anchor])[:, None] * loss).flat) for row in mass]
+        )
     except OverflowError as exc:
         raise ValueError("preference contrast exceeds float64 range") from exc
 
@@ -396,7 +423,7 @@ def evaluate_sensing(
     f = None if F is None else _law("F", F, 2)
     if f is not None and f.shape[1] != b.shape[0]:
         raise ValueError("expected F[outcome,next] matching B[next,state,action]")
-    log_c, loss = _logit_costs(C)
+    log_c, logits = _logit_costs(C)
     if log_c.size != (b.shape[0] if f is None else f.shape[0]):
         raise ValueError("one preference per observation required")
     n_actions = b.shape[2]
@@ -427,8 +454,8 @@ def evaluate_sensing(
     terminal_info = np.zeros_like(preference)
     soft_costs = np.zeros_like(preference)
     # Equal-loss outcomes contribute only through their combined probability.
-    loss, groups = np.unique(loss, return_inverse=True)
-    mass = np.empty((n_actions, loss.size))
+    loss, first, repeated = _loss_groups(logits)
+    mass = np.empty((n_actions, first.size))
     for i, belief in enumerate(chain((d,), posterior)):
         if i and not reachable[i - 1]:
             continue
@@ -439,7 +466,9 @@ def evaluate_sensing(
             preference[i, u] = terms.preference_surprisal
             efe[i, u] = terms.total
             terminal_info[i, u] = terms.mutual_information
-            mass[u] = np.bincount(groups, weights=y)
+            mass[u] = y[first]
+            for k, group in repeated:
+                mass[u, k] = math.fsum(y[group])
         anchor = int(preference[i].argmin())
         contrasts[i] = _preference_contrasts(mass, loss, anchor)
         if i:
