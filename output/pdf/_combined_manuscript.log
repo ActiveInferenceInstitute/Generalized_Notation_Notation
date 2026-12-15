@@ -1,4 +1,4 @@
-This is XeTeX, Version 3.141592653-2.6-0.999998 (TeX Live 2026) (preloaded format=xelatex 2026.11.6)  15 DEC 2026 08:23
+This is XeTeX, Version 3.141592653-2.6-0.999998 (TeX Live 2026) (preloaded format=xelatex 2026.11.6)  15 DEC 2026 10:20
 entering extended mode
  %&-line parsing enabled.
 **_combined_manuscript.tex
@@ -1147,10 +1147,10 @@ File: ../figures/gnn_orchestration.png Graphic file (type bmp)
  [23] [24] [25] [26] [27] [28]
 File: ../figures/gnn_atlas_readout.png Graphic file (type bmp)
 <../figures/gnn_atlas_readout.png>
- [29] [30]
+ [29] [30] [31]
 File: ../figures/gnn_family_framework_matrix.png Graphic file (type bmp)
 <../figures/gnn_family_framework_matrix.png>
- [31] [32] [33]
+ [32] [33]
 File: ../figures/gnn_repo_metrics.png Graphic file (type bmp)
 <../figures/gnn_repo_metrics.png>
  [34] [35] [36] [37] [38] [39] [40] [41]
@@ -1171,10 +1171,10 @@ L3 programming layer <2026-09-09>
  ***********
  )
 Here is how much of TeX's memory you used:
- 25570 strings out of 469594
- 481536 string characters out of 5461176
- 1119462 words of memory out of 5000000
- 54340 multiletter control sequences out of 15000+600000
+ 25571 strings out of 469594
+ 481560 string characters out of 5461176
+ 1119537 words of memory out of 5000000
+ 54341 multiletter control sequences out of 15000+600000
  643752 words of font info for 164 fonts, out of 8000000 for 9000
  36 hyphenation exceptions out of 8191
  90i,11n,114p,1648b,684s stack positions out of 10000i,1000n,20000p,200000b,200000s
