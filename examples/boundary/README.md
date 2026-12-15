@@ -115,11 +115,25 @@ directly from the event probability, without fitting a Gaussian.
 | Variational free energy in nats | 2.125349 | 2.125349 |
 
 The posterior variance now exceeds 0.8 in squared kelvins. The uncertainty
-of the reading inside the bin contributes the additional term. The
-implementation uses complementary tail probabilities, reflects positive
-bins and limits this calculation to $-6\le a<b\le6$ and
+of the reading inside the bin contributes the additional term. For wide bins the
+implementation uses complementary tail probabilities and reflects positive
+bins. It limits the calculation to $-6\le a<b\le6$ and
 $b-a\ge10^{-3}$. More extreme or narrower reports need their own
 numerical analysis and are refused by the example.
+
+For a narrow bin the raw second moment and the squared mean can agree
+to many digits. Subtracting them can lose most of the precision of the
+posterior variance. For standardized half-width $h \\le 1/8$, the example
+uses $z=c+ht$ with bin centre $c$ and $-1\\le t\\le1$. It integrates the
+relative density $\\exp(-cht-h^2t^2/2)$ and its first two moments in $t$,
+then multiplies the conditional variance of $t$ by $h^2$.
+
+The exponent has absolute coefficient sum below $0.8$ in this domain.
+Keeping terms through degree 40 in $t$ includes every term from powers
+0 through 20 of the exponential series. The omitted coefficients have
+absolute sum at most $e^{0.8}0.8^{21}/21! < 5\\times10^{-22}$ before
+floating-point roundoff. The tests compare both temperature coordinates
+with independent Simpson integrals, including bins near both tails.
 
 The tests independently integrate the prior density times the likelihood
 of the event. A second check divides the bin into two parts. Their masses
