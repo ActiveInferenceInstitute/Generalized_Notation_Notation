@@ -46,7 +46,7 @@ Indeed, the two predicted means are $\pm F y_1/2$. The update multiplies each by
 
 The JAX renderer tests compare the filter to direct Gaussian conditioning on each prefix. The latent covariance has entries $e^{-|i-j|}$, and the sensor adds the identity to the observation covariance. Replacing the decay or process variance separately by $1/2$ changes the second posterior variance. Reversing the sign tests a different failure that only the mean comparison detects.
 
-## How the precision of a report changes the posterior {#sec:observation_bins}
+**How does the precision of a report change the posterior?**
 
 A thermometer displays the centre of a bin. Treating that number as an exact
 sample discards the distinction between two likelihoods. To isolate the
