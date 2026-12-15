@@ -5,7 +5,7 @@ from kelvins to degrees Fahrenheit can recover the same posterior in physical
 units, yet assign different log densities to the reading. This example makes
 the measurement convention explicit and checks the size of that difference.
 
-[Model](temperature.md) · [Consumer and calculation](check.py) · [Transport and numerical tests](../../tests/gnn/test_boundary_example.py)
+[Point model](temperature.md) · [Interval model](interval.md) · [Consumer and calculation](check.py) · [Transport and numerical tests](../../tests/gnn/test_boundary_example.py)
 
 ## Run the comparison
 
@@ -14,6 +14,7 @@ and run from the repository root.
 
 ```sh
 uv run --frozen --no-sync gnn validate examples/boundary/temperature.md --strict
+uv run --frozen --no-sync gnn validate examples/boundary/interval.md --strict
 uv run --frozen --no-sync python examples/boundary/check.py
 uv run --frozen --no-sync python -m pytest tests/gnn/test_boundary_example.py -q
 ```
@@ -74,6 +75,62 @@ The tests also integrate the joint density at the observation over 20,000
 midpoints spanning ten prior standard deviations on either side of the mean.
 They recover the evidence density and first two posterior moments without
 using the update formulas.
+
+## Condition on a displayed bin
+
+Suppose a display rounds to whole kelvins. A report of 292 K then tells us
+that the reading lies in $[291.5,292.5)$. The [interval model](interval.md)
+declares `form=interval`, `convention.bin=centred` and a scalar
+`half_width`. The half-width is an increment, so 0.5 K becomes 0.9 °F
+without an offset. A change of units must transform both endpoints.
+
+Write $S=P+R$, $K=P/S$ and $B=\{y-h\le Y<y+h\}$. With bounds
+$a=(y-h-\mu)/\sqrt S$ and $b=(y+h-\mu)/\sqrt S$, let $\phi$ and
+$\Phi$ denote the standard normal density and distribution function.
+Integrating $z\phi(z)=-\phi'(z)$ and then integrating by parts gives
+
+$$
+Z=\Phi(b)-\Phi(a),\qquad
+m_B=\frac{\phi(a)-\phi(b)}Z,\qquad
+v_B=1+\frac{a\phi(a)-b\phi(b)}Z-m_B^2.
+$$
+
+Here $m_B,v_B$ are the conditional moments of the standardized **reading**.
+The conditional latent mean and variance follow by averaging the point
+update over all readings inside the bin.
+
+$$
+E[X\mid B]=\mu+K\sqrt{S}\,m_B,\qquad
+\operatorname{Var}(X\mid B)=KR+K^2S v_B.
+$$
+
+The event posterior generally has a non-Gaussian shape. Its exact
+variational free energy is $-\log Z$. The code computes this value
+directly from the event probability, without fitting a Gaussian.
+
+| Quantity given the reported interval | Kelvin coordinate | Fahrenheit coordinate |
+| --- | ---: | ---: |
+| Posterior mean | 291.573580 | 65.162444 |
+| Posterior variance | 0.852563 | 2.762303 |
+| Variational free energy in nats | 2.125349 | 2.125349 |
+
+The posterior variance now exceeds 0.8 in squared kelvins. The uncertainty
+of the reading inside the bin contributes the additional term. The
+implementation uses complementary tail probabilities, reflects positive
+bins and limits this calculation to $-6\le a<b\le6$ and
+$b-a\ge10^{-3}$. More extreme or narrower reports need their own
+numerical analysis and are refused by the example.
+
+The tests independently integrate the prior density times the likelihood
+of the event. A second check divides the bin into two parts. Their masses
+add, their weighted means recover the original mean, and the weighted
+variances recover the original variance only after including the variance
+between the two means. Reflected bins in the tails have equal scores while
+moving the posterior means in opposite directions.
+
+Every direct and registered route must preserve the observation form. A
+deliberate change to `point` with the half-width still present fails both
+consumers. The private reader alone assigns meaning to these declarations.
 
 ## Read a private extension without changing existing inputs
 

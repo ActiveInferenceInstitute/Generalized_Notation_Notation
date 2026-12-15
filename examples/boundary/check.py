@@ -88,12 +88,14 @@ def _condition(mu: float, p: float, r: float, y: float, half_width: float) -> Up
     return Update(m, v, kl, kl + cost, mass)
 
 
-def experiment(model: GNNInternalRepresentation) -> tuple[Update, Update]:
-    """Evaluate this example's measurement in kelvins and degrees Fahrenheit."""
+def _parameters(
+    model: GNNInternalRepresentation, reading_form: str
+) -> dict[str, float]:
+    """Require the declared form, dimensions and matching numerical inputs."""
     trial = read_trial(model)
     if trial is None:
         raise ValueError("missing private boundary trial")
-    for name, form in (("temperature", "distribution"), ("reading", "point")):
+    for name, form in (("temperature", "distribution"), ("reading", reading_form)):
         fields = trial.fields.get(name, {})
         if fields.get("unit") != "K" or fields.get("form") != form:
             raise ValueError(f"expected unit K and form {form} for {name}")
@@ -111,14 +113,14 @@ def experiment(model: GNNInternalRepresentation) -> tuple[Update, Update]:
         or model.connections[0].target_variables != ["reading"]
     ):
         raise ValueError("expected one directed thermometer connection")
+    names = {"prior_mean", "prior_variance", "noise_variance", "observed"}
+    if reading_form == "interval":
+        if trial.fields["reading"].get("convention.bin") != "centred":
+            raise ValueError("expected the centre of a bin")
+        names.add("half_width")
     parameters = {parameter.name: parameter.value for parameter in model.parameters}
-    if len(parameters) != len(model.parameters) or set(parameters) != {
-        "prior_mean",
-        "prior_variance",
-        "noise_variance",
-        "observed",
-    }:
-        raise ValueError("expected four distinct thermometer parameters")
+    if len(parameters) != len(model.parameters) or set(parameters) != names:
+        raise ValueError(f"expected {len(names)} distinct thermometer parameters")
     if any(
         type(x) not in (int, float) or not math.isfinite(x) for x in parameters.values()
     ):
@@ -132,11 +134,17 @@ def experiment(model: GNNInternalRepresentation) -> tuple[Update, Update]:
             for v in model.variables
         )
     ):
-        raise ValueError("expected six scalar float declarations")
+        raise ValueError("expected scalar float declarations")
+    if min(parameters["prior_variance"], parameters["noise_variance"]) <= 0:
+        raise ValueError("both variances must be positive")
+    return parameters
+
+
+def experiment(model: GNNInternalRepresentation) -> tuple[Update, Update]:
+    """Condition on a point and compare two descriptions of the same density."""
+    parameters = _parameters(model, "point")
     mu, y = parameters["prior_mean"], parameters["observed"]
     p, r = parameters["prior_variance"], parameters["noise_variance"]
-    if min(p, r) <= 0:
-        raise ValueError("both variances must be positive")
     scale = 9 / 5
     return (
         _condition(mu, p, r, y, 0.5),
@@ -146,6 +154,64 @@ def experiment(model: GNNInternalRepresentation) -> tuple[Update, Update]:
             scale**2 * r,
             scale * (y - 273.15) + 32,
             scale * 0.5,
+        ),
+    )
+
+
+@dataclass(frozen=True)
+class BinUpdate:
+    """Moments of a generally non-Gaussian posterior and evidence of the bin."""
+
+    mean: float
+    variance: float
+    vfe: float
+    mass: float
+
+
+def _condition_bin(mu: float, p: float, r: float, y: float, width: float) -> BinUpdate:
+    """Average the conditional Gaussian over the reported part of the forecast."""
+    total = p + r
+    sigma = math.sqrt(total)
+    a, b = ((y - mu) / sigma + sign * (width / sigma) for sign in (-1, 1))
+    if not (-6 <= a < b <= 6 and b - a >= 1e-3):
+        raise ValueError("interval outside the supported standardized range")
+    # Reflect right-tail bins to avoid subtracting CDFs close to one.
+    left, right = (-b, -a) if a > 0 else (a, b)
+    mass = 0.5 * (math.erfc(-right / math.sqrt(2)) - math.erfc(-left / math.sqrt(2)))
+    standard = NormalDist()
+    first = (standard.pdf(a) - standard.pdf(b)) / mass
+    second = 1 + (a * standard.pdf(a) - b * standard.pdf(b)) / mass
+    variance = second - first**2
+    if not (a <= first <= b and 0 < variance <= 1):
+        raise ValueError("unresolved conditional moments")
+    gain = p / total
+    return BinUpdate(
+        mu + gain * sigma * first,
+        gain * r + gain * p * variance,
+        -math.log(mass),
+        mass,
+    )
+
+
+def interval_experiment(
+    model: GNNInternalRepresentation,
+) -> tuple[BinUpdate, BinUpdate]:
+    """Condition on one physical interval in kelvins and degrees Fahrenheit."""
+    parameters = _parameters(model, "interval")
+    mu, y = parameters["prior_mean"], parameters["observed"]
+    p, r = parameters["prior_variance"], parameters["noise_variance"]
+    width = parameters["half_width"]
+    if width <= 0:
+        raise ValueError("bin half-width must be positive")
+    scale = 9 / 5
+    return (
+        _condition_bin(mu, p, r, y, width),
+        _condition_bin(
+            scale * (mu - 273.15) + 32,
+            scale**2 * p,
+            scale**2 * r,
+            scale * (y - 273.15) + 32,
+            scale * width,
         ),
     )
 
@@ -163,3 +229,11 @@ if __name__ == "__main__":
     print("K", kelvin)
     print("°F", fahrenheit)
     print("VFE difference in nats", fahrenheit.vfe - kelvin.vfe)
+    interval = MarkdownGNNParser().parse_string(
+        Path(__file__).with_name("interval.md").read_text(encoding="utf-8")
+    )
+    if not interval.success or interval.model is None:
+        raise ValueError(interval.errors)
+    kelvin_bin, fahrenheit_bin = interval_experiment(interval.model)
+    print("K interval", kelvin_bin)
+    print("°F interval", fahrenheit_bin)
