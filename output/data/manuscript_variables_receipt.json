@@ -1,8 +1,8 @@
 {
-  "counts_describe_commit": "6a032313c",
+  "counts_describe_commit": "4eb1b4eea",
   "dirty_path_count": 11,
   "dirty_paths": [
-    "output/.pipeline/analysis-data/c246843224509b1a06f465897bda7894934a8a0108f50f9660caf2f99a2131db/",
+    "output/.pipeline/analysis-data/8f0c6ab59985c12e0c420979bc48de06989865347bfdb4daadf5abb8fa2f2e05/",
     "output/data/manuscript_variables.json",
     "output/data/manuscript_variables_receipt.json",
     "output/figures/figure_registry.json",
