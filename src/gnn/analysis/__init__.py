@@ -47,7 +47,10 @@ from .analyzer import (
 )
 from .complexity import estimate_model_complexity, to_json_text
 from .finite_energy import (
+    ControlValue,
     EFEComponents,
+    SensingResult,
+    evaluate_sensing,
     generalized_free_energy,
     observed_vfe,
     one_step_efe,
@@ -153,6 +156,9 @@ __all__: list[Any] = [
     "one_step_efe",
     "EFEComponents",
     "one_step_efe_components",
+    "ControlValue",
+    "SensingResult",
+    "evaluate_sensing",
     "exact_log_sign",
     "generalized_free_energy",
     "compute_variational_free_energy",

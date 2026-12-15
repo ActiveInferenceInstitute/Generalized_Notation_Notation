@@ -1,4 +1,4 @@
-"""Strict finite costs in nats for a single state factor and observation channel.
+"""Strict finite costs in nats for a single state factor.
 
 A[observation, state] and B[next_state, state, action] are column stochastic.
 All inputs are checked, including unused actions. Zero-mass terms contribute
@@ -7,6 +7,7 @@ zero. Requests for impossible observations or infinite costs raise ValueError.
 
 import math
 from dataclasses import dataclass
+from itertools import chain
 from numbers import Real
 
 import numpy as np
@@ -129,27 +130,31 @@ class EFEComponents:
         return self.risk + self.ambiguity
 
 
-def _efe(a: _Vector, r: _Vector, log_c: _Vector) -> EFEComponents:
-    y = _predict(a, r)
+def _efe(a: _Vector | None, r: _Vector, log_c: _Vector) -> EFEComponents:
+    # Keep the identity channel implicit for a terminal state readout.
+    y = r if a is None else _predict(a, r)
     use = y > 0
     if not np.isfinite(log_c[use]).all():
         raise ValueError("predicted observations outside preference support")
     risk = y[use] @ (np.log(y[use]) - log_c[use])
-    log_a = np.zeros_like(a)
-    np.log(a, out=log_a, where=a > 0)
-    ambiguity = -(a * log_a).sum(axis=0) @ r
-    result = float(risk + ambiguity)
-    if not math.isfinite(result):
-        raise ValueError("expected cost exceeds float64 range")
     # Compute information directly under the joint law. A row outside
     # predictive support can still be positive in an unreachable state.
     log_y = np.zeros_like(y)
     np.log(y, out=log_y, where=use)
-    info = (a * (log_a - log_y[:, None])).sum(axis=0) @ r
+    if a is None:
+        ambiguity = 0.0
+        info = -r @ log_y
+    else:
+        log_a = np.zeros_like(a)
+        np.log(a, out=log_a, where=a > 0)
+        ambiguity = -float((a * log_a).sum(axis=0) @ r)
+        info = (a * (log_a - log_y[:, None])).sum(axis=0) @ r
+    if not math.isfinite(float(risk + ambiguity)):
+        raise ValueError("expected cost exceeds float64 range")
     surprisal = -float(y[use] @ log_c[use])
     if not math.isfinite(surprisal):
         raise ValueError("preference surprisal exceeds float64 range")
-    return EFEComponents(float(risk), float(ambiguity), surprisal, float(info))
+    return EFEComponents(float(risk), ambiguity, surprisal, float(info))
 
 
 def one_step_efe_components(
@@ -242,3 +247,147 @@ def generalized_free_energy(
             _kl(candidates[u], r) + _efe(a, candidates[u], log_c).total
         )
     return total
+
+
+@dataclass(frozen=True, slots=True)
+class ControlValue:
+    """Minimum costs in nats for a fixed action and report-dependent actions.
+
+    fixed_costs[action] uses the prior. conditional_costs[report, action]
+    uses each posterior. actions[report] and fixed_action choose the first
+    computed minimum. An unreachable report has zero costs and action -1.
+    """
+
+    fixed_costs: _Vector
+    conditional_costs: _Vector
+    fixed_action: int
+    actions: NDArray[np.intp]
+    fixed: float
+    observed: float
+
+    @property
+    def gain(self) -> float:
+        """Return the reduction in optimal cost from observing the report."""
+        return self.fixed - self.observed
+
+
+@dataclass(frozen=True, slots=True)
+class SensingResult:
+    """Predictive evidence[report] and mutual_information between state and report.
+
+    posterior[report, state] and action_posterior[report, action] have zero
+    rows for unreachable reports. preference and efe separately optimize
+    terminal preference surprisal and terminal expected free energy in nats.
+    """
+
+    evidence: _Vector
+    posterior: _Vector
+    mutual_information: float
+    preference: ControlValue
+    efe: ControlValue
+    action_posterior: _Vector
+
+
+def _control_value(costs: _Vector, evidence: _Vector) -> ControlValue:
+    fixed, conditional = costs[0], costs[1:]
+    best = int(fixed.argmin())
+    actions = conditional.argmin(axis=1)
+    actions[evidence == 0] = -1
+    observed = float(evidence @ conditional.min(axis=1))
+    if not math.isfinite(observed):
+        raise ValueError("expected cost exceeds float64 range")
+    return ControlValue(fixed, conditional, best, actions, float(fixed[best]), observed)
+
+
+def _action_posterior(costs: _Vector, prior: _Vector, precision: float) -> _Vector:
+    # Center on the best *supported* action before multiplying by precision.
+    support = prior > 0
+    active = costs[:, support]
+    with np.errstate(over="ignore", under="ignore"):
+        scores = np.log(prior[support]) - precision * (
+            active - active.min(axis=1, keepdims=True)
+        )
+        weights = np.exp(scores - scores.max(axis=1, keepdims=True))
+    result = np.zeros_like(costs)
+    result[:, support] = weights / weights.sum(axis=1, keepdims=True)
+    return result
+
+
+def evaluate_sensing(
+    A: ArrayLike,
+    B: ArrayLike,
+    D: ArrayLike,
+    C: ArrayLike,
+    *,
+    F: ArrayLike | None = None,
+    habits: ArrayLike | None = None,
+    precision: float = 1.0,
+) -> SensingResult:
+    """Compare fixed and contingent control after one report, in nats.
+
+    Draw state from D[state] and report from A[report, state]. After the
+    action, use B[next, state, action] then F[outcome, next] (identity by
+    default). These laws sum to one on axis 0. C[outcome] contains finite
+    log preferences normalized with log-softmax.
+
+    Compute each fixed cost under D. For observed costs, minimize within
+    each reachable report then average using its predictive probability.
+    Terminal EFE subtracts next-state/outcome information from preference
+    surprisal. Initial state/report information is returned separately.
+
+    The soft action posterior is proportional to habits[action] times
+    exp(-precision * conditional EFE). Habits form a probability vector
+    (uniform by default). Precision is finite and nonnegative. Neither
+    affects the minima. Invalid inputs and lost model support raise ValueError.
+    """
+    d = _law("D", D)
+    a = _law("A", A, 2)
+    b = _law("B", B, 3)
+    if a.shape[1] != d.size or b.shape[1] != d.size:
+        raise ValueError("expected A[report,state], B[next,state,action] and D[state]")
+    f = None if F is None else _law("F", F, 2)
+    if f is not None and f.shape[1] != b.shape[0]:
+        raise ValueError("expected F[outcome,next] matching B[next,state,action]")
+    log_c = _log_preferences(b.shape[0] if f is None else f.shape[0], None, C)
+    n_actions = b.shape[2]
+    prior = (
+        np.full(n_actions, 1 / n_actions) if habits is None else _law("habits", habits)
+    )
+    if prior.size != n_actions:
+        raise ValueError("expected one habit per action")
+    gamma = float(_array("precision", precision, 0))
+    if gamma < 0:
+        raise ValueError("precision must be nonnegative")
+
+    joint = a * d
+    if np.any((joint == 0) & (a > 0) & (d > 0)):
+        raise ValueError("report joint underflow lost positive support")
+    evidence = joint.sum(axis=1)
+    reachable = evidence > 0
+    posterior = np.zeros_like(joint)
+    posterior[reachable] = joint[reachable] / evidence[reachable, None]
+    information = math.fsum(
+        float(evidence[r]) * _kl(posterior[r], d) for r in np.flatnonzero(reachable)
+    )
+
+    # Row zero holds the prior calculation shared by both objectives.
+    preference = np.zeros((1 + evidence.size, n_actions))
+    efe = np.zeros_like(preference)
+    for i, belief in enumerate(chain((d,), posterior)):
+        if i and not reachable[i - 1]:
+            continue
+        for u in range(n_actions):
+            terms = _efe(f, _predict(b[:, :, u], belief), log_c)
+            preference[i, u] = terms.preference_surprisal
+            efe[i, u] = terms.total
+
+    policy = _action_posterior(efe[1:], prior, gamma)
+    policy[~reachable] = 0
+    return SensingResult(
+        evidence,
+        posterior,
+        information,
+        _control_value(preference, evidence),
+        _control_value(efe, evidence),
+        policy,
+    )
