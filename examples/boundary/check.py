@@ -168,20 +168,51 @@ class BinUpdate:
     mass: float
 
 
+def _narrow_moments(centre: float, h: float) -> tuple[float, float, float]:
+    """Mass, mean and variance of a standard normal restricted to centre ± h."""
+    # Write z = centre + h*t. After removing the density at the centre,
+    # exp(-centre*h*t - h²*t²/2) has coefficients given by its derivative.
+    linear = -centre * h
+    coefficients = [1.0, linear]
+    for n in range(2, 41):
+        coefficients.append((linear * coefficients[-1] - h**2 * coefficients[-2]) / n)
+
+    def moment(power: int) -> float:
+        # Half the integral over [-1, 1]. Odd powers integrate to zero.
+        return math.fsum(
+            coefficients[n] / (n + power + 1)
+            for n in range(power % 2, len(coefficients), 2)
+        )
+
+    average = moment(0)
+    offset = moment(1) / average
+    return (
+        2 * h * NormalDist().pdf(centre) * average,
+        centre + h * offset,
+        h**2 * (moment(2) / average - offset**2),
+    )
+
+
 def _condition_bin(mu: float, p: float, r: float, y: float, width: float) -> BinUpdate:
     """Average the conditional Gaussian over the reported part of the forecast."""
     total = p + r
     sigma = math.sqrt(total)
-    a, b = ((y - mu) / sigma + sign * (width / sigma) for sign in (-1, 1))
+    centre, h = (y - mu) / sigma, width / sigma
+    a, b = centre - h, centre + h
     if not (-6 <= a < b <= 6 and b - a >= 1e-3):
         raise ValueError("interval outside the supported standardized range")
-    # Reflect right-tail bins to avoid subtracting CDFs close to one.
-    left, right = (-b, -a) if a > 0 else (a, b)
-    mass = 0.5 * (math.erfc(-right / math.sqrt(2)) - math.erfc(-left / math.sqrt(2)))
-    standard = NormalDist()
-    first = (standard.pdf(a) - standard.pdf(b)) / mass
-    second = 1 + (a * standard.pdf(a) - b * standard.pdf(b)) / mass
-    variance = second - first**2
+    if h <= 0.125:
+        mass, first, variance = _narrow_moments(centre, h)
+    else:
+        # Reflect right-tail bins to avoid subtracting CDFs close to one.
+        left, right = (-b, -a) if a > 0 else (a, b)
+        mass = 0.5 * (
+            math.erfc(-right / math.sqrt(2)) - math.erfc(-left / math.sqrt(2))
+        )
+        standard = NormalDist()
+        first = (standard.pdf(a) - standard.pdf(b)) / mass
+        second = 1 + (a * standard.pdf(a) - b * standard.pdf(b)) / mass
+        variance = second - first**2
     if not (a <= first <= b and 0 < variance <= 1):
         raise ValueError("unresolved conditional moments")
     gain = p / total
