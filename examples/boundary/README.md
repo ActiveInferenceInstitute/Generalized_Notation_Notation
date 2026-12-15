@@ -5,7 +5,7 @@ from kelvins to degrees Fahrenheit can recover the same posterior in physical
 units, yet assign different log densities to the reading. This example makes
 the measurement convention explicit and checks the size of that difference.
 
-[Point model](temperature.md) · [Interval model](interval.md) · [Consumer and calculation](check.py) · [Transport and numerical tests](../../tests/gnn/test_boundary_example.py)
+[Point model](temperature.md) · [Interval model](interval.md) · [Threshold model](threshold.md) · [Consumer and calculation](check.py) · [Transport and numerical tests](../../tests/gnn/test_boundary_example.py)
 
 ## Run the comparison
 
@@ -15,6 +15,7 @@ and run from the repository root.
 ```sh
 uv run --frozen --no-sync gnn validate examples/boundary/temperature.md --strict
 uv run --frozen --no-sync gnn validate examples/boundary/interval.md --strict
+uv run --frozen --no-sync gnn validate examples/boundary/threshold.md --strict
 uv run --frozen --no-sync python examples/boundary/check.py
 uv run --frozen --no-sync python -m pytest tests/gnn/test_boundary_example.py -q
 ```
@@ -157,15 +158,15 @@ numerical analysis and are refused by the example.
 
 For a narrow bin the raw second moment and the squared mean can agree
 to many digits. Subtracting them can lose most of the precision of the
-posterior variance. For standardized half-width $h \\le 1/8$, the example
-uses $z=c+ht$ with bin centre $c$ and $-1\\le t\\le1$. It integrates the
-relative density $\\exp(-cht-h^2t^2/2)$ and its first two moments in $t$,
+posterior variance. For standardized half-width $h \le 1/8$, the example
+uses $z=c+ht$ with bin centre $c$ and $-1\le t\le1$. It integrates the
+relative density $\exp(-cht-h^2t^2/2)$ and its first two moments in $t$,
 then multiplies the conditional variance of $t$ by $h^2$.
 
 The exponent has absolute coefficient sum below $0.8$ in this domain.
 Keeping terms through degree 40 in $t$ includes every term from powers
 0 through 20 of the exponential series. The omitted coefficients have
-absolute sum at most $e^{0.8}0.8^{21}/21! < 5\\times10^{-22}$ before
+absolute sum at most $e^{0.8}0.8^{21}/21! < 5\times10^{-22}$ before
 floating-point roundoff. The tests compare both temperature coordinates
 with independent Simpson integrals, including bins near both tails.
 
@@ -179,6 +180,49 @@ moving the posterior means in opposite directions.
 Every direct and registered route must preserve the observation form. A
 deliberate change to `point` with the half-width still present fails both
 consumers. The private reader alone assigns meaning to these declarations.
+
+## Condition on a single bit
+
+The [threshold instrument](threshold.md) always delivers one of two reports.
+A report of `at-or-above` means $Y\ge t$. A report of `below` means $Y<t$.
+A missing reading would require a separate model of delivery.
+
+| Reading | Private fields on `reading` | Measurement parameters in K |
+| --- | --- | --- |
+| Exact value | `form=point` | `observed` |
+| Finite bin | `form=interval`, `convention.bin=centred` | `observed`, `half_width` |
+| One bit | `form=interval`, `convention.bin=at-or-above` or `convention.bin=below` | `threshold` |
+
+Change only `at-or-above` to `below` in a copy to describe the complementary
+event. Both report probabilities sum to one. The same cut point must be used
+in both calculations. A point marked with a bin, an absent side or a threshold
+supplied as an exact value causes the example consumer to reject the report.
+
+Write $d=1$ for the upper event and $d=-1$ for the lower event. Define
+$c=(t-\mu)/\sqrt S$, $z=dc$, $Z=\Phi(-z)$ and $\lambda=\phi(z)/Z$.
+Reflection reduces both cases to truncating a standard normal from below
+at $z$. The conditional moments of the standardized reading in the original
+orientation are
+
+$$
+m_d=d\lambda,\qquad v_d=1+\lambda(z-\lambda).
+$$
+
+Use the same regression step as for a finite bin. For the upper report at
+292 K, $Z=0.185547$, the posterior mean is 292.578185 K and the posterior
+variance is 1.478058 squared kelvins. The exact posterior gives 1.684449 nats
+in either coordinate. An exact reading of 292 K would instead give a mean of
+291.6 K. The calculation supports $|c|\le6$ and uses the smaller tail and
+`log1p` to preserve the surprise of an almost certain event.
+
+For a further check, average the two posterior means using their predictive
+probabilities. The result is the prior mean. The variance of those means
+is the reduction in expected squared error from seeing the bit and estimating
+$X$ by its posterior mean. Taking $t=\mu$ makes the reports equiprobable.
+Their means are then $\mu\pm P\sqrt{2/(\pi S)}$, so the reduction is
+$2P^2/(\pi S)$. The bit retains $2/\pi$ of the reduction obtained with a
+full reading. The tests check this ratio and recover the prior variance by
+adding the between-report variance to the average posterior variance.
 
 ## Read a private extension without changing existing inputs
 
