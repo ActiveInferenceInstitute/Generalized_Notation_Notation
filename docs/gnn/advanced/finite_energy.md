@@ -101,7 +101,7 @@ a different value than evaluating EFE at the prior.
 - `fixed` is the minimum prior cost and `fixed_action` is its index.
 - `observed` averages the row minima weighted by predictive evidence.
   `actions[report]` gives the minimizing action for each reachable report.
-  Exact ties in computed costs choose the lowest zero-based index.
+  Exact ties in computed cost differences choose the lowest zero-based index.
 - `gain` is `fixed - observed`. These are optimal costs before any charge for sensing.
 - `action_posterior[report, action]` gives a separate soft choice proportional to
   $h_u\exp(-\gamma G_{ru})$, where $G$ is conditional terminal EFE,
@@ -110,6 +110,49 @@ a different value than evaluating EFE at the prior.
   this posterior only. At zero precision each reachable row reproduces the habits.
 - A report with zero evidence has zero rows in both posteriors and both cost
   matrices. Its action index is $-1$. Filter on positive evidence before indexing.
+
+### When a common cost hides the value of a report
+
+A large shared preference cost can make distinct EFE values round to the
+same float. Compare the terminal laws before adding the information terms.
+For each belief and any reference action $v$, use
+$\Delta L_u=\sum_o [p(o\mid u)-p(o\mid v)](-\log c_o)$.
+The common offset cancels. Rank preferences by $\Delta L_u$ and EFE by
+$\Delta L_u-I_u$, with $I_u=I(N;O)$ under that belief and action.
+The soft choice uses a reference action with positive habit.
+
+Rounding individual products or equal-cost group masses can hide a real
+difference or invent a preference. The implementation expresses each
+finite binary64 input at a shared power-of-two denominator per tensor.
+It multiplies and sums the scaled integers through the terminal channel,
+transition and conditional state weights. It rounds the preference
+differences after subtracting a row minimum and dividing by the exact
+conditioning mass. This keeps information terms and absolute display
+costs in floating point. It gives no extra precision to the input model.
+
+Let $a$ be the best fixed EFE action and $b_r$ the best action for report
+$r$. By total expectation the prior preference cost of $a$ equals the
+average of its conditional costs. Thus the gain can be evaluated as
+
+$$
+\sum_r p(r)\left[\Delta L_{ra}-\Delta L_{r b_r}+I_{r b_r}\right]-I_a .
+$$
+
+The preference gain uses its own minimizing actions and omits both
+information terms. Both gains retain differences that can disappear when
+subtracting rounded absolute costs. A policy that reuses $a$ on every
+report has gain $-I(R;O\mid a)$ by the chain rule for the fixed-action
+law $R\to S\to N\to O$. The optimal EFE gain is therefore at least
+$-I(S;R)$. The preference gain is nonnegative.
+
+The comparison uses NumPy and Python integers. With $s$ initial states,
+$n$ next states, $m$ outcomes, $r$ reports and $u$ actions, the extra
+preference calculation takes $O(mn+nsu+(r+1)su)$ integer operations.
+It projects the loss vector through the channels once. The $mn$ term
+vanishes for the implicit readout. The largest intermediate arrays
+hold the scaled inputs, state/action losses and report/action costs.
+Integer widths depend on the binary exponents of the supplied numbers.
+The implementation does not enumerate contingent plans.
 
 The [sensing tests](../../../tests/analysis/test_sensing.py) enumerate all paths
 and all contingent action plans for a noisy meter and a distinct terminal channel.
