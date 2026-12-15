@@ -47,7 +47,10 @@ Deterministic checks have one hosted owner: docs/anchors and terminology in
 `docs-audit.yml`; import boundaries, thin orchestrators, flag/dependency/validation
 and documentation path/pattern gates in `local-gates.yml`; Ruff, mypy, public
 contracts and functional MCP tests in `ci.yml` quality. Julia caches
-contain versioned package inputs and compiled code; each native test still runs.
+contain versioned package inputs and compiled code. Each native test still runs.
+The [RxInfer workflow](rxinfer.yml) checks the official Julia distribution
+against all three model manifests and retains the [loaded library evidence](../check_julia_runtime.jl)
+with the inference results.
 External 403/429, network and timeout observations are inconclusive, never proof
 that a URL is valid. `--strict` remains available to fail on every finding.
 
