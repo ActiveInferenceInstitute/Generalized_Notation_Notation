@@ -26,7 +26,7 @@ Report one comparison row per observation with its action boundary, the ordered 
 
 ## First check
 
-For a first single-runtime check, compare the RxInfer coin-flip posterior to the fixture’s analytic Beta parameters. Report the observed parameters and comparison tolerance. If the inputs, priors, or axis order cannot be matched, stop the cross-runtime claim and identify which single-runtime comparison remains supported.
+Use the RxInfer coin-flip fixture to report both Beta parameters in the same order as the independent update. If two backends give the same mean but different concentration, keep the mean agreement and record a full-posterior discrepancy. Verify the prior and observation counts before interpreting that discrepancy as a backend issue.
 
 ## Choose a reference
 

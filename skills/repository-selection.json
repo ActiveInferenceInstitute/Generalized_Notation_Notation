@@ -1,8 +1,9 @@
 {
-  "host_baseline": "0db39f7095494b0cfbaabccd80abd433f9043366",
+  "host_baseline": "ec57b6a1d330b1167b7694e482c8a48080d32555",
   "host_repository": "ActiveInferenceInstitute/Generalized_Notation_Notation",
   "schema": "aii-host-skill-bundle/v1",
   "selected_ids": [
+    "aii-check-bayes-normalizer",
     "aii-check-release-compatibility",
     "aii-compare-inference",
     "aii-validate-gnn",
@@ -10,6 +11,7 @@
   ],
   "selection": {
     "direct_skills": [
+      "aii-check-bayes-normalizer",
       "aii-check-release-compatibility",
       "aii-compare-inference",
       "aii-validate-gnn",
@@ -19,6 +21,17 @@
     "repository": "ActiveInferenceInstitute/Generalized_Notation_Notation",
     "revision": "ea5132424026d2d3659acff06abbc2eba990fb67",
     "routes": [
+      {
+        "qualification": "reference",
+        "revision": "e84e9d83830a208d5ce20198702f80db3361c5c1",
+        "route_id": "check-bayes-normalizer-worked-procedure",
+        "run_ids": [],
+        "runtime": "local",
+        "skills": [
+          "aii-check-bayes-normalizer"
+        ],
+        "url": "https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/blob/e84e9d83830a208d5ce20198702f80db3361c5c1/tests/export/cascadia/smith_river_homing.geo-infer.json"
+      },
       {
         "qualification": "pass",
         "revision": "677207b09f88e02ec843f9927ffb5e037b0b1eaf",
@@ -74,7 +87,7 @@
     "url": "https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/blob/ea5132424026d2d3659acff06abbc2eba990fb67/docs/quickstart.md"
   },
   "skills_source": {
-    "commit": "bf2042e70430b9ec5787559c7fca26b87d3c15aa",
+    "commit": "472c77a40b751349e09583bae328e5879249ee55",
     "repository": "ActiveInferenceInstitute/aii-active-inference-skills"
   }
 }
