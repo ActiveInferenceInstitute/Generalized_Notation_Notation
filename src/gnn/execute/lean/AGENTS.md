@@ -44,6 +44,12 @@ selects the console script declared by the checkout's project identity, and
 select one physical CLI. Frozen pair pins and proof receipts keep their original
 identities; source changes require fresh paired qualification.
 
+Keep the companion checkout separate from the GNN source tree. Installed
+callers supply a trusted `gnn_root` to document or batch verification, or in
+the Lean executor options. Test both installed formats from a different
+working directory. An invalid source must fail before bridge dispatch even
+when the current directory contains a valid checkout.
+
 Bridge dispatch and toolchain probes derive the exact uv pin from the FEP
 checkout metadata and Python from its .python-version. They invoke a
 cache-local pinned uv tool and bind only the child to the FEP .venv,
