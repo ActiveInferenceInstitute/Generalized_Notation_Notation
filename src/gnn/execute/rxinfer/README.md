@@ -112,7 +112,16 @@ Execution produces:
 
 - `julia` - Julia runtime (required)
 - `RxInfer.jl` - Julia package (6.1.0, pinned by committed `Project.toml` + `Manifest.toml` in this directory)
-- Plots/JSON/Distributions/StatsBase etc. — all pinned in the committed Manifest
+- JSON, Distributions and StatsBase in both projects, plus Plots in the default project
+
+## Choose the Julia project
+
+Use the default project for generated scripts, Step 12, setup validation
+and figures. For direct numerical model calls, the optional
+[inference project](inference/README.md) exposes the same
+`GnnRxInferModels` module without the Plots dependency. Both projects run
+the same [native model checks](test_models.jl). The separate course keeps
+its own environment for trajectory visualization.
 
 ## Environment Setup
 
@@ -157,7 +166,7 @@ Julia **1.13.5** generated the [manifest](Manifest.toml) with RxInfer
 **6.1.0** and ReactiveMP **7**. Project compatibility starts at RxInfer
 6.1.0 and Julia 1.10. The [native workflow](../../../../.github/workflows/rxinfer.yml)
 uses Julia **1.13.5**. The [distribution check](../../../../.github/check_julia_runtime.jl)
-compares three manifest identities and queries four loaded libraries before
+compares four manifest identities and queries four loaded libraries before
 the workflow runs native inference. The upstream
 [v5-to-v6 migration guide](https://docs.rxinfer.com/stable/manuals/migration/v5-to-v6/)
 explains custom node/rule macros, `algorithm` replacing `meta`, and optional node

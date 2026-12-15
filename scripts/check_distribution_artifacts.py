@@ -28,6 +28,9 @@ COURSE = "docs/rxinfer/multiagent_trajectory_planning/HalfspaceNode.jl"
 NATIVE_INPUTS = (
     NODE,
     "gnn/execute/rxinfer/Project.toml",
+    "gnn/execute/rxinfer/inference/Project.toml",
+    "gnn/execute/rxinfer/inference/Manifest.toml",
+    "gnn/execute/rxinfer/inference/src/GnnRxInferModels.jl",
     "gnn/execute/rxinfer/Manifest.toml",
     "gnn/execute/rxinfer/src/GnnRxInferModels.jl",
     "gnn/execute/rxinfer/test_models.jl",

@@ -57,8 +57,8 @@ Julia **1.13.5** distribution on `PATH`. The separate
 uses Julia 1.13.2 for syntax checks.
 
 The [runtime check](../../.github/check_julia_runtime.jl) compares Julia and
-its bundled package identities with the RxInfer, ActiveInference.jl and
-trajectory manifests. It then queries the loaded libcurl, libcrypto, PCRE2
+its bundled package identities with both RxInfer projects, ActiveInference.jl
+and the trajectory example. It then queries the loaded libcurl, libcrypto, PCRE2
 and zlib libraries, checks that they resolve inside the Julia distribution
 and records their file hashes. A system package manager can link different
 libraries even when `julia --version` agrees. The check covers these four
