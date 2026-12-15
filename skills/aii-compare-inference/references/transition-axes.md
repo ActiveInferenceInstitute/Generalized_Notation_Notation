@@ -20,3 +20,14 @@ Record each diagnosis as a hypothesis until a fixed-input comparison confirms it
 ## Check that matching vectors use matching labels
 
 A backend that reports labels `[warm, cold]` and masses `[0.65, 0.35]` agrees with another reporting `[cold, warm]` and `[0.35, 0.65]`. Align by verified label identity before computing a residual. Then hold the labels fixed and swap the masses in one output. The comparison should detect a residual of 0.30 even though both arrays still normalize.
+
+## Compare the cue probability before accepting a posterior match
+
+In the [Homeward export](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/blob/e84e9d83830a208d5ce20198702f80db3361c5c1/tests/export/cascadia/smith_river_homing.geo-infer.json), condition on observation index 1 before motion. Preserve the H3 order. For the weak sensor sum the first three rows of A and assign one quarter of that habitat mass to the faint cue. Multiply each likelihood by the corresponding prior, sum those weights to obtain the cue probability, then normalize.
+
+| State indices and prior | Reference cue | Weak cue | Reference posterior | Weak posterior |
+| --- | ---: | ---: | --- | --- |
+| (0, 1) with (3/4, 1/4) | 57/128 | 19/128 | (18/19, 1/19) | (18/19, 1/19) |
+| (0, 17) with (1/25, 24/25) | 3/80 | 3/80 | (3/5, 2/5) | (1/5, 4/5) |
+
+In the first row the supported weights differ by a common factor of three. The second row is a constructed control with different support. Equal evidence there accompanies opposite location rankings. Report cue probability, state labels and posterior separately. This tests a single update before movement.

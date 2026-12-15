@@ -26,7 +26,7 @@ A passing baseline and a failing candidate under equivalent conditions identify 
 
 ## First check
 
-Start with one consumer importing one frozen GNN fixture under the current and candidate parser pins. Compare the same expected parse or numerical result, and record both source pairs. If either runtime is unavailable or the fixtures differ, keep the prior pin and record the missing check.
+Run the same native GNN fixture through one consumer under its old and proposed pins. Return two source-pair records and a comparison at the declared tolerance. If the candidate parser accepts the fixture but the bridge skips native execution, record the parse result and leave numerical compatibility open. Keep the previous recommendation until the skipped check is measured.
 
 ## Choose a reference
 
