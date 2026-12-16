@@ -55,6 +55,30 @@ directory for an alternative checkout.
   signature contract as the other executors); `True` only when every
   document verifies (or there is nothing to verify).
 
+
+## Receipt output
+
+A successful result requires a zero bridge exit and a freshly written
+version-2 receipt whose SHA-256 matches the document bytes before and after
+the check. Its status must be `ok`, and both the requested and extracted model
+families must match the selected family. With `fail_on_warnings=False`, the
+returned receipt can contain advisory warnings.
+
+The bridge writes to a temporary path for each invocation. After checking
+the receipt, the runner atomically publishes it to the requested destination.
+The destination must be absent or an ordinary version-2 receipt file. Failed
+and cancelled calls return failure and keep any previous receipt intact.
+Use the current verification result to distinguish a current success from
+an artifact retained from an earlier call.
+
+A stem unique in the batch keeps the `<stem>-receipt.json` filename.
+Documents with colliding stems use `by-path/<relative-path-sha256>-receipt.json`
+under the output directory. The digest covers the document's path relative
+to the rendered input root, including its extension. This distinguishes
+identical stems across directories and formats. Batch naming depends on
+which documents are discovered in that batch. A linked `by-path` directory
+is refused before dispatch.
+
 ## Scope boundary
 
 `verify-document` proves syntax and `WellFormed` only. It does NOT
