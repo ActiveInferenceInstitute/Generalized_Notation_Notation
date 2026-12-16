@@ -35,6 +35,7 @@ from .graph import (
 )
 from .graph.stats import compute_connection_statistics
 from .matrix.extract import collect_visualization_matrices
+from .matrix.layout import discrete_matrix_layout, plot_discrete_matrices
 from .matrix_visualizer import MatrixVisualizer, process_matrix_visualization
 from .ontology_visualizer import OntologyVisualizer
 from .parse import GNNParser, parse_gnn_content
@@ -77,6 +78,8 @@ def get_visualization_options() -> dict:
 
 __all__: list[Any] = [
     "MatrixVisualizer",
+    "discrete_matrix_layout",
+    "plot_discrete_matrices",
     "GNNVisualizer",
     "OntologyVisualizer",
     "GNNParser",

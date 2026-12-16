@@ -127,6 +127,7 @@ flowchart LR
 | `generate_combined_analysis` / `generate_combined_visualizations` | [`analysis/combined_analysis.py`](analysis/combined_analysis.py) |
 | `backend_status` | [`backends.py`](backends.py): one-call availability report for matplotlib/numpy/seaborn/networkx/plotly |
 | `sample_parsed_data` | [`core/sampling.py`](core/sampling.py): pure downsampling for very large models |
+| `discrete_matrix_layout`, `plot_discrete_matrices` | [Inspect one discrete model](matrix/README.md#inspect-one-discrete-model) with named axes, individual controls, preferences and priors |
 | `collect_visualization_matrices` | [`matrix/extract.py`](matrix/extract.py): pure matrix collection (parameters → variables → raw matrices) |
 | `compute_connection_statistics` | [`graph/stats.py`](graph/stats.py): pure degree-based statistics |
 | `GNNVisualizer` | [`visualizer.py`](visualizer.py): optional class API for ad hoc graph/matrix generation |
