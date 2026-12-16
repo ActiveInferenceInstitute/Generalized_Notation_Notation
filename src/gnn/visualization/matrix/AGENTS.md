@@ -11,6 +11,7 @@ statistics, correlation plots, and POMDP tensor analysis from the
 ```
 matrix/
 ├── __init__.py       # Package exports
+├── layout.py         # Canonical discrete model panels and figure
 ├── visualizer.py     # MatrixVisualizer class
 ├── transition_analysis.py # Canonical POMDP tensor diagnostics and figure assembly
 ├── extract.py        # Matrix extraction from parsed models

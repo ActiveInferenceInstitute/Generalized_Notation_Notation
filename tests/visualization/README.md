@@ -7,6 +7,7 @@ This folder contains module-focused tests for graph, matrix, Mermaid, D2, and ar
 ## Test Files
 
 - `test_d2_visualizer.py` — D2 visualization integration: diagram generation, CLI absence handling, and artifact output.
+- `test_discrete_matrix_layout.py` — Canonical action planes, preference units, labelled vectors, validation and figure data.
 - `test_mermaid_converter.py` — GNN-to-Mermaid conversion (node shape inference, edge formatting, output rendering).
 - `test_mermaid_parser.py` — Mermaid-to-GNN conversion (metadata extraction, structure reconstruction).
 - `test_threejs_tensor_explorer.py` — ThreeJS tensor explorer HTML/JSON output and the CDN-blocked JSON data path.
