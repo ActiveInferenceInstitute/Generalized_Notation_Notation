@@ -470,8 +470,11 @@ original tag and source identities.
 
 ### Zenodo archives
 
+The [GNN release index](https://github.com/ActiveInferenceInstitute/.github/blob/main/standards/gnn-releases.md) links the seven companion software archives and twelve preprints. Cite the version DOI for the code you ran. Historical study receipts identify their own engine revisions.
+
 | Record | DOI | Scope |
 | --- | --- | --- |
+| GNN 2026.12.16 software source | [10.5281/zenodo.25306355](https://doi.org/10.5281/zenodo.25306355) | [v2026.12.16 release](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/releases/tag/v2026.12.16) with the verified bundle, wheel and source distribution |
 | Project concept | [10.5281/zenodo.7803313](https://doi.org/10.5281/zenodo.7803313) | Identifies the version family and resolves to the latest published record |
 | GNN 5.4.1 software source | [10.5281/zenodo.24747746](https://doi.org/10.5281/zenodo.24747746) | Tagged source ZIP with archive verification in the [release record](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/releases/tag/v5.4.1) |
 | GNN 5.4.0 software source | [10.5281/zenodo.24701025](https://doi.org/10.5281/zenodo.24701025) | Version-specific source ZIP with tag parity in its [archive receipt](docs/development/zenodo_5_4_0_source_archive.json) |
