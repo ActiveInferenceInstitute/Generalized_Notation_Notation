@@ -1,0 +1,12 @@
+{
+  "anchors": [
+    "pyproject.toml",
+    "CITATION.cff",
+    "README.md"
+  ],
+  "mode": "python",
+  "rationale": "The distribution version follows the calendar tag. Protocol versions, data formats and earlier release records keep their original identities.",
+  "repository": "ActiveInferenceInstitute/Generalized_Notation_Notation",
+  "schema": 1,
+  "tag": "v2026.12.16"
+}
