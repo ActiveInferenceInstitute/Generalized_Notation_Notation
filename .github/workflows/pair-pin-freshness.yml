@@ -23,10 +23,8 @@ name: Pair pin freshness
 # The check is git-only (stdlib + git), so the runner's system python3 is
 # used deliberately and the job needs no Python setup step.
 #
-# Scheduled freshness checks are watchdogs, not redundant per-ref
-# executions: `cancel-in-progress: false` keeps a manual dispatch from
-# cancelling the nightly signal mid-run (deliberate deviation from the
-# SPEC's aggressive cancellation default).
+# Group repeated updates to a pull request and cancel superseded checks.
+# Keep nightly, manual and release observations separate by event, ref and SHA.
 #
 # A passing check establishes ancestry and verifies the files declared
 # by the companion. It reports the commit lag without imposing a limit.
@@ -61,8 +59,8 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: pair-pin-freshness-${{ github.ref }}-${{ github.event_name }}-${{ github.sha }}
-  cancel-in-progress: false
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || format('{0}-{1}-{2}', github.event_name, github.ref, github.sha) }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
