@@ -3,26 +3,12 @@
 import inspect
 import json
 from hashlib import sha256
-from pathlib import Path
 
 import pytest
 
 from gnn.execute import executor
 from gnn.execute.lean import lean_runner as runner
 from gnn.execute.subprocess_envelope import NEVER_STARTED
-
-
-def checkout(root: Path) -> Path:
-    for relative in (
-        "__init__.py",
-        "schema/__init__.py",
-        "extract/__init__.py",
-        "extract/pomdp_extractor.py",
-    ):
-        file = root / "src" / "gnn" / relative
-        file.parent.mkdir(exist_ok=True, parents=True)
-        file.touch()
-    return root
 
 
 @pytest.fixture
@@ -51,10 +37,10 @@ def dispatch(tmp_path, monkeypatch):
 
 @pytest.mark.parametrize("timeout", [None, 42])
 def test_batch_forwards_explicit_checkout_for_each_document(
-    tmp_path, monkeypatch, dispatch, timeout
+    tmp_path, monkeypatch, make_lean_checkout, dispatch, timeout
 ):
-    source = checkout(tmp_path / "selected source")
-    monkeypatch.chdir(checkout(tmp_path / "other"))
+    source = make_lean_checkout(tmp_path / "selected source")
+    monkeypatch.chdir(make_lean_checkout(tmp_path / "other"))
     target = tmp_path / "inputs"
     paths = [target / group / "controller.md" for group in ("one", "two")]
     for path in paths:
@@ -70,8 +56,10 @@ def test_batch_forwards_explicit_checkout_for_each_document(
     ]
 
 
-def test_executor_forwards_selected_checkout(tmp_path, monkeypatch, dispatch):
-    source = checkout(tmp_path / "source")
+def test_executor_forwards_selected_checkout(
+    tmp_path, monkeypatch, make_lean_checkout, dispatch
+):
+    source = make_lean_checkout(tmp_path / "source")
     document = tmp_path / "example.md"
     document.write_text("## GNNSection\n")
     monkeypatch.setattr(
@@ -88,11 +76,11 @@ def test_executor_forwards_selected_checkout(tmp_path, monkeypatch, dispatch):
 
 @pytest.mark.parametrize("bad", ["", "  ", "missing", "partial", "escaped", False])
 def test_invalid_explicit_root_never_selects_another_checkout(
-    tmp_path, monkeypatch, dispatch, bad
+    tmp_path, monkeypatch, make_lean_checkout, dispatch, bad
 ):
-    valid = checkout(tmp_path / "cwd")
+    valid = make_lean_checkout(tmp_path / "cwd")
     monkeypatch.chdir(valid)
-    checkout(valid / "partial")
+    make_lean_checkout(valid / "partial")
     (valid / "partial/src/gnn/schema/__init__.py").unlink()
     if bad == "escaped":
         (valid / "escaped").mkdir()
@@ -106,15 +94,15 @@ def test_invalid_explicit_root_never_selects_another_checkout(
 
 
 def test_installed_runner_needs_explicit_checkout_even_inside_source(
-    tmp_path, monkeypatch, dispatch, caplog
+    tmp_path, monkeypatch, make_lean_checkout, dispatch, caplog
 ):
-    source = checkout(tmp_path / "project")
+    source = make_lean_checkout(tmp_path / "project")
     monkeypatch.chdir(source)
     module = (
         tmp_path / "env/lib/python3.14/site-packages/gnn/execute/lean/lean_runner.py"
     )
     # A coincidental src directory near site-packages is not the runner's source.
-    checkout(module.parents[4])
+    make_lean_checkout(module.parents[4])
     monkeypatch.setattr(runner, "__file__", str(module))
     inp = tmp_path / "inputs"
     inp.mkdir()
@@ -128,3 +116,21 @@ def test_installed_runner_needs_explicit_checkout_even_inside_source(
     assert not dispatch
     assert runner.verify_document(doc, gnn_root=source)["success"]
     assert dispatch == [(doc.resolve(), source.resolve(), 1800)]
+
+
+def test_in_tree_runner_uses_module_checkout_without_an_override(
+    tmp_path, monkeypatch, make_lean_checkout, dispatch
+):
+    source = make_lean_checkout(tmp_path / "source")
+    module = source / "src/gnn/execute/lean/lean_runner.py"
+    module.parent.mkdir(parents=True)
+    module.touch()
+    monkeypatch.setattr(runner, "__file__", str(module))
+    monkeypatch.chdir(make_lean_checkout(tmp_path / "other"))
+    target = tmp_path / "inputs"
+    target.mkdir()
+    document = target / "controller.md"
+    document.write_text("## GNNSection\n")
+    assert runner.verify_document(document)["success"]
+    assert runner.run_lean_scripts(target, tmp_path / "reports")
+    assert dispatch == [(document.resolve(), source.resolve(), 1800)] * 2
