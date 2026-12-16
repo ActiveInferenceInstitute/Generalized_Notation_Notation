@@ -25,6 +25,7 @@ original source identity and limits. The version dates below follow the
 
 | Version | Date | Theme | Primary record |
 | --- | --- | --- | --- |
+| 2026.12.16 | 2026-12-16 | Finite sensing, temperature residuals, model panels and per-document Lean receipts | [Candidate changes](../CHANGELOG.md#20261216---2026-12-16) |
 | 2026.12.12 | 2026-12-12 | Calendar versioning and exact reader identity | [Candidate changes](../CHANGELOG.md#20261212---2026-12-12) |
 | 6.0.0 | 2026-12-03 | Importer compatibility, standalone reader layering and migration guidance | [GitHub release](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/releases/tag/v6.0.0) |
 | 5.4.1 | 2026-12-01 | Per-call registry isolation for `gnn models`, refreshed FEP source pairing and a version-specific Zenodo source archive | [CHANGELOG §5.4.1](../CHANGELOG.md#541---2026-12-01), [GitHub release](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/releases/tag/v5.4.1), [source DOI](https://doi.org/10.5281/zenodo.24747746) |
