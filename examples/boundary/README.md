@@ -72,6 +72,22 @@ The interval extends 0.5 K on either side of the reading, equivalent to
 element cancels the Jacobian. This interval probability is a separate
 comparison. The posterior above conditions on the point reading.
 
+### Preserve the residual before translating the scale
+
+The consumer computes the residual $y-\mu$ in kelvins before translating
+any absolute temperatures. It converts the posterior mean and variance,
+adds $\log(9/5)$ to the point score and retains event probabilities.
+The same rule applies to a centred bin and a threshold report.
+
+For a numerical stress test let $\mu=1$ K, $\sigma=2^{-48}$ K and
+$P=R=\sigma^2/2$. The reading $y=\mu+5\sigma$ and the prior mean are
+distinct in binary64. Converting them separately to Fahrenheit rounds
+them to the same value. Subtracting those rounded values would turn a
+five-standard-deviation reading into a zero residual. Tests integrate
+the bin $[4.5,5.5)$ and its reflection in standardized coordinates and
+check both variances, event probabilities and point scores. These scales
+test arithmetic, without assuming a physical thermometer with that resolution.
+
 The tests also integrate the joint density at the observation over 20,000
 midpoints spanning ten prior standard deviations on either side of the mean.
 They recover the evidence density and first two posterior moments without

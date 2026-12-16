@@ -193,6 +193,61 @@ def interval_source():
     return (ROOT / "interval.md").read_text(encoding="utf-8")
 
 
+def _resolved_reading(source, z, sigma):
+    # These distinct temperatures round to the same absolute °F coordinate.
+    # Powers of two make the standardized residual exact in the source units.
+    y = 1.0 + z * sigma
+    assert (y - 1.0) / sigma == z
+    return model_from(
+        source.replace("prior_mean = 290.0", "prior_mean = 1.0")
+        .replace("prior_variance = 4.0", f"prior_variance = {sigma**2 / 2}")
+        .replace("noise_variance = 1.0", f"noise_variance = {sigma**2 / 2}")
+        .replace("observed = 292.0", f"observed = {y}")
+        .replace("half_width = 0.5", f"half_width = {sigma / 2}")
+    )
+
+
+@pytest.mark.parametrize("z", [-5, 1, 5])
+def test_point_score_survives_large_coordinate_offset(example, z):
+    sigma = 2.0**-48
+    model = _resolved_reading(SOURCE, z, sigma)
+    updates = example["experiment"](model)
+    expected_kl = (math.log(2) - 0.5 + z**2 / 2) / 2
+    for result, scale in zip(updates, (1.0, 1.8), strict=True):
+        assert result.kl == pytest.approx(expected_kl, abs=1e-13)
+        assert result.variance == pytest.approx(
+            (scale * sigma) ** 2 / 4, rel=1e-13, abs=0
+        )
+        assert result.vfe == pytest.approx(
+            math.log(scale * sigma) + (math.log(2 * math.pi) + z**2) / 2, abs=1e-13
+        )
+
+
+@pytest.mark.parametrize("z", [-5, 1, 5])
+def test_bin_score_survives_large_coordinate_offset(example, z):
+    sigma = 2.0**-48
+    model = _resolved_reading(interval_source(), z, sigma)
+    updates = example["interval_experiment"](model)
+    # Independently integrate the unit-width bin in standardized coordinates.
+    n = 4096
+    points = [z - 0.5 + i / n for i in range(n + 1)]
+    weights = [
+        (1 if i in (0, n) else 4 if i % 2 else 2) * math.exp(-0.5 * x**2)
+        for i, x in enumerate(points)
+    ]
+    pairs = list(zip(points, weights, strict=True))
+    total = math.fsum(weights)
+    mass = total / (3 * n * math.sqrt(2 * math.pi))
+    mean = math.fsum(x * w for x, w in pairs) / total
+    variance = math.fsum((x - mean) ** 2 * w for x, w in pairs) / total
+    for result, scale in zip(updates, (1.0, 1.8), strict=True):
+        assert result.mass == pytest.approx(mass, rel=1e-12, abs=0)
+        assert result.vfe == pytest.approx(-math.log(mass), abs=1e-12)
+        assert result.variance == pytest.approx(
+            (scale * sigma) ** 2 * (1 + variance) / 4, rel=1e-12, abs=0
+        )
+
+
 def test_bin_posterior_against_integrated_likelihood(example):
     model = model_from(interval_source())
     kelvin, fahrenheit = example["interval_experiment"](model)

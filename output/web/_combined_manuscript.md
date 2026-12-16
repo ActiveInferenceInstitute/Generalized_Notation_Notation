@@ -1,5 +1,5 @@
 ```{=html}
-<!--template-web-source-25fdfaa5f4d297294fd3fbd562676f8adc1a426a364fb4970d6080e21259af0b-0-start-->
+<!--template-web-source-abb7f44558ca4e5a959186e4f78125bad8c2e0a65f15ce67b906341239ba47f7-0-start-->
 ```
 
 ---
@@ -18,10 +18,10 @@ Three experiments extend the analysis beyond direct readings. We derive the post
 
 The implementation connects these specifications to diagrams, generated programs and run records. We examine 40 examples across 9 model families and distinguish the 12 registered renderers from the 12 targets with execution adapters. The examples supply independently checkable mathematical results. Claims about a particular implementation additionally require evidence of the model, algorithm and runtime used.
 
-![From a model file to an inspectable run. The 25 pipeline steps are grouped by purpose at source revision `a404f2b9a`.](../../output/figures/gnn_graphical_abstract.png){#fig:graphical_abstract width=100%}
+![From a model file to an inspectable run. The 25 pipeline steps are grouped by purpose at source revision `eb977d6e6`.](../../output/figures/gnn_graphical_abstract.png){#fig:graphical_abstract width=100%}
 
 ```{=html}
-<!--template-web-source-25fdfaa5f4d297294fd3fbd562676f8adc1a426a364fb4970d6080e21259af0b-0-end-->
+<!--template-web-source-abb7f44558ca4e5a959186e4f78125bad8c2e0a65f15ce67b906341239ba47f7-0-end-->
 ```
 
 
@@ -31,7 +31,7 @@ The implementation connects these specifications to diagrams, generated programs
 
 
 ```{=html}
-<!--template-web-source-25fdfaa5f4d297294fd3fbd562676f8adc1a426a364fb4970d6080e21259af0b-1-start-->
+<!--template-web-source-abb7f44558ca4e5a959186e4f78125bad8c2e0a65f15ce67b906341239ba47f7-1-start-->
 ```
 
 ---
@@ -77,7 +77,7 @@ We connect the two sensor examples to a single filtering identity in [@sec:syste
 For implementers, [@sec:methods] follows the written model through the 25 pipeline steps, including backend selection and the limits of automated translation. [@sec:artifacts_evidence] and [@sec:reproducibility] distinguish source identity, preserved semantics and numerical agreement. [@sec:limitations_next_steps] proposes tests for richer dynamics. The supplement [@sec:atlas] gives independent calculations for the opening figures so that readers can check the scientific argument without running a simulation framework.
 
 ```{=html}
-<!--template-web-source-25fdfaa5f4d297294fd3fbd562676f8adc1a426a364fb4970d6080e21259af0b-1-end-->
+<!--template-web-source-abb7f44558ca4e5a959186e4f78125bad8c2e0a65f15ce67b906341239ba47f7-1-end-->
 ```
 
 
@@ -87,7 +87,7 @@ For implementers, [@sec:methods] follows the written model through the 25 pipeli
 
 
 ```{=html}
-<!--template-web-source-25fdfaa5f4d297294fd3fbd562676f8adc1a426a364fb4970d6080e21259af0b-2-start-->
+<!--template-web-source-abb7f44558ca4e5a959186e4f78125bad8c2e0a65f15ce67b906341239ba47f7-2-start-->
 ```
 
 ---
@@ -335,7 +335,7 @@ The governance runs in the direction the taxonomy promises: classification is co
 
 The pipeline is a fixed sequence of 25 numbered steps, 0–24, each a self-contained stage that consumes the artifacts of its predecessors and writes typed outputs for those that follow. Early steps parse and type-check the GNN text and validate it against the language schema; middle steps render visualizations, export the model to executable backends, and run simulations; later steps perform analysis, reporting, and downstream integration. The declared orchestration prerequisites among the steps form the directed acyclic graph shown in [@fig:pipeline]. The graph records which steps must precede others; artifact receipts separately identify source inputs and produced files, including optional enrichments.
 
-![The 25-step GNN processing pipeline as a directed acyclic graph, arranged in rowwise topological order and colored by execution phase (legend above the nodes). Each node is the thin step orchestrator under `src/gnn/` named in [@tbl:pipeline_steps]; each arrow is a required orchestration prerequisite parsed from the Data Dependency Graph block of `src/gnn/STEP_INDEX.md`, which mirrors the live step registry. Parsing (Step 3) precedes many later steps. Optional artifact enrichments are documented separately and are not shown as required edges. The figure is generated from `src/gnn/STEP_INDEX.md` at commit `a404f2b9a`; its footer restates the step count, the number of required prerequisites, and the layout rule.](../../output/figures/gnn_pipeline_dag.png){#fig:pipeline width=90%}
+![The 25-step GNN processing pipeline as a directed acyclic graph, arranged in rowwise topological order and colored by execution phase (legend above the nodes). Each node is the thin step orchestrator under `src/gnn/` named in [@tbl:pipeline_steps]; each arrow is a required orchestration prerequisite parsed from the Data Dependency Graph block of `src/gnn/STEP_INDEX.md`, which mirrors the live step registry. Parsing (Step 3) precedes many later steps. Optional artifact enrichments are documented separately and are not shown as required edges. The figure is generated from `src/gnn/STEP_INDEX.md` at commit `eb977d6e6`; its footer restates the step count, the number of required prerequisites, and the layout rule.](../../output/figures/gnn_pipeline_dag.png){#fig:pipeline width=90%}
 
 The per-step responsibilities are enumerated in [@tbl:pipeline_steps]; each row names a step and the transformation it owns within the 0–24 range.
 
@@ -374,12 +374,12 @@ This staged design keeps the architecture modular. The implementation is organiz
 
 The reason for separating a single written language from a multi-stage pipeline is the design goal GNN calls the Triple Play: one model specification, three coordinated modes of existence. The same GNN text supplies a human-readable model description, the declared state-space and factor structure for graphical visualization, and input to supported executable renderers. Source identity and validation receipts connect these representations to the authored model; runtime readiness and model-kind admission govern which simulations can execute. @fig:triple_play depicts these three faces and the shared specification at their center.
 
-![The Triple Play: one GNN text specification (left) and its three coordinated projections (right) — the human-readable text form, graphical model visualizations, and executable simulation code. All three arrows originate at the same source box to show their shared parsed input. Source binding, parameter validation, and semantic-fidelity checks provide evidence of agreement among the projections. The executable node summarizes 12 of 12 registered render targets with implemented Step 12 execution adapters and previews three by name; execution depends on runtime readiness, admitted model kind, and a successful source-bound run receipt. Counts are producer tokens at commit `a404f2b9a`, and the panel is generated by `scripts/manuscript_fig_triple_play.py`. Take-away: a model is authored once and then read, seen, and run from that single source.](../../output/figures/gnn_triple_play.png){#fig:triple_play width=70%}
+![The Triple Play: one GNN text specification (left) and its three coordinated projections (right) — the human-readable text form, graphical model visualizations, and executable simulation code. All three arrows originate at the same source box to show their shared parsed input. Source binding, parameter validation, and semantic-fidelity checks provide evidence of agreement among the projections. The executable node summarizes 12 of 12 registered render targets with implemented Step 12 execution adapters and previews three by name; execution depends on runtime readiness, admitted model kind, and a successful source-bound run receipt. Counts are producer tokens at commit `eb977d6e6`, and the panel is generated by `scripts/manuscript_fig_triple_play.py`. Take-away: a model is authored once and then read, seen, and run from that single source.](../../output/figures/gnn_triple_play.png){#fig:triple_play width=70%}
 
 Each face derives from a shared authored source. The text is the contract a researcher reads and reviews; the visualizations expose the declared factor-graph structure for inspection and communication; and the executable rendering targets inference frameworks, connecting the written specification to the discrete message-passing libraries for categorical Active Inference [@heins2022], to the reactive message-passing and probabilistic-programming engines that carry the linear-Gaussian kind, and to the broader tooling ecosystem for compositional model representation [@defelice2021]. Common source identity makes the projections traceable, while parameter values, tensor orientation, model-kind semantics, and source-bound numerical results still require validation to establish agreement. A supported model can therefore be read, seen, and run without authoring a separate specification for each purpose [@smith2022]. The Triple Play is governed per kind: renderers and executors apply the computed classification and their declared capability boundaries, and receipts distinguish successful, unsupported, skipped, partial, and failed outcomes for the selected model.
 
 ```{=html}
-<!--template-web-source-25fdfaa5f4d297294fd3fbd562676f8adc1a426a364fb4970d6080e21259af0b-2-end-->
+<!--template-web-source-abb7f44558ca4e5a959186e4f78125bad8c2e0a65f15ce67b906341239ba47f7-2-end-->
 ```
 
 
@@ -389,7 +389,7 @@ Each face derives from a shared authored source. The text is the contract a rese
 
 
 ```{=html}
-<!--template-web-source-25fdfaa5f4d297294fd3fbd562676f8adc1a426a364fb4970d6080e21259af0b-3-start-->
+<!--template-web-source-abb7f44558ca4e5a959186e4f78125bad8c2e0a65f15ce67b906341239ba47f7-3-start-->
 ```
 
 ---
@@ -597,14 +597,14 @@ The final group of stages turns execution results into interpretable evidence. A
 
 ## Binding manuscript claims to source revisions
 
-The repository counts in this manuscript come from `scripts/z_generate_manuscript_variables.py` using the repository state at commit `a404f2b9a`. The producer reads that commit's source surfaces directly — the step modules, the source tree, the model-family manifest, and the framework registry — together with the project's maintained ledgers, notably the Model Context Protocol tool audit (`src/gnn/mcp/audit_report.json`, itself regenerated by the test suite). From these it emits a manifest of named tokens — counts of pipeline steps and their modules, source packages and files, model families, backends, example files partitioned by model kind, tests, and tools — plus the two capability tables this manuscript injects: the model-kind table ([@tbl:model_kinds]) and the framework capability matrix ([@tbl:framework_capability]). The renderer substitutes the tokens into the prose at build time. Filesystem-derived counts are recomputed on every run; ledger-derived counts (such as the backend registry) are re-read from a fixed repository state, so a fixed repository state yields the same values, and authors are prohibited from hard-coding any number that has a corresponding token. This makes the manuscript a faithful, regenerable description of the system it documents: when the 25-step pipeline, the 12 rendering backends, or the 40-file example corpus change — or when the discrete-to-continuous exemplar balance shifts — the reported numbers change with them on the next build, and `scripts/check_manuscript_tokens.py` fails the build if a section reintroduces a literal that a token already owns.
+The repository counts in this manuscript come from `scripts/z_generate_manuscript_variables.py` using the repository state at commit `eb977d6e6`. The producer reads that commit's source surfaces directly — the step modules, the source tree, the model-family manifest, and the framework registry — together with the project's maintained ledgers, notably the Model Context Protocol tool audit (`src/gnn/mcp/audit_report.json`, itself regenerated by the test suite). From these it emits a manifest of named tokens — counts of pipeline steps and their modules, source packages and files, model families, backends, example files partitioned by model kind, tests, and tools — plus the two capability tables this manuscript injects: the model-kind table ([@tbl:model_kinds]) and the framework capability matrix ([@tbl:framework_capability]). The renderer substitutes the tokens into the prose at build time. Filesystem-derived counts are recomputed on every run; ledger-derived counts (such as the backend registry) are re-read from a fixed repository state, so a fixed repository state yields the same values, and authors are prohibited from hard-coding any number that has a corresponding token. This makes the manuscript a faithful, regenerable description of the system it documents: when the 25-step pipeline, the 12 rendering backends, or the 40-file example corpus change — or when the discrete-to-continuous exemplar balance shifts — the reported numbers change with them on the next build, and `scripts/check_manuscript_tokens.py` fails the build if a section reintroduces a literal that a token already owns.
 
 ### Processing large collections in bounded batches
 
 Parsing/serialization and type checking accept an explicit per-step file-worker limit. Spawned processes compute file outcomes while the parent owns publication in the frozen model-selection order. Admission retains source identities and rejects noninteger or out-of-range limits before output setup. Scheduling and publication check cancellation and the run deadline, and abnormal process completion triggers cleanup of the owned children. Independent pipeline-step concurrency has a separate limit, so concurrently running steps may each create a file pool; neither setting specifies CPU affinity or a global operating-system quota. The default remains serial because worker startup and serialization can exceed the cost of processing small files. Profiling records unprofiled wall times, separate parent and terminated-child CPU times, runtime/source/input identities and the PIDs that actually return results; deterministic traces describe their calling thread rather than unobserved worker internals.
 
 ```{=html}
-<!--template-web-source-25fdfaa5f4d297294fd3fbd562676f8adc1a426a364fb4970d6080e21259af0b-3-end-->
+<!--template-web-source-abb7f44558ca4e5a959186e4f78125bad8c2e0a65f15ce67b906341239ba47f7-3-end-->
 ```
 
 
@@ -614,7 +614,7 @@ Parsing/serialization and type checking accept an explicit per-step file-worker 
 
 
 ```{=html}
-<!--template-web-source-25fdfaa5f4d297294fd3fbd562676f8adc1a426a364fb4970d6080e21259af0b-4-start-->
+<!--template-web-source-abb7f44558ca4e5a959186e4f78125bad8c2e0a65f15ce67b906341239ba47f7-4-start-->
 ```
 
 ---
@@ -625,7 +625,7 @@ subject: "Active Inference Institute"
 
 # What the implementation evidence establishes {#sec:artifacts_evidence}
 
-The sensor experiments below use stated model parameters. We give their derivations and test the numerical results independently. The implementation survey uses a different source of evidence. Its counts and figures come from repository artifacts at commit `a404f2b9a`.
+The sensor experiments below use stated model parameters. We give their derivations and test the numerical results independently. The implementation survey uses a different source of evidence. Its counts and figures come from repository artifacts at commit `eb977d6e6`.
 
 In the finite example, summing the posterior vectors with their predictive weights recovers the prior. In the oscillator, an independent computation using precision matrices recovers both the updated mean and covariance. The first identity tests normalisation. The second is sensitive to the order of prediction and observation and to correlations between measurements. [@sec:atlas] gives the calculations and the implementation paths.
 
@@ -950,7 +950,7 @@ Families that declare a capability axis (the continuous family declares the cont
 
 The family-by-framework structure is shown in @fig:family_matrix, which renders the coverage matrix directly from the family registry rather than from a hand-maintained table.
 
-![Model-family coverage across the registered rendering backends: one row per family from `input/model_family_manifest.json`, one column per backend from `src/gnn/render/framework_registry.py`, and a red cell wherever the family declares that backend in its `frameworks` field. The right-hand count states how many backends each family declares; the grid is deliberately sparse — most families declare a single backend, and only continuous, discrete, and gridworld declare several. Read it as declared intent, not as profiled outcomes: the gates described below supply the outcomes. The matrix is generated from the two registries at commit `a404f2b9a`.](../../output/figures/gnn_family_framework_matrix.png){#fig:family_matrix width=85%}
+![Model-family coverage across the registered rendering backends: one row per family from `input/model_family_manifest.json`, one column per backend from `src/gnn/render/framework_registry.py`, and a red cell wherever the family declares that backend in its `frameworks` field. The right-hand count states how many backends each family declares; the grid is deliberately sparse — most families declare a single backend, and only continuous, discrete, and gridworld declare several. Read it as declared intent, not as profiled outcomes: the gates described below supply the outcomes. The matrix is generated from the two registries at commit `eb977d6e6`.](../../output/figures/gnn_family_framework_matrix.png){#fig:family_matrix width=85%}
 
 These families are not illustrative prose: they are the inputs over which the parser, the type checker, and the cross-framework code generators are exercised, and they are the substrate for the reliability gates described next.
 
@@ -982,11 +982,11 @@ Context admission is limited to reviewed Ollama GGUF runtime contracts. It binds
 
 ## What repository counts measure
 
-The repository's scale is itself evidence of the surface that the gates and pipeline cover, and it is reported in @fig:repo_metrics directly from the tracked files at commit `a404f2b9a`.
+The repository's scale is itself evidence of the surface that the gates and pipeline cover, and it is reported in @fig:repo_metrics directly from the tracked files at commit `eb977d6e6`.
 
-![Repository-scale counts on a logarithmic axis: pipeline steps, model families, registered backends, render-target execution adapters, Model Context Protocol tools, source packages, test files, example models, and documentation files. Every bar is annotated with its exact value, and every value is a producer token read from `output/data/manuscript_variables.json` at commit `a404f2b9a` — the same token map that substitutes the prose counts. The figure-freshness suite binds the committed image digest and its recorded producer inputs and counts; semantic content and visual correctness require their own review. The two backend bars are deliberately distinct: *registered backends* (12) counts render targets, *render-target adapters* (12) counts the render-target subset with implemented Step 12 execution adapters. It excludes the separate execution-only Lean bridge and is not a count of observed native runs. Read the chart as the scale of the surface the pipeline maintains, not as a quality measure.](../../output/figures/gnn_repo_metrics.png){#fig:repo_metrics width=80%}
+![Repository-scale counts on a logarithmic axis: pipeline steps, model families, registered backends, render-target execution adapters, Model Context Protocol tools, source packages, test files, example models, and documentation files. Every bar is annotated with its exact value, and every value is a producer token read from `output/data/manuscript_variables.json` at commit `eb977d6e6` — the same token map that substitutes the prose counts. The figure-freshness suite binds the committed image digest and its recorded producer inputs and counts; semantic content and visual correctness require their own review. The two backend bars are deliberately distinct: *registered backends* (12) counts render targets, *render-target adapters* (12) counts the render-target subset with implemented Step 12 execution adapters. It excludes the separate execution-only Lean bridge and is not a count of observed native runs. Read the chart as the scale of the surface the pipeline maintains, not as a quality measure.](../../output/figures/gnn_repo_metrics.png){#fig:repo_metrics width=80%}
 
-The test suite comprises 804 test files containing 8207 test functions, exercising a source base of 837 Python files across 45 packages (250637 lines of source). The pipeline's step modules — the thin orchestrators named in [@tbl:pipeline_steps] — number 25, one per numbered step. The Model Context Protocol surface — which exposes GNN's capabilities to external agents and tools — provides 165 tools across 36 modules. The pipeline itself runs as 25 steps (0–24), and 13 figure artifacts from the rendering of figures, models, and reports are committed under `output/`, of which 13 are the manuscript's own.
+The test suite comprises 804 test files containing 8209 test functions, exercising a source base of 837 Python files across 45 packages (250637 lines of source). The pipeline's step modules — the thin orchestrators named in [@tbl:pipeline_steps] — number 25, one per numbered step. The Model Context Protocol surface — which exposes GNN's capabilities to external agents and tools — provides 165 tools across 36 modules. The pipeline itself runs as 25 steps (0–24), and 13 figure artifacts from the rendering of figures, models, and reports are committed under `output/`, of which 13 are the manuscript's own.
 
 ## How to qualify a scientific claim
 
@@ -1000,7 +1000,7 @@ A claim is manuscript-ready only when it is bound to a verifiable artifact. Conc
 The pipeline records its own evidence trail under `output/`. The run-level summary is written to `output/PIPELINE_REPORT.md`, and the per-step execution record — including which steps ran, their status, and their artifacts — is captured in `output/00_pipeline_summary`. Readers should use those current-run records and their identity bindings to assess actual pipeline outcomes. Repository counts and declared capability tokens describe the source surface and do not by themselves establish native execution or scientific correctness. When a value would otherwise need a literal number with no producer behind it, the discipline is to omit the number rather than to hard-code it.
 
 ```{=html}
-<!--template-web-source-25fdfaa5f4d297294fd3fbd562676f8adc1a426a364fb4970d6080e21259af0b-4-end-->
+<!--template-web-source-abb7f44558ca4e5a959186e4f78125bad8c2e0a65f15ce67b906341239ba47f7-4-end-->
 ```
 
 
@@ -1010,7 +1010,7 @@ The pipeline records its own evidence trail under `output/`. The run-level summa
 
 
 ```{=html}
-<!--template-web-source-25fdfaa5f4d297294fd3fbd562676f8adc1a426a364fb4970d6080e21259af0b-5-start-->
+<!--template-web-source-abb7f44558ca4e5a959186e4f78125bad8c2e0a65f15ce67b906341239ba47f7-5-start-->
 ```
 
 ---
@@ -1178,7 +1178,7 @@ Commit the manifest with the new publication and Stage 04 evidence. The schedule
 
 The render needs a LaTeX installation providing the packages listed in `docs/manuscript/preamble.md` plus `seqsplit`; the template guards `seqsplit` with `\IfFileExists`, so a missing copy degrades rather than failing the build.
 
-Because the variables file is regenerated before rendering, the counts in the rendered PDF track the repository state at the commit recorded in `output/data/manuscript_variables.json` (`a404f2b9a`): a code change that alters, for example, the test inventory (804 test files, 8207 test functions) propagates into the prose on the next regeneration without any manual editing.
+Because the variables file is regenerated before rendering, the counts in the rendered PDF track the repository state at the commit recorded in `output/data/manuscript_variables.json` (`eb977d6e6`): a code change that alters, for example, the test inventory (804 test files, 8209 test functions) propagates into the prose on the next regeneration without any manual editing.
 
 ## What to preserve with a reported result
 
@@ -1189,7 +1189,7 @@ Because the variables file is regenerated before rendering, the counts in the re
 - Record the exact verification commands — the smoke run, the acceptance and fidelity gates, and `just lint` — before marking this manuscript publication-ready.
 
 ```{=html}
-<!--template-web-source-25fdfaa5f4d297294fd3fbd562676f8adc1a426a364fb4970d6080e21259af0b-5-end-->
+<!--template-web-source-abb7f44558ca4e5a959186e4f78125bad8c2e0a65f15ce67b906341239ba47f7-5-end-->
 ```
 
 
@@ -1199,7 +1199,7 @@ Because the variables file is regenerated before rendering, the counts in the re
 
 
 ```{=html}
-<!--template-web-source-25fdfaa5f4d297294fd3fbd562676f8adc1a426a364fb4970d6080e21259af0b-6-start-->
+<!--template-web-source-abb7f44558ca4e5a959186e4f78125bad8c2e0a65f15ce67b906341239ba47f7-6-start-->
 ```
 
 ---
@@ -1247,7 +1247,7 @@ The threshold calculation in [@sec:threshold_detector] covers one scheduled atte
 A small analytical test can settle a particular identity. Simulation-based calibration asks a wider question. Generate parameters and data under the stated joint law and examine the ranks of the generating parameters among posterior draws, accounting for dependence and ties [@talts2018]. Even successful calibration under a simulated law leaves the model's adequacy for field observations open. Publish the tests, applicable models, failed cases and uncertainty together so a proposed extension can be assessed independently of its implementation.
 
 ```{=html}
-<!--template-web-source-25fdfaa5f4d297294fd3fbd562676f8adc1a426a364fb4970d6080e21259af0b-6-end-->
+<!--template-web-source-abb7f44558ca4e5a959186e4f78125bad8c2e0a65f15ce67b906341239ba47f7-6-end-->
 ```
 
 
@@ -1257,7 +1257,7 @@ A small analytical test can settle a particular identity. Simulation-based calib
 
 
 ```{=html}
-<!--template-web-source-25fdfaa5f4d297294fd3fbd562676f8adc1a426a364fb4970d6080e21259af0b-7-start-->
+<!--template-web-source-abb7f44558ca4e5a959186e4f78125bad8c2e0a65f15ce67b906341239ba47f7-7-start-->
 ```
 
 ---
@@ -1331,7 +1331,7 @@ For [@fig:atlas_landscape] set $y=(1,-\tfrac{1}{2})^\top$. Expand the joint quad
 For [@fig:atlas_information], initialise the mean difference at $d$ from [@eq:oscillator]'s null-space example. At each sample, record the product with $H$ before multiplying the difference by $F$. This yields $HF^{t-1}d$ without drawing noise. The first zero and the next nonzero vector check the time convention. `tests/main/test_manuscript_atlas.py` compares the recurrence with a matrix power and tests the identity-transition counterexample.
 
 ```{=html}
-<!--template-web-source-25fdfaa5f4d297294fd3fbd562676f8adc1a426a364fb4970d6080e21259af0b-7-end-->
+<!--template-web-source-abb7f44558ca4e5a959186e4f78125bad8c2e0a65f15ce67b906341239ba47f7-7-end-->
 ```
 
 
@@ -1341,7 +1341,7 @@ For [@fig:atlas_information], initialise the mean difference at $d$ from [@eq:os
 
 
 ```{=html}
-<!--template-web-source-25fdfaa5f4d297294fd3fbd562676f8adc1a426a364fb4970d6080e21259af0b-8-start-->
+<!--template-web-source-abb7f44558ca4e5a959186e4f78125bad8c2e0a65f15ce67b906341239ba47f7-8-start-->
 ```
 
 ---
@@ -1455,7 +1455,7 @@ executed across the 25-step pipeline (0–24)
 without restating its mathematics [@gnn2023; @heins2022; @defelice2021].
 
 ```{=html}
-<!--template-web-source-25fdfaa5f4d297294fd3fbd562676f8adc1a426a364fb4970d6080e21259af0b-8-end-->
+<!--template-web-source-abb7f44558ca4e5a959186e4f78125bad8c2e0a65f15ce67b906341239ba47f7-8-end-->
 ```
 
 
@@ -1465,7 +1465,7 @@ without restating its mathematics [@gnn2023; @heins2022; @defelice2021].
 
 
 ```{=html}
-<!--template-web-source-25fdfaa5f4d297294fd3fbd562676f8adc1a426a364fb4970d6080e21259af0b-9-start-->
+<!--template-web-source-abb7f44558ca4e5a959186e4f78125bad8c2e0a65f15ce67b906341239ba47f7-9-start-->
 ```
 
 ---
@@ -1479,5 +1479,5 @@ subject: "Active Inference Institute"
 Entries below are resolved by Pandoc from [the manuscript bibliography](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/blob/main/docs/manuscript/references.bib) at render time. `scripts/check_manuscript_tokens.py` checks that every citation key is defined there.
 
 ```{=html}
-<!--template-web-source-25fdfaa5f4d297294fd3fbd562676f8adc1a426a364fb4970d6080e21259af0b-9-end-->
+<!--template-web-source-abb7f44558ca4e5a959186e4f78125bad8c2e0a65f15ce67b906341239ba47f7-9-end-->
 ```

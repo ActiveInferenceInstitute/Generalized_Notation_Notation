@@ -14,6 +14,7 @@ from gnn.parsers import GNNInternalRepresentation, MarkdownGNNParser
 from gnn.parsers.common import ConnectionType, DataType
 
 HEADING = "X-GNN-BoundaryTrialV1"
+_FAHRENHEIT_SCALE = 9 / 5
 _FIELD = re.compile(r"[a-zA-Z][a-zA-Z0-9_-]*(?:\.[a-zA-Z][a-zA-Z0-9_-]*)*")
 _KNOWN = {"unit", "form", "support", "convention"}
 _FORMS = {"point", "interval", "range", "distribution", "samples", "?"}
@@ -180,22 +181,29 @@ def _parameters(
     return parameters, bin_kind
 
 
+def _fahrenheit_moments(mean: float, variance: float) -> tuple[float, float]:
+    converted = (
+        _FAHRENHEIT_SCALE * (mean - 273.15) + 32,
+        _FAHRENHEIT_SCALE**2 * variance,
+    )
+    if not all(math.isfinite(x) for x in converted):
+        raise ValueError("posterior moments overflow the Fahrenheit coordinate")
+    return converted
+
+
 def experiment(model: GNNInternalRepresentation) -> tuple[Update, Update]:
     """Condition on a point and compare two descriptions of the same density."""
     parameters, _ = _parameters(model, "point")
     mu, y = parameters["prior_mean"], parameters["observed"]
     p, r = parameters["prior_variance"], parameters["noise_variance"]
-    scale = 9 / 5
-    return (
-        _condition(mu, p, r, y, 0.5),
-        _condition(
-            scale * (mu - 273.15) + 32,
-            scale**2 * p,
-            scale**2 * r,
-            scale * (y - 273.15) + 32,
-            scale * 0.5,
-        ),
+    # Subtract in the source units. Converting two close absolute readings
+    # separately can erase their residual before conditioning.
+    kelvin = _condition(mu, p, r, y, 0.5)
+    mean, variance = _fahrenheit_moments(kelvin.mean, kelvin.variance)
+    fahrenheit = Update(
+        mean, variance, kelvin.kl, kelvin.vfe + math.log(_FAHRENHEIT_SCALE), kelvin.mass
     )
+    return kelvin, fahrenheit
 
 
 @dataclass(frozen=True)
@@ -278,6 +286,12 @@ def _event_posterior(
     )
 
 
+def _event_coordinates(kelvin: BinUpdate) -> tuple[BinUpdate, BinUpdate]:
+    """An event has the same probability in either temperature coordinate."""
+    mean, variance = _fahrenheit_moments(kelvin.mean, kelvin.variance)
+    return kelvin, BinUpdate(mean, variance, kelvin.vfe, kelvin.mass)
+
+
 def interval_experiment(
     model: GNNInternalRepresentation,
 ) -> tuple[BinUpdate, BinUpdate]:
@@ -288,17 +302,7 @@ def interval_experiment(
     width = parameters["half_width"]
     if width <= 0:
         raise ValueError("bin half-width must be positive")
-    scale = 9 / 5
-    return (
-        _condition_bin(mu, p, r, y, width),
-        _condition_bin(
-            scale * (mu - 273.15) + 32,
-            scale**2 * p,
-            scale**2 * r,
-            scale * (y - 273.15) + 32,
-            scale * width,
-        ),
-    )
+    return _event_coordinates(_condition_bin(mu, p, r, y, width))
 
 
 def threshold_experiment(
@@ -326,13 +330,7 @@ def threshold_experiment(
     if not 0 < variance <= 1:
         raise ValueError("unresolved threshold moments")
     kelvin = _event_posterior(mu, p, r, direction * ratio, variance, mass, vfe)
-    scale = 9 / 5
-    fahrenheit = BinUpdate(
-        scale * (kelvin.mean - 273.15) + 32, scale**2 * kelvin.variance, vfe, mass
-    )
-    if not all(math.isfinite(x) for x in (fahrenheit.mean, fahrenheit.variance)):
-        raise ValueError("threshold moments overflow the Fahrenheit coordinate")
-    return kelvin, fahrenheit
+    return _event_coordinates(kelvin)
 
 
 if __name__ == "__main__":
