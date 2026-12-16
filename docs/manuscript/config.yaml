@@ -8,8 +8,8 @@ paper:
   cover:
     image: "output/figures/gnn_atlas_cover.png"
     alt: "Three successive hidden states emit readings. The first reading has two possible masses in the categorical example and a Gaussian density for the first oscillator sensor."
-  version: "2026.12.12"
-  date: "2026-12-12"
+  version: "2026.12.16"
+  date: "2026-12-16"
 
 authors:
   - name: "Daniel Ari Friedman"

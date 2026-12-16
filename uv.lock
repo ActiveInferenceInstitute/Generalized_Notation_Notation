@@ -1529,7 +1529,7 @@ wheels = [
 
 [[package]]
 name = "generalized-notation-notation"
-version = "2026.12.12"
+version = "2026.12.16"
 source = { editable = "." }
 dependencies = [
     { name = "aiohttp" },

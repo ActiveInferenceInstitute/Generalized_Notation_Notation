@@ -7,6 +7,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/). Releases from De
 
 ## [Unreleased]
 
+## [2026.12.16] - 2026-12-16
+
+- Evaluate finite sensing before a contingent action. Keep repeated outcome
+  masses and preference differences stable across large common costs.
+- Preserve small temperature residuals across changes of coordinate. Show
+  named axes and action slices in the discrete model panels.
+- Check a fresh Lean execution receipt for each document in a recursive run,
+  including installed runners.
+
 - Distinguish generalized, expected and variational free energy in Step 10.
   The default profile adds the generalized objective while preserving the
   pinned vocabulary survey and the meaning of its coverage counts.
