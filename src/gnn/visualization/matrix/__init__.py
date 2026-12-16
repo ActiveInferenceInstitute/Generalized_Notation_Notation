@@ -1,6 +1,6 @@
 """Public API for the matrix package.
 
-Re-exports model layouts, figures, legacy processing and parsing helpers.
+Re-exports model layouts, figures, batch processing and parsing helpers.
 """
 
 from typing import Any
