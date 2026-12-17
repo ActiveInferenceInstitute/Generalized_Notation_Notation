@@ -234,7 +234,8 @@ observed factors' conditional probabilities. Each transition law
 conditions on that slice's actual control and observation values. The
 tensors may contain decimal rounding errors up to 0.001 in a column sum.
 The compiler normalizes those columns before computing their products.
-Zero probabilities remain zero.
+Zero probabilities remain zero. A positive product that underflows to binary64
+zero fails compilation.
 
 Execute the emitted script in an environment with RxInfer, Distributions
 and JSON. Its `gnn_factor_trace_v1` result returns each slice's exact joint
