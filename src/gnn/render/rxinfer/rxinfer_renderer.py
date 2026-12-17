@@ -72,6 +72,15 @@ class RxInferRenderer:
             pomdp_space = extract_pomdp_from_file(gnn_file_path, strict_validation=True)
             if pomdp_space is None:
                 raise ValueError(f"No valid POMDP matrices found in {gnn_file_path}")
+            if "factor_trace" in self.options:
+                from gnn.render.rxinfer.factor_trace import generate_factor_trace_script
+
+                code = generate_factor_trace_script(
+                    pomdp_space.initial_parameterization, self.options["factor_trace"]
+                )
+                output_path.parent.mkdir(parents=True, exist_ok=True)
+                output_path.write_text(code, encoding="utf-8")
+                return True, "Successfully generated RxInfer.jl factor trace"
             gnn_spec = POMDPRenderProcessor(output_path.parent)._pomdp_to_gnn_spec(
                 pomdp_space, native_agents=True
             )

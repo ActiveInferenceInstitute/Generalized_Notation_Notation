@@ -7,7 +7,7 @@ from gnn.render.timed_categorical import lower_timed_model
 
 # Treat all source labels and numerical inputs as data. No model strings
 # (including names with Julia interpolation characters) are Julia source.
-_PROGRAM = r"""
+_CHAIN_PROGRAM = r"""
 using RxInfer, Distributions, JSON, LinearAlgebra
 
 @model function joint_chain(y, d, B, A)
@@ -19,13 +19,17 @@ using RxInfer, Distributions, JSON, LinearAlgebra
     end
 end
 
+# JSON rows are [child][parent], independent of Julia's linear indexing.
+as_matrix(rows) = permutedims(reduce(hcat, [Float64.(row) for row in rows]))
+"""
+
+_PROGRAM = (
+    _CHAIN_PROGRAM
+    + r"""
 function score(w, law, utility)
     p = law * w
     (outcome=p, utility=dot(p, utility))
 end
-
-# JSON rows are [child][parent], independent of Julia's linear indexing.
-as_matrix(rows) = permutedims(reduce(hcat, [Float64.(row) for row in rows]))
 
 # DiscreteTransition may floor small messages. Audit every prefix independently
 # on the literal matrices. Never replace a failed native result with this check.
@@ -121,6 +125,7 @@ function evaluate(trace)
      inference="exact sum-product on a joint categorical chain")
 end
 """
+)
 
 
 def generate_timed_script(model: dict[str, Any]) -> str:
