@@ -214,3 +214,31 @@ Julia-native Plots PNGs) are collected into the same
 julia --startup-file=no --project=src/gnn/execute/rxinfer -e 'using RxInfer, JSON, Distributions, StatsBase'
 uv run --extra dev python -m pytest tests/pipeline/test_pomdp_gridworld_cross_framework.py -q --tb=short
 ```
+
+### Fixed-trace categorical factor graphs
+
+Pass a `factor_trace` option to `RxInferRenderer.render_file` to select the
+fixed-trace compiler for a GNN file with source-owned tensors. The contract
+provides `state`, `observed` and `control` maps of names to domain sizes,
+one `prior` parameter name per state factor, and `emission` and
+`transition` maps of child names to pairs of parameter names and ordered
+parent names. The `trace` maps observation and control names to equally
+long, zero-based sequences. Use emission dependency order for observed
+parents. Put the child dimension first in every tensor. The transition
+child is at slice t+1 and all its parents are at slice t.
+
+The compiler first validates the selected source through the normal
+extractor. It then lowers the named axes to a finite joint chain for that
+trace. For each slice the evidence likelihood is the product of the
+observed factors' conditional probabilities. Each transition law
+conditions on that slice's actual control and observation values. The
+tensors may contain decimal rounding errors up to 0.001 in a column sum.
+The compiler normalizes those columns before computing their products.
+Zero probabilities remain zero.
+
+Execute the emitted script in an environment with RxInfer, Distributions
+and JSON. Its `gnn_factor_trace_v1` result returns each slice's exact joint
+smoothing distribution, the trace likelihood and the ordered joint-state
+assignments. The contract accepts trace lengths from 2 through 64 and
+bounds the dense joint expansion to one million cells. This route evaluates
+fixed evidence. Policy evaluation and simulation use separate contracts.
