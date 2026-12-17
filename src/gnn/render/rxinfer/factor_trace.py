@@ -26,7 +26,7 @@ def _probabilities(values: Any, shape: tuple[int, ...], label: str) -> np.ndarra
         or not np.allclose(totals, 1, rtol=0, atol=1e-3)
     ):
         raise ValueError(f"{label} must be column stochastic")
-    return data / totals
+    return np.asarray(data / totals)
 
 
 def lower_factor_trace(
