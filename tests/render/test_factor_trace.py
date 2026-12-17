@@ -93,3 +93,43 @@ def test_joint_state_order_cross_parent_and_parentless_transition():
             [0.18, 0.16, 0.14, 0.12],
         ],
     )
+
+
+@pytest.mark.parametrize("group", ["Prior", "Emission", "Transition"])
+def test_positive_products_that_underflow_are_rejected(group):
+    contract, parameters = contract_and_parameters()
+    tiny = [1e-200, 1.0]
+    if group == "Emission":
+        contract["emission"] = {"first": ("A0", []), "second": ("A1", [])}
+        contract["trace"]["first"] = contract["trace"]["second"] = [0, 1]
+        parameters["A0"] = tiny
+        parameters["A1"] = tiny
+    else:
+        contract["state"]["w"] = 2
+        contract["prior"]["w"] = "D_w"
+        contract["transition"]["w"] = ("B_w", [])
+        parameters["D_w"] = [0.5, 0.5]
+        parameters["B_w"] = [0.5, 0.5]
+        if group == "Prior":
+            parameters["D"] = parameters["D_w"] = tiny
+        else:
+            contract["transition"]["z"] = ("B_z", [])
+            parameters["B_z"] = parameters["B_w"] = tiny
+    with pytest.raises(ValueError, match=f"{group}.*underflows binary64"):
+        lower_factor_trace(parameters, contract)
+
+
+def test_structural_zero_is_distinct_from_positive_underflow():
+    contract, parameters = contract_and_parameters()
+    contract["observed"]["third"] = 2
+    contract["emission"] = {
+        "first": ("A0", []),
+        "second": ("A1", []),
+        "third": ("A2", []),
+    }
+    contract["trace"].update(first=[0, 1], second=[0, 1], third=[0, 1])
+    parameters["A0"] = parameters["A1"] = [1e-200, 1.0]
+    parameters["A2"] = [0.0, 1.0]
+    lowered = lower_factor_trace(parameters, contract)
+    assert lowered["sensors"][0][0] == [0.0, 0.0]
+    assert lowered["sensors"][1][0] == [1.0, 1.0]

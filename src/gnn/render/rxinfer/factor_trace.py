@@ -2,11 +2,12 @@
 
 import json
 import math
-from collections.abc import Mapping
+from collections.abc import Iterable, Mapping
 from itertools import product
 from typing import Any
 
 import numpy as np
+from numpy.typing import ArrayLike
 
 from gnn.render.rxinfer.timed_trace import _CHAIN_PROGRAM
 
@@ -27,6 +28,21 @@ def _probabilities(values: Any, shape: tuple[int, ...], label: str) -> np.ndarra
     ):
         raise ValueError(f"{label} must be column stochastic")
     return np.asarray(data / totals)
+
+
+def _factor_product(
+    factors: Iterable[ArrayLike], shape: tuple[int, ...], label: str
+) -> np.ndarray:
+    product_values = np.ones(shape)
+    positive = np.ones(shape, dtype=bool)
+    with np.errstate(under="ignore"):
+        for factor in factors:
+            probability = np.asarray(factor, dtype=float)
+            product_values *= probability
+            positive &= probability > 0
+    if np.any(positive & (product_values == 0)):
+        raise ValueError(f"{label} positive probability underflows binary64")
+    return product_values
 
 
 def lower_factor_trace(
@@ -92,13 +108,14 @@ def lower_factor_trace(
         shape = (domains[child], *(domains[p] for p in parents))
         return _probabilities(parameters[name], shape, name), parents
 
-    priors = np.ones(n)
+    prior_factors = []
     for child, name in prior.items():
         prior_values = np.asarray(parameters[name])
         size = state[child]
         if prior_values.shape == (size, 1):
             prior_values = prior_values[:, 0]
-        priors *= _probabilities(prior_values, (size,), name)[latent[child]]
+        prior_factors.append(_probabilities(prior_values, (size,), name)[latent[child]])
+    priors = _factor_product(prior_factors, (n,), "Prior")
 
     emissions = {}
     available = set(state) | set(control)
@@ -112,18 +129,26 @@ def lower_factor_trace(
     sensors, matrices = [], []
     for t in range(steps):
         binding = {**latent, **{name: seq[t] for name, seq in trace.items()}}
-        likelihood = np.ones(n)
-        for child, (values, parents) in emissions.items():
-            likelihood *= values[(binding[child], *(binding[p] for p in parents))]
+        likelihood = _factor_product(
+            (
+                values[(binding[child], *(binding[p] for p in parents))]
+                for child, (values, parents) in emissions.items()
+            ),
+            (n,),
+            f"Emission at step {t}",
+        )
         # The observed categorical label is a binary indicator for this slice's
         # full evidence event. Its likelihood is the product of its factor laws.
         sensors.append([likelihood.tolist(), (1 - likelihood).tolist()])
         if t < steps - 1:
-            matrix = np.ones((n, n))
-            for child, (values, parents) in transitions.items():
-                matrix *= values[
-                    (latent[child][:, None], *(binding[p] for p in parents))
-                ]
+            matrix = _factor_product(
+                (
+                    values[(latent[child][:, None], *(binding[p] for p in parents))]
+                    for child, (values, parents) in transitions.items()
+                ),
+                (n, n),
+                f"Transition at step {t}",
+            )
             matrices.append(matrix.tolist())
     return {
         "prior": priors.tolist(),
