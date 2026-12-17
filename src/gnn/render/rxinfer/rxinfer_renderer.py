@@ -75,8 +75,11 @@ class RxInferRenderer:
             if "factor_trace" in self.options:
                 from gnn.render.rxinfer.factor_trace import generate_factor_trace_script
 
+                parameters = pomdp_space.initial_parameterization
+                if parameters is None:
+                    raise ValueError("Factor trace requires explicit parameters")
                 code = generate_factor_trace_script(
-                    pomdp_space.initial_parameterization, self.options["factor_trace"]
+                    parameters, self.options["factor_trace"]
                 )
                 output_path.parent.mkdir(parents=True, exist_ok=True)
                 output_path.write_text(code, encoding="utf-8")
