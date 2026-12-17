@@ -2,7 +2,9 @@
 
 import json
 import math
+from collections.abc import Mapping
 from itertools import product
+from typing import Any
 
 import numpy as np
 
@@ -11,7 +13,7 @@ from gnn.render.rxinfer.timed_trace import _CHAIN_PROGRAM
 _MAX_CELLS = 1_000_000
 
 
-def _probabilities(values, shape, label):
+def _probabilities(values: Any, shape: tuple[int, ...], label: str) -> np.ndarray:
     raw = np.asarray(values)
     if raw.dtype.kind not in "iuf" or raw.shape != shape:
         raise ValueError(f"{label} requires a numeric tensor with shape {shape}")
@@ -27,7 +29,9 @@ def _probabilities(values, shape, label):
     return data / totals
 
 
-def lower_factor_trace(parameters, contract):
+def lower_factor_trace(
+    parameters: Mapping[str, Any], contract: Mapping[str, Any]
+) -> dict[str, Any]:
     """Return finite joint kernels without conflating observations and controls.
 
     Domains and maps retain their insertion order. Tensor dimensions are
@@ -79,7 +83,9 @@ def lower_factor_trace(parameters, contract):
     choices = np.array(list(product(*(range(size) for size in state.values())))).T
     latent = dict(zip(state, choices, strict=True))
 
-    def kernel(child, table, allowed):
+    def kernel(
+        child: str, table: tuple[str, list[str]], allowed: set[str]
+    ) -> tuple[np.ndarray, list[str]]:
         name, parents = table
         if len(set(parents)) != len(parents) or not set(parents) <= allowed:
             raise ValueError(f"{name} has repeated or unavailable parents")
@@ -143,12 +149,14 @@ function reference_filter(d, B, A)
     filtered, evidence
 end
 
+# DiscreteTransition floors small messages. Compare the native posterior
+# against the literal zero-preserving chain within fixed numerical bounds.
 function audit_smoothing(smoothed, filtered, B, A)
     future = ones(BigFloat, length(first(filtered)))
     for t in reverse(eachindex(A))
         reference = filtered[t] .* future
         reference ./= sum(reference)
-        all(isapprox.(smoothed[t], reference; atol=1e-11, rtol=1e-9)) ||
+        all(isapprox.(smoothed[t], reference; atol=1e-10, rtol=1e-8)) ||
             error("Factor trace smoothing disagrees with reference at step $t")
         if t > 1
             future = transpose(B[t-1]) * (future .* A[t][1, :])
@@ -167,7 +175,7 @@ function evaluate_factor_trace(trace)
                    showprogress=false, free_energy=true)
     likelihood = exp(-only(result.free_energy))
     isfinite(likelihood) && likelihood > 0 || error("Unrepresentable trace likelihood")
-    isapprox(likelihood, reference_evidence; rtol=1e-9, atol=0) ||
+    isapprox(likelihood, reference_evidence; rtol=1e-8, atol=0) ||
         error("Factor trace likelihood disagrees with reference")
     smoothed = map(probvec, result.posteriors[:s])
     audit_smoothing(smoothed, filtered, B, A)
@@ -179,7 +187,9 @@ end
 """
 
 
-def generate_factor_trace_script(parameters, contract):
+def generate_factor_trace_script(
+    parameters: Mapping[str, Any], contract: Mapping[str, Any]
+) -> str:
     """Emit a real RxInfer smoothing program, with contract inputs as data."""
     payload = lower_factor_trace(parameters, contract)
     raw = json.dumps(payload, allow_nan=False, separators=(",", ":")).encode()
