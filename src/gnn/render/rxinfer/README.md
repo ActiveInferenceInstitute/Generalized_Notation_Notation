@@ -239,6 +239,9 @@ Zero probabilities remain zero.
 Execute the emitted script in an environment with RxInfer, Distributions
 and JSON. Its `gnn_factor_trace_v1` result returns each slice's exact joint
 smoothing distribution, the trace likelihood and the ordered joint-state
-assignments. The contract accepts trace lengths from 2 through 64 and
+assignments. The generated program checks its likelihood and posterior
+against a forward/backward calculation (relative tolerance 1e-8 and
+posterior absolute tolerance 1e-10). The contract accepts trace lengths
+from 2 through 64 and
 bounds the dense joint expansion to one million cells. This route evaluates
 fixed evidence. Policy evaluation and simulation use separate contracts.

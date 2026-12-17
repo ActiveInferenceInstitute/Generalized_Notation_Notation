@@ -66,3 +66,30 @@ def test_rounded_probability_columns_are_normalized_and_bad_columns_fail():
     parameters["A0"][0][0] += 0.1
     with pytest.raises(ValueError, match="column stochastic"):
         lower_factor_trace(parameters, contract)
+
+
+def test_joint_state_order_cross_parent_and_parentless_transition():
+    contract, parameters = contract_and_parameters()
+    contract["state"]["w"] = 2
+    contract["prior"]["w"] = "D_w"
+    contract["transition"]["w"] = ("B_w", [])
+    contract["transition"]["z"] = ("B_z", ["z", "w"])
+    parameters["D_w"] = [0.5, 0.5]
+    parameters["B_w"] = [0.8, 0.2]
+    parameters["B_z"] = [
+        [[0.1, 0.2], [0.3, 0.4]],
+        [[0.9, 0.8], [0.7, 0.6]],
+    ]
+    lowered = lower_factor_trace(parameters, contract)
+    assert lowered["state_order"] == ["z", "w"]
+    assert lowered["state_assignments"] == [[0, 0], [0, 1], [1, 0], [1, 1]]
+    np.testing.assert_allclose(lowered["prior"], [0.375, 0.375, 0.125, 0.125])
+    np.testing.assert_allclose(
+        lowered["steps"][0],
+        [
+            [0.08, 0.16, 0.24, 0.32],
+            [0.02, 0.04, 0.06, 0.08],
+            [0.72, 0.64, 0.56, 0.48],
+            [0.18, 0.16, 0.14, 0.12],
+        ],
+    )
