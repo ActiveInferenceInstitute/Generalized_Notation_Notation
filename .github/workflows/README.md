@@ -94,7 +94,7 @@ existing `mcp-capabilities` artifact; the pipeline lane emits its JUnit and
 source-bound count receipt. Full-matrix events run `test (3.13)`, `test (3.14)`
 and `pytest (3.12)`. The [local merge gate](../../CONTRIBUTING.md#local-merge-qualification)
 supplies ordinary qualification. Use the approved publication route if an
-active ruleset requires the local `gitvault/gnn-repo-gates` status.
+active ruleset requires a local commit status.
 
 Python 3.12 quality checks and its main test suite run on separate runners and
 report as `quality (3.12)` and `pytest (3.12)`. The former `test (3.12)`
