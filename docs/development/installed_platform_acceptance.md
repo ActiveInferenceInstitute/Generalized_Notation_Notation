@@ -272,11 +272,11 @@ The source checks, wheel-profile collector and final gates are retained at:
 - `/tmp/gnn-wave1-packaging/accepted/profiles.json` and individual profile logs
   (runtime witnesses pass; ordinary downstream mypy records the untyped-wheel failure).
 - `/tmp/gnn-wave1-packaging/closeout/checks.json` (all checks pass after test relocation).
-- `/Volumes/GitVault/Local/execution-launches/gnn-wave1-closeout/4397-fb2ee64b4aee474792e3c70cb99db202/` (supervisor SUCCEEDED, child reaped, no remaining descendants).
+- `execution-launches/gnn-wave1-closeout/4397-fb2ee64b4aee474792e3c70cb99db202/` (supervisor SUCCEEDED, child reaped, no remaining descendants).
 - `/tmp/gnn-wave1-packaging/final/checks.json` and logs (opt-in downstream mypy
   and the complete `run.sh gates` attempt).
 
-Command argv select the isolated worktree explicitly. The GitVault supervisor
+Command argv select the isolated worktree explicitly. The process supervisor
 receipts bind the canonical repository identity/revision separately; they must
 not be cited as testing canonical source. Wheel/lock/input digests below bind
 the measured candidate payload. Aggregate collector exit zero alone never
