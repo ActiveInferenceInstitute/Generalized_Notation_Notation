@@ -14,8 +14,7 @@ work cannot establish success.
 ## Preserve integrity while scheduling
 
 Standard Python 3.12 tests and quality run independently as `pytest (3.12)` and
-`quality (3.12)`; the retired `test (3.12)` alias is not required by any ruleset
-(only `gitvault/gnn-repo-gates` is). Every event runs `test (3.13)`/`test (3.14)`
+`quality (3.12)`; the retired `test (3.12)` alias is not required by any ruleset. Every event runs `test (3.13)`/`test (3.14)`
 across the supported CPython 3.12–3.14 range. Aggregates reject
 missing/failed/skipped or cancelled dependencies.
 

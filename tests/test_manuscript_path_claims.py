@@ -80,7 +80,7 @@ def _commit_fixture(root: Path, message: str = "fixture") -> None:
 
     ``RepositorySnapshot`` resolves the **enclosing** repository's commit when there is
     one, so a fixture that is only a temporary directory inherits whatever repository
-    contains ``TMPDIR``. On this machine ``TMPDIR`` is ``/Volumes/GitVault/Local/tmp/...``
+    contains ``TMPDIR``. For example, ``TMPDIR`` may be ``/path/to/tmp/...``
     — inside the vault repository — so the snapshot read the vault's HEAD, saw none of
     the fixture's files, and this test failed; on the hosted runner ``TMPDIR`` is inside
     no repository, the working-tree fallback ran, and the same test passed (measured
