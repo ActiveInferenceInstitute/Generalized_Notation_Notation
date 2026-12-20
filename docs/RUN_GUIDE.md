@@ -64,7 +64,7 @@ The first mypy run and subsequent cached runs are not equivalent conditions.
 | acceptance | 2.4 | 5.2 |
 
 Measured implementation source: `fab18063ecf30bb11f4324df7cb6d27d3932355c`.
-Each arm completed under GitVault's qualified offline test runner with a
+Each arm completed under the qualified offline test runner with a
 source-bound intent and `duration.upper_seconds=600`; times include its launch
 overhead. Rendering overlapped the sweep, and host load/cache state were not
 controlled. These observations establish completion, not a speedup.

@@ -55,7 +55,7 @@ in `ci.yml` use `uv run --frozen --no-sync` against that installed environment.
 Keep test marker selections, per-Python coverage/JUnit artifacts and source-bound
 pipeline receipts intact when changing scheduling. `pytest (3.12)` and
 `quality (3.12)` report independently. Ordinary merge qualification uses the local gate. Use
-the approved publication route for any active `gitvault/gnn-repo-gates` status. Matrices cover the supported CPython 3.12–3.14 range on every event.
+the approved publication route for any required local status. Matrices cover the supported CPython 3.12–3.14 range on every event.
 A branch push to `main` skips the aggregate outright, because the lanes it
 couples are deliberately not run there; keep that coupling intact for the
 full-matrix triggers. Moving validation into parallel jobs must preserve this
