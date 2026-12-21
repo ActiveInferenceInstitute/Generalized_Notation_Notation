@@ -80,8 +80,8 @@ schedule, and manual runs in addition to any release behavior called out in a ro
 | [supply-chain-audit.yml](supply-chain-audit.yml) | Weekly cron Monday 06:00 UTC, `workflow_dispatch` | Two `pip-audit` jobs (OSV); strict shell; job summary. |
 | [custody-re-render.yml](custody-re-render.yml) | Daily cron 07:14 UTC (`14 7 * * *`); `workflow_dispatch` | Report-only fresh manuscript render from the `docxology/template` checkout (a real directory at `projects/active/`): template `stage_03_render` → record render-custody manifest → strict token gate → `tests/test_manuscript_latex_log.py`; manifest + rendered evidence uploaded as artifact, nothing committed back. |
 | [rxinfer.yml](rxinfer.yml) | Relevant source/example/workflow changes on push/PR; `workflow_dispatch` | Native RxInfer 6.1.0/ReactiveMP 7 on Julia 1.13.5 with [library checks](../check_julia_runtime.jl), full and inference-only model tests, exact smoothing/conditioning witnesses, structured model families and custom Halfspace rules. Retains logs and rejects environment drift. |
-| [gridworld.yml](gridworld.yml) | Weekly Monday 03:43 UTC (`43 3 * * 1`); `workflow_dispatch` | Report-only fresh GridWorld pipeline and publication-contract check with Julia 1.13.2, both frozen Julia environments and Ollama 0.40.6 plus the explicit Gemma 3 1B CI model. All 25 steps remain required. Fresh summaries, test output and LLM records stay on the runner and are retained. |
-| [render-acceptance.yml](render-acceptance.yml) | Weekly Saturday 08:37 UTC (`37 8 * * 6`); `workflow_dispatch` | Report-only full-corpus render acceptance for the four declared Julia/probabilistic-programming backends (ActiveInference.jl, RxInfer.jl, Stan, bnlearn): renders all 38 model sources under `input/gnn_files/`, then hands every emitted `.jl` to a real Julia front-end, every `.stan` to the pinned stanc3 front-end (release asset verified against the SHA-256 recorded in the workflow) and every emitted `.py` to `compile()`. Typed `unsupported` refusals are recorded with a reason and excluded from the success denominator; a missing toolchain fails and names itself rather than skipping. The render summary, both logs and the toolchain receipt are retained. |
+| [gridworld.yml](gridworld.yml) | Weekly Monday 03:43 UTC (`43 3 * * 1`); `workflow_dispatch` | Report-only fresh GridWorld pipeline and publication-contract check with Julia 1.13.5, both frozen Julia environments and Ollama 0.40.6 plus the explicit Gemma 3 1B CI model. All 25 steps remain required. Fresh summaries, test output and LLM records stay on the runner and are retained. |
+| [render-acceptance.yml](render-acceptance.yml) | Weekly Saturday 08:37 UTC (`37 8 * * 6`); `workflow_dispatch` | Report-only full-corpus render acceptance for the four declared Julia/probabilistic-programming backends (ActiveInference.jl, RxInfer.jl, Stan, bnlearn): renders all model sources (minimum 40) under `input/gnn_files/`, then hands every emitted `.jl` to a real Julia front-end, every `.stan` to the pinned stanc3 front-end (release asset verified against the SHA-256 recorded in the workflow) and every emitted `.py` to `compile()`. Typed `unsupported` refusals are recorded with a reason and excluded from the success denominator; a missing toolchain or a front-end that cannot start fails the check and leaves its artifacts out of the checked counts. The render summary, both logs and the toolchain receipt are retained. |
 | [pair-pin-freshness.yml](pair-pin-freshness.yml) | PRs to main touching a bound file, either pin, the checker or this workflow, plus nightly 05:23 UTC, version tags and `workflow_dispatch` | Validates both committed pair pins (`.github/fep-lean-pair.json`, `.github/gnn-pair.json`), asserts each pinned revision is ancestor-or-equal of the companion default-branch HEAD, and for the FEP bridge pair recomputes each declared GNN and FEP digest against the corresponding checkout via `scripts/check_pair_pin_freshness.py` (git-only; full-history checkouts, `fetch-depth: 0`). Exit 2 "re-pin required" names the stale pair file, pinned revision, companion tip and every drifting owner with recorded and actual digests; receipts uploaded as artifact. |
 
 ## Local validation
@@ -161,6 +161,20 @@ that a URL is valid. `--strict` remains available to fail on every finding.
 The ordinary test matrix owns the PyMDP contract, discrete-model and matrix
 visualization suites. Quality does not rerun these three files: `pytest (3.12)`
 and the other `test` legs already run them in the complete ordinary suite.
+
+The RxInfer, GridWorld and render acceptance jobs run the same
+[Julia distribution check](../check_julia_runtime.jl) immediately after
+setup. It compares Julia 1.13.5 and its four bundled packages with the
+committed manifests, records the digest of each manifest and queries
+the loaded libraries. Look in `rxinfer-native.log`, `gridworld-julia.log`
+or `toolchains.txt` for the results. Render acceptance checks syntax
+without installing the model environments.
+
+The distribution check covers the four bundled libraries. For direct
+numerical work without graphics, the [inference-only project](../../src/gnn/execute/rxinfer/inference/README.md)
+runs the same model tests without Qt or FFmpeg. Step 12 and the trajectory
+example still use their plotting environments. [Issue 487](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/issues/487)
+tracks the remaining dependency review for those environments.
 
 Gridworld warms actual Julia imports before the bounded readiness probes. Its
 explicit LLM profile uses `gemma3:1b`, 8,192 context tokens, seed 42,

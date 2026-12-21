@@ -732,21 +732,72 @@ class TestTargetLanguageSyntaxAcceptance:
         assert available
         assert findings == []
 
+    @pytest.mark.parametrize(
+        "discoverable",
+        [False, pytest.param(True, marks=pytest.mark.needs_posix)],
+    )
     def test_missing_toolchains_report_unavailable_not_valid(
-        self, monkeypatch: pytest.MonkeyPatch
+        self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path, discoverable: bool
     ) -> None:
         """ "Not checked" must never be reported as "valid"."""
+        import shutil
+        import subprocess
+
+        import yaml
+
         from gnn.render.emitted_artifact_checks import (
             julia_syntax_findings,
             stan_syntax_findings,
         )
 
-        monkeypatch.setenv("PATH", "")
+        monkeypatch.setenv("PATH", str(tmp_path))
+        if discoverable:
+            # which() succeeds but exec fails because the interpreter is absent.
+            for name in ("julia", "stanc"):
+                tool = tmp_path / name
+                tool.write_text("#!/nonexistent-gnn-toolchain/no-interpreter\n")
+                tool.chmod(0o700)
+                assert shutil.which(name) == str(tool)
         assert julia_syntax_findings(self.MALFORMED_JULIA["unbalanced_bracket"]) == (
             [],
             False,
         )
         assert stan_syntax_findings("data {\n") == ([], False)
+
+        # Exercise the actual scheduled consumer. An empty summary also fails
+        # the corpus floors, so require the specific artifact diagnostics.
+        root = Path(__file__).resolve().parents[2]
+        workflow = root / ".github/workflows/render-acceptance.yml"
+        steps = yaml.safe_load(workflow.read_text(encoding="utf-8"))["jobs"][
+            "render-acceptance"
+        ]["steps"]
+        block = next(step["run"] for step in steps if "PYACCEPT" in step.get("run", ""))
+        program = (
+            block.split("<<'PYACCEPT'", 1)[1]
+            .split("\n", 1)[1]
+            .rsplit("\nPYACCEPT", 1)[0]
+        )
+        rendered = tmp_path / "11_render_output"
+        rendered.mkdir()
+        (rendered / "render_processing_summary.json").write_text("{}")
+        (rendered / "model.jl").write_text("x = 1\n")
+        (rendered / "model.stan").write_text("model {}\n")
+        monkeypatch.setenv("RENDER_OUTPUT", str(tmp_path))
+        result = subprocess.run(
+            [sys.executable, "-"],
+            input=program,
+            cwd=root / "src",
+            capture_output=True,
+            text=True,
+            timeout=60,
+            check=False,
+        )
+        assert result.returncode == 1, result.stderr
+        assert "FAIL julia unavailable for model.jl" in result.stdout, result.stderr
+        assert "FAIL stan unavailable for model.stan" in result.stdout
+        assert (
+            "artifacts checked: {'julia': 0, 'stan': 0, 'python': 0}" in result.stdout
+        )
 
     @pytest.mark.needs_julia
     @pytest.mark.parametrize("framework", ["rxinfer", "activeinference_jl"])
