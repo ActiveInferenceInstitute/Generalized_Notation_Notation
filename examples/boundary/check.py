@@ -2,16 +2,23 @@
 
 from __future__ import annotations
 
+import argparse
+import json
 import math
 import re
 from collections import Counter
+from collections.abc import Iterable
 from dataclasses import dataclass
 from pathlib import Path
 from statistics import NormalDist
-from typing import Literal
+from typing import Any, Literal
+
+from defusedxml import ElementTree
 
 from gnn.parsers import GNNInternalRepresentation, MarkdownGNNParser
+from gnn.parsers.binary_parser import safe_pickle_load
 from gnn.parsers.common import ConnectionType, DataType
+from gnn.parsers.model_semantics import compare_semantics
 
 HEADING = "X-GNN-BoundaryTrialV1"
 _FAHRENHEIT_SCALE = 9 / 5
@@ -66,6 +73,75 @@ def read_trial(model: GNNInternalRepresentation) -> Trial | None:
     if not entries:
         raise ValueError("empty private boundary trial")
     return Trial(entries, tuple(unknown))
+
+
+def _unique_fields(pairs: Iterable[tuple[str | None, Any]]) -> dict[str, Any]:
+    result: dict[str, Any] = {}
+    for name, value in pairs:
+        if not name or name in result:
+            raise ValueError(f"missing or repeated field {name!r}")
+        result[name] = value
+    return result
+
+
+def reopen_export(
+    model: GNNInternalRepresentation, artifact: Path
+) -> GNNInternalRepresentation:
+    """Require a Step 7 section transport that preserves this private example."""
+    trial = read_trial(model)
+    if trial is None:
+        raise ValueError("missing private boundary trial")
+
+    if artifact.suffix == ".dsl":
+        source = artifact.read_text(encoding="utf-8")
+    else:
+        # Reconstruct the document from authored sections. Never infer a
+        # reporting convention from graph attributes or a summary.
+        if artifact.suffix in {".json", ".pickle"} and not artifact.name.endswith(
+            ".geo-infer.json"
+        ):
+            if artifact.suffix == ".json":
+                payload = json.loads(
+                    artifact.read_bytes(), object_pairs_hook=_unique_fields
+                )
+            else:
+                with artifact.open("rb") as stream:
+                    payload = safe_pickle_load(stream)
+            if (
+                not isinstance(payload, dict)
+                or payload.get("extensions") != model.extensions
+            ):
+                raise ValueError("changed or missing extensions")
+            sections = payload.get("raw_sections")
+        elif artifact.suffix == ".xml":
+            root = ElementTree.fromstring(artifact.read_bytes(), forbid_dtd=True)
+            if root.tag != "gnn_model" or len(root.findall("sections")) != 1:
+                raise ValueError("expected one GNN section list")
+            sections = _unique_fields(
+                (
+                    node.get("name"),
+                    "\n".join(line.text or "" for line in node.findall("line")),
+                )
+                for node in root.findall("sections/section")
+            )
+        else:
+            raise ValueError(
+                "this trial requires a Step 7 JSON, XML, pickle or DSL export"
+            )
+        if not sections or sections != model.raw_sections:
+            raise ValueError("changed or missing source sections")
+        source = "\n\n".join(f"## {name}\n{value}" for name, value in sections.items())
+
+    result = MarkdownGNNParser().parse_string(source)
+    if not result.success or result.model is None:
+        raise ValueError(result.errors)
+    other = result.model
+    if read_trial(other) != trial or other.extensions != model.extensions:
+        raise ValueError("private trial or opaque extension changed")
+    _, _, changed = compare_semantics(model, other)
+    if changed:
+        raise ValueError(f"model changed during export in {changed}")
+    return other
 
 
 @dataclass(frozen=True)
@@ -334,6 +410,11 @@ def threshold_experiment(
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--exports", type=Path, help="Check a local Step 7 export directory"
+    )
+    args = parser.parse_args()
     for name, calculate in (
         ("temperature", experiment),
         ("interval", interval_experiment),
@@ -347,6 +428,13 @@ if __name__ == "__main__":
         if trial is not None:
             print(name, "uninterpreted fields", trial.unknown)
         kelvin, fahrenheit = calculate(result.model)
+        if args.exports is not None:
+            for kind in ("json", "xml", "pickle", "dsl"):
+                artifact = args.exports / name / f"{name}_{kind}.{kind}"
+                reopened = reopen_export(result.model, artifact)
+                if calculate(reopened) != (kelvin, fahrenheit):
+                    raise ValueError(f"changed inference in {artifact.name}")
+                print(name, kind, "verified")
         print(name, "K", kelvin)
         print(name, "°F", fahrenheit)
         print("VFE difference in nats", fahrenheit.vfe - kelvin.vfe)
