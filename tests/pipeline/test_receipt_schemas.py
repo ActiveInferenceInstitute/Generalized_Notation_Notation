@@ -58,7 +58,7 @@ def real_run(tmp_path_factory: pytest.TempPathFactory) -> dict[str, Any]:
     outcome = run_pipeline(
         target_dir=source,
         output_dir=output,
-        steps=[3],
+        steps=["3"],
         strict=False,
         consolidated_steps=True,
     )
