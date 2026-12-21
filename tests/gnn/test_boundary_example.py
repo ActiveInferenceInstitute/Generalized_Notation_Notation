@@ -1,5 +1,7 @@
 """Check an opt-in consumer and the reference measure in one Gaussian update."""
 
+import json
+import logging
 import math
 import runpy
 from pathlib import Path
@@ -73,16 +75,136 @@ def test_unknown_unit_and_unrecognized_fields_are_retained(example):
         example["experiment"](model)
 
 
-@pytest.mark.parametrize("fmt", SERIALIZER_REGISTRY, ids=lambda fmt: fmt.value)
-def test_private_trial_reopens_through_both_routes(example, fmt):
+def _check_step7(example, tmp_path, name, calculation):
+    from gnn.export import process_export
+    from gnn.export.registry import get_export_registry
+    from gnn.processing.multi_format_processor import process_gnn_multi_format
+
+    inputs = tmp_path / "models"
+    inputs.mkdir()
+    source = (ROOT / f"{name}.md").read_text(encoding="utf-8")
+    (inputs / f"{name}.md").write_text(source, encoding="utf-8")
+    model = model_from(source)
+    original = semantic_digest(model)
+    reopen = example["reopen_export"]
+    registry = get_export_registry()
+    formats = sorted(set(registry) - {"geo_infer"})
+    assert process_gnn_multi_format(
+        inputs, tmp_path, logging.getLogger(__name__), workers=1
+    )
+    exports = tmp_path / "7_export_output"
+    assert process_export(inputs, exports, formats=formats)
+    for kind in formats:
+        path = exports / name / f"{name}_{kind}{registry[kind]['extension']}"
+        assert path.is_file()
+        if kind not in {"json", "xml", "pickle", "dsl"}:
+            with pytest.raises(ValueError, match="requires a Step 7"):
+                reopen(model, path)
+            continue
+        restored = reopen(model, path)
+        assert semantic_digest(restored) == original
+        assert example[calculation](restored) == example[calculation](model)
+
+        # A valid export from another report cannot stand in for this one.
+        transitions = {
+            "temperature": ("form=point", "form=interval"),
+            "interval": ("form=interval", "form=point"),
+            "threshold": ("convention.bin=at-or-above", "convention.bin=centred"),
+        }
+        for old, new in (("reading: unit=K", "reading: unit=degC"), transitions[name]):
+            assert source.count(old) == 1
+            changed = model_from(source.replace(old, new))
+            assert semantic_digest(changed) != original
+            with pytest.raises(ValueError, match="changed"):
+                reopen(changed, path)
+    assert semantic_digest(model) == original
+    with pytest.raises(ValueError, match="requires a Step 7"):
+        reopen(model, tmp_path / "model.geo-infer.json")
+    with pytest.raises(ValueError, match="missing private"):
+        reopen(
+            model_from(source.replace("TrialV1", "TrialV2")),
+            exports / name / f"{name}_json.json",
+        )
+
+    # Repeated XML sections must fail before converting their names to a dict.
+    xml = (exports / name / f"{name}_xml.xml").read_text(encoding="utf-8")
+    repeated = tmp_path / "duplicate.xml"
+    repeated.write_text(
+        xml.replace("<sections>", '<sections><section name="BoundaryAnnotation"/>'),
+        encoding="utf-8",
+    )
+    with pytest.raises(ValueError, match="repeated field"):
+        reopen(model, repeated)
+    repeated.write_text(
+        xml.replace("</sections>", "</sections><sections/>"), encoding="utf-8"
+    )
+    with pytest.raises(ValueError, match="one GNN section list"):
+        reopen(model, repeated)
+
+    for kind in ("dsl", "xml"):
+        original_text = (exports / name / f"{name}_{kind}.{kind}").read_text(
+            encoding="utf-8"
+        )
+        altered = tmp_path / f"changed.{kind}"
+        altered.write_text(
+            original_text.replace("instrument=R1", "instrument=R2"), encoding="utf-8"
+        )
+        with pytest.raises(ValueError, match="changed"):
+            reopen(model, altered)
+
+    # The JSON writer contains two representations. Discarding either
+    # copy of the annotation must fail even when the other is still intact.
+    payload = json.loads((exports / name / f"{name}_json.json").read_bytes())
+    altered = tmp_path / "incomplete.json"
+    for field in ("extensions", "raw_sections"):
+        data = {**payload, field: dict(payload[field])}
+        del data[field][example["HEADING"]]
+        altered.write_text(json.dumps(data), encoding="utf-8")
+        with pytest.raises(ValueError, match="missing"):
+            reopen(model, altered)
+
+    duplicate = tmp_path / "duplicate.json"
+    duplicate.write_text(
+        '{"extensions": {},' + json.dumps(payload)[1:], encoding="utf-8"
+    )
+    with pytest.raises(ValueError, match="repeated field"):
+        reopen(model, duplicate)
+    # Even opaque, unversioned declarations must survive the opt-in trial.
+    opaque = tmp_path / "missing-legacy.json"
+    del payload["extensions"]["BoundaryAnnotation"]
+    opaque.write_text(json.dumps(payload), encoding="utf-8")
+    with pytest.raises(ValueError, match="missing extensions"):
+        reopen(model, opaque)
+
+
+@pytest.mark.parametrize(
+    ("report", "calculation"),
+    [
+        ("temperature", "experiment"),
+        ("interval", "interval_experiment"),
+        ("threshold", "threshold_experiment"),
+    ],
+)
+@pytest.mark.parametrize(
+    "fmt",
+    [
+        *(pytest.param(fmt, id=fmt.value) for fmt in SERIALIZER_REGISTRY),
+        pytest.param(None, id="step7"),
+    ],
+)
+def test_private_trial_transport(example, fmt, report, calculation, tmp_path):
+    if fmt is None:
+        _check_step7(example, tmp_path, report, calculation)
+        return
+    authored = (ROOT / f"{report}.md").read_text(encoding="utf-8")
     system = GNNParsingSystem()
     digests = {}
     for unit in ("K", "degC"):
-        source = SOURCE.replace("reading: unit=K", "reading: unit=" + unit)
+        source = authored.replace("reading: unit=K", "reading: unit=" + unit)
         model = model_from(source)
         original = semantic_digest(model)
         if unit == "degC":
-            assert original != semantic_digest(model_from(SOURCE))
+            assert original != semantic_digest(model_from(authored))
         direct = PARSER_REGISTRY[fmt]().parse_string(
             SERIALIZER_REGISTRY[fmt]().serialize(model)
         )
@@ -95,12 +217,10 @@ def test_private_trial_reopens_through_both_routes(example, fmt):
             assert result.model.extensions == model.extensions
             assert set(compare_semantics(model, result.model)[2]) <= {"raw_sections"}
             if unit == "K":
-                assert example["experiment"](result.model) == example["experiment"](
-                    model
-                )
+                assert example[calculation](result.model) == example[calculation](model)
             else:
                 with pytest.raises(ValueError, match="unit"):
-                    example["experiment"](result.model)
+                    example[calculation](result.model)
             returned = model_from(system.serialize(result.model, GNNFormat.MARKDOWN))
             assert set(compare_semantics(model, returned)[2]) <= {"raw_sections"}
             assert returned.raw_sections.keys() == model.raw_sections.keys()
