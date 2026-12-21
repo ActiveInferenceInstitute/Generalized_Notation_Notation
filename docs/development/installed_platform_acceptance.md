@@ -105,6 +105,52 @@ split. Each receipt records actual installed distribution versions.
 The committed lock remains the authority; do not manually substitute a newer
 JAX, Matplotlib or upstream THRML checkout to make a candidate pass.
 
+## Check the installed dependency graph and storage
+
+The [profile witness](../../tests/setup/qualify_installed_profile.py) runs
+with isolated imports in an installed environment. It checks
+`Requires-Python` for every installed distribution that declares it, then
+checks GNN’s direct `Requires-Dist` entries for the selected extras and the
+running interpreter. Use a fresh environment for each profile. Run
+`uv pip check` as well to check the dependency edges between packages.
+
+Set `GNN_ROOT` to the checkout and use absolute paths to the installed
+interpreters. Run these commands outside the checkout. The first interpreter
+has a base install, the second has the API and THRML extras, and the third
+has the LSP extra. Each can have a different supported Python minor or
+TensorStore version. Use a new fixture directory for each writer.
+
+```sh
+witness="$GNN_ROOT/tests/setup/qualify_installed_profile.py"
+work=$(mktemp -d)
+"$BASE_PYTHON" -I "$witness" base --write-storage "$work/arrays"
+"$EXTENDED_PYTHON" -I "$witness" metadata --extra api --extra thrml --read-storage "$work/arrays"
+"$LSP_PYTHON" -I "$witness" lsp --read-storage "$work/arrays"
+```
+
+The writer creates chunked Zarr arrays with float32 and bfloat16 values,
+updates a region crossing chunk boundaries and stores the float32 result
+in gzip-compressed HDF5. Each reader compares full arrays and slices against
+independently constructed values. Retain the array digests, interpreter,
+TensorStore, h5py and HDF5 versions with the wheel, lock and export digests.
+Reverse the writer and reader versions for a bidirectional check. Repeat
+on each target host before claiming platform support.
+
+For an installed aggregate profile use `metadata --extra all`. A successful
+metadata check cannot establish that a numerical operation works. For example,
+exercise the optional PyGAM dependency of LiNGAM in the same environment
+when present. The [floor review](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/issues/486)
+records an installation that passed dependency resolution and failed this fit.
+
+```python
+import numpy as np
+from pygam import LinearGAM, s
+
+x = np.arange(24, dtype=float)[:, None]
+model = LinearGAM(s(0, n_splines=6)).fit(x, x[:, 0] ** 2)
+assert np.isfinite(model.predict(x)).all()
+```
+
 ## Base wheel acceptance
 
 Each platform lane also installs the same built wheel into a separate clean

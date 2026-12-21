@@ -16,9 +16,26 @@ if str(SRC) not in sys.path:
     sys.path.insert(0, str(SRC))
 
 
-def test_check_python_version_respects_current_interpreter() -> Any:
-    """check_python_version applies the shared MIN_PYTHON_VERSION floor, which
-    must equal the pyproject.toml requires-python lower bound."""
+@pytest.mark.parametrize(
+    ("case", "problem"),
+    [
+        ("base", None),
+        ("extra", None),
+        ("combined", None),
+        ("second-missing", "missing second-package"),
+        ("duplicate", "duplicate installed distribution parent"),
+        ("transitive", "child==1.0 requires Python"),
+        ("missing", "missing optional-package"),
+        ("old", "optional-package==1.0 does not satisfy"),
+        ("unknown", "unknown GNN extra"),
+    ],
+)
+def test_check_python_version_respects_current_interpreter(
+    tmp_path: Path, case: str, problem: str | None
+) -> None:
+    """Exercise project and installed bounds for the running interpreter."""
+    import importlib.metadata
+    import runpy
     import tomllib
 
     from gnn.setup import check_python_version
@@ -29,8 +46,53 @@ def test_check_python_version_respects_current_interpreter() -> Any:
     ]
     floor = ".".join(str(part) for part in MIN_PYTHON_VERSION)
     assert requires.startswith(f">={floor},"), (requires, MIN_PYTHON_VERSION)
-    result = check_python_version()
-    assert result is (sys.version_info[:2] >= MIN_PYTHON_VERSION)
+    assert check_python_version() is (sys.version_info[:2] >= MIN_PYTHON_VERSION)
+
+    def install(name: str, version: str, fields: str = "") -> None:
+        info = tmp_path / f"{name}-{version}.dist-info"
+        info.mkdir()
+        (info / "METADATA").write_text(
+            f"Metadata-Version: 2.3\nName: {name}\nVersion: {version}\n{fields}",
+            encoding="utf-8",
+        )
+
+    # A valid project floor and an inactive extra cannot vouch for installed
+    # transitive dependencies or a requested extra's actual version.
+    install(
+        "generalized_notation_notation",
+        "1.0",
+        f"Requires-Python: >={floor}\n"
+        "Requires-Dist: parent>=1\n"
+        "Provides-Extra: optional\n"
+        "Provides-Extra: second\n"
+        'Requires-Dist: inactive; python_version < "3"\n'
+        'Requires-Dist: optional-package>=2; extra == "optional"\n'
+        'Requires-Dist: second-package; extra == "second"\n',
+    )
+    install("parent", "1.0", "Requires-Dist: child\n")
+    minor = f"{sys.version_info.major}.{sys.version_info.minor}"
+    bound = "<" if case == "transitive" else ">="
+    install("child", "1.0", f"Requires-Python: {bound}{minor}\n")
+    extras: tuple[str, ...] = ()
+    if case == "duplicate":
+        install("parent", "2.0")
+    elif case == "unknown":
+        extras = ("other",)
+    elif case in {"extra", "old", "missing", "combined", "second-missing"}:
+        extras = ("optional",)
+        if case != "missing":
+            install("optional_package", "1.0" if case == "old" else "2.0")
+        if case in {"combined", "second-missing"}:
+            extras += ("second",)
+        if case == "combined":
+            install("second_package", "1.0")
+    records = importlib.metadata.distributions(path=[str(tmp_path)])
+    checker = runpy.run_path(str(SRC / "tests/setup/qualify_installed_profile.py"))
+    if problem:
+        with pytest.raises(RuntimeError, match=problem):
+            checker["check_requirements"](records, extras)
+    else:
+        assert checker["check_requirements"](records, extras) == (2, 1 + len(extras))
 
 
 def test_validate_environment_returns_dict() -> Any:
