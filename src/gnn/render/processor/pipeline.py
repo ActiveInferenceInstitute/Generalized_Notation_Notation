@@ -54,11 +54,14 @@ def process_render(
         target_dir: Directory containing GNN files to process
         output_dir: Output directory for rendered files
         verbose: Enable verbose logging
-        frameworks: List of frameworks to render for (default: all)
+        frameworks: Explicit renderer names or a preset (default: maintained renderers)
         strict_validation: Enable strict POMDP validation
+        strict_framework_success: Require every file and attempted render to succeed.
+            Explicit names enable this check. Refusals do not count as attempts.
 
     Returns:
-        True if processing succeeded, False otherwise
+        True or False under the step policy, or 2 for an empty selection.
+        Inspect the receipt for individual refusals and generated artifacts.
     """
     from gnn.pipeline.run_context import current_run_context
 
@@ -197,13 +200,10 @@ def process_render(
 
         logger.info(f"Found {len(gnn_files)} GNN files to process")
 
-        # Framework selection already normalized by parse_frameworks_selection.
-        # frameworks=None means all registered frameworks.
-
         if frameworks:
             logger.info(f"Target frameworks: {frameworks}")
         else:
-            logger.info("Target frameworks: all available")
+            logger.info("Target frameworks: maintained render preset")
 
         results: dict[Any, Any] = {}
         success_count = 0

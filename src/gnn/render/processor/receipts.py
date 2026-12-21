@@ -342,15 +342,14 @@ def parse_frameworks_selection(
 ) -> Tuple[Optional[List[str]], bool]:
     """Normalize the ``frameworks`` selection into a framework list.
 
-    Accepts ``None`` (all frameworks), ``"all"``, the ``"lite"`` preset
-    (resolved through the canonical registry), or a comma-separated string /
-    list of framework names.
+    ``None`` and ``"all"`` select the maintained POMDP preset. Experimental
+    renderers require explicit names. ``"lite"`` uses the registry's lite preset.
+    A comma-separated string or list pins distinct renderers in request order.
 
     Returns:
-        Tuple of ``(frameworks, explicit_request)`` where *frameworks* is
-        ``None`` for "every registered framework" and *explicit_request* is
-        ``True`` when the caller pinned a specific framework set (which the
-        caller treats as a strict-success policy).
+        ``(frameworks, explicit_request)`` with ``None`` for the default preset.
+        Explicit requests enable strict checks on attempted renders. Unsupported
+        pairs are reported separately.
     """
     if isinstance(frameworks, str):
         normalized = frameworks.strip().lower()
