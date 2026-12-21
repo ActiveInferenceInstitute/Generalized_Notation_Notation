@@ -16,6 +16,9 @@ Pure Python — no Julia required, zero skips.
 
 from __future__ import annotations
 
+import base64
+import json
+import re
 from copy import deepcopy
 from pathlib import Path
 
@@ -483,11 +486,65 @@ class TestFactoredNativeCodegen:
         assert '"beliefs_by_factor" => Dict(' in code
         assert '"posterior_family" => "mean_field_factorized"' in code
 
-    def test_loads_per_factor_matrices_not_the_joint(self) -> None:
-        code = self._code()
+    @pytest.mark.parametrize(
+        "order,axes",
+        [
+            ("next_state_previous_state_action", (0, 1, 2)),
+            ("action_next_state_previous_state", (2, 0, 1)),
+            ("action_previous_state_next_state", (2, 1, 0)),
+        ],
+    )
+    @pytest.mark.parametrize("reverse_parents", [False, True])
+    def test_loads_per_factor_matrices_not_the_joint(
+        self,
+        tmp_path: Path,
+        order: str,
+        axes: tuple[int, int, int],
+        reverse_parents: bool,
+    ) -> None:
+        space = extract_pomdp_from_file(
+            GNN_FILES / "structured" / "factorized_posterior.md", strict_validation=True
+        )
+        assert space and space.matrices and space.model_parameters
+        # The exemplar stores [action, previous, next]. Its 4 states and 3 actions
+        # make an action-count check on the wrong axis observable.
+        expected = np.asarray(space.matrices["B_f0"]).transpose(2, 1, 0)
+        space.matrices["B_f0"] = expected.transpose(axes).tolist()
+        space.model_parameters["b_tensor_order_f0"] = order
+        expected_a = np.asarray(space.matrices["A_m0"])
+        if reverse_parents:
+            space.connections = [
+                ("(s_f1, s_f0)" if target == "A_m0" else source, relation, target)
+                for source, relation, target in space.connections or []
+            ]
+            space.matrices["A_m0"] = expected_a.swapaxes(1, 2).tolist()
+        assert space.initial_parameterization is not None
+        space.initial_parameterization.update(space.matrices)
+        spec = pomdp_to_gnn_spec(space)
+        before = deepcopy(spec)
+        target = tmp_path / "factored.jl"
+        ok, reason, _ = render_gnn_to_rxinfer(spec, target)
+        assert ok, reason
+        assert spec == before
+        code = target.read_text()
         for key in ("A_m0", "A_m1", "B_f0", "B_f1", "D_f0", "D_f1"):
             assert f'matrices["{key}"]' in code
         assert 'const B_TENSOR_ORDER = "next_state_previous_state_action"' in code
+        match = re.search(r'const GNN_SPEC_JSON_B64 = "([^"]+)"', code)
+        assert match
+        embedded = json.loads(base64.b64decode(match[1]))
+        assert embedded["structured_pomdp"]["matrices"] == space.matrices
+        assert embedded["matrix_provenance"]["B_f0"]["source_order"] == order
+        assert 'matrices = GNN_SPEC["rxinfer_factor_matrices"]' in code
+        native = embedded["rxinfer_factor_matrices"]
+        np.testing.assert_array_equal(native["B_f0"], expected)
+        np.testing.assert_allclose(native["A_m0"], expected_a, rtol=0, atol=1e-15)
+        assert "raw_B_f0[n][p][a]" in code
+        assert "length(raw_B_f0) != NUM_ACTIONS" not in code
+        for key in ("A_m1", "B_f1", "C_m0", "C_m1", "D_f0", "D_f1"):
+            np.testing.assert_allclose(
+                native[key], space.matrices[key], rtol=0, atol=1e-15
+            )
 
     def test_validation_fields_cover_both_factors(self) -> None:
         fields = FactoredStrategy().get_validation_fields()
@@ -504,13 +561,35 @@ class TestFactoredNativeCodegen:
         with pytest.raises(ValueError, match="cannot render natively"):
             FactoredStrategy().generate_model_code(spec, "broken_factored")
 
-    def test_wrong_factor_count_raises(self) -> None:
-        """Three factors is not the two-factor native path — fail loud."""
+    @pytest.mark.parametrize(
+        "key,value,reason",
+        [
+            ("num_factors", 3, "num_factors is 3"),
+            ("B_f0", np.eye(4).tolist(), "action"),
+            ("B_f1", [[1.1, 0.2], [-0.1, 0.8]], "nonnegative"),
+            ("A_m0", np.ones((3, 4, 2)).tolist(), "mass"),
+            ("A_m1", np.ones((2, 4)).tolist(), "mass"),
+            ("A_m1", [[True] * 4, [False] * 4], "numeric"),
+            ("C_m1", [0.1, float("inf")], "finite"),
+            ("C_m1", ["0.25", 0.75], "numeric"),
+            ("D_f0", [0.3] * 4, "mass"),
+            ("D_f0", [1, False, 0, 0], "numeric"),
+        ],
+    )
+    def test_invalid_native_factor_does_not_write_a_script(
+        self, tmp_path: Path, key: str, value: object, reason: str
+    ) -> None:
         gnn_file = GNN_FILES / "structured" / "factorized_posterior.md"
         spec = _canonical_spec(gnn_file)
-        spec["model_parameters"]["num_factors"] = 3
-        with pytest.raises(ValueError, match="num_factors is 3"):
+        if key == "num_factors":
+            spec["model_parameters"][key] = value
+        else:
+            spec["structured_pomdp"]["matrices"][key] = value
+        with pytest.raises(ValueError, match=reason):
             FactoredStrategy().generate_model_code(spec, "factorized_posterior")
+        target = tmp_path / "invalid.jl"
+        ok, message, _ = render_gnn_to_rxinfer(spec, target)
+        assert not ok and reason in message and not target.exists()
 
 
 class TestContinuousNativeCodegen:

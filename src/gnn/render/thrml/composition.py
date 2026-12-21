@@ -11,7 +11,8 @@ from typing import Any
 
 import numpy as np
 
-from gnn.render.pomdp_contract import _declared_b_order, nested_shape
+from gnn.extract.pomdp_axes import declared_b_order
+from gnn.render.pomdp_contract import nested_shape
 from gnn.render.thrml import adapter as _adapter
 from gnn.render.thrml.adapter import (
     _GROUP,
@@ -90,16 +91,7 @@ def _independent_specs(
             raise UnsupportedTHRMLModel(
                 "independent components require 2D likelihoods and 2D/3D transition tables"
             )
-        order = _declared_b_order(
-            {
-                **params,
-                **(
-                    {"b_tensor_order": params[f"b_tensor_order_{name}"]}
-                    if params.get(f"b_tensor_order_{name}")
-                    else {}
-                ),
-            }
-        ) or _declared_b_order(
+        order = declared_b_order(params, name=f"B_{name}") or declared_b_order(
             {"b_tensor_order": (provenance.get(f"B_{name}") or {}).get("source_order")}
         )
         if len(b_shape) == 3 and not order:
@@ -273,16 +265,7 @@ def _compose_factors(
     action_counts = []
     for key in b_keys:
         shape = nested_shape(matrices[key])
-        order = _declared_b_order(
-            {
-                **params,
-                **(
-                    {"b_tensor_order": params[f"b_tensor_order_{key[2:]}"]}
-                    if params.get(f"b_tensor_order_{key[2:]}")
-                    else {}
-                ),
-            }
-        )
+        order = declared_b_order(params, name=key)
         if len(shape) not in {2, 3}:
             raise UnsupportedTHRMLModel(
                 "conditional/coupled factor transitions require a verified joint mapping"

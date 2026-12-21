@@ -256,8 +256,19 @@ def test_joint_factor_admission_precedes_common_cartesian_composer(
         build_thrml_payload(source, options())
 
 
-def test_dependent_factored_composition_preserves_every_component_and_axes() -> None:
+@pytest.mark.parametrize(
+    "override",
+    [None, "b_tensor_order_f1", "B_tensor_order_f1", "transition_tensor_order_f1"],
+)
+def test_dependent_factored_composition_preserves_every_component_and_axes(
+    override: str | None,
+) -> None:
     source = factored_model()
+    if override:
+        source["model_parameters"]["b_tensor_order"] = (
+            "action_previous_state_next_state"
+        )
+        source["model_parameters"][override] = "next_state_previous_state_action"
     payload = build_thrml_payload(source, {**options(), "observations": [0, 4, 1]})
     component = payload["components"][0]
     assert payload["composition"] == "canonical_joint"
@@ -417,11 +428,17 @@ def test_complete_independent_factor_groups_refuse_declared_coupling() -> None:
 @pytest.mark.parametrize(
     "alias", ["b_tensor_order", "B_tensor_order", "transition_tensor_order"]
 )
-def test_native_component_orientation_aliases_are_canonical(alias: str) -> None:
+@pytest.mark.parametrize("per_component", [False, True])
+def test_native_component_orientation_aliases_are_canonical(
+    alias: str, per_component: bool
+) -> None:
     source = independent_model()
-    source["model_parameters"].pop("b_tensor_order")
-    source["model_parameters"][alias] = "ACTIONS-NEXT-PREVIOUS"
+    if not per_component:
+        source["model_parameters"].pop("b_tensor_order")
+        source["model_parameters"][alias] = "ACTIONS-NEXT-PREVIOUS"
     for name in ("agent1", "agent2"):
+        if per_component:
+            source["model_parameters"][f"{alias}_{name}"] = "ACTIONS-NEXT-PREVIOUS"
         source["initialparameterization"][f"B_{name}"] = (
             np.asarray(source["initialparameterization"][f"B_{name}"])
             .transpose(2, 0, 1)

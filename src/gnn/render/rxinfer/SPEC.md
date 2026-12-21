@@ -12,6 +12,20 @@ Generates Julia code using the RxInfer.jl genuine `@model` + `infer()` variation
 - Generates a genuine generative model (`@model function pomdp_model(y, A, B, D, u, T)`) with `Categorical` / `DiscreteTransition` nodes and an `infer()` call with `free_energy = true`
 - `variational_free_energy` is populated with genuine values (previously `Float64[]`); EFE and policy selection remain custom Active Inference logic
 
+### Native factored models
+
+The two-factor strategy preserves the authored tables in
+`structured_pomdp.matrices` and embeds validated tables for Julia in
+`rxinfer_factor_matrices`. The controlled transition uses
+`B_f0[next, previous, action]` and the passive transition uses
+`B_f1[next, previous]`. The renderer uses the written parent order in the
+connections to orient the two state axes of `A_m0` for Julia.
+It checks probability mass over next
+states, over observations for each conditioning state in
+`A_m0[observation, f0, f1]` and `A_m1[observation, f0]`, and over the states
+of each initial prior. The two preference vectors contain finite values
+per observation and default to zero when omitted.
+
 ## Output
 
 - Julia script files (`.jl`) using the RxInfer API

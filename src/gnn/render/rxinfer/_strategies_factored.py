@@ -7,7 +7,16 @@ import base64
 import json
 from typing import Any, Dict
 
+import numpy as np
+
 from gnn.render.naming import julia_string_literal
+from gnn.render.pomdp_contract import (
+    canonicalise_factor_b,
+    normalise_matrix_columns,
+    normalise_vector,
+    numeric_array,
+)
+from gnn.render.pomdp_processor._canonical import _connection_index
 
 _REQUIRED_MATRICES = ("A_m0", "A_m1", "B_f0", "B_f1", "D_f0", "D_f1")
 
@@ -19,6 +28,58 @@ def _descriptor_name(descriptors: Any, index: int, default: str) -> str:
         if isinstance(entry, dict) and entry.get("name"):
             return str(entry["name"])
     return default
+
+
+def _native_factor_matrices(
+    spec: Dict[str, Any],
+    factors: tuple[str, str],
+    states: tuple[int, int],
+    observations: tuple[int, int],
+    actions: int,
+) -> Dict[str, Any]:
+    """Bind the two native chains and their observation conditionals before writing Julia."""
+    source = spec["structured_pomdp"]["matrices"]
+    neighbours, _ = _connection_index(spec.get("connections"))
+    parents = [name for name in neighbours.get("A_m0", ()) if name in factors]
+    native: Dict[str, Any] = {}
+    for index, (n_states, n_obs) in enumerate(zip(states, observations)):
+        likelihood = f"A_m{index}"
+        shape = (n_obs, *states) if index == 0 else (n_obs, states[0])
+        raw = numeric_array(source[likelihood], likelihood)
+        if (
+            index == 0
+            and parents == list(reversed(factors))
+            and raw.shape == (n_obs, *states[::-1])
+        ):
+            raw = raw.swapaxes(1, 2)
+        if raw.shape != shape:
+            raise ValueError(f"{likelihood} must have shape {shape}, got {raw.shape}")
+        # Sum over outcomes for each combination of conditioning states.
+        columns = normalise_matrix_columns(raw.reshape(n_obs, -1), name=likelihood)
+        native[likelihood] = np.asarray(columns).reshape(shape).tolist()
+
+        transition = f"B_f{index}"
+        tensor = canonicalise_factor_b(
+            spec,
+            transition,
+            num_states=n_states,
+            num_actions=actions if index == 0 else 1,
+        )
+        native[transition] = (tensor if index == 0 else tensor[:, :, 0]).tolist()
+
+        prior = f"D_f{index}"
+        native[prior] = normalise_vector(
+            numeric_array(source[prior], prior), name=prior
+        )
+        if len(native[prior]) != n_states:
+            raise ValueError(f"{prior} must contain {n_states} probabilities")
+
+        preference = f"C_m{index}"
+        values = numeric_array(source.get(preference, np.zeros(n_obs)), preference)
+        if values.shape != (n_obs,) or not np.isfinite(values).all():
+            raise ValueError(f"{preference} must contain {n_obs} finite preferences")
+        native[preference] = values.tolist()
+    return native
 
 
 def _generate_factored_code(
@@ -71,7 +132,12 @@ def _generate_factored_code(
     model_display_name = (
         gnn_spec.get("model_name") or gnn_spec.get("name") or model_name
     )
-    spec_json = json.dumps(gnn_spec, sort_keys=True)
+    native = _native_factor_matrices(
+        gnn_spec, (factor0, factor1), (n_f0, n_f1), (n_obs_m0, n_obs_m1), num_actions
+    )
+    spec_json = json.dumps(
+        {**gnn_spec, "rxinfer_factor_matrices": native}, sort_keys=True
+    )
     spec_json_b64 = base64.b64encode(spec_json.encode("utf-8")).decode("ascii")
     model_name_literal = julia_string_literal(model_display_name)
 
@@ -205,13 +271,10 @@ return -sum(safe .* log.(safe))
 end
 
 # --- Per-factor matrix loading -------------------------------------------
-# Nestings below are the EXACT parsed layouts produced by
-# gnn.extract.pomdp_extractor -> render.pomdp_processor.pomdp_to_gnn_spec for
-# per-factor matrices; the B_f0 transpose follows
-# render/pomdp_contract.py::canonicalise_b_matrix (raw is action-first
-# [action][prev][next]; canonical is [next, prev, action]).
+# The renderer validates and orients these tables. The original source
+# matrices and their axis declarations remain in structured_pomdp.
 function load_factored_matrices()
-matrices = GNN_SPEC["structured_pomdp"]["matrices"]
+matrices = GNN_SPEC["rxinfer_factor_matrices"]
 
 # A_m0: parsed [obs][f0][f1]. That IS DiscreteTransition's (out, in, T1)
 # tensor order, so it loads with NO permutation.
@@ -220,9 +283,6 @@ A_m0 = zeros(Float64, N_OBS_M0, N_F0, N_F1)
 for o in 1:N_OBS_M0, i in 1:N_F0, j in 1:N_F1
     A_m0[o, i, j] = Float64(raw_A_m0[o][i][j])
 end
-for i in 1:N_F0, j in 1:N_F1
-    A_m0[:, i, j] ./= sum(A_m0[:, i, j])
-end
 
 # A_m1: parsed [obs][f0]
 raw_A_m1 = matrices["A_m1"]
@@ -230,19 +290,12 @@ A_m1 = zeros(Float64, N_OBS_M1, N_F0)
 for o in 1:N_OBS_M1, i in 1:N_F0
     A_m1[o, i] = Float64(raw_A_m1[o][i])
 end
-A_m1 = A_m1 ./ sum(A_m1, dims = 1)
 
-# B_f0: parsed [action][prev][next] -> canonical (next, prev, action)
+# B_f0: the last axis selects the action applied to the previous state.
 raw_B_f0 = matrices["B_f0"]
-if length(raw_B_f0) != NUM_ACTIONS
-    error("B_f0 action count $(length(raw_B_f0)) != expected $NUM_ACTIONS")
-end
 B_f0 = zeros(Float64, N_F0, N_F0, NUM_ACTIONS)
 for a in 1:NUM_ACTIONS, p in 1:N_F0, n in 1:N_F0
-    B_f0[n, p, a] = Float64(raw_B_f0[a][p][n])
-end
-for a in 1:NUM_ACTIONS, p in 1:N_F0
-    B_f0[:, p, a] ./= sum(B_f0[:, p, a])
+    B_f0[n, p, a] = Float64(raw_B_f0[n][p][a])
 end
 
 # B_f1: parsed [next][prev], static/passive factor
@@ -251,29 +304,13 @@ B_f1 = zeros(Float64, N_F1, N_F1)
 for n in 1:N_F1, p in 1:N_F1
     B_f1[n, p] = Float64(raw_B_f1[n][p])
 end
-B_f1 = B_f1 ./ sum(B_f1, dims = 1)
 
 D_f0 = Float64.(collect(matrices["D_f0"]))
-if length(D_f0) != N_F0
-    error("D_f0 length $(length(D_f0)) != expected $N_F0")
-end
-D_f0 ./= sum(D_f0)
-
 D_f1 = Float64.(collect(matrices["D_f1"]))
-if length(D_f1) != N_F1
-    error("D_f1 length $(length(D_f1)) != expected $N_F1")
-end
-D_f1 ./= sum(D_f1)
 
 # Preferences are not part of inference — they drive the post-hoc EFE.
-C_m0 = haskey(matrices, "C_m0") ? Float64.(collect(matrices["C_m0"])) : zeros(Float64, N_OBS_M0)
-C_m1 = haskey(matrices, "C_m1") ? Float64.(collect(matrices["C_m1"])) : zeros(Float64, N_OBS_M1)
-if length(C_m0) != N_OBS_M0
-    error("C_m0 length $(length(C_m0)) != expected $N_OBS_M0")
-end
-if length(C_m1) != N_OBS_M1
-    error("C_m1 length $(length(C_m1)) != expected $N_OBS_M1")
-end
+C_m0 = Float64.(collect(matrices["C_m0"]))
+C_m1 = Float64.(collect(matrices["C_m1"]))
 
 return A_m0, A_m1, B_f0, B_f1, D_f0, D_f1, C_m0, C_m1
 end
