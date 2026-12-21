@@ -734,15 +734,7 @@ class TestTargetLanguageSyntaxAcceptance:
 
     @pytest.mark.parametrize(
         "discoverable",
-        [
-            False,
-            pytest.param(
-                True,
-                marks=pytest.mark.skipif(
-                    sys.platform == "win32", reason="POSIX shebang"
-                ),
-            ),
-        ],
+        [False, pytest.param(True, marks=pytest.mark.needs_posix)],
     )
     def test_missing_toolchains_report_unavailable_not_valid(
         self, monkeypatch: pytest.MonkeyPatch, tmp_path: Path, discoverable: bool
