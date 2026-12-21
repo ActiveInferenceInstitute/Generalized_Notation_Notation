@@ -17,8 +17,12 @@ from typing import Any, Dict, List, Optional, Tuple, Union
 
 from gnn.frameworks import RENDER_FRAMEWORKS
 from gnn.pipeline._render_receipt import (
+    _ambiguous_render_pairs,
+    _check_render_row,
     _check_summary,
+    _model_directory,
     _render_totals,
+    _unique_object,
     _verified_outcome,
 )
 from gnn.pipeline.receipt_schemas import (
@@ -146,9 +150,11 @@ def _load_prior_render_summary(summary_file: Path) -> Dict[str, Any]:
     if not summary_file.exists():
         return {}
     try:
-        data = json.loads(summary_file.read_text(encoding="utf-8"))
+        data = json.loads(
+            summary_file.read_text(encoding="utf-8"), object_pairs_hook=_unique_object
+        )
         return data if isinstance(data, dict) else {}
-    except (OSError, json.JSONDecodeError):
+    except (OSError, ValueError):
         logger.warning(
             "Could not read prior render summary %s; starting fresh", summary_file
         )
@@ -226,21 +232,32 @@ def _write_render_receipt(
         try:
             _check_summary(prior)
             prior_results = prior["file_results"]
+            # Check the complete previous batch before dropping a retried scope.
+            # Two writers can both have recorded the final writer's digest.
+            ambiguous = {source for source, _ in _ambiguous_render_pairs(prior_results)}
         except (TypeError, KeyError, AttributeError, ValueError):
             prior_results = {}
+        scope = target_dir.resolve()
+        root = output_dir.resolve()
+        fresh_stems = {Path(source).stem for source in results}
         for source, record in prior_results.items():
-            path = Path(source).resolve()
-            if path.is_relative_to(target_dir.resolve()) or not isinstance(
-                record, dict
-            ):
-                continue
             try:
-                for name, pair in record["framework_results"].items():
-                    _verified_outcome(
-                        pair, output_dir.resolve() / path.stem / name, name
-                    )
-                if record.get("source_identity") == _render_file_identity(path):
-                    merged[str(path)] = record
+                path = Path(source).resolve()
+                if (
+                    source in ambiguous
+                    or str(path) != source
+                    or path.stem in fresh_stems
+                    or path.is_relative_to(scope)
+                ):
+                    continue
+                source_identity = _render_file_identity(path)
+                if record.get("source_identity") != source_identity:
+                    continue
+                _check_render_row(prior, record, path, source_identity["sha256"])
+                directory = _model_directory(root, path, record)
+                for name, pair in record.get("framework_results", {}).items():
+                    _verified_outcome(pair, directory / name, name)
+                merged[source] = record
             except (OSError, TypeError, KeyError, AttributeError, ValueError):
                 continue
     for source, record in results.items():

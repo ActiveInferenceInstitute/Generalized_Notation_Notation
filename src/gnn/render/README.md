@@ -794,18 +794,28 @@ verified match. The default historical lookup can find older files. The
 helper returns the first match for a framework. To select a source in a
 batch or check every recorded output, [verify one render](#verify-one-render).
 
-`render_processing_summary.json` replaces the current input scope on each
-invocation and recomputes counts from its file records. Source and generated
+Each publication of `render_processing_summary.json` replaces the current
+input scope and recomputes counts from its file records. Source and generated
 artifact identities contain resolved paths and SHA-256 content digests.
-`receipt_identity` records the run ID and configuration digest. Prior JSON
+`receipt_identity` records the run ID and configuration digest. Readable prior
 receipts are archived under `history/render-<digest>.json` before atomic
-publication of the replacement.
+publication of the replacement. A document with duplicate keys or invalid
+encoding supplies no records to the new summary.
 
 Pass the same `run_id` keyword or `GNN_RUN_ID` environment value to all folder
 invocations belonging to one run. Only versioned, same-run, same-configuration
-records whose source and artifact bytes still match can be carried forward. Standalone
-calls without an explicit run ID get a fresh ID. Retrying a scope replaces its
-records, including removed inputs; history never contributes to current counts.
+records whose source and artifact bytes still match can be carried forward.
+Standalone calls without an explicit run ID get a fresh ID. Retrying a scope
+replaces its records, including removed inputs. History never contributes to
+current counts.
+
+If two sources shared a model directory or an output file, removing one
+cannot establish who produced the remaining bytes. Step 11 drops all such
+prior records before merging a retry. Render the surviving source again to
+obtain fresh evidence. An unrelated source with its own outputs can still
+carry forward. A file-level failure contributes to the file counts without
+creating any framework result.
+
 The framework registry exposes `supports_execution`; bnlearn's is true since
 `src/gnn/execute/bnlearn/` (Step 12 runs its programs through the shared
 script path, skipping with an install hint when the `bnlearn` extra is
@@ -860,6 +870,11 @@ run retain the selected input copies and use the actual effective options,
 including any backend options. The writer sorts explicit framework names
 and records the maintained default preset as `"all"`.
 
+Standalone Step 3 may disambiguate duplicate source names across a larger
+input tree. Step 11 can render a single folder using the original filename.
+The reader checks the parser's suffix against its recorded relative path.
+In a staged run the parser must use the selected model's exact artifact stem.
+
 The result includes `status`, `message` and an ordered tuple of `output_files`.
 `rendered` means all recorded outputs verified, including both Stan files
 when selected. `unsupported` and `failed` have empty tuples. Missing pairs,
@@ -871,7 +886,19 @@ Without `receipt_sha256` the reader trusts the producer's inventory. To
 detect a rewritten inventory, supply the digest of the original summary's
 raw bytes from [independent run evidence](../../../docs/development/durable-runs.md).
 Computing it from the summary under review cannot establish that guarantee.
-Verification neither executes the files nor establishes backend availability.
+
+A pin identifies a published snapshot. An attempt that aborts before
+publication can leave a previous summary and its files intact. A partial
+render can publish a summary even when `process_render` returns `False`.
+To check a specific attempt, require the summary's entry in **that attempt's**
+changed-artifact inventory and use its digest. Reusing a run ID or an old
+pin cannot establish a new publication.
+
+If the time of creation matters, also check each output against that
+inventory. For example, PyMDP can report a metadata file already present
+beside the script. Verification checks its recorded bytes. It does not date
+the file, run the program or establish backend availability. Step 12 keeps
+its own executable-file selection, including only the driver for Stan.
 
 ### Public continuous-model dispatch
 

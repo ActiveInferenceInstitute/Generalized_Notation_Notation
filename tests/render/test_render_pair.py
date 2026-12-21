@@ -348,15 +348,26 @@ def test_current_source_even_for_refusals(mixed: tuple[Path, Path, Path]) -> Non
     assert _verify(output, noisy, "thrml").status == "rendered"
 
 
-def test_duplicate_keys_cannot_replace_a_refusal(
-    mixed: tuple[Path, Path, Path],
+@pytest.mark.parametrize("invalid", ["duplicate", "encoding"])
+def test_unreadable_summary_cannot_carry(
+    mixed: tuple[Path, Path, Path], invalid: str
 ) -> None:
     output, _, exact = mixed
-    raw = (output / SUMMARY).read_text(encoding="utf-8")
-    # Normal JSON decoding would discard the first value.
-    _write(output / SUMMARY, raw.replace('"thrml": {', '"thrml": {}, "thrml": {'))
-    with pytest.raises(ValueError, match="Duplicate"):
+    receipt = output / SUMMARY
+    if invalid == "duplicate":
+        # Normal JSON decoding would discard the first value.
+        raw = receipt.read_text(encoding="utf-8")
+        _write(receipt, raw.replace('"thrml": {', '"thrml": {}, "thrml": {'))
+    else:
+        receipt.write_bytes(b"\xff")
+    with pytest.raises(ValueError):
         _verify(output, exact, "thrml")
+    fresh = _write(output.parent / "two" / "fresh.md")
+    assert process_render(
+        fresh.parent, output, frameworks=FRAMEWORKS, run_id="switches"
+    )
+    assert set(_read(output)["file_results"]) == {str(fresh)}
+    assert _verify(output, fresh, "thrml").status == "rendered"
 
 
 @pytest.mark.parametrize("preset", ["all", "lite"])
@@ -389,18 +400,54 @@ def test_presets_do_not_select_experimental_targets(
 
 
 def test_partial_file_keeps_each_outcome(tmp_path: Path) -> None:
+    from gnn.pipeline.artifact_ownership import changed_artifacts, snapshot_files
+
     src = _write(
         tmp_path / "in" / "switch.md", SWITCH.replace("timesteps: 4", "timesteps: 0")
     )
     out = tmp_path / "render"
     selected = ["bnlearn", "stan"]
+    before = snapshot_files(out)
     assert (
         process_render(src.parent, out, frameworks=selected, run_id="switches") is False
     )
+    assert "render/" + SUMMARY in {
+        item["path"] for item in changed_artifacts(out, tmp_path, before)
+    }
     assert not _read(out)["file_results"][str(src)]["overall_success"]
     config = _expected(selected)
     assert _verify(out, src, "bnlearn", config_sha256=config).status == "failed"
     assert _verify(out, src, "stan", config_sha256=config).status == "rendered"
+    second = _write(tmp_path / "two" / "fresh.md")
+    assert process_render(second.parent, out, frameworks=selected, run_id="switches")
+    assert _verify(out, src, "bnlearn", config_sha256=config).status == "failed"
+    assert _verify(out, src, "stan", config_sha256=config).status == "rendered"
+
+
+def test_recorded_pymdp_metadata_is_checked_even_if_preexisting(tmp_path: Path) -> None:
+    from gnn.pipeline.artifact_ownership import changed_artifacts, snapshot_files
+
+    src = _write(tmp_path / "in" / "switch.md")
+    out = tmp_path / "render"
+    config = _expected(["pymdp"])
+    assert process_render(src.parent, out, frameworks=["pymdp"], run_id="switches")
+    primary = _verify(out, src, "pymdp", config_sha256=config).output_files[0]
+    metadata = _write(primary.with_suffix(".metadata.json"), '{"example":"switch"}')
+    before = snapshot_files(out)
+    assert process_render(src.parent, out, frameworks=["pymdp"], run_id="switches")
+    assert _verify(out, src, "pymdp", config_sha256=config).output_files == (
+        primary,
+        metadata,
+    )
+    # Dispatch records any present sidecar. A byte match alone cannot date it.
+    changed = changed_artifacts(out, tmp_path, before)
+    assert all(tmp_path / item["path"] != metadata for item in changed)
+    _write(metadata, "{}")
+    with pytest.raises(ValueError):
+        _verify(out, src, "pymdp", config_sha256=config)
+    metadata.unlink()
+    with pytest.raises(ValueError):
+        _verify(out, src, "pymdp", config_sha256=config)
 
 
 @pytest.mark.parametrize(
@@ -441,6 +488,12 @@ def test_reject_incomplete_or_shared_inventory(
     _write(output / SUMMARY, json.dumps(summary))
     with pytest.raises(ValueError):
         _verify(output, noisy, "bnlearn")
+    if change in ("sibling", "claimed"):
+        fresh = _write(output.parent / "other" / "fresh.md")
+        assert process_render(
+            fresh.parent, output, frameworks=FRAMEWORKS, run_id="switches"
+        )
+        assert set(_read(output)["file_results"]) == {str(fresh)}
 
 
 @pytest.mark.parametrize(
@@ -532,6 +585,10 @@ def test_pinned_inventory_and_legacy_readers(mixed: tuple[Path, Path, Path]) -> 
         "missing-pair",
         "missing-overall",
         "wrong-totals",
+        "handoff_refused",
+        "validation_failed_strict",
+        "error",
+        "wrong-directory",
     ],
 )
 def test_only_current_complete_scopes_carry(tmp_path: Path, prior: str) -> None:
@@ -556,6 +613,12 @@ def test_only_current_complete_scopes_carry(tmp_path: Path, prior: str) -> None:
         summary["file_results"][str(first)].pop("overall_success")
     elif prior == "wrong-totals":
         summary["successful_framework_renderings"] = 0
+    elif prior == "wrong-directory":
+        summary["file_results"][str(first)]["base_output_dir"] = str(out / "other")
+    elif prior in ("handoff_refused", "validation_failed_strict", "error"):
+        summary["file_results"][str(first)][prior] = (
+            "failed" if prior == "error" else True
+        )
     _write(out / SUMMARY, json.dumps(summary))
     run = "other" if prior == "other-run" else "switches"
     assert process_render(second.parent, out, frameworks=FRAMEWORKS, run_id=run)
@@ -572,10 +635,185 @@ def test_only_current_complete_scopes_carry(tmp_path: Path, prior: str) -> None:
         _verify(out, second, "bnlearn", run_id=run)
 
 
+@pytest.mark.parametrize("first_a", [NOISY, EXACT])
+@pytest.mark.parametrize("remove_last", [True, False])
+def test_retry_cannot_clear_ambiguous_ownership(
+    tmp_path: Path, first_a: str, remove_last: bool
+) -> None:
+    from gnn.pipeline.artifact_ownership import changed_artifacts, snapshot_files
+
+    scope, out = tmp_path / "one", tmp_path / "out"
+    control = _write(tmp_path / "other" / "stable.md")
+    selected = ["bnlearn"]
+    config = _expected(selected)
+    pin = ""
+
+    def render(folder: Path) -> bool | int:
+        nonlocal pin
+        before = snapshot_files(out)
+        result = process_render(folder, out, frameworks=selected, run_id="switches")
+        (pin,) = (
+            a["sha256"]
+            for a in changed_artifacts(out, tmp_path, before)
+            if a["path"] == "out/" + SUMMARY
+        )
+        return result
+
+    def check(src: Path) -> VerifiedRenderPair:
+        return _verify(out, src, "bnlearn", config_sha256=config, receipt_sha256=pin)
+
+    # Assign the two tables in actual discovery order, keeping ModelName fixed.
+    for subdir in ("a", "b"):
+        _write(scope / subdir / "switch.md")
+    first, last = scope.rglob("*.md")
+    last_a = EXACT if first_a == NOISY else NOISY
+    _write(first, SWITCH.replace(NOISY, first_a))
+    _write(last, SWITCH.replace(NOISY, last_a))
+    tables = {NOISY: [[0.8, 0.2], [0.2, 0.8]], EXACT: [[1, 0], [0, 1]]}
+    assert render(control.parent) is True
+    assert render(scope) is True
+    joint = _read(out)["file_results"]
+    assert list(joint) == [str(control), str(first), str(last)]
+    shared = joint[str(first)]["framework_results"]["bnlearn"]
+    assert (
+        shared["artifact_identities"]
+        == joint[str(last)]["framework_results"]["bnlearn"]["artifact_identities"]
+    )
+    assert _payload(Path(shared["output_files"][0]))["A"] == tables[last_a]
+    for src in (first, last):
+        with pytest.raises(ValueError):
+            check(src)
+    assert check(control).status == "rendered"
+
+    removed, survivor = (last, first) if remove_last else (first, last)
+    removed.unlink()
+    assert render(removed.parent) == 2
+    with pytest.raises(ValueError):
+        check(survivor)
+    assert set(_read(out)["file_results"]) == {str(control)}
+    assert check(control).status == "rendered"
+
+    assert render(survivor.parent) is True
+    (program,) = check(survivor).output_files
+    assert _payload(program)["A"] == tables[first_a if remove_last else last_a]
+    assert check(control).status == "rendered"
+
+
+def test_fresh_scope_replaces_same_stem_even_when_bytes_match(tmp_path: Path) -> None:
+    first = _write(tmp_path / "one" / "switch.md")
+    second = _write(tmp_path / "two" / "switch.md")
+    out = tmp_path / "render"
+    for src in (first, second):
+        assert process_render(
+            src.parent, out, frameworks=["bnlearn"], run_id="switches"
+        )
+    assert set(_read(out)["file_results"]) == {str(second)}
+    assert (
+        _verify(out, second, "bnlearn", config_sha256=_expected(["bnlearn"])).status
+        == "rendered"
+    )
+    with pytest.raises(ValueError):
+        _verify(out, first, "bnlearn", config_sha256=_expected(["bnlearn"]))
+
+
+@pytest.mark.parametrize("reserve_stem", [False, True])
+def test_standalone_parser_stem_is_independent_of_render_scope(
+    tmp_path: Path, reserve_stem: bool
+) -> None:
+    from gnn.processing.multi_format_processor import process_gnn_multi_format
+
+    inputs, output = tmp_path / "in", tmp_path / "out"
+    _write(inputs / "a" / "switch.md")
+    exact = _write(inputs / "b" / "switch.md", SWITCH.replace(NOISY, EXACT))
+    stem = "switch-" + hashlib.sha256(b"b/switch.md").hexdigest()[:12]
+    if reserve_stem:
+        _write(inputs / f"{stem}.md")
+        stem += "-1"
+    assert process_gnn_multi_format(
+        inputs, output, logging.getLogger(), serialize_preset="minimal", file_workers=1
+    )
+    render = output / "11_render_output"
+    assert process_render(
+        exact.parent, render, frameworks=FRAMEWORKS, run_id="switches"
+    )
+    row = _read(render)["file_results"][str(exact)]
+    assert row["parsed_input"]["artifact_stem"] == stem
+    assert _verify(render, exact, "bnlearn").status == "rendered"
+    assert _verify(render, exact, "thrml").status == "unsupported"
+    fresh = _write(tmp_path / "other" / "fresh.md")
+    assert process_render(
+        fresh.parent, render, frameworks=FRAMEWORKS, run_id="switches"
+    )
+    assert _verify(render, exact, "thrml").status == "unsupported"
+    summary = _read(render)
+    parsed = summary["file_results"][str(exact)]["parsed_input"]
+    parsed["artifact_stem"] = (
+        "switch-" + hashlib.sha256(b"a/switch.md").hexdigest()[:12]
+    )
+    _write(render / SUMMARY, json.dumps(summary))
+    with pytest.raises(ValueError):
+        _verify(render, exact, "bnlearn")
+    assert process_render(
+        fresh.parent, render, frameworks=FRAMEWORKS, run_id="switches"
+    )
+    assert set(_read(render)["file_results"]) == {str(fresh)}
+
+
+@pytest.mark.parametrize(
+    "field",
+    [
+        "missing-schema",
+        "schema",
+        "run_id",
+        "model_id",
+        "source_path",
+        "source_relative_path",
+        "source_sha256",
+        "parsed_model_sha256",
+        "artifact_stem",
+    ],
+)
+def test_malformed_prior_handoff_cannot_block_or_join_fresh_rows(
+    tmp_path: Path, field: str
+) -> None:
+    from gnn.processing.multi_format_processor import process_gnn_multi_format
+
+    source = _write(tmp_path / "one" / "switch.md")
+    other = _write(source.with_name("other.md"))
+    output = tmp_path / "out"
+    assert process_gnn_multi_format(
+        source.parent,
+        output,
+        logging.getLogger(),
+        serialize_preset="minimal",
+        file_workers=1,
+    )
+    render = output / "11_render_output"
+    assert process_render(
+        source.parent, render, frameworks=FRAMEWORKS, run_id="switches"
+    )
+    summary = _read(render)
+    parsed = summary["file_results"][str(source)]["parsed_input"]
+    if field == "missing-schema":
+        parsed.pop("schema")
+    else:
+        parsed[field] = "different"
+    _write(render / SUMMARY, json.dumps(summary))
+    with pytest.raises(ValueError):
+        _verify(render, source, "bnlearn")
+    fresh = _write(tmp_path / "two" / "fresh.md")
+    assert process_render(
+        fresh.parent, render, frameworks=FRAMEWORKS, run_id="switches"
+    )
+    assert set(_read(render)["file_results"]) == {str(fresh), str(other)}
+    for src in (fresh, other):
+        assert _verify(render, src, "bnlearn").status == "rendered"
+
+
 def test_staged_switches_and_refused_handoff(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    from gnn.pipeline.artifact_ownership import changed_artifacts
+    from gnn.pipeline.artifact_ownership import changed_artifacts, snapshot_files
     from gnn.pipeline.run_context import build_run_context
     from gnn.processing.multi_format_processor import process_gnn_multi_format
 
@@ -616,6 +854,19 @@ def test_staged_switches_and_refused_handoff(
         == "rendered"
     )
     assert _verify(render, exact, "thrml", config_sha256=config).status == "unsupported"
+    # A missing governing manifest aborts before publication. The previous
+    # pin still identifies the previous snapshot, with no new inventory entry.
+    manifest = parsed / "gnn_processing_results.json"
+    prior_manifest = manifest.read_bytes()
+    before = snapshot_files(render)
+    manifest.unlink()
+    assert process_render(view, render, frameworks=FRAMEWORKS) is False
+    assert changed_artifacts(render, output, before) == []
+    assert (
+        _verify(render, noisy, "thrml", config_sha256=config, receipt_sha256=pin).status
+        == "rendered"
+    )
+    manifest.write_bytes(prior_manifest)
     receipt = _read(render)
     model = next(
         m for m in receipt["model_selection"] if m["source_path"] == str(noisy)
@@ -623,6 +874,7 @@ def test_staged_switches_and_refused_handoff(
     staged = view / (model["artifact_stem"] + noisy.suffix)
     row = receipt["file_results"][str(staged)]
     assert row["parsed_input"]["model_id"] == model["model_id"]
+    assert row["parsed_input"]["artifact_stem"] != noisy.stem
     for data, key in (
         (receipt, "run_id"),
         (receipt, "parsed_model_schema"),
@@ -630,11 +882,12 @@ def test_staged_switches_and_refused_handoff(
         (model, "sha256"),
         (row, "source_path"),
         (row["parsed_input"], "run_id"),
+        (row["parsed_input"], "artifact_stem"),
         (row["parsed_input"], "source_sha256"),
         (row["source_identity"], "path"),
     ):
         original = data[key]
-        data[key] = "different"
+        data[key] = noisy.stem if key == "artifact_stem" else "different"
         _write(render / SUMMARY, json.dumps(receipt))
         with pytest.raises(ValueError):
             _verify(render, noisy, "thrml", config_sha256=config)
@@ -676,6 +929,50 @@ def test_ambiguous_standalone_stem_and_unresolved_relative_paths(
     monkeypatch.chdir(source)
     with pytest.raises(ValueError):
         _verify(out, first, "bnlearn")
+
+
+@pytest.mark.parametrize("case", ["intact", "changed", "missing-message", "success"])
+def test_file_only_basic_failures_carry_without_inventing_pairs(
+    tmp_path: Path, case: str
+) -> None:
+    from gnn.render.processor import (
+        _process_single_gnn_file_basic,
+        _write_render_receipt,
+    )
+
+    src = _write(tmp_path / "one" / "switch.md")
+    out = tmp_path / "out"
+    _write(out / src.stem, "A file already occupies the output directory.")
+    row = _process_single_gnn_file_basic(src, out, False)
+    assert row["success"] is False and "framework_results" not in row
+    config = dict(
+        frameworks="all",
+        strict_validation=True,
+        strict_framework_success=False,
+        verbose=False,
+        pomdp_processing_available=False,
+        options={},
+    )
+    if case == "missing-message":
+        row.pop("message")
+    if case == "success":
+        row["success"] = True
+    _write_render_receipt(
+        out, src.parent, {str(src): row}, config, "switches", "Basic rendering"
+    )
+    if case == "changed":
+        _write(src, SWITCH.replace(NOISY, EXACT))
+    second = _write(tmp_path / "two" / "fresh.md")
+    other = _process_single_gnn_file_basic(second, out, False)
+    _write_render_receipt(
+        out, second.parent, {str(second): other}, config, "switches", "Basic rendering"
+    )
+    summary = _read(out)
+    assert (str(src) in summary["file_results"]) is (case == "intact")
+    assert summary["failed_files"] == int(case == "intact")
+    assert summary["total_framework_renderings"] == len(other["framework_results"])
+    with pytest.raises(ValueError):
+        _verify(out, src, "bnlearn", config_sha256=render_config_sha256(config))
 
 
 def test_basic_diagnostics_do_not_turn_into_verified_outputs(tmp_path: Path) -> None:

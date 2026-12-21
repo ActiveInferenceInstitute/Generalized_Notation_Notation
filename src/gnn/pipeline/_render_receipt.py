@@ -5,7 +5,9 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+from collections import Counter
 from dataclasses import dataclass
+from itertools import chain
 from pathlib import Path
 from typing import Any, Literal, Mapping
 
@@ -186,6 +188,36 @@ def _status(pair: dict[str, Any]) -> _Status:
     return status
 
 
+def _ambiguous_render_pairs(rows: Mapping[str, Any]) -> set[tuple[str, str]]:
+    """Find all pairs sharing a model directory or a declared output."""
+    stems = Counter(Path(source).stem for source in rows)
+    owners: dict[Path, tuple[str, str]] = {}
+    ambiguous: set[tuple[str, str]] = set()
+    for source, row in rows.items():
+        for name, pair in row.get("framework_results", {}).items():
+            owner = (source, name)
+            if stems[Path(source).stem] > 1:
+                ambiguous.add(owner)
+            declared = pair.get("output_files", pair.get("generated_files", []))
+            identities = (item["path"] for item in pair.get("artifact_identities", []))
+            for path in chain(declared, identities):
+                previous = owners.setdefault(Path(path).absolute(), owner)
+                if previous != owner:
+                    ambiguous.update((previous, owner))
+    return ambiguous
+
+
+def _model_directory(root: Path, staged: Path, row: dict[str, Any]) -> Path:
+    """Require the recorded directory to match the Step 11 input stem."""
+    directory = root / staged.stem
+    if staged.stem in ("", ".", "..") or any(
+        Path(row.get(key, directory)).absolute() != directory
+        for key in ("base_output_dir", "output_directory")
+    ):
+        raise ValueError("Inconsistent model output directory")
+    return directory
+
+
 def _verified_outcome(
     pair: dict[str, Any], directory: Path, framework: str
 ) -> tuple[_Status, tuple[Path, ...]]:
@@ -249,9 +281,90 @@ def _matches_relative(source: Path, name: str) -> bool:
     return (
         bool(path.parts)
         and not path.is_absolute()
+        and path.as_posix() == name
         and ".." not in path.parts
         and source.parts[-len(path.parts) :] == path.parts
     )
+
+
+def _standalone_stem(source: Path, relative: str, stem: str) -> bool:
+    """Recognize Step 3's model_artifact_stems without rediscovering its inputs."""
+    if stem == source.stem:
+        return True
+    label = re.sub(r"[^A-Za-z0-9_-]", "_", source.stem)[:48]
+    digest = hashlib.sha256(relative.encode()).hexdigest()[:12]
+    # A source already named like the disambiguated stem reserves that name.
+    return re.fullmatch(rf"{label}-{digest}(?:-[1-9][0-9]*)?", stem) is not None
+
+
+def _check_render_row(
+    summary: dict[str, Any],
+    row: dict[str, Any],
+    source: Path,
+    digest: str,
+    *,
+    model: dict[str, Any] | None = None,
+) -> None:
+    """Check a file's source and optional Step 3 admission before use or carry."""
+    provenance: dict[str, Any] = {"source_path": str(source), "source_sha256": digest}
+    if model is not None:
+        provenance.update(
+            model_id=model["model_id"], source_relative_path=model["relative_path"]
+        )
+        if any(row[k] != v for k, v in provenance.items()) or (
+            3 in model["steps"] and "parsed_input" not in row
+        ):
+            raise ValueError("Unverified staged source")
+    elif any(
+        key in row
+        for key in ("model_id", "source_path", "source_relative_path", "source_sha256")
+    ):
+        raise ValueError("Unexpected staged provenance")
+
+    pairs = row.get("framework_results", {})
+    if pairs:
+        if (
+            row.get("handoff_refused", False) is not False
+            or row.get("validation_failed_strict", False) is not False
+            or "error" in row
+            or (
+                row.get("unsupported")
+                and not all(p.get("unsupported") for p in pairs.values())
+            )
+        ):
+            raise ValueError("Framework results contradict the file disposition")
+    elif (
+        row.get("overall_success", row.get("success")) is not False
+        or row.get("generated_files", []) != []
+        or not (
+            isinstance(row.get("error"), str)
+            or (
+                row.get("success") is False
+                and isinstance(row.get("message"), str)
+                and "generated_files" in row
+            )
+        )
+    ):
+        raise ValueError("Missing framework results or file failure")
+
+    if "parsed_input" in row:
+        parsed = row["parsed_input"]
+        relative = parsed["source_relative_path"]
+        stem = parsed["artifact_stem"]
+        if (
+            parsed["schema"] != summary["parsed_model_schema"]
+            or parsed["run_id"] != summary.get("run_id")
+            or parsed["model_id"] != row.get("model_id")
+            or not _matches_relative(source, relative)
+            or (
+                stem != model["artifact_stem"]
+                if model is not None
+                else not _standalone_stem(source, relative, stem)
+            )
+            or any(parsed[k] != v for k, v in provenance.items())
+            or not re.fullmatch("[0-9a-f]{64}", parsed["parsed_model_sha256"])
+        ):
+            raise ValueError("Inconsistent Step 3 handoff")
 
 
 def _source_record(
@@ -260,8 +373,7 @@ def _source_record(
     """Join a caller's original source to its standalone or staged Step 11 key."""
     rows = summary["file_results"]
     staged = source
-    parsed_required = False
-    provenance: dict[str, Any] = {"source_path": str(source), "source_sha256": digest}
+    model = None
     if "model_selection" in summary or "run_id" in summary:
         models = summary["model_selection"]
         if summary["run_id"] != run_id or not isinstance(models, list):
@@ -285,10 +397,6 @@ def _source_record(
         ):
             raise ValueError("Inconsistent selected source identity")
         staged = Path(summary["target_directory"]) / f"{stem}{source.suffix}"
-        parsed_required = 3 in model["steps"]
-        provenance.update(
-            model_id=model["model_id"], source_relative_path=model["relative_path"]
-        )
     if (
         str(staged) not in rows
         or sum(
@@ -302,43 +410,11 @@ def _source_record(
         raise ValueError("Missing, ambiguous or changed render source")
     row = rows[str(staged)]
     if (
-        row.get("handoff_refused", False) is not False
-        or row.get("validation_failed_strict", False) is not False
-        or "error" in row
-        or (parsed_required and "parsed_input" not in row)
-        or row["source_identity"]["path"] != str(staged)
+        row["source_identity"]["path"] != str(staged)
         or row["source_identity"]["sha256"] != digest
-        or (
-            "model_selection" in summary
-            and any(row[k] != v for k, v in provenance.items())
-        )
-        or (
-            "model_selection" not in summary
-            and any(
-                key in row
-                for key in (
-                    "model_id",
-                    "source_path",
-                    "source_relative_path",
-                    "source_sha256",
-                )
-            )
-        )
     ):
-        raise ValueError("Unverified render source or refused handoff")
-
-    if "parsed_input" in row:
-        parsed = row["parsed_input"]
-        if (
-            parsed["schema"] != summary["parsed_model_schema"]
-            or parsed["run_id"] != summary.get("run_id")
-            or parsed["model_id"] != row.get("model_id")
-            or parsed["artifact_stem"] != staged.stem
-            or not _matches_relative(source, parsed["source_relative_path"])
-            or any(parsed[k] != v for k, v in provenance.items())
-            or not re.fullmatch("[0-9a-f]{64}", parsed["parsed_model_sha256"])
-        ):
-            raise ValueError("Inconsistent Step 3 handoff")
+        raise ValueError("Unverified render source")
+    _check_render_row(summary, row, source, digest, model=model)
     return staged, row
 
 
@@ -385,6 +461,8 @@ def verify_render_pair(
     Supply the expected run and effective configuration digest independently.
     Pass the raw receipt SHA-256 from a trusted inventory to pin the entire
     document against replacement. Without it, the receipt itself must be trusted.
+    An aborted retry can leave that snapshot in place. To verify a new attempt,
+    require its own evidence of publication before using its digest.
     A verified refusal or failure has no outputs. Missing, stale, contradictory
     or unversioned evidence raises ValueError. No directories or history are scanned.
     """
@@ -405,34 +483,12 @@ def verify_render_pair(
         digest = _digest(original)
         staged, row = _source_record(summary, original, digest, run_id)
         pair = row["framework_results"][framework]
-        model_dir = root / staged.stem
-        if staged.stem in ("", ".", "..") or any(
-            Path(row.get(key, model_dir)).absolute() != model_dir
-            for key in ("base_output_dir", "output_directory")
-        ):
-            raise ValueError("Inconsistent model output directory")
+        model_dir = _model_directory(root, staged, row)
         status, outputs = _verified_outcome(pair, model_dir / framework, framework)
-        if row.get("unsupported") and status != "unsupported":
-            raise ValueError("Contradictory file and framework outcomes")
-        if outputs:
-            claimed = {str(path) for path in outputs}
-            for key, sibling in summary["file_results"].items():
-                if key != str(staged) and Path(key).stem == staged.stem:
-                    raise ValueError("Ambiguous render output directory")
-                for other in sibling.get("framework_results", {}).values():
-                    if other is not pair and (
-                        any(
-                            entry["path"] in claimed
-                            for entry in other.get("artifact_identities", [])
-                        )
-                        or any(
-                            str(Path(name).absolute()) in claimed
-                            for name in other.get(
-                                "output_files", other.get("generated_files", [])
-                            )
-                        )
-                    ):
-                        raise ValueError("Multiple owners for a render output")
+        if outputs and (str(staged), framework) in _ambiguous_render_pairs(
+            summary["file_results"]
+        ):
+            raise ValueError("Ambiguous ownership of a render output")
         return VerifiedRenderPair(
             original,
             digest,
