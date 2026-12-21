@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+import unicodedata
 from collections import Counter
 from dataclasses import dataclass
 from itertools import chain
@@ -188,33 +189,48 @@ def _status(pair: dict[str, Any]) -> _Status:
     return status
 
 
+def _portable_key(name: str) -> str:
+    """Compare ownership using Step 3's portable model_artifact_stems rule."""
+    return unicodedata.normalize("NFC", name).casefold()
+
+
 def _ambiguous_render_pairs(rows: Mapping[str, Any]) -> set[tuple[str, str]]:
     """Find all pairs sharing a model directory or a declared output."""
-    stems = Counter(Path(source).stem for source in rows)
-    owners: dict[Path, tuple[str, str]] = {}
+    stems = Counter(_portable_key(Path(source).stem) for source in rows)
+    owners: dict[str, tuple[str, str]] = {}
     ambiguous: set[tuple[str, str]] = set()
     for source, row in rows.items():
         for name, pair in row.get("framework_results", {}).items():
             owner = (source, name)
-            if stems[Path(source).stem] > 1:
+            if stems[_portable_key(Path(source).stem)] > 1:
                 ambiguous.add(owner)
             declared = pair.get("output_files", pair.get("generated_files", []))
             identities = (item["path"] for item in pair.get("artifact_identities", []))
             for path in chain(declared, identities):
-                previous = owners.setdefault(Path(path).absolute(), owner)
+                previous = owners.setdefault(
+                    _portable_key(str(Path(path).absolute())), owner
+                )
                 if previous != owner:
                     ambiguous.update((previous, owner))
     return ambiguous
 
 
+def _check_directory(record: dict[str, Any], key: str, expected: Path) -> None:
+    """Check an optional recorded directory even for a refusal or file failure."""
+    if key not in record:
+        return
+    value = record[key]
+    if not isinstance(value, str) or not value or Path(value).absolute() != expected:
+        raise ValueError(f"Inconsistent render directory: {key}")
+
+
 def _model_directory(root: Path, staged: Path, row: dict[str, Any]) -> Path:
     """Require the recorded directory to match the Step 11 input stem."""
     directory = root / staged.stem
-    if staged.stem in ("", ".", "..") or any(
-        Path(row.get(key, directory)).absolute() != directory
-        for key in ("base_output_dir", "output_directory")
-    ):
+    if staged.stem in ("", ".", ".."):
         raise ValueError("Inconsistent model output directory")
+    for key in ("base_output_dir", "output_directory"):
+        _check_directory(row, key, directory)
     return directory
 
 
@@ -225,6 +241,7 @@ def _verified_outcome(
     from gnn.render.framework_registry import FRAMEWORK_REGISTRY
 
     status = _status(pair)
+    _check_directory(pair, "output_directory", directory)
     identities = pair["artifact_identities"]
     if not isinstance(identities, list) or ("generated_files" in pair) == (
         "output_files" in pair
@@ -245,7 +262,6 @@ def _verified_outcome(
         or set(by_path) != {str(path) for path in paths}
         or directory.resolve() != directory
         or any(path.parent != directory for path in paths)
-        or Path(pair.get("output_directory", directory)).absolute() != directory
     ):
         raise ValueError("Duplicate, misplaced or mismatched render artifact")
 
@@ -322,10 +338,20 @@ def _check_render_row(
         raise ValueError("Unexpected staged provenance")
 
     pairs = row.get("framework_results", {})
+    generated = row.get("generated_files", [])
+    if (
+        not isinstance(row.get("handoff_refused", False), bool)
+        or not isinstance(row.get("validation_failed_strict", False), bool)
+        or not isinstance(row.get("error", ""), str)
+        or not isinstance(generated, list)
+        or not all(isinstance(name, str) and name for name in generated)
+        or len(set(generated)) != len(generated)
+    ):
+        raise ValueError("Invalid file diagnostics")
     if pairs:
         if (
-            row.get("handoff_refused", False) is not False
-            or row.get("validation_failed_strict", False) is not False
+            row.get("handoff_refused")
+            or row.get("validation_failed_strict")
             or "error" in row
             or (
                 row.get("unsupported")
@@ -335,7 +361,7 @@ def _check_render_row(
             raise ValueError("Framework results contradict the file disposition")
     elif (
         row.get("overall_success", row.get("success")) is not False
-        or row.get("generated_files", []) != []
+        or generated
         or not (
             isinstance(row.get("error"), str)
             or (

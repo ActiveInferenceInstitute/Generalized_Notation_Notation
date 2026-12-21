@@ -32,6 +32,11 @@ VALIDATOR = Draft202012Validator(receipt_schema("render_processing_summary"))
 FRAMEWORKS = ["bnlearn", "thrml"]
 NOISY = "(0.8,0.2),(0.2,0.8)"
 EXACT = "(1.0,0.0),(0.0,1.0)"
+SHARED_STEMS = [
+    pytest.param("switch", "switch", id="identical"),
+    pytest.param("switch", "Switch", id="case"),
+    pytest.param("sw\u00edtch", "swi\u0301tch", id="unicode"),
+]
 SWITCH = """## GNNSection
 ActInfPOMDP
 
@@ -452,7 +457,16 @@ def test_recorded_pymdp_metadata_is_checked_even_if_preexisting(tmp_path: Path) 
 
 @pytest.mark.parametrize(
     "change",
-    ["empty", "duplicate", "extra", "missing", "sibling", "claimed", "mismatch"],
+    [
+        "empty",
+        "duplicate",
+        "extra",
+        "missing",
+        "sibling",
+        "claimed",
+        "alias",
+        "mismatch",
+    ],
 )
 def test_reject_incomplete_or_shared_inventory(
     mixed: tuple[Path, Path, Path], change: str
@@ -483,12 +497,16 @@ def test_reject_incomplete_or_shared_inventory(
         pair.update(sibling)
     elif change == "claimed":
         sibling.update(pair)
+    elif change == "alias":
+        sibling["output_files"] = [
+            str(Path(paths[0]).with_name(Path(paths[0]).name.upper()))
+        ]
     else:
         ids[0]["sha256"] = "0" * 64
     _write(output / SUMMARY, json.dumps(summary))
     with pytest.raises(ValueError):
         _verify(output, noisy, "bnlearn")
-    if change in ("sibling", "claimed"):
+    if change in ("sibling", "claimed", "alias"):
         fresh = _write(output.parent / "other" / "fresh.md")
         assert process_render(
             fresh.parent, output, frameworks=FRAMEWORKS, run_id="switches"
@@ -589,6 +607,7 @@ def test_pinned_inventory_and_legacy_readers(mixed: tuple[Path, Path, Path]) -> 
         "validation_failed_strict",
         "error",
         "wrong-directory",
+        "malformed-generated",
     ],
 )
 def test_only_current_complete_scopes_carry(tmp_path: Path, prior: str) -> None:
@@ -615,6 +634,8 @@ def test_only_current_complete_scopes_carry(tmp_path: Path, prior: str) -> None:
         summary["successful_framework_renderings"] = 0
     elif prior == "wrong-directory":
         summary["file_results"][str(first)]["base_output_dir"] = str(out / "other")
+    elif prior == "malformed-generated":
+        summary["file_results"][str(first)]["generated_files"] = [1]
     elif prior in ("handoff_refused", "validation_failed_strict", "error"):
         summary["file_results"][str(first)][prior] = (
             "failed" if prior == "error" else True
@@ -635,10 +656,25 @@ def test_only_current_complete_scopes_carry(tmp_path: Path, prior: str) -> None:
         _verify(out, second, "bnlearn", run_id=run)
 
 
+@pytest.mark.parametrize("directory", [1, ""])
+def test_invalid_refusal_directory_is_not_republished(
+    mixed: tuple[Path, Path, Path], directory: object
+) -> None:
+    out, noisy, exact = mixed
+    summary = _read(out)
+    refusal = summary["file_results"][str(exact)]["framework_results"]["thrml"]
+    refusal["output_directory"] = directory
+    _write(out / SUMMARY, json.dumps(summary))
+    fresh = _write(out.parent / "other" / "fresh.md")
+    assert process_render(fresh.parent, out, frameworks=FRAMEWORKS, run_id="switches")
+    assert set(_read(out)["file_results"]) == {str(fresh), str(noisy)}
+
+
+@pytest.mark.parametrize(("stem_a", "stem_b"), SHARED_STEMS)
 @pytest.mark.parametrize("first_a", [NOISY, EXACT])
 @pytest.mark.parametrize("remove_last", [True, False])
 def test_retry_cannot_clear_ambiguous_ownership(
-    tmp_path: Path, first_a: str, remove_last: bool
+    tmp_path: Path, first_a: str, remove_last: bool, stem_a: str, stem_b: str
 ) -> None:
     from gnn.pipeline.artifact_ownership import changed_artifacts, snapshot_files
 
@@ -663,8 +699,8 @@ def test_retry_cannot_clear_ambiguous_ownership(
         return _verify(out, src, "bnlearn", config_sha256=config, receipt_sha256=pin)
 
     # Assign the two tables in actual discovery order, keeping ModelName fixed.
-    for subdir in ("a", "b"):
-        _write(scope / subdir / "switch.md")
+    _write(scope / "a" / f"{stem_a}.md")
+    _write(scope / "b" / f"{stem_b}.md")
     first, last = scope.rglob("*.md")
     last_a = EXACT if first_a == NOISY else NOISY
     _write(first, SWITCH.replace(NOISY, first_a))
@@ -674,12 +710,15 @@ def test_retry_cannot_clear_ambiguous_ownership(
     assert render(scope) is True
     joint = _read(out)["file_results"]
     assert list(joint) == [str(control), str(first), str(last)]
-    shared = joint[str(first)]["framework_results"]["bnlearn"]
-    assert (
-        shared["artifact_identities"]
-        == joint[str(last)]["framework_results"]["bnlearn"]["artifact_identities"]
+    first_script, last_script = (
+        Path(joint[str(src)]["framework_results"]["bnlearn"]["output_files"][0])
+        for src in (first, last)
     )
-    assert _payload(Path(shared["output_files"][0]))["A"] == tables[last_a]
+    # A case-sensitive volume can keep separate files. Portable ownership
+    # must still give the same verdict on either filesystem.
+    shared = first_script.samefile(last_script)
+    assert _payload(first_script)["A"] == tables[last_a if shared else first_a]
+    assert _payload(last_script)["A"] == tables[last_a]
     for src in (first, last):
         with pytest.raises(ValueError):
             check(src)
@@ -699,9 +738,12 @@ def test_retry_cannot_clear_ambiguous_ownership(
     assert check(control).status == "rendered"
 
 
-def test_fresh_scope_replaces_same_stem_even_when_bytes_match(tmp_path: Path) -> None:
-    first = _write(tmp_path / "one" / "switch.md")
-    second = _write(tmp_path / "two" / "switch.md")
+@pytest.mark.parametrize(("stem_a", "stem_b"), SHARED_STEMS)
+def test_fresh_scope_replaces_same_stem_even_when_bytes_match(
+    tmp_path: Path, stem_a: str, stem_b: str
+) -> None:
+    first = _write(tmp_path / "one" / f"{stem_a}.md")
+    second = _write(tmp_path / "two" / f"{stem_b}.md")
     out = tmp_path / "render"
     for src in (first, second):
         assert process_render(
@@ -931,7 +973,18 @@ def test_ambiguous_standalone_stem_and_unresolved_relative_paths(
         _verify(out, first, "bnlearn")
 
 
-@pytest.mark.parametrize("case", ["intact", "changed", "missing-message", "success"])
+@pytest.mark.parametrize(
+    "case",
+    [
+        "intact",
+        "changed",
+        "missing-message",
+        "success",
+        "handoff_refused",
+        "validation_failed_strict",
+        "error",
+    ],
+)
 def test_file_only_basic_failures_carry_without_inventing_pairs(
     tmp_path: Path, case: str
 ) -> None:
@@ -957,6 +1010,10 @@ def test_file_only_basic_failures_carry_without_inventing_pairs(
         row.pop("message")
     if case == "success":
         row["success"] = True
+    if case in ("handoff_refused", "validation_failed_strict"):
+        row[case] = "yes"
+    if case == "error":
+        row["error"] = 1
     _write_render_receipt(
         out, src.parent, {str(src): row}, config, "switches", "Basic rendering"
     )

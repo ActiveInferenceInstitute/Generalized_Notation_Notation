@@ -21,6 +21,7 @@ from gnn.pipeline._render_receipt import (
     _check_render_row,
     _check_summary,
     _model_directory,
+    _portable_key,
     _render_totals,
     _unique_object,
     _verified_outcome,
@@ -239,14 +240,14 @@ def _write_render_receipt(
             prior_results = {}
         scope = target_dir.resolve()
         root = output_dir.resolve()
-        fresh_stems = {Path(source).stem for source in results}
+        fresh_stems = {_portable_key(Path(source).stem) for source in results}
         for source, record in prior_results.items():
             try:
                 path = Path(source).resolve()
                 if (
                     source in ambiguous
                     or str(path) != source
-                    or path.stem in fresh_stems
+                    or _portable_key(path.stem) in fresh_stems
                     or path.is_relative_to(scope)
                 ):
                     continue

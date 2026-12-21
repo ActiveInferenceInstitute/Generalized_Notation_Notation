@@ -811,7 +811,10 @@ current counts.
 
 If two sources shared a model directory or an output file, removing one
 cannot establish who produced the remaining bytes. Step 11 drops all such
-prior records before merging a retry. Render the surviving source again to
+prior records before merging a retry. For portability it compares directory
+stems and output claims using Unicode NFC normalization and case folding,
+even on volumes that distinguish those names. The recorded paths keep their
+original spelling. Render the surviving source again to
 obtain fresh evidence. An unrelated source with its own outputs can still
 carry forward. A file-level failure contributes to the file counts without
 creating any framework result.
