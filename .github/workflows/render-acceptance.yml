@@ -157,14 +157,14 @@ jobs:
           )
 
           # Floors, not equalities: the corpus and a backend's coverage grow.
-          # Recorded 2026-11-03 on the 38-source corpus (100 successful
-          # renderings across the four backends, 52 typed refusals). Raise them
+          # Recorded 2026-12-21 on the 40-source corpus (103 successful
+          # renderings across the four backends, 57 typed refusals). Raise them
           # when the corpus grows.
-          CORPUS_FLOOR = 38
+          CORPUS_FLOOR = 40
           BACKEND_FLOORS = {
-              "activeinference_jl": 23,
-              "rxinfer": 29,
-              "stan": 29,
+              "activeinference_jl": 24,
+              "rxinfer": 30,
+              "stan": 30,
               "bnlearn": 19,
           }
 
@@ -219,26 +219,24 @@ jobs:
                       "has no honest skip"
                   )
 
+          frontends = {
+              ".jl": ("julia", julia_syntax_findings),
+              ".stan": ("stan", stan_syntax_findings),
+          }
           checked = {"julia": 0, "stan": 0, "python": 0}
           for path in sorted(render_dir.rglob("*")):
               if not path.is_file() or "__pycache__" in path.parts:
                   continue
-              if path.suffix == ".jl":
-                  checked["julia"] += 1
-                  if julia_available:
-                      findings, _available = julia_syntax_findings(
-                          path.read_text(encoding="utf-8")
-                      )
-                      for finding in findings:
-                          fail(f"julia syntax: {path.relative_to(render_dir)}: {finding}")
-              elif path.suffix == ".stan":
-                  checked["stan"] += 1
-                  if stanc_available:
-                      findings, _available = stan_syntax_findings(
-                          path.read_text(encoding="utf-8")
-                      )
-                      for finding in findings:
-                          fail(f"stan syntax: {path.relative_to(render_dir)}: {finding}")
+              if path.suffix in frontends:
+                  language, probe = frontends[path.suffix]
+                  findings, available = probe(path.read_text(encoding="utf-8"))
+                  # PATH discovery alone cannot establish that the tool ran.
+                  if not available:
+                      fail(f"{language} unavailable for {path.relative_to(render_dir)}")
+                      continue
+                  checked[language] += 1
+                  for finding in findings:
+                      fail(f"{language} syntax: {path.relative_to(render_dir)}: {finding}")
               elif path.suffix == ".py":
                   checked["python"] += 1
                   try:
