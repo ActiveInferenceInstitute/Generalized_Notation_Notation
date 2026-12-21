@@ -19,11 +19,13 @@ Pure Python — no Julia, no GPU, zero skips.
 
 from __future__ import annotations
 
+import ast
 import importlib.util
 import json
 import os
 import subprocess
 import sys
+from copy import deepcopy
 from pathlib import Path
 from typing import Any
 
@@ -35,6 +37,7 @@ from gnn.extract.pomdp_extractor import (
     extract_pomdp_from_file,
 )
 from gnn.render.jax import render_gnn_to_jax
+from gnn.render.pomdp_contract import build_canonical_pomdp_spec
 from gnn.render.pomdp_processor import (
     _factor_action_counts,
     _is_kronecker_factorized_spec,
@@ -70,15 +73,19 @@ def _load_module(name: str, relative_path: Path) -> Any:
             sys.path.remove(scripts_dir)
 
 
-def _factorized_spec(factor_sizes: list[int], t: int = 10) -> dict[str, Any]:
-    """Parse a generated factorized GNN file into a canonical renderer spec."""
+def _factorized_space(factor_sizes: list[int], t: int = 10) -> Any:
+    """Extract the generator's original per-factor matrices before composition."""
     generator = _load_module(
         "pymdp_spec_generator",
         PROJECT_ROOT / "scripts" / "pymdp_spec_generator.py",
     )
     content = generator.generate_factorized_gnn_file(factor_sizes, t)
-    pomdp = _require_pomdp(extract_pomdp_from_content(content, strict_validation=True))
-    return pomdp_to_gnn_spec(pomdp)
+    return _require_pomdp(extract_pomdp_from_content(content, strict_validation=True))
+
+
+def _factorized_spec(factor_sizes: list[int], t: int = 10) -> dict[str, Any]:
+    """Parse a generated factorized GNN file into a canonical renderer spec."""
+    return pomdp_to_gnn_spec(_factorized_space(factor_sizes, t))
 
 
 def _col_norm(matrix: np.ndarray) -> np.ndarray:
@@ -87,51 +94,38 @@ def _col_norm(matrix: np.ndarray) -> np.ndarray:
     return out
 
 
-def _canonical_b(raw: Any, num_actions: int) -> np.ndarray:
-    """Mirror the processor's per-factor B canonicalisation."""
-    tensor = np.asarray(raw, dtype=np.float64)
-    if tensor.ndim == 2:
-        tensor = tensor[:, :, np.newaxis]
-    elif (
-        tensor.ndim == 3
-        and tensor.shape[0] == num_actions
-        and tensor.shape[1] == tensor.shape[2]
-    ):
-        tensor = tensor.transpose(2, 1, 0)
-    elif (
-        tensor.ndim == 3 and tensor.shape[0] == 1 and tensor.shape[1] == tensor.shape[2]
-    ):
-        tensor = tensor.transpose(2, 1, 0)
-    for action in range(tensor.shape[2]):
-        tensor[:, :, action] = _col_norm(tensor[:, :, action])
-    return tensor
+def _generator_b(raw: Any) -> np.ndarray:
+    """The scaling generator writes rows of next states for each action."""
+    tensor = np.asarray(raw, dtype=np.float64).transpose(2, 1, 0)
+    return tensor / tensor.sum(axis=0, keepdims=True)
+
+
+def _embedded_factors(script: str) -> dict[str, Any]:
+    """Read only constructor literals, leaving the generated code unexecuted."""
+    (constructor,) = (
+        node
+        for node in ast.walk(ast.parse(script))
+        if isinstance(node, ast.Call)
+        and isinstance(node.func, ast.Name)
+        and node.func.id == "FactorizedPOMDP"
+    )
+    return {
+        kw.arg: ast.literal_eval(kw.value)
+        for kw in constructor.keywords
+        if kw.arg in {"A", "B", "C", "D"}
+    }
 
 
 class TestKroneckerDetection:
     """Spec-level detection of Kronecker-factorized (independent-action) models."""
 
     def test_factorized_spec_detected(self) -> None:
-        pomdp = _require_pomdp(
-            extract_pomdp_from_content(
-                _load_module(
-                    "pymdp_spec_generator",
-                    PROJECT_ROOT / "scripts" / "pymdp_spec_generator.py",
-                ).generate_factorized_gnn_file([3, 4], 10),
-                strict_validation=True,
-            )
-        )
+        pomdp = _factorized_space([3, 4])
         assert _is_kronecker_factorized_spec(pomdp) is True
 
-    def test_multi_agent_spec_not_detected(self) -> None:
-        pomdp = _require_pomdp(
-            extract_pomdp_from_file(SWARM_FILE, strict_validation=True)
-        )
-        assert _is_kronecker_factorized_spec(pomdp) is False
-
-    def test_flat_spec_not_detected(self) -> None:
-        pomdp = _require_pomdp(
-            extract_pomdp_from_file(FLAT_FILE, strict_validation=True)
-        )
+    @pytest.mark.parametrize("source", [SWARM_FILE, FLAT_FILE])
+    def test_non_kronecker_spec_not_detected(self, source: Path) -> None:
+        pomdp = _require_pomdp(extract_pomdp_from_file(source, strict_validation=True))
         assert _is_kronecker_factorized_spec(pomdp) is False
 
 
@@ -151,35 +145,19 @@ class TestProcessorComposition:
         assert spec["matrix_provenance"]["B"]["factor_action_counts"] == [3, 4]
 
     def test_joint_A_is_kronecker_product(self) -> None:
-        spec = _factorized_spec([3, 4], 10)
-        pomdp = _require_pomdp(
-            extract_pomdp_from_content(
-                _load_module(
-                    "pymdp_spec_generator",
-                    PROJECT_ROOT / "scripts" / "pymdp_spec_generator.py",
-                ).generate_factorized_gnn_file([3, 4], 10),
-                strict_validation=True,
-            )
-        )
+        pomdp = _factorized_space([3, 4])
+        spec = pomdp_to_gnn_spec(pomdp)
         a0 = np.asarray(pomdp.matrices["A_f0"])
         a1 = np.asarray(pomdp.matrices["A_f1"])
         got = np.asarray(spec["initialparameterization"]["A"])
         assert np.allclose(_col_norm(got), _col_norm(np.kron(a0, a1)), atol=1e-10)
 
     def test_joint_B_is_exact_composition(self) -> None:
-        spec = _factorized_spec([3, 4], 10)
-        pomdp = _require_pomdp(
-            extract_pomdp_from_content(
-                _load_module(
-                    "pymdp_spec_generator",
-                    PROJECT_ROOT / "scripts" / "pymdp_spec_generator.py",
-                ).generate_factorized_gnn_file([3, 4], 10),
-                strict_validation=True,
-            )
-        )
+        pomdp = _factorized_space([3, 4])
+        spec = pomdp_to_gnn_spec(pomdp)
         matrices = pomdp.matrices
-        b0 = _canonical_b(matrices["B_f0"], 3)
-        b1 = _canonical_b(matrices["B_f1"], 4)
+        b0 = _generator_b(matrices["B_f0"])
+        b1 = _generator_b(matrices["B_f1"])
         got = np.asarray(spec["initialparameterization"]["B"])
         for action in range(12):
             a0i = action % 3
@@ -194,11 +172,7 @@ class TestProcessorComposition:
                         f"!= {expected}"
                     )
 
-    def test_joint_B_columns_normalised(self) -> None:
-        spec = _factorized_spec([3, 4], 10)
-        b = np.asarray(spec["initialparameterization"]["B"])
-        for action in range(b.shape[2]):
-            assert np.allclose(b[:, :, action].sum(axis=0), 1.0)
+        np.testing.assert_allclose(got.sum(axis=0), 1.0)
 
     def test_swarm_composition_unchanged(self) -> None:
         pomdp = _require_pomdp(
@@ -213,10 +187,18 @@ class TestProcessorComposition:
 class TestRenderRouting:
     """Step 11 JAX renderer routing for factorized specs."""
 
+    @pytest.mark.parametrize("passive", [False, True])
     def test_factorized_spec_routes_to_factorized_generator(
-        self, tmp_path: Path
+        self, tmp_path: Path, passive: bool
     ) -> None:
-        spec = _factorized_spec([3, 4], 10)
+        space = _factorized_space([3, 4])
+        expected = [_generator_b(space.matrices[f"B_f{i}"]) for i in range(2)]
+        if passive:
+            # Passive dynamics need one action slice, even when the other
+            # factor has four actions.
+            space.matrices["B_f0"] = expected[0][:, :, 0].tolist()
+            expected[0] = expected[0][:, :, :1]
+        spec = pomdp_to_gnn_spec(space)
         output = tmp_path / "kronecker_model_jax.py"
         success, message, artifacts = render_gnn_to_jax(spec, output)
         assert success, message
@@ -226,6 +208,103 @@ class TestRenderRouting:
         assert "jax_kronecker_factorized_v1" in script
         assert "GNN_OUTPUT_DIR" in script
         assert "FactorizedPOMDP" in script
+        emitted = _embedded_factors(script)
+        for index, transition in enumerate(expected):
+            np.testing.assert_allclose(
+                emitted["B"][index], transition, rtol=0, atol=1e-15
+            )
+            for name in ("A", "C", "D"):
+                assert emitted[name][index] == space.matrices[f"{name}_f{index}"]
+
+    @pytest.mark.parametrize(
+        "order,axes",
+        [
+            ("next_state_previous_state_action", (0, 1, 2)),
+            ("action_next_state_previous_state", (2, 0, 1)),
+            ("action_previous_state_next_state", (2, 1, 0)),
+        ],
+    )
+    @pytest.mark.parametrize(
+        "override",
+        [None, "b_tensor_order_f1", "B_tensor_order_f1", "transition_tensor_order_f1"],
+    )
+    @pytest.mark.parametrize("size", [2, 3], ids=["switches", "all_axes_stochastic"])
+    def test_retained_transitions_reach_sparse_and_joint_models(
+        self,
+        tmp_path: Path,
+        order: str,
+        axes: tuple[int, int, int],
+        override: str | None,
+        size: int,
+    ) -> None:
+        # Equal-sized axes hide a transpose. Each expected column is P(next | previous, action).
+        if size == 2:
+            expected = [
+                np.array([[[0.75, 0.35], [0.15, 0.9]], [[0.25, 0.65], [0.85, 0.1]]]),
+                np.array([[[0.25, 0.8], [0.65, 0.3]], [[0.75, 0.2], [0.35, 0.7]]]),
+            ]
+        else:
+            # Even probability sums cannot identify the correct event axis here.
+            n, p, a = np.indices((3, 3, 3))
+            probabilities = np.array([0.125, 0.25, 0.625])
+            expected = [probabilities[(n + i * p + 2 * a) % 3] for i in (1, 2)]
+        space = _factorized_space([size, size])
+        space.model_parameters["b_tensor_order"] = order
+        if override:
+            space.model_parameters[override] = "next_state_previous_state_action"
+        for i, tensor in enumerate(expected):
+            stored = tensor if override and i == 1 else tensor.transpose(axes)
+            space.matrices[f"B_f{i}"] = stored.tolist()
+        space.initial_parameterization.update(space.matrices)
+
+        joint = pomdp_to_gnn_spec(space)
+        for action in range(size**2):
+            np.testing.assert_allclose(
+                np.asarray(joint["initialparameterization"]["B"])[:, :, action],
+                np.kron(
+                    expected[0][:, :, action % size], expected[1][:, :, action // size]
+                ),
+                rtol=0,
+                atol=1e-15,
+            )
+        for spec in (
+            pomdp_to_gnn_spec(space, preserve_discrete_structure=True),
+            joint,
+            build_canonical_pomdp_spec(joint),
+        ):
+            before = deepcopy(spec)
+            output = tmp_path / "switches.py"
+            success, message, artifacts = render_gnn_to_jax(spec, output)
+            assert success and artifacts == [str(output)], message
+            assert spec == before
+            emitted = _embedded_factors(output.read_text())
+            np.testing.assert_array_equal(emitted["B"], expected)
+            for name in ("A", "C", "D"):
+                assert emitted[name] == [
+                    space.matrices[f"{name}_f{i}"] for i in range(2)
+                ]
+
+    @pytest.mark.parametrize(
+        "key,value,expected",
+        [
+            ("B_f0", [[[0.5, 0.4], [0.3, 0.2]]] * 2, "mass"),
+            ("B_f0", [[1.2, 0.3], [-0.2, 0.7]], "nonnegative"),
+            ("B_f0", [[True, False], [False, True]], "numeric"),
+            ("A_f1", [[0.5, 0.6], [0.4, 0.4]], "mass"),
+            ("C_f1", [0.0, float("inf")], "finite"),
+            ("D_f1", [0.7, 0.7], "mass"),
+            ("D_f2", [0.1, 0.9], "missing matrices"),
+        ],
+    )
+    def test_invalid_retained_factor_fails_before_write(
+        self, tmp_path: Path, key: str, value: Any, expected: str
+    ) -> None:
+        spec = _factorized_spec([2, 2])
+        spec["structured_pomdp"]["matrices"][key] = value
+        target = tmp_path / "invalid.py"
+        ok, reason, files = render_gnn_to_jax(spec, target)
+        assert not ok and not files and not target.exists()
+        assert expected in reason
 
     def test_flat_spec_keeps_general_generator(self, tmp_path: Path) -> None:
         pomdp = _require_pomdp(

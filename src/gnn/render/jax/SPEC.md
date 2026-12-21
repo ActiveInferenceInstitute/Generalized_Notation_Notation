@@ -28,11 +28,15 @@ Specs declaring per-factor matrices (`A_fN`/`B_fN`/`C_fN`/`D_fN` in
 `structured_pomdp.matrices`, >= 2 factors) are detected by
 `jax_renderer._is_factorized_spec` and routed to
 `render_gnn_to_jax_factorized` even when `render_gnn_to_jax` is called
-directly. The emitted script embeds the canonicalized per-factor matrices
-(action-major B transposed to `(next, previous, action)` and
-column-normalized, mirroring `POMDPRenderProcessor._canonicalise_factored_B`)
-and drives `execute.jax.kronecker_factorized.run_factorized_active_inference`
-— the joint state space (`prod(factor_sizes)`) is reported in the results but
+directly. Each transition is embedded as `B_fN[next, previous, action]`.
+The renderer resolves each factor's declared order and retained source
+layout before using the global default. This matters when the number of
+actions equals the number of states. It checks the probability mass over
+next states for every previous state and action. Passive factors receive a
+singleton action axis.
+
+The script calls `execute.jax.kronecker_factorized.run_factorized_active_inference`.
+The joint state space (`prod(factor_sizes)`) is reported in the results but
 never allocated. The script resolves the repository root via
 `GNN_PROJECT_ROOT` (or upward walk), writes
 `simulation_results.json` with schema `jax_kronecker_factorized_v1` under
