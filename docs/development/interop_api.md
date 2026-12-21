@@ -172,6 +172,22 @@ for missing matrices, a planning horizon or an execution contract. `gnn
 capabilities --json` prints the same document in the CLI envelope. Importing
 the module loads no renderer, no parser and no NumPy.
 
+Use the kind query to narrow a selection, then check the
+[model's render result](../../src/gnn/render/README.md#current-render-receipts).
+For example, two flat models can differ only in their likelihood matrix.
+THRML admits the kind but [refuses structural zeros](../../src/gnn/render/README.md#model-kinds).
+A strict Step 11 invocation can exit 0 with only unsupported pairs. Require
+a successful result and a verified artifact for the source and framework
+you need.
+
+The [installed command](../../src/gnn/cli/README.md#installed-commands)
+inventory comes from distribution metadata in the current environment.
+[Section diagnostics](../../src/gnn/schema/SPEC.md#components) run through
+callbacks registered in the current process. A
+[registered extension section](../../src/gnn/schemas/extension_registry.py)
+requires a reviewed registry change. None of these mechanisms registers a
+Step 11 renderer.
+
 ## Reader install profile
 
 A consumer that only reads models needs PyYAML and defusedxml, not the

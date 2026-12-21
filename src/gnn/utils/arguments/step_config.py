@@ -300,7 +300,7 @@ class StepConfiguration:
                 "required_args": ["target_dir", "output_dir"],
                 "optional_args": ["recursive", "verbose"],
                 "defaults": {"recursive": True, "verbose": False},
-                "description": "API Gateway & Plugin System",
+                "description": "Dependency graphs, cross-reference checks and parameter sweep analysis",
             },
             "18_security": {
                 "critical": False,

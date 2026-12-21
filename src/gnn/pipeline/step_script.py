@@ -58,21 +58,15 @@ def _create_fallback_parser(
         from gnn.utils.arguments.arg_parsing import ArgumentParser
         from gnn.utils.arguments.step_config import StepConfiguration
 
-        config_key = (
-            step_name.replace(".py", "")
-            if step_name and step_name.endswith(".py")
-            else step_name
-        )
-        config = StepConfiguration.get_step_config(config_key or "")
+        config_key = (step_name or "").removesuffix(".py")
+        config = StepConfiguration.get_step_config(config_key)
         step_defaults = config.get("defaults", {})
         for arg_name in config.get("required_args", []) + config.get(
             "optional_args", []
         ):
-            arg_def = ArgumentParser.ARGUMENT_DEFINITIONS.get(arg_name)
-            if not arg_def:
+            if arg_name not in ArgumentParser.ARGUMENT_DEFINITIONS:
                 continue
-            if arg_name in step_defaults:
-                arg_def = arg_def.with_default(step_defaults[arg_name])
+            arg_def = ArgumentParser._step_argument(config_key, arg_name, step_defaults)
             arg_def.add_to_parser(parser)
             added_args.add(arg_name)
     except Exception as exc:
