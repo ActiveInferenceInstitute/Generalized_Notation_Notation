@@ -1,12 +1,14 @@
 """Interface guardrails for step arguments and dependency closure."""
 
 import logging
+import re
 import sys
 from pathlib import Path
 from typing import Any, cast
 
 import pytest
 
+from gnn.frameworks import ALL_FRAMEWORKS, RENDER_FRAMEWORKS
 from gnn.pipeline.step_dependencies import (
     resolve_step_dependencies,
 )
@@ -18,6 +20,7 @@ from gnn.utils.arguments.arg_parsing import (
     ArgumentParser,
     audit_step_contracts,
     build_step_command_args,
+    get_pipeline_step_info,
 )
 from gnn.utils.arguments.pipeline_arguments import (
     DEFAULT_ONTOLOGY_TERMS_FILE,
@@ -59,6 +62,26 @@ def test_step_specific_arguments_are_exposed() -> None:
     assert step9.viz_type == "network"
     assert step9.interactive is False
     assert step9.export_formats == ["html", "json"]
+
+    for script, names in (
+        ("11_render.py", RENDER_FRAMEWORKS),
+        ("12_execute.py", ALL_FRAMEWORKS),
+    ):
+        for parser in (
+            ArgumentParser.create_step_parser(script),
+            _create_fallback_parser("recovery", {}, script),
+        ):
+            help_text = " ".join(parser.format_help().split())
+            assert ", ".join(names) in help_text
+            assert bool(re.search(r"\blean\b", help_text.lower())) == (
+                script == "12_execute.py"
+            )
+            assert parser.parse_args([]).frameworks == "all"
+            assert parser.parse_args(["--frameworks", "lite"]).frameworks == "lite"
+
+    main_help = " ".join(ArgumentParser.create_main_parser().format_help().split())
+    assert ", ".join(ALL_FRAMEWORKS) in main_help
+    assert "Lean is execution only" in main_help
 
     step22 = ArgumentParser.parse_step_arguments(
         "22_gui.py",
@@ -177,6 +200,9 @@ def test_step_specific_defaults_are_preserved() -> None:
 
 def test_registered_step_contract_audit_is_clean() -> None:
     assert audit_step_contracts(sys.executable, Path("src/gnn")) == []
+    description = get_pipeline_step_info()["17_integration"]["description"].lower()
+    assert "dependency" in description and "reference" in description
+    assert "plugin" not in description
 
 
 def test_exit_code_contract_docs_use_canonical_wording() -> None:

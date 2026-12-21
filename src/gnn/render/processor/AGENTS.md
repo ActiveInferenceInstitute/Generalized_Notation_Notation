@@ -26,12 +26,9 @@ processor/
 └── rendering.py  # Single-spec dispatch: render_gnn_spec target routing and continuous-model routing via _render_continuous_target
 ```
 
-No MCP tools are defined in this package; the renderer MCP surface lives in the
-parent module ([../AGENTS.md](../AGENTS.md), `src/gnn/render/mcp.py`), which routes
-single-framework requests through `render.processor.render_gnn_spec`
-(mcp.py). Sub-package docs: [README](README.md) (usage overview) and
-this AGENTS.md (maintenance contract); the parent [README](../README.md)
-covers module-wide usage.
+The parent [MCP guide](../AGENTS.md#tools-registered) covers registration
+and tool names. See the [package overview](README.md) and the
+[caller guide](../README.md#current-render-receipts) for result handling.
 
 ## Module Map
 
@@ -86,8 +83,10 @@ split:
   `get_available_renderers` / `render_gnn_spec` from `.render.processor`, and
   `src/gnn/__init__.py` maps both names to `render.processor` in the
   lazy-import module map.
-- Parent MCP surface: `src/gnn/render/mcp.py` documents routing
-  single-framework requests through `render.processor.render_gnn_spec`.
+- [Renderer MCP](../mcp.py) calls `process_render` for the directory tool and
+  for `render_gnn_to_format`. The latter pins one file and framework and
+  requires a current primary artifact. `render_spec_to_format` calls
+  `render_gnn_spec` directly and returns that target's outputs.
 - Shared helpers: `src/gnn/render/naming.py` names `render.processor` (with
   `render.pomdp_processor`) as the consumer of the single-source
   `safe_output_stem`.

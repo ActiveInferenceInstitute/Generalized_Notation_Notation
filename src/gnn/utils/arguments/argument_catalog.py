@@ -8,9 +8,20 @@ import argparse
 from pathlib import Path
 from types import MappingProxyType
 
-from gnn.frameworks import ALL_FRAMEWORKS
+from gnn.frameworks import ALL_FRAMEWORKS, RENDER_FRAMEWORKS
 
 from .arg_definitions import ArgumentDefinition
+
+STEP_FRAMEWORK_HELP = MappingProxyType(
+    {
+        "11_render": "Render with all (maintained preset), lite, or comma-separated names ("
+        + ", ".join(RENDER_FRAMEWORKS)
+        + ")",
+        "12_execute": "Execute with all (maintained preset plus Lean), lite, or comma-separated names ("
+        + ", ".join(ALL_FRAMEWORKS)
+        + ")",
+    }
+)
 
 ARGUMENT_DEFINITIONS = MappingProxyType(
     {
@@ -223,15 +234,14 @@ ARGUMENT_DEFINITIONS = MappingProxyType(
             arg_type=str,
             default="all",
             help_text=(
-                "Frameworks to execute/render (all, lite, or comma-separated list: "
-                + ", ".join(ALL_FRAMEWORKS)
-                + ")"
+                "Pipeline frameworks (all, lite, or comma-separated names). "
+                "Lean is execution only. Choose from " + ", ".join(ALL_FRAMEWORKS)
             ),
         ),
         "strict_framework_success": ArgumentDefinition(
             flag="--strict-framework-success",
             action="store_true",
-            help_text="Render step: fail if any requested framework render fails",
+            help_text="Require all attempted renders to succeed. Unsupported pairs are reported separately.",
         ),
         "render_output_dir": ArgumentDefinition(
             flag="--render-output-dir",
