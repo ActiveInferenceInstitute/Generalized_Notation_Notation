@@ -170,6 +170,12 @@ the loaded libraries. Look in `rxinfer-native.log`, `gridworld-julia.log`
 or `toolchains.txt` for the results. Render acceptance checks syntax
 without installing the model environments.
 
+The distribution check covers the four bundled libraries. For direct
+numerical work without graphics, the [inference-only project](../../src/gnn/execute/rxinfer/inference/README.md)
+runs the same model tests without Qt or FFmpeg. Step 12 and the trajectory
+example still use their plotting environments. [Issue 487](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/issues/487)
+tracks the remaining dependency review for those environments.
+
 Gridworld warms actual Julia imports before the bounded readiness probes. Its
 explicit LLM profile uses `gemma3:1b`, 8,192 context tokens, seed 42,
 4,096 output tokens, 180-second requests and a 600-second total budget. The
