@@ -460,11 +460,14 @@ GNN Parsing → Model Validation → Framework Selection → Code Generation →
 - `tests/render/test_jax_renderer.py` / `test_render_stan.py` / `test_continuous_renderers.py` - Framework-specific behavior
 
 ### Test Coverage
-Measure on demand:
+
+Follow the [renderer setup](../../../tests/render/README.md#reproduce-the-renderer-tests)
+for Julia and RxInfer. The suite includes
+[selection and MCP tests](../../../tests/render/test_render_entrypoint_admission_410.py)
+and reports optional runtime skips.
 
 ```bash
-uv run --extra dev python -m pytest tests/test_render*.py \
-    --cov=src/gnn/render --cov-report=term-missing
+uv run --locked --extra dev --extra torch python -m pytest tests/render/ -q -rs
 ```
 
 ### Key Test Scenarios
