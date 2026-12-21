@@ -90,6 +90,12 @@ The ordinary test matrix owns the PyMDP contract, discrete-model and matrix
 visualization suites. Quality does not rerun these three files: `pytest (3.12)`
 and the other `test` legs already run them in the complete ordinary suite.
 
+Keep the Julia setup version in RxInfer, GridWorld and render acceptance
+aligned with all four manifests. Run the [distribution check](../check_julia_runtime.jl)
+with the standard library alone immediately after setup. Preserve the log
+even when the check fails. The [workflow regression](../../tests/execute/test_julia_project_hygiene.py)
+also checks the versioned cache names.
+
 Gridworld warms actual Julia imports before the bounded readiness probes. Its
 explicit LLM profile uses `gemma3:1b`, 8,192 context tokens, seed 42,
 4,096 output tokens, 180-second requests and a 600-second total budget. The
