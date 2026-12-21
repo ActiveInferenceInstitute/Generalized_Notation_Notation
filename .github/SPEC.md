@@ -12,8 +12,10 @@ The integration includes YAML configuration, documentation and standard-library 
 `release_gate.py` collects exact-source workflow and job status.
 `fep_paired_runtime.py` validates paired runtime inputs. Their adjacent tests cover
 the Python contracts. [The Julia check](check_julia_runtime.jl) compares the
-runtime with three committed manifests and records versions and digests of
-four loaded libraries in the [RxInfer workflow](workflows/rxinfer.yml).
+runtime with four committed manifests and records versions and digests of
+four loaded libraries in the [RxInfer](workflows/rxinfer.yml),
+[GridWorld](workflows/gridworld.yml) and [render acceptance](workflows/render-acceptance.yml)
+workflows.
 
 [README.md](README.md) is the GitHub repository landing page. Its generated
 [overview artwork](gnn-overview-2026-10-21.png) and

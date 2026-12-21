@@ -52,9 +52,10 @@ dependencies already in `dev`.
 
 The joint Gaussian tests check the exact Julia version selected by the
 [RxInfer workflow](../../.github/workflows/rxinfer.yml). Put the official
-Julia **1.13.5** distribution on `PATH`. The separate
-[renderer acceptance](../../.github/workflows/render-acceptance.yml)
-uses Julia 1.13.2 for syntax checks.
+Julia **1.13.5** distribution on `PATH`. [GridWorld](../../.github/workflows/gridworld.yml)
+and [renderer acceptance](../../.github/workflows/render-acceptance.yml)
+check the same distribution. Renderer acceptance uses Julia for syntax
+checks without instantiating a model project.
 
 The [runtime check](../../.github/check_julia_runtime.jl) compares Julia and
 its bundled package identities with both RxInfer projects, ActiveInference.jl
