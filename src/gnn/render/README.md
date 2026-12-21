@@ -21,13 +21,26 @@ Scientific/model-kind and allocation constraints remain with the native adapter.
 Unsupported Gaussian/categorical or composed model semantics return explicit
 refusals rather than substituting another model or uncertainty family.
 
-Step 11 framework choices derive from `framework_registry.py`; `render_gnn_spec`
-also preserves the distinct `jax_pomdp` and `discopy_combined` generator targets.
-Direct DisCoPy `matrix_permutations` require the Step 11 interface. Renderer
-registration permits code generation and does not prove an installed native
-runtime; MCP discovery labels that scope and leaves native readiness unknown.
-MCP `render_gnn_to_format` renders exactly one requested framework and lists only
-the primary current artifact verified by its receipt, excluding inherited files.
+Use `gnn capabilities --json` to inspect `data.framework_sets`. Step 11 and
+`gnn render --framework` take names from `render`. Lean belongs to
+`execution_only` and has no Step 11 renderer. The
+[registry](framework_registry.py) describes code generation. A particular
+model can still be refused, and running generated code requires a separate
+runtime check.
+
+| Interface | Selection | What to check |
+|---|---|---|
+| Step 11 or Python `process_render` | Directory of inputs and a preset or explicit names | [Current render receipts](#current-render-receipts) for each source and framework |
+| MCP `process_render` | Directory and default preset | `success`, `skipped` and the receipt in `output_directory` |
+| `gnn render` or MCP `render_gnn_to_format` | One file and one renderer (default `pymdp`) | The requested primary artifact. Without one, the CLI exits 1 and MCP reports `success: false`. |
+| `POST /api/v1/render` | One repository-local file and a required framework | Check `artifact` on success. A completed render without a supported artifact returns HTTP 400. |
+| Python `render_gnn_spec` or MCP `render_spec_to_format` | One spec or source file and one direct target | Python returns `(success, message, files)`. MCP returns `success`, `message` and `output_files` for the render result. Check `error` on invocation failure. |
+
+The direct interface also accepts `jax_pomdp` and `discopy_combined`. Use
+`rxinfer` for Julia output. The retired `rxinfer_toml` target is rejected.
+DisCoPy `matrix_permutations` require the Step 11 interface. A direct Stan
+render can return both a Python driver and a Stan program. The single-file
+Step 11 MCP tool returns only the verified primary `.stan` artifact.
 
 Migration from 4.0: replace coerced values with their declared types, remove
 previously ignored option keys, and choose an explicit nonempty framework list.
@@ -43,7 +56,7 @@ If the experiment fixes an action in advance, supply its two-dimensional
 slice and update the declarations explicitly. Marginalizing the action
 can change the [predicted report](../../../docs/downstream/active-inference-power.md).
 
-<!-- 5 of 10 renderers shown; the full renderer set lives in framework_registry.py -->
+<!-- Selected renderers. See framework_registry.py for the full inventory. -->
 ```mermaid
 graph TD
     GNN[GNN File] --> Extract[POMDP Extraction]
@@ -67,7 +80,7 @@ graph TD
 
 ### Framework Rendering Architecture
 
-<!-- 5 of 10 renderers shown; the full renderer set lives in framework_registry.py -->
+<!-- Selected renderers. See framework_registry.py for the full inventory. -->
 
 ```mermaid
 graph TB
@@ -131,8 +144,8 @@ flowchart LR
     end
     
     subgraph "Render Module"
-        Processor[processor.py]
-        POMDPProc[pomdp_processor.py]
+        Processor[processor/pipeline.py]
+        POMDPProc[pomdp_processor/]
         Contract[pomdp_contract.py]
         Generators[generators.py]
     end
@@ -179,9 +192,9 @@ src/gnn/render/
 ├── contracts.py                   # Framework output contract checks for rendered code
 ├── render.py                      # Standalone CLI renderer entry point
 ├── health.py                      # Renderer importability health check
-├── processor.py                   # Main render processor (Step 11 entry)
+├── processor/                     # Step 11 entry point, direct rendering and receipts
 ├── pomdp_contract.py              # Canonical POMDP matrix contract
-├── pomdp_processor.py             # POMDP state space injection into renderers
+├── pomdp_processor/               # POMDP state space injection into renderers
 ├── pomdp_math.py                  # Factored-POMDP math helpers
 ├── matrix_utils.py                # Shared ABCD shape validation
 ├── multi_agent_common.py          # Shared multi-agent detection helpers
@@ -241,7 +254,9 @@ stack.
 
 ## Core Components
 
-### Step 11 entrypoint (`processor.py`)
+<a id="step-11-entrypoint-processorpy"></a>
+
+### Step 11 entrypoint
 
 The pipeline calls:
 
@@ -249,8 +264,24 @@ The pipeline calls:
 
 For POMDP targets, `render_gnn_spec(..., "pymdp" | "rxinfer" | "activeinference_jl", ...)` uses the same canonical renderers as Step 11. The shared contract is `canonical_pomdp_v1`, with B stored as `(next_state, previous_state, action)`.
 
-In POMDP-aware mode, `process_render` delegates per-model/per-framework rendering to `POMDPRenderProcessor` in `pomdp_processor.py`.
-Explicit framework selections such as `"pymdp"` or `"pymdp,jax"` require every requested renderer to succeed for every input file. Use `strict_framework_success=True` to apply that same policy to `"all"` or `"lite"` runs.
+For POMDP inputs, [selection](processor/receipts.py) and
+[dispatch](pomdp_processor/_flow.py) work together.
+
+- Omitting `frameworks`, passing `None` or choosing `"all"` selects the maintained
+  default. Experimental `cpomdp` and `thrml` require explicit names.
+- `"lite"` selects PyMDP, JAX, DisCoPy and bnlearn. Both presets use the
+  [aggregate policy](processor/parsing.py) unless strict checking is enabled.
+- A nonempty list or comma-separated string of distinct renderer names
+  preserves order and enables strict checking. Empty, repeated and unknown
+  names fail selection. Use `--strict-framework-success` on the numbered
+  script or `strict_framework_success=True` in Python to make a preset strict.
+
+Strict checking requires every file and every attempted render to succeed.
+Unsupported pairs do not count as attempts. With attempts, the ordinary
+preset policy can pass when at least 80% of attempts succeed or at least one
+file succeeds. With no attempts, all files must succeed. If no files are
+selected, the step returns `2` (skipped). A refused Step 3 handoff fails the step.
+Check [each pair](#current-render-receipts) even on exit 0.
 
 ### Framework backends
 
@@ -306,7 +337,21 @@ and mixed categorical/Gaussian parameters both receive
 `unsupported-composition`. These receipts are reported under
 `unsupported_framework_renderings`.
 
-The supported framework inventory is defined in `src/gnn/render/framework_registry.py` and consumed by `health.py`, `__init__.py`, `processor.py`, `pomdp_processor.py`, and `mcp.py`.
+The [capability manifest](../../../docs/development/interop_api.md#capability-manifest)
+filters frameworks by model kind. For example, `gnn capabilities --kinds flat --json`
+includes THRML. Consider a two-state switch with two actions and two
+indicator readings. Use initial state prior `D = [0.6, 0.4]`, action prior
+`E = [0.55, 0.45]` and log preferences `C = [0, 0.75]`. The two transition
+matrices, each indexed by next state then previous state, are
+`[[0.87, 0.28], [0.13, 0.72]]` and `[[0.32, 0.14], [0.68, 0.86]]`.
+
+| Likelihood A, indexed by reading then state | Model kind | Step 11 with `--frameworks thrml` |
+|---|---|---|
+| `[[0.9, 0.15], [0.1, 0.85]]` | `flat` | Generates a THRML script |
+| `[[1, 0], [0, 1]]` | `flat` | Reports `unsupported-thrml:` for structural zeros |
+
+Both matrices have unit column sums. The [THRML adapter](thrml/adapter.py)
+also requires positive support. The kind query cannot check that condition.
 
 `RENDER_REFUSED_MODEL_KINDS` in the standard-library leaf `kind_refusals.py`
 lists the model kinds a renderer refuses beyond its declared dimensions: bnlearn admits only flat and
@@ -320,23 +365,31 @@ when they refuse, and `gnn.capabilities` reads it to report admission.
 
 ```python
 from pathlib import Path
-from gnn.render import process_render
+from shutil import copyfile
+from tempfile import TemporaryDirectory
 
-success = process_render(
-    target_dir=Path("input/gnn_files"),
-    output_dir=Path("output/11_render_output"),
-    verbose=True,
-    frameworks="pymdp",
-)
-print("ok" if success else "render completed with issues")
+from gnn.render import find_render_artifact, process_render, render_processing_succeeded
+
+with TemporaryDirectory() as tmp:
+    inputs = Path(tmp) / "inputs"
+    inputs.mkdir()
+    copyfile("input/gnn_files/discrete/two_state_bistable.md", inputs / "model.md")
+    output = Path(tmp) / "render"
+    result = process_render(inputs, output, frameworks=["pymdp"])
+    if render_processing_succeeded(result):
+        artifact = find_render_artifact(output, "pymdp", require_current=True)
+        print(artifact if artifact else "No verified PyMDP artifact")
+    else:
+        print("Skipped" if result == 2 else "Render failed")
 ```
 
 ### Framework-Specific Rendering
 
 ```python
 from pathlib import Path
-from gnn.render import render_gnn_spec
+from gnn import parse_gnn_file, render_gnn_spec
 
+parsed_spec = parse_gnn_file(Path("input/gnn_files/discrete/two_state_bistable.md"))
 success, msg, artifacts = render_gnn_spec(
     gnn_spec=parsed_spec,
     target="pymdp",
@@ -348,16 +401,36 @@ print(success, msg, artifacts)
 ### Multi-Framework Generation
 
 ```python
+import json
 from pathlib import Path
+from tempfile import TemporaryDirectory
+
 from gnn.render import process_render
 
-process_render(
-    target_dir=Path("input/gnn_files"),
-    output_dir=Path("output/11_render_output"),
-    frameworks=["pymdp", "jax", "discopy"],
-    strict_validation=True,
-)
+frameworks = ["pymdp", "jax"]
+with TemporaryDirectory() as tmp:
+    output = Path(tmp)
+    result = process_render(Path("input/gnn_files/basics"), output, frameworks=frameworks)
+    print("Step 11 result", result)
+    receipt = output / "render_processing_summary.json"
+    if not receipt.exists():
+        raise RuntimeError("No current render receipt")
+    summary = json.loads(receipt.read_text())
+    for source, record in summary["file_results"].items():
+        for name in frameworks:
+            pair = record.get("framework_results", {}).get(name)
+            if not pair:
+                print(source, name, record.get("error") or "No result")
+            elif pair.get("unsupported"):
+                print(source, name, "Refused", pair["message"])
+            elif not pair["success"]:
+                print(source, name, "Failed", pair["message"])
+            else:
+                print(source, name, pair["output_files"])
 ```
+
+The loop reports each pair even when the overall result is `False`.
+Check [artifact identities](#current-render-receipts) before using a listed file.
 
 ## Rendering Pipeline
 
@@ -375,35 +448,26 @@ Rendering is driven by:
 
 ### Output Structure
 
-The POMDP-aware render system creates **implementation-specific output subfolders** for organized code generation:
+The numbered script creates `11_render_output` under `--output-dir`.
+Python `process_render` writes directly to its `output_dir`. A successful
+two-framework POMDP render can produce this tree.
 
+```text
+11_render_output/
+├── README.md
+├── render_processing_summary.json
+└── [model_stem]/
+    ├── processing_summary.json
+    ├── pymdp/
+    │   ├── README.md
+    │   └── [model_name]_pymdp.py
+    └── jax/
+        ├── README.md
+        └── [model_name]_jax.py
 ```
-output/11_render_output/
-├── [model_name]/                          # Model-specific directory
-│   ├── pymdp/                            # PyMDP implementation
-│   │   ├── [model_name]_pymdp.py         # Generated simulation script
-│   │   ├── README.md                     # Framework-specific documentation
-│   │   └── processing_summary.json       # Processing details
-│   ├── rxinfer/                          # RxInfer.jl implementation  
-│   │   ├── [model_name]_rxinfer.jl       # Generated Julia script
-│   │   ├── README.md                     # Framework-specific documentation
-│   │   └── processing_summary.json       # Processing details
-│   ├── activeinference_jl/               # ActiveInference.jl implementation
-│   │   ├── [model_name]_activeinference.jl # Generated Julia script
-│   │   ├── README.md                     # Framework-specific documentation
-│   │   └── processing_summary.json       # Processing details
-│   ├── jax/                              # JAX implementation
-│   │   ├── [model_name]_jax.py           # Generated JAX script
-│   │   ├── README.md                     # Framework-specific documentation
-│   │   └── processing_summary.json       # Processing details
-│   ├── discopy/                          # DisCoPy implementation
-│   │   ├── [model_name]_discopy.py       # Generated diagram script
-│   │   ├── README.md                     # Framework-specific documentation
-│   │   └── processing_summary.json       # Processing details
-│   └── processing_summary.json           # Overall model processing summary
-├── README.md                             # Overall processing documentation
-└── render_processing_summary.json        # Complete processing results
-```
+
+Use [the current receipt](#current-render-receipts) to locate files.
+A directory or README can exist without a successful render.
 
 ## POMDP Processing Features
 
@@ -442,7 +506,9 @@ print(f"Observation modalities: {pomdp_space.observation_modalities}")
 print(f"Matrix provenance: {pomdp_space.matrix_provenance}")
 ```
 
-### Modular Injection System (`pomdp_processor.py`)
+<a id="modular-injection-system-pomdp_processorpy"></a>
+
+### Modular Injection System (`pomdp_processor/`)
 
 The processor validates POMDP compatibility and injects state spaces into framework renderers:
 
@@ -457,7 +523,7 @@ The processor validates POMDP compatibility and injects state spaces into framew
 ```python
 from gnn.render.pomdp_processor import process_pomdp_for_frameworks
 
-# Process for all frameworks
+# Process the three named frameworks
 results = process_pomdp_for_frameworks(
     pomdp_space=pomdp_space,
     output_dir="output/11_render_output/",
@@ -465,10 +531,9 @@ results = process_pomdp_for_frameworks(
     strict_validation=True,
 )
 
-# Results include success/failure for each framework
 for framework, result in results["framework_results"].items():
-    status = "✅" if result["success"] else "❌"
-    print(f"{status} {framework}: {result['message']}")
+    status = "rendered" if result["success"] else result.get("status", "failed")
+    print(framework, status, result["message"])
 ```
 
 ### Structured Documentation Generation
@@ -523,58 +588,35 @@ Each framework rendering includes:
 
 ### Rendering Settings
 
-```python
-# Rendering configuration
-config = {
-    "default_framework": "pymdp",  # Default rendering framework
-    "template_enabled": True,  # Enable template-based rendering
-    "validation_enabled": True,  # Enable code validation
-    "documentation_enabled": True,  # Enable documentation generation
-    "testing_enabled": True,  # Enable test generation
-    "optimization_enabled": True,  # Enable code optimization
-}
-```
+Choose Step 11 frameworks using the [selection rules](#step-11-entrypoint).
+For one source, `gnn render --framework pymdp` requests one renderer.
+For a parsed specification, pass one direct target to `render_gnn_spec`.
 
 ### Framework-Specific Settings
 
-Per-framework renderer options (versions, feature toggles, output paths) are declared in `src/gnn/render/framework_registry.py`; consult that registry for the authoritative settings instead of hardcoding them here.
+Check [`render_options_inventory()`](admission.py) before setting
+`backend_options` on `process_render`. Pass `spec_targets=True` for the
+options accepted by `render_gnn_spec`. See the
+[validated options example](AGENTS.md#custom-framework-options).
 
 ## Error Handling
 
 ### Rendering Failures
 
-```python
-# Handle rendering failures gracefully
-try:
-    results = render_gnn_model(content, framework, output_dir)
-except RenderingError as e:
-    logger.error(f"Rendering failed: {e}")
-    # Provide recovery rendering or error reporting
-```
+Check for an invalid selection or invalid options first. These can fail
+before a new receipt exists. Use a fresh output directory for independent
+calls. For a completed run, read the [per-source results](#current-render-receipts).
 
 ### Framework Issues
 
-```python
-# Handle framework-specific issues
-try:
-    renderer = select_renderer(framework)
-    results = renderer.render_model(content, output_dir)
-except FrameworkError as e:
-    logger.warning(f"Framework failed: {e}")
-    # Fall back to alternative framework
-```
+Keep the requested framework and its refusal reason together. A different
+renderer can support different model semantics. To diagnose one pair,
+isolate its input in a directory and request the renderer by name.
 
 ### Template Issues
 
-```python
-# Handle template issues
-try:
-    template = load_template(template_name)
-    results = render_with_template(content, template)
-except TemplateError as e:
-    logger.error(f"Template failed: {e}")
-    # Use default template or error reporting
-```
+For a failed attempt, inspect the pair's `message` and the renderer log.
+Test emitted code separately under the corresponding execution profile.
 
 ## Performance Optimization
 
@@ -603,37 +645,20 @@ except TemplateError as e:
 
 ### Unit Tests
 
-```python
-# Test individual rendering functions
-def test_pymdp_rendering():
-    results = render_gnn_model(test_content, "pymdp", test_dir)
-    assert "main_script" in results
-    assert "config_file" in results
-    assert results["main_script"].exists()
-```
+The [argument tests](../../../tests/utils/test_argument_and_dependency_contracts.py)
+compare renderer and executor help with the framework inventories.
 
 ### Integration Tests
 
-```python
-# Test complete rendering pipeline
-def test_rendering_pipeline():
-    success = process_render(test_dir, output_dir)
-    assert success
-    # Verify rendering outputs
-    rendering_files = list(output_dir.glob("**/*"))
-    assert len(rendering_files) > 0
-```
+The [entrypoint tests](../../../tests/render/test_render_entrypoint_admission_410.py)
+cover selections, typed refusals and current artifacts. The
+[receipt tests](../../../tests/render/test_render_receipt_reliability.py)
+check retries and removed inputs.
 
 ### Framework Tests
 
-```python
-# Test different frameworks
-def test_framework_rendering():
-    frameworks = ["pymdp", "rxinfer", "jax"]
-    for framework in frameworks:
-        results = render_gnn_model(test_content, framework, test_dir)
-        assert results["success"]
-```
+Use the [renderer test guide](../../../tests/render/README.md) to select the
+required runtime and profile for a backend.
 
 ## Dependencies
 
@@ -736,6 +761,38 @@ This module is part of the GeneralizedNotationNotation project. See the main rep
 
 
 ### Current render receipts
+
+Use `render_processing_succeeded(result)` to check the step policy in
+Python. An integer `2` means skipped and is truthy. A Boolean `False`
+means failure even though it compares equal to the integer exit code `0`.
+For POMDP renders, start with `file_results` in the current `render_processing_summary.json`.
+Match the input source and its `source_identity`, then look up the requested
+name in that record's `framework_results`. A missing entry gives no evidence
+of a render. Check the file's `error` and any `handoff_refused` flag first.
+
+| Pair result | Meaning and next check |
+|---|---|
+| `unsupported` is true | The renderer refused the model. Read `message` for the reason. The pair appears in `unsupported_framework_renderings` and contributes to coverage's denominator. |
+| `success` is false without a refusal | An attempt failed. Inspect `failed_framework_renderings` and the pair's message. Successful siblings can still have usable output. |
+| `success` is true | Check `output_files` against `artifact_identities` for this source and framework before using the files. |
+
+`framework_success_rate` uses attempts. `framework_coverage_rate` includes
+refusals as well. Both are percentages. Compare the recorded pairs with
+the pairs you requested, since file-level errors can leave the list empty.
+
+For example, strict Step 11 on a linear-Gaussian model with only PyMDP
+can exit 0 with one successful file, zero attempts, one
+`unsupported-continuous-state:` refusal and no artifact. If JAX renders
+that model alongside the refusal, success is 100% of attempts and coverage
+is 50%. Step 12 can run that one JAX script successfully while retaining the
+PyMDP refusal in `unsupported_render_receipts` in `execution_summary.json`.
+
+For one source, use `find_render_artifact(output, framework, require_current=True)`
+after the call. It checks the receipt's successful pair, path containment,
+file type, allowed suffix and SHA-256 digest. It returns `None` without a
+verified match. The default historical lookup can find older files. For a
+batch, inspect each source record because the helper returns the first
+matching artifact for a framework.
 
 `render_processing_summary.json` replaces the current input scope on each
 invocation and recomputes counts from its file records. Source and generated

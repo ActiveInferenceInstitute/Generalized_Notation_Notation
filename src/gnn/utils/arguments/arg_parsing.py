@@ -9,7 +9,7 @@ import argparse
 import logging
 import re
 import sys
-from dataclasses import fields
+from dataclasses import fields, replace
 from pathlib import Path
 from types import MappingProxyType
 from typing import Any, Dict, List, Mapping, Optional, TypedDict, cast
@@ -18,7 +18,7 @@ from gnn.utils.config_io.config_loader import GNNPipelineConfig, load_config
 from gnn.utils.errors.error_handling import is_critical_pipeline_step
 
 from .arg_definitions import ArgumentDefinition
-from .argument_catalog import ARGUMENT_DEFINITIONS, STEP_ARGUMENTS
+from .argument_catalog import ARGUMENT_DEFINITIONS, STEP_ARGUMENTS, STEP_FRAMEWORK_HELP
 from .pipeline_arguments import PipelineArguments
 from .step_config import StepConfiguration
 
@@ -121,6 +121,18 @@ class ArgumentParser:
         return parser
 
     @classmethod
+    def _step_argument(
+        cls, step: str, name: str, defaults: Mapping[str, Any]
+    ) -> ArgumentDefinition:
+        """Apply step defaults and help without changing the shared catalog."""
+        argument = cls.ARGUMENT_DEFINITIONS[name]
+        if name in defaults:
+            argument = argument.with_default(defaults[name])
+        if name == "frameworks" and step in STEP_FRAMEWORK_HELP:
+            argument = replace(argument, help_text=STEP_FRAMEWORK_HELP[step])
+        return argument
+
+    @classmethod
     def create_step_parser(
         cls, step_name: str, description: Optional[str] = None
     ) -> argparse.ArgumentParser:
@@ -135,9 +147,7 @@ class ArgumentParser:
 
         # Add arguments supported by this step
         supported_args = cls.STEP_ARGUMENTS.get(step_name, [])
-        config_key = (
-            step_name.replace(".py", "") if step_name.endswith(".py") else step_name
-        )
+        config_key = step_name.removesuffix(".py")
         try:
             step_defaults = StepConfiguration.get_step_config(config_key).get(
                 "defaults", {}
@@ -147,20 +157,7 @@ class ArgumentParser:
 
         for arg_name in supported_args:
             if arg_name in cls.ARGUMENT_DEFINITIONS:
-                arg_def = cls.ARGUMENT_DEFINITIONS[arg_name]
-                if arg_name in step_defaults:
-                    arg_def = ArgumentDefinition(
-                        flag=arg_def.flag,
-                        arg_type=arg_def.arg_type,
-                        default=step_defaults[arg_name],
-                        required=arg_def.required,
-                        help_text=arg_def.help_text,
-                        choices=arg_def.choices,
-                        action=arg_def.action,
-                        nargs=arg_def.nargs,
-                        dest=arg_def.dest,
-                        use_suppress=arg_def.use_suppress,
-                    )
+                arg_def = cls._step_argument(config_key, arg_name, step_defaults)
                 arg_def.add_to_parser(parser)
             else:
                 logger.warning(f"Unknown argument '{arg_name}' for step {step_name}")

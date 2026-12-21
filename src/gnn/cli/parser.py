@@ -163,7 +163,7 @@ def build_parser(*, machine_errors: bool = False) -> argparse.ArgumentParser:
         "--frameworks",
         type=_pipeline_frameworks,
         help=(
-            "Render and execute with all, lite, or a comma-separated subset of "
+            "Lean is execution only. Select all, lite, or a comma-separated subset of "
             + ", ".join(ALL_FRAMEWORKS)
         ),
     )
