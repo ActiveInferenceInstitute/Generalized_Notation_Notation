@@ -8,7 +8,7 @@ from typing import TYPE_CHECKING, Any, Dict, List, Optional, Sequence
 
 import numpy as np
 
-from gnn.extract.pomdp_axes import b_shape_orders, stochastic_b_orders
+from gnn.extract.pomdp_axes import b_shape_orders, declared_b_order, stochastic_b_orders
 from gnn.render.pomdp_contract import build_canonical_pomdp_spec, canonicalise_b_matrix
 from gnn.render.pomdp_math import (
     _factor_action_counts,
@@ -353,19 +353,7 @@ class _CanonicalSpecMixin(_POMDPProcessorSupportMixin):
                     factor_actions,
                     agent_matrix=key.startswith("B_agent"),
                     matrix_name=key,
-                    model_parameters={
-                        **(getattr(pomdp_space, "model_parameters", None) or {}),
-                        **(
-                            {
-                                "b_tensor_order": (
-                                    getattr(pomdp_space, "model_parameters", None) or {}
-                                )[f"b_tensor_order_{key[2:]}"]
-                            }
-                            if f"b_tensor_order_{key[2:]}"
-                            in (getattr(pomdp_space, "model_parameters", None) or {})
-                            else {}
-                        ),
-                    },
+                    model_parameters=getattr(pomdp_space, "model_parameters", None),
                 )
             )
             # The structured matrices remain original source values. The
@@ -524,12 +512,9 @@ class _CanonicalSpecMixin(_POMDPProcessorSupportMixin):
         model_parameters: Optional[Dict[str, Any]] = None,
     ) -> tuple[np.ndarray, Dict[str, Any]]:
         """Bind retained source axes to the same strict joint canonicalization."""
-        parameters = dict(model_parameters or {})
+        declared_order = declared_b_order(model_parameters or {}, name=matrix_name)
+        parameters = {"b_tensor_order": declared_order}
         raw = np.asarray(value)
-        declared_order = any(
-            parameters.get(k)
-            for k in ("b_tensor_order", "B_tensor_order", "transition_tensor_order")
-        )
         orientation_resolution = (
             "declared_model_parameter" if declared_order else "shape_inferred"
         )

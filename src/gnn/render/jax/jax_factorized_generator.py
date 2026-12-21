@@ -5,15 +5,16 @@ Kronecker-factorized (MAJ-02) JAX script generation for GNN Step 11.
 Extracted from ``render.jax.jax_renderer``.
 """
 
+import math
 import re
-from typing import (
-    Any,
-    Dict,
-    List,
-    Optional,
-)
+from typing import Any, Dict, List, Optional
 
 import numpy as np
+
+from gnn.render.pomdp_contract import (
+    canonicalise_factor_b,
+    canonicalise_pymdp_likelihood_prior,
+)
 
 from .jax_spec_extract import _jax_model_name
 
@@ -25,67 +26,31 @@ _FACTOR_MATRIX_RE = re.compile(r"^([ABCD])_f(\d+)$")
 def _is_factorized_spec(gnn_spec: Dict[str, Any]) -> bool:
     """True when the spec declares per-factor ``A_fN``/``B_fN`` matrices."""
     matrices = (gnn_spec.get("structured_pomdp") or {}).get("matrices") or {}
-    a_factor_keys = [
-        key
+    letters = [
+        match.group(1)
         for key in matrices
-        if _FACTOR_MATRIX_RE.match(str(key)) and str(key).startswith("A_f")
+        if (match := _FACTOR_MATRIX_RE.match(str(key)))
     ]
-    b_factor_keys = [
-        key
-        for key in matrices
-        if _FACTOR_MATRIX_RE.match(str(key)) and str(key).startswith("B_f")
-    ]
-    return len(a_factor_keys) >= 2 and len(b_factor_keys) >= 2
+    return letters.count("A") >= 2 and letters.count("B") >= 2
 
 
 def _factor_matrix_groups(
     gnn_spec: Dict[str, Any],
-) -> Dict[int, Dict[str, Any]]:
-    """Group per-factor A/B/C/D matrices keyed by factor index."""
+) -> Dict[str, Dict[str, Any]]:
+    """Retain the written factor suffix so order declarations still match."""
     matrices = (gnn_spec.get("structured_pomdp") or {}).get("matrices") or {}
-    groups: Dict[int, Dict[str, Any]] = {}
+    groups: Dict[str, Dict[str, Any]] = {}
     for key, value in matrices.items():
         match = _FACTOR_MATRIX_RE.match(str(key))
         if not match:
             continue
-        letter, index = match.group(1), int(match.group(2))
+        letter, index = match.groups()
         groups.setdefault(index, {})[letter] = value
-    return {
-        index: group
-        for index, group in sorted(groups.items())
-        if set(group) >= {"A", "B", "C", "D"}
-    }
-
-
-def _canonicalise_factor_b(value: Any, num_actions: int) -> np.ndarray:
-    """Canonicalise a per-factor B tensor to ``(next, previous, action)``.
-
-    Mirrors ``POMDPRenderProcessor._canonicalise_factored_B``: action-major
-    raw tensors (the generator layout) are transposed and each action slice
-    is column-normalised.
-    """
-    raw = np.asarray(value, dtype=np.float64)
-    if raw.ndim == 2:
-        tensor = raw[:, :, np.newaxis]
-    elif raw.ndim == 3 and raw.shape[0] == num_actions and raw.shape[1] == raw.shape[2]:
-        tensor = raw.transpose(2, 1, 0)
-    elif raw.ndim == 3 and raw.shape[0] == 1 and raw.shape[1] == raw.shape[2]:
-        tensor = raw.transpose(2, 1, 0)
-    elif raw.ndim == 3 and raw.shape[0] == raw.shape[1]:
-        tensor = raw
-    elif raw.ndim == 3:
-        tensor = raw
-    else:
-        raise ValueError(f"B factor must be 2D or 3D, got shape {raw.shape}")
-    tensor = tensor.astype(np.float64, copy=True)
-    for action in range(tensor.shape[2]):
-        column_sums = tensor[:, :, action].sum(axis=0)
-        if np.any(~np.isfinite(column_sums)) or np.any(column_sums <= 0):
-            raise ValueError(
-                f"B factor column has invalid probability mass for action {action}"
-            )
-        tensor[:, :, action] /= column_sums[np.newaxis, :]
-    return tensor
+    for index, group in groups.items():
+        missing = {"A", "B", "C", "D"} - group.keys()
+        if missing:
+            raise ValueError(f"Factor f{index} is missing matrices {sorted(missing)}")
+    return groups
 
 
 def _generate_jax_factorized_code(
@@ -102,14 +67,16 @@ def _generate_jax_factorized_code(
     b_lists: List[Any] = []
     c_lists: List[Any] = []
     d_lists: List[Any] = []
-    for index in sorted(groups):
+    for index in sorted(groups, key=int):
         group = groups[index]
-        b_canonical = _canonicalise_factor_b(
-            group["B"], _factor_action_count(group["B"])
+        # Validate each factor locally and keep the authored A and D decimals.
+        likelihood, preferences, _ = canonicalise_pymdp_likelihood_prior(group, {})
+        b_canonical = canonicalise_factor_b(
+            gnn_spec, f"B_f{index}", num_states=likelihood.shape[1]
         )
         a_lists.append(np.asarray(group["A"], dtype=np.float64).tolist())
         b_lists.append(b_canonical.tolist())
-        c_lists.append(np.asarray(group["C"], dtype=np.float64).flatten().tolist())
+        c_lists.append(preferences.tolist())
         d_lists.append(np.asarray(group["D"], dtype=np.float64).flatten().tolist())
 
     model_params = gnn_spec.get("model_parameters", {}) or {}
@@ -121,9 +88,7 @@ def _generate_jax_factorized_code(
     seed = int((options or {}).get("seed", 42))
     action_precision = float((options or {}).get("action_precision", 4.0))
 
-    joint_size = 1
-    for factor_list in a_lists:
-        joint_size *= len(factor_list[0])
+    joint_size = math.prod(len(factor[0]) for factor in a_lists)
 
     # nosec
     code = f'''#!/usr/bin/env python3
@@ -219,15 +184,3 @@ if __name__ == "__main__":
     sys.exit(main())
 '''
     return code
-
-
-def _factor_action_count(value: Any) -> int:
-    """Per-factor action count from an action-major raw B tensor."""
-    raw = np.asarray(value, dtype=np.float64)
-    if raw.ndim == 2:
-        return 1
-    if raw.ndim == 3 and raw.shape[1] == raw.shape[2]:
-        return max(1, int(raw.shape[0]))
-    if raw.ndim == 3:
-        return max(1, int(raw.shape[-1]))
-    return 1

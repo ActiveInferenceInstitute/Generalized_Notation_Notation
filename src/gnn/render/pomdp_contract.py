@@ -172,7 +172,7 @@ def _declared_b_order(model_parameters: Dict[str, Any]) -> str:
     return declared_b_order(model_parameters)
 
 
-def _pymdp_numeric(value: Any, name: str) -> np.ndarray:
+def numeric_array(value: Any, name: str) -> np.ndarray:
     """Accept numeric inputs without coercing authored booleans or strings."""
     if isinstance(value, np.ndarray) and value.dtype.kind in "iuf":
         return value
@@ -202,7 +202,7 @@ def canonicalise_pymdp_likelihood_prior(
     """Validate categorical observation likelihood, preferences and state prior."""
     _require_state_only_likelihood(model_parameters)
     likelihood = np.asarray(
-        normalise_matrix_columns(_pymdp_numeric(initial["A"], "A"), name="A")
+        normalise_matrix_columns(numeric_array(initial["A"], "A"), name="A")
     )
     observations, states = likelihood.shape
     for key, expected in (
@@ -219,10 +219,10 @@ def canonicalise_pymdp_likelihood_prior(
                 or declared != expected
             ):
                 raise ValueError(f"A shape does not match declared {key}")
-    preferences = _pymdp_numeric(initial["C"], "C").flatten()
+    preferences = numeric_array(initial["C"], "C").flatten()
     if len(preferences) != observations or not np.isfinite(preferences).all():
         raise ValueError(f"C must contain {observations} finite preferences")
-    prior = np.asarray(normalise_vector(_pymdp_numeric(initial["D"], "D"), name="D"))
+    prior = np.asarray(normalise_vector(numeric_array(initial["D"], "D"), name="D"))
     if len(prior) != states:
         raise ValueError(f"D must contain {states} probabilities")
     return likelihood, preferences, prior
@@ -242,7 +242,7 @@ def canonicalise_pymdp_policy_prior(
     """Validate a declared prior against the complete native policy space."""
     if value is None:
         return None
-    prior = np.asarray(normalise_vector(_pymdp_numeric(value, "E"), name="E"))
+    prior = np.asarray(normalise_vector(numeric_array(value, "E"), name="E"))
     remaining = len(prior)
     declared_horizon = 0
     if num_actions > 1:
@@ -267,7 +267,7 @@ def canonicalise_b_matrix(
 ) -> Tuple[List[List[List[float]]], Dict[str, Any]]:
     """Return B as ``(next_state, previous_state, action)``."""
     raw = (
-        _pymdp_numeric(value, "B")
+        numeric_array(value, "B")
         if strict_types
         else np.asarray(value, dtype=np.float64)
     )
@@ -326,6 +326,48 @@ def canonicalise_b_matrix(
             "normalized": bool(not np.array_equal(output, tensor)),
         },
     )
+
+
+def canonicalise_factor_b(
+    spec: Dict[str, Any],
+    key: str,
+    *,
+    num_states: int,
+    num_actions: int | None = None,
+) -> np.ndarray:
+    """Validate a retained transition and return a fresh [next, previous, action] tensor.
+
+    The composed model's global order and action count describe the joint B.
+    Its components retain their own source layouts and, for independent
+    controls, their own action counts. A factor-specific declaration wins over
+    recorded source order, which in turn precedes the global default.
+    """
+    structured = spec["structured_pomdp"]
+    raw = structured["matrices"][key]
+    metadata = (
+        (spec.get("matrix_provenance") or {}).get(key)
+        or (structured.get("matrix_provenance") or {}).get(key)
+        or {}
+    )
+    params = dict(spec.get("model_parameters") or {})
+    source = metadata.get("source_order")
+    if np.ndim(raw) == 3 and source and source != "inferred":
+        params["b_tensor_order"] = source
+    order = declared_b_order(params, name=key)
+    canonical, _ = canonicalise_b_matrix(
+        raw,
+        num_states=num_states,
+        num_actions=num_actions,
+        model_parameters={"b_tensor_order": order},
+        b_provenance=metadata,
+        strict_types=True,
+    )
+    tensor = np.asarray(canonical)
+    if num_actions is not None and tensor.shape[2] != num_actions:
+        raise ValueError(
+            f"{key} must have {num_actions} actions, got {tensor.shape[2]}"
+        )
+    return tensor
 
 
 def _first_int(*values: Any, required: bool = True) -> int:
@@ -429,7 +471,7 @@ def canonicalise_pymdp_phase_transitions(
     provenance: Dict[str, Any] | None = None,
 ) -> tuple[np.ndarray, list[int] | None]:
     """Validate each authored phase and return its canonical tensor and schedule."""
-    raw = _pymdp_numeric(value, key)
+    raw = numeric_array(value, key)
     if raw.ndim not in {2, 3, 4}:
         raise ValueError(f"{key} must be a transition matrix, tensor or phase stack")
     if raw.ndim in {2, 3}:
