@@ -48,9 +48,11 @@ Deterministic checks have one hosted owner: docs/anchors and terminology in
 and documentation path/pattern gates in `local-gates.yml`; Ruff, mypy, public
 contracts and functional MCP tests in `ci.yml` quality. Julia caches
 contain versioned package inputs and compiled code. Each native test still runs.
-The [RxInfer workflow](rxinfer.yml) checks the official Julia distribution
-against all four model manifests and retains the [loaded library evidence](../check_julia_runtime.jl)
-with the inference results.
+The [RxInfer](rxinfer.yml), [GridWorld](gridworld.yml) and
+[render acceptance](render-acceptance.yml) jobs check the official Julia
+distribution against all four manifests and retain the
+[loaded library evidence](../check_julia_runtime.jl). Render acceptance
+uses Julia as a syntax checker and instantiates no model project.
 External 403/429, network and timeout observations are inconclusive, never proof
 that a URL is valid. `--strict` remains available to fail on every finding.
 

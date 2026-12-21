@@ -88,18 +88,21 @@ jobs:
       - name: Install dependencies (dev)
         run: uv sync --frozen --extra dev
 
-      # A real Julia front-end for the emitted `.jl` artifacts. The syntax probe
-      # is base Julia (`Meta.parse`), so no package environment is instantiated
-      # here; the committed execute environments are not part of this check.
+      # Match the native jobs' Julia distribution. The runtime check reads
+      # the manifests using only the standard library. The syntax probe
+      # still uses Meta.parse without instantiating any model project.
       - name: Install Julia
         uses: julia-actions/setup-julia@da908477b5db94c10ffce8cfea9f2b3b9d5db687 # v3.0.3
         with:
-          version: "1.13.2"
+          version: "1.13.5"
 
-      - name: Record the Julia front-end
+      - name: Check and record the Julia front-end
+        env:
+          JULIA_LOAD_PATH: "@stdlib"
         run: |
           set -euo pipefail
           julia --startup-file=no --version 2>&1 | tee "$RUNNER_TEMP/toolchains.txt"
+          julia --startup-file=no --history-file=no .github/check_julia_runtime.jl 2>&1 | tee -a "$RUNNER_TEMP/toolchains.txt"
 
       - name: Provision the pinned stanc3 front-end
         run: |
