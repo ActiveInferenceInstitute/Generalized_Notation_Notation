@@ -33,7 +33,7 @@ Metrics (caps in ``scripts/flag_parity_caps.json``):
 
 - ``phantom_doc_flags``: doc tokens that no registered parser knows. Known
   third-party-CLI mentions in maintained docs (pytest ``--cov``, uv
-  ``--extra``, docker ``--mount``, tool flags in framework guides, ...) make
+  ``--frozen``, docker ``--mount``, tool flags in framework guides, ...) make
   a naive zero-phantom goal wrong today - the ratchet is the honest
   mechanic until those mentions are tightened or the tooling sections move
   to per-tool reference pages.
@@ -302,6 +302,7 @@ def registered_flags() -> set[str]:
         ("scripts/run_cross_framework_reliability.py", None),
         ("scripts/run_exporter_determinism_receipt.py", None),
         ("scripts/run_installed_platform_acceptance.py", None),
+        ("tests/setup/qualify_installed_profile.py", None),
         ("scripts/run_model_family_acceptance.py", None),
         ("scripts/run_semantic_fidelity_gate.py", None),
         ("scripts/run_session_acceptance.py", None),
