@@ -268,6 +268,38 @@ or reorder declarations on the return to Markdown. The tests separately check
 the returned section bodies, allow reordering of variable and parameter lines,
 and require a one-field unit change to affect each route's semantic digest.
 
+### Check a Step 7 export before using the reading
+
+Step 3 serializers and Step 7 exports serve different purposes. A valid
+GraphML or GEXF graph can omit the sensor report. A text summary names the
+section but omits its values. The private consumer refuses all three before
+calculating a posterior. Existing exports and parser defaults are unchanged.
+
+To check the four supported Step 7 representations, use a fresh directory
+containing just the three model files. Run from the repository root.
+
+```sh
+work=$(mktemp -d)
+mkdir "$work/models"
+cp examples/boundary/temperature.md examples/boundary/interval.md examples/boundary/threshold.md "$work/models/"
+uv run --frozen --no-sync python src/gnn/3_gnn.py --target-dir "$work/models" --output-dir "$work/out"
+uv run --frozen --no-sync python src/gnn/7_export.py --target-dir "$work/models" --output-dir "$work/out" --formats json xml pickle dsl
+uv run --frozen --no-sync python examples/boundary/check.py --exports "$work/out/7_export_output"
+```
+
+For each model, `reopen_export` reads the exported sections and parses them
+again as Markdown. It checks the original declarations, uninterpreted fields
+and model semantics before returning a model. The comparison then repeats
+the calculation in both coordinates. A changed unit, missing unknown field
+or different reporting form fails the check.
+
+JSON and the locally generated pickle carry both `extensions` and
+`raw_sections`. Both must agree with the source. The example uses GNN’s
+restricted record loader for its own pickle output. XML carries section
+lines. DSL is already a Markdown document. Only the authored sections feed
+the calculation. This check does not certify every derived field or the
+separate GEO-INFER interchange format.
+
 [Issue 432](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/issues/432)
 tracks the notation decision, wrapper qualification in MESSAGEix and STURM,
 and FEP/Lean inventories. These synthetic data exercise GNN transport and a
