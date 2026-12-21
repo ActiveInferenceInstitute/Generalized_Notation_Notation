@@ -33,8 +33,9 @@ Pipeline orchestration, configuration, and execution utilities.
 - `discovery.py` - Step discovery helpers
 
 ### v3.0.0 Long-Running Orchestration (safe-by-design; no live mutation)
-- `receipt_schemas.py` - published JSON Schemas for the execution summary identity, the
-  manifest index (3.2) and the `gnn.run_replay/v1` receipt; standard library only
+- `receipt_schemas.py` publishes the execution summary identity, manifest
+  index (3.2), `gnn.run_replay/v1` and `gnn.render_processing_summary/v1`
+  schemas and exposes `verify_render_pair`. These readers use the standard library.
 - `durable_streams.py` - `StreamManifest` (file/array, content-checksummed) + `ExecutionTrace`
   integrity & deterministic replay (`validate_stream_manifest`, `trace_integrity`, `replay_trace`)
 - `run_session.py` - resumable `RunSession` manifests: atomic `checkpoint`/`load_session`,

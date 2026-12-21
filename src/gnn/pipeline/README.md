@@ -22,7 +22,8 @@ src/gnn/pipeline/
 ├── verify_pipeline.py            # Pipeline verification
 ├── durable_streams.py            # v3: stream manifests + replayable execution traces
 ├── run_manifest.py               # v3: run manifest index, verification and replay receipts
-├── receipt_schemas.py            # Published JSON Schemas for run receipts (stdlib only)
+├── receipt_schemas.py            # Published receipt schemas and verification API (stdlib only)
+├── _render_receipt.py            # Step 11 outcome, identity and artifact checks
 ├── defaults.py                   # Canonical default paths (stdlib only)
 ├── run_session.py                # v3: resumable run sessions (checkpoint/resume/cleanup)
 ├── container_plan.py             # v3: auditable container plans + static security review
@@ -49,7 +50,9 @@ documents a run leaves behind: `run_summary_identity` (the identity fields of
 `gnn replay --json`). `receipt_schema(name)` loads one from the `gnn.schemas`
 package data and `summary_sha256(summary)` computes the digest the index
 records as `provenance.summary_sha256`. The module imports only the standard
-library; validate with any draft 2020-12 validator.
+library. Validate with any draft 2020-12 validator. The same reader publishes
+`render_processing_summary` and offers [`verify_render_pair`](../render/README.md#verify-one-render)
+for a single Step 11 source and framework.
 
 ### Runtime validation workspace
 

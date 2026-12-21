@@ -7,6 +7,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/). Releases from De
 
 ## [Unreleased]
 
+- Publish the Step 11 `render_processing_summary` schema and add
+  [per-source render verification](src/gnn/render/README.md#verify-one-render).
+  Consumers can discover the new key in `contracts.receipt_schemas`. Existing
+  readers still accept unversioned summaries. Use a fresh render for strict
+  verification.
+
 ## [2026.12.16] - 2026-12-16
 
 - Evaluate finite sensing before a contingent action. Keep repeated outcome

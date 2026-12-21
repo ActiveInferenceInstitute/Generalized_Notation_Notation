@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """Published JSON Schemas for GNN run receipts (standard library only).
 
-A downstream that binds evidence to a GNN run reads three documents from a
-run output directory:
+Consumers can discover the run and Step 11 receipt formats by name:
 
 * the execution summary identity — the identity fields of
   ``00_pipeline_summary/pipeline_execution_summary.json``
@@ -11,7 +10,10 @@ run output directory:
   :data:`MANIFEST_INDEX_SCHEMA_VERSION` (``run_manifest_index``);
 * the replay receipt :data:`RUN_REPLAY_SCHEMA` returned by
   ``gnn.pipeline.run_manifest.replay_run_manifest`` and printed by
-  ``gnn replay --json`` (``run_replay``).
+  ``gnn replay --json`` (``run_replay``);
+* the Step 11 ``render_processing_summary.json`` (``render_processing_summary``).
+  :func:`verify_render_pair` checks the source and every recorded output
+  for a particular framework, run and effective configuration.
 
 The schemas (JSON Schema draft 2020-12) ship as package data in
 ``gnn.schemas``; :func:`receipt_schema` loads one by name. This module and the
@@ -31,14 +33,25 @@ from importlib.resources import files
 from types import MappingProxyType
 from typing import Any, Dict, Mapping
 
+from ._render_receipt import (
+    RENDER_PROCESSING_SUMMARY_SCHEMA,
+    VerifiedRenderPair,
+    render_config_sha256,
+    verify_render_pair,
+)
+
 __all__ = [
     "MANIFEST_INDEX_SCHEMA_VERSION",
     "READABLE_MANIFEST_INDEX_VERSIONS",
     "RECEIPT_SCHEMA_FILES",
+    "RENDER_PROCESSING_SUMMARY_SCHEMA",
     "RUN_REPLAY_SCHEMA",
+    "VerifiedRenderPair",
     "receipt_schema",
     "receipt_schema_ids",
+    "render_config_sha256",
     "summary_sha256",
+    "verify_render_pair",
 ]
 
 #: Identifier carried in the ``schema`` key of every replay receipt.
@@ -56,6 +69,7 @@ RECEIPT_SCHEMA_FILES: Mapping[str, str] = MappingProxyType(
         "run_summary_identity": "run_summary_identity.schema.json",
         "run_manifest_index": "run_manifest_index.schema.json",
         "run_replay": "run_replay.schema.json",
+        "render_processing_summary": "render_processing_summary.schema.json",
     }
 )
 

@@ -16,6 +16,15 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple, Union
 
 from gnn.frameworks import RENDER_FRAMEWORKS
+from gnn.pipeline._render_receipt import (
+    _check_summary,
+    _render_totals,
+    _verified_outcome,
+)
+from gnn.pipeline.receipt_schemas import (
+    RENDER_PROCESSING_SUMMARY_SCHEMA,
+    render_config_sha256,
+)
 from gnn.render.framework_registry import get_lite_frameworks
 
 logger = logging.getLogger(__name__)
@@ -198,20 +207,27 @@ def _write_render_receipt(
             _atomic_render_json(history, prior)
     identity = {
         "run_id": run_id,
-        "config_sha256": hashlib.sha256(
-            json.dumps(configuration, sort_keys=True, default=str).encode()
-        ).hexdigest(),
+        "config_sha256": render_config_sha256(configuration),
     }
     merged: Dict[str, Any] = {}
     from gnn.pipeline.run_context import current_run_context
 
     context = current_run_context()
-    prior_results = prior.get("file_results", {})
     if (
         context is None
+        and "model_selection" not in prior
+        and "run_id" not in prior
         and prior.get("receipt_identity") == identity
-        and isinstance(prior_results, dict)
+        and isinstance(prior.get("configuration"), dict)
+        and render_config_sha256(prior["configuration"]) == identity["config_sha256"]
     ):
+        # Recount before merging. Otherwise a missing pair in a prior receipt
+        # could be silently legitimized by publishing new aggregate counts.
+        try:
+            _check_summary(prior)
+            prior_results = prior["file_results"]
+        except (TypeError, KeyError, AttributeError, ValueError):
+            prior_results = {}
         for source, record in prior_results.items():
             path = Path(source).resolve()
             if path.is_relative_to(target_dir.resolve()) or not isinstance(
@@ -219,19 +235,13 @@ def _write_render_receipt(
             ):
                 continue
             try:
-                artifacts_valid = all(
-                    isinstance(fr, dict)
-                    and all(
-                        artifact == _render_file_identity(Path(artifact["path"]))
-                        for artifact in fr.get("artifact_identities", [])
+                for name, pair in record["framework_results"].items():
+                    _verified_outcome(
+                        pair, output_dir.resolve() / path.stem / name, name
                     )
-                    for fr in record.get("framework_results", {}).values()
-                )
-                if artifacts_valid and record.get(
-                    "source_identity"
-                ) == _render_file_identity(path):
+                if record.get("source_identity") == _render_file_identity(path):
                     merged[str(path)] = record
-            except (OSError, TypeError, KeyError, AttributeError):
+            except (OSError, TypeError, KeyError, AttributeError, ValueError):
                 continue
     for source, record in results.items():
         path = Path(source).resolve()
@@ -264,60 +274,15 @@ def _write_render_receipt(
     if context is not None:
         for source, record in merged.items():
             record.update(model_provenance(Path(source), 11))
-    successful = attempts = rendered = 0
-    unsupported_files = 0
-    failed: List[Dict[str, str]] = []
-    unsupported: List[Dict[str, str]] = []
-    for source, record in merged.items():
-        file_success = bool(record.get("overall_success", record.get("success", False)))
-        successful += file_success
-        if not file_success and record.get("unsupported"):
-            unsupported_files += 1
-        framework_results = record.get("framework_results", {})
-        if not isinstance(framework_results, dict):
-            continue
-        for framework, result in framework_results.items():
-            if not isinstance(result, dict):
-                continue
-            diagnostic = {
-                "file": source,
-                "framework": framework,
-                "message": str(result.get("message", "")),
-            }
-            if result.get("unsupported"):
-                unsupported.append(diagnostic)
-            else:
-                attempts += 1
-                rendered += bool(result.get("success"))
-                if not result.get("success"):
-                    failed.append(diagnostic)
     summary = {
+        "schema": RENDER_PROCESSING_SUMMARY_SCHEMA,
         "timestamp": datetime.now().isoformat(),
         "processing_type": processing_type,
         "receipt_identity": identity,
         "target_directory": str(target_dir.resolve()),
         "configuration": configuration,
         "file_results": merged,
-        "total_files": len(merged),
-        "successful_files": successful,
-        # A refused file is not a failed file: keep the two populations separate so
-        # "failed" always means something was attempted and did not work.
-        "failed_files": len(merged) - successful - unsupported_files,
-        "unsupported_files": unsupported_files,
-        "total_framework_attempts": attempts,
-        "successful_framework_renderings": rendered,
-        # Refusals are counted separately and stay in the denominator, so
-        # corpus coverage can never read as full coverage of the corpus.
-        "total_framework_renderings": attempts + len(unsupported),
-        "unsupported_framework_count": len(unsupported),
-        "framework_success_rate": rendered / attempts * 100 if attempts else 0,
-        "framework_coverage_rate": (
-            rendered / (attempts + len(unsupported)) * 100
-            if attempts + len(unsupported)
-            else 0
-        ),
-        "failed_framework_renderings": failed,
-        "unsupported_framework_renderings": unsupported,
+        **_render_totals(merged),
     }
     if any(
         isinstance(record, dict) and "parsed_input" in record

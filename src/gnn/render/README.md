@@ -790,9 +790,9 @@ PyMDP refusal in `unsupported_render_receipts` in `execution_summary.json`.
 For one source, use `find_render_artifact(output, framework, require_current=True)`
 after the call. It checks the receipt's successful pair, path containment,
 file type, allowed suffix and SHA-256 digest. It returns `None` without a
-verified match. The default historical lookup can find older files. For a
-batch, inspect each source record because the helper returns the first
-matching artifact for a framework.
+verified match. The default historical lookup can find older files. The
+helper returns the first match for a framework. To select a source in a
+batch or check every recorded output, [verify one render](#verify-one-render).
 
 `render_processing_summary.json` replaces the current input scope on each
 invocation and recomputes counts from its file records. Source and generated
@@ -802,8 +802,8 @@ receipts are archived under `history/render-<digest>.json` before atomic
 publication of the replacement.
 
 Pass the same `run_id` keyword or `GNN_RUN_ID` environment value to all folder
-invocations belonging to one run. Only same-run, same-configuration records
-whose source and artifact bytes still match can be carried forward. Standalone
+invocations belonging to one run. Only versioned, same-run, same-configuration
+records whose source and artifact bytes still match can be carried forward. Standalone
 calls without an explicit run ID get a fresh ID. Retrying a scope replaces its
 records, including removed inputs; history never contributes to current counts.
 The framework registry exposes `supports_execution`; bnlearn's is true since
@@ -811,12 +811,67 @@ The framework registry exposes `supports_execution`; bnlearn's is true since
 script path, skipping with an install hint when the `bnlearn` extra is
 absent).
 
-
 `render_gnn_spec` accepts structured parser mappings and
 `GNNInternalRepresentation` objects as well as canonical POMDP mappings.
 Singleton-row or singleton-column `C`, `D`, and `E` vectors are flattened before
 canonical dimension inference; this preserves the two-state/two-policy shape
 of the accepted FepLean symmetric Boolean bridge fixture.
+
+#### Verify one render
+
+`receipt_schema("render_processing_summary")` in
+`gnn.pipeline.receipt_schemas` loads the Draft 2020-12 schema for
+`render_processing_summary.json`. Its marker is
+`gnn.render_processing_summary/v1`. Schema validation checks the document's
+shape. Use `verify_render_pair` to check an original source and the files
+that Step 11 recorded for one framework.
+
+For example, a standalone call to `process_render` with
+`frameworks=["bnlearn", "thrml"]`, an explicit `run_id` and otherwise default
+options enables strict framework success. A consumer can supply that
+configuration independently of the receipt.
+
+```python
+from gnn.pipeline.receipt_schemas import render_config_sha256, verify_render_pair
+
+
+def read_switch(render_dir, source, run_id, receipt_sha256=None):
+    config = {
+        "frameworks": ["bnlearn", "thrml"],
+        "strict_validation": True,
+        "strict_framework_success": True,
+        "verbose": False,
+        "pomdp_processing_available": True,
+        "options": {},
+    }
+    return verify_render_pair(
+        render_dir,
+        source=source,
+        framework="thrml",
+        run_id=run_id,
+        config_sha256=render_config_sha256(config),
+        receipt_sha256=receipt_sha256,
+    )
+```
+
+Pass `Path` objects for the Step 11 output directory and the original source.
+Use the producer's working directory for relative outputs. For a staged
+run retain the selected input copies and use the actual effective options,
+including any backend options. The writer sorts explicit framework names
+and records the maintained default preset as `"all"`.
+
+The result includes `status`, `message` and an ordered tuple of `output_files`.
+`rendered` means all recorded outputs verified, including both Stan files
+when selected. `unsupported` and `failed` have empty tuples. Missing pairs,
+file errors, refused handoffs, ambiguous ownership, unversioned summaries
+and incomplete evidence raise `ValueError`. Older summaries remain readable
+for inspection. Rerender to obtain versioned evidence.
+
+Without `receipt_sha256` the reader trusts the producer's inventory. To
+detect a rewritten inventory, supply the digest of the original summary's
+raw bytes from [independent run evidence](../../../docs/development/durable-runs.md).
+Computing it from the summary under review cannot establish that guarantee.
+Verification neither executes the files nor establishes backend availability.
 
 ### Public continuous-model dispatch
 

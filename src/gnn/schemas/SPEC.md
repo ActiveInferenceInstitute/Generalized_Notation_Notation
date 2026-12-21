@@ -15,6 +15,7 @@ Schema **source files** for validating or describing serialized GNN models:
 | `run_summary_identity.schema.json` | JSON Schema 2020-12: run execution summary identity |
 | `run_manifest_index.schema.json` | JSON Schema 2020-12: run manifest index 3.2 |
 | `run_replay.schema.json` | JSON Schema 2020-12: `gnn.run_replay/v1` receipt |
+| `render_processing_summary.schema.json` | JSON Schema 2020-12 for `gnn.render_processing_summary/v1` |
 
 Two standard-library Python leaves live beside the schema files:
 `section_contract.py` (the section universe and required/optional

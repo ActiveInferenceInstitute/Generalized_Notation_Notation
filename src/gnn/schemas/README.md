@@ -16,8 +16,9 @@ Schema files defining the structural contracts for valid GNN models across multi
 | `run_manifest_index.schema.json` | JSON Schema 2020-12 | Run manifest index, schema version 3.2 |
 | [`model_record.schema.json`](model_record.schema.json) | JSON Schema 2020-12 | Readable `gnn-model-record/v1` output of `gnn.model_record.read_model` |
 | `run_replay.schema.json` | JSON Schema 2020-12 | `gnn.run_replay/v1` replay receipt |
+| `render_processing_summary.schema.json` | JSON Schema 2020-12 | [Step 11 render results](../render/README.md#verify-one-render) |
 
-The three run receipt schemas are loaded by
+The run and render receipt schemas are loaded by
 `gnn.pipeline.receipt_schemas.receipt_schema(name)`; see
 [durable runs](../../../docs/development/durable-runs.md).
 

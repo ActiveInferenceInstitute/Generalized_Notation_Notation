@@ -24,6 +24,7 @@ from gnn.pipeline.receipt_schemas import (
     MANIFEST_INDEX_SCHEMA_VERSION,
     READABLE_MANIFEST_INDEX_VERSIONS,
     RECEIPT_SCHEMA_FILES,
+    RENDER_PROCESSING_SUMMARY_SCHEMA,
     RUN_REPLAY_SCHEMA,
     receipt_schema,
     receipt_schema_ids,
@@ -76,6 +77,12 @@ def test_schema_files_are_valid_draft_2020_12_with_distinct_ids() -> None:
     ids = receipt_schema_ids()
     assert set(ids) == set(RECEIPT_SCHEMA_FILES)
     assert len(set(ids.values())) == len(ids)
+    marker = receipt_schema("render_processing_summary")["properties"]["schema"][
+        "const"
+    ]
+    assert (
+        marker == RENDER_PROCESSING_SUMMARY_SCHEMA == "gnn.render_processing_summary/v1"
+    )
     with pytest.raises(KeyError):
         receipt_schema("no_such_receipt")
 
@@ -202,7 +209,8 @@ def test_receipt_reader_and_package_root_stay_standard_library() -> None:
         "import json, sys\n"
         "import gnn.pipeline\n"
         "from gnn.pipeline.receipt_schemas import receipt_schema, summary_sha256\n"
-        "receipt_schema('run_replay'); summary_sha256({'run_id': 'x'})\n"
+        "receipt_schema('run_replay'); receipt_schema('render_processing_summary')\n"
+        "summary_sha256({'run_id': 'x'})\n"
         "heavy = ('yaml', 'psutil', 'pydantic', 'numpy', 'jsonschema')\n"
         "print(json.dumps(sorted(m for m in sys.modules if m.split('.')[0] in heavy)))\n"
     )

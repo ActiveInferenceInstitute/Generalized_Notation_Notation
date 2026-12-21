@@ -1,0 +1,176 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/schemas/gnn.render_processing_summary-v1.json",
+  "title": "GNN Step 11 render processing summary",
+  "description": "The current render_processing_summary.json. Shape validation does not verify source or artifact bytes. A file error can precede any framework attempt. Basic generated_files are diagnostics without artifact proof.",
+  "type": "object",
+  "required": [
+    "schema", "timestamp", "processing_type", "receipt_identity", "target_directory",
+    "configuration", "file_results", "total_files", "successful_files", "failed_files",
+    "unsupported_files", "total_framework_attempts", "successful_framework_renderings",
+    "total_framework_renderings", "unsupported_framework_count", "framework_success_rate",
+    "framework_coverage_rate", "failed_framework_renderings", "unsupported_framework_renderings"
+  ],
+  "properties": {
+    "schema": {"const": "gnn.render_processing_summary/v1"},
+    "timestamp": {"$ref": "#/$defs/text"},
+    "processing_type": {"enum": ["POMDP-aware rendering", "Basic rendering"]},
+    "receipt_identity": {
+      "type": "object",
+      "required": ["run_id", "config_sha256"],
+      "properties": {
+        "run_id": {"$ref": "#/$defs/text"},
+        "config_sha256": {"$ref": "#/$defs/digest"}
+      }
+    },
+    "target_directory": {"$ref": "#/$defs/text"},
+    "configuration": {
+      "type": "object",
+      "required": ["frameworks", "strict_validation", "strict_framework_success", "verbose", "pomdp_processing_available", "options"],
+      "properties": {
+        "frameworks": {
+          "oneOf": [
+            {"const": "all"},
+            {"type": "array", "items": {"$ref": "#/$defs/text"}, "minItems": 1, "uniqueItems": true}
+          ]
+        },
+        "strict_validation": {"type": "boolean"},
+        "strict_framework_success": {"type": "boolean"},
+        "verbose": {"type": "boolean"},
+        "pomdp_processing_available": {"type": "boolean"},
+        "options": {"type": "object"}
+      }
+    },
+    "file_results": {"type": "object", "propertyNames": {"minLength": 1}, "additionalProperties": {"$ref": "#/$defs/file"}},
+    "total_files": {"$ref": "#/$defs/count"},
+    "successful_files": {"$ref": "#/$defs/count"},
+    "failed_files": {"$ref": "#/$defs/count"},
+    "unsupported_files": {"$ref": "#/$defs/count"},
+    "total_framework_attempts": {"$ref": "#/$defs/count"},
+    "successful_framework_renderings": {"$ref": "#/$defs/count"},
+    "total_framework_renderings": {"$ref": "#/$defs/count"},
+    "unsupported_framework_count": {"$ref": "#/$defs/count"},
+    "framework_success_rate": {"$ref": "#/$defs/rate"},
+    "framework_coverage_rate": {"$ref": "#/$defs/rate"},
+    "failed_framework_renderings": {"$ref": "#/$defs/diagnostics"},
+    "unsupported_framework_renderings": {"$ref": "#/$defs/diagnostics"},
+    "parsed_model_schema": {"const": "gnn_parsed_model_v1"},
+    "run_id": {"$ref": "#/$defs/text"},
+    "model_selection": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["model_id", "source_path", "relative_path", "sha256", "artifact_stem", "steps"],
+        "properties": {
+          "model_id": {"$ref": "#/$defs/text"},
+          "source_path": {"$ref": "#/$defs/text"},
+          "relative_path": {"$ref": "#/$defs/text"},
+          "sha256": {"$ref": "#/$defs/digest"},
+          "artifact_stem": {"$ref": "#/$defs/text"},
+          "steps": {"type": "array", "items": {"$ref": "#/$defs/count"}, "contains": {"const": 11}}
+        }
+      }
+    }
+  },
+  "dependentRequired": {"run_id": ["model_selection"], "model_selection": ["run_id"]},
+  "$defs": {
+    "text": {"type": "string", "minLength": 1},
+    "digest": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "count": {"type": "integer", "minimum": 0},
+    "rate": {"type": "number", "minimum": 0, "maximum": 100},
+    "paths": {"type": "array", "items": {"$ref": "#/$defs/text"}, "uniqueItems": true},
+    "identity": {
+      "type": "object",
+      "required": ["path", "sha256"],
+      "properties": {"path": {"$ref": "#/$defs/text"}, "sha256": {"$ref": "#/$defs/digest"}}
+    },
+    "diagnostics": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["file", "framework", "message"],
+        "properties": {
+          "file": {"$ref": "#/$defs/text"},
+          "framework": {"$ref": "#/$defs/text"},
+          "message": {"type": "string"}
+        }
+      }
+    },
+    "file": {
+      "type": "object",
+      "properties": {
+        "overall_success": {"type": "boolean"},
+        "success": {"type": "boolean"},
+        "unsupported": {"type": "boolean"},
+        "error": {"type": "string"},
+        "handoff_refused": {"type": "boolean"},
+        "validation_failed_strict": {"type": "boolean"},
+        "base_output_dir": {"$ref": "#/$defs/text"},
+        "output_directory": {"$ref": "#/$defs/text"},
+        "source_identity": {"$ref": "#/$defs/identity"},
+        "source_path": {"$ref": "#/$defs/text"},
+        "model_id": {"$ref": "#/$defs/text"},
+        "source_relative_path": {"$ref": "#/$defs/text"},
+        "source_sha256": {"$ref": "#/$defs/digest"},
+        "parsed_input": {
+          "type": "object",
+          "required": ["schema", "run_id", "model_id", "source_path", "source_relative_path", "artifact_stem", "source_sha256", "parsed_model_sha256"],
+          "properties": {
+            "schema": {"const": "gnn_parsed_model_v1"},
+            "run_id": {"type": ["string", "null"]},
+            "model_id": {"type": ["string", "null"]},
+            "source_path": {"$ref": "#/$defs/text"},
+            "source_relative_path": {"$ref": "#/$defs/text"},
+            "artifact_stem": {"$ref": "#/$defs/text"},
+            "source_sha256": {"$ref": "#/$defs/digest"},
+            "parsed_model_sha256": {"$ref": "#/$defs/digest"}
+          }
+        },
+        "generated_files": {"$ref": "#/$defs/paths"},
+        "framework_results": {"type": "object", "propertyNames": {"minLength": 1}, "additionalProperties": {"$ref": "#/$defs/pair"}}
+      },
+      "anyOf": [
+        {"required": ["source_identity", "overall_success", "framework_results"]},
+        {"required": ["error", "overall_success"], "properties": {"overall_success": {"const": false}}},
+        {"required": ["error", "success"], "properties": {"success": {"const": false}}},
+        {"required": ["message", "success", "generated_files"], "properties": {"success": {"const": false}, "message": {"type": "string"}}}
+      ]
+    },
+    "pair": {
+      "type": "object",
+      "required": ["success", "message", "artifact_identities"],
+      "properties": {
+        "success": {"type": "boolean"},
+        "unsupported": {"type": "boolean"},
+        "message": {"type": "string"},
+        "output_directory": {"$ref": "#/$defs/text"},
+        "output_files": {"$ref": "#/$defs/paths"},
+        "generated_files": {"$ref": "#/$defs/paths"},
+        "artifact_identities": {"type": "array", "items": {"$ref": "#/$defs/identity"}, "uniqueItems": true}
+      },
+      "oneOf": [{"required": ["output_files"]}, {"required": ["generated_files"]}],
+      "if": {"properties": {"success": {"const": true}}},
+      "then": {
+        "properties": {
+          "unsupported": {"const": false},
+          "status": {"const": "rendered"},
+          "output_files": {"minItems": 1},
+          "generated_files": {"minItems": 1}
+        },
+        "if": {"required": ["output_files"]},
+        "then": {"properties": {"artifact_identities": {"minItems": 1}}},
+        "else": {"properties": {"artifact_identities": {"maxItems": 0}}}
+      },
+      "else": {
+        "properties": {
+          "output_files": {"maxItems": 0},
+          "generated_files": {"maxItems": 0},
+          "artifact_identities": {"maxItems": 0}
+        },
+        "if": {"required": ["unsupported"], "properties": {"unsupported": {"const": true}}},
+        "then": {"properties": {"status": {"const": "unsupported"}, "message": {"minLength": 1}}},
+        "else": {"properties": {"status": {"const": "failed"}}}
+      }
+    }
+  }
+}

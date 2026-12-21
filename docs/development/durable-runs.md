@@ -29,7 +29,7 @@ below schema 3.1 require explicit re-emission. Individual files are published at
 crash across several manifest writes can require re-emission. Directory-only
 verification remains an explicitly narrower fallback.
 
-Three JSON Schemas (draft 2020-12) describe the retained evidence a consumer
+Three run-level JSON Schemas (draft 2020-12) describe the retained evidence a consumer
 binds to: `run_summary_identity` for the identity fields of the execution
 summary, `run_manifest_index` for index schema 3.2 (the verified index, or the
 failed index written when terminal evidence is rejected) and `run_replay` for
@@ -39,6 +39,13 @@ package; `gnn.pipeline.receipt_schemas.receipt_schema(name)` loads one and
 `summary_sha256(summary)` computes the index's `provenance.summary_sha256`.
 That module and the `gnn.pipeline` package root import only the standard
 library. Tests validate the documents of a real run against each schema.
+
+Step 11 also publishes `render_processing_summary`. To pin the original
+receipt, retain the SHA-256 of `11_render_output/render_processing_summary.json`
+from the trusted run's Step 11 `artifacts` inventory. Pass it as
+`receipt_sha256` to [verify one render](../../src/gnn/render/README.md#verify-one-render).
+This digest covers the file bytes. The configuration digest and the run
+summary's `summary_sha256` cover different inputs.
 
 Container review normalizes numeric root identities and sensitive mount paths.
 Compose export preserves reviewed capabilities, network/PID/IPC settings and
