@@ -7,8 +7,8 @@ continuous model-family row:
   (``name`` + ``uuid``), and agree on a single Julia version floor
   (``julia = "1.10"``); the UUIDs must be freshly generated, never the
   former placeholder value.
-- Both committed ``Manifest.toml`` files parse as TOML and carry a
-  ``project_hash`` (Pkg keeps them in sync with their project).
+- The four manifests carry a ``project_hash`` and agree with the runtime
+  checked by each Julia workflow before it consumes the toolchain.
 - The shipped ``input/model_family_manifest.json`` parses via
   ``load_model_family_manifest`` and the continuous family covers the
   ngc-learn LGSSM exemplar with the ``ngclearn`` backend listed.
@@ -19,7 +19,11 @@ from __future__ import annotations
 import tomllib
 from pathlib import Path
 
+import pytest
+import yaml
+
 from gnn.pipeline.model_family_acceptance import load_model_family_manifest
+from gnn.utils.runtime_safety.framework_availability import FRAMEWORK_JULIA_PACKAGES
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 RXINFER_PROJECT = REPO_ROOT / "src/gnn/execute/rxinfer/Project.toml"
@@ -53,12 +57,71 @@ def test_project_tomls_have_real_headers_and_one_julia_floor() -> None:
     assert rxinfer["compat"]["julia"] == activeinference["compat"]["julia"]
 
 
-def test_committed_manifests_parse_with_project_hash() -> None:
-    for manifest_path in (RXINFER_MANIFEST, ACTIVEINFERENCE_MANIFEST):
+@pytest.mark.parametrize(
+    ("workflow", "job", "log"),
+    [
+        ("rxinfer", "native-models", "rxinfer-native.log"),
+        ("gridworld", "gridworld", "gridworld-julia.log"),
+        ("render-acceptance", "render-acceptance", "toolchains.txt"),
+    ],
+)
+def test_julia_workflow_matches_committed_manifests(
+    workflow: str, job: str, log: str
+) -> None:
+    """Check even the weekly jobs when hosted native execution is unavailable."""
+    path = REPO_ROOT / ".github/workflows" / f"{workflow}.yml"
+    steps = yaml.safe_load(path.read_text(encoding="utf-8"))["jobs"][job]["steps"]
+    (setup,) = [
+        step
+        for step in steps
+        if step.get("uses", "").startswith("julia-actions/setup-julia@")
+    ]
+    version = setup["with"]["version"]
+    for manifest_path in (
+        RXINFER_MANIFEST,
+        RXINFER_MANIFEST.parent / "inference/Manifest.toml",
+        ACTIVEINFERENCE_MANIFEST,
+        REPO_ROOT / "docs/rxinfer/multiagent_trajectory_planning/Manifest.toml",
+    ):
         manifest = tomllib.loads(manifest_path.read_text(encoding="utf-8"))
         assert manifest["manifest_format"] == "2.1"
         assert manifest.get("project_hash")
         assert manifest["julia_version"].startswith("1.13.")
+        assert manifest["julia_version"] == version, manifest_path
+
+    check = steps[steps.index(setup) + 1]
+    assert check["env"]["JULIA_LOAD_PATH"] == "@stdlib"
+    command = "julia --startup-file=no --history-file=no .github/check_julia_runtime.jl"
+    assert any(
+        line.startswith(command) and "| tee " in line and log in line
+        for line in check["run"].splitlines()
+    )
+    assert "set -euo pipefail" in check["run"]
+    assert "if" not in check
+    assert not check.get("continue-on-error")
+    assert any(
+        step.get("uses", "").startswith("actions/upload-artifact@")
+        and step.get("if") == "always()"
+        and log in step["with"]["path"]
+        for step in steps
+    )
+    for step in steps:
+        if step.get("uses", "").startswith("julia-actions/cache@"):
+            assert step["with"]["cache-name"] == f"gnn-julia-{version}"
+    if workflow == "gridworld":
+        # A first import during Step 12 can exhaust its 30-second probe.
+        pipeline = next(
+            i
+            for i, step in enumerate(steps)
+            if "src/gnn/main.py" in step.get("run", "")
+        )
+        for framework, packages in FRAMEWORK_JULIA_PACKAGES.items():
+            assert any(
+                f"--project=src/gnn/execute/{framework} " in line
+                and f"using {', '.join(packages)}" in line
+                for step in steps[:pipeline]
+                for line in step.get("run", "").splitlines()
+            ), framework
 
 
 def test_continuous_family_lists_ngclearn_and_lgssm_exemplar() -> None:
