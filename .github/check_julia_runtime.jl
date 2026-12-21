@@ -1,5 +1,5 @@
-# Run with the official Julia distribution before any RxInfer environment
-# is instantiated. A lock file alone cannot identify the loaded native code.
+# Run with the official Julia distribution and JULIA_LOAD_PATH=@stdlib
+# before native execution or syntax checks. No model project is instantiated.
 using Libdl, SHA, TOML
 using LibCURL_jll, OpenSSL_jll, PCRE2_jll, Zlib_jll
 
@@ -13,7 +13,9 @@ const PROJECTS = (
 function check_manifests()
     VERSION == v"1.13.5" || error("Expected Julia 1.13.5, found $VERSION")
     for project in PROJECTS
-        lock = TOML.parsefile(joinpath(@__DIR__, "..", project, "Manifest.toml"))
+        path = joinpath(project, "Manifest.toml")
+        source = read(joinpath(@__DIR__, "..", path), String)
+        lock = TOML.parse(source)
         lock["julia_version"] == string(VERSION) || error("Julia version drift in $project")
         for mod in (LibCURL_jll, OpenSSL_jll, PCRE2_jll, Zlib_jll)
             name = string(nameof(mod))
@@ -21,6 +23,7 @@ function check_manifests()
             entry["uuid"] == string(Base.PkgId(mod).uuid) || error("$name identity drift in $project")
             entry["version"] == string(pkgversion(mod)) || error("$name version drift in $project")
         end
+        println(path, " sha256=", bytes2hex(sha256(source)))
     end
 end
 

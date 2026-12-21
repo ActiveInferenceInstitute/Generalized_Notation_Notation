@@ -74,26 +74,34 @@ jobs:
       - name: Install dependencies (dev)
         run: uv sync --frozen --extra dev
 
-      # src/gnn/execute/julia_setup.py locates Julia with a single
-      # shutil.which("julia") probe, so any Julia on PATH satisfies the
-      # pipeline's executors.
+      # The pipeline finds Julia on PATH. Verify that distribution before
+      # restoring package inputs or warming either execution environment.
       - name: Install Julia
         uses: julia-actions/setup-julia@da908477b5db94c10ffce8cfea9f2b3b9d5db687 # v3.0.3
         with:
-          version: "1.13.2"
+          version: "1.13.5"
+
+      - name: Check the Julia distribution against all four manifests
+        env:
+          JULIA_LOAD_PATH: "@stdlib"
+        run: |
+          set -euo pipefail
+          julia --startup-file=no --history-file=no .github/check_julia_runtime.jl 2>&1 | tee "$RUNNER_TEMP/gridworld-julia.log"
 
       - name: Cache Julia package inputs
         uses: julia-actions/cache@9353db09a0f2bbbdec6f41791918c75d37391b36 # v3.5.0
         with:
-          cache-name: gnn-julia-1.13.2
+          cache-name: gnn-julia-1.13.5
           key-prefix: ${{ hashFiles('src/gnn/execute/**/Manifest.toml', 'src/gnn/execute/rxinfer/src/*.jl', 'docs/rxinfer/multiagent_trajectory_planning/Manifest.toml') }}
           delete-old-caches: 'false'
           save-always: 'true'
 
       - name: Instantiate and warm both required Julia environments
         run: |
-          julia --startup-file=no --project=src/gnn/execute/rxinfer -e 'using Pkg; Pkg.instantiate(); using GnnRxInferModels'
-          julia --startup-file=no --project=src/gnn/execute/activeinference_jl -e 'using Pkg; Pkg.instantiate(); using ActiveInference, Distributions, JSON, StatsBase'
+          set -euo pipefail
+          # Import the entire Step 12 probe before its 30-second deadline applies.
+          julia --startup-file=no --history-file=no --project=src/gnn/execute/rxinfer -e 'using Pkg; Pkg.instantiate(); using RxInfer, JSON, Distributions, StatsBase, Plots, GnnRxInferModels'
+          julia --startup-file=no --history-file=no --project=src/gnn/execute/activeinference_jl -e 'using Pkg; Pkg.instantiate(); using ActiveInference, JSON, Distributions, StatsBase'
           git diff --exit-code -- src/gnn/execute/rxinfer/Project.toml src/gnn/execute/rxinfer/Manifest.toml src/gnn/execute/activeinference_jl/Project.toml src/gnn/execute/activeinference_jl/Manifest.toml
 
       - name: Install and provision the required local LLM
@@ -163,6 +171,7 @@ jobs:
             ${{ env.GRIDWORLD_OUTPUT }}/13_llm_output/
             ${{ env.GRIDWORLD_OUTPUT }}/16_analysis_output/
             ${{ runner.temp }}/gridworld.log
+            ${{ runner.temp }}/gridworld-julia.log
             ${{ runner.temp }}/gridworld-profile.json
             ${{ runner.temp }}/ollama.log
           if-no-files-found: warn
