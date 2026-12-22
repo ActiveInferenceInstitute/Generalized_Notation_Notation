@@ -38,7 +38,7 @@ MIN_PYTHON_VERSION = (3, 12)
 SETUP_DEFAULT_PIPELINE_EXTRAS: tuple[str, ...] = ()
 
 _OPTIONAL_GROUP_DESCRIPTIONS: dict[str, str] = {
-    "dev": "Development tools (pytest, ruff, mypy, sphinx, jupyterlab, etc.)",
+    "dev": "Development tools (pytest, ruff, mypy, jupyterlab, etc.)",
     "api": "FastAPI/uvicorn server dependencies",
     "ml-ai": "Machine learning extensions (transformers, scipy, scikit-learn)",
     "audio": "Audio processing (librosa, soundfile, pedalboard, pydub)",
