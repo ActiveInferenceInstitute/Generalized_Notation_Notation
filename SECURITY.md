@@ -2,7 +2,7 @@
 
 > **📋 Document Metadata**  
 > **Type**: Security Policy | **Audience**: All Users | **Complexity**: Intermediate  
-> **Last Updated**: 2026-12-03 | **Status**: Maintained\
+> **Last Updated**: 2026-12-22 | **Status**: Maintained\
 > **Cross-References**: [Comprehensive Security Guide](docs/security/README.md) | [Deployment Security](docs/deployment/README.md) | [MCP Security](docs/mcp/README.md)
 
 ## 🔒 Comprehensive Security Framework
@@ -38,14 +38,41 @@ GHSA-cx6f-vjhg-g3cc / CVE-2026-115586. GitHub re-evaluated the advisory on
 checkpoint. The twelve-finding statement above records 2026-10-07.
 [Changelog](CHANGELOG.md)
 
+### 2026-12-22: docutils, orjson and Pillow advisories
+
+- **docutils** 0.22.4 carried GHSA-c3cf-rq9c-2hg9 (high, LaTeX writer image
+  URIs) and GHSA-v94f-35v7-v735 (medium, HTML writer image alt text). The
+  development group now floors it at `>=0.23.1` and resolves 0.23.2. No Sphinx
+  release that admits that floor supports Python 3.12, so the Sphinx and
+  myst-parser authoring toolchain moved to the non-default `docs` group, which
+  requires Python 3.13-3.14. Application, test and wheel support stays on
+  Python 3.12-3.14; 3.12 environments resolve neither Sphinx nor docutils.
+  GNN builds no Sphinx project: documentation is checked by
+  `docs/development/docs_audit.py` and the scripts in [DOCS.md](DOCS.md).
+- **orjson** 3.13.0 carries GHSA-x24x-6cph-g679 (critical) and
+  GHSA-gxwc-9pfr-x84p, GHSA-8w9h-qcf8-jg86 and GHSA-xx49-6mph-j9xm (high).
+  It reaches the lock only through Gradio in the optional `gui` interface, and
+  3.13.0 is still the newest release, so no fixed version can be pinned. GNN
+  does not import orjson directly. Treat the Gradio interface as a
+  single-operator tool: do not expose it to untrusted users or untrusted
+  request bodies until a fixed orjson release is locked. This is an exposure
+  statement, not a mitigation claim.
+- **Pillow** 13.0.0 carries GHSA-rr9w-vmjp-9cg9 (medium). No fixed release is
+  available; the existing `pillow>=13.0.0` floor stays, and image inputs from
+  untrusted sources keep the bounds described in
+  [the filesystem policy](docs/security/filesystem_boundaries.md).
+
+These entries are updated when fixed releases are published; they do not
+claim that the advisories are closed for the optional interfaces.
+
 ## Supported Versions
 
 We are committed to ensuring the security of the GeneralizedNotationNotation (GNN) project.
 
 | Version | Supported | Security Coverage |
 | ------- | ------------------ | ----------------- |
-| 2026.12.16 | Release candidate | Current source and dependency checks. Published support begins with the accepted release. |
-| 6.0.0 | Current published release | Existing dependency floors and source-bound release verification. See the [6.0 migration guide](docs/releases/migrating_to_6_0.md). |
+| 2026.12.16 | Current published release | Published on 2026-12-16; current source and dependency checks apply to this series. |
+| 6.0.0 | Previous published release | Existing dependency floors and source-bound release verification. See the [6.0 migration guide](docs/releases/migrating_to_6_0.md). |
 | 5.4.1 | Previous published patch | Same dependency floors as 5.4.0; `gnn models` registry isolation fix and Zenodo integration metadata |
 | 5.4.0 | Previous published minor series | Same code and dependency floors as 5.3.0; licensing metadata only |
 | 5.3.0 | Previous minor series | Existing dependency floors, explicit structured-input admission and source-bound release verification |

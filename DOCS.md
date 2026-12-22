@@ -291,3 +291,19 @@ uv run --frozen --no-sync python scripts/check_maintained_doc_terms.py --strict
 
 The [development guide](docs/development/README.md) describes the maintained
 scope and external-link checks.
+
+### Optional Sphinx toolchain
+
+This repository configures no Sphinx project; the checks above are the
+authoritative documentation gate. Sphinx, sphinx-rtd-theme and myst-parser are
+offered only as an optional authoring toolchain in the non-default `docs`
+group, and they require Python 3.13-3.14:
+
+```bash
+uv sync --python 3.13 --group docs
+```
+
+The group carries a `python_version >= '3.13'` marker because no Sphinx release
+that admits the docutils advisory floor (`docutils>=0.23.1`) supports Python
+3.12. The default `dev` group and every application, test and wheel environment
+stay on Python 3.12-3.14 and resolve neither Sphinx nor docutils.
