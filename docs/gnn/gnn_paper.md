@@ -306,5 +306,5 @@ Biology Philosophy 36, 30 (2021) <https://doi.org/10.1007/s10539-021-09807-0>
 10. Active Inference Institute: Generalized Notation Notation (GNN) Github
 repo: github.com/ActiveInferenceInstitute/Generalized_Notation_Notation
 <https://doi.org/10.5281/zenodo.7803314>
-11. Active Inference Institute: Generalized Notation Notation (GNN) Coda:
-<https://coda.io/@active-inference-institute/generalized-notation-notation>
+11. Active Inference Institute: Generalized Notation Notation (GNN) project page:
+<https://activeinference.institute/projects/gnn/>
