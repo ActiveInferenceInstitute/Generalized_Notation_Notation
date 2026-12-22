@@ -17,6 +17,12 @@ from gnn.frameworks import RENDER_FRAMEWORKS
 RENDER_PROCESSING_SUMMARY_SCHEMA = "gnn.render_processing_summary/v1"
 _Status = Literal["rendered", "unsupported", "failed"]
 
+# Step 11 v1 requires explicit selection of experimental targets. The registry
+# parity test keeps these receipt rules independent of the render package.
+_V1_DEFAULT_FRAMEWORKS = tuple(
+    name for name in RENDER_FRAMEWORKS if name not in {"cpomdp", "thrml"}
+)
+
 
 @dataclass(frozen=True)
 class VerifiedRenderPair:
@@ -234,12 +240,15 @@ def _model_directory(root: Path, staged: Path, row: dict[str, Any]) -> Path:
     return directory
 
 
+def _v1_primary_suffix(framework: str) -> str:
+    """Stan records a Python driver as primary and its program alongside it."""
+    return ".jl" if framework in {"rxinfer", "activeinference_jl"} else ".py"
+
+
 def _verified_outcome(
     pair: dict[str, Any], directory: Path, framework: str
 ) -> tuple[_Status, tuple[Path, ...]]:
     """Check the declared inventory as a whole, including non-executable files."""
-    from gnn.render.framework_registry import FRAMEWORK_REGISTRY
-
     status = _status(pair)
     _check_directory(pair, "output_directory", directory)
     identities = pair["artifact_identities"]
@@ -268,11 +277,7 @@ def _verified_outcome(
     # Step 11 records the Stan driver AND program. PyMDP can also report
     # metadata. Other backends report one primary file, even when they write
     # auxiliary documentation or logs in the same directory.
-    extension = (
-        ".py"
-        if framework == "stan"
-        else FRAMEWORK_REGISTRY[framework]["file_extension"]
-    )
+    extension = _v1_primary_suffix(framework)
     primary = [path for path in paths if path.suffix == extension]
     if len(primary) != 1:
         raise ValueError("Expected one primary render artifact")
@@ -448,8 +453,6 @@ def _check_configuration(
     summary: dict[str, Any], framework: str, run_id: str, config_sha256: str
 ) -> None:
     """Require the caller's independent expectations and the recorded options to agree."""
-    from gnn.render.framework_registry import get_default_frameworks
-
     _check_summary(summary)
     identity = summary["receipt_identity"]
     config = summary["configuration"]
@@ -463,7 +466,7 @@ def _check_configuration(
         raise ValueError("Render schema, run or configuration mismatch")
     selected = config["frameworks"]
     if selected == "all":
-        selected = get_default_frameworks()
+        selected = list(_V1_DEFAULT_FRAMEWORKS)
     if (
         not isinstance(selected, list)
         or len(set(selected)) != len(selected)

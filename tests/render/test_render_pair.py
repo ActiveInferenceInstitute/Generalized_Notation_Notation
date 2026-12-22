@@ -375,6 +375,22 @@ def test_unreadable_summary_cannot_carry(
     assert _verify(output, fresh, "thrml").status == "rendered"
 
 
+def test_v1_receipt_rules_match_the_render_registry() -> None:
+    """Check default membership and primary file types for every renderer."""
+    from gnn.frameworks import RENDER_FRAMEWORKS
+    from gnn.pipeline import _render_receipt as reader
+    from gnn.render import framework_registry as registry
+
+    assert tuple(registry.FRAMEWORK_REGISTRY) == RENDER_FRAMEWORKS
+    assert reader._V1_DEFAULT_FRAMEWORKS == tuple(registry.get_default_frameworks())
+    for name, spec in registry.FRAMEWORK_REGISTRY.items():
+        suffix = spec["file_extension"]
+        if name == "stan":
+            assert suffix == ".stan"
+            suffix = ".py"
+        assert reader._v1_primary_suffix(name) == suffix, name
+
+
 @pytest.mark.parametrize("preset", ["all", "lite"])
 def test_presets_do_not_select_experimental_targets(
     tmp_path: Path, preset: str
