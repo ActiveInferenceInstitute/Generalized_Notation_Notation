@@ -271,6 +271,24 @@ Use the supported Python 3.12 profile to install all declared Python extras.
 uv sync --frozen --all-extras --python 3.12
 ```
 
+The `bnlearn` and `all` extras also install PyGAM through LiNGAM. GNN itself
+does not call PyGAM. PyGAM 0.8.0 and 0.9.1, which the lock selects, import but
+fail when they fit a model with the locked NumPy and SciPy. PyGAM 0.12.0 fixes
+the fit but declares SciPy below 1.17, while the locked ngc-learn needs at
+least 1.18.1, so no single `all` resolution satisfies both. To fit a PyGAM
+model in this environment, override that one SciPy limit after the sync:
+
+```bash
+echo 'scipy>=1.18.1' > /tmp/pygam-overrides.txt
+UV_OVERRIDE=/tmp/pygam-overrides.txt uv pip install 'pygam==0.12.0'
+```
+
+This pair passed a fit check on Python 3.12 and 3.14 with NumPy 2.5.5 and
+SciPy 1.18.1. `uv pip check` then reports the SciPy limit as unmet, and a later
+`uv sync` restores the locked PyGAM.
+[Fit check](../development/installed_platform_acceptance.md#check-the-installed-dependency-graph-and-storage)
+· [Tracking issue](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/issues/486)
+
 Provision the external tools required for the selected path, such as Julia and
 its pinned project, CmdStan, Graphviz, or the FEP_Formal Lean workspace. Then
 check the prepared environment with `uv run --frozen --no-sync gnn health`.
