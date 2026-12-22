@@ -369,7 +369,7 @@ By providing a rigorous yet flexible notation, GNN fosters reproducible, accessi
 
 1. Smékal, J., & Friedman, D. A. (2023). Generalized Notation Notation for Active Inference Models. Active Inference Institute. <https://doi.org/10.5281/zenodo.7803328>
 2. Active Inference Institute: Generalized Notation Notation (GNN) Github repo: <https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation>
-3. Active Inference Institute: Generalized Notation Notation (GNN) Coda: <https://coda.io/@active-inference-institute/generalized-notation-notation>
+3. Active Inference Institute: Generalized Notation Notation (GNN) project page: <https://activeinference.institute/projects/gnn/>
 4. Smith, R., Friston, K.J., & Whyte, C.J. (2022). A step-by-step tutorial on active inference and its application to empirical data. Journal of Mathematical Psychology, 107, 102632.
 5. Friston, K. J., Parr, T., & de Vries, B. (2017). The graphical brain: belief propagation and active inference. Network Neuroscience, 1(4), 381-414.
 6. Parr, T., Pezzulo, G., & Friston, K. J. (2022). Active Inference: The Free Energy Principle in Mind, Brain, and Behavior. MIT Press.
