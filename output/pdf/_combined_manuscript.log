@@ -1,5 +1,6 @@
-This is XeTeX, Version 3.141592653-2.6-0.999995 (TeX Live 2023/Debian) (preloaded format=xelatex 2026.12.22)  22 DEC 2026 18:14
+This is XeTeX, Version 3.141592653-2.6-0.999995 (TeX Live 2023/Debian) (preloaded format=xelatex 2026.12.22)  23 DEC 2026 19:18
 entering extended mode
+ %&-line parsing enabled.
 **_combined_manuscript.tex
 (./_combined_manuscript.tex
 LaTeX2e <2023-11-01> patch level 1
@@ -369,10 +370,9 @@ Package: graphics 2022/03/10 v1.4e Standard LaTeX Graphics (DPC,SPQR)
 (/usr/share/texlive/texmf-dist/tex/latex/graphics/trig.sty
 Package: trig 2021/08/11 v1.11 sin cos tan (DPC)
 )
-(/etc/texmf/tex/latex/sandbox/graphics.cfg
 (/usr/share/texlive/texmf-dist/tex/latex/graphics-cfg/graphics.cfg
 File: graphics.cfg 2016/06/04 v1.11 sample graphics configuration
-))
+)
 Package graphics Info: Driver file: xetex.def on input line 107.
 )
 \Gin@req@height=\dimen189
@@ -384,7 +384,7 @@ Package graphics Info: Driver file: xetex.def on input line 107.
 Package: babel 2024/01/07 v24.1 The Babel package
 \babel@savecnt=\count311
 \U@D=\dimen191
-\l@unhyphenated=\language16
+\l@unhyphenated=\language9
 
 (/usr/share/texlive/texmf-dist/tex/generic/babel/xebabel.def)
 \bbl@readstream=\read3
@@ -1203,12 +1203,12 @@ L3 programming layer <2024-01-22>
  ***********
  )
 Here is how much of TeX's memory you used:
- 24924 strings out of 476751
- 460511 string characters out of 5800698
- 1959627 words of memory out of 5000000
- 46478 multiletter control sequences out of 15000+600000
+ 24916 strings out of 476846
+ 460268 string characters out of 5803823
+ 1960627 words of memory out of 5000000
+ 46456 multiletter control sequences out of 15000+600000
  573332 words of font info for 160 fonts, out of 8000000 for 9000
- 42 hyphenation exceptions out of 8191
+ 14 hyphenation exceptions out of 8191
  90i,11n,120p,1648b,578s stack positions out of 10000i,1000n,20000p,200000b,200000s
 
 Output written on _combined_manuscript.pdf (50 pages).
