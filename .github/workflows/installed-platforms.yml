@@ -52,9 +52,9 @@ jobs:
           python-version: ${{ matrix.python }}
           check-latest: true
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
-        with:
-          version: "0.13.6"
-          enable-cache: true
+      with:
+        version: "0.13.6"
+        enable-cache: true
       - name: Qualify the wheel and sdist and export frozen runtime profiles
         id: build
         run: |
