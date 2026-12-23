@@ -401,3 +401,60 @@ class TestProcessGuiInteractiveFailure:
         summary: dict[str, Any] = json.loads(summary_file.read_text())
         assert summary["overall_success"] is False
         assert summary["results"]["gui_1"]["success"] is False
+
+
+@pytest.mark.unit
+@pytest.mark.fast
+@pytest.mark.parametrize(
+    ("host", "env_host", "share"),
+    [
+        ("0.0.0.0", "localhost", "false"),
+        ("::", "127.0.0.1", "false"),
+        ("localhost", "0.0.0.0", "false"),
+        ("127.0.0.1", "localhost", " True "),
+        ("localhost", "localhost", "1"),
+        ("127.0.0.1", "127.0.0.1", "unexpected"),
+    ],
+)
+def test_reject_unsafe_launch_before_registration(
+    host: str,
+    env_host: str,
+    share: str,
+    monkeypatch: pytest.MonkeyPatch,
+    clean_server_registry: None,
+) -> None:
+    monkeypatch.setenv("GRADIO_SERVER_NAME", env_host)
+    monkeypatch.setenv("GRADIO_SHARE", share)
+    with pytest.raises(ValueError, match="Step 22"):
+        gui_runner.launch_gradio_in_thread(
+            object(), port=7860, open_browser=False, server_name=host
+        )
+    assert gui_runner.registered_server_threads() == ()
+
+
+@pytest.mark.unit
+@pytest.mark.fast
+@pytest.mark.parametrize("host", ["localhost", "127.0.0.1"])
+def test_local_launch_options(
+    host: str, monkeypatch: pytest.MonkeyPatch, clean_server_registry: None
+) -> None:
+    monkeypatch.setenv("GRADIO_SERVER_NAME", host)
+    monkeypatch.setenv("GRADIO_SHARE", "False")
+    options: dict[str, Any] = {}
+
+    class Demo:
+        def launch(self, **kwargs: Any) -> None:
+            options.update(kwargs)
+
+    thread = gui_runner.launch_gradio_in_thread(
+        Demo(), port=7861, open_browser=True, server_name=host
+    )
+    thread.join(timeout=5)
+    assert not thread.is_alive()
+    assert options["server_name"] == "127.0.0.1"
+    assert options["server_port"] == 7861
+    assert options["inbrowser"] is True
+    assert options["share"] is False
+    assert options["strict_cors"] is True
+    assert options["ssr_mode"] is False
+    assert options["show_error"] is False

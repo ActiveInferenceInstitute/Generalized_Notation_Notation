@@ -42,21 +42,24 @@ checkpoint. The twelve-finding statement above records 2026-10-07.
 
 - **docutils** 0.22.4 carried GHSA-c3cf-rq9c-2hg9 (high, LaTeX writer image
   URIs) and GHSA-v94f-35v7-v735 (medium, HTML writer image alt text). The
-  development group now floors it at `>=0.23.1` and resolves 0.23.2. No Sphinx
-  release that admits that floor supports Python 3.12, so the Sphinx and
-  myst-parser authoring toolchain moved to the non-default `docs` group, which
-  requires Python 3.13-3.14. Application, test and wheel support stays on
-  Python 3.12-3.14; 3.12 environments resolve neither Sphinx nor docutils.
+  uv constraint is `>=0.23.1` and the lock resolves 0.23.2. The default
+  development group includes Sphinx, sphinx-rtd-theme and myst-parser on
+  Python 3.13–3.14. These tools and docutils are absent from the Python
+  3.12 development export.
   GNN builds no Sphinx project: documentation is checked by
   `docs/development/docs_audit.py` and the scripts in [DOCS.md](DOCS.md).
 - **orjson** 3.13.0 carries GHSA-x24x-6cph-g679 (critical) and
-  GHSA-gxwc-9pfr-x84p, GHSA-8w9h-qcf8-jg86 and GHSA-xx49-6mph-j9xm (high).
-  It reaches the lock only through Gradio in the optional `gui` interface, and
-  3.13.0 is still the newest release, so no fixed version can be pinned. GNN
-  does not import orjson directly. Treat the Gradio interface as a
-  single-operator tool: do not expose it to untrusted users or untrusted
-  request bodies until a fixed orjson release is locked. This is an exposure
-  statement, not a mitigation claim.
+  GHSA-gxwc-9pfr-x84p and GHSA-8w9h-qcf8-jg86 (high), and
+  GHSA-xx49-6mph-j9xm (moderate). It enters through Gradio in both
+  `gui` and `all`. No patched version was listed at review time. For
+  headless work, use an environment without those extras. Check existing
+  installations separately.
+  Step 22's shared runner for GUI 1–3 only binds to `127.0.0.1`, rejects
+  conflicting host or sharing settings, disables sharing and server-side
+  rendering, and keeps strict CORS enabled. This limits network exposure.
+  Local processes and forwarded ports may still reach the server. Use only
+  trusted inputs on a single-user machine without proxies or tunnels.
+  Keep the alerts open until an upstream fix is locked and verified.
 - **Pillow** 13.0.0 carries GHSA-rr9w-vmjp-9cg9 (medium). No fixed release is
   available; the existing `pillow>=13.0.0` floor stays, and image inputs from
   untrusted sources keep the bounds described in

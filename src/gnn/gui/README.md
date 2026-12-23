@@ -47,6 +47,13 @@ python src/gnn/22_gui.py --gui-types "gui_1,gui_2,gui_3,oxdraw" --target-dir inp
 - Headless artifact generation is the default. Provision the Python 3.12 GUI
   profile below before passing `--interactive` to launch local web UIs.
 
+Use the interactive Gradio tools only on a trusted single-user machine with
+trusted inputs. The runner binds to `127.0.0.1` and refuses public sharing or
+a nonlocal host setting. Unset `GRADIO_SHARE` and `GRADIO_SERVER_NAME` if
+they conflict. Do not forward the port, tunnel it, or proxy the interface.
+For batch runs, omit both `gui` and `all` extras. See the
+[orjson guidance](../../../SECURITY.md) before enabling the interface.
+
 ## Headless Mode
 - If GUIs cannot be launched (or headless=True):
   - GUI-specific status JSON files summarize backend availability and export paths
