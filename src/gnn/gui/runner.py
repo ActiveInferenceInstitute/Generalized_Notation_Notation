@@ -12,6 +12,7 @@ via ``process_gui`` polling ``interactive_servers_running()``.
 
 from __future__ import annotations
 
+import os
 import threading
 from collections.abc import Sequence
 from pathlib import Path
@@ -32,14 +33,33 @@ def launch_gradio_in_thread(
     registered so the keep-alive gate can observe liveness.
     """
 
+    # Gradio pulls in orjson. Reject conflicting launch settings synchronously
+    # so the processor records a failure before registering a server thread.
+    local_names = ("127.0.0.1", "localhost")
+    if (
+        server_name not in local_names
+        or os.getenv("GRADIO_SERVER_NAME", "127.0.0.1") not in local_names
+    ):
+        raise ValueError("Step 22 requires a local Gradio host (127.0.0.1).")
+    if os.getenv("GRADIO_SHARE", "").strip().lower() not in (
+        "",
+        "0",
+        "false",
+        "no",
+        "off",
+    ):
+        raise ValueError("Step 22 requires GRADIO_SHARE to be disabled.")
+
     def _launch() -> None:
         demo.launch(
             share=False,
             prevent_thread_lock=False,  # Let the thread block on the server
-            server_name=server_name,
+            server_name="127.0.0.1",
+            strict_cors=True,
+            ssr_mode=False,
             server_port=port,
             inbrowser=open_browser,
-            show_error=True,
+            show_error=False,
             quiet=False,
         )
 
