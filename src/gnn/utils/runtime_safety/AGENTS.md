@@ -27,6 +27,12 @@ take these names from here, as does the `gnn.api` transport;
 `gnn` imports
 (`tests/architecture/test_dependency_direction.py`).
 
+`matrix_file.py` reads `@file("...npy", sha256="...")` values of
+`InitialParameterization`, writes tables beside rendered scripts and restores
+them there. It imports only the standard library at module level; NumPy loads
+inside the functions. `run_context.py` uses it to stage each model's tables with
+the model, and callers compare shapes with the declaration.
+
 `worker_admission.py` (`validate_worker_count`) is the bounded worker-limit
 admission used by `gnn.utils.arguments` and `gnn.utils.config_io`; it imports
 only the standard library and `gnn.pipeline.admission` re-exports the same

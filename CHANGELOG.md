@@ -7,6 +7,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/). Releases from De
 
 ## [Unreleased]
 
+- `InitialParameterization` values can live in a NumPy file beside the
+  specification: `B=@file("tables/B.npy", sha256="...")`. The path stays inside
+  the specification's folder, the hash is required, and pickled data is refused.
+  The JAX and pipeline PyMDP renderers keep tables above 262,144 entries in
+  checked files beside the script. Dense models of 128 and 256 states now render
+  and run; matrix text stays limited to 8 MiB.
+
 ## [2026.12.16] - 2026-12-16
 
 - Evaluate finite sensing before a contingent action. Keep repeated outcome

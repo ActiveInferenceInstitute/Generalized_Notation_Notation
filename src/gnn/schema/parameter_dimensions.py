@@ -10,6 +10,7 @@ declared shapes, not scientific probability normalization.
 import logging
 import re
 from collections.abc import Sequence
+from pathlib import Path
 from typing import Any, List, Optional
 
 from gnn.parsers.line_grammar import (
@@ -22,6 +23,10 @@ from gnn.schemas.matrix_literal import (
     format_shape,
     numeric_declared_shape,
     parse_matrix_literal,
+)
+from gnn.utils.runtime_safety.matrix_file import (
+    load_matrix_file,
+    parse_matrix_file_reference,
 )
 
 from .types import GNNParseError, GNNVariable
@@ -112,6 +117,36 @@ def _validate_parameter_assignment(
         ]
 
     try:
+        reference = parse_matrix_file_reference(stripped_value)
+        if reference is not None:
+            if file_path is None:
+                return [
+                    GNNParseError(
+                        code="GNN-W005",
+                        message=(
+                            f"Parameterization of '{variable_name}' is in "
+                            f"{reference.path!r}; its folder is unknown, so its "
+                            "shape was not checked"
+                        ),
+                        line=end_line,
+                        severity="warning",
+                    )
+                ]
+            table = load_matrix_file(reference, Path(file_path).parent)
+            if declared_shape_agrees(table.shape, expected_shape):
+                return []
+            return [
+                GNNParseError(
+                    code="GNN-E002",
+                    message=(
+                        f"Matrix '{variable_name}': declared shape "
+                        f"{format_shape(expected_shape)} but {reference.path!r} has "
+                        f"shape {format_shape(table.shape)}"
+                    ),
+                    line=end_line,
+                    file=file_path,
+                )
+            ]
         parsed_value = _parse_parameter_value(raw_value, expected_shape)
     except (SyntaxError, ValueError, TypeError) as e:
         # A declared numeric variable whose literal cannot be read has no

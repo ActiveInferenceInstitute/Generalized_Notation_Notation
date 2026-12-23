@@ -110,7 +110,7 @@ except ImportError as e:
     sys.exit(1)
 
 from gnn.execute.pymdp import execute_pymdp_simulation
-
+{table_reader}
 logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s")
 logger = logging.getLogger(__name__)
 
@@ -134,7 +134,7 @@ def main() -> int:
     if E_data is not None: gnn_spec["initialparameterization"]["E"] = E_data
     gnn_spec.setdefault("model_parameters", {{}})
     gnn_spec["model_parameters"].setdefault("num_timesteps", {num_timesteps})
-
+{restore_tables}
     output_dir = Path(os.environ.get("PYMDP_OUTPUT_DIR", {output_path_literal}))
     output_dir.mkdir(parents=True, exist_ok=True)
 
@@ -413,6 +413,15 @@ def _default_output_path(model_name: Any) -> str:
     return f"output/pymdp_simulations/{name}"
 
 
+_TABLE_IMPORT = (
+    "from gnn.utils.runtime_safety.matrix_file import restore_external_arrays\n"
+)
+_RESTORE_TABLES = """
+    # Tables too large to embed are read, and checked, from beside this script.
+    gnn_spec = restore_external_arrays(gnn_spec, Path(__file__).resolve().parent)
+"""
+
+
 def generate_pipeline_runner_script(ctx: Dict[str, Any]) -> str:
     """Render the pipeline runner template with the given GNN context."""
     context = dict(ctx)
@@ -430,6 +439,10 @@ def generate_pipeline_runner_script(ctx: Dict[str, Any]) -> str:
     context["rollout_message_literal"] = repr(
         f"Running pymdp 1.0.0 rollout for {ctx['model_display_name']}"
     )
+    # Only a script whose tables sit in files gets the code that reads them.
+    reads_tables = bool(ctx.get("has_table_files"))
+    context["table_reader"] = _TABLE_IMPORT if reads_tables else ""
+    context["restore_tables"] = _RESTORE_TABLES if reads_tables else ""
     return _PIPELINE_RUNNER_TEMPLATE.format(**context)
 
 

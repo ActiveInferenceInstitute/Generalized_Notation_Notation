@@ -139,6 +139,9 @@ class POMDPExtractor(POMDPSectionsMixin, POMDPParametersMixin, POMDPOrientationM
         self._parse_failures: Dict[str, Dict[str, Any]] = {}
         self._section_line_offset: int = 0
         self._dimension_sources: Dict[str, str] = {}
+        # Folder that ``@file(...)`` matrix references resolve against; set
+        # only while extracting from a file.
+        self._matrix_file_root: Optional[Path] = None
 
         # Patterns for parsing GNN content
         self.SECTION_PATTERN = SECTION_PATTERN
@@ -528,11 +531,15 @@ class POMDPExtractor(POMDPSectionsMixin, POMDPParametersMixin, POMDPOrientationM
             with open(file_path, encoding="utf-8") as f:
                 content = f.read()
 
-            return self.extract_from_gnn_content(
-                content,
-                on_error=cast(OnErrorMode, on_error),
-                insert_default_c=insert_default_c,
-            )
+            self._matrix_file_root = file_path.parent
+            try:
+                return self.extract_from_gnn_content(
+                    content,
+                    on_error=cast(OnErrorMode, on_error),
+                    insert_default_c=insert_default_c,
+                )
+            finally:
+                self._matrix_file_root = None
 
         except GNNExtractionError:
             raise

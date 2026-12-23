@@ -30,7 +30,7 @@ src/gnn/utils/
 ├── runtime_safety/                  # dependency_validator, framework_availability,
 │                                    #   jax_stack_validation, resource_manager, safe_eval,
 │                                    #   timeout_manager, validation_schemas; stdlib leaves:
-│                                    #   atomic_files, cancellation, julia_probe,
+│                                    #   atomic_files, cancellation, julia_probe, matrix_file,
 │                                    #   run_context, sandbox, script_deadline,
 │                                    #   subprocess_envelope, worker_admission
 ├── system_env/                      # system_utils, venv_utils, matplotlib_setup

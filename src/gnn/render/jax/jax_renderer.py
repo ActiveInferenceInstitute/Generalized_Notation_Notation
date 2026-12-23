@@ -149,7 +149,11 @@ def render_gnn_to_jax(
     if _is_factorized_spec(gnn_spec):
         return render_gnn_to_jax_factorized(gnn_spec, output_path, options)
     return _render_to_path(
-        _generate_jax_model_code, "JAX model", gnn_spec, output_path, options
+        lambda spec, opts: _generate_jax_model_code(spec, opts, output_path),
+        "JAX model",
+        gnn_spec,
+        output_path,
+        options,
     )
 
 
