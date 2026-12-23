@@ -120,6 +120,8 @@ jobs:
           PY
       - name: Install GEO uv
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+          with:
+            version: "0.13.6"
         with:
           # GEO owns its exact toolchain independently of GNN.
           version: ${{ steps.geo_uv.outputs.version }}
@@ -144,6 +146,8 @@ jobs:
         run: uv cache prune
       - name: Install GNN uv
         uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+          with:
+            version: "0.13.6"
         with:
           # Use the GNN CI version within the range allowed by its uv.toml.
           version: "0.13.6"
