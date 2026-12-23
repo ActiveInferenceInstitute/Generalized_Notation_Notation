@@ -27,10 +27,10 @@ jobs:
           python-version: "3.14"
           check-latest: true
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
-        with:
-          # Match exact uv 0.13.6 in uv.toml and the Docker bootstrap.
-          version: "0.13.6"
-          enable-cache: true
+      with:
+        # Match exact uv 0.13.6 in uv.toml and the Docker bootstrap.
+        version: "0.13.6"
+        enable-cache: true
       - run: uv sync --frozen --extra dev
       # MCP_TOOL_FLOOR lives in tests/mcp/test_mcp_audit.py — single source of
       # truth shared with the justfile mcp-count gate. This dedicated job is the
