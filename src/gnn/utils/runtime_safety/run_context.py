@@ -27,6 +27,10 @@ from pathlib import Path
 from typing import Any
 
 from gnn.utils.runtime_safety.atomic_files import atomic_write_text
+from gnn.utils.runtime_safety.matrix_file import (
+    MATRIX_FILE_MAX_ELEMENTS,
+    find_matrix_files,
+)
 
 __all__ = [
     "CONTEXT_ENV",
@@ -188,6 +192,30 @@ class RunContext:
             raise ValueError("Duplicate model identities in run context")
         return context
 
+    @staticmethod
+    def _matrix_files(models: tuple[ModelRef, ...]) -> dict[str, Path]:
+        """Collect the ``@file(...)`` tables of ``models`` by view-relative name.
+
+        The bytes are not checked here: each reference carries its SHA-256
+        inside the already bound model source, and reading the table checks it.
+        """
+        tables: dict[str, Path] = {}
+        for model in models:
+            source = Path(model.source_path)
+            if source.suffix != ".md":
+                continue
+            content = source.read_text(encoding="utf-8", errors="replace")
+            for name, table in find_matrix_files(content, source.parent).items():
+                if table.stat().st_size > MATRIX_FILE_MAX_ELEMENTS * 8 + 64 * 1024:
+                    continue
+                known = tables.setdefault(name, table)
+                if known != table and known.read_bytes() != table.read_bytes():
+                    raise ValueError(
+                        f"Two selected models use different tables named {name!r}; "
+                        "give each model's tables their own names"
+                    )
+        return tables
+
     def input_view(self, step_number: int) -> Path:
         """Materialize verified bytes for one step, preserving a fixed selection."""
         selected = self.selected_models(step_number)
@@ -207,10 +235,19 @@ class RunContext:
             f"{model.artifact_stem}{Path(model.source_path).suffix}"
             for model in selected
         }
+        tables = self._matrix_files(selected)
+        allowed = expected | set(tables)
         if any(
-            path.name not in expected or not path.is_file() for path in view.iterdir()
+            path.is_symlink()
+            or (path.is_file() and path.relative_to(view).as_posix() not in allowed)
+            for path in view.rglob("*")
         ):
             raise ValueError("Unexpected file in immutable model input view")
+        for name, table in tables.items():
+            self.raise_if_expired()
+            destination = view / name
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            destination.write_bytes(_source_bytes(table, self.deadline_monotonic))
         for model in selected:
             self.raise_if_expired()
             source = Path(model.source_path)

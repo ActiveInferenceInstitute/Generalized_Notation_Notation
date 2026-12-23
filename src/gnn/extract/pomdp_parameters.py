@@ -15,6 +15,7 @@ This module is stdlib-only at import time.
 """
 
 import re
+from pathlib import Path
 from typing import TYPE_CHECKING, Any, Dict, List, Optional, Tuple, cast
 
 from .pomdp_support import POMDPExtractorSupportMixin
@@ -59,6 +60,7 @@ class POMDPParametersMixin(POMDPExtractorSupportMixin):
 
     if TYPE_CHECKING:
         _dimension_sources: Dict[str, str]
+        _matrix_file_root: Optional[Path]
         logger: logging.Logger
     CONTINUOUS_REQUIRED_KEYS = ("F", "H", "Q", "R", "prior_mean", "prior_cov")
     CONTINUOUS_OPTIONAL_KEYS = ("goal_mean", "control_gain")
@@ -440,13 +442,43 @@ class POMDPParametersMixin(POMDPExtractorSupportMixin):
                 if not param_name:
                     continue
                 try:
-                    params[param_name] = self._parse_assignment_value(raw_value)
+                    params[param_name] = self._parse_unbraced_value(
+                        raw_value, shapes.get(param_name)
+                    )
                 except (ValueError, SyntaxError) as e:
                     self._record_parameter_failure(param_name, e, line_no)
                 except Exception as e:  # unexpected — still never dropped
                     self._record_parameter_failure(param_name, e, line_no)
 
         return params
+
+    def _parse_unbraced_value(
+        self, raw_value: str, declared_shape: Optional[Tuple[int, ...]]
+    ) -> Any:
+        """Read a matrix file reference, or any other unbraced value.
+
+        See ``gnn.utils.runtime_safety.matrix_file`` for ``@file(...)``. The array becomes
+        nested lists, the form every later stage accepts.
+        """
+        from gnn.schemas.matrix_literal import declared_shape_agrees, format_shape
+        from gnn.utils.runtime_safety.matrix_file import (
+            MatrixFileError,
+            load_matrix_file,
+            parse_matrix_file_reference,
+        )
+
+        reference = parse_matrix_file_reference(raw_value)
+        if reference is None:
+            return self._parse_assignment_value(raw_value)
+        array = load_matrix_file(reference, self._matrix_file_root)
+        if declared_shape is not None and not declared_shape_agrees(
+            array.shape, declared_shape
+        ):
+            raise MatrixFileError(
+                f"matrix file {reference.path!r} has shape "
+                f"{format_shape(array.shape)}, declared {format_shape(declared_shape)}"
+            )
+        return array.tolist()
 
     def _parse_assignment_value(self, value_str: str) -> Any:
         """Parse a complete InitialParameterization assignment value."""

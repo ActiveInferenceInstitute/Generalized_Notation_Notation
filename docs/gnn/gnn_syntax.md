@@ -218,6 +218,33 @@ learning strategy treats `A` as a latent `DirichletCollection` and infers
 it jointly with hidden states. The declaration is drawn from
 [`input/gnn_files/learning/dirichlet_likelihood_learning.md`](../../input/gnn_files/learning/dirichlet_likelihood_learning.md).
 
+#### Matrices in a separate file
+
+Matrix text is limited to 8 MiB, which a dense `B[N,N,N]` passes near N = 100.
+A larger value can live in a NumPy `.npy` file beside the specification:
+
+```gnn
+## InitialParameterization
+B=@file("tables/B.npy", sha256="6bc47f881b36064206896578e33259325e2818b337a7ca13b7e3847206e02fbd")
+```
+
+- The path is relative, uses `/` and stays inside the specification's folder.
+- The SHA-256 is required, so a specification always names one exact table.
+- The file holds one array of finite real numbers, at most 16,777,216 entries
+  (256 x 256 x 256). Pickled data is refused.
+- The array follows the same axis rules as a written matrix, and Step 5 checks
+  its shape against the declaration.
+
+The table is read by `gnn.extract` and by rendering, from a file rather than
+from bare text. The Markdown parser and the exporters keep the reference as
+written. Step 5 and Step 6 do not check the probabilities inside the file;
+rendering does, and refuses an invalid distribution.
+
+`write_gnn_file_with_tables` in `scripts/pymdp_spec_generator.py` writes a
+complete example at any size. The JAX and pipeline PyMDP renderers write tables
+above 262,144 entries beside the generated script, so move the script and its
+`.npy` files together. Other renderers still embed their matrices as source.
+
 #### Model-kind detection
 
 The full kind set comes from typed fields such as the `GNNSection` value,
