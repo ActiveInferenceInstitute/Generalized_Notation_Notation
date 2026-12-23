@@ -5,10 +5,19 @@ General JAX model script generation for GNN Step 11.
 Extracted from ``render.jax.jax_renderer``.
 """
 
+from pathlib import Path
 from typing import (
     Any,
     Dict,
     Optional,
+)
+
+import numpy as np
+
+from gnn.utils.runtime_safety.matrix_file import (
+    EMBED_MAX_ELEMENTS,
+    MATRIX_FILE_KEY,
+    externalise_large_arrays,
 )
 
 from .jax_spec_extract import (
@@ -40,10 +49,35 @@ EFE_CONVENTION_JAX_JSON = EFE_CONVENTION_JAX.replace("\n", " ")
 EFE_CONVENTION_JAX_JSON_LITERAL = _json_dumps(EFE_CONVENTION_JAX_JSON)
 
 
+def _jax_array_source(array: np.ndarray, script_path: Optional[Path]) -> str:
+    """Return source for one array: its values, or a checked file read when large."""
+    if script_path is None or array.size <= EMBED_MAX_ELEMENTS:
+        return f"jnp.array({array.tolist()})"
+    marker = externalise_large_arrays(array, script_path)
+    return f"_read_table({marker[MATRIX_FILE_KEY]!r}, {marker['sha256']!r})"
+
+
+_TABLE_READER = '''
+def _read_table(name: str, sha256: str) -> jnp.ndarray:
+    """Read a table kept beside this script, refusing a changed file."""
+    data = (Path(__file__).resolve().parent / name).read_bytes()
+    if hashlib.sha256(data).hexdigest() != sha256:
+        raise ValueError(f"{name} does not match the table this script was generated with")
+    return jnp.array(np.load(io.BytesIO(data), allow_pickle=False))
+
+'''
+
+
 def _generate_jax_model_code(
-    gnn_spec: Dict[str, Any], options: Optional[Dict[str, Any]]
+    gnn_spec: Dict[str, Any],
+    options: Optional[Dict[str, Any]],
+    script_path: Optional[Path] = None,
 ) -> str:
     """Generate general JAX model code from GNN specification.
+
+    Tables above ``EMBED_MAX_ELEMENTS`` entries are written beside
+    ``script_path`` and read back by the script; without a path every table is
+    embedded.
 
     This generates standalone JAX code that only requires jax and jax.numpy,
     without external dependencies like Flax or Optax.
@@ -94,11 +128,18 @@ def _generate_jax_model_code(
             # Explicit multi-step calls fail below rather than silently rolling out.
             num_timesteps = 1
 
-        # Convert matrices to lists for f-string insertion
-        A_list = A_matrix.tolist()
-        B_list = B_matrix.tolist()
-        C_list = C_vector.tolist()
-        D_list = D_vector.tolist()
+        # Source text for each table
+        A_source = _jax_array_source(A_matrix, script_path)
+        B_source = _jax_array_source(B_matrix, script_path)
+        C_source = _jax_array_source(C_vector, script_path)
+        D_source = _jax_array_source(D_vector, script_path)
+        reads_tables = "_read_table(" in A_source + B_source + C_source + D_source
+        table_imports = (
+            "import hashlib\nimport io\nfrom pathlib import Path\n"
+            if reads_tables
+            else ""
+        )
+        table_reader = _TABLE_READER if reads_tables else ""
 
         # nosec
         code = f'''"""
@@ -118,10 +159,10 @@ import jax.numpy as jnp
 from jax import jit
 from typing import Dict, Any, Tuple
 import logging
-import numpy as np
+{table_imports}import numpy as np
 
 logger = logging.getLogger(__name__)
-
+{table_reader}
 
 # Model configuration
 NUM_STATES = {num_states}
@@ -149,10 +190,10 @@ def normalize_probability(values):
 def create_params() -> Dict[str, jnp.ndarray]:
     """Create model parameters from GNN specification."""
     return {{
-        'A_matrix': jnp.array({A_list}),  # Observation model P(o|s)
-        'B_matrix': jnp.array({B_list}),  # Transition model P(s'|s,a)
-        'C_vector': jnp.array({C_list}),  # Preferences over observations
-        'D_vector': jnp.array({D_list}),  # Prior over initial states
+        'A_matrix': {A_source},  # Observation model P(o|s)
+        'B_matrix': {B_source},  # Transition model P(s'|s,a)
+        'C_vector': {C_source},  # Preferences over observations
+        'D_vector': {D_source},  # Prior over initial states
     }}
 
 
