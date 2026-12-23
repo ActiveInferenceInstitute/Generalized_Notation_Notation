@@ -105,10 +105,7 @@ def test_symlink_out_of_the_folder_is_refused(tmp_path: Path) -> None:
     digest = write_matrix_file(np.eye(2), outside)
     root = tmp_path / "root"
     root.mkdir()
-    try:
-        (root / "inside.npy").symlink_to(outside)
-    except OSError:
-        pytest.skip("symbolic links are unavailable")
+    (root / "inside.npy").symlink_to(outside)
     with pytest.raises(MatrixFileError, match="leaves"):
         load_matrix_file(MatrixFileReference("inside.npy", digest), root)
     assert find_matrix_files(f'A=@file("inside.npy", sha256="{digest}")', root) == {}
