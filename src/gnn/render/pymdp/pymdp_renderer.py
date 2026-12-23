@@ -31,6 +31,7 @@ from gnn.parsers.common import (  # noqa: F401
     ParseResult,
 )
 from gnn.parsers.markdown_parser import MarkdownGNNParser
+from gnn.utils.runtime_safety.matrix_file import externalise_large_arrays
 
 from .pymdp_templates import (
     generate_pipeline_runner_script,
@@ -220,7 +221,7 @@ class PyMDPRenderer:
             if not gnn_spec:
                 return False, f"Failed to parse GNN file: {gnn_file_path}"
 
-            code = self._generate_code(gnn_spec, gnn_file_path.stem)
+            code = self._generate_code(gnn_spec, gnn_file_path.stem, output_path)
             output_path.parent.mkdir(parents=True, exist_ok=True)
             output_path.write_text(code, encoding="utf-8")
             self.logger.info("Generated pymdp 1.0.0 runner: %s", output_path)
@@ -236,7 +237,7 @@ class PyMDPRenderer:
         """Render spec."""
         try:
             model_name = gnn_spec.get("model_name", "GNN_Model")
-            code = self._generate_code(gnn_spec, model_name)
+            code = self._generate_code(gnn_spec, model_name, output_path)
             output_path.parent.mkdir(parents=True, exist_ok=True)
             output_path.write_text(code, encoding="utf-8")
 
@@ -286,8 +287,18 @@ class PyMDPRenderer:
     # ------------------------------------------------------------------
     # Code generation
     # ------------------------------------------------------------------
-    def _generate_code(self, gnn_spec: Dict[str, Any], model_name: str) -> str:
-        """Generate code."""
+    def _generate_code(
+        self,
+        gnn_spec: Dict[str, Any],
+        model_name: str,
+        script_path: Optional[Path] = None,
+    ) -> str:
+        """Generate code.
+
+        Pipeline runners keep tables above ``EMBED_MAX_ELEMENTS`` entries in
+        checked files beside ``script_path``. Standalone runners always embed
+        their tables, to stay one shareable file.
+        """
         from gnn.render.execution_contracts import unsupported_contract
         from gnn.render.pomdp_contract import (
             ModelKind,
@@ -393,22 +404,36 @@ class PyMDPRenderer:
             init_params.get("E"), num_actions=num_actions, policy_len=policy_len
         )
 
+        matrices = {
+            "A": A_matrix,
+            "B": B_matrix,
+            "C": C_vector,
+            "D": D_vector,
+            "E": E_vector,
+        }
+        embedded_spec = _gnn_spec_for_json_embedding(gnn_spec)
+        tables: Dict[str, Dict[str, str]] = {}
+        if self.mode == "pipeline" and script_path is not None:
+            matrices = externalise_large_arrays(matrices, script_path, tables)
+            embedded_spec = externalise_large_arrays(embedded_spec, script_path, tables)
+
         context: Dict[str, Any] = {
+            "has_table_files": bool(tables),
             "model_name": model_name,
             "model_display_name": model_display_name,
             "model_annotation": model_annotation,
             "num_obs": num_obs,
             "num_states": num_states,
             "num_actions": num_actions,
-            "A_literal": _json.dumps(A_matrix) if A_matrix is not None else "None",
-            "B_literal": _json.dumps(B_matrix) if B_matrix is not None else "None",
+            "A_literal": _json.dumps(matrices["A"]) if A_matrix is not None else "None",
+            "B_literal": _json.dumps(matrices["B"]) if B_matrix is not None else "None",
             "b_axis_permutation": axis_permutation,
-            "C_literal": _json.dumps(C_vector) if C_vector is not None else "None",
-            "D_literal": _json.dumps(D_vector) if D_vector is not None else "None",
-            "E_literal": _json.dumps(E_vector) if E_vector is not None else "None",
+            "C_literal": _json.dumps(matrices["C"]) if C_vector is not None else "None",
+            "D_literal": _json.dumps(matrices["D"]) if D_vector is not None else "None",
+            "E_literal": _json.dumps(matrices["E"]) if E_vector is not None else "None",
             "gnn_spec_literal": _json_to_python_literal(
                 _json.dumps(
-                    _gnn_spec_for_json_embedding(gnn_spec),
+                    embedded_spec,
                     indent=4,
                     default=str,
                     allow_nan=False,
