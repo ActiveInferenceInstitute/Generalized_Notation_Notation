@@ -11,6 +11,7 @@ receives.
 from __future__ import annotations
 
 import os
+import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -18,6 +19,9 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
+_PIN = re.search(r'UV_GATE_VERSION="([^"]+)"', (ROOT / "run.sh").read_text("utf-8"))
+assert _PIN is not None
+UV_GATE_VERSION = _PIN.group(1)
 
 
 @pytest.fixture
@@ -31,6 +35,8 @@ def recorded_checkout(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     recorder = tools / "uv"
     recorder.write_text(
         "#!/bin/sh\n"
+        # The gate asks for the version before it runs any command.
+        f'[ "$1" = --version ] && {{ echo "uv {UV_GATE_VERSION}"; exit 0; }}\n'
         'printf "%s|%s|%s\\n" "$PWD" "${PYTHONPATH-<unset>}" "$*"'
         ' >> "$RECORDED_GATE_ENVIRONMENT"\n'
     )
