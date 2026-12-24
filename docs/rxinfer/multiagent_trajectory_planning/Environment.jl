@@ -1,7 +1,5 @@
 module Environment
 
-using Plots: Shape
-
 export Rectangle, Environment, Agent
 export create_door_environment, create_wall_environment, create_combined_environment, create_standard_agents
 

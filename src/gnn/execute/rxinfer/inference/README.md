@@ -1,19 +1,14 @@
-# Run the RxInfer models without a plotting environment
+# RxInfer inference project
 
-Use this Julia project to call `GnnRxInferModels` directly or repeat its
-numerical tests on a machine where you do not need graphics. The small
-[loader](src/GnnRxInferModels.jl) includes the same [model definitions](../src/GnnRxInferModels.jl)
-as the [default project](../README.md). Keep the installed directory
-structure intact. Both projects use the same Julia package identity, so
-start a fresh Julia process when switching projects.
+This project once offered the RxInfer models without the plotting packages of the
+[default project](../README.md). The default project no longer contains them, so
+both now lock the same packages. Use the default project for new work. This one
+stays so that existing commands and installed copies keep working.
 
-| Task | Project relative to the RxInfer directory |
-| --- | --- |
-| Direct model calls and numerical checks without Plots | `inference` |
-| Step 12, generated scripts, setup validation and PNG figures | `.` |
-
-The [trajectory example](../../../../../docs/rxinfer/multiagent_trajectory_planning/README.md)
-uses a separate environment. Its shapes and figures depend on Plots.
+The small [loader](src/GnnRxInferModels.jl) includes the same
+[model definitions](../src/GnnRxInferModels.jl). Keep the installed directory
+structure intact. Both projects use the same Julia package identity, so start a
+fresh Julia process when switching between them.
 
 ## Reproduce the native checks
 
@@ -43,20 +38,11 @@ The restricted load path prevents fallback to a user project. On Windows
 use `@;@stdlib` as the value of `JULIA_LOAD_PATH`. The common
 [test suite](../test_models.jl) checks categorical smoothing against
 enumeration, Gaussian conditioning against the information form, native
-structured inference and the custom Halfspace rules. The numerical tests
-do not validate generated visualizations.
+structured inference and the custom Halfspace rules.
 
 ## Keep both projects consistent
 
-Start from a fresh copy of the full project, its manifest and its
-`src` directory in a scratch directory. With that copy active, use Julia
-Pkg to remove the single direct dependency `Plots`. Transfer only the
-regenerated project and manifest here. Keep the loader and the shared
-model source unchanged. Never run the removal in the default project.
-
-The [dependency test](../../../../../tests/execute/test_julia_project_hygiene.py)
-computes the complete strong dependency graph from the remaining roots.
-Both projects must agree on the identity and version of every retained
-package. Omitting Plots also removes the Qt and FFmpeg binary packages
-from this graph. The default installation still ships both manifests.
-Graph membership alone cannot determine which binaries a process loads.
+Change the default project with Julia Pkg, then copy its `[deps]` and `[compat]`
+tables and its `Manifest.toml` here. The
+[dependency test](../../../../../tests/execute/test_julia_project_hygiene.py)
+fails if the two differ or if a plotting, Qt or FFmpeg package returns.

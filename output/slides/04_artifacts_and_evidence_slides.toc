@@ -1,11 +1,11 @@
 \beamer@sectionintoc {1}{What the implementation evidence establishes}{1}{0}{1}
 \beamer@subsectionintoc {1}{1}{How do observation times affect state estimates?}{4}{0}{1}
 \beamer@subsectionintoc {1}{2}{Comparing repeated and complementary measurements}{15}{0}{1}
-\beamer@subsectionintoc {1}{3}{What can a pair of individually uninformative reports reveal?}{23}{0}{1}
-\beamer@subsectionintoc {1}{4}{Can a correct observation law conceal a forecast error?}{29}{0}{1}
-\beamer@subsectionintoc {1}{5}{When does changing a sensor or a preference alter a belief?}{38}{0}{1}
-\beamer@subsectionintoc {1}{6}{Where the example library exercises each backend}{47}{0}{1}
-\beamer@subsectionintoc {1}{7}{Testing semantic fidelity and numerical agreement}{58}{0}{1}
-\beamer@subsectionintoc {1}{8}{Keeping generated commentary separate from source}{68}{0}{1}
-\beamer@subsectionintoc {1}{9}{What repository counts measure}{71}{0}{1}
-\beamer@subsectionintoc {1}{10}{How to qualify a scientific claim}{78}{0}{1}
+\beamer@subsectionintoc {1}{3}{What can a pair of individually uninformative reports reveal?}{24}{0}{1}
+\beamer@subsectionintoc {1}{4}{Can a correct observation law conceal a forecast error?}{31}{0}{1}
+\beamer@subsectionintoc {1}{5}{When does changing a sensor or a preference alter a belief?}{40}{0}{1}
+\beamer@subsectionintoc {1}{6}{Where the example library exercises each backend}{50}{0}{1}
+\beamer@subsectionintoc {1}{7}{Testing semantic fidelity and numerical agreement}{61}{0}{1}
+\beamer@subsectionintoc {1}{8}{Keeping generated commentary separate from source}{71}{0}{1}
+\beamer@subsectionintoc {1}{9}{What repository counts measure}{74}{0}{1}
+\beamer@subsectionintoc {1}{10}{How to qualify a scientific claim}{81}{0}{1}

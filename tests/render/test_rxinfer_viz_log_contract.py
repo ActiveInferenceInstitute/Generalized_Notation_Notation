@@ -1,13 +1,14 @@
-"""Contract tests for RxInfer.jl visualization and structured-logging blocks.
+"""Contract tests for the RxInfer.jl structured-logging block.
 
-Verifies that the canonical RxInfer.jl renderer emits optional, guarded
-Julia-native visualisation (Plots.jl -> PNGs) and a structured per-step
+Verifies that the canonical RxInfer.jl renderer emits a structured per-step
 execution log (simulation.log / simulation_log.json) alongside the existing
-simulation_results.json contract.
+simulation_results.json contract, and that no generated script loads a
+plotting package. Step 16 draws the figures.
 
 Public functions:
-- test_generated_source_contains_viz_and_log_blocks
-- test_rendered_script_emits_results_log_and_png
+- test_generated_source_logs_without_plotting
+- test_no_rxinfer_template_loads_a_plotting_package
+- test_rendered_script_emits_results_and_log
 """
 
 from __future__ import annotations
@@ -43,10 +44,10 @@ def _render_simple_mdp(tmp_path: Path) -> Path:
     return output_path
 
 
-# --- (a) generated SOURCE contains the visualization and logging blocks -------
+# --- (a) generated SOURCE contains the logging block and no plotting ---------
 
 
-def test_generated_source_contains_viz_and_log_blocks(tmp_path: Path) -> None:
+def test_generated_source_logs_without_plotting(tmp_path: Path) -> None:
     output_path = _render_simple_mdp(tmp_path)
     source = output_path.read_text(encoding="utf-8")
 
@@ -59,29 +60,32 @@ def test_generated_source_contains_viz_and_log_blocks(tmp_path: Path) -> None:
     assert '"expected_free_energy" => efe[step]' in source
     assert '"validation" => validation' in source
 
-    # Guarded visualization block (Plots.jl, matplotlib-free PNGs).
-    assert "using Plots" in source
-    assert "write_plots" in source
-    assert "savefig" in source
-    assert "belief_evolution.png" in source
-    assert "efe_over_time.png" in source
-    assert "policy_posterior.png" in source
+    # Plots would bring Qt and FFmpeg binaries into the environment.
+    assert "Plots" not in source
+    assert "savefig" not in source
 
-    # The plotting block must be guarded so a missing backend never crashes
-    # the script, and the simulation_results.json contract must stay intact.
-    assert "try" in source
-    assert "catch e" in source
+    # The simulation_results.json contract must stay intact.
     assert "simulation_results.json" in source
     assert "JSON.print(file, results, 2)" in source
     assert '"schema_version" => SCHEMA_VERSION' in source
 
 
-# --- (b) execution produces simulation_results.json + log + at least one PNG --
+def test_no_rxinfer_template_loads_a_plotting_package() -> None:
+    templates = sorted((REPO_ROOT / "src/gnn/render/rxinfer").glob("*.*"))
+    assert any(path.name == "_strategies_flat.py" for path in templates)
+    for path in templates:
+        if path.suffix in {".py", ".jl"}:
+            source = path.read_text(encoding="utf-8")
+            assert "using Plots" not in source, path.name
+            assert "write_plots" not in source, path.name
+
+
+# --- (b) execution produces simulation_results.json + log ---------------------
 # Gated by the ``needs_julia_env`` marker (tests/helpers/toolchain_probes.py).
 
 
 @pytest.mark.needs_julia_env
-def test_rendered_script_emits_results_log_and_png(tmp_path: Path) -> None:
+def test_rendered_script_emits_results_and_log(tmp_path: Path) -> None:
     output_path = _render_simple_mdp(tmp_path)
 
     # Use the committed Julia project environment under src/gnn/execute/rxinfer/
@@ -151,6 +155,5 @@ def test_rendered_script_emits_results_log_and_png(tmp_path: Path) -> None:
     # Structured JSON sidecar present.
     assert (tmp_path / "simulation_log.json").exists()
 
-    # At least one Julia-native PNG plot produced.
-    pngs = list(tmp_path.glob("*.png"))
-    assert pngs, "no PNG plots were produced"
+    # Figures belong to Step 16.
+    assert not list(tmp_path.glob("*.png"))

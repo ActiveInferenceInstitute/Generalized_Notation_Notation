@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.13" />
+  <meta name="generator" content="pandoc 3.15" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <meta name="author" content="Daniel Ari Friedman" />
   <meta name="description" content="From latent dynamics and observation laws to inference and action" />
@@ -37,27 +37,6 @@
       }
       h1 {
         font-size: 1.8em;
-      }
-    }
-    @media print {
-      html {
-        color-scheme: light only;
-      }
-      html, body, pre, code {
-        background-color: transparent;
-      }
-      body, a, a:visited, blockquote {
-        color: black;
-      }
-      pre, code {
-        padding: 0;
-      }
-      p, h2, h3 {
-        orphans: 3;
-        widows: 3;
-      }
-      h2, h3, h4 {
-        page-break-after: avoid;
       }
     }
     p {
@@ -164,7 +143,34 @@
     #TOC a:not(:hover) {
       text-decoration: none;
     }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
     span.smallcaps{font-variant: small-caps;}
+    em, em em em, em em em em em {
+      font-style: italic;
+    }
+    em em, em em em em {
+      font-style: normal;
+    }
     div.columns{display: flex; gap: 1.5em;}
     div.column{flex: auto;}
     @media screen {
@@ -212,7 +218,7 @@
         color: #aaaaaa;
       }
     pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
-    div.sourceCode
+    div.sourceCode, :not(pre) > code.sourceCode
       {   }
     @media screen {
     pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
@@ -826,12 +832,12 @@ class="math inline">\(L_t\)</span> assigns a distribution over readings
 to the state. For inputs fixed in advance and observations conditionally
 independent given the state trajectory, a first-order model has joint
 law</p>
-<p><span id="eq:state_space"><span class="math display">\[\mathcal
-P(dz_{1:T},dy_{1:T}\mid u_{1:T-1})
+<p><span id="eq:state_space"><span class="math display">\[
+\mathcal P(dz_{1:T},dy_{1:T}\mid u_{1:T-1})
 = \mu_1(dz_1)
 \prod_{t=1}^{T} L_t(dy_t\mid z_t)
-\prod_{t=1}^{T-1} K_t(dz_{t+1}\mid
-z_t,u_t).\qquad{(1)}\]</span></span></p>
+\prod_{t=1}^{T-1} K_t(dz_{t+1}\mid z_t,u_t).
+\qquad{(1)}\]</span></span></p>
 <p>Omit the input argument for passive dynamics. At a single time the
 transition product is empty. For feedback, insert an action law
 conditional on the available history after each observation.
@@ -860,11 +866,13 @@ transition before the first reading. The following recursion first
 incorporates the reading and then predicts the next state <span
 class="citation" data-cites="sarkka2023">(<a href="index.html#ref-sarkka2023"
 role="doc-biblioref">Särkkä and Svensson 2023</a>, ch. 6)</span>.</p>
-<p><span id="eq:filter"><span class="math display">\[\begin{aligned}
+<p><span id="eq:filter"><span class="math display">\[
+\begin{aligned}
 Z_t &amp;= \int \ell_t(y_t\mid z)\,\mu_t^-(dz),\\
 \mu_t^+(dz) &amp;= \ell_t(y_t\mid z)\,\mu_t^-(dz)/Z_t,\\
 \mu_{t+1}^-(B) &amp;= \int K_t(B\mid z,u_t)\,\mu_t^+(dz).
-\end{aligned}\qquad{(2)}\]</span></span></p>
+\end{aligned}
+\qquad{(2)}\]</span></span></p>
 <p>Here <span class="math inline">\(B\)</span> is a measurable set, and
 the update requires <span
 class="math inline">\(0&lt;Z_t&lt;\infty\)</span>. If a finite sensor
@@ -998,11 +1006,13 @@ time: a Gaussian latent state <span class="math inline">\(x_t \in
 \mathbb{R}^n\)</span> evolves linearly, and a Gaussian observation <span
 class="math inline">\(y_t \in \mathbb{R}^m\)</span> reads it out
 linearly.</p>
-<p><span id="eq:lgssm_state"><span class="math display">\[x_1 \sim
-\mathcal{N}(\mu_0,\, \Sigma_0), \qquad x_t = F\, x_{t-1} + u_{t-1} +
-w_t, \qquad w_t \sim \mathcal{N}(0,\, Q)\qquad{(3)}\]</span></span></p>
-<p><span id="eq:lgssm_obs"><span class="math display">\[y_t = H\, x_t +
-v_t, \qquad v_t \sim \mathcal{N}(0,\, R)\qquad{(4)}\]</span></span></p>
+<p><span id="eq:lgssm_state"><span class="math display">\[
+x_1 \sim \mathcal{N}(\mu_0,\, \Sigma_0), \qquad x_t = F\, x_{t-1} +
+u_{t-1} + w_t, \qquad w_t \sim \mathcal{N}(0,\, Q)
+\qquad{(3)}\]</span></span></p>
+<p><span id="eq:lgssm_obs"><span class="math display">\[
+y_t = H\, x_t + v_t, \qquad v_t \sim \mathcal{N}(0,\, R)
+\qquad{(4)}\]</span></span></p>
 <p>The model takes <span class="math inline">\(w_t\)</span> and <span
 class="math inline">\(v_t\)</span> independent across time and between
 the two processes, and independent of the initial state. Entries within
@@ -1021,9 +1031,10 @@ acceleration per unit displacement, <span
 class="math inline">\(c\)</span> for damping per unit velocity and <span
 class="math inline">\(\rho\)</span> for the bias persistence per sample.
 The readout and the Euler transition are</p>
-<p><span id="eq:oscillator"><span
-class="math display">\[H=\begin{pmatrix}1&amp;0&amp;1\\0&amp;1&amp;1/2\end{pmatrix},\qquad
-F=\begin{pmatrix}1&amp;h&amp;0\\-hk&amp;1-hc&amp;0\\0&amp;0&amp;\rho\end{pmatrix}.\qquad{(5)}\]</span></span></p>
+<p><span id="eq:oscillator"><span class="math display">\[
+H=\begin{pmatrix}1&amp;0&amp;1\\0&amp;1&amp;1/2\end{pmatrix},\qquad
+F=\begin{pmatrix}1&amp;h&amp;0\\-hk&amp;1-hc&amp;0\\0&amp;0&amp;\rho\end{pmatrix}.
+\qquad{(5)}\]</span></span></p>
 <p>The coefficients convert each coordinate to its channel’s units. In
 particular, the second sensor’s bias coefficient converts a bias
 increment into a velocity readout. <code>Q</code> describes variability
@@ -1043,13 +1054,14 @@ class="citation" data-cites="kalman1960 sarkka2023">(<a
 href="index.html#ref-kalman1960" role="doc-biblioref">Kalman 1960</a>; <a
 href="index.html#ref-sarkka2023" role="doc-biblioref">Särkkä and Svensson
 2023</a>)</span>.</p>
-<p><span id="eq:gaussian_update"><span
-class="math display">\[\begin{aligned}
+<p><span id="eq:gaussian_update"><span class="math display">\[
+\begin{aligned}
 S &amp;= HPH^\top+R, &amp; KS &amp;= PH^\top,\\
 m^+ &amp;= m+K(y-Hm), &amp; U &amp;= I-KH,\\
 P^+ &amp;= UPU^\top+KRK^\top,\\
 m^-_{\rm next} &amp;= Fm^++u, &amp; P^-_{\rm next} &amp;= FP^+F^\top+Q .
-\end{aligned}\qquad{(6)}\]</span></span></p>
+\end{aligned}
+\qquad{(6)}\]</span></span></p>
 <p>Here <span class="math inline">\(K\)</span> denotes a gain matrix,
 distinct from the transition kernel <span
 class="math inline">\(K_t\)</span>. Solve the linear system with <span
@@ -1105,9 +1117,10 @@ scalar proportional gain) alongside a control input <span
 class="math inline">\(u_t\)</span>, the rendered model closes the loop
 on beliefs: the controller steers the filtered posterior mean toward the
 preferred state.</p>
-<p><span id="eq:closed_loop"><span class="math display">\[u_t \;=\; k
-\,\bigl(\mu^\star - \mu_t\bigr), \qquad \mu_t = \mathbb{E}\!\left[x_t
-\,\middle|\, y_{1:t}\right]\qquad{(7)}\]</span></span></p>
+<p><span id="eq:closed_loop"><span class="math display">\[
+u_t \;=\; k \,\bigl(\mu^\star - \mu_t\bigr), \qquad \mu_t =
+\mathbb{E}\!\left[x_t \,\middle|\, y_{1:t}\right]
+\qquad{(7)}\]</span></span></p>
 <p>This is how
 <code>input/gnn_files/continuous/continuous_navigation.md</code> is
 built: a two-dimensional navigator whose position persists between steps
@@ -1152,11 +1165,11 @@ slice <span class="citation" data-cites="dacosta2020 smith2022">(<a
 href="index.html#ref-dacosta2020" role="doc-biblioref">Da Costa et al. 2020</a>;
 <a href="index.html#ref-smith2022" role="doc-biblioref">Smith et al.
 2022</a>)</span>.</p>
-<p><span id="eq:generative_model"><span
-class="math display">\[P(o_{1:T},s_{1:T},\pi)=P(\pi)\,P(s_1)
+<p><span id="eq:generative_model"><span class="math display">\[
+P(o_{1:T},s_{1:T},\pi)=P(\pi)\,P(s_1)
 \prod_{t=1}^T P(o_t\mid s_t)
-\prod_{t=1}^{T-1} P(s_{t+1}\mid
-s_t,u_t(\pi)).\qquad{(8)}\]</span></span></p>
+\prod_{t=1}^{T-1} P(s_{t+1}\mid s_t,u_t(\pi)).
+\qquad{(8)}\]</span></span></p>
 <p>The <code>A</code>, <code>B</code>, and <code>D</code> declarations
 specify the observation likelihood, controlled transition, and
 initial-state prior in eq. <a href="#eq:generative_model">8</a>. The
@@ -1166,9 +1179,9 @@ supplied by the optional policy habit vector <code>E</code>. The
 The <code>A</code> matrix is a column-stochastic map from hidden states
 to observation outcomes, given in eq. <a
 href="#eq:likelihood">9</a>.</p>
-<p><span id="eq:likelihood"><span class="math display">\[P(o_t = i \mid
-s_t = j) \;=\; A_{ij}, \qquad \sum_i A_{ij} =
-1\qquad{(9)}\]</span></span></p>
+<p><span id="eq:likelihood"><span class="math display">\[
+P(o_t = i \mid s_t = j) \;=\; A_{ij}, \qquad \sum_i A_{ij} = 1
+\qquad{(9)}\]</span></span></p>
 <p>The <code>B</code> matrix is the controlled transition dynamics: one
 column-stochastic slice per action, as in eq. <a
 href="#eq:transition">10</a>. The canonical reading of the tensor is
@@ -1179,18 +1192,21 @@ href="index.html#ref-heins2022" role="doc-biblioref">Heins et al.
 2022</a>)</span>; validation records every declared tensor’s detected
 orientation and can transpose row-stochastic textbook literals on
 request, as described in sec. <a href="manuscript__03_methods.html#sec:methods">4</a>.</p>
-<p><span id="eq:transition"><span class="math display">\[P(s_{t+1} = i
-\mid s_t = j,\, u_t = k) \;=\; B^{(k)}_{ij}, \qquad \sum_i B^{(k)}_{ij}
-= 1\qquad{(10)}\]</span></span></p>
+<p><span id="eq:transition"><span class="math display">\[
+P(s_{t+1} = i \mid s_t = j,\, u_t = k) \;=\; B^{(k)}_{ij}, \qquad \sum_i
+B^{(k)}_{ij} = 1
+\qquad{(10)}\]</span></span></p>
 <p>The <code>C</code> vector holds log-preferences over observations,
 which enter inference as the biased outcome distribution of eq. <a
 href="#eq:preference">11</a>; the <code>D</code> vector is the prior
 over initial hidden states, eq. <a href="#eq:prior">12</a>.</p>
-<p><span id="eq:preference"><span class="math display">\[\tilde{P}(o_t =
-i) \;=\; \sigma(C)_i \;=\; \frac{\exp C_i}{\sum_j \exp
-C_j}\qquad{(11)}\]</span></span></p>
-<p><span id="eq:prior"><span class="math display">\[P(s_1 = i) \;=\;
-D_i, \qquad \sum_i D_i = 1\qquad{(12)}\]</span></span></p>
+<p><span id="eq:preference"><span class="math display">\[
+\tilde{P}(o_t = i) \;=\; \sigma(C)_i \;=\; \frac{\exp C_i}{\sum_j \exp
+C_j}
+\qquad{(11)}\]</span></span></p>
+<p><span id="eq:prior"><span class="math display">\[
+P(s_1 = i) \;=\; D_i, \qquad \sum_i D_i = 1
+\qquad{(12)}\]</span></span></p>
 <h3 data-number="3.3.5" id="what-is-varied-predicted-or-preferred"><span
 class="header-section-number">3.3.5</span> What is varied, predicted or
 preferred?</h3>
@@ -1202,11 +1218,12 @@ class="citation" data-cites="friston2010 blei2017">(<a
 href="index.html#ref-friston2010" role="doc-biblioref">Friston 2010</a>; <a
 href="index.html#ref-blei2017" role="doc-biblioref">Blei et al. 2017</a>)</span>.
 Expanding the joint density gives complexity minus accuracy.</p>
-<p><span id="eq:vfe"><span class="math display">\[F[Q] \;=\;
-\underbrace{D_{\mathrm{KL}}\!\left[\,Q(s) \,\|\,
+<p><span id="eq:vfe"><span class="math display">\[
+F[Q] \;=\; \underbrace{D_{\mathrm{KL}}\!\left[\,Q(s) \,\|\,
 P(s)\,\right]}_{\text{complexity}} \;-\;
 \underbrace{\mathbb{E}_{Q(s)}\!\left[\ln P(o \mid
-s)\right]}_{\text{accuracy}}\qquad{(13)}\]</span></span></p>
+s)\right]}_{\text{accuracy}}
+\qquad{(13)}\]</span></span></p>
 <p>Policy evaluation uses the expected free energy of predicted future
 observations and states. For a decision at time <span
 class="math inline">\(t\)</span>, the contribution <span
@@ -1218,14 +1235,16 @@ role="doc-biblioref">Da Costa et al. 2020</a>)</span>. The horizon score
 <span class="math inline">\(G(\pi)\)</span> in eq. <a
 href="#eq:efe">14</a> sums those contributions over <span
 class="math inline">\(\tau=t+1,\ldots,T\)</span>.</p>
-<p><span id="eq:efe"><span class="math display">\[\begin{aligned}
+<p><span id="eq:efe"><span class="math display">\[
+\begin{aligned}
 G_\tau(\pi) &amp;= -\underbrace{\mathbb{E}_{Q(o_\tau,\, s_\tau \mid
 \pi)}\!\left[\ln Q(s_\tau \mid o_\tau, \pi) - \ln Q(s_\tau \mid
 \pi)\right]}_{\text{epistemic value}} \\
 &amp;\quad - \underbrace{\mathbb{E}_{Q(o_\tau \mid \pi)}\!\left[\ln
 \tilde{P}(o_\tau)\right]}_{\text{pragmatic value}}, \\
 G(\pi) &amp;= \sum_{\tau=t+1}^{T} G_\tau(\pi).
-\end{aligned}\qquad{(14)}\]</span></span></p>
+\end{aligned}
+\qquad{(14)}\]</span></span></p>
 <p>In this formulation, the posterior combines the habit prior <span
 class="math inline">\(E_\pi\)</span> with the score scaled by policy
 precision <span class="math inline">\(\gamma&gt;0\)</span>, using a
@@ -1236,18 +1255,19 @@ current action <span class="math inline">\(u_t\)</span>. The generated
 factored RxInfer example scores single actions, for which the policy and
 action indices coincide. Backend receipts identify the inference mode
 used for each run.</p>
-<p><span id="eq:policy"><span class="math display">\[Q(\pi) \;=\;
-\frac{E_\pi \exp\!\left[-\gamma G(\pi)\right]}{\sum_{\pi&#39;}
-E_{\pi&#39;} \exp\!\left[-\gamma
-G(\pi&#39;)\right]}\qquad{(15)}\]</span></span></p>
+<p><span id="eq:policy"><span class="math display">\[
+Q(\pi) \;=\; \frac{E_\pi \exp\!\left[-\gamma
+G(\pi)\right]}{\sum_{\pi&#39;} E_{\pi&#39;} \exp\!\left[-\gamma
+G(\pi&#39;)\right]}
+\qquad{(15)}\]</span></span></p>
 <p>Two choices affect the interpretation of these equations. First, when
 several observations answer a single question about a fixed target <span
 class="math inline">\(S\)</span>, the information in their joint law
 is</p>
-<p><span id="eq:joint_gain"><span
-class="math display">\[I(S\,;\,Y_1,Y_2\mid\pi)
-=I(S\,;\,Y_1\mid\pi)+I(S\,;\,Y_2\mid
-Y_1,\pi).\qquad{(16)}\]</span></span></p>
+<p><span id="eq:joint_gain"><span class="math display">\[
+I(S\,;\,Y_1,Y_2\mid\pi)
+=I(S\,;\,Y_1\mid\pi)+I(S\,;\,Y_2\mid Y_1,\pi).
+\qquad{(16)}\]</span></span></p>
 <p>Adding marginal gains as in a sum of separate time scores answers a
 different question. It can credit one piece of information twice. The
 conditional term in eq. <a href="#eq:joint_gain">16</a> prices only what
@@ -1321,10 +1341,10 @@ natural logarithms and assume <span class="math inline">\(q\)</span> has
 support within that of <span class="math inline">\(r\)</span> and <span
 class="math inline">\(Aq\)</span> within that of <span
 class="math inline">\(c\)</span>. The future contribution is</p>
-<p><span id="eq:gfe_future"><span class="math display">\[J_{\pi,\tau}(q)
-= D_{\mathrm{KL}}(q\|r)
-+ D_{\mathrm{KL}}(Aq\|c) + \sum_s q(s) H(A_{\cdot
-s}).\qquad{(17)}\]</span></span></p>
+<p><span id="eq:gfe_future"><span class="math display">\[
+J_{\pi,\tau}(q) = D_{\mathrm{KL}}(q\|r)
++ D_{\mathrm{KL}}(Aq\|c) + \sum_s q(s) H(A_{\cdot s}).
+\qquad{(17)}\]</span></span></p>
 <p>The first term measures state complexity. Risk and ambiguity use the
 candidate <span class="math inline">\(q\)</span>. At <span
 class="math inline">\(q=r\)</span>, with the same likelihood and
@@ -1519,7 +1539,7 @@ of <code>src/gnn/STEP_INDEX.md</code>, which mirrors the live step
 registry. Parsing (Step 3) precedes many later steps. Optional artifact
 enrichments are documented separately and are not shown as required
 edges. The figure is generated from <code>src/gnn/STEP_INDEX.md</code>
-at commit <code>3b4d0e83e</code>; its footer restates the step count,
+at commit <code>d852ea15f</code>; its footer restates the step count,
 the number of required prerequisites, and the layout rule.</figcaption>
 </figure>
 <p>The per-step responsibilities are enumerated in tbl. <a
@@ -1716,7 +1736,7 @@ projections. The executable node summarizes 12 of 12 registered render
 targets with implemented Step 12 execution adapters and previews three
 by name; execution depends on runtime readiness, admitted model kind,
 and a successful source-bound run receipt. Counts are producer tokens at
-commit <code>3b4d0e83e</code>, and the panel is generated by
+commit <code>d852ea15f</code>, and the panel is generated by
 <code>scripts/manuscript_fig_triple_play.py</code>. Take-away: a model
 is authored once and then read, seen, and run from that single
 source.</figcaption>

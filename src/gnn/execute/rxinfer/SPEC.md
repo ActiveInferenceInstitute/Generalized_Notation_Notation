@@ -45,10 +45,10 @@ Gaussian covariance matrices without relabelling them as saved fields.
 
 ## Direct Julia model calls
 
-The opt-in [inference project](inference/README.md) retains the full
-project's package name, UUID and model code. Its manifest contains the
-strong dependency closure of the same direct roots with Plots omitted.
-The default project owns plotting, setup validation and Step 12 execution.
+The [inference project](inference/README.md) has the default project's package
+name, UUID, model code and locked packages. It stays for existing callers.
+The default project owns setup validation and Step 12 execution. Neither
+project contains a plotting package.
 
 ## Dependencies
 

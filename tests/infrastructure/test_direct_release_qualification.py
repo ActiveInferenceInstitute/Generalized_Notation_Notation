@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -13,6 +14,10 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
+# run.sh refuses any other uv, so the stand-in reports the version it asks for.
+_PIN = re.search(r'UV_GATE_VERSION="([^"]+)"', (ROOT / "run.sh").read_text("utf-8"))
+assert _PIN is not None
+UV_GATE_VERSION = _PIN.group(1)
 COMMAND = ROOT / "scripts" / "qualify_release.py"
 
 
@@ -58,7 +63,7 @@ def simulated_gate(tmp_path, monkeypatch):
         "#!/bin/sh\n"
         'printf "%s\\n" "$*" >> "$SIMULATED_GATE_LOG"\n'
         'case "$*" in\n'
-        "  --version) printf 'uv test executable\\n';;\n"
+        f"  --version) printf 'uv {UV_GATE_VERSION}\\n';;\n"
         '  *" platform,sys;"*) printf "CPython 3.14.10\\n%s\\n" "$TEST_PYTHON";;\n'
         "  *check_repo_terminology.py*)\n"
         '    if [ -n "${SIMULATED_SOURCE_DRIFT:-}" ]; then printf "changed\\n" >> uv.lock; fi\n'

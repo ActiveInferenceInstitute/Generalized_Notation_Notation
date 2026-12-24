@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.13" />
+  <meta name="generator" content="pandoc 3.15" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <meta name="author" content="Daniel Ari Friedman" />
   <meta name="description" content="From latent dynamics and observation laws to inference and action" />
@@ -37,27 +37,6 @@
       }
       h1 {
         font-size: 1.8em;
-      }
-    }
-    @media print {
-      html {
-        color-scheme: light only;
-      }
-      html, body, pre, code {
-        background-color: transparent;
-      }
-      body, a, a:visited, blockquote {
-        color: black;
-      }
-      pre, code {
-        padding: 0;
-      }
-      p, h2, h3 {
-        orphans: 3;
-        widows: 3;
-      }
-      h2, h3, h4 {
-        page-break-after: avoid;
       }
     }
     p {
@@ -164,7 +143,34 @@
     #TOC a:not(:hover) {
       text-decoration: none;
     }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
     span.smallcaps{font-variant: small-caps;}
+    em, em em em, em em em em em {
+      font-style: italic;
+    }
+    em em, em em em em {
+      font-style: normal;
+    }
     div.columns{display: flex; gap: 1.5em;}
     div.column{flex: auto;}
     @media screen {
@@ -212,7 +218,7 @@
         color: #aaaaaa;
       }
     pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
-    div.sourceCode
+    div.sourceCode, :not(pre) > code.sourceCode
       {   }
     @media screen {
     pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
@@ -1158,7 +1164,7 @@ style="width:100.0%"
 alt="End-to-end summary panel of the GNN pipeline in seven left-to-right stage cards: a plain-text GNN document declaring states and sensors; parsing; validation and type checking including tensor checks; code rendering to the registered backends; supervised dispatch through execution adapters, analysis; and cross-repository interchange with GEO-INFER and fep_lean. Step pills name the pipeline step behind each stage, a note contrasts observation models, and a footer strip carries the producer&#x27;s scale counts for steps, families, backends and MCP tools." /><span class="figure-full-size-label" aria-hidden="true">Open full-size figure</span></a>
 <figcaption>Figure 1: From a model file to an
 inspectable run. The 25 pipeline steps are grouped by purpose at source
-revision <code>3b4d0e83e</code>.</figcaption>
+revision <code>d852ea15f</code>.</figcaption>
 </figure>
 
 <hr />
@@ -1301,12 +1307,12 @@ class="math inline">\(L_t\)</span> assigns a distribution over readings
 to the state. For inputs fixed in advance and observations conditionally
 independent given the state trajectory, a first-order model has joint
 law</p>
-<p><span id="eq:state_space"><span class="math display">\[\mathcal
-P(dz_{1:T},dy_{1:T}\mid u_{1:T-1})
+<p><span id="eq:state_space"><span class="math display">\[
+\mathcal P(dz_{1:T},dy_{1:T}\mid u_{1:T-1})
 = \mu_1(dz_1)
 \prod_{t=1}^{T} L_t(dy_t\mid z_t)
-\prod_{t=1}^{T-1} K_t(dz_{t+1}\mid
-z_t,u_t).\qquad{(1)}\]</span></span></p>
+\prod_{t=1}^{T-1} K_t(dz_{t+1}\mid z_t,u_t).
+\qquad{(1)}\]</span></span></p>
 <p>Omit the input argument for passive dynamics. At a single time the
 transition product is empty. For feedback, insert an action law
 conditional on the available history after each observation.
@@ -1335,11 +1341,13 @@ transition before the first reading. The following recursion first
 incorporates the reading and then predicts the next state <span
 class="citation" data-cites="sarkka2023">(<a href="#ref-sarkka2023"
 role="doc-biblioref">Särkkä and Svensson 2023</a>, ch. 6)</span>.</p>
-<p><span id="eq:filter"><span class="math display">\[\begin{aligned}
+<p><span id="eq:filter"><span class="math display">\[
+\begin{aligned}
 Z_t &amp;= \int \ell_t(y_t\mid z)\,\mu_t^-(dz),\\
 \mu_t^+(dz) &amp;= \ell_t(y_t\mid z)\,\mu_t^-(dz)/Z_t,\\
 \mu_{t+1}^-(B) &amp;= \int K_t(B\mid z,u_t)\,\mu_t^+(dz).
-\end{aligned}\qquad{(2)}\]</span></span></p>
+\end{aligned}
+\qquad{(2)}\]</span></span></p>
 <p>Here <span class="math inline">\(B\)</span> is a measurable set, and
 the update requires <span
 class="math inline">\(0&lt;Z_t&lt;\infty\)</span>. If a finite sensor
@@ -1473,11 +1481,13 @@ time: a Gaussian latent state <span class="math inline">\(x_t \in
 \mathbb{R}^n\)</span> evolves linearly, and a Gaussian observation <span
 class="math inline">\(y_t \in \mathbb{R}^m\)</span> reads it out
 linearly.</p>
-<p><span id="eq:lgssm_state"><span class="math display">\[x_1 \sim
-\mathcal{N}(\mu_0,\, \Sigma_0), \qquad x_t = F\, x_{t-1} + u_{t-1} +
-w_t, \qquad w_t \sim \mathcal{N}(0,\, Q)\qquad{(3)}\]</span></span></p>
-<p><span id="eq:lgssm_obs"><span class="math display">\[y_t = H\, x_t +
-v_t, \qquad v_t \sim \mathcal{N}(0,\, R)\qquad{(4)}\]</span></span></p>
+<p><span id="eq:lgssm_state"><span class="math display">\[
+x_1 \sim \mathcal{N}(\mu_0,\, \Sigma_0), \qquad x_t = F\, x_{t-1} +
+u_{t-1} + w_t, \qquad w_t \sim \mathcal{N}(0,\, Q)
+\qquad{(3)}\]</span></span></p>
+<p><span id="eq:lgssm_obs"><span class="math display">\[
+y_t = H\, x_t + v_t, \qquad v_t \sim \mathcal{N}(0,\, R)
+\qquad{(4)}\]</span></span></p>
 <p>The model takes <span class="math inline">\(w_t\)</span> and <span
 class="math inline">\(v_t\)</span> independent across time and between
 the two processes, and independent of the initial state. Entries within
@@ -1496,9 +1506,10 @@ acceleration per unit displacement, <span
 class="math inline">\(c\)</span> for damping per unit velocity and <span
 class="math inline">\(\rho\)</span> for the bias persistence per sample.
 The readout and the Euler transition are</p>
-<p><span id="eq:oscillator"><span
-class="math display">\[H=\begin{pmatrix}1&amp;0&amp;1\\0&amp;1&amp;1/2\end{pmatrix},\qquad
-F=\begin{pmatrix}1&amp;h&amp;0\\-hk&amp;1-hc&amp;0\\0&amp;0&amp;\rho\end{pmatrix}.\qquad{(5)}\]</span></span></p>
+<p><span id="eq:oscillator"><span class="math display">\[
+H=\begin{pmatrix}1&amp;0&amp;1\\0&amp;1&amp;1/2\end{pmatrix},\qquad
+F=\begin{pmatrix}1&amp;h&amp;0\\-hk&amp;1-hc&amp;0\\0&amp;0&amp;\rho\end{pmatrix}.
+\qquad{(5)}\]</span></span></p>
 <p>The coefficients convert each coordinate to its channel’s units. In
 particular, the second sensor’s bias coefficient converts a bias
 increment into a velocity readout. <code>Q</code> describes variability
@@ -1518,13 +1529,14 @@ class="citation" data-cites="kalman1960 sarkka2023">(<a
 href="#ref-kalman1960" role="doc-biblioref">Kalman 1960</a>; <a
 href="#ref-sarkka2023" role="doc-biblioref">Särkkä and Svensson
 2023</a>)</span>.</p>
-<p><span id="eq:gaussian_update"><span
-class="math display">\[\begin{aligned}
+<p><span id="eq:gaussian_update"><span class="math display">\[
+\begin{aligned}
 S &amp;= HPH^\top+R, &amp; KS &amp;= PH^\top,\\
 m^+ &amp;= m+K(y-Hm), &amp; U &amp;= I-KH,\\
 P^+ &amp;= UPU^\top+KRK^\top,\\
 m^-_{\rm next} &amp;= Fm^++u, &amp; P^-_{\rm next} &amp;= FP^+F^\top+Q .
-\end{aligned}\qquad{(6)}\]</span></span></p>
+\end{aligned}
+\qquad{(6)}\]</span></span></p>
 <p>Here <span class="math inline">\(K\)</span> denotes a gain matrix,
 distinct from the transition kernel <span
 class="math inline">\(K_t\)</span>. Solve the linear system with <span
@@ -1580,9 +1592,10 @@ scalar proportional gain) alongside a control input <span
 class="math inline">\(u_t\)</span>, the rendered model closes the loop
 on beliefs: the controller steers the filtered posterior mean toward the
 preferred state.</p>
-<p><span id="eq:closed_loop"><span class="math display">\[u_t \;=\; k
-\,\bigl(\mu^\star - \mu_t\bigr), \qquad \mu_t = \mathbb{E}\!\left[x_t
-\,\middle|\, y_{1:t}\right]\qquad{(7)}\]</span></span></p>
+<p><span id="eq:closed_loop"><span class="math display">\[
+u_t \;=\; k \,\bigl(\mu^\star - \mu_t\bigr), \qquad \mu_t =
+\mathbb{E}\!\left[x_t \,\middle|\, y_{1:t}\right]
+\qquad{(7)}\]</span></span></p>
 <p>This is how
 <code>input/gnn_files/continuous/continuous_navigation.md</code> is
 built: a two-dimensional navigator whose position persists between steps
@@ -1627,11 +1640,11 @@ slice <span class="citation" data-cites="dacosta2020 smith2022">(<a
 href="#ref-dacosta2020" role="doc-biblioref">Da Costa et al. 2020</a>;
 <a href="#ref-smith2022" role="doc-biblioref">Smith et al.
 2022</a>)</span>.</p>
-<p><span id="eq:generative_model"><span
-class="math display">\[P(o_{1:T},s_{1:T},\pi)=P(\pi)\,P(s_1)
+<p><span id="eq:generative_model"><span class="math display">\[
+P(o_{1:T},s_{1:T},\pi)=P(\pi)\,P(s_1)
 \prod_{t=1}^T P(o_t\mid s_t)
-\prod_{t=1}^{T-1} P(s_{t+1}\mid
-s_t,u_t(\pi)).\qquad{(8)}\]</span></span></p>
+\prod_{t=1}^{T-1} P(s_{t+1}\mid s_t,u_t(\pi)).
+\qquad{(8)}\]</span></span></p>
 <p>The <code>A</code>, <code>B</code>, and <code>D</code> declarations
 specify the observation likelihood, controlled transition, and
 initial-state prior in eq. <a href="#eq:generative_model">8</a>. The
@@ -1641,9 +1654,9 @@ supplied by the optional policy habit vector <code>E</code>. The
 The <code>A</code> matrix is a column-stochastic map from hidden states
 to observation outcomes, given in eq. <a
 href="#eq:likelihood">9</a>.</p>
-<p><span id="eq:likelihood"><span class="math display">\[P(o_t = i \mid
-s_t = j) \;=\; A_{ij}, \qquad \sum_i A_{ij} =
-1\qquad{(9)}\]</span></span></p>
+<p><span id="eq:likelihood"><span class="math display">\[
+P(o_t = i \mid s_t = j) \;=\; A_{ij}, \qquad \sum_i A_{ij} = 1
+\qquad{(9)}\]</span></span></p>
 <p>The <code>B</code> matrix is the controlled transition dynamics: one
 column-stochastic slice per action, as in eq. <a
 href="#eq:transition">10</a>. The canonical reading of the tensor is
@@ -1654,18 +1667,21 @@ href="#ref-heins2022" role="doc-biblioref">Heins et al.
 2022</a>)</span>; validation records every declared tensor’s detected
 orientation and can transpose row-stochastic textbook literals on
 request, as described in sec. <a href="#sec:methods">4</a>.</p>
-<p><span id="eq:transition"><span class="math display">\[P(s_{t+1} = i
-\mid s_t = j,\, u_t = k) \;=\; B^{(k)}_{ij}, \qquad \sum_i B^{(k)}_{ij}
-= 1\qquad{(10)}\]</span></span></p>
+<p><span id="eq:transition"><span class="math display">\[
+P(s_{t+1} = i \mid s_t = j,\, u_t = k) \;=\; B^{(k)}_{ij}, \qquad \sum_i
+B^{(k)}_{ij} = 1
+\qquad{(10)}\]</span></span></p>
 <p>The <code>C</code> vector holds log-preferences over observations,
 which enter inference as the biased outcome distribution of eq. <a
 href="#eq:preference">11</a>; the <code>D</code> vector is the prior
 over initial hidden states, eq. <a href="#eq:prior">12</a>.</p>
-<p><span id="eq:preference"><span class="math display">\[\tilde{P}(o_t =
-i) \;=\; \sigma(C)_i \;=\; \frac{\exp C_i}{\sum_j \exp
-C_j}\qquad{(11)}\]</span></span></p>
-<p><span id="eq:prior"><span class="math display">\[P(s_1 = i) \;=\;
-D_i, \qquad \sum_i D_i = 1\qquad{(12)}\]</span></span></p>
+<p><span id="eq:preference"><span class="math display">\[
+\tilde{P}(o_t = i) \;=\; \sigma(C)_i \;=\; \frac{\exp C_i}{\sum_j \exp
+C_j}
+\qquad{(11)}\]</span></span></p>
+<p><span id="eq:prior"><span class="math display">\[
+P(s_1 = i) \;=\; D_i, \qquad \sum_i D_i = 1
+\qquad{(12)}\]</span></span></p>
 <h3 data-number="3.3.5" id="what-is-varied-predicted-or-preferred"><span
 class="header-section-number">3.3.5</span> What is varied, predicted or
 preferred?</h3>
@@ -1677,11 +1693,12 @@ class="citation" data-cites="friston2010 blei2017">(<a
 href="#ref-friston2010" role="doc-biblioref">Friston 2010</a>; <a
 href="#ref-blei2017" role="doc-biblioref">Blei et al. 2017</a>)</span>.
 Expanding the joint density gives complexity minus accuracy.</p>
-<p><span id="eq:vfe"><span class="math display">\[F[Q] \;=\;
-\underbrace{D_{\mathrm{KL}}\!\left[\,Q(s) \,\|\,
+<p><span id="eq:vfe"><span class="math display">\[
+F[Q] \;=\; \underbrace{D_{\mathrm{KL}}\!\left[\,Q(s) \,\|\,
 P(s)\,\right]}_{\text{complexity}} \;-\;
 \underbrace{\mathbb{E}_{Q(s)}\!\left[\ln P(o \mid
-s)\right]}_{\text{accuracy}}\qquad{(13)}\]</span></span></p>
+s)\right]}_{\text{accuracy}}
+\qquad{(13)}\]</span></span></p>
 <p>Policy evaluation uses the expected free energy of predicted future
 observations and states. For a decision at time <span
 class="math inline">\(t\)</span>, the contribution <span
@@ -1693,14 +1710,16 @@ role="doc-biblioref">Da Costa et al. 2020</a>)</span>. The horizon score
 <span class="math inline">\(G(\pi)\)</span> in eq. <a
 href="#eq:efe">14</a> sums those contributions over <span
 class="math inline">\(\tau=t+1,\ldots,T\)</span>.</p>
-<p><span id="eq:efe"><span class="math display">\[\begin{aligned}
+<p><span id="eq:efe"><span class="math display">\[
+\begin{aligned}
 G_\tau(\pi) &amp;= -\underbrace{\mathbb{E}_{Q(o_\tau,\, s_\tau \mid
 \pi)}\!\left[\ln Q(s_\tau \mid o_\tau, \pi) - \ln Q(s_\tau \mid
 \pi)\right]}_{\text{epistemic value}} \\
 &amp;\quad - \underbrace{\mathbb{E}_{Q(o_\tau \mid \pi)}\!\left[\ln
 \tilde{P}(o_\tau)\right]}_{\text{pragmatic value}}, \\
 G(\pi) &amp;= \sum_{\tau=t+1}^{T} G_\tau(\pi).
-\end{aligned}\qquad{(14)}\]</span></span></p>
+\end{aligned}
+\qquad{(14)}\]</span></span></p>
 <p>In this formulation, the posterior combines the habit prior <span
 class="math inline">\(E_\pi\)</span> with the score scaled by policy
 precision <span class="math inline">\(\gamma&gt;0\)</span>, using a
@@ -1711,18 +1730,19 @@ current action <span class="math inline">\(u_t\)</span>. The generated
 factored RxInfer example scores single actions, for which the policy and
 action indices coincide. Backend receipts identify the inference mode
 used for each run.</p>
-<p><span id="eq:policy"><span class="math display">\[Q(\pi) \;=\;
-\frac{E_\pi \exp\!\left[-\gamma G(\pi)\right]}{\sum_{\pi&#39;}
-E_{\pi&#39;} \exp\!\left[-\gamma
-G(\pi&#39;)\right]}\qquad{(15)}\]</span></span></p>
+<p><span id="eq:policy"><span class="math display">\[
+Q(\pi) \;=\; \frac{E_\pi \exp\!\left[-\gamma
+G(\pi)\right]}{\sum_{\pi&#39;} E_{\pi&#39;} \exp\!\left[-\gamma
+G(\pi&#39;)\right]}
+\qquad{(15)}\]</span></span></p>
 <p>Two choices affect the interpretation of these equations. First, when
 several observations answer a single question about a fixed target <span
 class="math inline">\(S\)</span>, the information in their joint law
 is</p>
-<p><span id="eq:joint_gain"><span
-class="math display">\[I(S\,;\,Y_1,Y_2\mid\pi)
-=I(S\,;\,Y_1\mid\pi)+I(S\,;\,Y_2\mid
-Y_1,\pi).\qquad{(16)}\]</span></span></p>
+<p><span id="eq:joint_gain"><span class="math display">\[
+I(S\,;\,Y_1,Y_2\mid\pi)
+=I(S\,;\,Y_1\mid\pi)+I(S\,;\,Y_2\mid Y_1,\pi).
+\qquad{(16)}\]</span></span></p>
 <p>Adding marginal gains as in a sum of separate time scores answers a
 different question. It can credit one piece of information twice. The
 conditional term in eq. <a href="#eq:joint_gain">16</a> prices only what
@@ -1796,10 +1816,10 @@ natural logarithms and assume <span class="math inline">\(q\)</span> has
 support within that of <span class="math inline">\(r\)</span> and <span
 class="math inline">\(Aq\)</span> within that of <span
 class="math inline">\(c\)</span>. The future contribution is</p>
-<p><span id="eq:gfe_future"><span class="math display">\[J_{\pi,\tau}(q)
-= D_{\mathrm{KL}}(q\|r)
-+ D_{\mathrm{KL}}(Aq\|c) + \sum_s q(s) H(A_{\cdot
-s}).\qquad{(17)}\]</span></span></p>
+<p><span id="eq:gfe_future"><span class="math display">\[
+J_{\pi,\tau}(q) = D_{\mathrm{KL}}(q\|r)
++ D_{\mathrm{KL}}(Aq\|c) + \sum_s q(s) H(A_{\cdot s}).
+\qquad{(17)}\]</span></span></p>
 <p>The first term measures state complexity. Risk and ambiguity use the
 candidate <span class="math inline">\(q\)</span>. At <span
 class="math inline">\(q=r\)</span>, with the same likelihood and
@@ -1994,7 +2014,7 @@ of <code>src/gnn/STEP_INDEX.md</code>, which mirrors the live step
 registry. Parsing (Step 3) precedes many later steps. Optional artifact
 enrichments are documented separately and are not shown as required
 edges. The figure is generated from <code>src/gnn/STEP_INDEX.md</code>
-at commit <code>3b4d0e83e</code>; its footer restates the step count,
+at commit <code>d852ea15f</code>; its footer restates the step count,
 the number of required prerequisites, and the layout rule.</figcaption>
 </figure>
 <p>The per-step responsibilities are enumerated in tbl. <a
@@ -2191,7 +2211,7 @@ projections. The executable node summarizes 12 of 12 registered render
 targets with implemented Step 12 execution adapters and previews three
 by name; execution depends on runtime readiness, admitted model kind,
 and a successful source-bound run receipt. Counts are producer tokens at
-commit <code>3b4d0e83e</code>, and the panel is generated by
+commit <code>d852ea15f</code>, and the panel is generated by
 <code>scripts/manuscript_fig_triple_play.py</code>. Take-away: a model
 is authored once and then read, seen, and run from that single
 source.</figcaption>
@@ -2752,9 +2772,9 @@ transition matrix and process covariance <span class="citation"
 data-cites="vanloan1978 sarkkasolin2019">(<a href="#ref-vanloan1978"
 role="doc-biblioref">Van Loan 1978</a>; <a href="#ref-sarkkasolin2019"
 role="doc-biblioref">Särkkä and Solin 2019</a>)</span></p>
-<p><span id="eq:diffusion"><span
-class="math display">\[F_h=\exp(Mh),\qquad Q_h=\int_0^h \exp(Ms) W
-\exp(M^\top s)\,ds .\qquad{(18)}\]</span></span></p>
+<p><span id="eq:diffusion"><span class="math display">\[
+F_h=\exp(Mh),\qquad Q_h=\int_0^h \exp(Ms) W \exp(M^\top s)\,ds .
+\qquad{(18)}\]</span></span></p>
 <p>The upper blocks of the matrix exponential of <span
 class="math inline">\(h\left(\begin{smallmatrix}M&amp;W\\0&amp;-M^\top\end{smallmatrix}\right)\)</span>
 are <span class="math inline">\(F_h\)</span> and a matrix <span
@@ -2764,9 +2784,9 @@ physical process may still have a rapidly growing inverse flow in the
 lower block. The analysis routine evaluates the exponential on a shorter
 interval, then repeatedly doubles the transition. Independent increments
 imply the more general composition law</p>
-<p><span id="eq:diffusion_composition"><span
-class="math display">\[F_{a+b}=F_bF_a,\qquad Q_{a+b}=F_b Q_a
-F_b^\top+Q_b .\qquad{(19)}\]</span></span></p>
+<p><span id="eq:diffusion_composition"><span class="math display">\[
+F_{a+b}=F_bF_a,\qquad Q_{a+b}=F_b Q_a F_b^\top+Q_b .
+\qquad{(19)}\]</span></span></p>
 <p>The first noise increment evolves during the second interval. Adding
 the two covariances directly discards this effect. The routine takes
 <span class="math inline">\(M\)</span> and <span
@@ -2800,11 +2820,13 @@ arrived. Write <span class="math inline">\(\Phi\)</span> and <span
 class="math inline">\(\phi\)</span> for the standard normal distribution
 function and density. The probability of silence at a given state and
 its marginal probability are</p>
-<p><span id="eq:silence"><span class="math display">\[\begin{aligned}
+<p><span id="eq:silence"><span class="math display">\[
+\begin{aligned}
 P(\text{silence}\mid X=x)&amp;=p+(1-p)\Phi((T-x)/r),\\
 Z=P(\text{silence})&amp;=p+(1-p)\Phi(a),\quad
 a=(T-m)/L,\quad L=\sqrt{s^2+r^2}.
-\end{aligned}\qquad{(20)}\]</span></span></p>
+\end{aligned}
+\qquad{(20)}\]</span></span></p>
 <p>The probability that the channel worked given silence is <span
 class="math inline">\(w=(1-p)\Phi(a)/Z\)</span>. In this component the
 analogue value lies below the threshold. To recover state moments,
@@ -2819,14 +2841,15 @@ class="math inline">\(\lambda=\phi(a)/\Phi(a)\)</span> <span
 class="citation" data-cites="tallis1961">(<a href="#ref-tallis1961"
 role="doc-biblioref">Tallis 1961</a>)</span>. Channel failure leaves the
 forecast intact. Mixing the two components gives</p>
-<p><span id="eq:silence_moments"><span
-class="math display">\[\begin{aligned}
+<p><span id="eq:silence_moments"><span class="math display">\[
+\begin{aligned}
 \delta &amp;=-s^2\lambda/L, \qquad
 v_-=s^2-(s^4/L^2)\lambda(\lambda+a),\\
 \mathbb{E}[X\mid\text{silence}]&amp;=m+w\delta,\\
 \operatorname{Var}(X\mid\text{silence})&amp;=wv_-+(1-w)s^2+w(1-w)\delta^2
 .
-\end{aligned}\qquad{(21)}\]</span></span></p>
+\end{aligned}
+\qquad{(21)}\]</span></span></p>
 <p>The final term captures uncertainty about which component produced
 the silence. An alarm resolves that uncertainty. Conditional on
 delivery, reflecting both state and threshold reduces the upper event to
@@ -2877,8 +2900,9 @@ role="doc-biblioref">Goemans and Williamson 1995</a>)</span>. Expand the
 product of indicators <span class="math inline">\((1+s_i S_i)/2\)</span>
 for <span class="math inline">\(s_i\in\{-1,1\}\)</span>. Reflection
 symmetry cancels odd moments and leaves</p>
-<p><span id="eq:clocked_signs"><span
-class="math display">\[P(S=s)=\frac{1+c_{0,1}s_0s_1+c_{1,2}s_1s_2+c_{0,2}s_0s_2}{8}.\qquad{(22)}\]</span></span></p>
+<p><span id="eq:clocked_signs"><span class="math display">\[
+P(S=s)=\frac{1+c_{0,1}s_0s_1+c_{1,2}s_1s_2+c_{0,2}s_0s_2}{8}.
+\qquad{(22)}\]</span></span></p>
 <p>Multiplying this expression by the link path probabilities and
 summing compatible paths gives the posterior of <span
 class="math inline">\((S_2,U_2)\)</span>. Its positive, online cell
@@ -2951,7 +2975,7 @@ class="header-section-number">4.8</span> Binding manuscript claims to
 source revisions</h2>
 <p>The repository counts in this manuscript come from
 <code>scripts/z_generate_manuscript_variables.py</code> using the
-repository state at commit <code>3b4d0e83e</code>. The producer reads
+repository state at commit <code>d852ea15f</code>. The producer reads
 that commit’s source surfaces directly — the step modules, the source
 tree, the model-family manifest, and the framework registry — together
 with the project’s maintained ledgers, notably the Model Context
@@ -3004,7 +3028,7 @@ establishes</h1>
 their derivations and test the numerical results independently. The
 implementation survey uses a different source of evidence. Its counts
 and figures come from repository artifacts at commit
-<code>3b4d0e83e</code>.</p>
+<code>d852ea15f</code>.</p>
 <p>In the finite example, summing the posterior vectors with their
 predictive weights recovers the prior. In the oscillator, an independent
 computation using precision matrices recovers both the updated mean and
@@ -3033,9 +3057,10 @@ at time one. What can we say about position at time <span
 class="math inline">\(1/4\)</span>?</p>
 <p>By eq. <a href="#eq:diffusion">18</a>, a gap of duration <span
 class="math inline">\(h\)</span> gives</p>
-<p><span id="eq:integrated_acceleration"><span
-class="math display">\[F_h=\begin{pmatrix}1&amp;h\\0&amp;1\end{pmatrix},\qquad
-Q_h=\begin{pmatrix}2h^3/3&amp;h^2\\h^2&amp;2h\end{pmatrix}.\qquad{(23)}\]</span></span></p>
+<p><span id="eq:integrated_acceleration"><span class="math display">\[
+F_h=\begin{pmatrix}1&amp;h\\0&amp;1\end{pmatrix},\qquad
+Q_h=\begin{pmatrix}2h^3/3&amp;h^2\\h^2&amp;2h\end{pmatrix}.
+\qquad{(23)}\]</span></span></p>
 <p>The determinant of <span class="math inline">\(Q_h\)</span> is <span
 class="math inline">\(h^4/3\)</span>. Noise enters through velocity
 alone but produces a nonsingular joint covariance over any positive gap.
@@ -3045,9 +3070,9 @@ intermediate time <span class="math inline">\(t\)</span>, before seeing
 the final observation, the position variance is <span
 class="math inline">\(V_t=1/5+t^2+2t^3/3\)</span>. Its covariance with
 the final reading, conditional on the first reading, is</p>
-<p><span id="eq:cross_epoch"><span
-class="math display">\[C_t=\tfrac15+t+2\int_0^t(t-s)(1-s)\,ds=\tfrac15+t+t^2-t^3/3
-.\qquad{(24)}\]</span></span></p>
+<p><span id="eq:cross_epoch"><span class="math display">\[
+C_t=\tfrac15+t+2\int_0^t(t-s)(1-s)\,ds=\tfrac15+t+t^2-t^3/3 .
+\qquad{(24)}\]</span></span></p>
 <p>The conditional variance of the final reading is <span
 class="math inline">\(S=V_1+1/4=127/60\)</span>. Scalar Gaussian
 conditioning now gives a smoothed mean <span
@@ -3081,9 +3106,10 @@ predictive variance. Compare the original model with a discrete
 alternative that reverses the sign of <span
 class="math inline">\(F\)</span>. Given the same readings, their second
 posterior variances agree, while their means satisfy</p>
-<p><span id="eq:ou_transition_sign"><span
-class="math display">\[P_2^{+}=P_2^{-}=\frac{V}{1+V},\qquad
-m_2^{+}-m_2^{-}=\frac{F y_1}{1+V}.\qquad{(25)}\]</span></span></p>
+<p><span id="eq:ou_transition_sign"><span class="math display">\[
+P_2^{+}=P_2^{-}=\frac{V}{1+V},\qquad
+m_2^{+}-m_2^{-}=\frac{F y_1}{1+V}.
+\qquad{(25)}\]</span></span></p>
 <p>Indeed, the two predicted means are <span class="math inline">\(\pm F
 y_1/2\)</span>. The update multiplies each by <span
 class="math inline">\(1/(1+V)\)</span> and adds the common term <span
@@ -3117,11 +3143,12 @@ class="math inline">\(u\)</span> the posterior has mean <span
 class="math inline">\(\mu+K(u-\mu)\)</span> and variance <span
 class="math inline">\(KR\)</span>. Averaging over the truncated forecast
 and using total variance gives</p>
-<p><span id="eq:bin_conditioning"><span
-class="math display">\[\begin{aligned}
+<p><span id="eq:bin_conditioning"><span class="math display">\[
+\begin{aligned}
 \mathbb E[X\mid B] &amp;= \mu+K(\mathbb E[Y\mid B]-\mu),\\
 \operatorname{Var}(X\mid B) &amp;= KR+K^2\operatorname{Var}(Y\mid B).
-\end{aligned}\qquad{(26)}\]</span></span></p>
+\end{aligned}
+\qquad{(26)}\]</span></span></p>
 <p>The extra term in eq. <a href="#eq:bin_conditioning">26</a> is
 strictly positive. Conditioning on the centre alone understates the
 uncertainty. Splitting the bin in two and mixing the two posterior laws
@@ -3151,10 +3178,11 @@ class="math inline">\(-P\phi(c)/(\sqrt S\,\pi_-)\)</span> and <span
 class="math inline">\(P\phi(c)/(\sqrt S\,\pi_+)\)</span> respectively.
 By total variance, the reduction in expected squared error from
 observing the bit and reporting the posterior mean is</p>
-<p><span id="eq:threshold_reduction"><span
-class="math display">\[P-\mathbb E[\operatorname{Var}(X\mid D)]
+<p><span id="eq:threshold_reduction"><span class="math display">\[
+P-\mathbb E[\operatorname{Var}(X\mid D)]
 =\operatorname{Var}(\mathbb E[X\mid D])
-=\frac{P^2}{S}\frac{\phi(c)^2}{\pi_-\pi_+}.\qquad{(27)}\]</span></span></p>
+=\frac{P^2}{S}\frac{\phi(c)^2}{\pi_-\pi_+}.
+\qquad{(27)}\]</span></span></p>
 <p>A full reading reduces the expected squared error by <span
 class="math inline">\(P^2/S\)</span>. At <span
 class="math inline">\(t=\mu\)</span>, eq. <a
@@ -3202,17 +3230,18 @@ role="doc-biblioref">Goemans and Williamson 1995</a>)</span>. The first
 report’s sign error <span class="math inline">\(e_u\)</span> and the
 disagreement probability <span class="math inline">\(d\)</span>
 therefore satisfy</p>
-<p><span id="eq:sign_disagreement"><span
-class="math display">\[e_u=\frac{\arctan u}{\pi},\qquad
+<p><span id="eq:sign_disagreement"><span class="math display">\[
+e_u=\frac{\arctan u}{\pi},\qquad
 d=\frac{1}{\pi}\arccos\!\left(
-\frac{1+cuv}{\sqrt{1+u^2}\sqrt{1+v^2}}\right).\qquad{(28)}\]</span></span></p>
+\frac{1+cuv}{\sqrt{1+u^2}\sqrt{1+v^2}}\right).
+\qquad{(28)}\]</span></span></p>
 <p>By simultaneous sign symmetry these rates also hold given <span
 class="math inline">\(X&gt;0\)</span>. In the order <span
 class="math inline">\((++,+-,-+,--)\)</span>, the probability vector
 conditional on a positive state is</p>
-<p><span id="eq:sign_cells"><span
-class="math display">\[R=\tfrac{1}{2}(2-e_u-e_v-d,\ e_v-e_u+d,\
-e_u-e_v+d,\ e_u+e_v-d).\qquad{(29)}\]</span></span></p>
+<p><span id="eq:sign_cells"><span class="math display">\[
+R=\tfrac{1}{2}(2-e_u-e_v-d,\ e_v-e_u+d,\ e_u-e_v+d,\ e_u+e_v-d).
+\qquad{(29)}\]</span></span></p>
 <p>The row for a negative state is the reverse <span
 class="math inline">\(R^*\)</span>. Hence the information about <span
 class="math inline">\(S=\mathbf{1}_{X&gt;0}\)</span> in nats is <span
@@ -3224,9 +3253,10 @@ energy for this target is <span class="math inline">\(G=\ln
 <span class="math inline">\(q=1-d\)</span>. Discordant reports leave the
 sign equiprobable. Only agreement contributes to the gain. With binary
 entropy <span class="math inline">\(h\)</span> in nats,</p>
-<p><span id="eq:repeat_gain"><span
-class="math display">\[I_{\mathrm{AA}}=q[\ln 2-h((1-b/q)/2)],\qquad
-\frac{dI_{\mathrm{AA}}}{dq}=\tfrac{1}{2}\ln(1-b^2/q^2)&lt;0.\qquad{(30)}\]</span></span></p>
+<p><span id="eq:repeat_gain"><span class="math display">\[
+I_{\mathrm{AA}}=q[\ln 2-h((1-b/q)/2)],\qquad
+\frac{dI_{\mathrm{AA}}}{dq}=\tfrac{1}{2}\ln(1-b^2/q^2)&lt;0.
+\qquad{(30)}\]</span></span></p>
 <p>As <span class="math inline">\(\rho\)</span> increases, <span
 class="math inline">\(d\)</span> decreases strictly. The AA gain falls
 from <span class="math inline">\(0.344286\)</span> to <span
@@ -3260,9 +3290,10 @@ would generally change the experiment.</p>
 For <span class="math inline">\(Y=(Y_1,Y_2)\)</span> and uniform
 preference <span class="math inline">\(U\)</span>, risk plus ambiguity
 is</p>
-<p><span id="eq:sign_risk"><span
-class="math display">\[D_{\mathrm{KL}}(P(Y)\Vert U)+H(Y\mid S)
-=\ln4-H(Y)+H(Y\mid S)=\ln4-I(S;Y).\qquad{(31)}\]</span></span></p>
+<p><span id="eq:sign_risk"><span class="math display">\[
+D_{\mathrm{KL}}(P(Y)\Vert U)+H(Y\mid S)
+=\ln4-H(Y)+H(Y\mid S)=\ln4-I(S;Y).
+\qquad{(31)}\]</span></span></p>
 <p>The finite representation thus preserves inference about the sign and
 the specified decision score. It discards the continuous magnitude. The
 four models each hold the instrument sequence fixed, so the comparison
@@ -3291,9 +3322,10 @@ of <span class="math inline">\(X\)</span> through its parity. Write
 preferences with <span class="math inline">\(\sum_i c_i=1\)</span>. With
 fair preferences for the separate reports, the difference between their
 combined expected free energy and the joint cost is</p>
-<p><span id="eq:pair_gap"><span class="math display">\[G_Y+G_Z-G_{Y,Z}
-=\ln
-2-h(e)+\frac{1}{4}\sum_{i=1}^4\ln(4c_i).\qquad{(32)}\]</span></span></p>
+<p><span id="eq:pair_gap"><span class="math display">\[
+G_Y+G_Z-G_{Y,Z}
+=\ln 2-h(e)+\frac{1}{4}\sum_{i=1}^4\ln(4c_i).
+\qquad{(32)}\]</span></span></p>
 <p>Indeed, the separate costs sum to <span class="math inline">\(\ln
 4\)</span>. The joint ambiguity is <span class="math inline">\(\ln
 2+h(e)\)</span> and the risk is the divergence from the uniform pair law
@@ -3332,10 +3364,11 @@ coefficients, including any zero-mass entropy terms. Choose a positive
 common denominator <span class="math inline">\(d\)</span> for the
 coefficients and write <span class="math inline">\(k_i=dw_i\)</span>.
 Monotonicity of the logarithm gives</p>
-<p><span id="eq:exact_log_sign"><span
-class="math display">\[\operatorname{sgn}\left(\sum_i w_i\ln x_i\right)
+<p><span id="eq:exact_log_sign"><span class="math display">\[
+\operatorname{sgn}\left(\sum_i w_i\ln x_i\right)
 =\operatorname{sgn}\left(\prod_{k_i&gt;0}x_i^{k_i}
--\prod_{k_i&lt;0}x_i^{-k_i}\right).\qquad{(33)}\]</span></span></p>
+-\prod_{k_i&lt;0}x_i^{-k_i}\right).
+\qquad{(33)}\]</span></span></p>
 <p>Both products are positive, with empty products equal to one.
 Clearing their denominators reduces the decision to an integer
 comparison. Equal products certify an exact tie for the specified
@@ -3374,8 +3407,9 @@ class="math inline">\(s_0\)</span> and the target includes <span
 class="math inline">\(s_2\)</span>. All surviving contributions within a
 cell therefore have the same sign. Summing absolute differences
 gives</p>
-<p><span id="eq:clocked_tv"><span class="math display">\[\lVert
-P-Q\rVert_{\mathrm{TV}}=\frac{a\Delta}{2}.\qquad{(34)}\]</span></span></p>
+<p><span id="eq:clocked_tv"><span class="math display">\[
+\lVert P-Q\rVert_{\mathrm{TV}}=\frac{a\Delta}{2}.
+\qquad{(34)}\]</span></span></p>
 <p>For a concrete check, set both correlation half-lives to one time
 unit, <span class="math inline">\(a=2/3\)</span> and the times to <span
 class="math inline">\((0,1,3)\)</span>. Under both models the
@@ -3409,9 +3443,9 @@ so the common log normalizer cancels in eq. <a href="#eq:efe">14</a>.
 Give the bypass prior odds <span class="math inline">\(\exp(-c)\)</span>
 against the ordinary link. At unit policy precision, eq. <a
 href="#eq:policy">15</a> gives the posterior log odds</p>
-<p><span id="eq:readout_odds"><span class="math display">\[L(\beta) =
-(b+n)h\!\left(\frac{b}{b+n}\right) + \beta b - c
-.\qquad{(35)}\]</span></span></p>
+<p><span id="eq:readout_odds"><span class="math display">\[
+L(\beta) = (b+n)h\!\left(\frac{b}{b+n}\right) + \beta b - c .
+\qquad{(35)}\]</span></span></p>
 <p>The posterior favors the bypass for <span
 class="math inline">\(L&gt;0\)</span>. If <span
 class="math inline">\(b&gt;0\)</span>, the line crosses zero exactly
@@ -3450,10 +3484,10 @@ class="math inline">\(b_s\)</span> for its likelihoods under the two
 models. Assume both normalizers <span class="math inline">\(Z_a=\sum_s
 p_s a_s\)</span> and <span class="math inline">\(Z_b=\sum_s p_s
 b_s\)</span> are positive. The posterior vectors satisfy</p>
-<p><span id="eq:homeward_support"><span class="math display">\[q_a=q_b
-\quad\Longleftrightarrow\quad
-b_s=(Z_b/Z_a) a_s \quad\text{for every }s\text{ with }p_s&gt;0
-.\qquad{(36)}\]</span></span></p>
+<p><span id="eq:homeward_support"><span class="math display">\[
+q_a=q_b \quad\Longleftrightarrow\quad
+b_s=(Z_b/Z_a) a_s \quad\text{for every }s\text{ with }p_s&gt;0 .
+\qquad{(36)}\]</span></span></p>
 <p>To see this, equate <span class="math inline">\(p_s a_s/Z_a\)</span>
 and <span class="math inline">\(p_s b_s/Z_b\)</span> and cancel <span
 class="math inline">\(p_s\)</span> on its support. Conversely,
@@ -3511,8 +3545,9 @@ x)\)</span>. With <span class="math inline">\(D\)</span> denoting KL
 divergence, <span class="math inline">\(Aq\)</span> the output law and
 <span class="math inline">\(h\)</span> differential entropy, the
 continuous counterpart of eq. <a href="#eq:gfe_future">17</a> is</p>
-<p><span id="eq:path_term"><span class="math display">\[J_d(q)=D(q\Vert
-r)+D(Aq\Vert c_d)+h(\epsilon).\qquad{(37)}\]</span></span></p>
+<p><span id="eq:path_term"><span class="math display">\[
+J_d(q)=D(q\Vert r)+D(Aq\Vert c_d)+h(\epsilon).
+\qquad{(37)}\]</span></span></p>
 <p>At the forecast <span class="math inline">\(q=r\)</span> this is the
 risk plus ambiguity form of EFE for the joint observation. The joint
 risk retains dependence between times. We vary <span
@@ -3526,9 +3561,10 @@ class="math inline">\(K=P^{-1}+H^\top V^{-1}H\)</span>. The terms in
 class="math inline">\(S\)</span> are <span
 class="math inline">\(\operatorname{tr}(KS)-\log\det S-\log\det
 U\)</span>. Differentiation in the mean and covariance gives</p>
-<p><span id="eq:path_optimum"><span
-class="math display">\[Ku_d=P^{-1}m+H^\top V^{-1}d,\qquad
-S^{-1}+H^\top U^{-1}H=K .\qquad{(38)}\]</span></span></p>
+<p><span id="eq:path_optimum"><span class="math display">\[
+Ku_d=P^{-1}m+H^\top V^{-1}d,\qquad
+S^{-1}+H^\top U^{-1}H=K .
+\qquad{(38)}\]</span></span></p>
 <p>To construct <span class="math inline">\(S\)</span>, choose square
 <span class="math inline">\(B,C\)</span> with <span
 class="math inline">\(B^\top K B=I\)</span> and <span
@@ -3544,9 +3580,9 @@ class="math inline">\(t=1+\lambda/(1/2+\sqrt{1/4+\lambda^2})\)</span>.</p>
 <p>Why does this solve the larger problem? Let <span
 class="math inline">\(b_d=N(u_d,S)\)</span> and <span
 class="math inline">\(E_d(q)=J_d(q)-J_d(b_d)\)</span>. Then</p>
-<p><span id="eq:path_excess"><span
-class="math display">\[E_d(q)=D(q\Vert b_d)+D(Aq\Vert
-Ab_d).\qquad{(39)}\]</span></span></p>
+<p><span id="eq:path_excess"><span class="math display">\[
+E_d(q)=D(q\Vert b_d)+D(Aq\Vert Ab_d).
+\qquad{(39)}\]</span></span></p>
 <p>Subtract the right side from the left. Expanding the divergences
 leaves the difference between expectations under <span
 class="math inline">\(q\)</span> and <span
@@ -3562,13 +3598,14 @@ class="math inline">\(\delta\)</span> with <span
 class="math inline">\(V\)</span> fixed. The optimum mean moves by <span
 class="math inline">\(\Delta=K^{-1}H^\top V^{-1}\delta\)</span> and its
 covariance stays fixed. Retaining the old optimum costs</p>
-<p><span id="eq:path_regret"><span
-class="math display">\[\begin{aligned}
+<p><span id="eq:path_regret"><span class="math display">\[
+\begin{aligned}
 \rho=E_{d+\delta}(b_d)
 &amp;=\tfrac{1}{2}\Delta^\top K\Delta\\
 &amp;=\tfrac{1}{2}\delta^\top[V^{-1}-(V+HPH^\top)^{-1}]\delta\\
 &amp;\le D(c_d\Vert c_{d+\delta}).
-\end{aligned}\qquad{(40)}\]</span></span></p>
+\end{aligned}
+\qquad{(40)}\]</span></span></p>
 <p>The first equality uses eq. <a href="#eq:path_excess">39</a> for two
 equal-covariance Gaussian pairs. The second follows by the matrix
 inversion lemma. The cost is independent of <span
@@ -3580,8 +3617,9 @@ term <span class="math inline">\(\tfrac{1}{2}(w-u_d)^\top
 K(w-u_d)\)</span> from a nonnegative remainder independent of <span
 class="math inline">\(d\)</span>. Applying the reverse triangle
 inequality to the resulting norm gives</p>
-<p><span id="eq:path_shift_bound"><span
-class="math display">\[\left|\sqrt{E_{d+\delta}(q)}-\sqrt{E_d(q)}\right|\le\sqrt{\rho}.\qquad{(41)}\]</span></span></p>
+<p><span id="eq:path_shift_bound"><span class="math display">\[
+\left|\sqrt{E_{d+\delta}(q)}-\sqrt{E_d(q)}\right|\le\sqrt{\rho}.
+\qquad{(41)}\]</span></span></p>
 <p>The worked calculation in
 <code>examples/gaussian_paths/compare.py</code> constructs the full path
 covariance from the independent innovations. The independent checks in
@@ -3732,7 +3770,7 @@ declares; the grid is deliberately sparse — most families declare a
 single backend, and only continuous, discrete, and gridworld declare
 several. Read it as declared intent, not as profiled outcomes: the gates
 described below supply the outcomes. The matrix is generated from the
-two registries at commit <code>3b4d0e83e</code>.</figcaption>
+two registries at commit <code>d852ea15f</code>.</figcaption>
 </figure>
 <p>These families are not illustrative prose: they are the inputs over
 which the parser, the type checker, and the cross-framework code
@@ -3886,7 +3924,7 @@ measure</h2>
 <p>The repository’s scale is itself evidence of the surface that the
 gates and pipeline cover, and it is reported in fig. <a
 href="#fig:repo_metrics">8</a> directly from the tracked files at commit
-<code>3b4d0e83e</code>.</p>
+<code>d852ea15f</code>.</p>
 <figure id="fig:repo_metrics">
 <a class="figure-full-size-link" href="../figures/gnn_repo_metrics.png" target="_blank" rel="noopener" aria-label="Open full-size Figure 8, Repository-scale counts on a logarithmic axis: pipeline steps, model families, registered…"><img src="../figures/gnn_repo_metrics.png" style="width:80.0%"
 alt="Horizontal bar chart on a logarithmic axis of repository-scale counts: pipeline steps, model families, registered backends, render-target adapters, MCP tools, source packages, test files, example models and documentation files. Each bar is annotated with its exact value; all values come from output/data/manuscript_variables.json." /><span class="figure-full-size-label" aria-hidden="true">Open full-size figure</span></a>
@@ -3896,7 +3934,7 @@ render-target execution adapters, Model Context Protocol tools, source
 packages, test files, example models, and documentation files. Every bar
 is annotated with its exact value, and every value is a producer token
 read from <code>output/data/manuscript_variables.json</code> at commit
-<code>3b4d0e83e</code> — the same token map that substitutes the prose
+<code>d852ea15f</code> — the same token map that substitutes the prose
 counts. The figure-freshness suite binds the committed image digest and
 its recorded producer inputs and counts; semantic content and visual
 correctness require their own review. The two backend bars are
@@ -3907,9 +3945,9 @@ separate execution-only Lean bridge and is not a count of observed
 native runs. Read the chart as the scale of the surface the pipeline
 maintains, not as a quality measure.</figcaption>
 </figure>
-<p>The test suite comprises 806 test files containing 8231 test
+<p>The test suite comprises 807 test files containing 8239 test
 functions, exercising a source base of 839 Python files across 45
-packages (251364 lines of source). The pipeline’s step modules — the
+packages (251044 lines of source). The pipeline’s step modules — the
 thin orchestrators named in tbl. <a href="#tbl:pipeline_steps">2</a> —
 number 25, one per numbered step. The Model Context Protocol surface —
 which exposes GNN’s capabilities to external agents and tools — provides
@@ -4178,8 +4216,8 @@ failing the build.</p>
 <p>Because the variables file is regenerated before rendering, the
 counts in the rendered PDF track the repository state at the commit
 recorded in <code>output/data/manuscript_variables.json</code>
-(<code>3b4d0e83e</code>): a code change that alters, for example, the
-test inventory (806 test files, 8231 test functions) propagates into the
+(<code>d852ea15f</code>): a code change that alters, for example, the
+test inventory (807 test files, 8239 test functions) propagates into the
 prose on the next regeneration without any manual editing.</p>
 <h2 data-number="6.4" id="what-to-preserve-with-a-reported-result"><span
 class="header-section-number">6.4</span> What to preserve with a
@@ -4405,7 +4443,7 @@ separately so that the boundary between hand-written source and
 reproducible output stays explicit.</p>
 <p>The <code>src/</code> tree is the executable core of GNN. It is
 organized into 45 Python packages spanning 839 source files and roughly
-251364 lines of code. Alongside these packages sit the 25 top-level step
+251044 lines of code. Alongside these packages sit the 25 top-level step
 modules (0–24) that implement the numbered pipeline as thin
 orchestrators delegating into the packages, each module owning one stage
 of the progression from a parsed GNN text model through visualization,
