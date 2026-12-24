@@ -19,7 +19,7 @@ The local project now resolves RxInfer **6.1.0**. Both Halfspace definitions use
 approximations use `@algorithm`. The production environment's
 [native checks](../../../src/gnn/execute/rxinfer/test_models.jl) verify the custom
 rules directly. `test_model.jl` also checks finite native posteriors for four
-agents and three timesteps without plotting. Run it from this directory with
+agents and three timesteps. Run it from this directory with
 `julia --startup-file=no --project=. test_model.jl`. This bounded check does not
 qualify every experiment, visualization or modular entry point.
 This standalone research example and its modular scripts
@@ -27,111 +27,68 @@ are separate from production GNN model execution; full trajectory/visualization
 acceptance must be established independently. Run production GNN via the
 [maintained integration guide](../README.md).
 
-## Project Structure
+## Files
 
-### Core Files
+| File | Purpose |
+| --- | --- |
+| [run_experiment.jl](run_experiment.jl) | Plan one environment with one seed and save the data |
+| [MultiAgentTrajectoryPlanning.jl](MultiAgentTrajectoryPlanning.jl) | Plan all three environments with seeds 42 and 123 |
+| [TrajectoryPlanning.jl](TrajectoryPlanning.jl) | The scenes, the model, inference and data export used by both scripts |
+| [plot_results.py](plot_results.py) | Draw the figures from saved data |
+| [test_model.jl](test_model.jl) | Short native check of the model |
+| [HalfspaceNode.jl](HalfspaceNode.jl) | The inequality factor, also used by the pipeline's native tests |
+| [Project.toml](Project.toml), [Manifest.toml](Manifest.toml) | The locked Julia environment |
+| [DOCUMENTATION.md](DOCUMENTATION.md) | Notes on the model |
 
-- **[TrajectoryPlanning.jl](TrajectoryPlanning.jl)**: Main module that combines all components, providing a unified interface for the entire system.
-- **[Environment.jl](Environment.jl)**: Defines environment structures (obstacles, boundaries) and agent properties.
-- **[Models.jl](Models.jl)**: Contains the probabilistic models, including the state-space formulation and Halfspace nodes for constraints.
-- **[Visualizations.jl](Visualizations.jl)**: Visualization functions for rendering environments, agents, and trajectories.
-- **[Experiments.jl](Experiments.jl)**: Functions for running experiments with different configurations.
+`Environment.jl`, `Models.jl`, `DistanceFunctions.jl`, `InferenceModel.jl`,
+`config_loader.jl` and `config.toml` are an unfinished split of
+`TrajectoryPlanning.jl`. The scripts above do not use them, and `Models.jl` does
+not load as written.
 
-### Execution Scripts
+## Run it
 
-- **[run_experiment.jl](run_experiment.jl)**: Command-line script for running individual experiments with configurable parameters.
-- **[MultiAgentTrajectoryPlanning.jl](MultiAgentTrajectoryPlanning.jl)**: Main control script for running the refactored version, generated from the original notebook.
-
-### Documentation
-
-- **[DOCUMENTATION.md](DOCUMENTATION.md)**: Comprehensive technical documentation explaining the model and implementation.
-- **[meta.jl](meta.jl)**: Project metadata and description.
-
-### Project Configuration
-
-- **[Project.toml](Project.toml)**: Project dependencies and configuration.
-- **[Manifest.toml](Manifest.toml)**: Detailed dependency information for reproducibility.
-
-### Superseded files
-
-- **Original_Multi-agent Trajectory Planning.jl**: Earlier script revision (not shipped in this tree).
-
-## Running the Project
-
-### Prerequisites
-
-- Julia 1.10 or newer (the [workflow](../../../.github/workflows/rxinfer.yml) selects the same Julia 1.13.5 runtime that resolved this manifest)
-- RxInfer 6.1.0 / ReactiveMP 7, Plots, LinearAlgebra, LogExpFunctions, StableRNGs; dependencies are in the local Project/Manifest.
-
-### Quick Start
-
-1. Navigate to the project directory, and run the main script from there:
-
-   ```bash
-   cd docs/rxinfer/multiagent_trajectory_planning
-   julia --startup-file=no --project=. -e 'using Pkg; Pkg.instantiate()'
-   ```
-
-2. Run a single experiment with default parameters:
-
-   ```bash
-   julia --startup-file=no --project=. run_experiment.jl
-   ```
-
-### Command-line Parameters for run_experiment.jl
-
-The `run_experiment.jl` script accepts several command-line arguments:
+Julia computes and saves the data. Python draws the figures, so the Julia
+environment contains no plotting, Qt or FFmpeg package. Use Julia 1.13.5, the
+version that resolved the manifest and that the
+[workflow](../../../.github/workflows/rxinfer.yml) selects.
 
 ```bash
-julia --startup-file=no --project=. run_experiment.jl [--env=TYPE] [--seed=VALUE] [--output=PATH] [--no-intermediates]
+cd docs/rxinfer/multiagent_trajectory_planning
+julia --startup-file=no --project=. -e 'using Pkg; Pkg.instantiate()'
+julia --startup-file=no --project=. run_experiment.jl --env=door --seed=123 --output=results/door
 ```
 
-Parameters:
+- `--env` is `door`, `wall` or `combined` (default `combined`).
+- `--seed` is an integer (default 42).
+- `--output` is the folder for the data (default: a dated folder in `results/`).
 
-- `--env=TYPE`: Environment type (door, wall, combined). Default: combined
-- `--seed=VALUE`: Random seed for reproducibility. Default: 42
-- `--output=PATH`: Custom output directory. Default: timestamped directory in results/
-- `--no-intermediates`: Disable saving intermediate steps. Default: save intermediates
-
-Examples:
+Then draw the figures from the repository root:
 
 ```bash
-# Run with door environment and seed 123
-julia --startup-file=no --project=. run_experiment.jl --env=door --seed=123
-
-# Run with wall environment and custom output directory
-julia --startup-file=no --project=. run_experiment.jl --env=wall --output=my_results
-
-# Run with combined environment without saving intermediates
-julia --startup-file=no --project=. run_experiment.jl --env=combined --no-intermediates
+uv run python docs/rxinfer/multiagent_trajectory_planning/plot_results.py \
+  docs/rxinfer/multiagent_trajectory_planning/results/door
 ```
 
-## Output Files
+## Output
 
-The experiments generate several output files in the results directory:
+Each run folder holds:
 
-1. **Animations**: GIF files showing agent trajectories
-   - `trajectories.gif`: Main animation of agents navigating through the environment
+- `paths.csv`, `controls.csv` and `uncertainties.csv`: one `agent,step,x,y` row
+  per step. The uncertainties are variances.
+- `obstacles.csv`: center x, center y, width, height.
+- `agents.csv`: radius, start x, start y, target x, target y.
+- `experiment_summary.txt`: path lengths and average controls.
+- `figures/`: see [the figure guide](VISUALIZATION.md).
 
-2. **Visualizations**:
-   - `control_signals.png`: Visualization of control inputs
-   - `obstacle_distances.png`: Heatmap of distances to obstacles
-   - `path_uncertainty.png`: Visualization of path uncertainty
-
-3. **Data Files** (under `data/`):
-   - `paths.csv`: Raw path data for each agent
-   - `controls.csv`: Control signal data
-   - `uncertainties.csv`: Path uncertainty data
-
-4. **Documentation**:
-   - `experiment_summary.txt`: Summary of experiment parameters and results
-   - `experiment.log`: Detailed execution log
+The free energy is not recorded during inference. The dated folders in
+`results/` come from June 2025 and an earlier RxInfer release, so a new run does
+not reproduce their paths exactly.
 
 ## Customization
 
 ### Environment Customization
 
-To create custom environments, modify the environment definitions in `Environment.jl`. Environments are defined as collections of rectangular obstacles:
+To create custom environments, modify the environment definitions in `TrajectoryPlanning.jl`. Environments are defined as collections of rectangular obstacles:
 
 ```julia
 custom_environment = Environment(obstacles = [
@@ -167,7 +124,7 @@ The core planning model has several important parameters:
   - `nr_iterations`: Number of inference iterations (default: 350)
   - `γ`: Constraint parameter (default: 1)
 
-These parameters can be adjusted in the `path_planning` function in `Models.jl`.
+These parameters can be adjusted in the `path_planning` function in `TrajectoryPlanning.jl`.
 
 ## Performance Notes
 

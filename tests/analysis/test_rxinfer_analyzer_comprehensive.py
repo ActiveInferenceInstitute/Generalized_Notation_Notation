@@ -37,6 +37,7 @@ EXPECTED_PLOT_TYPES = [
     "free_energy",
     "observations",
     "efe_per_action_heatmap",
+    "policy_posterior",
 ]
 
 # Core plots that must always appear when beliefs/observations/true_states exist,
@@ -167,16 +168,29 @@ def test_full_result_produces_rich_png_set(tmp_path: Path) -> None:
         assert expected in names, f"expected plot missing: {expected}"
 
 
-def test_full_result_produces_all_ten_plot_types(tmp_path: Path) -> None:
-    """The full 10-plot gridworld-equivalent set is emitted for a rich result."""
+def test_full_result_produces_all_plot_types(tmp_path: Path) -> None:
+    """Every expected plot is emitted for a rich result."""
     results = build_rxinfer_results()
     out = tmp_path / "viz"
     paths = create_rxinfer_visualizations(results, out, "rich")
     names = _basenames(paths)
 
-    assert len(EXPECTED_PLOT_TYPES) == 11
+    assert len(EXPECTED_PLOT_TYPES) == 12
     for plot_type in EXPECTED_PLOT_TYPES:
         assert f"rich_rxinfer_{plot_type}.png" in names
+
+
+def test_learned_likelihood_is_drawn_only_for_learning_results(tmp_path: Path) -> None:
+    results = build_rxinfer_results()
+    name = "m_rxinfer_learned_likelihood.png"
+    assert name not in _basenames(
+        create_rxinfer_visualizations(results, tmp_path / "plain", "m")
+    )
+    results["learned_A_mean"] = [[0.8, 0.1, 0.2], [0.2, 0.9, 0.8]]
+    results["true_A"] = [[0.9, 0.1, 0.1], [0.1, 0.9, 0.9]]
+    assert name in _basenames(
+        create_rxinfer_visualizations(results, tmp_path / "learned", "m")
+    )
 
 
 def test_missing_optional_keys_still_yields_core_plots(tmp_path: Path) -> None:

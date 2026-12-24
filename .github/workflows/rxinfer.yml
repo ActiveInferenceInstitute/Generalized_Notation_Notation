@@ -115,7 +115,7 @@ jobs:
           uv sync --frozen
           # Warm the locked runtime before the ordinary 30-second readiness probe.
           julia --startup-file=no --history-file=no --project=src/gnn/execute/rxinfer \
-            -e 'using RxInfer, JSON, Distributions, StatsBase, Plots, GnnRxInferModels' 2>&1 | tee -a rxinfer-native.log
+            -e 'using RxInfer, JSON, Distributions, StatsBase, GnnRxInferModels' 2>&1 | tee -a rxinfer-native.log
           uv run --frozen --no-sync python -m pytest tests/render/test_joint_gaussian_agents.py \
             -m toolchain -k native_rxinfer_step --no-cov \
             --basetemp="$RUNNER_TEMP/rxinfer-qualification" \

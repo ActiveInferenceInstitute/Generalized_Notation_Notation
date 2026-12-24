@@ -94,17 +94,6 @@ using JSON
 using Base64
 using Dates
 
-# --- Optional Julia-native plotting via Plots.jl (matplotlib-free PNGs).
-# Guarded so a missing Plots installation/backend degrades gracefully and the
-# script NEVER fails to run because of plotting.
-const PLOTS_READY = try
-@eval using Plots
-true
-catch e
-println("⚠️ Plots unavailable; PNG plotting disabled: $e")
-false
-end
-
 const SCHEMA_VERSION = "rxinfer_simulation_v1"
 const MODEL_NAME = {model_name_literal}
 const NUM_STATES = {num_states}
@@ -569,80 +558,6 @@ println("RxInfer.jl simulation wrote $log_path and simulation_log.json")
 return log_path
 end
 
-# --- Julia-native visualization via Plots.jl (matplotlib-free PNGs).
-# Everything is wrapped in try/catch so a missing Plots backend degrades to a
-# warning and NEVER prevents the simulation from running to completion.
-function write_plots(results)
-if !PLOTS_READY
-    println("⚠️ Skipping PNG plots (Plots backend not available)")
-    return
-end
-try
-    beliefs = get(get(results, "beliefs_by_factor", Dict()), "joint_state", results["beliefs"])
-    efe = results["expected_free_energy"]
-    policy = results["policy_posterior"]
-
-    if !isempty(beliefs)
-        belief_mat = hcat(beliefs...)
-        steps = 1:size(belief_mat, 2)
-        p1 = plot(
-            title = "Belief Evolution over Time",
-            xlabel = "Time step",
-            ylabel = "Belief mass",
-            legend = :outertopright,
-            size = (900, 450),
-            titlefontsize = 12,
-            guidefontsize = 10,
-            legendfontsize = 8,
-            tickfontsize = 8,
-            linewidth = 2
-        )
-        for state in 1:size(belief_mat, 1)
-            plot!(p1, steps, belief_mat[state, :], label = "State $state")
-        end
-        savefig(p1, "belief_evolution.png")
-    end
-
-    if !isempty(efe)
-        p2 = plot(
-            1:length(efe), efe,
-            title = "Expected Free Energy over Time",
-            xlabel = "Time step",
-            ylabel = "Action EFE",
-            label = "selected EFE",
-            legend = :topright,
-            size = (900, 400),
-            titlefontsize = 12,
-            guidefontsize = 10,
-            legendfontsize = 8,
-            tickfontsize = 8,
-            linewidth = 2
-        )
-        savefig(p2, "efe_over_time.png")
-    end
-
-    if !isempty(policy)
-        policy_mat = hcat(policy...)
-        p3 = heatmap(policy_mat,
-            title = "Policy Posterior over Time",
-            xlabel = "Time step",
-            ylabel = "Action",
-            color = :viridis,
-            colorbar = :right,
-            size = (900, 400),
-            titlefontsize = 12,
-            guidefontsize = 10,
-            tickfontsize = 8
-        )
-        savefig(p3, "policy_posterior.png")
-    end
-
-    println("RxInfer.jl simulation wrote PNG plots (belief_evolution.png, efe_over_time.png, policy_posterior.png)")
-catch e
-    println("⚠️ Plotting skipped (Plots backend unavailable): $e")
-end
-end
-
 function main()
 results = run_simulation()
 # Sanitize NaN/Inf values before JSON serialization (JSON.jl rejects them by default)
@@ -668,7 +583,6 @@ open("simulation_results.json", "w") do file
 end
 println("RxInfer.jl simulation wrote simulation_results.json")
 write_execution_log(results)
-write_plots(results)
 return results["validation"]["all_valid"] ? 0 : 1
 end
 
@@ -727,14 +641,6 @@ using StatsBase
 using JSON
 using Base64
 using Dates
-
-const PLOTS_READY = try
-@eval using Plots
-true
-catch e
-println("⚠️ Plots unavailable; PNG plotting disabled: $e")
-false
-end
 
 const SCHEMA_VERSION = "rxinfer_simulation_v1"
 const MODEL_NAME = {model_name_literal}
@@ -1099,35 +1005,6 @@ println("RxInfer.jl simulation wrote $log_path and simulation_log.json")
 return log_path
 end
 
-function write_plots(results)
-if !PLOTS_READY
-    println("⚠️ Skipping PNG plots (Plots backend not available)")
-    return
-end
-try
-    beliefs = results["beliefs"]
-    if !isempty(beliefs)
-        belief_mat = hcat(beliefs...)
-        steps = 1:size(belief_mat, 2)
-        p1 = plot(
-            title = "Filtered Belief Evolution (online)",
-            xlabel = "Time step",
-            ylabel = "Belief mass",
-            legend = :outertopright,
-            size = (900, 450),
-            linewidth = 2
-        )
-        for state in 1:size(belief_mat, 1)
-            plot!(p1, steps, belief_mat[state, :], label = "State $state")
-        end
-        savefig(p1, "belief_evolution.png")
-    end
-    println("RxInfer.jl simulation wrote PNG plots (belief_evolution.png)")
-catch e
-    println("⚠️ Plotting skipped (Plots backend unavailable): $e")
-end
-end
-
 function main()
 results = run_simulation()
 function sanitize!(x)
@@ -1152,7 +1029,6 @@ open("simulation_results.json", "w") do file
 end
 println("RxInfer.jl simulation wrote simulation_results.json")
 write_execution_log(results)
-write_plots(results)
 return results["validation"]["all_valid"] ? 0 : 1
 end
 

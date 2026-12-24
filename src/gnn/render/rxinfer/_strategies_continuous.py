@@ -83,14 +83,6 @@ using JSON
 using Base64
 using Dates
 
-const PLOTS_READY = try
-@eval using Plots
-true
-catch e
-println("⚠️ Plots unavailable; PNG plotting disabled: $e")
-false
-end
-
 const SCHEMA_VERSION = "rxinfer_simulation_v1"
 const MODEL_NAME = {model_name_literal}
 const NUM_STATES = {num_states}
@@ -439,56 +431,6 @@ println("RxInfer.jl simulation wrote $log_path and simulation_log.json")
 return log_path
 end
 
-# --- Julia-native visualization (posterior mean vs true trajectory) ---
-function write_plots(results)
-if !PLOTS_READY
-    println("⚠️ Skipping PNG plots (Plots backend not available)")
-    return
-end
-try
-    means = results["beliefs"]
-    true_states = results["true_states_continuous"]
-    vfe = results["vfe_per_iteration"]
-
-    if !isempty(means)
-        mean_mat = hcat(means...)
-        true_mat = hcat(true_states...)
-        steps = 1:size(mean_mat, 2)
-        p1 = plot(
-            title = "Posterior Mean vs True Continuous State",
-            xlabel = "Time step",
-            ylabel = "State value",
-            legend = :outertopright,
-            size = (900, 450),
-            linewidth = 2
-        )
-        for dim in 1:size(mean_mat, 1)
-            plot!(p1, steps, mean_mat[dim, :], label = "posterior x$dim")
-            plot!(p1, steps, true_mat[dim, :], label = "true x$dim", linestyle = :dash)
-        end
-        savefig(p1, "belief_evolution.png")
-    end
-
-    if !isempty(vfe)
-        p2 = plot(
-            1:length(vfe), vfe,
-            title = "Variational Free Energy per Iteration",
-            xlabel = "Iteration",
-            ylabel = "Bethe free energy (nats)",
-            label = "VFE",
-            legend = :topright,
-            size = (900, 400),
-            linewidth = 2
-        )
-        savefig(p2, "free_energy.png")
-    end
-
-    println("RxInfer.jl simulation wrote PNG plots (belief_evolution.png, free_energy.png)")
-catch e
-    println("⚠️ Plotting skipped (Plots backend unavailable): $e")
-end
-end
-
 function main()
 results = run_simulation()
 function require_finite(x)
@@ -506,7 +448,6 @@ open("simulation_results.json", "w") do file
 end
 println("RxInfer.jl simulation wrote simulation_results.json")
 write_execution_log(results)
-write_plots(results)
 return results["validation"]["all_valid"] ? 0 : 1
 end
 

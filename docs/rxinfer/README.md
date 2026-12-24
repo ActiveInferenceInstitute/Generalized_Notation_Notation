@@ -196,18 +196,14 @@ simulation.log          # human-readable chronological trace
 simulation_log.json     # machine-readable structured events
 ```
 
-### 4. Visualize (Steps 12 + 16)
+### 4. Visualize (Step 16)
 
-Two complementary visualization layers exist:
-
-- **Julia-native (best-effort, emitted at render/execute time)** — `Plots.jl`
-  figures when Plots rendering is available:
-  `belief_evolution.png`, `efe_over_time.png`, `policy_posterior.png`.
-- **Step-16 matplotlib analysis** — `src/gnn/analysis/rxinfer/` produces the full
-  per-exemplar set from `rxinfer_simulation_v1`, written under
-  `output/16_analysis_output/rxinfer/`: `belief_evolution`, `obs_vs_true`,
-  `belief_heatmap`, `belief_entropy`, `accuracy`, `action_frequencies`,
-  `belief_convergence`, `belief_trace`, `free_energy`, and `observations`.
+Step 12 writes data only. `src/gnn/analysis/rxinfer/` draws the full per-exemplar
+set from `rxinfer_simulation_v1` with Matplotlib, under
+`output/16_analysis_output/rxinfer/`: `belief_evolution`, `obs_vs_true`,
+`belief_heatmap`, `belief_entropy`, `accuracy`, `action_frequencies`,
+`policy_posterior`, `learned_likelihood`, `belief_convergence`, `belief_trace`,
+`free_energy`, and `observations`.
 
 All log and visualization artifacts are best-effort and preserve the fields in
 `rxinfer_simulation_v1`; only `simulation_results.json` is required.

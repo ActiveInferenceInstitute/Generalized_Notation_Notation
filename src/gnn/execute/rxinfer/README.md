@@ -112,16 +112,17 @@ Execution produces:
 
 - `julia` - Julia runtime (required)
 - `RxInfer.jl` - Julia package (6.1.0, pinned by committed `Project.toml` + `Manifest.toml` in this directory)
-- JSON, Distributions and StatsBase in both projects, plus Plots in the default project
+- JSON, Distributions and StatsBase
 
 ## Choose the Julia project
 
-Use the default project for generated scripts, Step 12, setup validation
-and figures. For direct numerical model calls, the optional
-[inference project](inference/README.md) exposes the same
-`GnnRxInferModels` module without the Plots dependency. Both projects run
-the same [native model checks](test_models.jl). The separate course keeps
-its own environment for trajectory visualization.
+Use the default project. It has no plotting package, so it installs no Qt or
+FFmpeg binary. [Step 16](../../analysis/rxinfer/README.md) draws the figures
+from `simulation_results.json`.
+
+The [inference project](inference/README.md) now locks the same packages. It
+stays so that existing commands and installed copies keep working. The separate
+course has its own environment.
 
 ## Environment Setup
 

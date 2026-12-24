@@ -412,7 +412,6 @@ packages without an ambient environment. An explicitly set `JULIA_PROJECT` still
 | `StatsBase`        | Action distribution counting                        |
 | `JSON`             | Telemetry serialization                             |
 | `SHA`              | Script SHA256 for `runtime_metadata`               |
-| `Plots`            | Best-effort Julia-native PNGs (never fatal)        |
 | `PrecompileTools`  | Ahead-of-time model precompilation                 |
 | `Base64`, `Dates`  | Artifact encoding and timestamps                   |
 

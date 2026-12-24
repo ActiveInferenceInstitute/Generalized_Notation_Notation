@@ -35,7 +35,6 @@ FRAMEWORK_JULIA_PACKAGES = {
         "JSON",
         "Distributions",
         "StatsBase",
-        "Plots",
         "GnnRxInferModels",
     ),
     "activeinference_jl": ("ActiveInference", "JSON", "Distributions", "StatsBase"),

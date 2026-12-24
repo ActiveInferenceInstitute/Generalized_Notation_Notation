@@ -78,8 +78,8 @@ failures.
 
 The RxInfer analyzer produces the full per-exemplar visualization suite from
 `rxinfer_simulation_v1` results. The set is rendered as matplotlib PNGs (dpi 300)
-under `output/16_analysis_output/rxinfer/` and is complementary to the optional
-Julia-native `Plots.jl` PNGs emitted at render/execute time.
+under `output/16_analysis_output/rxinfer/`.
+Generated Julia scripts draw no figures themselves.
 
 | Visualization | File suffix | Description |
 |---|---|---|
@@ -89,6 +89,8 @@ Julia-native `Plots.jl` PNGs emitted at render/execute time.
 | `belief_entropy` | `_rxinfer_belief_entropy.png` | Belief uncertainty (bits) over time with max-entropy reference |
 | `accuracy` | `_rxinfer_accuracy.png` | Cumulative inference accuracy from argmax beliefs vs true states |
 | `action_frequencies` | `_rxinfer_action_frequencies.png` | Distribution of selected actions across the run |
+| `policy_posterior` | `_rxinfer_policy_posterior.png` | Heatmap of the probability of each action over time |
+| `learned_likelihood` | `_rxinfer_learned_likelihood.png` | Learned likelihood and its error against the true matrix (learning models only) |
 | `belief_convergence` | `_rxinfer_belief_convergence.png` | Convergence of beliefs toward a stable posterior |
 | `belief_trace` | `_rxinfer_belief_trace.png` | Full belief trace / trajectory per time step |
 | `free_energy` | `_rxinfer_free_energy.png` | Expected (and variational, when present) free energy dynamics |

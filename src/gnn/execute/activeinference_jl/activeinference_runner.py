@@ -198,7 +198,6 @@ def get_environment_status(project_dir: Path) -> Dict[str, Any]:
         "project_toml_exists": (project_dir / "Project.toml").exists(),
         "manifest_toml_exists": (project_dir / "Manifest.toml").exists(),
         "setup_script_exists": (project_dir / "setup_environment.jl").exists(),
-        "environment_report_exists": (project_dir / "environment_report.json").exists(),
         "core_packages_status": {},
         "setup_recommendation": "unknown",
     }

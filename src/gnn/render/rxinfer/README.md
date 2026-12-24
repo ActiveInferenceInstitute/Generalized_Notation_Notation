@@ -174,20 +174,10 @@ values, and the validation outcome. They are **best-effort**: if logging is disa
 or the target cannot be opened, the script warns and continues writing
 `simulation_results.json` normally.
 
-### Optional — Julia-native Plots PNGs
+### Figures
 
-When Julia Plots rendering is available, the script may additionally emit native
-`Plots.jl` figures:
-
-```text
-belief_evolution.png    # belief posteriors over time
-efe_over_time.png       # expected free energy over time
-policy_posterior.png    # softmax policy posterior over actions
-```
-
-These are **best-effort** and optional — absence of `Plots.jl` (or any plotting
-failure) is caught and logged, never propagated as a run failure. They complement
-(and do not replace) the Step-16 matplotlib analysis PNGs described in
+Generated scripts draw no figures and load no plotting package. Step 16 draws
+them with Matplotlib from `simulation_results.json`; see
 [`src/gnn/analysis/rxinfer/README.md`](../../analysis/rxinfer/README.md).
 
 ## Outputs
@@ -204,8 +194,7 @@ Step 12 collects runtime outputs into:
 output/12_execute_output/<model>/rxinfer/simulation_data/simulation_results.json
 ```
 
-Guarded best-effort artifacts (`simulation.log`, `simulation_log.json`, and the
-Julia-native Plots PNGs) are collected into the same
+Guarded best-effort artifacts (`simulation.log` and `simulation_log.json`) are collected into the same
 `output/12_execute_output/<model>/rxinfer/` tree when present.
 
 ## Verification

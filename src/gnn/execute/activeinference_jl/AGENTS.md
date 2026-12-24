@@ -87,7 +87,7 @@ Runs `setup_environment.jl` for the given project directory.
 
 #### `get_environment_status(project_dir: Path) -> Dict[str, Any]`
 Returns `julia_available`, `project_toml_exists`, `manifest_toml_exists`,
-`setup_script_exists`, `environment_report_exists`, `core_packages_status`
+`setup_script_exists`, `core_packages_status`
 (ActiveInference, Distributions, LinearAlgebra, Random, Statistics) and a
 `setup_recommendation` of `install_julia`, `create_project`, `run_setup` or `ready`.
 
