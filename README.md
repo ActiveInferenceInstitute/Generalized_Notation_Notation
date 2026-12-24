@@ -423,8 +423,8 @@ uv run --frozen --no-sync python scripts/check_maintained_doc_terms.py --strict
 Preflight catches deterministic mistakes before expensive hosted qualification.
 The ordinary test matrix covers Python 3.12–3.14 on every event. Core coverage is enforced
 inside the gate, not reported to a service and not shown as a badge:
-`[tool.coverage.report] fail_under = 60` in [pyproject.toml](pyproject.toml)
-fails `./run.sh gates` below 60 %; comprehensive native coverage requires
+`[tool.coverage.report] fail_under = 75` in [pyproject.toml](pyproject.toml)
+fails `./run.sh gates` below 75 %; comprehensive native coverage requires
 strictly more than 80% independently on each declared interpreter. Native,
 installed-platform, all-extras, manuscript and paired-custody evidence retain
 their own environments and acceptance scopes. The
