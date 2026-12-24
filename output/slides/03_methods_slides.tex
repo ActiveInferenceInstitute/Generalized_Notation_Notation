@@ -869,8 +869,14 @@ process \(dx=Mx\,dt+L\,dB\), where \(B\) is standard Brownian motion and
 transition matrix and process covariance (Van Loan 1978; Särkkä and
 Solin 2019)
 
-\begin{equation}\protect\phantomsection\label{eq:diffusion}{F_h=\exp(Mh),\qquad Q_h=\int_0^h \exp(Ms) W \exp(M^\top s)\,ds .}\end{equation}
+\begin{equation}\protect\phantomsection\label{eq:diffusion}{
+F_h=\exp(Mh),\qquad Q_h=\int_0^h \exp(Ms) W \exp(M^\top s)\,ds .
+}\end{equation}
 
+\end{frame}
+
+\begin{frame}[allowframebreaks]{Changing the observation schedule
+without changing the process}
 The upper blocks of the matrix exponential of
 \(h\left(\begin{smallmatrix}M&W\\0&-M^\top\end{smallmatrix}\right)\) are
 \(F_h\) and a matrix \(U_h\) satisfying \(Q_h=U_hF_h^\top\). For long
@@ -879,17 +885,19 @@ flow in the lower block. The analysis routine evaluates the exponential
 on a shorter interval, then repeatedly doubles the transition.
 Independent increments imply the more general composition law
 
-\end{frame}
-
-\begin{frame}[allowframebreaks]{Changing the observation schedule
-without changing the process}
-\begin{equation}\protect\phantomsection\label{eq:diffusion_composition}{F_{a+b}=F_bF_a,\qquad Q_{a+b}=F_b Q_a F_b^\top+Q_b .}\end{equation}
+\begin{equation}\protect\phantomsection\label{eq:diffusion_composition}{
+F_{a+b}=F_bF_a,\qquad Q_{a+b}=F_b Q_a F_b^\top+Q_b .
+}\end{equation}
 
 The first noise increment evolves during the second interval. Adding the
 two covariances directly discards this effect. The routine takes \(M\)
 and \(W\) as explicit inputs. The Euler step of the earlier oscillator
 example remains a discrete model with its own declared covariance.
 
+\end{frame}
+
+\begin{frame}[allowframebreaks]{Changing the observation schedule
+without changing the process}
 For measurements at increasing times, we apply eq.~2 with
 the sampled transition for each gap. A fixed observation mask selects
 rows of the observation matrix and the corresponding principal submatrix
@@ -917,11 +925,13 @@ a given state and its marginal probability are
 
 \begin{frame}[allowframebreaks]{What a silent detector reveals about a
 continuous state}
-\begin{equation}\protect\phantomsection\label{eq:silence}{\begin{aligned}
+\begin{equation}\protect\phantomsection\label{eq:silence}{
+\begin{aligned}
 P(\text{silence}\mid X=x)&=p+(1-p)\Phi((T-x)/r),\\
 Z=P(\text{silence})&=p+(1-p)\Phi(a),\quad
 a=(T-m)/L,\quad L=\sqrt{s^2+r^2}.
-\end{aligned}}\end{equation}
+\end{aligned}
+}\end{equation}
 
 The probability that the channel worked given silence is
 \(w=(1-p)\Phi(a)/Z\). In this component the analogue value lies below
@@ -936,12 +946,14 @@ two components gives
 
 \begin{frame}[allowframebreaks]{What a silent detector reveals about a
 continuous state}
-\begin{equation}\protect\phantomsection\label{eq:silence_moments}{\begin{aligned}
+\begin{equation}\protect\phantomsection\label{eq:silence_moments}{
+\begin{aligned}
 \delta &=-s^2\lambda/L, \qquad
 v_-=s^2-(s^4/L^2)\lambda(\lambda+a),\\
 \mathbb{E}[X\mid\text{silence}]&=m+w\delta,\\
 \operatorname{Var}(X\mid\text{silence})&=wv_-+(1-w)s^2+w(1-w)\delta^2 .
-\end{aligned}}\end{equation}
+\end{aligned}
+}\end{equation}
 
 The final term captures uncertainty about which component produced the
 silence. An alarm resolves that uncertainty. Conditional on delivery,
@@ -996,7 +1008,9 @@ odd moments and leaves
 
 \begin{frame}[allowframebreaks]{Forecasting a continuous signal through
 a switching link}
-\begin{equation}\protect\phantomsection\label{eq:clocked_signs}{P(S=s)=\frac{1+c_{0,1}s_0s_1+c_{1,2}s_1s_2+c_{0,2}s_0s_2}{8}.}\end{equation}
+\begin{equation}\protect\phantomsection\label{eq:clocked_signs}{
+P(S=s)=\frac{1+c_{0,1}s_0s_1+c_{1,2}s_1s_2+c_{0,2}s_0s_2}{8}.
+}\end{equation}
 
 Multiplying this expression by the link path probabilities and summing
 compatible paths gives the posterior of \((S_2,U_2)\). Its positive,
@@ -1141,7 +1155,7 @@ revisions}\label{binding-manuscript-claims-to-source-revisions}
 source revisions}
 The repository counts in this manuscript come from
 \breaktt{scripts/z\_generate\_manuscript\_variables.py} using the
-repository state at commit \texttt{3b4d0e83e}. The producer reads that
+repository state at commit \texttt{d852ea15f}. The producer reads that
 commit's source surfaces directly --- the step modules, the source tree,
 the model-family manifest, and the framework registry --- together with
 the project's maintained ledgers, notably the Model Context Protocol

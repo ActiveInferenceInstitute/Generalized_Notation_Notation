@@ -6,7 +6,7 @@
       "filename": "gnn_atlas_cover.png",
       "generated_by": "scripts/manuscript_fig_atlas_cover.py",
       "label": "fig:atlas_cover",
-      "png_sha256": "00462664c0b7e40b723e81d2b096531d05f76cb35a2d676d032020302415bc2b",
+      "png_sha256": "36ce3e0dd026d75aa33259449503857c45092861daeaa94cbaf42cfceef7cf0d",
       "source_sha256": {
         "input/gnn_files/basics/static_perception.md": "1ddd0fbde8155e2083d586a368503278373f26f6aae11dd4a2b4adfdf5ea7b8c",
         "input/gnn_files/continuous/damped_oscillator_bias.md": "f72184cf8427e24e0f99f3a4537d34c3421c47b45b192e6fbfa34cd116c69518",
@@ -21,7 +21,7 @@
       "filename": "gnn_atlas_matrices.png",
       "generated_by": "scripts/manuscript_fig_atlas_matrices.py",
       "label": "fig:atlas_matrices",
-      "png_sha256": "c54b7eef04960bfafb7404ac9876292301d2690db8c513b4b332aea01a8e5eb6",
+      "png_sha256": "07776a81685e344bcbdd5d22f787337b8872f8f4fc43a5120e3cad3078c5a083",
       "source_sha256": {
         "input/gnn_files/basics/static_perception.md": "1ddd0fbde8155e2083d586a368503278373f26f6aae11dd4a2b4adfdf5ea7b8c",
         "input/gnn_files/continuous/damped_oscillator_bias.md": "f72184cf8427e24e0f99f3a4537d34c3421c47b45b192e6fbfa34cd116c69518",
@@ -36,7 +36,7 @@
       "filename": "gnn_atlas_conditioning.png",
       "generated_by": "scripts/manuscript_fig_atlas_conditioning.py",
       "label": "fig:atlas_conditioning",
-      "png_sha256": "17c82e8ef86e05623cab2c0dcc0d86c840071145e6c8bb37495d13e6410f97eb",
+      "png_sha256": "a97cb06c06b165cc5db2972b3e13281e21e21161df29a467db5db4b44bb7fa5c",
       "source_sha256": {
         "input/gnn_files/basics/static_perception.md": "1ddd0fbde8155e2083d586a368503278373f26f6aae11dd4a2b4adfdf5ea7b8c",
         "input/gnn_files/continuous/damped_oscillator_bias.md": "f72184cf8427e24e0f99f3a4537d34c3421c47b45b192e6fbfa34cd116c69518",
@@ -51,7 +51,7 @@
       "filename": "gnn_atlas_landscape.png",
       "generated_by": "scripts/manuscript_fig_atlas_landscape.py",
       "label": "fig:atlas_landscape",
-      "png_sha256": "8487c940bb7e3b8599ec654403532465458c8d3edcd7cbcdb3ccd4197a76f25e",
+      "png_sha256": "50c394d7a2b44166020f6bfcecf53ccb46f265617f68e4f88b9a1bc99155a432",
       "source_sha256": {
         "input/gnn_files/basics/static_perception.md": "1ddd0fbde8155e2083d586a368503278373f26f6aae11dd4a2b4adfdf5ea7b8c",
         "input/gnn_files/continuous/damped_oscillator_bias.md": "f72184cf8427e24e0f99f3a4537d34c3421c47b45b192e6fbfa34cd116c69518",
@@ -66,7 +66,7 @@
       "filename": "gnn_atlas_information.png",
       "generated_by": "scripts/manuscript_fig_atlas_information.py",
       "label": "fig:atlas_information",
-      "png_sha256": "00ae77131e9b39d0340f55b5513020a4a395cdbf4d73f8b29db08b3c35010f71",
+      "png_sha256": "ad09d721cf336de9569e45002bf16e8db86c401fbcd11905cb7a952ad9af4acb",
       "source_sha256": {
         "input/gnn_files/basics/static_perception.md": "1ddd0fbde8155e2083d586a368503278373f26f6aae11dd4a2b4adfdf5ea7b8c",
         "input/gnn_files/continuous/damped_oscillator_bias.md": "f72184cf8427e24e0f99f3a4537d34c3421c47b45b192e6fbfa34cd116c69518",
@@ -81,7 +81,7 @@
       "filename": "gnn_atlas_readout.png",
       "generated_by": "scripts/manuscript_fig_sign_readout.py",
       "label": "fig:readout_choice",
-      "png_sha256": "be83a37d785f3d0d10a177f3b9b15d7490843bce640faa71f15584e422864d0a",
+      "png_sha256": "63524b9b43f9b99321a2fb3b5a77be3c02aefe362138e9cad6023353c9aed724",
       "source_sha256": {
         "docs/gnn/advanced/clocked_projection.md": "aacd278433503aafd6fba08ca18eab42bbe12ed419b126784bf2836606334d86",
         "scripts/manuscript_fig_sign_readout.py": "76037d3150f407571cbb2bf0cd580d327b95ff0dde6995f5e66f34de1f8ec764",
@@ -108,7 +108,7 @@
       "filename": "gnn_graphical_abstract.png",
       "generated_by": "scripts/manuscript_fig_graphical_abstract.py",
       "label": "fig:graphical_abstract",
-      "png_sha256": "6ee922cb78a2edfabc6df95901892e163dcdd49cf92295f21654b15e28199df7",
+      "png_sha256": "f936578c4966fe84fedc8401996b833f1533be0561bc5d5488a1bddec6ce43c3",
       "source_sha256": {}
     },
     {
@@ -117,7 +117,7 @@
       "filename": "gnn_pipeline_dag.png",
       "generated_by": "scripts/manuscript_fig_pipeline_dag.py",
       "label": "fig:pipeline",
-      "png_sha256": "deda358b422c01318e279307c197754282842115d116186785934a59f290aa0b",
+      "png_sha256": "4121354fce64bacaa3967d146217c8a6d5234e5f0649bbf3598248b33067f23a",
       "source_sha256": {
         "src/gnn/STEP_INDEX.md": "7a4a58bbaf6113cbb14cc74db2c38b6c398fe23aa38678f20322dc49db03f850"
       }
@@ -128,7 +128,7 @@
       "filename": "gnn_family_framework_matrix.png",
       "generated_by": "scripts/manuscript_fig_family_framework.py",
       "label": "fig:family_matrix",
-      "png_sha256": "7c33d5d524ad46ca64fd0f26f63e50b69b9a802902c11071c45e888479ebdabe",
+      "png_sha256": "3275b72759a5930d392c2c63f53e0403c8ffb4578383c5f3e6b96530e6200ccb",
       "source_sha256": {
         "input/model_family_manifest.json": "33fce4343a3713e622fa140e1c6e17064378046ba219192ed6448d8ed1deb6e8",
         "src/gnn/render/framework_registry.py": "757afb9616fb5653d9684141defedcb1d3dfb699572f62201c2a1263bdae5440"
@@ -140,7 +140,7 @@
       "filename": "gnn_backend_capability_matrix.png",
       "generated_by": "scripts/manuscript_fig_backend_matrix.py",
       "label": "fig:backend_matrix",
-      "png_sha256": "c32a118204979867123fc3500223ec440e52ba47f549b17aa2284b7abb81bad3",
+      "png_sha256": "09081df62af3547af6840352c64251a167a687c4d617851fbcf7ede4ef2050d5",
       "source_sha256": {
         "input/model_family_manifest.json": "33fce4343a3713e622fa140e1c6e17064378046ba219192ed6448d8ed1deb6e8",
         "src/gnn/manuscript/variables.py": "d81a33f667e963d9e04b729281e237311ea81e946ddadd33acef18adc8a3d03b",
@@ -159,13 +159,13 @@
         "GNN_MCP_TOOL_COUNT": "165",
         "GNN_SRC_PACKAGE_COUNT": "45",
         "GNN_STEP_COUNT": "25",
-        "GNN_TEST_FILE_COUNT": "806",
+        "GNN_TEST_FILE_COUNT": "807",
         "GNN_VERSION": "2026.12.16"
       },
       "filename": "gnn_repo_metrics.png",
       "generated_by": "scripts/manuscript_fig_repo_metrics.py",
       "label": "fig:repo_metrics",
-      "png_sha256": "4a97fad9725cfb67971e9384e0766b14936c9c4992b33dc51de17853a5cb3ff9",
+      "png_sha256": "c5dd106ee54f19b5fcf10968eabda58664980f85da2056b57fd9cbe173b5df64",
       "source_sha256": {}
     },
     {
@@ -182,7 +182,7 @@
       "filename": "gnn_triple_play.png",
       "generated_by": "scripts/manuscript_fig_triple_play.py",
       "label": "fig:triple_play",
-      "png_sha256": "a69c265ae4b5fd715ef99506af695f762cac69e6b8d4daa467e28fb855c47321",
+      "png_sha256": "91a0497e170d3817071eb76fc1e4d7bfc236d4125dd54c120a4617422d8f806c",
       "source_sha256": {}
     },
     {
@@ -191,7 +191,7 @@
       "filename": "gnn_orchestration.png",
       "generated_by": "scripts/manuscript_fig_orchestration.py",
       "label": "fig:orchestration",
-      "png_sha256": "79d87ee92810ad50d24fd21d1a7a8096bcacf134e9944fba32c082219827f303",
+      "png_sha256": "03afae5745010e4ce25a04dd257b54bb12caacf6c53c72509cf84626c9c11f26",
       "source_sha256": {}
     }
   ],

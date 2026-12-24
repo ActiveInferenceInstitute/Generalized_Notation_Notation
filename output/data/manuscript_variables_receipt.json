@@ -1,8 +1,8 @@
 {
-  "counts_describe_commit": "3b4d0e83e",
-  "dirty_path_count": 23,
+  "counts_describe_commit": "d852ea15f",
+  "dirty_path_count": 17,
   "dirty_paths": [
-    "output/.pipeline/analysis-data/f676d8d531ed48b8672ff3bcdd96e7597d8d42804f41ccea4108816594b54bba/",
+    "output/.pipeline/analysis-data/e41addadc343c63a80be61718bc8057bd9df81dd505a764959b88d0af9a2e703/",
     "output/data/manuscript_variables.json",
     "output/data/manuscript_variables_receipt.json",
     "output/figures/figure_registry.json",
@@ -18,13 +18,7 @@
     "output/figures/gnn_orchestration.png",
     "output/figures/gnn_pipeline_dag.png",
     "output/figures/gnn_repo_metrics.png",
-    "output/figures/gnn_triple_play.png",
-    "output/manuscript/00_abstract.md",
-    "output/manuscript/02_system_context.md",
-    "output/manuscript/03_methods.md",
-    "output/manuscript/04_artifacts_and_evidence.md",
-    "output/manuscript/05_reproducibility.md",
-    "output/manuscript/S01_source_surface.md"
+    "output/figures/gnn_triple_play.png"
   ],
   "generator": "scripts/z_generate_manuscript_variables.py",
   "git_available": true,

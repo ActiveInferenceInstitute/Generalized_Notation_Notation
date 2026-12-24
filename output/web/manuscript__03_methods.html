@@ -2,7 +2,7 @@
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
   <meta charset="utf-8" />
-  <meta name="generator" content="pandoc 3.13" />
+  <meta name="generator" content="pandoc 3.15" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
   <meta name="author" content="Daniel Ari Friedman" />
   <meta name="description" content="From latent dynamics and observation laws to inference and action" />
@@ -37,27 +37,6 @@
       }
       h1 {
         font-size: 1.8em;
-      }
-    }
-    @media print {
-      html {
-        color-scheme: light only;
-      }
-      html, body, pre, code {
-        background-color: transparent;
-      }
-      body, a, a:visited, blockquote {
-        color: black;
-      }
-      pre, code {
-        padding: 0;
-      }
-      p, h2, h3 {
-        orphans: 3;
-        widows: 3;
-      }
-      h2, h3, h4 {
-        page-break-after: avoid;
       }
     }
     p {
@@ -164,7 +143,34 @@
     #TOC a:not(:hover) {
       text-decoration: none;
     }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
     span.smallcaps{font-variant: small-caps;}
+    em, em em em, em em em em em {
+      font-style: italic;
+    }
+    em em, em em em em {
+      font-style: normal;
+    }
     div.columns{display: flex; gap: 1.5em;}
     div.column{flex: auto;}
     @media screen {
@@ -212,7 +218,7 @@
         color: #aaaaaa;
       }
     pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
-    div.sourceCode
+    div.sourceCode, :not(pre) > code.sourceCode
       {   }
     @media screen {
     pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
@@ -1337,9 +1343,9 @@ transition matrix and process covariance <span class="citation"
 data-cites="vanloan1978 sarkkasolin2019">(<a href="index.html#ref-vanloan1978"
 role="doc-biblioref">Van Loan 1978</a>; <a href="index.html#ref-sarkkasolin2019"
 role="doc-biblioref">Särkkä and Solin 2019</a>)</span></p>
-<p><span id="eq:diffusion"><span
-class="math display">\[F_h=\exp(Mh),\qquad Q_h=\int_0^h \exp(Ms) W
-\exp(M^\top s)\,ds .\qquad{(18)}\]</span></span></p>
+<p><span id="eq:diffusion"><span class="math display">\[
+F_h=\exp(Mh),\qquad Q_h=\int_0^h \exp(Ms) W \exp(M^\top s)\,ds .
+\qquad{(18)}\]</span></span></p>
 <p>The upper blocks of the matrix exponential of <span
 class="math inline">\(h\left(\begin{smallmatrix}M&amp;W\\0&amp;-M^\top\end{smallmatrix}\right)\)</span>
 are <span class="math inline">\(F_h\)</span> and a matrix <span
@@ -1349,9 +1355,9 @@ physical process may still have a rapidly growing inverse flow in the
 lower block. The analysis routine evaluates the exponential on a shorter
 interval, then repeatedly doubles the transition. Independent increments
 imply the more general composition law</p>
-<p><span id="eq:diffusion_composition"><span
-class="math display">\[F_{a+b}=F_bF_a,\qquad Q_{a+b}=F_b Q_a
-F_b^\top+Q_b .\qquad{(19)}\]</span></span></p>
+<p><span id="eq:diffusion_composition"><span class="math display">\[
+F_{a+b}=F_bF_a,\qquad Q_{a+b}=F_b Q_a F_b^\top+Q_b .
+\qquad{(19)}\]</span></span></p>
 <p>The first noise increment evolves during the second interval. Adding
 the two covariances directly discards this effect. The routine takes
 <span class="math inline">\(M\)</span> and <span
@@ -1385,11 +1391,13 @@ arrived. Write <span class="math inline">\(\Phi\)</span> and <span
 class="math inline">\(\phi\)</span> for the standard normal distribution
 function and density. The probability of silence at a given state and
 its marginal probability are</p>
-<p><span id="eq:silence"><span class="math display">\[\begin{aligned}
+<p><span id="eq:silence"><span class="math display">\[
+\begin{aligned}
 P(\text{silence}\mid X=x)&amp;=p+(1-p)\Phi((T-x)/r),\\
 Z=P(\text{silence})&amp;=p+(1-p)\Phi(a),\quad
 a=(T-m)/L,\quad L=\sqrt{s^2+r^2}.
-\end{aligned}\qquad{(20)}\]</span></span></p>
+\end{aligned}
+\qquad{(20)}\]</span></span></p>
 <p>The probability that the channel worked given silence is <span
 class="math inline">\(w=(1-p)\Phi(a)/Z\)</span>. In this component the
 analogue value lies below the threshold. To recover state moments,
@@ -1404,14 +1412,15 @@ class="math inline">\(\lambda=\phi(a)/\Phi(a)\)</span> <span
 class="citation" data-cites="tallis1961">(<a href="index.html#ref-tallis1961"
 role="doc-biblioref">Tallis 1961</a>)</span>. Channel failure leaves the
 forecast intact. Mixing the two components gives</p>
-<p><span id="eq:silence_moments"><span
-class="math display">\[\begin{aligned}
+<p><span id="eq:silence_moments"><span class="math display">\[
+\begin{aligned}
 \delta &amp;=-s^2\lambda/L, \qquad
 v_-=s^2-(s^4/L^2)\lambda(\lambda+a),\\
 \mathbb{E}[X\mid\text{silence}]&amp;=m+w\delta,\\
 \operatorname{Var}(X\mid\text{silence})&amp;=wv_-+(1-w)s^2+w(1-w)\delta^2
 .
-\end{aligned}\qquad{(21)}\]</span></span></p>
+\end{aligned}
+\qquad{(21)}\]</span></span></p>
 <p>The final term captures uncertainty about which component produced
 the silence. An alarm resolves that uncertainty. Conditional on
 delivery, reflecting both state and threshold reduces the upper event to
@@ -1462,8 +1471,9 @@ role="doc-biblioref">Goemans and Williamson 1995</a>)</span>. Expand the
 product of indicators <span class="math inline">\((1+s_i S_i)/2\)</span>
 for <span class="math inline">\(s_i\in\{-1,1\}\)</span>. Reflection
 symmetry cancels odd moments and leaves</p>
-<p><span id="eq:clocked_signs"><span
-class="math display">\[P(S=s)=\frac{1+c_{0,1}s_0s_1+c_{1,2}s_1s_2+c_{0,2}s_0s_2}{8}.\qquad{(22)}\]</span></span></p>
+<p><span id="eq:clocked_signs"><span class="math display">\[
+P(S=s)=\frac{1+c_{0,1}s_0s_1+c_{1,2}s_1s_2+c_{0,2}s_0s_2}{8}.
+\qquad{(22)}\]</span></span></p>
 <p>Multiplying this expression by the link path probabilities and
 summing compatible paths gives the posterior of <span
 class="math inline">\((S_2,U_2)\)</span>. Its positive, online cell
@@ -1536,7 +1546,7 @@ class="header-section-number">4.8</span> Binding manuscript claims to
 source revisions</h2>
 <p>The repository counts in this manuscript come from
 <code>scripts/z_generate_manuscript_variables.py</code> using the
-repository state at commit <code>3b4d0e83e</code>. The producer reads
+repository state at commit <code>d852ea15f</code>. The producer reads
 that commit’s source surfaces directly — the step modules, the source
 tree, the model-family manifest, and the framework registry — together
 with the project’s maintained ledgers, notably the Model Context
