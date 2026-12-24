@@ -115,7 +115,7 @@ pointer at origin; that networked drift check is not part of this arm.
 GNN's own companion pins are [`.github/gnn-pair.json`](../.github/gnn-pair.json)
 (GEO_INFER `bbb76020ff1cbf03a2d81c5d0289b28e9a3c72c3`) and
 [`.github/fep-lean-pair.json`](../.github/fep-lean-pair.json)
-(fep_formal `ce000333cad6a6f8cb9a5b59fc2b446fb19b01a6`). Their workflows are
+(fep_formal `14ac502234bcb8e70f268d27d8bb1f4fa1374e14`). Their workflows are
 [Paired GEO_INFER interchange](../.github/workflows/geo-infer-interchange.yml)
 and [Paired fep_formal revision](../.github/workflows/fep-lean-paired-revision.yml).
 They do not use the importer conformance job or importer pin schema.
