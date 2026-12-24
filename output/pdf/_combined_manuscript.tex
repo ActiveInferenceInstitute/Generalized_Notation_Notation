@@ -165,14 +165,14 @@
   pdfcreator={LaTeX via pandoc}}
 
 \ifXeTeX
-\special{pdf:trailerid [ <45b611e91ac5aac87a0cf91ae90f4bdf> <45b611e91ac5aac87a0cf91ae90f4bdf> ]}
+\special{pdf:trailerid [ <c1ff8fa779f8d20e15be3bd0e9fab000> <c1ff8fa779f8d20e15be3bd0e9fab000> ]}
 \fi
 \ifPDFTeX
 \pdftrailerid{}
-\pdftrailer{/ID [ <45b611e91ac5aac87a0cf91ae90f4bdf> <45b611e91ac5aac87a0cf91ae90f4bdf> ]}
+\pdftrailer{/ID [ <c1ff8fa779f8d20e15be3bd0e9fab000> <c1ff8fa779f8d20e15be3bd0e9fab000> ]}
 \fi
 \ifLuaTeX
-\pdfvariable trailerid {[ <45b611e91ac5aac87a0cf91ae90f4bdf> <45b611e91ac5aac87a0cf91ae90f4bdf> ]}
+\pdfvariable trailerid {[ <c1ff8fa779f8d20e15be3bd0e9fab000> <c1ff8fa779f8d20e15be3bd0e9fab000> ]}
 \fi
 
 \title{GeneralizedNotationNotation for State-Space Models}
@@ -445,10 +445,10 @@ additionally require evidence of the model, algorithm and runtime used.
 \includegraphics[width=1\linewidth,height=0.5\textheight,keepaspectratio,alt={From
 a model file to an inspectable run. The 25 pipeline steps are grouped by
 purpose at source revision
-3b4d0e83e.}]{../figures/gnn_graphical_abstract.png}
+d852ea15f.}]{../figures/gnn_graphical_abstract.png}
 \caption{From a model file to an inspectable run. The 25 pipeline steps
 are grouped by purpose at source revision
-\protect\texttt{3b4d0e83e}.}\label{fig:graphical_abstract}
+\protect\texttt{d852ea15f}.}\label{fig:graphical_abstract}
 \end{figure}
 
 \newpage
@@ -580,10 +580,12 @@ current state and, when present, input \(u_t\). An observation kernel
 fixed in advance and observations conditionally independent given the
 state trajectory, a first-order model has joint law
 
-\begin{equation}\protect\phantomsection\label{eq:state_space}{\mathcal P(dz_{1:T},dy_{1:T}\mid u_{1:T-1})
+\begin{equation}\protect\phantomsection\label{eq:state_space}{
+\mathcal P(dz_{1:T},dy_{1:T}\mid u_{1:T-1})
 = \mu_1(dz_1)
 \prod_{t=1}^{T} L_t(dy_t\mid z_t)
-\prod_{t=1}^{T-1} K_t(dz_{t+1}\mid z_t,u_t).}\end{equation}
+\prod_{t=1}^{T-1} K_t(dz_{t+1}\mid z_t,u_t).
+}\end{equation}
 
 Omit the input argument for passive dynamics. At a single time the
 transition product is empty. For feedback, insert an action law
@@ -612,11 +614,13 @@ transition before the first reading. The following recursion first
 incorporates the reading and then predicts the next state
 \citep[ch.~6]{sarkka2023}.
 
-\begin{equation}\protect\phantomsection\label{eq:filter}{\begin{aligned}
+\begin{equation}\protect\phantomsection\label{eq:filter}{
+\begin{aligned}
 Z_t &= \int \ell_t(y_t\mid z)\,\mu_t^-(dz),\\
 \mu_t^+(dz) &= \ell_t(y_t\mid z)\,\mu_t^-(dz)/Z_t,\\
 \mu_{t+1}^-(B) &= \int K_t(B\mid z,u_t)\,\mu_t^+(dz).
-\end{aligned}}\end{equation}
+\end{aligned}
+}\end{equation}
 
 Here \(B\) is a measurable set, and the update requires
 \(0<Z_t<\infty\). If a finite sensor assigns zero probability to the
@@ -755,9 +759,13 @@ state-space model stepped in discrete time: a Gaussian latent state
 \(x_t \in \mathbb{R}^n\) evolves linearly, and a Gaussian observation
 \(y_t \in \mathbb{R}^m\) reads it out linearly.
 
-\begin{equation}\protect\phantomsection\label{eq:lgssm_state}{x_1 \sim \mathcal{N}(\mu_0,\, \Sigma_0), \qquad x_t = F\, x_{t-1} + u_{t-1} + w_t, \qquad w_t \sim \mathcal{N}(0,\, Q)}\end{equation}
+\begin{equation}\protect\phantomsection\label{eq:lgssm_state}{
+x_1 \sim \mathcal{N}(\mu_0,\, \Sigma_0), \qquad x_t = F\, x_{t-1} + u_{t-1} + w_t, \qquad w_t \sim \mathcal{N}(0,\, Q)
+}\end{equation}
 
-\begin{equation}\protect\phantomsection\label{eq:lgssm_obs}{y_t = H\, x_t + v_t, \qquad v_t \sim \mathcal{N}(0,\, R)}\end{equation}
+\begin{equation}\protect\phantomsection\label{eq:lgssm_obs}{
+y_t = H\, x_t + v_t, \qquad v_t \sim \mathcal{N}(0,\, R)
+}\end{equation}
 
 The model takes \(w_t\) and \(v_t\) independent across time and between
 the two processes, and independent of the initial state. Entries within
@@ -774,8 +782,10 @@ interval, \(k\) for restoring acceleration per unit displacement, \(c\)
 for damping per unit velocity and \(\rho\) for the bias persistence per
 sample. The readout and the Euler transition are
 
-\begin{equation}\protect\phantomsection\label{eq:oscillator}{H=\begin{pmatrix}1&0&1\\0&1&1/2\end{pmatrix},\qquad
-F=\begin{pmatrix}1&h&0\\-hk&1-hc&0\\0&0&\rho\end{pmatrix}.}\end{equation}
+\begin{equation}\protect\phantomsection\label{eq:oscillator}{
+H=\begin{pmatrix}1&0&1\\0&1&1/2\end{pmatrix},\qquad
+F=\begin{pmatrix}1&h&0\\-hk&1-hc&0\\0&0&\rho\end{pmatrix}.
+}\end{equation}
 
 The coefficients convert each coordinate to its channel's units. In
 particular, the second sensor's bias coefficient converts a bias
@@ -793,12 +803,14 @@ has covariance \(S\) and its cross-covariance with the state is
 \(PH^\top\). Gaussian conditioning specialises eq.~\ref{eq:filter} to
 the Kalman update \citep{kalman1960, sarkka2023}.
 
-\begin{equation}\protect\phantomsection\label{eq:gaussian_update}{\begin{aligned}
+\begin{equation}\protect\phantomsection\label{eq:gaussian_update}{
+\begin{aligned}
 S &= HPH^\top+R, & KS &= PH^\top,\\
 m^+ &= m+K(y-Hm), & U &= I-KH,\\
 P^+ &= UPU^\top+KRK^\top,\\
 m^-_{\rm next} &= Fm^++u, & P^-_{\rm next} &= FP^+F^\top+Q .
-\end{aligned}}\end{equation}
+\end{aligned}
+}\end{equation}
 
 Here \(K\) denotes a gain matrix, distinct from the transition kernel
 \(K_t\). Solve the linear system with \(S\) when it is positive
@@ -845,7 +857,9 @@ alongside a control input \(u_t\), the rendered model closes the loop on
 beliefs: the controller steers the filtered posterior mean toward the
 preferred state.
 
-\begin{equation}\protect\phantomsection\label{eq:closed_loop}{u_t \;=\; k \,\bigl(\mu^\star - \mu_t\bigr), \qquad \mu_t = \mathbb{E}\!\left[x_t \,\middle|\, y_{1:t}\right]}\end{equation}
+\begin{equation}\protect\phantomsection\label{eq:closed_loop}{
+u_t \;=\; k \,\bigl(\mu^\star - \mu_t\bigr), \qquad \mu_t = \mathbb{E}\!\left[x_t \,\middle|\, y_{1:t}\right]
+}\end{equation}
 
 This is how
 \breaktt{input/gnn\_files/continuous/continuous\_navigation.md} is built:
@@ -882,9 +896,11 @@ particular Active Inference convention below, draw an open-loop policy
 selects the corresponding transition slice
 \citep{dacosta2020, smith2022}.
 
-\begin{equation}\protect\phantomsection\label{eq:generative_model}{P(o_{1:T},s_{1:T},\pi)=P(\pi)\,P(s_1)
+\begin{equation}\protect\phantomsection\label{eq:generative_model}{
+P(o_{1:T},s_{1:T},\pi)=P(\pi)\,P(s_1)
 \prod_{t=1}^T P(o_t\mid s_t)
-\prod_{t=1}^{T-1} P(s_{t+1}\mid s_t,u_t(\pi)).}\end{equation}
+\prod_{t=1}^{T-1} P(s_{t+1}\mid s_t,u_t(\pi)).
+}\end{equation}
 
 The \texttt{A}, \texttt{B}, and \texttt{D} declarations specify the
 observation likelihood, controlled transition, and initial-state prior
@@ -894,7 +910,9 @@ be supplied by the optional policy habit vector \texttt{E}. The
 \texttt{A} matrix is a column-stochastic map from hidden states to
 observation outcomes, given in eq.~\ref{eq:likelihood}.
 
-\begin{equation}\protect\phantomsection\label{eq:likelihood}{P(o_t = i \mid s_t = j) \;=\; A_{ij}, \qquad \sum_i A_{ij} = 1}\end{equation}
+\begin{equation}\protect\phantomsection\label{eq:likelihood}{
+P(o_t = i \mid s_t = j) \;=\; A_{ij}, \qquad \sum_i A_{ij} = 1
+}\end{equation}
 
 The \texttt{B} matrix is the controlled transition dynamics: one
 column-stochastic slice per action, as in eq.~\ref{eq:transition}. The
@@ -905,16 +923,22 @@ targets \citep{heins2022}; validation records every declared tensor's
 detected orientation and can transpose row-stochastic textbook literals
 on request, as described in sec.~\ref{sec:methods}.
 
-\begin{equation}\protect\phantomsection\label{eq:transition}{P(s_{t+1} = i \mid s_t = j,\, u_t = k) \;=\; B^{(k)}_{ij}, \qquad \sum_i B^{(k)}_{ij} = 1}\end{equation}
+\begin{equation}\protect\phantomsection\label{eq:transition}{
+P(s_{t+1} = i \mid s_t = j,\, u_t = k) \;=\; B^{(k)}_{ij}, \qquad \sum_i B^{(k)}_{ij} = 1
+}\end{equation}
 
 The \texttt{C} vector holds log-preferences over observations, which
 enter inference as the biased outcome distribution of
 eq.~\ref{eq:preference}; the \texttt{D} vector is the prior over initial
 hidden states, eq.~\ref{eq:prior}.
 
-\begin{equation}\protect\phantomsection\label{eq:preference}{\tilde{P}(o_t = i) \;=\; \sigma(C)_i \;=\; \frac{\exp C_i}{\sum_j \exp C_j}}\end{equation}
+\begin{equation}\protect\phantomsection\label{eq:preference}{
+\tilde{P}(o_t = i) \;=\; \sigma(C)_i \;=\; \frac{\exp C_i}{\sum_j \exp C_j}
+}\end{equation}
 
-\begin{equation}\protect\phantomsection\label{eq:prior}{P(s_1 = i) \;=\; D_i, \qquad \sum_i D_i = 1}\end{equation}
+\begin{equation}\protect\phantomsection\label{eq:prior}{
+P(s_1 = i) \;=\; D_i, \qquad \sum_i D_i = 1
+}\end{equation}
 
 \subsubsection{What is varied, predicted or
 preferred?}\label{what-is-varied-predicted-or-preferred}
@@ -925,7 +949,9 @@ variational free energy for the observed \(o\)
 \citep{friston2010, blei2017}. Expanding the joint density gives
 complexity minus accuracy.
 
-\begin{equation}\protect\phantomsection\label{eq:vfe}{F[Q] \;=\; \underbrace{D_{\mathrm{KL}}\!\left[\,Q(s) \,\|\, P(s)\,\right]}_{\text{complexity}} \;-\; \underbrace{\mathbb{E}_{Q(s)}\!\left[\ln P(o \mid s)\right]}_{\text{accuracy}}}\end{equation}
+\begin{equation}\protect\phantomsection\label{eq:vfe}{
+F[Q] \;=\; \underbrace{D_{\mathrm{KL}}\!\left[\,Q(s) \,\|\, P(s)\,\right]}_{\text{complexity}} \;-\; \underbrace{\mathbb{E}_{Q(s)}\!\left[\ln P(o \mid s)\right]}_{\text{accuracy}}
+}\end{equation}
 
 Policy evaluation uses the expected free energy of predicted future
 observations and states. For a decision at time \(t\), the contribution
@@ -934,11 +960,13 @@ information gain and expected log-preference \citep{dacosta2020}. The
 horizon score \(G(\pi)\) in eq.~\ref{eq:efe} sums those contributions
 over \(\tau=t+1,\ldots,T\).
 
-\begin{equation}\protect\phantomsection\label{eq:efe}{\begin{aligned}
+\begin{equation}\protect\phantomsection\label{eq:efe}{
+\begin{aligned}
 G_\tau(\pi) &= -\underbrace{\mathbb{E}_{Q(o_\tau,\, s_\tau \mid \pi)}\!\left[\ln Q(s_\tau \mid o_\tau, \pi) - \ln Q(s_\tau \mid \pi)\right]}_{\text{epistemic value}} \\
 &\quad - \underbrace{\mathbb{E}_{Q(o_\tau \mid \pi)}\!\left[\ln \tilde{P}(o_\tau)\right]}_{\text{pragmatic value}}, \\
 G(\pi) &= \sum_{\tau=t+1}^{T} G_\tau(\pi).
-\end{aligned}}\end{equation}
+\end{aligned}
+}\end{equation}
 
 In this formulation, the posterior combines the habit prior \(E_\pi\)
 with the score scaled by policy precision \(\gamma>0\), using a uniform
@@ -949,14 +977,18 @@ The generated factored RxInfer example scores single actions, for which
 the policy and action indices coincide. Backend receipts identify the
 inference mode used for each run.
 
-\begin{equation}\protect\phantomsection\label{eq:policy}{Q(\pi) \;=\; \frac{E_\pi \exp\!\left[-\gamma G(\pi)\right]}{\sum_{\pi'} E_{\pi'} \exp\!\left[-\gamma G(\pi')\right]}}\end{equation}
+\begin{equation}\protect\phantomsection\label{eq:policy}{
+Q(\pi) \;=\; \frac{E_\pi \exp\!\left[-\gamma G(\pi)\right]}{\sum_{\pi'} E_{\pi'} \exp\!\left[-\gamma G(\pi')\right]}
+}\end{equation}
 
 Two choices affect the interpretation of these equations. First, when
 several observations answer a single question about a fixed target
 \(S\), the information in their joint law is
 
-\begin{equation}\protect\phantomsection\label{eq:joint_gain}{I(S\,;\,Y_1,Y_2\mid\pi)
-=I(S\,;\,Y_1\mid\pi)+I(S\,;\,Y_2\mid Y_1,\pi).}\end{equation}
+\begin{equation}\protect\phantomsection\label{eq:joint_gain}{
+I(S\,;\,Y_1,Y_2\mid\pi)
+=I(S\,;\,Y_1\mid\pi)+I(S\,;\,Y_2\mid Y_1,\pi).
+}\end{equation}
 
 Adding marginal gains as in a sum of separate time scores answers a
 different question. It can credit one piece of information twice. The
@@ -1021,8 +1053,10 @@ step. Let \(r\) be the predicted state law, \(q\) a candidate state law,
 logarithms and assume \(q\) has support within that of \(r\) and \(Aq\)
 within that of \(c\). The future contribution is
 
-\begin{equation}\protect\phantomsection\label{eq:gfe_future}{J_{\pi,\tau}(q) = D_{\mathrm{KL}}(q\|r)
- + D_{\mathrm{KL}}(Aq\|c) + \sum_s q(s) H(A_{\cdot s}).}\end{equation}
+\begin{equation}\protect\phantomsection\label{eq:gfe_future}{
+J_{\pi,\tau}(q) = D_{\mathrm{KL}}(q\|r)
+ + D_{\mathrm{KL}}(Aq\|c) + \sum_s q(s) H(A_{\cdot s}).
+}\end{equation}
 
 The first term measures state complexity. Risk and ambiguity use the
 candidate \(q\). At \(q=r\), with the same likelihood and preferences,
@@ -1222,7 +1256,7 @@ from the Data Dependency Graph block of src/gnn/STEP\_INDEX.md, which
 mirrors the live step registry. Parsing (Step 3) precedes many later
 steps. Optional artifact enrichments are documented separately and are
 not shown as required edges. The figure is generated from
-src/gnn/STEP\_INDEX.md at commit 3b4d0e83e; its footer restates the step
+src/gnn/STEP\_INDEX.md at commit d852ea15f; its footer restates the step
 count, the number of required prerequisites, and the layout
 rule.}]{../figures/gnn_pipeline_dag.png}
 \caption{The 25-step GNN processing pipeline as a directed acyclic
@@ -1235,7 +1269,7 @@ mirrors the live step registry. Parsing (Step 3) precedes many later
 steps. Optional artifact enrichments are documented separately and are
 not shown as required edges. The figure is generated from
 \protect\breaktt{src/gnn/STEP\_INDEX.md} at commit
-\protect\texttt{3b4d0e83e}; its footer restates the step count, the
+\protect\texttt{d852ea15f}; its footer restates the step count, the
 number of required prerequisites, and the layout
 rule.}\label{fig:pipeline}
 \end{figure}
@@ -1363,7 +1397,7 @@ provide evidence of agreement among the projections. The executable node
 summarizes 12 of 12 registered render targets with implemented Step 12
 execution adapters and previews three by name; execution depends on
 runtime readiness, admitted model kind, and a successful source-bound
-run receipt. Counts are producer tokens at commit 3b4d0e83e, and the
+run receipt. Counts are producer tokens at commit d852ea15f, and the
 panel is generated by scripts/manuscript\_fig\_triple\_play.py.
 Take-away: a model is authored once and then read, seen, and run from
 that single source.}]{../figures/gnn_triple_play.png}
@@ -1377,7 +1411,7 @@ projections. The executable node summarizes 12 of 12 registered render
 targets with implemented Step 12 execution adapters and previews three
 by name; execution depends on runtime readiness, admitted model kind,
 and a successful source-bound run receipt. Counts are producer tokens at
-commit \protect\texttt{3b4d0e83e}, and the panel is generated by
+commit \protect\texttt{d852ea15f}, and the panel is generated by
 \protect\breaktt{scripts/manuscript\_fig\_triple\_play.py}. Take-away: a
 model is authored once and then read, seen, and run from that single
 source.}\label{fig:triple_play}
@@ -1847,7 +1881,9 @@ process \(dx=Mx\,dt+L\,dB\), where \(B\) is standard Brownian motion and
 transition matrix and process covariance
 \citep{vanloan1978, sarkkasolin2019}
 
-\begin{equation}\protect\phantomsection\label{eq:diffusion}{F_h=\exp(Mh),\qquad Q_h=\int_0^h \exp(Ms) W \exp(M^\top s)\,ds .}\end{equation}
+\begin{equation}\protect\phantomsection\label{eq:diffusion}{
+F_h=\exp(Mh),\qquad Q_h=\int_0^h \exp(Ms) W \exp(M^\top s)\,ds .
+}\end{equation}
 
 The upper blocks of the matrix exponential of
 \(h\left(\begin{smallmatrix}M&W\\0&-M^\top\end{smallmatrix}\right)\) are
@@ -1857,7 +1893,9 @@ flow in the lower block. The analysis routine evaluates the exponential
 on a shorter interval, then repeatedly doubles the transition.
 Independent increments imply the more general composition law
 
-\begin{equation}\protect\phantomsection\label{eq:diffusion_composition}{F_{a+b}=F_bF_a,\qquad Q_{a+b}=F_b Q_a F_b^\top+Q_b .}\end{equation}
+\begin{equation}\protect\phantomsection\label{eq:diffusion_composition}{
+F_{a+b}=F_bF_a,\qquad Q_{a+b}=F_b Q_a F_b^\top+Q_b .
+}\end{equation}
 
 The first noise increment evolves during the second interval. Adding the
 two covariances directly discards this effect. The routine takes \(M\)
@@ -1886,11 +1924,13 @@ whether an alarm arrived. Write \(\Phi\) and \(\phi\) for the standard
 normal distribution function and density. The probability of silence at
 a given state and its marginal probability are
 
-\begin{equation}\protect\phantomsection\label{eq:silence}{\begin{aligned}
+\begin{equation}\protect\phantomsection\label{eq:silence}{
+\begin{aligned}
 P(\text{silence}\mid X=x)&=p+(1-p)\Phi((T-x)/r),\\
 Z=P(\text{silence})&=p+(1-p)\Phi(a),\quad
 a=(T-m)/L,\quad L=\sqrt{s^2+r^2}.
-\end{aligned}}\end{equation}
+\end{aligned}
+}\end{equation}
 
 The probability that the channel worked given silence is
 \(w=(1-p)\Phi(a)/Z\). In this component the analogue value lies below
@@ -1901,12 +1941,14 @@ variance by \(1-\lambda(\lambda+a)\), where \(\lambda=\phi(a)/\Phi(a)\)
 \citep{tallis1961}. Channel failure leaves the forecast intact. Mixing
 the two components gives
 
-\begin{equation}\protect\phantomsection\label{eq:silence_moments}{\begin{aligned}
+\begin{equation}\protect\phantomsection\label{eq:silence_moments}{
+\begin{aligned}
 \delta &=-s^2\lambda/L, \qquad
 v_-=s^2-(s^4/L^2)\lambda(\lambda+a),\\
 \mathbb{E}[X\mid\text{silence}]&=m+w\delta,\\
 \operatorname{Var}(X\mid\text{silence})&=wv_-+(1-w)s^2+w(1-w)\delta^2 .
-\end{aligned}}\end{equation}
+\end{aligned}
+}\end{equation}
 
 The final term captures uncertainty about which component produced the
 silence. An alarm resolves that uncertainty. Conditional on delivery,
@@ -1946,7 +1988,9 @@ Write \(S_i=\operatorname{sign}(X_{t_i})\) and
 for \(s_i\in\{-1,1\}\). Reflection symmetry cancels odd moments and
 leaves
 
-\begin{equation}\protect\phantomsection\label{eq:clocked_signs}{P(S=s)=\frac{1+c_{0,1}s_0s_1+c_{1,2}s_1s_2+c_{0,2}s_0s_2}{8}.}\end{equation}
+\begin{equation}\protect\phantomsection\label{eq:clocked_signs}{
+P(S=s)=\frac{1+c_{0,1}s_0s_1+c_{1,2}s_1s_2+c_{0,2}s_0s_2}{8}.
+}\end{equation}
 
 Multiplying this expression by the link path probabilities and summing
 compatible paths gives the posterior of \((S_2,U_2)\). Its positive,
@@ -2033,7 +2077,7 @@ revisions}\label{binding-manuscript-claims-to-source-revisions}
 
 The repository counts in this manuscript come from
 \breaktt{scripts/z\_generate\_manuscript\_variables.py} using the
-repository state at commit \texttt{3b4d0e83e}. The producer reads that
+repository state at commit \texttt{d852ea15f}. The producer reads that
 commit's source surfaces directly --- the step modules, the source tree,
 the model-family manifest, and the framework registry --- together with
 the project's maintained ledgers, notably the Model Context Protocol
@@ -2084,7 +2128,7 @@ establishes}\label{sec:artifacts_evidence}
 The sensor experiments below use stated model parameters. We give their
 derivations and test the numerical results independently. The
 implementation survey uses a different source of evidence. Its counts
-and figures come from repository artifacts at commit \texttt{3b4d0e83e}.
+and figures come from repository artifacts at commit \texttt{d852ea15f}.
 
 In the finite example, summing the posterior vectors with their
 predictive weights recovers the prior. In the oscillator, an independent
@@ -2113,8 +2157,10 @@ zero and one at time one. What can we say about position at time
 
 By eq.~\ref{eq:diffusion}, a gap of duration \(h\) gives
 
-\begin{equation}\protect\phantomsection\label{eq:integrated_acceleration}{F_h=\begin{pmatrix}1&h\\0&1\end{pmatrix},\qquad
-Q_h=\begin{pmatrix}2h^3/3&h^2\\h^2&2h\end{pmatrix}.}\end{equation}
+\begin{equation}\protect\phantomsection\label{eq:integrated_acceleration}{
+F_h=\begin{pmatrix}1&h\\0&1\end{pmatrix},\qquad
+Q_h=\begin{pmatrix}2h^3/3&h^2\\h^2&2h\end{pmatrix}.
+}\end{equation}
 
 The determinant of \(Q_h\) is \(h^4/3\). Noise enters through velocity
 alone but produces a nonsingular joint covariance over any positive gap.
@@ -2123,7 +2169,9 @@ variance to \(1/5\). At any intermediate time \(t\), before seeing the
 final observation, the position variance is \(V_t=1/5+t^2+2t^3/3\). Its
 covariance with the final reading, conditional on the first reading, is
 
-\begin{equation}\protect\phantomsection\label{eq:cross_epoch}{C_t=\tfrac15+t+2\int_0^t(t-s)(1-s)\,ds=\tfrac15+t+t^2-t^3/3 .}\end{equation}
+\begin{equation}\protect\phantomsection\label{eq:cross_epoch}{
+C_t=\tfrac15+t+2\int_0^t(t-s)(1-s)\,ds=\tfrac15+t+t^2-t^3/3 .
+}\end{equation}
 
 The conditional variance of the final reading is \(S=V_1+1/4=127/60\).
 Scalar Gaussian conditioning now gives a smoothed mean \(C_t/S\) and
@@ -2154,8 +2202,10 @@ original model with a discrete alternative that reverses the sign of
 \(F\). Given the same readings, their second posterior variances agree,
 while their means satisfy
 
-\begin{equation}\protect\phantomsection\label{eq:ou_transition_sign}{P_2^{+}=P_2^{-}=\frac{V}{1+V},\qquad
-m_2^{+}-m_2^{-}=\frac{F y_1}{1+V}.}\end{equation}
+\begin{equation}\protect\phantomsection\label{eq:ou_transition_sign}{
+P_2^{+}=P_2^{-}=\frac{V}{1+V},\qquad
+m_2^{+}-m_2^{-}=\frac{F y_1}{1+V}.
+}\end{equation}
 
 Indeed, the two predicted means are \(\pm F y_1/2\). The update
 multiplies each by \(1/(1+V)\) and adds the common term \(Vy_2/(1+V)\).
@@ -2184,10 +2234,12 @@ Write \(S=P+R\) and \(K=P/S\). At a known reading \(u\) the posterior
 has mean \(\mu+K(u-\mu)\) and variance \(KR\). Averaging over the
 truncated forecast and using total variance gives
 
-\begin{equation}\protect\phantomsection\label{eq:bin_conditioning}{\begin{aligned}
+\begin{equation}\protect\phantomsection\label{eq:bin_conditioning}{
+\begin{aligned}
 \mathbb E[X\mid B] &= \mu+K(\mathbb E[Y\mid B]-\mu),\\
 \operatorname{Var}(X\mid B) &= KR+K^2\operatorname{Var}(Y\mid B).
-\end{aligned}}\end{equation}
+\end{aligned}
+}\end{equation}
 
 The extra term in eq.~\ref{eq:bin_conditioning} is strictly positive.
 Conditioning on the centre alone understates the uncertainty. Splitting
@@ -2214,9 +2266,11 @@ shift from \(\mu\) by \(-P\phi(c)/(\sqrt S\,\pi_-)\) and
 reduction in expected squared error from observing the bit and reporting
 the posterior mean is
 
-\begin{equation}\protect\phantomsection\label{eq:threshold_reduction}{P-\mathbb E[\operatorname{Var}(X\mid D)]
+\begin{equation}\protect\phantomsection\label{eq:threshold_reduction}{
+P-\mathbb E[\operatorname{Var}(X\mid D)]
 =\operatorname{Var}(\mathbb E[X\mid D])
-=\frac{P^2}{S}\frac{\phi(c)^2}{\pi_-\pi_+}.}\end{equation}
+=\frac{P^2}{S}\frac{\phi(c)^2}{\pi_-\pi_+}.
+}\end{equation}
 
 A full reading reduces the expected squared error by \(P^2/S\). At
 \(t=\mu\), eq.~\ref{eq:threshold_reduction} therefore gives a retained
@@ -2253,15 +2307,19 @@ equal to their angle divided by \(\pi\), by rotational symmetry in their
 span \citep{goemans1995}. The first report's sign error \(e_u\) and the
 disagreement probability \(d\) therefore satisfy
 
-\begin{equation}\protect\phantomsection\label{eq:sign_disagreement}{e_u=\frac{\arctan u}{\pi},\qquad
+\begin{equation}\protect\phantomsection\label{eq:sign_disagreement}{
+e_u=\frac{\arctan u}{\pi},\qquad
 d=\frac{1}{\pi}\arccos\!\left(
-\frac{1+cuv}{\sqrt{1+u^2}\sqrt{1+v^2}}\right).}\end{equation}
+\frac{1+cuv}{\sqrt{1+u^2}\sqrt{1+v^2}}\right).
+}\end{equation}
 
 By simultaneous sign symmetry these rates also hold given \(X>0\). In
 the order \((++,+-,-+,--)\), the probability vector conditional on a
 positive state is
 
-\begin{equation}\protect\phantomsection\label{eq:sign_cells}{R=\tfrac{1}{2}(2-e_u-e_v-d,\ e_v-e_u+d,\ e_u-e_v+d,\ e_u+e_v-d).}\end{equation}
+\begin{equation}\protect\phantomsection\label{eq:sign_cells}{
+R=\tfrac{1}{2}(2-e_u-e_v-d,\ e_v-e_u+d,\ e_u-e_v+d,\ e_u+e_v-d).
+}\end{equation}
 
 The row for a negative state is the reverse \(R^*\). Hence the
 information about \(S=\mathbf{1}_{X>0}\) in nats is
@@ -2273,8 +2331,10 @@ For AA, write \(b=1-2e_u=2/3\) and \(q=1-d\). Discordant reports leave
 the sign equiprobable. Only agreement contributes to the gain. With
 binary entropy \(h\) in nats,
 
-\begin{equation}\protect\phantomsection\label{eq:repeat_gain}{I_{\mathrm{AA}}=q[\ln 2-h((1-b/q)/2)],\qquad
-\frac{dI_{\mathrm{AA}}}{dq}=\tfrac{1}{2}\ln(1-b^2/q^2)<0.}\end{equation}
+\begin{equation}\protect\phantomsection\label{eq:repeat_gain}{
+I_{\mathrm{AA}}=q[\ln 2-h((1-b/q)/2)],\qquad
+\frac{dI_{\mathrm{AA}}}{dq}=\tfrac{1}{2}\ln(1-b^2/q^2)<0.
+}\end{equation}
 
 As \(\rho\) increases, \(d\) decreases strictly. The AA gain falls from
 \(0.344286\) to \(0.242586\) nats. The AB gain stays at \(0.290902\).
@@ -2302,8 +2362,10 @@ two separate sign likelihoods would generally change the experiment.
 A direct evaluation of the finite model gives an independent check. For
 \(Y=(Y_1,Y_2)\) and uniform preference \(U\), risk plus ambiguity is
 
-\begin{equation}\protect\phantomsection\label{eq:sign_risk}{D_{\mathrm{KL}}(P(Y)\Vert U)+H(Y\mid S)
-=\ln4-H(Y)+H(Y\mid S)=\ln4-I(S;Y).}\end{equation}
+\begin{equation}\protect\phantomsection\label{eq:sign_risk}{
+D_{\mathrm{KL}}(P(Y)\Vert U)+H(Y\mid S)
+=\ln4-H(Y)+H(Y\mid S)=\ln4-I(S;Y).
+}\end{equation}
 
 The finite representation thus preserves inference about the sign and
 the specified decision score. It discards the continuous magnitude. The
@@ -2329,8 +2391,10 @@ averaging over the state. Observing the pair reveals a noisy copy of
 fair preferences for the separate reports, the difference between their
 combined expected free energy and the joint cost is
 
-\begin{equation}\protect\phantomsection\label{eq:pair_gap}{G_Y+G_Z-G_{Y,Z}
-=\ln 2-h(e)+\frac{1}{4}\sum_{i=1}^4\ln(4c_i).}\end{equation}
+\begin{equation}\protect\phantomsection\label{eq:pair_gap}{
+G_Y+G_Z-G_{Y,Z}
+=\ln 2-h(e)+\frac{1}{4}\sum_{i=1}^4\ln(4c_i).
+}\end{equation}
 
 Indeed, the separate costs sum to \(\ln 4\). The joint ambiguity is
 \(\ln 2+h(e)\) and the risk is the divergence from the uniform pair law
@@ -2364,9 +2428,11 @@ coefficients, including any zero-mass entropy terms. Choose a positive
 common denominator \(d\) for the coefficients and write \(k_i=dw_i\).
 Monotonicity of the logarithm gives
 
-\begin{equation}\protect\phantomsection\label{eq:exact_log_sign}{\operatorname{sgn}\left(\sum_i w_i\ln x_i\right)
+\begin{equation}\protect\phantomsection\label{eq:exact_log_sign}{
+\operatorname{sgn}\left(\sum_i w_i\ln x_i\right)
 =\operatorname{sgn}\left(\prod_{k_i>0}x_i^{k_i}
--\prod_{k_i<0}x_i^{-k_i}\right).}\end{equation}
+-\prod_{k_i<0}x_i^{-k_i}\right).
+}\end{equation}
 
 Both products are positive, with empty products equal to one. Clearing
 their denominators reduces the decision to an integer comparison. Equal
@@ -2402,7 +2468,9 @@ difference. When it is up, the first report fixes \(s_0\) and the target
 includes \(s_2\). All surviving contributions within a cell therefore
 have the same sign. Summing absolute differences gives
 
-\begin{equation}\protect\phantomsection\label{eq:clocked_tv}{\lVert P-Q\rVert_{\mathrm{TV}}=\frac{a\Delta}{2}.}\end{equation}
+\begin{equation}\protect\phantomsection\label{eq:clocked_tv}{
+\lVert P-Q\rVert_{\mathrm{TV}}=\frac{a\Delta}{2}.
+}\end{equation}
 
 For a concrete check, set both correlation half-lives to one time unit,
 \(a=2/3\) and the times to \((0,1,3)\). Under both models the
@@ -2435,7 +2503,9 @@ shared by both instruments. The bypass raises the chance of an alarm by
 the bypass prior odds \(\exp(-c)\) against the ordinary link. At unit
 policy precision, eq.~\ref{eq:policy} gives the posterior log odds
 
-\begin{equation}\protect\phantomsection\label{eq:readout_odds}{L(\beta) = (b+n)h\!\left(\frac{b}{b+n}\right) + \beta b - c .}\end{equation}
+\begin{equation}\protect\phantomsection\label{eq:readout_odds}{
+L(\beta) = (b+n)h\!\left(\frac{b}{b+n}\right) + \beta b - c .
+}\end{equation}
 
 The posterior favors the bypass for \(L>0\). If \(b>0\), the line
 crosses zero exactly once. If \(b=0\), the instruments agree on every
@@ -2474,8 +2544,10 @@ For one observed cue, write \(a_s\) and \(b_s\) for its likelihoods
 under the two models. Assume both normalizers \(Z_a=\sum_s p_s a_s\) and
 \(Z_b=\sum_s p_s b_s\) are positive. The posterior vectors satisfy
 
-\begin{equation}\protect\phantomsection\label{eq:homeward_support}{q_a=q_b \quad\Longleftrightarrow\quad
-b_s=(Z_b/Z_a) a_s \quad\text{for every }s\text{ with }p_s>0 .}\end{equation}
+\begin{equation}\protect\phantomsection\label{eq:homeward_support}{
+q_a=q_b \quad\Longleftrightarrow\quad
+b_s=(Z_b/Z_a) a_s \quad\text{for every }s\text{ with }p_s>0 .
+}\end{equation}
 
 To see this, equate \(p_s a_s/Z_a\) and \(p_s b_s/Z_b\) and cancel
 \(p_s\) on its support. Conversely, substitution gives equality there
@@ -2519,7 +2591,9 @@ factorisation \(q(dx)A(dy\mid x)\). With \(D\) denoting KL divergence,
 \(Aq\) the output law and \(h\) differential entropy, the continuous
 counterpart of eq.~\ref{eq:gfe_future} is
 
-\begin{equation}\protect\phantomsection\label{eq:path_term}{J_d(q)=D(q\Vert r)+D(Aq\Vert c_d)+h(\epsilon).}\end{equation}
+\begin{equation}\protect\phantomsection\label{eq:path_term}{
+J_d(q)=D(q\Vert r)+D(Aq\Vert c_d)+h(\epsilon).
+}\end{equation}
 
 At the forecast \(q=r\) this is the risk plus ambiguity form of EFE for
 the joint observation. The joint risk retains dependence between times.
@@ -2531,8 +2605,10 @@ For a Gaussian trial \(N(u,S)\) write \(U=HSH^\top+R\) and
 are \(\operatorname{tr}(KS)-\log\det S-\log\det U\). Differentiation in
 the mean and covariance gives
 
-\begin{equation}\protect\phantomsection\label{eq:path_optimum}{Ku_d=P^{-1}m+H^\top V^{-1}d,\qquad
-S^{-1}+H^\top U^{-1}H=K .}\end{equation}
+\begin{equation}\protect\phantomsection\label{eq:path_optimum}{
+Ku_d=P^{-1}m+H^\top V^{-1}d,\qquad
+S^{-1}+H^\top U^{-1}H=K .
+}\end{equation}
 
 To construct \(S\), choose square \(B,C\) with \(B^\top K B=I\) and
 \(CC^\top=R\). Put \(S=BTB^\top\). In the right singular basis of
@@ -2544,7 +2620,9 @@ reduces to \(1=1/t+\lambda/(1+\lambda t)\). Its unique positive root is
 Why does this solve the larger problem? Let \(b_d=N(u_d,S)\) and
 \(E_d(q)=J_d(q)-J_d(b_d)\). Then
 
-\begin{equation}\protect\phantomsection\label{eq:path_excess}{E_d(q)=D(q\Vert b_d)+D(Aq\Vert Ab_d).}\end{equation}
+\begin{equation}\protect\phantomsection\label{eq:path_excess}{
+E_d(q)=D(q\Vert b_d)+D(Aq\Vert Ab_d).
+}\end{equation}
 
 Subtract the right side from the left. Expanding the divergences leaves
 the difference between expectations under \(q\) and \(b_d\) of
@@ -2558,12 +2636,14 @@ Change the preference mean by \(\delta\) with \(V\) fixed. The optimum
 mean moves by \(\Delta=K^{-1}H^\top V^{-1}\delta\) and its covariance
 stays fixed. Retaining the old optimum costs
 
-\begin{equation}\protect\phantomsection\label{eq:path_regret}{\begin{aligned}
+\begin{equation}\protect\phantomsection\label{eq:path_regret}{
+\begin{aligned}
 \rho=E_{d+\delta}(b_d)
  &=\tfrac{1}{2}\Delta^\top K\Delta\\
  &=\tfrac{1}{2}\delta^\top[V^{-1}-(V+HPH^\top)^{-1}]\delta\\
  &\le D(c_d\Vert c_{d+\delta}).
-\end{aligned}}\end{equation}
+\end{aligned}
+}\end{equation}
 
 The first equality uses eq.~\ref{eq:path_excess} for two
 equal-covariance Gaussian pairs. The second follows by the matrix
@@ -2574,7 +2654,9 @@ mean term \(\tfrac{1}{2}(w-u_d)^\top K(w-u_d)\) from a nonnegative
 remainder independent of \(d\). Applying the reverse triangle inequality
 to the resulting norm gives
 
-\begin{equation}\protect\phantomsection\label{eq:path_shift_bound}{\left|\sqrt{E_{d+\delta}(q)}-\sqrt{E_d(q)}\right|\le\sqrt{\rho}.}\end{equation}
+\begin{equation}\protect\phantomsection\label{eq:path_shift_bound}{
+\left|\sqrt{E_{d+\delta}(q)}-\sqrt{E_d(q)}\right|\le\sqrt{\rho}.
+}\end{equation}
 
 The worked calculation in \breaktt{examples/gaussian\_paths/compare.py}
 constructs the full path covariance from the independent innovations.
@@ -2703,7 +2785,7 @@ deliberately sparse --- most families declare a single backend, and only
 continuous, discrete, and gridworld declare several. Read it as declared
 intent, not as profiled outcomes: the gates described below supply the
 outcomes. The matrix is generated from the two registries at commit
-3b4d0e83e.}]{../figures/gnn_family_framework_matrix.png}
+d852ea15f.}]{../figures/gnn_family_framework_matrix.png}
 \caption{Model-family coverage across the registered rendering backends:
 one row per family from
 \protect\breaktt{input/model\_family\_manifest.json}, one column per
@@ -2715,7 +2797,7 @@ families declare a single backend, and only continuous, discrete, and
 gridworld declare several. Read it as declared intent, not as profiled
 outcomes: the gates described below supply the outcomes. The matrix is
 generated from the two registries at commit
-\protect\texttt{3b4d0e83e}.}\label{fig:family_matrix}
+\protect\texttt{d852ea15f}.}\label{fig:family_matrix}
 \end{figure}
 
 These families are not illustrative prose: they are the inputs over
@@ -2877,7 +2959,7 @@ measure}\label{what-repository-counts-measure}
 
 The repository's scale is itself evidence of the surface that the gates
 and pipeline cover, and it is reported in fig.~\ref{fig:repo_metrics}
-directly from the tracked files at commit \texttt{3b4d0e83e}.
+directly from the tracked files at commit \texttt{d852ea15f}.
 
 \begin{figure}
 \centering
@@ -2887,7 +2969,7 @@ backends, render-target execution adapters, Model Context Protocol
 tools, source packages, test files, example models, and documentation
 files. Every bar is annotated with its exact value, and every value is a
 producer token read from output/data/manuscript\_variables.json at
-commit 3b4d0e83e --- the same token map that substitutes the prose
+commit d852ea15f --- the same token map that substitutes the prose
 counts. The figure-freshness suite binds the committed image digest and
 its recorded producer inputs and counts; semantic content and visual
 correctness require their own review. The two backend bars are
@@ -2903,7 +2985,7 @@ Model Context Protocol tools, source packages, test files, example
 models, and documentation files. Every bar is annotated with its exact
 value, and every value is a producer token read from
 \protect\breaktt{output/data/manuscript\_variables.json} at commit
-\protect\texttt{3b4d0e83e} --- the same token map that substitutes the
+\protect\texttt{d852ea15f} --- the same token map that substitutes the
 prose counts. The figure-freshness suite binds the committed image
 digest and its recorded producer inputs and counts; semantic content and
 visual correctness require their own review. The two backend bars are
@@ -2915,8 +2997,8 @@ native runs. Read the chart as the scale of the surface the pipeline
 maintains, not as a quality measure.}\label{fig:repo_metrics}
 \end{figure}
 
-The test suite comprises 806 test files containing 8231 test functions,
-exercising a source base of 839 Python files across 45 packages (251364
+The test suite comprises 807 test files containing 8239 test functions,
+exercising a source base of 839 Python files across 45 packages (251044
 lines of source). The pipeline's step modules --- the thin orchestrators
 named in tbl.~\ref{tbl:pipeline_steps} --- number 25, one per numbered
 step. The Model Context Protocol surface --- which exposes GNN's
@@ -3268,9 +3350,9 @@ than failing the build.
 
 Because the variables file is regenerated before rendering, the counts
 in the rendered PDF track the repository state at the commit recorded in
-\breaktt{output/data/manuscript\_variables.json} (\texttt{3b4d0e83e}): a
-code change that alters, for example, the test inventory (806 test
-files, 8231 test functions) propagates into the prose on the next
+\breaktt{output/data/manuscript\_variables.json} (\texttt{d852ea15f}): a
+code change that alters, for example, the test inventory (807 test
+files, 8239 test functions) propagates into the prose on the next
 regeneration without any manual editing.
 
 \subsection{What to preserve with a reported
@@ -3492,7 +3574,7 @@ separately so that the boundary between hand-written source and
 reproducible output stays explicit.
 
 The \texttt{src/} tree is the executable core of GNN. It is organized
-into 45 Python packages spanning 839 source files and roughly 251364
+into 45 Python packages spanning 839 source files and roughly 251044
 lines of code. Alongside these packages sit the 25 top-level step
 modules (0--24) that implement the numbered pipeline as thin
 orchestrators delegating into the packages, each module owning one stage

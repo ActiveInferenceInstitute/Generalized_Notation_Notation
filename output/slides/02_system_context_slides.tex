@@ -298,10 +298,12 @@ state trajectory, a first-order model has joint law
 
 \begin{frame}[fragile,allowframebreaks]{What the model declares and what
 the analyst asks}
-\begin{equation}\protect\phantomsection\label{eq:state_space}{\mathcal P(dz_{1:T},dy_{1:T}\mid u_{1:T-1})
+\begin{equation}\protect\phantomsection\label{eq:state_space}{
+\mathcal P(dz_{1:T},dy_{1:T}\mid u_{1:T-1})
 = \mu_1(dz_1)
 \prod_{t=1}^{T} L_t(dy_t\mid z_t)
-\prod_{t=1}^{T-1} K_t(dz_{t+1}\mid z_t,u_t).}\end{equation}
+\prod_{t=1}^{T-1} K_t(dz_{t+1}\mid z_t,u_t).
+}\end{equation}
 
 Omit the input argument for passive dynamics. At a single time the
 transition product is empty. For feedback, insert an action law
@@ -310,6 +312,10 @@ Conditioning the resulting joint distribution on all realised actions
 can convey information about earlier readings. It generally differs from
 prescribing those actions in advance.
 
+\end{frame}
+
+\begin{frame}[fragile,allowframebreaks]{What the model declares and what
+the analyst asks}
 In GNN, \texttt{StateSpaceBlock} names variables and their dimensions.
 \texttt{Connections} records dependencies,
 \breaktt{InitialParameterization} supplies values and \texttt{Time}
@@ -318,10 +324,6 @@ density nor a message update. The model kind gives the declared arrays
 their interpretation. eq.~\ref{eq:state_space} is a mathematical
 framework for comparing those interpretations. The implementation
 accepts specific parameterisations, listed in
-\end{frame}
-
-\begin{frame}[fragile,allowframebreaks]{What the model declares and what
-the analyst asks}
 tbl.~\ref{tbl:model_kinds}. A general probability kernel in a paper does
 not automatically give a backend a sampler.
 \end{frame}
@@ -337,11 +339,13 @@ transition before the first reading. The following recursion first
 incorporates the reading and then predicts the next state (Särkkä and
 Svensson 2023, ch.~6).
 
-\begin{equation}\protect\phantomsection\label{eq:filter}{\begin{aligned}
+\begin{equation}\protect\phantomsection\label{eq:filter}{
+\begin{aligned}
 Z_t &= \int \ell_t(y_t\mid z)\,\mu_t^-(dz),\\
 \mu_t^+(dz) &= \ell_t(y_t\mid z)\,\mu_t^-(dz)/Z_t,\\
 \mu_{t+1}^-(B) &= \int K_t(B\mid z,u_t)\,\mu_t^+(dz).
-\end{aligned}}\end{equation}
+\end{aligned}
+}\end{equation}
 
 Here \(B\) is a measurable set, and the update requires
 \(0<Z_t<\infty\). If a finite sensor assigns zero probability to the
@@ -499,9 +503,17 @@ state-space model stepped in discrete time: a Gaussian latent state
 \(x_t \in \mathbb{R}^n\) evolves linearly, and a Gaussian observation
 \(y_t \in \mathbb{R}^m\) reads it out linearly.
 
-\begin{equation}\protect\phantomsection\label{eq:lgssm_state}{x_1 \sim \mathcal{N}(\mu_0,\, \Sigma_0), \qquad x_t = F\, x_{t-1} + u_{t-1} + w_t, \qquad w_t \sim \mathcal{N}(0,\, Q)}\end{equation}
+\begin{equation}\protect\phantomsection\label{eq:lgssm_state}{
+x_1 \sim \mathcal{N}(\mu_0,\, \Sigma_0), \qquad x_t = F\, x_{t-1} + u_{t-1} + w_t, \qquad w_t \sim \mathcal{N}(0,\, Q)
+}\end{equation}
 
-\begin{equation}\protect\phantomsection\label{eq:lgssm_obs}{y_t = H\, x_t + v_t, \qquad v_t \sim \mathcal{N}(0,\, R)}\end{equation}
+\end{frame}
+
+\begin{frame}[fragile,allowframebreaks]{Continuous states observed at
+discrete times}
+\begin{equation}\protect\phantomsection\label{eq:lgssm_obs}{
+y_t = H\, x_t + v_t, \qquad v_t \sim \mathcal{N}(0,\, R)
+}\end{equation}
 
 The model takes \(w_t\) and \(v_t\) independent across time and between
 the two processes, and independent of the initial state. Entries within
@@ -509,10 +521,6 @@ a noise vector can be correlated. The passive case has \(u_t=0\). The
 additive input above is in state coordinates. An actuator described in
 other units would require an explicit map into those coordinates.
 
-\end{frame}
-
-\begin{frame}[fragile,allowframebreaks]{Continuous states observed at
-discrete times}
 In the oscillator example,
 \breaktt{input/gnn\_files/continuous/damped\_oscillator\_bias.md}, the
 components of \(x\) are position, velocity and sensor bias. The sampling
@@ -521,13 +529,15 @@ space does not imply continuous time. Write \(h\) for the sample
 interval, \(k\) for restoring acceleration per unit displacement, \(c\)
 for damping per unit velocity and \(\rho\) for the bias persistence per
 sample. The readout and the Euler transition are
-
 \end{frame}
 
 \begin{frame}[fragile,allowframebreaks]{Continuous states observed at
 discrete times}
-\begin{equation}\protect\phantomsection\label{eq:oscillator}{H=\begin{pmatrix}1&0&1\\0&1&1/2\end{pmatrix},\qquad
-F=\begin{pmatrix}1&h&0\\-hk&1-hc&0\\0&0&\rho\end{pmatrix}.}\end{equation}
+
+\begin{equation}\protect\phantomsection\label{eq:oscillator}{
+H=\begin{pmatrix}1&0&1\\0&1&1/2\end{pmatrix},\qquad
+F=\begin{pmatrix}1&h&0\\-hk&1-hc&0\\0&0&\rho\end{pmatrix}.
+}\end{equation}
 
 The coefficients convert each coordinate to its channel's units. In
 particular, the second sensor's bias coefficient converts a bias
@@ -546,12 +556,14 @@ has covariance \(S\) and its cross-covariance with the state is
 \(PH^\top\). Gaussian conditioning specialises eq.~\ref{eq:filter} to
 the Kalman update (Kalman 1960; Särkkä and Svensson 2023).
 
-\begin{equation}\protect\phantomsection\label{eq:gaussian_update}{\begin{aligned}
+\begin{equation}\protect\phantomsection\label{eq:gaussian_update}{
+\begin{aligned}
 S &= HPH^\top+R, & KS &= PH^\top,\\
 m^+ &= m+K(y-Hm), & U &= I-KH,\\
 P^+ &= UPU^\top+KRK^\top,\\
 m^-_{\rm next} &= Fm^++u, & P^-_{\rm next} &= FP^+F^\top+Q .
-\end{aligned}}\end{equation}
+\end{aligned}
+}\end{equation}
 
 \end{frame}
 
@@ -611,8 +623,14 @@ alongside a control input \(u_t\), the rendered model closes the loop on
 beliefs: the controller steers the filtered posterior mean toward the
 preferred state.
 
-\begin{equation}\protect\phantomsection\label{eq:closed_loop}{u_t \;=\; k \,\bigl(\mu^\star - \mu_t\bigr), \qquad \mu_t = \mathbb{E}\!\left[x_t \,\middle|\, y_{1:t}\right]}\end{equation}
+\begin{equation}\protect\phantomsection\label{eq:closed_loop}{
+u_t \;=\; k \,\bigl(\mu^\star - \mu_t\bigr), \qquad \mu_t = \mathbb{E}\!\left[x_t \,\middle|\, y_{1:t}\right]
+}\end{equation}
 
+\end{frame}
+
+\begin{frame}[fragile,allowframebreaks]{How time makes a hidden
+direction observable}
 This is how
 \breaktt{input/gnn\_files/continuous/continuous\_navigation.md} is built:
 a two-dimensional navigator whose position persists between steps
@@ -622,10 +640,6 @@ position, and whose control input pushes the believed position toward
 passive models include \breaktt{predictive\_coding\_agent.md} and
 \breaktt{stochastic\_dynamics.md} filter without steering. In total the
 corpus ships 10 continuous linear-Gaussian exemplars in the continuous
-\end{frame}
-
-\begin{frame}[fragile,allowframebreaks]{How time makes a hidden
-direction observable}
 family folder. Symbolically the kind reuses letters the discrete
 vocabulary already claims --- most prominently \texttt{F}, which names
 the state-transition matrix here and the variational free energy in
@@ -657,10 +671,16 @@ particular Active Inference convention below, draw an open-loop policy
 selects the corresponding transition slice (Da Costa et al. 2020; Smith
 et al. 2022).
 
-\begin{equation}\protect\phantomsection\label{eq:generative_model}{P(o_{1:T},s_{1:T},\pi)=P(\pi)\,P(s_1)
+\begin{equation}\protect\phantomsection\label{eq:generative_model}{
+P(o_{1:T},s_{1:T},\pi)=P(\pi)\,P(s_1)
 \prod_{t=1}^T P(o_t\mid s_t)
-\prod_{t=1}^{T-1} P(s_{t+1}\mid s_t,u_t(\pi)).}\end{equation}
+\prod_{t=1}^{T-1} P(s_{t+1}\mid s_t,u_t(\pi)).
+}\end{equation}
 
+\end{frame}
+
+\begin{frame}[fragile,allowframebreaks]{Finite states with and without a
+decision problem}
 The \texttt{A}, \texttt{B}, and \texttt{D} declarations specify the
 observation likelihood, controlled transition, and initial-state prior
 in eq.~\ref{eq:generative_model}. The remaining factor, \(P(\pi)\), can
@@ -673,7 +693,9 @@ observation outcomes, given in eq.~\ref{eq:likelihood}.
 
 \begin{frame}[fragile,allowframebreaks]{Finite states with and without a
 decision problem}
-\begin{equation}\protect\phantomsection\label{eq:likelihood}{P(o_t = i \mid s_t = j) \;=\; A_{ij}, \qquad \sum_i A_{ij} = 1}\end{equation}
+\begin{equation}\protect\phantomsection\label{eq:likelihood}{
+P(o_t = i \mid s_t = j) \;=\; A_{ij}, \qquad \sum_i A_{ij} = 1
+}\end{equation}
 
 The \texttt{B} matrix is the controlled transition dynamics: one
 column-stochastic slice per action, as in eq.~\ref{eq:transition}. The
@@ -688,16 +710,22 @@ on request, as described in sec.~4.
 
 \begin{frame}[fragile,allowframebreaks]{Finite states with and without a
 decision problem}
-\begin{equation}\protect\phantomsection\label{eq:transition}{P(s_{t+1} = i \mid s_t = j,\, u_t = k) \;=\; B^{(k)}_{ij}, \qquad \sum_i B^{(k)}_{ij} = 1}\end{equation}
+\begin{equation}\protect\phantomsection\label{eq:transition}{
+P(s_{t+1} = i \mid s_t = j,\, u_t = k) \;=\; B^{(k)}_{ij}, \qquad \sum_i B^{(k)}_{ij} = 1
+}\end{equation}
 
 The \texttt{C} vector holds log-preferences over observations, which
 enter inference as the biased outcome distribution of
 eq.~\ref{eq:preference}; the \texttt{D} vector is the prior over initial
 hidden states, eq.~\ref{eq:prior}.
 
-\begin{equation}\protect\phantomsection\label{eq:preference}{\tilde{P}(o_t = i) \;=\; \sigma(C)_i \;=\; \frac{\exp C_i}{\sum_j \exp C_j}}\end{equation}
+\begin{equation}\protect\phantomsection\label{eq:preference}{
+\tilde{P}(o_t = i) \;=\; \sigma(C)_i \;=\; \frac{\exp C_i}{\sum_j \exp C_j}
+}\end{equation}
 
-\begin{equation}\protect\phantomsection\label{eq:prior}{P(s_1 = i) \;=\; D_i, \qquad \sum_i D_i = 1}\end{equation}
+\begin{equation}\protect\phantomsection\label{eq:prior}{
+P(s_1 = i) \;=\; D_i, \qquad \sum_i D_i = 1
+}\end{equation}
 \end{frame}
 
 \begin{frame}[fragile,allowframebreaks]{What is varied, predicted or
@@ -708,8 +736,14 @@ variational family one may instead choose \(Q(s)\) by minimising
 variational free energy for the observed \(o\) (Friston 2010; Blei et
 al. 2017). Expanding the joint density gives complexity minus accuracy.
 
-\begin{equation}\protect\phantomsection\label{eq:vfe}{F[Q] \;=\; \underbrace{D_{\mathrm{KL}}\!\left[\,Q(s) \,\|\, P(s)\,\right]}_{\text{complexity}} \;-\; \underbrace{\mathbb{E}_{Q(s)}\!\left[\ln P(o \mid s)\right]}_{\text{accuracy}}}\end{equation}
+\begin{equation}\protect\phantomsection\label{eq:vfe}{
+F[Q] \;=\; \underbrace{D_{\mathrm{KL}}\!\left[\,Q(s) \,\|\, P(s)\,\right]}_{\text{complexity}} \;-\; \underbrace{\mathbb{E}_{Q(s)}\!\left[\ln P(o \mid s)\right]}_{\text{accuracy}}
+}\end{equation}
 
+\end{frame}
+
+\begin{frame}[fragile,allowframebreaks]{What is varied, predicted or
+preferred?}
 Policy evaluation uses the expected free energy of predicted future
 observations and states. For a decision at time \(t\), the contribution
 \(G_\tau(\pi)\) at each future time \(\tau\) combines expected
@@ -717,16 +751,18 @@ information gain and expected log-preference (Da Costa et al. 2020). The
 horizon score \(G(\pi)\) in eq.~\ref{eq:efe} sums those contributions
 over \(\tau=t+1,\ldots,T\).
 
+\begin{equation}\protect\phantomsection\label{eq:efe}{
+\begin{aligned}
+G_\tau(\pi) &= -\underbrace{\mathbb{E}_{Q(o_\tau,\, s_\tau \mid \pi)}\!\left[\ln Q(s_\tau \mid o_\tau, \pi) - \ln Q(s_\tau \mid \pi)\right]}_{\text{epistemic value}} \\
+&\quad - \underbrace{\mathbb{E}_{Q(o_\tau \mid \pi)}\!\left[\ln \tilde{P}(o_\tau)\right]}_{\text{pragmatic value}}, \\
+G(\pi) &= \sum_{\tau=t+1}^{T} G_\tau(\pi).
+\end{aligned}
+}\end{equation}
+
 \end{frame}
 
 \begin{frame}[fragile,allowframebreaks]{What is varied, predicted or
 preferred?}
-\begin{equation}\protect\phantomsection\label{eq:efe}{\begin{aligned}
-G_\tau(\pi) &= -\underbrace{\mathbb{E}_{Q(o_\tau,\, s_\tau \mid \pi)}\!\left[\ln Q(s_\tau \mid o_\tau, \pi) - \ln Q(s_\tau \mid \pi)\right]}_{\text{epistemic value}} \\
-&\quad - \underbrace{\mathbb{E}_{Q(o_\tau \mid \pi)}\!\left[\ln \tilde{P}(o_\tau)\right]}_{\text{pragmatic value}}, \\
-G(\pi) &= \sum_{\tau=t+1}^{T} G_\tau(\pi).
-\end{aligned}}\end{equation}
-
 In this formulation, the posterior combines the habit prior \(E_\pi\)
 with the score scaled by policy precision \(\gamma>0\), using a uniform
 prior when no habits are specified. The softmax in eq.~\ref{eq:policy}
@@ -740,14 +776,18 @@ inference mode used for each run.
 
 \begin{frame}[fragile,allowframebreaks]{What is varied, predicted or
 preferred?}
-\begin{equation}\protect\phantomsection\label{eq:policy}{Q(\pi) \;=\; \frac{E_\pi \exp\!\left[-\gamma G(\pi)\right]}{\sum_{\pi'} E_{\pi'} \exp\!\left[-\gamma G(\pi')\right]}}\end{equation}
+\begin{equation}\protect\phantomsection\label{eq:policy}{
+Q(\pi) \;=\; \frac{E_\pi \exp\!\left[-\gamma G(\pi)\right]}{\sum_{\pi'} E_{\pi'} \exp\!\left[-\gamma G(\pi')\right]}
+}\end{equation}
 
 Two choices affect the interpretation of these equations. First, when
 several observations answer a single question about a fixed target
 \(S\), the information in their joint law is
 
-\begin{equation}\protect\phantomsection\label{eq:joint_gain}{I(S\,;\,Y_1,Y_2\mid\pi)
-=I(S\,;\,Y_1\mid\pi)+I(S\,;\,Y_2\mid Y_1,\pi).}\end{equation}
+\begin{equation}\protect\phantomsection\label{eq:joint_gain}{
+I(S\,;\,Y_1,Y_2\mid\pi)
+=I(S\,;\,Y_1\mid\pi)+I(S\,;\,Y_2\mid Y_1,\pi).
+}\end{equation}
 
 Adding marginal gains as in a sum of separate time scores answers a
 different question. It can credit one piece of information twice. The
@@ -829,9 +869,15 @@ step. Let \(r\) be the predicted state law, \(q\) a candidate state law,
 logarithms and assume \(q\) has support within that of \(r\) and \(Aq\)
 within that of \(c\). The future contribution is
 
-\begin{equation}\protect\phantomsection\label{eq:gfe_future}{J_{\pi,\tau}(q) = D_{\mathrm{KL}}(q\|r)
- + D_{\mathrm{KL}}(Aq\|c) + \sum_s q(s) H(A_{\cdot s}).}\end{equation}
+\begin{equation}\protect\phantomsection\label{eq:gfe_future}{
+J_{\pi,\tau}(q) = D_{\mathrm{KL}}(q\|r)
+ + D_{\mathrm{KL}}(Aq\|c) + \sum_s q(s) H(A_{\cdot s}).
+}\end{equation}
 
+\end{frame}
+
+\begin{frame}[fragile,allowframebreaks]{When two future contributions
+coincide}
 The first term measures state complexity. Risk and ambiguity use the
 candidate \(q\). At \(q=r\), with the same likelihood and preferences,
 this contribution equals the corresponding EFE term in eq.~\ref{eq:efe}
@@ -1083,7 +1129,7 @@ from the Data Dependency Graph block of src/gnn/STEP\_INDEX.md, which
 mirrors the live step registry. Parsing (Step 3) precedes many later
 steps. Optional artifact enrichments are documented separately and are
 not shown as required edges. The figure is generated from
-src/gnn/STEP\_INDEX.md at commit 3b4d0e83e; its footer restates the step
+src/gnn/STEP\_INDEX.md at commit d852ea15f; its footer restates the step
 count, the number of required prerequisites, and the layout
 rule.}]{../figures/gnn_pipeline_dag.png}
 
@@ -1117,7 +1163,7 @@ steps}
 3) precedes many later steps. Optional artifact enrichments are
 documented separately and are not shown as required edges. The figure is
 generated from \breaktt{src/gnn/STEP\_INDEX.md} at commit
-\texttt{3b4d0e83e}; its footer restates the step count, the number of
+\texttt{d852ea15f}; its footer restates the step count, the number of
 required prerequisites, and the layout rule.
 
 \end{archivecaptionframe}
@@ -1343,7 +1389,7 @@ provide evidence of agreement among the projections. The executable node
 summarizes 12 of 12 registered render targets with implemented Step 12
 execution adapters and previews three by name; execution depends on
 runtime readiness, admitted model kind, and a successful source-bound
-run receipt. Counts are producer tokens at commit 3b4d0e83e, and the
+run receipt. Counts are producer tokens at commit d852ea15f, and the
 panel is generated by scripts/manuscript\_fig\_triple\_play.py.
 Take-away: a model is authored once and then read, seen, and run from
 that single source.}]{../figures/gnn_triple_play.png}
@@ -1378,7 +1424,7 @@ executable node summarizes 12 of 12 registered render targets with
 implemented Step 12 execution adapters and previews three by name;
 execution depends on runtime readiness, admitted model kind, and a
 successful source-bound run receipt. Counts are producer tokens at
-commit \texttt{3b4d0e83e}, and the panel is generated by
+commit \texttt{d852ea15f}, and the panel is generated by
 \breaktt{scripts/manuscript\_fig\_triple\_play.py}. Take-away: a model is
 authored once and then read,
 

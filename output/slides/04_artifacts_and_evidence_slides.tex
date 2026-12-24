@@ -286,7 +286,7 @@ establishes}
 The sensor experiments below use stated model parameters. We give their
 derivations and test the numerical results independently. The
 implementation survey uses a different source of evidence. Its counts
-and figures come from repository artifacts at commit \texttt{3b4d0e83e}.
+and figures come from repository artifacts at commit \texttt{d852ea15f}.
 
 In the finite example, summing the posterior vectors with their
 predictive weights recovers the prior. In the oscillator, an independent
@@ -322,8 +322,10 @@ zero and one at time one. What can we say about position at time
 
 By eq.~18, a gap of duration \(h\) gives
 
-\begin{equation}\protect\phantomsection\label{eq:integrated_acceleration}{F_h=\begin{pmatrix}1&h\\0&1\end{pmatrix},\qquad
-Q_h=\begin{pmatrix}2h^3/3&h^2\\h^2&2h\end{pmatrix}.}\end{equation}
+\begin{equation}\protect\phantomsection\label{eq:integrated_acceleration}{
+F_h=\begin{pmatrix}1&h\\0&1\end{pmatrix},\qquad
+Q_h=\begin{pmatrix}2h^3/3&h^2\\h^2&2h\end{pmatrix}.
+}\end{equation}
 
 The determinant of \(Q_h\) is \(h^4/3\). Noise enters through velocity
 alone but produces a nonsingular joint covariance over any positive gap.
@@ -336,7 +338,9 @@ covariance with the final reading, conditional on the first reading, is
 
 \begin{frame}[fragile,allowframebreaks]{How do observation times affect
 state estimates?}
-\begin{equation}\protect\phantomsection\label{eq:cross_epoch}{C_t=\tfrac15+t+2\int_0^t(t-s)(1-s)\,ds=\tfrac15+t+t^2-t^3/3 .}\end{equation}
+\begin{equation}\protect\phantomsection\label{eq:cross_epoch}{
+C_t=\tfrac15+t+2\int_0^t(t-s)(1-s)\,ds=\tfrac15+t+t^2-t^3/3 .
+}\end{equation}
 
 The conditional variance of the final reading is \(S=V_1+1/4=127/60\).
 Scalar Gaussian conditioning now gives a smoothed mean \(C_t/S\) and
@@ -345,6 +349,10 @@ variance \(V_t-C_t^2/S\). At \(t=1/4\) the filtered mean is zero, while
 precision depends on the measurement times and covariances. The
 direction of the correction depends on the reading.
 
+\end{frame}
+
+\begin{frame}[fragile,allowframebreaks]{How do observation times affect
+state estimates?}
 The numerical tests compare this fraction with the backward pass. They
 also assemble a full joint Gaussian for a different schedule with
 correlated sensor noise, remove the unobserved coordinates and condition
@@ -375,8 +383,10 @@ original model with a discrete alternative that reverses the sign of
 \(F\). Given the same readings, their second posterior variances agree,
 while their means satisfy
 
-\begin{equation}\protect\phantomsection\label{eq:ou_transition_sign}{P_2^{+}=P_2^{-}=\frac{V}{1+V},\qquad
-m_2^{+}-m_2^{-}=\frac{F y_1}{1+V}.}\end{equation}
+\begin{equation}\protect\phantomsection\label{eq:ou_transition_sign}{
+P_2^{+}=P_2^{-}=\frac{V}{1+V},\qquad
+m_2^{+}-m_2^{-}=\frac{F y_1}{1+V}.
+}\end{equation}
 
 Indeed, the two predicted means are \(\pm F y_1/2\). The update
 multiplies each by \(1/(1+V)\) and adds the common term \(Vy_2/(1+V)\).
@@ -417,10 +427,12 @@ Write \(S=P+R\) and \(K=P/S\). At a known reading \(u\) the posterior
 has mean \(\mu+K(u-\mu)\) and variance \(KR\). Averaging over the
 truncated forecast and using total variance gives
 
-\begin{equation}\protect\phantomsection\label{eq:bin_conditioning}{\begin{aligned}
+\begin{equation}\protect\phantomsection\label{eq:bin_conditioning}{
+\begin{aligned}
 \mathbb E[X\mid B] &= \mu+K(\mathbb E[Y\mid B]-\mu),\\
 \operatorname{Var}(X\mid B) &= KR+K^2\operatorname{Var}(Y\mid B).
-\end{aligned}}\end{equation}
+\end{aligned}
+}\end{equation}
 
 The extra term in eq.~\ref{eq:bin_conditioning} is strictly positive.
 Conditioning on the centre alone understates the uncertainty. Splitting
@@ -455,9 +467,11 @@ state estimates?}
 reduction in expected squared error from observing the bit and reporting
 the posterior mean is
 
-\begin{equation}\protect\phantomsection\label{eq:threshold_reduction}{P-\mathbb E[\operatorname{Var}(X\mid D)]
+\begin{equation}\protect\phantomsection\label{eq:threshold_reduction}{
+P-\mathbb E[\operatorname{Var}(X\mid D)]
 =\operatorname{Var}(\mathbb E[X\mid D])
-=\frac{P^2}{S}\frac{\phi(c)^2}{\pi_-\pi_+}.}\end{equation}
+=\frac{P^2}{S}\frac{\phi(c)^2}{\pi_-\pi_+}.
+}\end{equation}
 
 A full reading reduces the expected squared error by \(P^2/S\). At
 \(t=\mu\), eq.~\ref{eq:threshold_reduction} therefore gives a retained
@@ -505,19 +519,23 @@ equal to their angle divided by \(\pi\), by rotational symmetry in their
 span (Goemans and Williamson 1995). The first report's sign error
 \(e_u\) and the disagreement probability \(d\) therefore satisfy
 
-\begin{equation}\protect\phantomsection\label{eq:sign_disagreement}{e_u=\frac{\arctan u}{\pi},\qquad
+\begin{equation}\protect\phantomsection\label{eq:sign_disagreement}{
+e_u=\frac{\arctan u}{\pi},\qquad
 d=\frac{1}{\pi}\arccos\!\left(
-\frac{1+cuv}{\sqrt{1+u^2}\sqrt{1+v^2}}\right).}\end{equation}
-
-By simultaneous sign symmetry these rates also hold given \(X>0\). In
-the order \((++,+-,-+,--)\), the probability vector conditional on a
-positive state is
+\frac{1+cuv}{\sqrt{1+u^2}\sqrt{1+v^2}}\right).
+}\end{equation}
 
 \end{frame}
 
 \begin{frame}[allowframebreaks]{Comparing repeated and complementary
 measurements}
-\begin{equation}\protect\phantomsection\label{eq:sign_cells}{R=\tfrac{1}{2}(2-e_u-e_v-d,\ e_v-e_u+d,\ e_u-e_v+d,\ e_u+e_v-d).}\end{equation}
+By simultaneous sign symmetry these rates also hold given \(X>0\). In
+the order \((++,+-,-+,--)\), the probability vector conditional on a
+positive state is
+
+\begin{equation}\protect\phantomsection\label{eq:sign_cells}{
+R=\tfrac{1}{2}(2-e_u-e_v-d,\ e_v-e_u+d,\ e_u-e_v+d,\ e_u+e_v-d).
+}\end{equation}
 
 The row for a negative state is the reverse \(R^*\). Hence the
 information about \(S=\mathbf{1}_{X>0}\) in nats is
@@ -525,12 +543,18 @@ information about \(S=\mathbf{1}_{X>0}\) in nats is
 the four report pairs, the joint expected free energy for this target is
 \(G=\ln 4-I\).
 
+\end{frame}
+
+\begin{frame}[allowframebreaks]{Comparing repeated and complementary
+measurements}
 For AA, write \(b=1-2e_u=2/3\) and \(q=1-d\). Discordant reports leave
 the sign equiprobable. Only agreement contributes to the gain. With
 binary entropy \(h\) in nats,
 
-\begin{equation}\protect\phantomsection\label{eq:repeat_gain}{I_{\mathrm{AA}}=q[\ln 2-h((1-b/q)/2)],\qquad
-\frac{dI_{\mathrm{AA}}}{dq}=\tfrac{1}{2}\ln(1-b^2/q^2)<0.}\end{equation}
+\begin{equation}\protect\phantomsection\label{eq:repeat_gain}{
+I_{\mathrm{AA}}=q[\ln 2-h((1-b/q)/2)],\qquad
+\frac{dI_{\mathrm{AA}}}{dq}=\tfrac{1}{2}\ln(1-b^2/q^2)<0.
+}\end{equation}
 
 As \(\rho\) increases, \(d\) decreases strictly. The AA gain falls from
 \(0.344286\) to \(0.242586\) nats. The AB gain stays at \(0.290902\).
@@ -570,8 +594,10 @@ measurements}
 A direct evaluation of the finite model gives an independent check. For
 \(Y=(Y_1,Y_2)\) and uniform preference \(U\), risk plus ambiguity is
 
-\begin{equation}\protect\phantomsection\label{eq:sign_risk}{D_{\mathrm{KL}}(P(Y)\Vert U)+H(Y\mid S)
-=\ln4-H(Y)+H(Y\mid S)=\ln4-I(S;Y).}\end{equation}
+\begin{equation}\protect\phantomsection\label{eq:sign_risk}{
+D_{\mathrm{KL}}(P(Y)\Vert U)+H(Y\mid S)
+=\ln4-H(Y)+H(Y\mid S)=\ln4-I(S;Y).
+}\end{equation}
 
 The finite representation thus preserves inference about the sign and
 the specified decision score. It discards the continuous magnitude. The
@@ -604,18 +630,20 @@ averaging over the state. Observing the pair reveals a noisy copy of
 fair preferences for the separate reports, the difference between their
 combined expected free energy and the joint cost is
 
-\begin{equation}\protect\phantomsection\label{eq:pair_gap}{G_Y+G_Z-G_{Y,Z}
-=\ln 2-h(e)+\frac{1}{4}\sum_{i=1}^4\ln(4c_i).}\end{equation}
-
-Indeed, the separate costs sum to \(\ln 4\). The joint ambiguity is
-\(\ln 2+h(e)\) and the risk is the divergence from the uniform pair law
-to \(c\). Thus uniform preferences leave exactly the information in the
-parity bit. At a fair flip this information vanishes.
+\begin{equation}\protect\phantomsection\label{eq:pair_gap}{
+G_Y+G_Z-G_{Y,Z}
+=\ln 2-h(e)+\frac{1}{4}\sum_{i=1}^4\ln(4c_i).
+}\end{equation}
 
 \end{frame}
 
 \begin{frame}[fragile,allowframebreaks]{What can a pair of individually
 uninformative reports reveal?}
+Indeed, the separate costs sum to \(\ln 4\). The joint ambiguity is
+\(\ln 2+h(e)\) and the risk is the divergence from the uniform pair law
+to \(c\). Thus uniform preferences leave exactly the information in the
+parity bit. At a fair flip this information vanishes.
+
 The sign can also change while the observation law stays fixed. At
 \(e=1/4\), exponentiating four times eq.~\ref{eq:pair_gap} gives
 \((27/16)\prod_i(4c_i)\). Set \(U=19/10\) and \(L=1/U\). The ratio
@@ -648,10 +676,16 @@ coefficients, including any zero-mass entropy terms. Choose a positive
 common denominator \(d\) for the coefficients and write \(k_i=dw_i\).
 Monotonicity of the logarithm gives
 
-\begin{equation}\protect\phantomsection\label{eq:exact_log_sign}{\operatorname{sgn}\left(\sum_i w_i\ln x_i\right)
+\begin{equation}\protect\phantomsection\label{eq:exact_log_sign}{
+\operatorname{sgn}\left(\sum_i w_i\ln x_i\right)
 =\operatorname{sgn}\left(\prod_{k_i>0}x_i^{k_i}
--\prod_{k_i<0}x_i^{-k_i}\right).}\end{equation}
+-\prod_{k_i<0}x_i^{-k_i}\right).
+}\end{equation}
 
+\end{frame}
+
+\begin{frame}[fragile,allowframebreaks]{How can a near tie be decided
+exactly?}
 Both products are positive, with empty products equal to one. Clearing
 their denominators reduces the decision to an integer comparison. Equal
 products certify an exact tie for the specified rational model. The
@@ -697,7 +731,9 @@ have the same sign. Summing absolute differences gives
 
 \begin{frame}[allowframebreaks]{Can a correct observation law conceal a
 forecast error?}
-\begin{equation}\protect\phantomsection\label{eq:clocked_tv}{\lVert P-Q\rVert_{\mathrm{TV}}=\frac{a\Delta}{2}.}\end{equation}
+\begin{equation}\protect\phantomsection\label{eq:clocked_tv}{
+\lVert P-Q\rVert_{\mathrm{TV}}=\frac{a\Delta}{2}.
+}\end{equation}
 
 For a concrete check, set both correlation half-lives to one time unit,
 \(a=2/3\) and the times to \((0,1,3)\). Under both models the
@@ -738,7 +774,9 @@ shared by both instruments. The bypass raises the chance of an alarm by
 the bypass prior odds \(\exp(-c)\) against the ordinary link. At unit
 policy precision, eq.~15 gives the posterior log odds
 
-\begin{equation}\protect\phantomsection\label{eq:readout_odds}{L(\beta) = (b+n)h\!\left(\frac{b}{b+n}\right) + \beta b - c .}\end{equation}
+\begin{equation}\protect\phantomsection\label{eq:readout_odds}{
+L(\beta) = (b+n)h\!\left(\frac{b}{b+n}\right) + \beta b - c .
+}\end{equation}
 
 The posterior favors the bypass for \(L>0\). If \(b>0\), the line
 crosses zero exactly once. If \(b=0\), the instruments agree on every
@@ -805,19 +843,21 @@ For one observed cue, write \(a_s\) and \(b_s\) for its likelihoods
 under the two models. Assume both normalizers \(Z_a=\sum_s p_s a_s\) and
 \(Z_b=\sum_s p_s b_s\) are positive. The posterior vectors satisfy
 
-\begin{equation}\protect\phantomsection\label{eq:homeward_support}{q_a=q_b \quad\Longleftrightarrow\quad
-b_s=(Z_b/Z_a) a_s \quad\text{for every }s\text{ with }p_s>0 .}\end{equation}
+\begin{equation}\protect\phantomsection\label{eq:homeward_support}{
+q_a=q_b \quad\Longleftrightarrow\quad
+b_s=(Z_b/Z_a) a_s \quad\text{for every }s\text{ with }p_s>0 .
+}\end{equation}
 
+\end{frame}
+
+\begin{frame}[fragile,allowframebreaks]{When does changing a sensor or a
+preference alter a belief?}
 To see this, equate \(p_s a_s/Z_a\) and \(p_s b_s/Z_b\) and cancel
 \(p_s\) on its support. Conversely, substitution gives equality there
 and both posteriors vanish elsewhere. The normalizers may differ. At the
 exact posterior this changes variational free energy by \(\ln(Z_a/Z_b)\)
 nats when switching from model \(a\) to model \(b\).
 
-\end{frame}
-
-\begin{frame}[fragile,allowframebreaks]{When does changing a sensor or a
-preference alter a belief?}
 The Homeward river model illustrates the support restriction in
 eq.~\ref{eq:homeward_support}. Its two initially possible cells have
 prior masses \(3/4\) and \(1/4\). For cue \(1\), the reference
@@ -826,6 +866,10 @@ uses \(3/16\) and \(1/32\). Both agents infer \((18/19,1/19)\), yet the
 evidence falls from \(57/128\) to \(19/128\) and the free energy rises
 by \(\ln 3\).
 
+\end{frame}
+
+\begin{frame}[fragile,allowframebreaks]{When does changing a sensor or a
+preference alter a belief?}
 Now fix the cue sequence \((1,4,4,0,5,4,4,4,11,7)\) and take the
 upstream action between observations. The exact filters in
 \breaktt{tests/export/test\_geo\_infer\_cascadia.py} agree through step
@@ -834,13 +878,13 @@ upstream action between observations. The exact filters in
 there and one third of it in the other contributing cells. The posterior
 mass on cell \(9\) is \(7/2612893\) in the reference model and
 \(7/435488\) under uninformative odor. The comparison conditions on a
+prescribed sequence. It tests filtering independently of how the actions
+were chosen.
+
 \end{frame}
 
 \begin{frame}[fragile,allowframebreaks]{When does changing a sensor or a
 preference alter a belief?}
-prescribed sequence. It tests filtering independently of how the actions
-were chosen.
-
 \textbf{How much does a change in preference cost?} Consider the two
 agents in
 \breaktt{input/gnn\_files/continuous/joint\_gaussian\_agents.md}. Keep
@@ -862,7 +906,9 @@ factorisation \(q(dx)A(dy\mid x)\). With \(D\) denoting KL divergence,
 \(Aq\) the output law and \(h\) differential entropy, the continuous
 counterpart of eq.~17 is
 
-\begin{equation}\protect\phantomsection\label{eq:path_term}{J_d(q)=D(q\Vert r)+D(Aq\Vert c_d)+h(\epsilon).}\end{equation}
+\begin{equation}\protect\phantomsection\label{eq:path_term}{
+J_d(q)=D(q\Vert r)+D(Aq\Vert c_d)+h(\epsilon).
+}\end{equation}
 
 At the forecast \(q=r\) this is the risk plus ambiguity form of EFE for
 the joint observation. The joint risk retains dependence between times.
@@ -878,8 +924,10 @@ For a Gaussian trial \(N(u,S)\) write \(U=HSH^\top+R\) and
 are \(\operatorname{tr}(KS)-\log\det S-\log\det U\). Differentiation in
 the mean and covariance gives
 
-\begin{equation}\protect\phantomsection\label{eq:path_optimum}{Ku_d=P^{-1}m+H^\top V^{-1}d,\qquad
-S^{-1}+H^\top U^{-1}H=K .}\end{equation}
+\begin{equation}\protect\phantomsection\label{eq:path_optimum}{
+Ku_d=P^{-1}m+H^\top V^{-1}d,\qquad
+S^{-1}+H^\top U^{-1}H=K .
+}\end{equation}
 
 To construct \(S\), choose square \(B,C\) with \(B^\top K B=I\) and
 \(CC^\top=R\). Put \(S=BTB^\top\). In the right singular basis of
@@ -895,7 +943,9 @@ preference alter a belief?}
 Why does this solve the larger problem? Let \(b_d=N(u_d,S)\) and
 \(E_d(q)=J_d(q)-J_d(b_d)\). Then
 
-\begin{equation}\protect\phantomsection\label{eq:path_excess}{E_d(q)=D(q\Vert b_d)+D(Aq\Vert Ab_d).}\end{equation}
+\begin{equation}\protect\phantomsection\label{eq:path_excess}{
+E_d(q)=D(q\Vert b_d)+D(Aq\Vert Ab_d).
+}\end{equation}
 
 Subtract the right side from the left. Expanding the divergences leaves
 the difference between expectations under \(q\) and \(b_d\) of
@@ -913,12 +963,14 @@ Change the preference mean by \(\delta\) with \(V\) fixed. The optimum
 mean moves by \(\Delta=K^{-1}H^\top V^{-1}\delta\) and its covariance
 stays fixed. Retaining the old optimum costs
 
-\begin{equation}\protect\phantomsection\label{eq:path_regret}{\begin{aligned}
+\begin{equation}\protect\phantomsection\label{eq:path_regret}{
+\begin{aligned}
 \rho=E_{d+\delta}(b_d)
  &=\tfrac{1}{2}\Delta^\top K\Delta\\
  &=\tfrac{1}{2}\delta^\top[V^{-1}-(V+HPH^\top)^{-1}]\delta\\
  &\le D(c_d\Vert c_{d+\delta}).
-\end{aligned}}\end{equation}
+\end{aligned}
+}\end{equation}
 
 The first equality uses eq.~\ref{eq:path_excess} for two
 equal-covariance Gaussian pairs. The second follows by the matrix
@@ -933,7 +985,9 @@ to the resulting norm gives
 
 \begin{frame}[fragile,allowframebreaks]{When does changing a sensor or a
 preference alter a belief?}
-\begin{equation}\protect\phantomsection\label{eq:path_shift_bound}{\left|\sqrt{E_{d+\delta}(q)}-\sqrt{E_d(q)}\right|\le\sqrt{\rho}.}\end{equation}
+\begin{equation}\protect\phantomsection\label{eq:path_shift_bound}{
+\left|\sqrt{E_{d+\delta}(q)}-\sqrt{E_d(q)}\right|\le\sqrt{\rho}.
+}\end{equation}
 
 The worked calculation in \breaktt{examples/gaussian\_paths/compare.py}
 constructs the full path covariance from the independent innovations.
@@ -1111,7 +1165,7 @@ deliberately sparse --- most families declare a single backend, and only
 continuous, discrete, and gridworld declare several. Read it as declared
 intent, not as profiled outcomes: the gates described below supply the
 outcomes. The matrix is generated from the two registries at commit
-3b4d0e83e.}]{../figures/gnn_family_framework_matrix.png}
+d852ea15f.}]{../figures/gnn_family_framework_matrix.png}
 
 \end{archiveimageframe}
 
@@ -1143,7 +1197,7 @@ exercises each backend}
 backend, and only continuous, discrete, and gridworld declare several.
 Read it as declared intent, not as profiled outcomes: the gates
 described below supply the outcomes. The matrix is generated from the
-two registries at commit \texttt{3b4d0e83e}.
+two registries at commit \texttt{d852ea15f}.
 
 \end{archivecaptionframe}
 
@@ -1354,7 +1408,7 @@ measure}\label{what-repository-counts-measure}
 \begin{frame}[fragile,allowframebreaks]{What repository counts measure}
 The repository's scale is itself evidence of the surface that the gates
 and pipeline cover, and it is reported in fig.~8
-directly from the tracked files at commit \texttt{3b4d0e83e}.
+directly from the tracked files at commit \texttt{d852ea15f}.
 
 \end{frame}
 
@@ -1370,7 +1424,7 @@ backends, render-target execution adapters, Model Context Protocol
 tools, source packages, test files, example models, and documentation
 files. Every bar is annotated with its exact value, and every value is a
 producer token read from output/data/manuscript\_variables.json at
-commit 3b4d0e83e --- the same token map that substitutes the prose
+commit d852ea15f --- the same token map that substitutes the prose
 counts. The figure-freshness suite binds the committed image digest and
 its recorded producer inputs and counts; semantic content and visual
 correctness require their own review. The two backend bars are
@@ -1395,7 +1449,7 @@ backends, render-target execution adapters, Model Context Protocol
 tools, source packages, test files, example models, and documentation
 files. Every bar is annotated with its exact value, and every value is a
 producer token read from \breaktt{output/data/manuscript\_variables.json}
-at commit \texttt{3b4d0e83e} --- the same token
+at commit \texttt{d852ea15f} --- the same token
 
 \end{archivecaptionframe}
 
@@ -1430,8 +1484,8 @@ surface the pipeline maintains, not as a quality measure.
 
 \begin{frame}[fragile,allowframebreaks]{What repository counts measure}
 
-The test suite comprises 806 test files containing 8231 test functions,
-exercising a source base of 839 Python files across 45 packages (251364
+The test suite comprises 807 test files containing 8239 test functions,
+exercising a source base of 839 Python files across 45 packages (251044
 lines of source). The pipeline's step modules --- the thin orchestrators
 named in tbl.~2 --- number 25, one per numbered
 step. The Model Context Protocol surface --- which exposes GNN's
