@@ -48,11 +48,10 @@ generated-script digest. Other continuous routes retain their own schemas.
 ### Optional (best-effort, never cause execution failure)
 - `simulation.log` — human-readable chronological trace.
 - `simulation_log.json` — machine-readable structured runtime events.
-- `belief_evolution.png`, `efe_over_time.png`, `policy_posterior.png` — Julia-native
-  `Plots.jl` figures emitted only when Plots rendering is available.
 
-All optional artifacts are guarded: a missing dependency, failed write, or plotting
-error is caught and logged, and the script continues to write `simulation_results.json`
+Generated scripts draw no figures; Step 16 does that from the results.
+
+These artifacts are guarded: a failed write is caught and logged, and the script continues to write `simulation_results.json`
 normally. Step 12 `main()` returns non-zero only if `validation.all_valid` is false.
 
 ## Architecture

@@ -134,29 +134,29 @@ We are committed to ensuring the security of the GeneralizedNotationNotation (GN
 On 2026-12-22 the four committed Julia manifests were compared by package and
 version with the 2,817 active records in the
 [OSV Julia archive](https://osv-vulnerabilities.storage.googleapis.com/Julia/all.zip).
-Each package below is at the newest version the manifest can select. A version
-match does not establish that GNN reaches the affected code.
+On 2026-12-23 Plots was removed from the RxInfer project and the trajectory
+course. That took out every Qt and FFmpeg package and the 22 records matched to
+them. The three records below remain. They concern libraries bundled with Julia
+itself. A version match does not establish that GNN reaches the affected code.
 
 | Package | Locked | Records | Projects | Needed upstream |
 | --- | --- | --- | --- | --- |
-| Qt6Base_jll | 6.10.2+2 | 13, such as [JLSEC-2026-2496](https://osv.dev/vulnerability/JLSEC-2026-2496) | Default RxInfer, trajectory course | A Julia package with the fixes. None is registered |
-| Qt6Declarative_jll | 6.10.2+2 | [JLSEC-2026-2032](https://osv.dev/vulnerability/JLSEC-2026-2032), [JLSEC-2026-2401](https://osv.dev/vulnerability/JLSEC-2026-2401) | Default RxInfer, trajectory course | A Julia package with the fixes. None is registered |
-| Qt6Svg_jll | 6.10.2+0 | [JLSEC-2026-2400](https://osv.dev/vulnerability/JLSEC-2026-2400), [JLSEC-2026-2402](https://osv.dev/vulnerability/JLSEC-2026-2402), [JLSEC-2026-2497](https://osv.dev/vulnerability/JLSEC-2026-2497) | Default RxInfer, trajectory course | A Julia package with the fixes. None is registered |
-| FFMPEG_jll | 9.1.0+0 | [JLSEC-2026-2129](https://osv.dev/vulnerability/JLSEC-2026-2129), [JLSEC-2026-2158](https://osv.dev/vulnerability/JLSEC-2026-2158), [JLSEC-2026-2181](https://osv.dev/vulnerability/JLSEC-2026-2181), [JLSEC-2026-2219](https://osv.dev/vulnerability/JLSEC-2026-2219) | Default RxInfer, trajectory course | A Julia package with the fixes. None is registered |
 | LibGit2_jll | 1.9.7+0 | [JLSEC-2026-2507](https://osv.dev/vulnerability/JLSEC-2026-2507), [JLSEC-2026-2508](https://osv.dev/vulnerability/JLSEC-2026-2508) | All four | A Julia release that bundles 1.9.8+0. Julia 1.13.5 bundles 1.9.7+0 |
 | OpenSSL_jll, Windows only | 3.5.10+0 | [JLSEC-2026-217](https://osv.dev/vulnerability/JLSEC-2026-217) | All four | A Julia release that bundles 3.5.1001+0 |
 
 Until those versions exist:
 
-- For numerical RxInfer calls that need no figures, use the
-  [inference project](src/gnn/execute/rxinfer/inference/README.md). It and the
-  ActiveInference.jl project contain no Qt or FFMPEG package.
-- Keep untrusted images, SVG files and media out of processes that load the
-  plotting projects.
+- Do not add Plots or another package that brings in Qt or FFmpeg to these
+  projects. Step 16 and the course's `plot_results.py` draw figures with
+  Matplotlib. A [test](tests/execute/test_julia_project_hygiene.py) guards this.
+- The standalone Julia analysis scripts in `src/gnn/analysis/activeinference_jl/`
+  and `docs/activeinference_jl/` install their own unpinned packages, Plots
+  included, when someone runs them by hand. The pipeline never runs them. Use a
+  throwaway Julia environment for them.
 - Install only from the committed manifests. Do not use Julia's LibGit2 to check
   out or merge untrusted repositories.
 
-Repeat the comparison when Julia or either plotting manifest changes.
+Repeat the comparison when Julia or a manifest changes.
 [Tracking issue](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/issues/487)
 
 ## Recent Internal Security Remediation

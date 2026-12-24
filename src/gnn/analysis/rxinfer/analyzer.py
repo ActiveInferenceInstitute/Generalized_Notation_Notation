@@ -540,6 +540,75 @@ def create_rxinfer_visualizations(
             logger.warning(f"Failed to create EFE per action heatmap: {e}")
             _safe_close_figures(f"{model_name} EFE per action heatmap")
 
+    # 6c. Policy Posterior Heatmap (probability of each action over time)
+    policy_posterior = _normalise_policy_posterior(data)
+    if policy_posterior:
+        try:
+            policy_arr = np.asarray(policy_posterior, dtype=float)
+            fig, ax = plt.subplots(figsize=(14, 5))
+            im = ax.imshow(
+                policy_arr.T,
+                aspect="auto",
+                cmap="viridis",
+                origin="lower",
+                interpolation="nearest",
+                vmin=0.0,
+                vmax=1.0,
+            )
+            ax.set_xlabel("Time Step")
+            ax.set_ylabel("Action")
+            ax.set_title(f"RxInfer Policy Posterior - {model_name}", fontweight="bold")
+            ax.set_yticks(range(policy_arr.shape[1]))
+            ax.set_yticklabels([f"A{i + 1}" for i in range(policy_arr.shape[1])])
+            fig.colorbar(im, ax=ax).set_label("Probability")
+            fig.savefig(
+                output_dir / f"{model_name}_rxinfer_policy_posterior.png",
+                dpi=300,
+                bbox_inches="tight",
+            )
+            plt.close(fig)
+            _record("policy_posterior")
+        except Exception as e:
+            logger.warning(f"Failed to create policy posterior heatmap: {e}")
+            _safe_close_figures(f"{model_name} policy posterior heatmap")
+
+    # 6d. Learned likelihood, with its error against the generating matrix
+    learned = _as_2d_list(original_data.get("learned_A_mean"))
+    if learned:
+        try:
+            panels = [("Learned likelihood q(A) mean", learned, "viridis")]
+            truth = _as_2d_list(original_data.get("true_A"))
+            if np.shape(truth) == np.shape(learned):
+                error = np.abs(np.asarray(learned) - np.asarray(truth))
+                panels.append(("Absolute error, |q(A) mean - true A|", error, "magma"))
+            fig, axes = plt.subplots(
+                1,
+                len(panels),
+                figsize=(7 * len(panels), 5),
+                squeeze=False,
+                layout="constrained",
+            )
+            for ax, (title, values, cmap) in zip(axes[0], panels, strict=True):
+                im = ax.imshow(values, aspect="auto", cmap=cmap, vmin=0.0)
+                ax.set_xlabel("Hidden State")
+                ax.set_ylabel("Observation")
+                ax.set_title(title)
+                ax.locator_params(integer=True)
+                fig.colorbar(im, ax=ax)
+            fig.suptitle(
+                f"RxInfer Learned Likelihood - {model_name}", fontweight="bold"
+            )
+            fig.savefig(
+                output_dir / f"{model_name}_rxinfer_learned_likelihood.png",
+                dpi=300,
+                bbox_inches="tight",
+            )
+            plt.close(fig)
+            _record("learned_likelihood")
+        except Exception as e:
+            logger.warning(f"Failed to create learned likelihood plot: {e}")
+            _safe_close_figures(f"{model_name} learned likelihood plot")
+
     # 7. Belief Convergence (max belief probability over time)
     if have_2d_beliefs:
         try:

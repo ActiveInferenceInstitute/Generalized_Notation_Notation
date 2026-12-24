@@ -66,14 +66,6 @@ using JSON
 using Base64
 using Dates
 
-const PLOTS_READY = try
-@eval using Plots
-true
-catch e
-println("⚠️ Plots unavailable; PNG plotting disabled: $e")
-false
-end
-
 const SCHEMA_VERSION = "rxinfer_simulation_v1"
 const MODEL_NAME = {model_name_literal}
 const NUM_FAST = {num_fast}
@@ -508,56 +500,6 @@ println("RxInfer.jl simulation wrote $log_path and simulation_log.json")
 return log_path
 end
 
-# --- Julia-native visualization (fast beliefs + context trajectory) ---
-function write_plots(results)
-if !PLOTS_READY
-    println("⚠️ Skipping PNG plots (Plots backend not available)")
-    return
-end
-try
-    beliefs = get(get(results, "beliefs_by_factor", Dict()), "fast_state", results["beliefs"])
-    context = get(get(results, "beliefs_by_factor", Dict()), "slow_context", [])
-
-    if !isempty(beliefs)
-        belief_mat = hcat(beliefs...)
-        steps = 1:size(belief_mat, 2)
-        p1 = plot(
-            title = "Fast-State Belief Evolution",
-            xlabel = "Time step",
-            ylabel = "Belief mass",
-            legend = :outertopright,
-            size = (900, 450),
-            linewidth = 2
-        )
-        for state in 1:size(belief_mat, 1)
-            plot!(p1, steps, belief_mat[state, :], label = "State $state")
-        end
-        savefig(p1, "belief_evolution.png")
-    end
-
-    if !isempty(context)
-        ctx_mat = hcat(context...)
-        steps = 1:size(ctx_mat, 2)
-        p2 = plot(
-            title = "Context Belief (post-hoc propagation)",
-            xlabel = "Time step",
-            ylabel = "Belief mass",
-            legend = :outertopright,
-            size = (900, 400),
-            linewidth = 2
-        )
-        for k in 1:size(ctx_mat, 1)
-            plot!(p2, steps, ctx_mat[k, :], label = "Context $k")
-        end
-        savefig(p2, "context_evolution.png")
-    end
-
-    println("RxInfer.jl simulation wrote PNG plots (belief_evolution.png, context_evolution.png)")
-catch e
-    println("⚠️ Plotting skipped (Plots backend unavailable): $e")
-end
-end
-
 function main()
 results = run_simulation()
 function sanitize!(x)
@@ -582,7 +524,6 @@ open("simulation_results.json", "w") do file
 end
 println("RxInfer.jl simulation wrote simulation_results.json")
 write_execution_log(results)
-write_plots(results)
 return results["validation"]["all_valid"] ? 0 : 1
 end
 

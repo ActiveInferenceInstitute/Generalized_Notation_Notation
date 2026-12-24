@@ -1,13 +1,13 @@
 # RxInfer inference project
 
-The [parent guide](../AGENTS.md) owns execution and the full plotting
-environment. This directory supplies the [optional Julia project](README.md)
-for direct model calls. The loader includes the parent package's source.
+The [parent guide](../AGENTS.md) owns execution. This directory keeps a
+[second Julia project](README.md) with the same packages for existing callers.
+The loader includes the parent package's source.
 
-* Generate both TOML files together with Julia Pkg in a separate copy of
-  the full project. Keep all retained package identities fixed.
+* Resolve changes in the default project with Julia Pkg, then copy its
+  dependencies and manifest here.
 * Run the [native instructions](README.md#reproduce-the-native-checks)
-  with a restricted load path. Check the full project in another process.
+  with a restricted load path. Check the default project in another process.
   Repeat the checks from an installed wheel and compare the manifests
   before and after both runs.
 * Exercise the [graph checks](../../../../../tests/execute/test_julia_project_hygiene.py)

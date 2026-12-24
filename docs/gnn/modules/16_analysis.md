@@ -84,7 +84,7 @@ Two properties of the input contract shape everything downstream: `variational_f
 
 ### Visualization suite
 
-Matplotlib PNGs at dpi 300, one set per model, complementary to the optional Julia-native `Plots.jl` figures emitted at execute time: belief evolution, belief heatmap, observation/state traces, belief entropy, inference accuracy, action frequencies, belief convergence, belief trace, free energy, observations, and an EFE-per-action heatmap. Each plot is best-effort — one that cannot be produced (absent matplotlib, missing input arrays) is logged and skipped, never escalated to a step failure.
+Matplotlib PNGs at dpi 300, one set per model: belief evolution, belief heatmap, observation/state traces, belief entropy, inference accuracy, action frequencies, belief convergence, belief trace, free energy, observations, EFE per action, policy posterior and, for learning models, the learned likelihood. Generated Julia scripts draw no figures. Each plot is best-effort — one that cannot be produced (absent matplotlib, missing input arrays) is logged and skipped, never escalated to a step failure.
 
 ### Convergence diagnostics
 

@@ -58,7 +58,7 @@ end
 function validate_environment(config::SetupConfig)
     @info "Validating environment..."
 
-    required_packages = ["RxInfer", "Distributions", "JSON", "StatsBase", "Plots"]
+    required_packages = ["RxInfer", "Distributions", "JSON", "StatsBase"]
     validation_results = Dict{String, Bool}()
 
     for pkg in required_packages

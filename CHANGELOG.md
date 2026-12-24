@@ -7,6 +7,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/). Releases from De
 
 ## [Unreleased]
 
+- Remove Plots from the default RxInfer project and the trajectory example. This
+  takes the Qt and FFmpeg binaries, and the 22 advisories recorded for them, out
+  of all four Julia lockfiles. Generated RxInfer scripts no longer write PNG
+  files in Step 12. Step 16 draws the figures and gains the policy posterior and
+  the learned likelihood.
+- The ActiveInference.jl setup script installs only the committed lock. It used
+  to add more than 20 unpinned packages, Plots among them, to the project.
+- The trajectory example's `run_experiment.jl` works and takes `--env`, `--seed`
+  and `--output`. `plot_results.py` draws its figures. Four Julia files that
+  needed Plots or could not load are removed.
 - `InitialParameterization` values can live in a NumPy file beside the
   specification: `B=@file("tables/B.npy", sha256="...")`. The path stays inside
   the specification's folder, the hash is required, and pickled data is refused.
