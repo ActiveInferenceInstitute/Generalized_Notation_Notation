@@ -247,8 +247,7 @@ def _import_contract_count(snapshot: RepositorySnapshot) -> int:
 def _importer_registry(snapshot: RepositorySnapshot) -> tuple[str, int, int]:
     """Released tag, registered importers and importers pinned to that tag.
 
-    A pin counts when it names the registry's upstream tag at the tag's commit,
-    or at the commit the tag had before a rewrite (``rewritten_tags``).
+    A pin counts at the tag's commit or its ``former_commit`` (``rewritten_tags``).
     """
     raw = snapshot.read_text("docs/downstream/importers.json")
     if not raw:
