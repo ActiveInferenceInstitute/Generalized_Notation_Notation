@@ -49,8 +49,10 @@ Step 11 renders to the registered targets in `src/gnn/render/framework_registry.
 | PyTorch | [implementations/pytorch.md](../implementations/pytorch.md) |
 | NumPyro | [implementations/numpyro.md](../implementations/numpyro.md) |
 | Stan | [implementations/stan.md](../implementations/stan.md) |
-| bnlearn | `src/gnn/render/AGENTS.md` (no standalone guide yet) |
-| ngc-learn | [`11_render.md` § ngc-learn](../modules/11_render.md#ngc-learn-python) |
+| bnlearn | [implementations/README.md § bnlearn](../implementations/README.md#bnlearn) |
+| ngc-learn | [implementations/README.md § ngc-learn](../implementations/README.md#ngc-learn) |
+| cpomdp (experimental) | [implementations/cpomdp.md](../implementations/cpomdp.md) |
+| THRML (experimental) | [implementations/thrml.md](../implementations/thrml.md) |
 
 Use `--frameworks` (plural) on `src/gnn/11_render.py` / `src/gnn/12_execute.py` to restrict to a
 subset, e.g. `--frameworks pymdp,jax`, or `--frameworks lite` for the executor's
@@ -185,12 +187,12 @@ check.
 
 ### DisCoPy Pipeline Details
 
-**Render:** Generates categorical string diagrams using DisCoPy's rigid category
-framework. Creates morphisms for state-observation connections and composes them via
-sequential (`>>`) or tensor (`@`) products.
+**Render:** Creates one box for each declared connection and joins the boxes with
+sequential (`>>`) or side-by-side (`@`) composition. See the
+[DisCoPy guide](../implementations/discopy.md).
 
-**Execute:** Python subprocess. Diagram evaluation produces categorical composition
-results.
+**Execute:** Python subprocess. The program builds the diagram and saves its boxes and
+wires as JSON. It evaluates no numbers.
 
 **Analyze:** `extract_discopy_data()` counts diagram executions and extracts categorical
 outputs from `discopy_diagrams/`. Treats individual diagram evaluations as simulation

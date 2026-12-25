@@ -6,8 +6,9 @@ Step 12 execution support for the generator-backed bnlearn render target
 ## What it runs
 
 Each rendered model directory contains a ``bnlearn/`` subdirectory with one
-Python program per model (``Enhanced<Name>BnlearnAnalyzer``: builds a DAG,
-simulates categorical traces, fits CPTs with MLE, and runs exact inference).
+Python program per model. For a complete categorical model the program filters the
+observations exactly with the source probability tables and fixed actions; see the
+[renderer notes](../../render/bnlearn/README.md).
 The runner executes it with ``BNLEARN_OUTPUT_DIR`` pointing at the model's
 ``simulation_data`` directory.
 

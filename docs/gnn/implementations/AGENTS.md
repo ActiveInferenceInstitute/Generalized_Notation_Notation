@@ -19,10 +19,12 @@
 - [NumPyro Framework Implementation](numpyro.md)
 - [cpomdp Experimental Implementation](cpomdp.md)
 - [THRML Experimental Implementation](thrml.md)
+- [bnlearn Implementation](README.md#bnlearn)
+- [ngc-learn Implementation](README.md#ngc-learn)
 
 
 ## Implementation Details
 This is a reference index. Model-family support, experimental selection, setup
 requirements, and acceptance limits live in each linked guide and the maintained
-render/executor registries. CatColab is an export integration. The bnlearn and
-ngclearn render/execution modules are indexed in [README.md](README.md).
+render/executor registries. CatColab is a manual hand-off and not a backend. The
+figures in [README.md](README.md) come from [figures/draw_figures.py](figures/draw_figures.py).

@@ -373,8 +373,8 @@ RxInfer exports a comprehensive JSON artifact to `simulation_results.json`:
 
 A few conventions worth knowing before consuming this payload:
 
-- **1-indexed.** RxInfer uses Julia's convention, so `actions`, `observations`, and
-  `true_states` are 1-indexed. The downstream Python analysis handles the offset.
+- **0-indexed.** The script converts Julia's indices before it saves, so `actions`,
+  `observations`, and `true_states` start at 0, as they do in the Python backends.
 - **`true_states[t]` records the state that *emitted* observation `t`**, which makes it
   timing-aligned with `beliefs[t]`. Comparing `true_states[t]` against `beliefs[t]` is
   therefore the correct accuracy comparison — no manual shift.
@@ -387,6 +387,24 @@ A few conventions worth knowing before consuming this payload:
   declared by `goal_mean`/`control_gain` is honoured in the forward simulation.
 - **`validation.all_valid` gates the exit code.** Step 12 returns non-zero when it is
   false, so invalid inference is surfaced rather than silently accepted.
+
+### Continuous models with fewer sensors than states
+
+RxInfer 6.1.0 does not return the exact smoothing posterior when `H` has fewer
+independent rows than the model has states. The backward message through `H * s[t]`
+then has a singular precision.
+
+[damped_oscillator_bias.md](../../../input/gnn_files/continuous/damped_oscillator_bias.md)
+has two sensors and three states. In a run on 24 December 2026 with seed 43, its
+`beliefs` differed from a direct solution of the joint Gaussian by up to 0.087, and
+its `posterior_cov` by up to 0.013, at every step except the last. The reported free
+energy (11.598) was also below the negative log evidence (11.654), which cannot
+happen for an exact result. With a third sensor added, the same model agreed with
+the direct solution to within 1e-14.
+
+`kalman_filter_means` come from the filter in the script and were exact in the same
+run. Use them, and not `beliefs`, to compare with another backend.
+`validation.all_valid` does not test for this difference.
 
 ---
 

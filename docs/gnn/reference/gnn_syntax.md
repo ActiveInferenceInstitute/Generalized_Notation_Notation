@@ -253,6 +253,12 @@ s_t>s_t+1    # Temporal: current state to next state
 (s,u)>B      # Multiple inputs to B
 ```
 
+The connections of
+[two_state_bistable.md](../../../input/gnn_files/discrete/two_state_bistable.md)
+describe one step of an agent that infers a hidden state and chooses an action:
+
+![The eleven connections of the two-state model beside the graph they describe. Squares are the parameters A, B, C, D and E. Red circles are the hidden state now and next, the gray circle is the reading, and white circles are the action, the plan and its score.](../implementations/figures/connections_two_state.png)
+
 ## Dimensions and Types
 
 ```gnn
