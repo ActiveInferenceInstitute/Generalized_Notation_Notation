@@ -102,7 +102,7 @@ in its own environment and run the check and build commands above.
 ```sh
 PUBLISH="$HOME/gnn-equation-tools"
 git clone https://github.com/ActiveInferenceInstitute/aii-publish.git "$PUBLISH"
-git -C "$PUBLISH" checkout a3301c30bcf3aed71af29da657b2194d407801f4
+git -C "$PUBLISH" checkout 6bf122f6cc22daf8d9ae1b880d95f35c458c8b84
 (cd "$PUBLISH" && uv sync --frozen)
 export AII_PUBLISH="$PUBLISH/.venv/bin/aii-publish"
 ```
