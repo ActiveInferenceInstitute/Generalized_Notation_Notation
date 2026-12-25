@@ -264,8 +264,8 @@ def test_gui2_native_tensor_slice_edit_plots_and_save_preserve_other_actions(tmp
             assert syntax.variables["B"].dimensions == [2, 2, 2]
             parameters = {p.name: p.value for p in model.parameters}
             assert parameters["B"] == expected
-            assert parameters["C"] == [[-2.5, 0.0]]
-            assert parameters["D"] == [[1.0, 0.0]]
+            assert parameters["C"] == [-2.5, 0.0]
+            assert parameters["D"] == [1.0, 0.0]
 
     asyncio.run(scenario())
 
@@ -282,8 +282,8 @@ def test_gui2_native_saved_signed_and_zero_vectors_have_valid_gnn_syntax(tmp_pat
             assert list(syntax.parameters["C"]) == [-2.5, 0.0]
             assert list(syntax.parameters["D"]) == [1.0, 0.0]
             parameters = {p.name: p.value for p in model.parameters}
-            assert parameters["C"] == [[-2.5, 0.0]]
-            assert parameters["D"] == [[1.0, 0.0]]
+            assert parameters["C"] == [-2.5, 0.0]
+            assert parameters["D"] == [1.0, 0.0]
             reopened = extract_pomdp_from_file(export, on_error="raise")
             assert reopened.C_vector == [-2.5, 0.0]
             assert reopened.D_vector == [1.0, 0.0]
