@@ -18,6 +18,8 @@ variables: examples/counts.json
 
 The title is required. Use a single author name or an ordered list of coauthors. For one author, the optional `affiliation` and `orcid` fields appear on the PDF and HTML alongside the byline. The author metadata contains only names. Enter the Institute as the affiliation. Use the hyphenated ORCID with its check digit. The check validates the identifier format and checksum, without contacting the registry.
 
+Add `doi: "10.5281/zenodo.1234567"` once the archive has reserved an identifier for the paper. It appears on the cover, at the top of the HTML, in the HTML metadata, and in `manifest.json`. Use the bare identifier without a URL. The check validates its form only, so confirm that it belongs to this paper. Leave the field out until an identifier is reserved.
+
 Evidence files and the optional variables file are relative to the repository root. Variables are a flat JSON object of strings, numbers or booleans. For example, `{"OBSERVATIONS": 2}` supplies `{{OBSERVATIONS}}` in the manuscript. Regenerate evidence using the project's own scientific checks before rendering.
 
 Use Pandoc Markdown, `[@source]` citations with corresponding BibTeX records, and captioned figures such as `![Counts observed in the two bins.](figures/counts.svg)`. Use self-contained SVG, PNG or JPEG files under the manuscript directory. Static DOI links and internal section links work in both outputs. A repository-relative evidence filename can appear as inline code in the text and in the configuration's evidence list. Each paper needs at least one figure and one citation. Standard math uses `$...$` or `$$...$$`.
