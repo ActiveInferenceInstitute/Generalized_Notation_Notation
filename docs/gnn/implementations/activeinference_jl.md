@@ -2,41 +2,57 @@
 
 > **GNN Integration Layer**: Julia
 > **Framework Base**: `ActiveInference.jl` (Discrete Active Inference Package)
-> **Simulation Architecture**: Canonical JSON input and local Julia inference loop
+> **Simulation Architecture**: Canonical JSON input and an ActiveInference.jl agent
 > **Documentation Version**: 2.0.0
 
 ## Current canonical renderer
 
 The public `render_gnn_spec(..., "activeinference_jl", ...)` route constructs a
 canonical POMDP specification and embeds it as `GNN_SPEC_JSON_B64`. The emitted
-script imports `ActiveInference` but currently runs its own state-update and
-action-selection functions. It does not call `init_aif`, `infer_states!`, or
-`infer_policies!` on this route.
+script builds an agent with `init_aif`. The package then does all of the
+agent's work:
 
-At load time it normalizes A/B/D/E and transforms C with softmax. Its
-`select_action` receives belief, A, B and transformed C; E is retained but is
-not an argument to that action-selection function. Embedded input fidelity
-therefore does not establish fidelity of consumed preferences, policy habits,
-package-agent execution, or EFE equivalence. The exact frozen Boolean artifact
-contract is tracked in the sibling FEP_Formal Q6 slice.
+| Step | Package call | Saved as |
+|---|---|---|
+| Belief about the current state | `infer_states!` | `beliefs` |
+| Policy posterior and expected free energy | `infer_policies!` | `policy_posterior`, `efe_per_action` |
+| Action | `sample_action!` | `actions` |
 
-### The saved beliefs look one step ahead
+The script itself draws the environment's states and observations. It
+normalizes A, B, D and E, and passes C as log preferences, to which the package
+applies softmax. The habit vector E enters the policy posterior. `gamma` is the
+model's `action_precision` (default 4.0) and `alpha` is 1, so an action is
+sampled from the policy posterior itself. The package reports `G` as negative
+expected free energy, and the script saves `-G`.
 
-At each step the script updates its belief with the observation, chooses an
-action, moves the belief forward with `B` and then saves it. Each entry in
-`beliefs` is therefore a prediction of the next state. `true_states` is saved
-after the same move. PyMDP, JAX, NumPyro, PyTorch and bnlearn save the belief
-about the state that produced the observation.
+Every row of the results describes one step: the state that produced the
+observation, the observation, the belief after it, and the action chosen from
+that belief. PyMDP, JAX, NumPyro, PyTorch and bnlearn use the same timing.
+Scripts rendered by GNN v6.0.0 and earlier saved `beliefs` and `true_states`
+one step ahead and used their own update functions.
 
-To compare the results, move the other backend's belief forward one step with the
-same action. In a run on 24 December 2026 with ActiveInference.jl 0.1.2, the
-beliefs for
-[two_state_bistable.md](../../../input/gnn_files/discrete/two_state_bistable.md)
-matched that one-step prediction to within 1e-15.
+### The extra state factor
+
+The script gives the agent a second state factor with a single state. It adds
+no information. It is there because ActiveInference.jl 0.1.2 treats a model
+with one state factor differently: `fixed_point_iteration` multiplies the log
+likelihood by a uniform vector over the states, so the likelihood is raised to
+the power `1/NUM_STATES`. For a prior of `[0.5, 0.5]` and likelihoods of 0.8 and
+0.2, the package returns `[0.667, 0.333]`, where Bayes' rule gives `[0.8, 0.2]`.
+With two or more factors the package uses another branch, which returns the
+Bayesian posterior here.
+
+### Checked on 25 December 2026
+
+With ActiveInference.jl 0.1.2 and Julia 1.13.4, all 25 example models that this
+route accepts ran. Recomputed from the saved observations and actions, the
+beliefs matched exact Bayesian filtering to within 4e-14, and the policy
+posteriors to within 2e-7. Expected free energy matched to within 8e-6; the
+package floors probabilities at `exp(-16)` in its information-gain term.
 
 The canonical parameter path is JSON decoding, not `_matrix_to_julia`. The
-sections below describe the retained package-agent template and are
-historical reference; they do not describe the current canonical output.
+sections below describe an earlier package-agent template and are historical
+reference. Their settings and output fields differ from the current script.
 
 ## Historical package-agent template
 
@@ -322,9 +338,8 @@ ls output/16_analysis_output/cross_framework/
 
 The shape of the result is the durable part: ActiveInference.jl correlates well with the
 other backends but not perfectly, while PyMDP, JAX, and RxInfer tend to agree with each
-other very closely. That is expected — ActiveInference.jl runs its own internal
-variational inference, which converges differently from the explicit Bayesian updates the
-other frameworks perform.
+other very closely. The snapshot predates the current script. Each backend also draws its
+own observations, so compare beliefs on the same observations and actions.
 
 ---
 

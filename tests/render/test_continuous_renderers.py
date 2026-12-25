@@ -2,15 +2,16 @@
 ngc-learn renderers.
 Builds the continuous ``gnn_spec`` by hand (the shape ``render.pomdp_processor``
 emits for ``model_kind == "continuous"``), renders each backend, and executes
-the generated scripts — except ngclearn, which is render-only here: the
-generated script is compiled but never executed (ngclearn is marker-gated to
-py3.12 and absent from the dev venv). Optional-backend execution is gated by
+the generated scripts. ngclearn is marker-gated to py3.12 and absent from the
+dev venv: its scripts are compiled, and the damped oscillator also runs when
+the ``ngclearn`` extra is installed. Optional-backend execution is gated by
 the registered ``needs_torch``/``needs_cmdstan`` markers (see
 tests/helpers/toolchain_probes.py), not by in-file skips.
 """
 
 from __future__ import annotations
 
+import importlib.util
 import json
 import math
 import os
@@ -350,6 +351,10 @@ def test_damped_oscillator_bias_ngclearn_renders_codegen_only(tmp_path: Path) ->
     )
     assert ok, msg
     py_compile.compile(arts[0], doraise=True)
+    if importlib.util.find_spec("ngclearn") is not None:
+        res = _run(Path(arts[0]), "NGCLEARN_OUTPUT_DIR", tmp_path / "out")
+        assert res["circuit_vs_kalman_max_abs"] < 1e-9
+        assert res["validation"]["all_valid"] is True
 
 
 def test_discrete_regression_still_renders(tmp_path: Path) -> None:

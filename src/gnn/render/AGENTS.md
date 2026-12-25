@@ -125,7 +125,7 @@ processor/
 #### ngc-learn (Python)
 - **Purpose**: Predictive-processing neural simulation backend
 - **Output**: `<model>_ngclearn.py` scripts under `ngclearn/` when requested
-- **Continuous models**: native — LGSSM via the shared `render/continuous_script.py` generator (Kalman numerics byte-identical to the JAX backend); codegen-only — the emitted script imports `ngclearn`, never the renderer; executed by Step 12 via `execute/ngclearn/`, skipping with an install hint until `uv sync --extra ngclearn` (py3.12 marker-gated extra)
+- **Continuous models**: native — LGSSM via the shared `render/continuous_script.py` generator (an ngc-learn settling circuit finds each mean; the JAX backend's Kalman filter supplies the covariance and the check); codegen-only — the emitted script imports `ngclearn`, never the renderer; executed by Step 12 via `execute/ngclearn/`, skipping with an install hint until `uv sync --extra ngclearn` (py3.12 marker-gated extra)
 
 Use [the registry](framework_registry.py) for renderer capabilities and
 [`RENDER_FRAMEWORKS`](../frameworks.py) for import-light Step 11 choices.

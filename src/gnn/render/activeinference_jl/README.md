@@ -19,14 +19,14 @@ The renderer consumes `canonical_pomdp_v1` data:
 - `E`: policy prior when present
 - matrix provenance and runtime metadata
 
-Generated scripts import ActiveInference.jl and write `simulation_results.json` with schema `activeinference_jl_simulation_v1`.
+Generated scripts build an ActiveInference.jl agent (`init_aif`), which computes the beliefs, the policy posterior and the action at every step. They write `simulation_results.json` with schema `activeinference_jl_simulation_v1`.
 
 ## Native multi-agent (stigmergic) rendering
 
 When a spec declares two or more complete agent groups (`A_agentN` /
 `B_agentN` / `C_agentN` / `D_agentN` in `structured_pomdp.matrices`), the
 renderer switches to the native multi-agent path (roadmap MAJ-03): one
-per-agent simulation (per-agent state spaces — no joint state-space
+ActiveInference.jl agent each (per-agent state spaces — no joint state-space
 expansion), followed by a post-hoc environment trace. Each agent deposits
 signal at its MAP position each timestep; the shared `env_signal` trace
 decays by `signal_decay` per timestep. The current exemplar does not declare
