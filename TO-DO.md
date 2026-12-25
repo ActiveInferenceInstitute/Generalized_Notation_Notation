@@ -84,7 +84,8 @@ See the [current published source release](https://github.com/ActiveInferenceIns
 for the latest accepted tag and assets.
 
 [GNN 6.0.0](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/releases/tag/v6.0.0) tags source
-`574a43ed25670d52e1e6c0a8418ab25cb2f47041`. Automatic binary exports now use
+`574a43ed25670d52e1e6c0a8418ab25cb2f47041`, which is `fe5f9cc0` since the
+[history rewrite](docs/development/interop.md#commits-before-the-history-rewrite). Automatic binary exports now use
 `.pickle` and generated timestamps are omitted by default; see the
 [migration guide](docs/releases/migrating_to_6_0.md). The
 [qualification record](https://raw.githubusercontent.com/ActiveInferenceInstitute/Generalized_Notation_Notation/e9fc507386259a6d04f45ae0e1e5991d0b0cec28/release-qualification.json)

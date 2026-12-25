@@ -223,6 +223,75 @@ def _tag_commit(tag: str) -> Optional[str]:
     return result.stdout.strip() or None
 
 
+def _tag_tree(tag: str) -> Optional[str]:
+    """Return the root tree a release tag names in this repository, or ``None``."""
+    try:
+        result = subprocess.run(
+            [
+                "git",
+                "-C",
+                str(ROOT),
+                "rev-parse",
+                "--verify",
+                f"refs/tags/{tag}^{{tree}}",
+            ],
+            capture_output=True,
+            text=True,
+            timeout=30,
+        )
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    if result.returncode != 0:
+        return None
+    return result.stdout.strip() or None
+
+
+def former_commits(registry: Dict[str, Any]) -> Dict[str, str]:
+    """Return the commit each release tag named before the history rewrite.
+
+    The rewrite of 24 December 2026 gave every release tag a new commit with the
+    same tree. ``rewritten_tags`` records both, so a pin that names the former
+    commit can be told apart from a pin that names no release at all.
+    """
+    records = registry.get("rewritten_tags")
+    if not isinstance(records, dict):
+        return {}
+    return {
+        tag: record["former_commit"]
+        for tag, record in records.items()
+        if isinstance(record, dict) and isinstance(record.get("former_commit"), str)
+    }
+
+
+def check_rewritten_tags(registry: Dict[str, Any], findings: Findings) -> None:
+    """Check each recorded rewrite against this repository's own tags."""
+    records = registry.get("rewritten_tags")
+    if records is None:
+        return
+    if not isinstance(records, dict) or not records:
+        findings.error("rewritten-tags", "rewritten_tags must be a non-empty object")
+        return
+    for tag, record in sorted(records.items()):
+        record = record if isinstance(record, dict) else {}
+        hashes = [record.get(k) for k in ("former_commit", "commit", "tree")]
+        if not is_release_tag(tag) or not all(
+            isinstance(value, str) and re.fullmatch(r"[0-9a-f]{40}", value)
+            for value in hashes
+        ):
+            findings.error(
+                "rewritten-tag-shape",
+                f"{tag}: needs a release tag and three 40-character hashes "
+                "(former_commit, commit, tree)",
+            )
+            continue
+        _require(
+            _tag_commit(tag) == record["commit"] and _tag_tree(tag) == record["tree"],
+            findings,
+            "rewritten-tag-drift",
+            f"{tag}: this repository's tag does not name the recorded commit and tree",
+        )
+
+
 def check_schema(registry: Dict[str, Any], findings: Findings) -> None:
     _require(
         registry.get("schema") == SCHEMA,
@@ -393,6 +462,7 @@ def check_pin_parity(registry: Dict[str, Any], findings: Findings) -> None:
     upstream = registry.get("upstream")
     upstream = upstream if isinstance(upstream, dict) else {}
     tag, commit = upstream.get("tag"), upstream.get("commit")
+    former = former_commits(registry)
     if is_release_tag(tag):
         _require(
             _tag_commit(tag) == commit,
@@ -436,7 +506,15 @@ def check_pin_parity(registry: Dict[str, Any], findings: Findings) -> None:
                     "pin-tag-unknown",
                     f"{repo}: pin tag {pinned_tag!r} is not a tag in this repository",
                 )
-                if resolved is not None:
+                if resolved is not None and pin.get("commit") == former.get(pinned_tag):
+                    # Same tree, former commit. An archived row cannot move.
+                    if not row.get("archived", False):
+                        findings.warning(
+                            "pin-commit-former",
+                            f"{repo}: pin names the commit {pinned_tag!r} had before "
+                            f"the history rewrite; move it to {resolved[:10]}",
+                        )
+                elif resolved is not None:
                     _require(
                         pin.get("commit") == resolved,
                         findings,
@@ -491,13 +569,17 @@ def check_upstream_release(registry: Dict[str, Any], findings: Findings) -> None
         )
         return
 
-    filename = f"{tag}-source-manifest.json"
+    # A manifest issued for a rewritten tag names its commit and is published on
+    # the default branch; the original stays byte-identical in the release bundle.
+    rewritten = tag in former_commits(registry)
+    stem = f"{tag}-{str(upstream.get('commit'))[:8]}" if rewritten else tag
+    filename = f"{stem}-source-manifest.json"
     relative_path = f"interop/{filename}"
     path = ROOT / relative_path
     manifest_url = manifest.get("url")
     expected_url = (
         rf"https://raw\.githubusercontent\.com/{re.escape(UPSTREAM_REPOSITORY)}/"
-        rf"[0-9a-f]{{40}}/{re.escape(filename)}"
+        rf"[0-9a-f]{{40}}/{'interop/' if rewritten else ''}{re.escape(filename)}"
     )
     url_is_immutable = isinstance(manifest_url, str) and bool(
         re.fullmatch(expected_url, manifest_url)
@@ -506,7 +588,7 @@ def check_upstream_release(registry: Dict[str, Any], findings: Findings) -> None
         url_is_immutable,
         findings,
         "upstream-manifest-url",
-        f"upstream.source_manifest.url must name {filename} at a full bundle commit",
+        f"upstream.source_manifest.url must name {filename} at a full commit",
     )
     digest = manifest.get("sha256")
     digest_is_valid = isinstance(digest, str) and bool(
@@ -1318,6 +1400,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         return 1
 
     check_schema(registry, findings)
+    check_rewritten_tags(registry, findings)
     check_docs_parity(registry, findings)
     check_pin_parity(registry, findings)
     check_upstream_release(registry, findings)

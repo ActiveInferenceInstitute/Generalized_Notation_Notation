@@ -97,7 +97,7 @@ one or confuse its companion pins with importer schema `gnn-importer-pin/v1`.
 The existing [downstream registry](downstream/README.md) records consumers'
 actual pin paths, `.github/GNN.md` pointers, job keys and validation scopes.
 The [registry baseline](downstream/importers.json) is `v6.0.0` at
-`574a43ed25670d52e1e6c0a8418ab25cb2f47041`. Each member records its
+`fe5f9cc0d717e71e3855e0029843da4cc98ef3d4`. Each member records its
 own accepted producer, whether a versioned dependency, a source revision
 or a set of file hashes. A passing parser check covers the named inputs.
 The commonly published display name is

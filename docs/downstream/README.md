@@ -24,9 +24,16 @@ The four archived repositories retain their declared revisions. GEN24
 uses v6.0.0 and the other three use v5.1.0. The [JSON registry](importers.json)
 marks each archived row and records each repository's pin mechanism.
 
-The [released source manifest](https://raw.githubusercontent.com/ActiveInferenceInstitute/Generalized_Notation_Notation/e9fc507386259a6d04f45ae0e1e5991d0b0cec28/v6.0.0-source-manifest.json) is also retained
-[in this repository](../../interop/v6.0.0-source-manifest.json) with SHA-256
-`2913aceadb5d3396b718cef1f4185bd9e0eff4fd85c141167a4ec3cfbc1e5d03`.
+The [source manifest for this commit](https://raw.githubusercontent.com/ActiveInferenceInstitute/Generalized_Notation_Notation/56024aa2ba7a07864eb9c985df2d23dc1914392d/interop/v6.0.0-fe5f9cc0-source-manifest.json) is
+[in this repository](../../interop/v6.0.0-fe5f9cc0-source-manifest.json) with SHA-256
+`1b11d90e06f1580e8a99b276fd5861ddb5b3c73d80bdd4352d2f3543ec5335b7`. It lists the
+same file digests as the manifest released with v6.0.0.
+
+On 24 December 2026 the history of this repository was rewritten, and each
+release tag moved to a new commit with the same files. A pin that still names
+the earlier commit is valid. The registry check reports it as
+`pin-commit-former` until the repository moves it, and accepts it for archived
+repositories. See [the table of former and current commits](../development/interop.md#commits-before-the-history-rewrite).
 
 | Repository | What it models | GNN specification | Pinned GNN revision | Conformance / validation evidence | Evidence categories |
 | --- | --- | --- | --- | --- | --- |
@@ -166,7 +173,7 @@ A consumer pinned to v6.0.0 can verify that exact revision with the shared
 reader. Run the command in the consumer checkout.
 
 ```bash
-python -m gnn.importers check --repo . --expected-tag v6.0.0 --expected-commit 574a43ed25670d52e1e6c0a8418ab25cb2f47041
+python -m gnn.importers check --repo . --expected-tag v6.0.0 --expected-commit fe5f9cc0d717e71e3855e0029843da4cc98ef3d4
 ```
 
 ## Workflow groups
