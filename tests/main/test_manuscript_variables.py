@@ -675,12 +675,14 @@ def test_importer_tokens_match_the_registry(
     """Importer tokens restate the registry; release pins never exceed members."""
     registry = json.loads(snapshot.read_text("docs/downstream/importers.json"))
     upstream = registry["upstream"]
+    rewritten = registry["rewritten_tags"][upstream["tag"]]
     members = registry["importers"]
     at_release = [
         member["repo"]
         for member in members
         if (member.get("pin") or {}).get("tag") == upstream["tag"]
-        and (member.get("pin") or {}).get("commit") == upstream["commit"]
+        and (member.get("pin") or {}).get("commit")
+        in (upstream["commit"], rewritten["former_commit"])
     ]
     assert len({member["repo"] for member in members}) == len(members)
     assert variables["GNN_IMPORTER_COUNT"] == str(len(members))

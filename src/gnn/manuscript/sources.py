@@ -247,27 +247,27 @@ def _import_contract_count(snapshot: RepositorySnapshot) -> int:
 def _importer_registry(snapshot: RepositorySnapshot) -> tuple[str, int, int]:
     """Released tag, registered importers and importers pinned to that tag.
 
-    Read from ``docs/downstream/importers.json``. A member counts toward the
-    release only when its recorded pin names both the registry's upstream tag
-    and its upstream commit; a content-hash pin or an older tag does not.
+    A pin counts at the tag's commit or its ``former_commit`` (``rewritten_tags``).
     """
     raw = snapshot.read_text("docs/downstream/importers.json")
     if not raw:
         return "", 0, 0
     data = json.loads(raw)
     upstream = data.get("upstream", {})
-    tag, commit = str(upstream.get("tag", "")), str(upstream.get("commit", ""))
+    tag = str(upstream.get("tag", ""))
+    former = data.get("rewritten_tags", {}).get(tag, {}).get("former_commit")
+    commits = {upstream.get("commit"), former} - {None}
     importers = data.get("importers", [])
     if not isinstance(importers, list):
         return tag, 0, 0
     pinned = sum(
         1
         for member in importers
-        if isinstance(member, dict)
+        if tag
+        and isinstance(member, dict)
         and isinstance(member.get("pin"), dict)
-        and tag
         and member["pin"].get("tag") == tag
-        and member["pin"].get("commit") == commit
+        and member["pin"].get("commit") in commits
     )
     return tag, len(importers), pinned
 

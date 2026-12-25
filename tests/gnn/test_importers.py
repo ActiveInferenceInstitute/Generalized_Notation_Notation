@@ -562,7 +562,12 @@ def registry_script() -> Iterator[ModuleType]:
     ]
 )
 def registry_source_case(tmp_path: Path, request: pytest.FixtureRequest) -> dict:
-    """Use real pinned Git source and the independently frozen manifest."""
+    """Use real released Git source and the independently frozen manifest.
+
+    The pin and the manifest name the commit each release had before the history
+    rewrite of 24 December 2026. A fresh clone no longer has that commit, so the
+    files come from the release tag; the manifest still verifies every digest.
+    """
     tag, commit, digest = request.param
     root = Path(__file__).resolve().parents[2]
     archived = subprocess.run(
@@ -573,7 +578,7 @@ def registry_source_case(tmp_path: Path, request: pytest.FixtureRequest) -> dict
             str(root),
             "archive",
             "--format=tar",
-            commit,
+            f"refs/tags/{tag}",
             "--",
             "src/gnn",
         ],
