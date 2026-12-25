@@ -54,6 +54,7 @@ IDENTITY = {
     "author": "Daniel Ari Friedman",
     "affiliation": "Active Inference Institute",
     "orcid": "0000-0001-6232-9096",
+    "doi": "10.5281/zenodo.1234567",
 }
 
 
@@ -82,6 +83,8 @@ def test_named_coauthors_preserve_order(manuscript):
         {**IDENTITY, "orcid": "0000-0001-6232-9097"},
         {**IDENTITY, "affiliation": " "},
         {**IDENTITY, "author": "A. Garcia\nB. Chen"},
+        {**IDENTITY, "doi": "https://doi.org/10.5281/zenodo.1234567"},
+        {**IDENTITY, "doi": ""},
     ],
 )
 def test_reject_ambiguous_byline(manuscript, settings):
@@ -91,12 +94,14 @@ def test_reject_ambiguous_byline(manuscript, settings):
 
 
 def verify_byline(out, html, pdf):
-    author, institute, orcid = IDENTITY.values()
+    author, institute, orcid, doi = IDENTITY.values()
     assert f'<meta name="author" content="{author}"' in html
     assert f'<meta name="citation_author_institution" content="{institute}"' in html
     assert f'<meta name="citation_author" content="{institute}"' not in html
     assert f"https://orcid.org/{orcid}" in html
-    assert author in pdf and institute in pdf and orcid in pdf
+    assert f'<meta name="citation_doi" content="{doi}"' in html
+    assert f"https://doi.org/{doi}" in html
+    assert author in pdf and institute in pdf and orcid in pdf and doi in pdf
     info = subprocess.check_output(["pdfinfo", out / "paper.pdf"], text=True)
     assert (
         next(

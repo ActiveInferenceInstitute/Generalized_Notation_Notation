@@ -172,8 +172,30 @@ def byline(config):
     return people
 
 
-def byline_details(people):
+def paper_doi(config):
+    """Return the identifier reserved for this edition of the paper, if it has one."""
+    if "doi" not in config:
+        return ""
+    doi = config["doi"]
+    if not isinstance(doi, str) or not re.fullmatch(
+        r"10\.[0-9]{4,9}/[A-Za-z0-9._;()/:-]+", doi
+    ):
+        raise PaperError(
+            "The byline DOI needs the bare form 10.5281/zenodo.1234, without a URL"
+        )
+    return doi
+
+
+def byline_details(people, doi=""):
     """Use literal Pandoc nodes so identifiers and affiliations stay out of author tags."""
+
+    def linked(label, target):
+        link = {
+            "t": "Link",
+            "c": [["", [], []], [{"t": "Str", "c": label}], [target, ""]],
+        }
+        return {"t": "Para", "c": [link]}
+
     blocks, tags = [], []
     for person in people:
         tags.append(
@@ -189,15 +211,10 @@ def byline_details(people):
             identifier = person["orcid"]
             target = f"https://orcid.org/{identifier}"
             tags.append(f'<meta name="citation_author_orcid" content="{target}" />')
-            link = {
-                "t": "Link",
-                "c": [
-                    ["", [], []],
-                    [{"t": "Str", "c": "ORCID " + identifier}],
-                    [target, ""],
-                ],
-            }
-            blocks.append({"t": "Para", "c": [link]})
+            blocks.append(linked("ORCID " + identifier, target))
+    if doi:
+        tags.append(f'<meta name="citation_doi" content="{escape(doi)}" />')
+        blocks.append(linked("DOI " + doi, f"https://doi.org/{doi}"))
     return blocks, "\n".join(tags)
 
 
@@ -319,6 +336,8 @@ def template_pdf(stage, document, manuscript, bibliography, figures, author, rec
                 "front_matter_figure_height_fraction": 0.72,
             },
         }
+        if record.get("doi"):
+            settings["publication"] = {"doi": record["doi"]}
         (source / "config.yaml").write_text(yaml.safe_dump(settings), encoding="utf-8")
         if record.get("equations"):
             (work / "equations.json").write_text(json.dumps(record["equations"]))
@@ -393,6 +412,7 @@ def load_paper(repo: Path):
     ):
         raise PaperError("config.yaml must supply a non-empty title")
     author = byline(config)
+    doi = paper_doi(config)
     evidence = config.get("evidence", [])
     if not isinstance(evidence, list):
         raise PaperError("evidence must be a list of repository-relative files")
@@ -478,6 +498,8 @@ def load_paper(repo: Path):
         "builder_sha256": digest(Path(__file__)),
         "pandoc": run("pandoc", "--version").splitlines()[0],
     }
+    if doi:
+        record["doi"] = doi
     if pages:
         record["front_matter"] = pages
         record["format"] = "illustrated-research-paper-v1"
@@ -555,7 +577,7 @@ def render(repo: Path, out: Path) -> dict:
             "--bibliography",
             bibliography,
         ]
-        details, tags = byline_details(author)
+        details, tags = byline_details(author, record.get("doi", ""))
         header = stage / "byline.html"
         if record.get("equations"):
             tags += """<style>
