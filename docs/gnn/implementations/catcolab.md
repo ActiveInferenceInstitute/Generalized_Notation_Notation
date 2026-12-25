@@ -8,8 +8,8 @@
 
 ## Status: design document, not a pipeline backend
 
-Read this before following anything below. CatColab is **not** one of the nine Step 11
-render backends, and no `catcolab` module exists anywhere in `src/`:
+Read this before following anything below. CatColab is **not** a Step 11
+render backend, and no `catcolab` module exists anywhere in `src/`:
 
 - There is **no CatColab export format**. Step 7 (`src/gnn/export/`) emits JSON, XML, GraphML,
   GEXF, pickle, JSON adjacency list, and plaintext summary/DSL. None of them is a

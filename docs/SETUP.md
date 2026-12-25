@@ -112,7 +112,7 @@ Optional system tools:
 git clone https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation.git
 cd Generalized_Notation_Notation
 # Select the published release for a versioned install.
-git checkout v6.0.0
+git checkout v2026.12.16
 ```
 
 ### 2. Install the project environment

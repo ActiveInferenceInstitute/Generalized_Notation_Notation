@@ -2,7 +2,7 @@
 
 **Version**: canonical in [pyproject.toml](../../../pyproject.toml)
 
-**Last Updated**: 2026-10-02
+**Last Updated**: 2026-12-24
 
 **Status**: Maintained guides; experimental status and acceptance are backend-specific
 
@@ -46,17 +46,124 @@ receipt.
 - **[JAX](jax.md)**: Native categorical and linear-Gaussian programs, with explicit factor, independent-agent, and coupled Gaussian routes.
 - **[RxInfer.jl](rxinfer.md)**: Native Julia reactive inference over categorical and Gaussian model families; posterior traces retain factor/agent identity and their declared filtering or smoothing interpretation.
 - **[ActiveInference.jl](activeinference_jl.md)**: Dedicated discrete-state Active Inference simulation in Julia (`ActiveInference.jl`).
-- **[DisCoPy](discopy.md)**: Categorical string diagrams enabling advanced symmetry representations and compositional verification semantics for Multi-Agent Topologies (`discopy`).
+- **[DisCoPy](discopy.md)**: String diagrams of the declared connections, with one box per connection. The program calculates no beliefs or actions (`discopy`).
+- **[bnlearn](#bnlearn)**: Exact filtering of a finite categorical model with the declared probability tables and fixed actions (`bnlearn`).
+- **[ngc-learn](#ngc-learn)**: The shared linear-Gaussian Kalman filter, run after a check that ngc-learn is installed. It builds no neural circuit (`ngclearn`).
 - **[Stan](stan.md)**: Runnable HMM forward-algorithm programs (Dirichlet-prior A_est, NUTS or L-BFGS MAP) for discrete models and Kalman marginal-likelihood programs for continuous linear-Gaussian models, each with a cmdstanpy driver executed by Step 12 (`src/gnn/execute/stan/`).
 - **[cpomdp](cpomdp.md)**: Experimental released-wheel linear-Gaussian filtering and admitted EFE control; explicit selection and resource receipts.
 - **[THRML](thrml.md)**: Experimental released-wheel finite categorical Gibbs smoothing under fixed actions, independent components and bounded joint factor/modality composition, supervised execution, and sample-bound analysis. Structural zeros, continuous models, coupled agents, and hardware execution are outside this contract.
 
-`bnlearn` and `ngclearn` also have maintained render and execution modules under
-`src/gnn/render/` and `src/gnn/execute/`. The bnlearn route includes finite-model
-conditional filtering over source conditional probability tables. The
-ngc-learn route covers continuous predictive processing.
+## Filtering and smoothing
 
-### Related integration (not a render backend)
+Two correct programs can report different beliefs for the same model and the same
+observations. A filtering belief uses the observations up to its own step. A
+smoothing belief uses the whole sequence. Compare like with like before reading a
+difference as an error.
+
+![Two lines show the belief that the hidden state is right over 20 steps. The filtering line lags behind the smoothing line after each change, and the two meet at the last step. Dots from the THRML program follow the smoothing line.](figures/filtering_and_smoothing.png)
+
+The model is
+[two_state_bistable.md](../../../input/gnn_files/discrete/two_state_bistable.md)
+with action 0 at every step. The dots are the output of the THRML program from GNN
+2026.12.16, and the lines are a direct forward and backward calculation. The
+[drawing script](figures/draw_figures.py) holds the observations and repeats the
+calculation.
+
+## bnlearn
+
+[bnlearn](https://erdogant.github.io/bnlearn/) is a Python library for Bayesian
+networks. GNN uses it to filter a finite categorical model exactly, with the
+probability tables that the source file declares. The separate R package of the
+same name is not used by this route.
+
+### bnlearn: install and run
+
+```bash
+uv sync --frozen --python 3.14 --extra bnlearn
+uv run --frozen --no-sync python src/gnn/main.py --only-steps "3,11,12" \
+  --frameworks bnlearn --target-dir input/gnn_files/pomdp_gridworld \
+  --output-dir output/bnlearn_check
+```
+
+Without the extra, Step 12 marks the program as skipped and prints the install
+command.
+
+### bnlearn: what the program calculates
+
+1. The first belief conditions `D` on the first observation.
+2. At each later step the program builds a small network, `S_prev -> S`,
+   `Action -> S` and `S -> O`. It conditions the last belief on the action that was
+   taken and the observation that arrived.
+3. bnlearn answers each query. The result is a filtering belief, so it uses only
+   the observations up to that step.
+
+Actions are fixed. The program goes through the possible actions in turn, or uses
+the sequence passed with `--transition-actions-json`. Observations are sampled
+from the model unless `--observations-json` supplies them. `C` and `E` stay in the
+output as source parameters. They do not affect the result, because no action is
+chosen.
+
+The graph comes from the GNN file. This route does not learn a graph from data.
+
+### bnlearn: what it refuses
+
+Continuous models, component matrices such as `A_m0`, several agents, levels,
+learning and time-varying transitions are refused with a reason. So are missing or
+malformed `A`, `B` or `D`. The size limits are in the
+[renderer notes](../../../src/gnn/render/bnlearn/README.md).
+
+### bnlearn: source
+
+| Stage | Module |
+|---|---|
+| Rendering | [src/gnn/render/bnlearn/](../../../src/gnn/render/bnlearn/README.md) |
+| Execution | [src/gnn/execute/bnlearn/](../../../src/gnn/execute/bnlearn/README.md) |
+| Contract test | [test_bnlearn_source_contract.py](../../../tests/render/test_bnlearn_source_contract.py) compares the beliefs with an independent forward filter |
+
+For the mapping between Bayesian networks and GNN, see
+[bnlearn and GNN](../../bnlearn/bnlearn-gnn.md).
+
+## ngc-learn
+
+[ngc-learn](https://ngc-learn.readthedocs.io/en/latest/) is a Python library for
+simulating neural circuits that learn. The GNN route is much narrower than the
+library. The generated program checks that ngc-learn is installed and then runs the
+same Kalman filter as the [JAX](jax.md) backend.
+
+It builds no neurons, synapses or predictive coding layers, so its result says
+nothing about a neural circuit. To study one, use ngc-learn directly.
+
+### ngc-learn: install and run
+
+```bash
+uv sync --frozen --python 3.14 --extra ngclearn
+uv run --frozen --no-sync python src/gnn/main.py --only-steps "3,11,12" \
+  --frameworks ngclearn --target-dir input/gnn_files/continuous \
+  --output-dir output/ngclearn_check
+```
+
+That folder also holds models that this route refuses, so the run can finish with
+warnings. Without the extra, Step 12 marks the programs as skipped and prints the
+install command.
+
+### ngc-learn: model contract
+
+- **Accepted** · A single linear-Gaussian block, with optional control toward a goal
+- **Refused** · Discrete models, separate Gaussian factors, several agents and files
+  that mix discrete and continuous parameters
+
+The program writes `simulation_results.json` to `NGCLEARN_OUTPUT_DIR`. The filter
+code comes from the shared `gnn.render.continuous_script` generator, so agreement
+with JAX on the same data is expected. It is not independent confirmation.
+
+### ngc-learn: source
+
+| Stage | Module |
+|---|---|
+| Rendering | [src/gnn/render/ngclearn/](../../../src/gnn/render/ngclearn/README.md) |
+| Execution | [src/gnn/execute/ngclearn/](../../../src/gnn/execute/ngclearn/README.md) |
+
+## Related integration (not a render backend)
 
 - **[CatColab](catcolab.md)**: The manual handoff maps GNN's generic Step 7 JSON to CatColab Schema, Stock-and-Flow or Olog structures.
 

@@ -20,6 +20,20 @@ therefore does not establish fidelity of consumed preferences, policy habits,
 package-agent execution, or EFE equivalence. The exact frozen Boolean artifact
 contract is tracked in the sibling FEP_Formal Q6 slice.
 
+### The saved beliefs look one step ahead
+
+At each step the script updates its belief with the observation, chooses an
+action, moves the belief forward with `B` and then saves it. Each entry in
+`beliefs` is therefore a prediction of the next state. `true_states` is saved
+after the same move. PyMDP, JAX, NumPyro, PyTorch and bnlearn save the belief
+about the state that produced the observation.
+
+To compare the results, move the other backend's belief forward one step with the
+same action. In a run on 24 December 2026 with ActiveInference.jl 0.1.2, the
+beliefs for
+[two_state_bistable.md](../../../input/gnn_files/discrete/two_state_bistable.md)
+matched that one-step prediction to within 1e-15.
+
 The canonical parameter path is JSON decoding, not `_matrix_to_julia`. The
 sections below describe the retained package-agent template and are
 historical reference; they do not describe the current canonical output.
