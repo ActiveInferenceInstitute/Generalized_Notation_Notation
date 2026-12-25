@@ -7,7 +7,8 @@
 Step 11 codegen-only render backend for the ngc-learn framework: continuous
 linear-Gaussian (LGSSM) GNN models are emitted as standalone ngc-learn
 simulation scripts through the shared `render/continuous_script.py` generator
-(Kalman numerics byte-identical to the `jax` backend); discrete POMDPs are
+(an ngc-learn settling circuit for the means, the `jax` backend's Kalman filter
+for the covariance and the check); discrete POMDPs are
 first-class unsupported.
 
 ## Architecture
@@ -27,6 +28,9 @@ ngclearn/
 
 - Continuous specs route through `processor._render_continuous_target` and are
   written via `render.continuous_script.generate_continuous_script(backend="ngclearn")`
+- Generated scripts compute `beliefs` with `RateCell`, `GaussianErrorCell` and
+  `StaticSynapse`, save the reference filter as `kalman_filter_means`, and exit
+  with an error when the two differ by 1e-6 or more
 - Discrete refusal message: `unsupported-discrete-state: discrete POMDP: ngclearn supports continuous linear-Gaussian models only`
 - Generated scripts write `simulation_results.json` under `NGCLEARN_OUTPUT_DIR`
   (default: current directory)

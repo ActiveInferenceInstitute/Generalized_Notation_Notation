@@ -177,6 +177,23 @@ def _assert_unconditioned_script(text: str) -> None:
     assert '"action_selection_conditioned" => ENV_ACTION_CONDITIONED' in text
 
 
+def _assert_package_agent_script(text: str) -> None:
+    """ActiveInference.jl owns the updates, and every row describes one step."""
+    for call in (
+        "return init_aif(",
+        "infer_states!(agent, [observation])",
+        "infer_policies!(agent)",
+        "sample_action!(agent)",
+        "[B, ones(1, 1, 1)]",
+    ):
+        assert text.count(call) == 1, call
+    assert "compute_efe" not in text
+    loop = text[text.index("for step in 1:TIME_STEPS") :]
+    assert loop.index("push!(beliefs, belief)") < loop.index(
+        "current_state = categorical_index(B[:, current_state, action])"
+    )
+
+
 def _assert_flat_script(text: str, *, assert_model_kind: bool = True) -> None:
     """A flat model must not pick up multi-agent scaffolding."""
     assert "simulate_agent" not in text
@@ -231,6 +248,7 @@ class TestActiveInferenceJlStigmergicScript:
         _assert_swarm_native_script(text)
         assert "const NUM_AGENTS = 3" in text
         _assert_env_conditioned_script(text)
+        _assert_package_agent_script(text)
 
     def test_coordination_renders_native_without_env(self, tmp_path: Path) -> None:
         text = _render_activeinference_jl(COORDINATION_FILE, tmp_path).read_text(
@@ -245,6 +263,7 @@ class TestActiveInferenceJlStigmergicScript:
             encoding="utf-8"
         )
         _assert_flat_script(text)
+        _assert_package_agent_script(text)
 
 
 @pytest.mark.needs_julia
