@@ -24,7 +24,13 @@ def equation_pages(
         raise ValueError("PDF equation labels or numbers differ from the HTML index")
     result = {}
     for key, number, printed in labels:
-        physical = destinations.get("equation." + number, 0)
+        # Some LaTeX distributions put section numbers into the destination name.
+        pages = [
+            page
+            for name, page in destinations.items()
+            if re.fullmatch(rf"equation\.(?:\d+\.)*{number}", name)
+        ]
+        physical = pages[0] if len(pages) == 1 else 0
         if not 6 < physical <= len(page_labels) or page_labels[physical - 1] != printed:
             raise ValueError(
                 f"Invalid PDF destination for {key} on printed page {printed}"

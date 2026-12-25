@@ -329,6 +329,10 @@ def test_native_equation_index_requires_matching_order_numbers_and_pages():
     pages = ["1"] + [str(i) for i in range(1, 9)]
     destinations = {"equation.1": 8, "equation.2": 9}
     assert read(first + second, index, pages, destinations) == {"eq:a": 8, "eq:b": 9}
+    nested = {"equation.7.1": 8, "equation.8.1.2": 9}
+    assert read(first + second, index, pages, nested) == {"eq:a": 8, "eq:b": 9}
+    with pytest.raises(ValueError, match="destination"):
+        read(first + second, index, pages, {**nested, "equation.9.2": 9})
     for invalid in (
         first,
         second + first,
