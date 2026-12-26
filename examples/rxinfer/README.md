@@ -44,14 +44,29 @@ The sidecar contains final state marginals, not learned CPTs or exact
 posteriors. RxInfer can report Bethe free energy only when every observation
 is supplied; missing observations request prediction instead.
 
-To run the opt-in native Asia oracle tests for the prior and `xray=true`
-posterior, install the development profile and run:
+### Bridge tests
+
+For Python-only bridge tests, including the golden emitter comparison,
+install the development profile and explicitly deselect toolchain tests:
 
 ```bash
 uv sync --frozen --python 3.14
 uv run --frozen --no-sync pytest tests/gnn/test_rxinfer_bridge.py \
-    -k 'test_emit_golden_matches_example_file or test_native_rxinfer_asia' --no-cov
+    -m 'not toolchain' --no-cov
 ```
+
+With Julia and the committed RxInfer environment set up as above, explicitly
+select the native Asia CLI tests, including the prior and `xray=true`
+posterior oracles:
+
+```bash
+uv run --frozen --no-sync pytest tests/gnn/test_rxinfer_bridge.py \
+    -m 'toolchain and needs_julia' --no-cov
+```
+
+Each native run saves `asia-stdout.log` and `asia-stderr.log` in the pytest
+temporary directory for that case, including any output captured before a
+timeout. A timeout still fails the test.
 
 ## Jev integration points
 

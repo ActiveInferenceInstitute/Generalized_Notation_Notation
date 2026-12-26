@@ -2,8 +2,10 @@
 """Tests for gnn.rxinfer_bridge - the daf-jev GraphSpec <-> RxInfer.jl bridge.
 
 Covers GraphSpec validation and round-trips, the deterministic RxInfer.jl
-emitter, and downstream marginal parsing. The native CLI tests use the
-shared Julia toolchain marker and the committed RxInfer environment.
+emitter, and downstream marginal parsing. For Python-only coverage, run
+``pytest tests/gnn/test_rxinfer_bridge.py -m "not toolchain" --no-cov``.
+The native CLI tests use the committed RxInfer environment; select them with
+``-m "toolchain and needs_julia"`` instead.
 """
 
 from __future__ import annotations
@@ -744,27 +746,35 @@ def _run_native_asia(
         for key, label in evidence.items()
         for arg in ("--evidence", f"{key}={label}")
     ]
-    completed = subprocess.run(
-        [
-            julia,
-            "--startup-file=no",
-            "--history-file=no",
-            f"--project={project}",
-            str(script),
-            str(graphspec),
-            *flags,
-            *evidence_args,
-            "--out",
-            str(sidecar_path),
-        ],
-        cwd=tmp_path,
-        env={**os.environ, "JULIA_LOAD_PATH": f"@{os.pathsep}@stdlib"},
-        capture_output=True,
-        text=True,
-        timeout=240,
+    stdout_log = tmp_path / "asia-stdout.log"
+    stderr_log = tmp_path / "asia-stderr.log"
+    # Redirect before launch so bytes already written survive a timeout.
+    with stdout_log.open("wb") as stdout, stderr_log.open("wb") as stderr:
+        result = subprocess.run(
+            [
+                julia,
+                "--startup-file=no",
+                "--history-file=no",
+                f"--project={project}",
+                str(script),
+                str(graphspec),
+                *flags,
+                *evidence_args,
+                "--out",
+                str(sidecar_path),
+            ],
+            cwd=tmp_path,
+            env={**os.environ, "JULIA_LOAD_PATH": f"@{os.pathsep}@stdlib"},
+            stdout=stdout,
+            stderr=stderr,
+            timeout=240,
+        )
+    completed = subprocess.CompletedProcess(
+        result.args,
+        result.returncode,
+        stdout=stdout_log.read_text(encoding="utf-8"),
+        stderr=stderr_log.read_text(encoding="utf-8"),
     )
-    (tmp_path / "asia-stdout.log").write_text(completed.stdout, encoding="utf-8")
-    (tmp_path / "asia-stderr.log").write_text(completed.stderr, encoding="utf-8")
     return completed, sidecar_path
 
 
