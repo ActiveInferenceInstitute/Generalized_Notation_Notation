@@ -73,16 +73,22 @@ def test_skills_resolvability_clean(checker: Any, tmp_path: Path) -> None:
         'uv run python "src/gnn/sub dir/missing.py"\n'
         "python 'src/gnn/sub dir/other.py'\n"
         "python src/gnn/sub.v2/missing.py\n"
-        "python './src/gnn/3_gnn.py'\n",
+        "python './src/gnn/3_gnn.py'\n"
+        'python "src/gnn/${STEP}.py"\n'
+        "python src/gnn/$STEP.py\n"
+        "python src/gnn/step_*.py\n"
+        'python "src/gnn/$(basename file).py"\n'
+        "python 'src/gnn/${STEP}.py'\n",
         encoding="utf-8",
     )
     findings, checks = checker._resolvability_findings(example, Path("SKILL.md"))
-    assert checks == 6
+    assert checks == 7
     assert findings == [
         "SKILL.md: documented command script src/gnn/missing.py missing",
         "SKILL.md: documented command script src/gnn/sub dir/missing.py missing",
         "SKILL.md: documented command script src/gnn/sub dir/other.py missing",
         "SKILL.md: documented command script src/gnn/sub.v2/missing.py missing",
+        "SKILL.md: documented command script src/gnn/${STEP}.py missing",
     ]
 
 

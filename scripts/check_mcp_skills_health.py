@@ -301,8 +301,14 @@ def _resolvability_findings(skill: Path, rel: Path) -> tuple[list[str], int]:
     # Only inspect literal repository commands; never expand shell syntax.
     command = r"""\bpython(?:3(?:\.\d+)?)?[ \t]+("[^"\n]+"|'[^'\n]+'|[^\s;`|&)]+)"""
     for token in re.findall(command, text):
-        script = token.strip("'\"").removeprefix("./")
+        quoted = token[0] in "'\""
+        script = (token[1:-1] if quoted else token).removeprefix("./")
         if not script.startswith("src/") or not script.endswith(".py"):
+            continue
+        # Single quotes preserve shell metacharacters as literal filename bytes.
+        if token[0] != "'" and any(ch in script for ch in "$`\\"):
+            continue
+        if not quoted and any(ch in script for ch in "*?[{"):
             continue
         checks += 1
         if ".." in Path(script).parts or not (REPO / script).is_file():
