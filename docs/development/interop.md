@@ -197,11 +197,13 @@ and published papers keep the commit they recorded.
 trees under `rewritten_tags`, and `scripts/check_importer_registry.py` compares
 it with the tags of the checkout.
 
-Two untagged commits that other repositories name also moved:
+Three untagged commits that other repositories name also moved:
 `9c8c9a21732c0e705ae64fae0972fb0f836e4676` is now
-`5f1c4bff16f1cb36b22dc3f9869732fcd43f6a0a`, and
+`5f1c4bff16f1cb36b22dc3f9869732fcd43f6a0a`,
 `aaf21d3273f60a667bf3f11fd14bc461f253823a` is now
-`6b0ced3f4dab73dd6a6aa40ffc34dbaab9a81831`.
+`6b0ced3f4dab73dd6a6aa40ffc34dbaab9a81831`, and
+`84d551bb293f9749dcf01dc8b31162bdd1abbb54` is now
+`fa2562186e62a7ec8061a18c09edf4bf2ea776d7`.
 
 ### Local registry validation
 

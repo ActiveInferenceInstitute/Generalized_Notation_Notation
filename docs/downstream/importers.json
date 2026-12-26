@@ -699,7 +699,7 @@
         "kind": "content-hash",
         "path": "specs/gnn-bridge-w2-source-custody/source-pin.json",
         "tag": null,
-        "commit": "aaf21d3273f60a667bf3f11fd14bc461f253823a",
+        "commit": "84d551bb293f9749dcf01dc8b31162bdd1abbb54",
         "schema": null,
         "party": "gnn"
       },
@@ -886,7 +886,7 @@
         "kind": "dependency",
         "path": "pyproject.toml",
         "tag": null,
-        "commit": "9c8c9a21732c0e705ae64fae0972fb0f836e4676",
+        "commit": "5f1c4bff16f1cb36b22dc3f9869732fcd43f6a0a",
         "schema": null
       },
       "specs": {
