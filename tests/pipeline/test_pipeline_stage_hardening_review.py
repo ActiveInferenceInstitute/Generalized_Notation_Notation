@@ -71,7 +71,9 @@ def _step_ids(value: str, guide: Path, option: str) -> list[int]:
     try:
         return [int(step) for step in value.split(",")]
     except ValueError as error:
-        raise AssertionError(f"{guide}: invalid step IDs for {option}: {value!r}") from error
+        raise AssertionError(
+            f"{guide}: invalid step IDs for {option}: {value!r}"
+        ) from error
 
 
 def test_pipeline_stage_hardening_review_locks_gridworld_contract() -> None:
@@ -88,8 +90,12 @@ def test_pipeline_stage_hardening_review_locks_gridworld_contract() -> None:
         try:
             options, extra_args = parser.parse_known_args(args)
         except ArgumentError as error:
-            raise AssertionError(f"{guide}: invalid GridWorld command: {error}") from error
-        assert not extra_args, f"{guide}: unexpected GridWorld arguments: {extra_args!r}"
+            raise AssertionError(
+                f"{guide}: invalid GridWorld command: {error}"
+            ) from error
+        assert not extra_args, (
+            f"{guide}: unexpected GridWorld arguments: {extra_args!r}"
+        )
 
         assert options.target_dir == ["input/gnn_files/pomdp_gridworld"], (
             f"{guide}: unexpected GridWorld --target-dir: {options.target_dir!r}"
@@ -112,18 +118,26 @@ def test_pipeline_stage_hardening_review_locks_gridworld_contract() -> None:
             else set()
         )
         selection = set(selected)
-        assert len(selection) == len(selected), f"{guide}: duplicate steps in {selected}"
+        assert len(selection) == len(selected), (
+            f"{guide}: duplicate steps in {selected}"
+        )
         unknown = (selection | skipped) - registry.keys()
         assert not unknown, f"{guide}: unknown step IDs {sorted(unknown)}"
         canceled = selection & skipped
-        assert not canceled, f"{guide}: --skip-steps cancels selected steps {sorted(canceled)}"
+        assert not canceled, (
+            f"{guide}: --skip-steps cancels selected steps {sorted(canceled)}"
+        )
         missing = required_steps - selection
-        assert not missing, f"{guide}: missing required GridWorld steps {sorted(missing)}"
+        assert not missing, (
+            f"{guide}: missing required GridWorld steps {sorted(missing)}"
+        )
 
         completed: set[int] = set()
         for step in selected:
             missing = set(registry[step].prerequisites) - completed
-            assert not missing, f"{guide}: Step {step} needs earlier steps {sorted(missing)}"
+            assert not missing, (
+                f"{guide}: Step {step} needs earlier steps {sorted(missing)}"
+            )
             completed.add(step)
 
     text = REVIEW_PATH.read_text(encoding="utf-8")
