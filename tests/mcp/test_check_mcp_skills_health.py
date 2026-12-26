@@ -77,6 +77,8 @@ def test_skills_resolvability_clean(checker: Any, tmp_path: Path) -> None:
         'python "src/gnn/${STEP}.py"\n'
         "python src/gnn/$STEP.py\n"
         "python src/gnn/step_*.py\n"
+        "python 'src/gnn/prefix.py'${STEP}.py\n"
+        'python "src/gnn/prefix.py"*.py\n'
         'python "src/gnn/$(basename file).py"\n'
         "python 'src/gnn/${STEP}.py'\n",
         encoding="utf-8",

@@ -299,7 +299,11 @@ def _resolvability_findings(skill: Path, rel: Path) -> tuple[list[str], int]:
 
     # Capture a whole path token, including spaces inside matching quotes.
     # Only inspect literal repository commands; never expand shell syntax.
-    command = r"""\bpython(?:3(?:\.\d+)?)?[ \t]+("[^"\n]+"|'[^'\n]+'|[^\s;`|&)]+)"""
+    command = (
+        r"\bpython(?:3(?:\.\d+)?)?[ \t]+"
+        r"""("[^"\n]+"|'[^'\n]+'|[^\s;`|&)<>"']+)"""
+        r"(?=$|[\s;`|&)<>])"  # Do not check just the quoted prefix of an argument.
+    )
     for token in re.findall(command, text):
         quoted = token[0] in "'\""
         script = (token[1:-1] if quoted else token).removeprefix("./")
