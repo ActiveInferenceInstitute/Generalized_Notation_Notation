@@ -37,6 +37,9 @@ The bridge source pin records a separately qualified content-hash pair.
   `pyproject.toml`, `uv.lock`, `src/gnn/main.py`, `docs/gnn/gnn_syntax.md`,
   `src/gnn/pipeline/step_registry.py` and `docs/other/fep_lean/bridge-contract.md`.
   The field `fep_lean` binds 323 FEP files at `717a2279cf1e7509b046599e5020ff7addd63553`.
+  The default branch has since renewed the GNN side to
+  `84d551bb293f9749dcf01dc8b31162bdd1abbb54` for the same six files. See
+  [the commits before the history rewrite](../development/interop.md#commits-before-the-history-rewrite).
 
 The [reciprocal pin](../../.github/fep-lean-pair.json) points to
 `1e4514ee4c3319269f52f9764df3c23f25732f97`, the merge of [FEP PR #383](https://github.com/ActiveInferenceInstitute/fep_formal/pull/383).
