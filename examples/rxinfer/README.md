@@ -8,22 +8,50 @@ regenerates it byte-identically.
 
 ## Usage
 
-Run it in the repository's committed RxInfer environment
-(`src/gnn/execute/rxinfer/`; instantiate it once):
+Use a checkout with the RxInfer 6.4.0 lock, not the published
+`v2026.12.16` tag (which locks 6.1.0). Follow the
+[Julia setup instructions](../../docs/SETUP.md#julia-targets) with Julia 1.13.5,
+then run the bridge from the repository root:
 
 ```bash
-julia --project=src/gnn/execute/rxinfer -e 'using Pkg; Pkg.instantiate()'
-julia --project=src/gnn/execute/rxinfer examples/rxinfer/asia_model.jl \
-    examples/rxinfer/asia_graphspec.json [--evidence key=state ...] \
-    [--out FILE] [--learn]
+# Prior marginals (no evidence).
+julia --startup-file=no --project=src/gnn/execute/rxinfer examples/rxinfer/asia_model.jl \
+    examples/rxinfer/asia_graphspec.json
+
+# Posterior marginals conditioned on xray=true.
+julia --startup-file=no --project=src/gnn/execute/rxinfer examples/rxinfer/asia_model.jl \
+    examples/rxinfer/asia_graphspec.json --evidence xray=true
 ```
 
 `examples/rxinfer/` has no `Project.toml`, so `--project=examples/rxinfer`
 starts an empty environment and fails at `using RxInfer`.
 
 `--evidence` accepts raw GraphSpec variable keys (e.g. `xray=true`);
-posteriors print in topological order and `--out` writes a
+posteriors print in topological order and `--out FILE` writes a
 `dafjev.bayesnet-posteriors/1` sidecar JSON.
+
+For fixed-CPT networks with undirected cycles, such as Asia, the bridge uses
+a native RxInfer joint categorical representation. The joint model is
+limited to 65,536 states and 1,048,576 emission entries. A positive joint
+mass below the normal Float64 range is rejected rather than treated as an
+impossible state. Polytrees use one factor per CPT without seeding the
+observation messages. Both printed and saved results retain the original
+GraphSpec variable names.
+
+For approximate CPT learning, append `--learn --out learned.json` to the
+posterior command. The Dirichlet model runs 25 mean-field iterations.
+The sidecar contains final state marginals, not learned CPTs or exact
+posteriors. RxInfer can report Bethe free energy only when every observation
+is supplied; missing observations request prediction instead.
+
+To run the opt-in native Asia oracle tests for the prior and `xray=true`
+posterior, install the development profile and run:
+
+```bash
+uv sync --frozen --python 3.14
+uv run --frozen --no-sync pytest tests/gnn/test_rxinfer_bridge.py \
+    -k 'test_emit_golden_matches_example_file or test_native_rxinfer_asia' --no-cov
+```
 
 ## Jev integration points
 
@@ -41,8 +69,9 @@ posteriors print in topological order and `--out` writes a
 
 ## Julia environment
 
-Use the committed environment in `src/gnn/execute/rxinfer/`
-(`Project.toml` and `Manifest.toml`; RxInfer 6.1.0 at the time of writing).
+The RxInfer 6.4.0 environment in `src/gnn/execute/rxinfer/` locks GraphPPL 5
+and ReactiveMP 7.2. The smoke records below describe earlier versions and
+do not cover the current joint categorical path.
 The 2026-09-22 smoke below ran on RxInfer 5.5.2, installed into an
 uncommitted local depot, and on the committed environment as it was then
 (RxInfer 5.5.0).
@@ -163,19 +192,14 @@ the golden test
 regenerates it byte-identically. Landing vehicle for the bridge: [PR
 #165](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/pull/165).
 
-**3. Infer.**
+**3. Infer.** Run the prior or evidence-conditioned command under
+[Usage](#usage); add `--out FILE` to pass the marginals to the next step.
 
-```bash
-julia --project=src/gnn/execute/rxinfer examples/rxinfer/asia_model.jl \
-    examples/rxinfer/asia_graphspec.json \
-    [--evidence key=state ...] [--out FILE] [--learn]
-```
-
-Single-parent structures run end-to-end with exact posteriors on RxInfer
-5.5.0, 5.5.2 and 6.1.0; nets combining multi-parent `DiscreteTransition`
-nodes with the observation-interface layer stall inside RxInfer's VMP
-scheduler (5.5.x and 6.1.0) — see [Smoke status](#smoke-status-2026-09-22-real-runs) above
-for the verified matrix.
+In the recorded runs, single-parent structures ran end-to-end with exact
+posteriors on RxInfer 5.5.0, 5.5.2 and 6.1.0; nets combining multi-parent
+`DiscreteTransition` nodes with the observation-interface layer stalled inside
+RxInfer's VMP scheduler (5.5.x and 6.1.0). See
+[Smoke status](#smoke-status-2026-09-22-real-runs) for the verified matrix.
 
 **4. Feed back.** `--out FILE` writes the `dafjev.bayesnet-posteriors/1`
 sidecar (evidence + marginals) — the downstream seam: the posteriors feed

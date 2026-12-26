@@ -1,17 +1,20 @@
 #!/usr/bin/env python3
 """Tests for gnn.rxinfer_bridge - the daf-jev GraphSpec <-> RxInfer.jl bridge.
 
-Covers: GraphSpec JSON load/validation matrix, JSON round-trip losslessness,
-the minimal .gnn markdown subset parser (round-trip + rejection cases), and
-the deterministic RxInfer.jl emitter (golden == the committed example file),
-and the downstream marginal round-trip (printed block -> gnn.marginals/1
-JSON). NO network, NO Julia required to run this file.
+Covers GraphSpec validation and round-trips, the deterministic RxInfer.jl
+emitter, and downstream marginal parsing. The native CLI tests use the
+shared Julia toolchain marker and the committed RxInfer environment.
 """
 
 from __future__ import annotations
 
 import copy
 import json
+import math
+import os
+import shutil
+import subprocess
+from itertools import product
 from pathlib import Path
 
 import pytest
@@ -682,7 +685,284 @@ def test_emit_structure_and_learning_markers():
 
 
 # ---------------------------------------------------------------------------
-# 4. Downstream round-trip (printed marginals -> gnn.marginals/1 JSON)
+# 4. Native Asia CLI (exact inference, rejection, and variational learning)
+# ---------------------------------------------------------------------------
+
+
+def _enumerate_posteriors(
+    spec: GraphSpec, evidence: dict[str, str]
+) -> dict[str, dict[str, float]]:
+    """Sum joint masses from labelled CPT rows, without emitter tensors."""
+    states = {var.key: var.states for var in spec.variables}
+    masses = {key: dict.fromkeys(labels, 0.0) for key, labels in states.items()}
+    total = 0.0
+    for labels in product(*states.values()):
+        assignment = dict(zip(states, labels, strict=True))
+        if any(assignment[key] != label for key, label in evidence.items()):
+            continue
+        mass = math.prod(
+            next(
+                probs[states[key].index(label)]
+                for parents, probs in spec.cpts[key].rows
+                if all(assignment[p] == s for p, s in parents.items())
+            )
+            for key, label in assignment.items()
+        )
+        total += mass
+        for key, label in assignment.items():
+            masses[key][label] += mass
+
+    assert total > 0, f"Asia evidence {evidence!r} has zero mass"
+    return {
+        key: {label: mass / total for label, mass in row.items()}
+        for key, row in masses.items()
+    }
+
+
+@pytest.fixture
+def native_rxinfer_julia() -> str:
+    julia = shutil.which("julia")
+    assert julia is not None, "Julia disappeared after the toolchain probe"
+    return julia
+
+
+def _run_native_asia(
+    julia: str,
+    tmp_path: Path,
+    spec: GraphSpec,
+    evidence: dict[str, str],
+    *flags: str,
+) -> tuple[subprocess.CompletedProcess[str], Path]:
+    project = ROOT / "src" / "gnn" / "execute" / "rxinfer"
+    script = tmp_path / "asia_model.jl"
+    script.write_text(emit_rxinfer_jl(spec, model_name="asia_model"), encoding="utf-8")
+    graphspec = tmp_path / "asia_graphspec.json"
+    graphspec.write_text(json.dumps(spec.to_json()), encoding="utf-8")
+    sidecar_path = tmp_path / "asia-posteriors.json"
+    evidence_args = [
+        arg
+        for key, label in evidence.items()
+        for arg in ("--evidence", f"{key}={label}")
+    ]
+    completed = subprocess.run(
+        [
+            julia,
+            "--startup-file=no",
+            "--history-file=no",
+            f"--project={project}",
+            str(script),
+            str(graphspec),
+            *flags,
+            *evidence_args,
+            "--out",
+            str(sidecar_path),
+        ],
+        cwd=tmp_path,
+        env={**os.environ, "JULIA_LOAD_PATH": f"@{os.pathsep}@stdlib"},
+        capture_output=True,
+        text=True,
+        timeout=240,
+    )
+    (tmp_path / "asia-stdout.log").write_text(completed.stdout, encoding="utf-8")
+    (tmp_path / "asia-stderr.log").write_text(completed.stderr, encoding="utf-8")
+    return completed, sidecar_path
+
+
+def _read_native_posteriors(
+    completed: subprocess.CompletedProcess[str],
+    sidecar_path: Path,
+    spec: GraphSpec,
+    evidence: dict[str, str],
+) -> dict[str, dict[str, float]]:
+    assert completed.returncode == 0, (
+        f"Asia CLI failed (exit {completed.returncode}): {completed.args!r}\n"
+        "Instantiate the committed RxInfer project before running these tests.\n"
+        f"stdout:\n{completed.stdout}\nstderr:\n{completed.stderr}"
+    )
+    assert sidecar_path.is_file(), completed.stdout + completed.stderr
+    sidecar = json.loads(sidecar_path.read_text(encoding="utf-8"))
+    assert set(sidecar) == {"format", "evidence", "posteriors"}
+    assert sidecar["format"] == "dafjev.bayesnet-posteriors/1"
+    assert sidecar["evidence"] == evidence
+
+    posteriors: dict[str, dict[str, float]] = sidecar["posteriors"]
+    assert posteriors.keys() == {var.key for var in spec.variables}
+    for var in spec.variables:
+        row = posteriors[var.key]
+        assert row.keys() == set(var.states)
+        for label, probability in row.items():
+            context = f"P({var.key}={label} | {evidence!r})"
+            assert isinstance(probability, (int, float)), context
+            assert not isinstance(probability, bool), context
+            assert math.isfinite(probability) and 0.0 <= probability <= 1.0, context
+        assert sum(row.values()) == pytest.approx(1.0, rel=0, abs=1e-9), var.key
+    return posteriors
+
+
+@pytest.mark.toolchain
+@pytest.mark.needs_julia
+@pytest.mark.parametrize("evidence", [{}, {"xray": "true"}], ids=["prior", "xray-true"])
+def test_native_rxinfer_asia_oracle(
+    tmp_path: Path, native_rxinfer_julia: str, evidence: dict[str, str]
+) -> None:
+    spec = load_graphspec_file(str(EXAMPLES / "asia_graphspec.json"))
+    completed, sidecar_path = _run_native_asia(
+        native_rxinfer_julia, tmp_path, spec, evidence
+    )
+    posteriors = _read_native_posteriors(completed, sidecar_path, spec, evidence)
+    expected = _enumerate_posteriors(spec, evidence)
+    for key, row in expected.items():
+        assert posteriors[key] == pytest.approx(row, rel=0, abs=1e-9), key
+
+    printed_header = "\n".join(
+        [
+            "Observed evidence:",
+            *(f"  {key} = {label}" for key, label in evidence.items()),
+            "Posteriors (marginal P(key)):",
+            "",
+        ]
+    )
+    assert printed_header in completed.stdout, completed.stdout
+    printed = parse_marginals(completed.stdout)
+    unobserved = [key for key in spec.topological_order() if key not in evidence]
+    assert list(printed) == unobserved
+    for key, row in printed.items():
+        assert list(row) == list(expected[key])
+        # The CLI rounds to six decimal places; the sidecar retains full precision.
+        assert row == pytest.approx(expected[key], rel=0, abs=5e-7 + 1e-12), key
+
+
+@pytest.mark.toolchain
+@pytest.mark.needs_julia
+@pytest.mark.parametrize("observed", [True, False])
+def test_native_rxinfer_asia_preserves_raw_keys(
+    tmp_path: Path, native_rxinfer_julia: str, observed: bool
+) -> None:
+    data = copy.deepcopy(asia_spec_dict)
+    raw_key = "dry-grass"
+    next(var for var in data["variables"] if var["key"] == "asia")["key"] = raw_key
+    for edge in data["edges"]:
+        if edge["parent"] == "asia":
+            edge["parent"] = raw_key
+    prior = data["cpts"].pop("asia")
+    prior["child"] = raw_key
+    data["cpts"][raw_key] = prior
+    tub = data["cpts"]["tub"]
+    tub["parents"] = [raw_key]
+    for row in tub["rows"]:
+        assignment = row["assignment"]
+        assignment[raw_key] = assignment.pop("asia")
+
+    spec = load_graphspec(data)
+    evidence = {raw_key: "true"} if observed else {}
+    completed, sidecar_path = _run_native_asia(
+        native_rxinfer_julia, tmp_path, spec, evidence
+    )
+    posteriors = _read_native_posteriors(completed, sidecar_path, spec, evidence)
+    if observed:
+        assert f"  {raw_key} = true" in completed.stdout
+        assert posteriors[raw_key] == {"false": 0.0, "true": 1.0}
+        assert posteriors["tub"] == pytest.approx({"false": 0.95, "true": 0.05})
+    else:
+        assert parse_marginals(completed.stdout)[raw_key] == pytest.approx(
+            posteriors[raw_key], rel=0, abs=5e-7
+        )
+
+
+@pytest.mark.toolchain
+@pytest.mark.needs_julia
+def test_native_rxinfer_asia_child_updates_parent(
+    tmp_path: Path, native_rxinfer_julia: str
+) -> None:
+    data = copy.deepcopy(asia_spec_dict)
+    keys = {"asia", "tub"}
+    data["variables"] = [v for v in data["variables"] if v["key"] in keys]
+    data["edges"] = [{"parent": "asia", "child": "tub"}]
+    data["cpts"] = {k: data["cpts"][k] for k in keys}
+    spec = load_graphspec(data)
+    evidence = {"tub": "true"}
+    completed, sidecar_path = _run_native_asia(
+        native_rxinfer_julia, tmp_path, spec, evidence
+    )
+    posteriors = _read_native_posteriors(completed, sidecar_path, spec, evidence)
+    expected = 0.01 * 0.05 / (0.01 * 0.05 + 0.99 * 0.01)
+    assert posteriors["asia"]["true"] == pytest.approx(expected, abs=1e-9, rel=0)
+
+
+@pytest.mark.toolchain
+@pytest.mark.needs_julia
+def test_native_rxinfer_asia_rejects_underflow(
+    tmp_path: Path, native_rxinfer_julia: str
+) -> None:
+    data = copy.deepcopy(asia_spec_dict)
+    data["cpts"]["asia"]["rows"][0]["probabilities"] = [0.25, 0.75]
+    # tub=true has positive CPT support, but some positive joint masses underflow.
+    for row in data["cpts"]["tub"]["rows"]:
+        row["probabilities"] = [1.0, 5e-324]
+    spec = load_graphspec(data)
+    completed, sidecar_path = _run_native_asia(
+        native_rxinfer_julia, tmp_path, spec, {"tub": "true"}
+    )
+    diagnostic = completed.stdout + completed.stderr
+    assert completed.returncode != 0, diagnostic
+    assert "positive joint" in diagnostic.lower(), diagnostic
+    assert not sidecar_path.exists(), diagnostic
+
+
+@pytest.mark.toolchain
+@pytest.mark.needs_julia
+def test_native_rxinfer_asia_learning_sidecar(
+    tmp_path: Path, native_rxinfer_julia: str
+) -> None:
+    spec = load_graphspec_file(str(EXAMPLES / "asia_graphspec.json"))
+    evidence = {"xray": "true"}
+    completed, sidecar_path = _run_native_asia(
+        native_rxinfer_julia, tmp_path, spec, evidence, "--learn"
+    )
+    posteriors = _read_native_posteriors(completed, sidecar_path, spec, evidence)
+    assert "Learning inference completed" in completed.stdout
+    assert "Final variational free energy:" not in completed.stdout
+    assert posteriors["xray"] == {"false": 0.0, "true": 1.0}
+
+
+@pytest.mark.toolchain
+@pytest.mark.needs_julia
+def test_native_rxinfer_asia_root_only_learning(
+    tmp_path: Path, native_rxinfer_julia: str
+) -> None:
+    data = copy.deepcopy(asia_spec_dict)
+    data["variables"] = [v for v in data["variables"] if v["key"] == "asia"]
+    data["edges"] = []
+    data["cpts"] = {"asia": data["cpts"]["asia"]}
+    spec = load_graphspec(data)
+    evidence = {"asia": "true"}
+    completed, sidecar_path = _run_native_asia(
+        native_rxinfer_julia, tmp_path, spec, evidence, "--learn"
+    )
+    posteriors = _read_native_posteriors(completed, sidecar_path, spec, evidence)
+    assert posteriors["asia"] == {"false": 0.0, "true": 1.0}
+    score = completed.stdout.partition("Final variational free energy:")[2]
+    assert score and math.isfinite(float(score.splitlines()[0])), completed.stdout
+
+
+@pytest.mark.toolchain
+@pytest.mark.needs_julia
+def test_native_rxinfer_asia_complete_learning_score(
+    tmp_path: Path, native_rxinfer_julia: str
+) -> None:
+    spec = load_graphspec_file(str(EXAMPLES / "asia_graphspec.json"))
+    evidence = {var.key: "false" for var in spec.variables}
+    completed, sidecar_path = _run_native_asia(
+        native_rxinfer_julia, tmp_path, spec, evidence, "--learn"
+    )
+    posteriors = _read_native_posteriors(completed, sidecar_path, spec, evidence)
+    assert all(row == {"false": 1.0, "true": 0.0} for row in posteriors.values())
+    score = completed.stdout.partition("Final variational free energy:")[2]
+    assert score and math.isfinite(float(score.splitlines()[0])), completed.stdout
+
+
+# ---------------------------------------------------------------------------
+# 5. Downstream round-trip (printed marginals -> gnn.marginals/1 JSON)
 # ---------------------------------------------------------------------------
 
 

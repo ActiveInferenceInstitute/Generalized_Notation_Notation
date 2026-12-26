@@ -125,10 +125,9 @@ ModuleNotFoundError: No module named 'flax'
 
 **Used in**: Step 12 (Execute) - RxInfer execution
 
-**Installation**: RxInfer 6.1.0 and all Julia dependencies are pinned by the
-committed environment under `src/gnn/execute/rxinfer/` (`Project.toml` +
-`Manifest.toml`). Install by activating + instantiating that environment — there
-is no runtime `Pkg.add`:
+**Installation**: The [committed environment](../../src/gnn/execute/rxinfer/Manifest.toml)
+locks RxInfer 6.4.0 with GraphPPL 5 and ReactiveMP 7.2. Instantiate it with
+Julia 1.13.5; there is no runtime `Pkg.add`:
 
 ```bash
 julia --startup-file=no --project=src/gnn/execute/rxinfer -e 'using Pkg; Pkg.instantiate()'
@@ -136,7 +135,7 @@ julia --startup-file=no --project=src/gnn/execute/rxinfer -e 'using Pkg; Pkg.ins
 
 The runner invokes `julia --startup-file=no --project=src/gnn/execute/rxinfer <script>`.
 
-**Prerequisites**: Julia must be installed (`julia --version`)
+**Prerequisites**: Put Julia 1.13.5 on `PATH` (`julia --version`).
 
 **Error if missing**:
 
@@ -149,8 +148,7 @@ Run `julia --startup-file=no --project=src/gnn/execute/rxinfer -e 'using Pkg; Pk
 
 - ✅ Pipeline continues successfully
 - ✅ RxInfer code rendering still works
-- ⚠️ RxInfer simulations fail to execute
-- Result: Python core backends run; Julia backends (RxInfer.jl, ActiveInference.jl) are skipped without Julia
+- RxInfer simulations are skipped if the Julia runtime or required packages are missing.
 
 **When to install**:
 

@@ -13,6 +13,9 @@ from .graphspec import (
 logger = logging.getLogger(__name__)
 
 
+_JOINT_STATE_LIMIT: Final[int] = 65_536
+_JOINT_EMISSION_LIMIT: Final[int] = 1_048_576
+
 _JULIA_RESERVED: Final[frozenset[str]] = frozenset(
     {
         "abstract",
@@ -70,21 +73,133 @@ def _julia_ident(key: str, taken: set[str], context: str) -> str:
     return ident
 
 
+def _has_undirected_cycle(parent_map: dict[str, tuple[str, ...]]) -> bool:
+    """Detect an undirected cycle by joining the components of each edge."""
+    root = {key: key for key in parent_map}
+
+    def representative(key: str) -> str:
+        while key != root[key]:
+            root[key] = root[root[key]]
+            key = root[key]
+        return key
+
+    for child, parents in parent_map.items():
+        for parent in parents:
+            left, right = representative(parent), representative(child)
+            if left == right:
+                return True
+            root[right] = left
+    return False
+
+
+def _joint_runner(
+    model_name: str, order: tuple[str, ...], parent_map: dict[str, tuple[str, ...]]
+) -> list[str]:
+    """Emit prior construction, native conditioning, and joint marginalization."""
+    axes = {key: axis for axis, key in enumerate(order, start=1)}
+    variables = f"{model_name.upper()}_VARS"
+    emission_args = ", ".join(
+        f"_gnn_emission_{i} = emissions[{i}]" for i in axes.values()
+    )
+    lines = [
+        "function _joint_size(dims)",
+        "    n_joint = 1",
+        "    for n in dims",
+        f'        n_joint <= {_JOINT_STATE_LIMIT} ÷ n || error("Joint state limit exceeded ({_JOINT_STATE_LIMIT})")',
+        "        n_joint *= n",
+        "    end",
+        f'    n_joint <= {_JOINT_EMISSION_LIMIT} ÷ sum(dims) || error("Joint emission entry limit exceeded ({_JOINT_EMISSION_LIMIT})")',
+        "    return n_joint",
+        "end",
+        "",
+        f"function _{model_name}_infer_joint(states, tensors, evidence)",
+        f"    dims = Tuple(length(states[key]) for key in {variables})",
+        "    n_joint = _joint_size(dims)",
+        "    # GraphSpec Cartesian order: first axis slowest.",
+        "    assignments = CartesianIndices(reverse(dims))",
+        f"    cpts = Tuple(tensors[key] for key in {variables})",
+        "    observed = [i => findfirst(==(1.0), evidence[key])",
+        f"                for (i, key) in enumerate({variables}) if evidence[key] !== missing]",
+        "    prior = Vector{Float64}(undef, n_joint)",
+        "    supported = falses(n_joint)",
+        "    evidence_mass = 0.0",
+        "    for (j, assignment) in enumerate(assignments)",
+        "        state = reverse(Tuple(assignment))",
+        "        # Each CPT is indexed as (child, declared parent 1, parent 2, ...).",
+        "        factors = (",
+    ]
+    for axis, key in enumerate(order, start=1):
+        indices = ", ".join(f"state[{axes[k]}]" for k in (key, *parent_map[key]))
+        lines.append(f"            cpts[{axis}][{indices}],")
+    lines.extend(
+        [
+            "        )",
+            "        # A product rounded to zero is not a structural zero.",
+            "        mass = prod(factors)",
+            "        if mass < floatmin(Float64) && all(>(0), factors)",
+            '            error("Cannot represent positive joint probability at state $j with Float64 precision")',
+            "        end",
+            "        prior[j] = mass",
+            "        # Check support without conditioning or altering the prior.",
+            "        if mass > 0.0 && all(pair -> state[first(pair)] == last(pair), observed)",
+            "            supported[j] = true",
+            "            evidence_mass += mass",
+            "        end",
+            "    end",
+            '    isfinite(evidence_mass) && evidence_mass > 0.0 || error("Evidence has zero or non-finite probability mass")',
+            "    total = sum(prior)",
+            '    isfinite(total) && total > 0.0 || error("Joint prior has zero or non-finite probability mass")',
+            "    prior ./= total",
+            "",
+            "    # Each column maps its joint state to the observation on that axis.",
+            "    emissions = [zeros(Float64, n, n_joint) for n in dims]",
+            "    for (j, assignment) in enumerate(assignments)",
+            "        state = reverse(Tuple(assignment))",
+            "        for i in eachindex(emissions)",
+            "            emissions[i][state[i], j] = 1.0",
+            "        end",
+            "    end",
+            "    predict = Dict{Symbol,Any}(Symbol(:e_, k) => KeepLast() for (k, v) in evidence if v === missing)",
+            "    data = Dict{Symbol,Any}(Symbol(:e_, k) => v for (k, v) in evidence if v !== missing)",
+            f"    result = infer(model = {model_name}(_gnn_prior = prior, {emission_args}),",
+            "                   data = data, predictvars = predict, returnvars = Dict(:_gnn_joint => KeepLast()))",
+            "    weights = probvec(result.posteriors[:_gnn_joint])",
+            "    all(p -> isfinite(p) && p >= 0.0, weights) && isapprox(sum(weights), 1.0) ||",
+            '        error("Native joint posterior is not a finite probability distribution")',
+            "    # DiscreteTransition floors zero messages. Restore the exact support",
+            "    # of deterministic CPTs and observations, not a probability cutoff.",
+            "    retained = sum(weights[j] for j in eachindex(weights) if supported[j])",
+            '    retained > 0 || error("Native posterior has no mass on the evidence support")',
+            "    marginals = [zeros(Float64, n) for n in dims]",
+            "    for (j, assignment) in enumerate(assignments)",
+            "        supported[j] || continue",
+            "        probability = weights[j] / retained",
+            "        isapprox(probability, prior[j] / (evidence_mass / total); rtol=1e-9, atol=0) ||",
+            '            error("Native inference distorted a positive joint probability at state $j")',
+            "        state = reverse(Tuple(assignment))",
+            "        for i in eachindex(marginals)",
+            "            marginals[i][state[i]] += probability",
+            "        end",
+            "    end",
+            f"    posteriors = Dict(key => Categorical(p) for (key, p) in zip({variables}, marginals))",
+            "    predictions = Dict(Symbol(:e_, k) => posteriors[k] for (k, v) in evidence if v === missing)",
+            "    return (; posteriors, predictions)",
+            "end",
+            "",
+        ]
+    )
+    return lines
+
+
 def emit_rxinfer_jl(spec: GraphSpec, model_name: str = "gnn_bayesnet") -> str:
     """Emit a standalone deterministic RxInfer.jl script for ``spec``.
 
-    The script contains one ``@model`` function with one
-    ``Categorical``/``DiscreteTransition`` factor per CPT (Dirichlet
-    priors in a learning variant), a fail-closed GraphSpec loader,
-    evidence conditioning via per-variable observation interfaces
-    (``e_<key> ~ DiscreteTransition(<key>, EYE_<key>)``): every latent stays
-    free (its marginal is returned); observed ``e_<key>`` interfaces are
-    clamped through ``data`` with a one-hot, unobserved ones are supplied as
-    ``predictvars``/``missing`` (GraphPPL requires each ``@model`` argument
-    to be supplied exactly once),
-    marginal printing in topological order, and an optional posteriors sidecar
-    (``--out``). Identical GraphSpec input produces byte-identical output;
-    the smoke run in ``examples/rxinfer/README.md`` records the real result.
+    Fixed-CPT inference uses one factor per CPT on polytrees and a joint
+    categorical factorization for DAGs with undirected cycles. Both use the
+    per-variable observation interfaces: observed ``e_<key>`` arguments are
+    one-hot data, and unobserved ones are requested via ``predictvars``.
+    The separate learning model retains its Dirichlet priors. Marginals are
+    printed in topological order and optionally written to a sidecar (``--out``).
     """
     if not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", model_name):
         raise ValueError(
@@ -94,14 +209,49 @@ def emit_rxinfer_jl(spec: GraphSpec, model_name: str = "gnn_bayesnet") -> str:
     order = spec.topological_order()
     states_map = spec._states_map()
     parent_map = {key: spec.parents_of(key) for key in order}
+    joint = _has_undirected_cycle(parent_map)
+    if joint:
+        n_joint = 1
+        n_rows = 0
+        for states in states_map.values():
+            n_joint *= len(states)
+            if n_joint > _JOINT_STATE_LIMIT:
+                raise ValueError(f"Joint state limit exceeded ({_JOINT_STATE_LIMIT})")
+            n_rows += len(states)
+        if n_joint * n_rows > _JOINT_EMISSION_LIMIT:
+            raise ValueError(
+                f"Joint emission entry limit exceeded ({_JOINT_EMISSION_LIMIT})"
+            )
 
     idents: dict[str, str] = {}
     taken: set[str] = set()
     for var in spec.variables:
         idents[var.key] = _julia_ident(var.key, taken, "variable keys")
-    model_ident_taken: set[str] = set()
-    for key in order:
-        _julia_ident(key, model_ident_taken, "model variables")
+    raw_parent_keys = any(
+        p != idents[p] for parents in parent_map.values() for p in parents
+    )
+
+    arg_names = [("A_" if parent_map[k] else "p_") + idents[k] for k in order]
+    e_names = [f"e_{idents[key]}" for key in order]
+    learn_args = [f"alpha_{arg}" for arg in arg_names]
+    occupied = {
+        "Categorical",
+        "Dirichlet",
+        "DirichletCollection",
+        "DiscreteTransition",
+        "fill",
+        "q",
+        *arg_names,
+        *e_names,
+        *learn_args,
+        *(f"EYE_{ident}" for ident in idents.values()),
+        *(f"uniform_{ident}" for ident in idents.values()),
+    }
+    # Generated local names start with "_"; no sanitized key can start with it.
+    latents = {
+        k: f"_gnn_latent_{ident}" if ident in occupied else ident
+        for k, ident in idents.items()
+    }
 
     lines: list[str] = []
     lines.append("#!/usr/bin/env julia")
@@ -164,7 +314,8 @@ def emit_rxinfer_jl(spec: GraphSpec, model_name: str = "gnn_bayesnet") -> str:
             f"[Float64(i == j) for i in 1:{n_states}, j in 1:{n_states}]"
         )
     raw_to_ident = ", ".join(
-        f":{raw} => :{ident}" for raw, ident in sorted(idents.items())
+        f":{raw} => :{ident}" if raw == ident else f'Symbol("{raw}") => :{ident}'
+        for raw, ident in sorted(idents.items())
     )
     lines.append(f"const RAW_TO_IDENT = Dict{{Symbol,Symbol}}({raw_to_ident})")
     lines.append(
@@ -225,6 +376,8 @@ def emit_rxinfer_jl(spec: GraphSpec, model_name: str = "gnn_bayesnet") -> str:
     lines.append(
         '    cpts isa AbstractDict || error("GraphSpec cpts: must be an object keyed by child")'
     )
+    if joint:
+        lines.append("    _joint_size(map(length, values(states)))")
     lines.append("    tensors = Dict{Symbol,Any}()")
     lines.append("    for child in " + model_name.upper() + "_VARS")
     lines.append("        parents = CHILD_PARENTS[child]")
@@ -233,9 +386,15 @@ def emit_rxinfer_jl(spec: GraphSpec, model_name: str = "gnn_bayesnet") -> str:
         '        cpt === nothing && error("GraphSpec cpts: missing CPT for $child")'
     )
     lines.append('        declared = Symbol.(String.(get(cpt, "parents", [])))')
-    lines.append(
-        '        Tuple(declared) == Tuple(parents) || error("GraphSpec cpts[$child]: parents must be $(parents), got $(declared)")'
-    )
+    if raw_parent_keys:
+        lines.append("        raw_parents = [IDENT_TO_RAW[p] for p in parents]")
+        lines.append(
+            '        declared == raw_parents || error("GraphSpec cpts[$child]: parents must be $(raw_parents), got $(declared)")'
+        )
+    else:
+        lines.append(
+            '        Tuple(declared) == Tuple(parents) || error("GraphSpec cpts[$child]: parents must be $(parents), got $(declared)")'
+        )
     lines.append('        rows = get(cpt, "rows", nothing)')
     lines.append(
         '        rows isa AbstractVector || error("GraphSpec cpts[$child]: rows must be a list")'
@@ -267,7 +426,10 @@ def emit_rxinfer_jl(spec: GraphSpec, model_name: str = "gnn_bayesnet") -> str:
     )
     lines.append("                idx = Int[]")
     lines.append("                for p in parents")
-    lines.append("                    label = String(assignment[String(p)])")
+    parent_key = "IDENT_TO_RAW[p]" if raw_parent_keys else "p"
+    lines.append(
+        f"                    label = String(assignment[String({parent_key})])"
+    )
     lines.append("                    i = findfirst(==(label), states[p])")
     lines.append(
         '                    i === nothing && error("GraphSpec cpts[$child]: unknown state $label for parent $p")'
@@ -301,37 +463,37 @@ def emit_rxinfer_jl(spec: GraphSpec, model_name: str = "gnn_bayesnet") -> str:
     lines.append("")
 
     # --- main @model -----------------------------------------------------
-    arg_names = []
-    for key in order:
-        arg_names.append(("p_" if not parent_map[key] else "A_") + idents[key])
-    e_names = [f"e_{idents[key]}" for key in order]
-    lines.append(
-        "@model function " + model_name + "(" + ", ".join(arg_names + e_names) + ")"
-    )
-    for key in order:
-        if parent_map[key]:
-            cpt_parents = parent_map[key]
-            t_args = ", ".join(
-                [idents[cpt_parents[0]], f"A_{idents[key]}"]
-                + [idents[p] for p in cpt_parents[1:]]
-            )
-            lines.append(f"    {idents[key]} ~ DiscreteTransition({t_args})")
-        else:
-            lines.append(f"    {idents[key]} ~ Categorical(p_{idents[key]})")
-    for key in order:
+    if joint:
+        emission_names = [f"_gnn_emission_{i}" for i in range(1, len(order) + 1)]
+        joint_args = ", ".join(["_gnn_prior", *emission_names, *e_names])
+        lines.append("# Exact fixed-CPT inference for a DAG with undirected cycles.")
+        lines.append(f"@model function {model_name}({joint_args})")
+        lines.append("    _gnn_joint ~ Categorical(_gnn_prior)")
+        for e_name, emission in zip(e_names, emission_names):
+            lines.append(f"    {e_name} ~ DiscreteTransition(_gnn_joint, {emission})")
+    else:
         lines.append(
-            f"    e_{idents[key]} ~ DiscreteTransition({idents[key]}, EYE_{idents[key]})"
+            "@model function " + model_name + "(" + ", ".join(arg_names + e_names) + ")"
         )
+        for key in order:
+            cpt_parents = parent_map[key]
+            if cpt_parents:
+                t_args = ", ".join(
+                    [latents[cpt_parents[0]], f"A_{idents[key]}"]
+                    + [latents[p] for p in cpt_parents[1:]]
+                )
+                lines.append(f"    {latents[key]} ~ DiscreteTransition({t_args})")
+            else:
+                lines.append(f"    {latents[key]} ~ Categorical(p_{idents[key]})")
+        for key in order:
+            lines.append(
+                f"    e_{idents[key]} ~ DiscreteTransition({latents[key]}, EYE_{idents[key]})"
+            )
     lines.append("end")
     lines.append("")
 
     # --- learning variant (Dirichlet priors) ------------------------------
     parented = [key for key in order if parent_map[key]]
-    learn_args = []
-    for key in order:
-        learn_args.append(
-            ("alpha_p_" if not parent_map[key] else "alpha_A_") + idents[key]
-        )
     lines.append("# --- Learning variant (Dirichlet priors for CPT learning) ---")
     lines.append(
         "# Replace fixed data-arg probabilities with latent Dirichlet priors so"
@@ -345,70 +507,51 @@ def emit_rxinfer_jl(spec: GraphSpec, model_name: str = "gnn_bayesnet") -> str:
     lines.append(
         "# Dirichlets along the FIRST dimension, matching A[child, p1, p2, ...])."
     )
-    learn_e_args = [f"e_{idents[key]}" for key in order]
     lines.append(
         "@model function "
         + model_name
         + "_learning("
-        + ", ".join(learn_args + learn_e_args)
+        + ", ".join(learn_args + e_names)
         + ")"
     )
     for key in order:
         if parent_map[key]:
             cpt_parents = parent_map[key]
             t_args = ", ".join(
-                [idents[cpt_parents[0]], f"A_{idents[key]}"]
-                + [idents[p] for p in cpt_parents[1:]]
+                [latents[cpt_parents[0]], f"A_{idents[key]}"]
+                + [latents[p] for p in cpt_parents[1:]]
             )
             lines.append(
                 f"    A_{idents[key]} ~ DirichletCollection(alpha_A_{idents[key]})"
             )
-            lines.append(f"    {idents[key]} ~ DiscreteTransition({t_args})")
+            lines.append(f"    {latents[key]} ~ DiscreteTransition({t_args})")
         else:
             lines.append(f"    p_{idents[key]} ~ Dirichlet(alpha_p_{idents[key]})")
-            lines.append(f"    {idents[key]} ~ Categorical(p_{idents[key]})")
+            lines.append(f"    {latents[key]} ~ Categorical(p_{idents[key]})")
     for key in order:
         lines.append(
-            f"    e_{idents[key]} ~ DiscreteTransition({idents[key]}, EYE_{idents[key]})"
+            f"    e_{idents[key]} ~ DiscreteTransition({latents[key]}, EYE_{idents[key]})"
         )
     lines.append("end")
     lines.append("")
-    if parented:
-        lines.append("@constraints function " + model_name + "_learning_constraints()")
-        for key in parented:
-            lines.append(
-                f"    q({idents[key]}, A_{idents[key]}) = q({idents[key]})q(A_{idents[key]})"
-            )
-        lines.append("end")
-        lines.append("")
-        init_args = []
-        for key in parented:
-            init_args.append(f"alpha_A_{idents[key]}")
-        for key in order:
-            init_args.append(f"uniform_{idents[key]}")
+    # Even a graph of independent roots has a mean-field feedback loop
+    # between each latent Dirichlet prior and its categorical variable.
+    init_args = [f"alpha_A_{idents[key]}" for key in parented]
+    init_args.extend(f"uniform_{idents[key]}" for key in order)
+    lines.append(
+        f"@initialization function {model_name}_learning_init({', '.join(init_args)})"
+    )
+    for key in parented:
         lines.append(
-            "@initialization function "
-            + model_name
-            + "_learning_init("
-            + ", ".join(init_args)
-            + ")"
+            f"    q(A_{idents[key]}) = DirichletCollection(alpha_A_{idents[key]})"
         )
-        for key in parented:
-            lines.append(
-                f"    q(A_{idents[key]}) = DirichletCollection(alpha_A_{idents[key]})"
-            )
-        for key in order:
-            lines.append(f"    q({idents[key]}) = Categorical(uniform_{idents[key]})")
-        lines.append("end")
-        lines.append("")
+    for key in order:
+        lines.append(f"    q({latents[key]}) = Categorical(uniform_{idents[key]})")
+    lines.append("end")
+    lines.append("")
 
-    lines.append("@initialization function " + model_name + "_init()")
-    for key in order:
-        n = len(spec._states_map()[key])
-        lines.append(f"    q({idents[key]}) = Categorical(fill(1.0 / {n}, {n}))")
-        lines.append(f"    q(e_{idents[key]}) = Categorical(fill(1.0 / {n}, {n}))")
-    lines.append("end")
-    lines.append("")
+    if joint:
+        lines.extend(_joint_runner(model_name, order, parent_map))
     # --- args, evidence, main --------------------------------------------
     lines.append("function parse_args(argv::Vector{String})")
     lines.append(
@@ -497,32 +640,48 @@ def emit_rxinfer_jl(spec: GraphSpec, model_name: str = "gnn_bayesnet") -> str:
     lines.append("end")
     lines.append("")
 
-    model_kwargs = ", ".join(
-        f"{arg} = tensors[:{idents[key]}]" for arg, key in zip(arg_names, order)
+    latent_returns = (
+        ", ".join(
+            f":{k} => result.posteriors[:{latents[key]}]" for key, k in idents.items()
+        )
+        if latents != idents
+        else None
     )
     lines.append("function _run_inference(states, tensors, evidence::Dict{Symbol,Any})")
-    lines.append(
-        "    predict = Dict{Symbol,Any}("
-        "Symbol(:e_, k) => KeepLast() for (k, v) in evidence if v === missing)"
-    )
-    lines.append(
-        f"    result = infer(model = {model_name}({model_kwargs}), data = Dict{{Symbol,Any}}(Symbol(:e_, k) => v for (k, v) in evidence if v !== missing), predictvars = predict, initialization = {model_name}_init())"
-    )
+    if joint:
+        lines.append(
+            f"    result = _{model_name}_infer_joint(states, tensors, evidence)"
+        )
+    else:
+        model_kwargs = ", ".join(
+            f"{arg} = tensors[:{idents[key]}]" for arg, key in zip(arg_names, order)
+        )
+        # Seeding the observed interfaces can mask child-to-parent messages.
+        # A polytree has no loop to break: let RxInfer schedule exact messages.
+        lines.append(
+            f"    result = infer(model = {model_name}({model_kwargs}), "
+            "data = Dict{Symbol,Any}(Symbol(:e_, k) => v for (k, v) in evidence), "
+            "returnvars = KeepLast())"
+        )
+        if latent_returns is not None:
+            lines.append(
+                f"    result = (posteriors = Dict({latent_returns}), predictions = result.predictions)"
+            )
     lines.append('    println("Observed evidence:")')
     lines.append("    for key in " + model_name.upper() + "_VARS")
     lines.append("        evidence[key] === missing && continue")
     lines.append(
-        '        println("  $(key) = $(states[key][findfirst(==(1.0), evidence[key])])")'
+        '        println("  $(IDENT_TO_RAW[key]) = $(states[key][findfirst(==(1.0), evidence[key])])")'
     )
     lines.append("    end")
     lines.append('    println("Posteriors (marginal P(key)):")')
     lines.append("    for key in " + model_name.upper() + "_VARS")
     lines.append("        evidence[key] !== missing && continue")
-    lines.append("        probs = result.posteriors[key].p")
+    lines.append("        probs = probvec(result.posteriors[key])")
     lines.append(
         '        rendered = join(["$(states[key][i])=$(round(probs[i]; digits=6))" for i in 1:length(probs)], "  ")'
     )
-    lines.append('        println("  $(key): $(rendered)")')
+    lines.append('        println("  $(IDENT_TO_RAW[key]): $(rendered)")')
     lines.append("    end")
     lines.append("    return result")
     lines.append("end")
@@ -538,33 +697,35 @@ def emit_rxinfer_jl(spec: GraphSpec, model_name: str = "gnn_bayesnet") -> str:
     learn_kwargs = ", ".join(
         f"{arg} = alphas[:{idents[key]}]" for arg, key in zip(learn_args, order)
     )
-    if parented:
-        learn_init_args = ", ".join(
-            [f"alphas[:{idents[key]}]" for key in parented]
-            + [
-                f"fill(1.0 / length(states[:{idents[key]}]), "
-                f"length(states[:{idents[key]}]))"
-                for key in order
-            ]
-        )
-        lines.append(
-            f"    result = infer(model = {model_name}_learning({learn_kwargs}), "
-            "data = Dict{Symbol,Any}(Symbol(:e_, k) => v for (k, v) in evidence), "
-            f"constraints = {model_name}_learning_constraints(), initialization = "
-            f"{model_name}_learning_init({learn_init_args}), iterations = "
-            "LEARNING_ITERATIONS, free_energy = true)"
-        )
-    else:
-        lines.append(
-            f"    result = infer(model = {model_name}_learning({learn_kwargs}), "
-            "data = Dict{Symbol,Any}(Symbol(:e_, k) => v for (k, v) in evidence), "
-            "iterations = LEARNING_ITERATIONS, free_energy = true)"
-        )
+    learn_init_args = ", ".join(
+        [f"alphas[:{idents[key]}]" for key in parented]
+        + [
+            f"fill(1.0 / length(states[:{idents[key]}]), "
+            f"length(states[:{idents[key]}]))"
+            for key in order
+        ]
+    )
+    lines.append("    # RxInfer cannot score Bethe free energy during prediction.")
+    lines.append("    complete = !any(ismissing, values(evidence))")
+    lines.append(
+        f"    result = infer(model = {model_name}_learning({learn_kwargs}), "
+        "data = Dict{Symbol,Any}(Symbol(:e_, k) => v for (k, v) in evidence), "
+        f"constraints = MeanField(), initialization = {model_name}_learning_init({learn_init_args}), "
+        "returnvars = KeepLast(), "
+        "iterations = LEARNING_ITERATIONS, free_energy = complete)"
+    )
     lines.append(
         '    println("Learning inference completed (iterations = $(LEARNING_ITERATIONS)).")'
     )
-    lines.append('    println("Final variational free energy: $(result.free_energy)")')
-    lines.append("    return result")
+    lines.append(
+        '    complete && println("Final variational free energy: $(last(result.free_energy))")'
+    )
+    if latent_returns is not None:
+        lines.append(
+            f"    return (posteriors = Dict({latent_returns}), free_energy = complete ? result.free_energy : nothing)"
+        )
+    else:
+        lines.append("    return result")
     lines.append("end")
     lines.append("")
 
@@ -574,21 +735,16 @@ def emit_rxinfer_jl(spec: GraphSpec, model_name: str = "gnn_bayesnet") -> str:
     lines.append("    doc = Dict{String,Any}()")
     lines.append('    doc["format"] = "dafjev.bayesnet-posteriors/1"')
     lines.append(
-        '    doc["evidence"] = Dict(String(k) => String(states[k][findfirst(==(1.0), v)]) for (k, v) in evidence if v !== missing)'
+        '    doc["evidence"] = Dict(String(IDENT_TO_RAW[k]) => String(states[k][findfirst(==(1.0), v)]) for (k, v) in evidence if v !== missing)'
     )
     lines.append('    doc["posteriors"] = Dict{String,Any}()')
     lines.append("    for key in " + model_name.upper() + "_VARS")
-    lines.append("        if evidence[key] !== missing")
-    lines.append("            onehot = evidence[key]")
     lines.append(
-        '            doc["posteriors"][String(key)] = Dict(String(states[key][i]) => onehot[i] for i in 1:length(onehot))'
+        "        probs = evidence[key] === missing ? probvec(result.posteriors[key]) : evidence[key]"
     )
-    lines.append("        else")
-    lines.append("            probs = result.posteriors[key].p")
     lines.append(
-        '            doc["posteriors"][String(key)] = Dict(String(states[key][i]) => probs[i] for i in 1:length(probs))'
+        '        doc["posteriors"][String(IDENT_TO_RAW[key])] = Dict(label => p for (label, p) in zip(states[key], probs))'
     )
-    lines.append("        end")
     lines.append("    end")
     lines.append('    open(out_path, "w") do io')
     lines.append("        JSON.print(io, doc, 2)")

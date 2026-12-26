@@ -79,6 +79,7 @@ function load_spec(path::AbstractString)
     end
     cpts = get(spec, "cpts", nothing)
     cpts isa AbstractDict || error("GraphSpec cpts: must be an object keyed by child")
+    _joint_size(map(length, values(states)))
     tensors = Dict{Symbol,Any}()
     for child in ASIA_MODEL_VARS
         parents = CHILD_PARENTS[child]
@@ -129,23 +130,17 @@ function _check_row(child::Symbol, probs::AbstractVector{Float64})
     return nothing
 end
 
-@model function asia_model(p_asia, p_smoke, A_tub, A_lung, A_bronc, A_either, A_dysp, A_xray, e_asia, e_smoke, e_tub, e_lung, e_bronc, e_either, e_dysp, e_xray)
-    asia ~ Categorical(p_asia)
-    smoke ~ Categorical(p_smoke)
-    tub ~ DiscreteTransition(asia, A_tub)
-    lung ~ DiscreteTransition(smoke, A_lung)
-    bronc ~ DiscreteTransition(smoke, A_bronc)
-    either ~ DiscreteTransition(lung, A_either, tub)
-    dysp ~ DiscreteTransition(either, A_dysp, bronc)
-    xray ~ DiscreteTransition(either, A_xray)
-    e_asia ~ DiscreteTransition(asia, EYE_asia)
-    e_smoke ~ DiscreteTransition(smoke, EYE_smoke)
-    e_tub ~ DiscreteTransition(tub, EYE_tub)
-    e_lung ~ DiscreteTransition(lung, EYE_lung)
-    e_bronc ~ DiscreteTransition(bronc, EYE_bronc)
-    e_either ~ DiscreteTransition(either, EYE_either)
-    e_dysp ~ DiscreteTransition(dysp, EYE_dysp)
-    e_xray ~ DiscreteTransition(xray, EYE_xray)
+# Exact fixed-CPT inference for a DAG with undirected cycles.
+@model function asia_model(_gnn_prior, _gnn_emission_1, _gnn_emission_2, _gnn_emission_3, _gnn_emission_4, _gnn_emission_5, _gnn_emission_6, _gnn_emission_7, _gnn_emission_8, e_asia, e_smoke, e_tub, e_lung, e_bronc, e_either, e_dysp, e_xray)
+    _gnn_joint ~ Categorical(_gnn_prior)
+    e_asia ~ DiscreteTransition(_gnn_joint, _gnn_emission_1)
+    e_smoke ~ DiscreteTransition(_gnn_joint, _gnn_emission_2)
+    e_tub ~ DiscreteTransition(_gnn_joint, _gnn_emission_3)
+    e_lung ~ DiscreteTransition(_gnn_joint, _gnn_emission_4)
+    e_bronc ~ DiscreteTransition(_gnn_joint, _gnn_emission_5)
+    e_either ~ DiscreteTransition(_gnn_joint, _gnn_emission_6)
+    e_dysp ~ DiscreteTransition(_gnn_joint, _gnn_emission_7)
+    e_xray ~ DiscreteTransition(_gnn_joint, _gnn_emission_8)
 end
 
 # --- Learning variant (Dirichlet priors for CPT learning) ---
@@ -180,15 +175,6 @@ end
     e_xray ~ DiscreteTransition(xray, EYE_xray)
 end
 
-@constraints function asia_model_learning_constraints()
-    q(tub, A_tub) = q(tub)q(A_tub)
-    q(lung, A_lung) = q(lung)q(A_lung)
-    q(bronc, A_bronc) = q(bronc)q(A_bronc)
-    q(either, A_either) = q(either)q(A_either)
-    q(dysp, A_dysp) = q(dysp)q(A_dysp)
-    q(xray, A_xray) = q(xray)q(A_xray)
-end
-
 @initialization function asia_model_learning_init(alpha_A_tub, alpha_A_lung, alpha_A_bronc, alpha_A_either, alpha_A_dysp, alpha_A_xray, uniform_asia, uniform_smoke, uniform_tub, uniform_lung, uniform_bronc, uniform_either, uniform_dysp, uniform_xray)
     q(A_tub) = DirichletCollection(alpha_A_tub)
     q(A_lung) = DirichletCollection(alpha_A_lung)
@@ -206,23 +192,90 @@ end
     q(xray) = Categorical(uniform_xray)
 end
 
-@initialization function asia_model_init()
-    q(asia) = Categorical(fill(1.0 / 2, 2))
-    q(e_asia) = Categorical(fill(1.0 / 2, 2))
-    q(smoke) = Categorical(fill(1.0 / 2, 2))
-    q(e_smoke) = Categorical(fill(1.0 / 2, 2))
-    q(tub) = Categorical(fill(1.0 / 2, 2))
-    q(e_tub) = Categorical(fill(1.0 / 2, 2))
-    q(lung) = Categorical(fill(1.0 / 2, 2))
-    q(e_lung) = Categorical(fill(1.0 / 2, 2))
-    q(bronc) = Categorical(fill(1.0 / 2, 2))
-    q(e_bronc) = Categorical(fill(1.0 / 2, 2))
-    q(either) = Categorical(fill(1.0 / 2, 2))
-    q(e_either) = Categorical(fill(1.0 / 2, 2))
-    q(dysp) = Categorical(fill(1.0 / 2, 2))
-    q(e_dysp) = Categorical(fill(1.0 / 2, 2))
-    q(xray) = Categorical(fill(1.0 / 2, 2))
-    q(e_xray) = Categorical(fill(1.0 / 2, 2))
+function _joint_size(dims)
+    n_joint = 1
+    for n in dims
+        n_joint <= 65536 ÷ n || error("Joint state limit exceeded (65536)")
+        n_joint *= n
+    end
+    n_joint <= 1048576 ÷ sum(dims) || error("Joint emission entry limit exceeded (1048576)")
+    return n_joint
+end
+
+function _asia_model_infer_joint(states, tensors, evidence)
+    dims = Tuple(length(states[key]) for key in ASIA_MODEL_VARS)
+    n_joint = _joint_size(dims)
+    # GraphSpec Cartesian order: first axis slowest.
+    assignments = CartesianIndices(reverse(dims))
+    cpts = Tuple(tensors[key] for key in ASIA_MODEL_VARS)
+    observed = [i => findfirst(==(1.0), evidence[key])
+                for (i, key) in enumerate(ASIA_MODEL_VARS) if evidence[key] !== missing]
+    prior = Vector{Float64}(undef, n_joint)
+    supported = falses(n_joint)
+    evidence_mass = 0.0
+    for (j, assignment) in enumerate(assignments)
+        state = reverse(Tuple(assignment))
+        # Each CPT is indexed as (child, declared parent 1, parent 2, ...).
+        factors = (
+            cpts[1][state[1]],
+            cpts[2][state[2]],
+            cpts[3][state[3], state[1]],
+            cpts[4][state[4], state[2]],
+            cpts[5][state[5], state[2]],
+            cpts[6][state[6], state[4], state[3]],
+            cpts[7][state[7], state[6], state[5]],
+            cpts[8][state[8], state[6]],
+        )
+        # A product rounded to zero is not a structural zero.
+        mass = prod(factors)
+        if mass < floatmin(Float64) && all(>(0), factors)
+            error("Cannot represent positive joint probability at state $j with Float64 precision")
+        end
+        prior[j] = mass
+        # Check support without conditioning or altering the prior.
+        if mass > 0.0 && all(pair -> state[first(pair)] == last(pair), observed)
+            supported[j] = true
+            evidence_mass += mass
+        end
+    end
+    isfinite(evidence_mass) && evidence_mass > 0.0 || error("Evidence has zero or non-finite probability mass")
+    total = sum(prior)
+    isfinite(total) && total > 0.0 || error("Joint prior has zero or non-finite probability mass")
+    prior ./= total
+
+    # Each column maps its joint state to the observation on that axis.
+    emissions = [zeros(Float64, n, n_joint) for n in dims]
+    for (j, assignment) in enumerate(assignments)
+        state = reverse(Tuple(assignment))
+        for i in eachindex(emissions)
+            emissions[i][state[i], j] = 1.0
+        end
+    end
+    predict = Dict{Symbol,Any}(Symbol(:e_, k) => KeepLast() for (k, v) in evidence if v === missing)
+    data = Dict{Symbol,Any}(Symbol(:e_, k) => v for (k, v) in evidence if v !== missing)
+    result = infer(model = asia_model(_gnn_prior = prior, _gnn_emission_1 = emissions[1], _gnn_emission_2 = emissions[2], _gnn_emission_3 = emissions[3], _gnn_emission_4 = emissions[4], _gnn_emission_5 = emissions[5], _gnn_emission_6 = emissions[6], _gnn_emission_7 = emissions[7], _gnn_emission_8 = emissions[8]),
+                   data = data, predictvars = predict, returnvars = Dict(:_gnn_joint => KeepLast()))
+    weights = probvec(result.posteriors[:_gnn_joint])
+    all(p -> isfinite(p) && p >= 0.0, weights) && isapprox(sum(weights), 1.0) ||
+        error("Native joint posterior is not a finite probability distribution")
+    # DiscreteTransition floors zero messages. Restore the exact support
+    # of deterministic CPTs and observations, not a probability cutoff.
+    retained = sum(weights[j] for j in eachindex(weights) if supported[j])
+    retained > 0 || error("Native posterior has no mass on the evidence support")
+    marginals = [zeros(Float64, n) for n in dims]
+    for (j, assignment) in enumerate(assignments)
+        supported[j] || continue
+        probability = weights[j] / retained
+        isapprox(probability, prior[j] / (evidence_mass / total); rtol=1e-9, atol=0) ||
+            error("Native inference distorted a positive joint probability at state $j")
+        state = reverse(Tuple(assignment))
+        for i in eachindex(marginals)
+            marginals[i][state[i]] += probability
+        end
+    end
+    posteriors = Dict(key => Categorical(p) for (key, p) in zip(ASIA_MODEL_VARS, marginals))
+    predictions = Dict(Symbol(:e_, k) => posteriors[k] for (k, v) in evidence if v === missing)
+    return (; posteriors, predictions)
 end
 
 function parse_args(argv::Vector{String})
@@ -291,19 +344,18 @@ function main(argv::Vector{String})
 end
 
 function _run_inference(states, tensors, evidence::Dict{Symbol,Any})
-    predict = Dict{Symbol,Any}(Symbol(:e_, k) => KeepLast() for (k, v) in evidence if v === missing)
-    result = infer(model = asia_model(p_asia = tensors[:asia], p_smoke = tensors[:smoke], A_tub = tensors[:tub], A_lung = tensors[:lung], A_bronc = tensors[:bronc], A_either = tensors[:either], A_dysp = tensors[:dysp], A_xray = tensors[:xray]), data = Dict{Symbol,Any}(Symbol(:e_, k) => v for (k, v) in evidence if v !== missing), predictvars = predict, initialization = asia_model_init())
+    result = _asia_model_infer_joint(states, tensors, evidence)
     println("Observed evidence:")
     for key in ASIA_MODEL_VARS
         evidence[key] === missing && continue
-        println("  $(key) = $(states[key][findfirst(==(1.0), evidence[key])])")
+        println("  $(IDENT_TO_RAW[key]) = $(states[key][findfirst(==(1.0), evidence[key])])")
     end
     println("Posteriors (marginal P(key)):")
     for key in ASIA_MODEL_VARS
         evidence[key] !== missing && continue
-        probs = result.posteriors[key].p
+        probs = probvec(result.posteriors[key])
         rendered = join(["$(states[key][i])=$(round(probs[i]; digits=6))" for i in 1:length(probs)], "  ")
-        println("  $(key): $(rendered)")
+        println("  $(IDENT_TO_RAW[key]): $(rendered)")
     end
     return result
 end
@@ -313,25 +365,22 @@ function _run_learning(states, tensors, evidence::Dict{Symbol,Any})
     for key in ASIA_MODEL_VARS
         alphas[key] = tensors[key] .* LEARNING_PRIOR_SCALE .+ LEARNING_ALPHA_EPS
     end
-    result = infer(model = asia_model_learning(alpha_p_asia = alphas[:asia], alpha_p_smoke = alphas[:smoke], alpha_A_tub = alphas[:tub], alpha_A_lung = alphas[:lung], alpha_A_bronc = alphas[:bronc], alpha_A_either = alphas[:either], alpha_A_dysp = alphas[:dysp], alpha_A_xray = alphas[:xray]), data = Dict{Symbol,Any}(Symbol(:e_, k) => v for (k, v) in evidence), constraints = asia_model_learning_constraints(), initialization = asia_model_learning_init(alphas[:tub], alphas[:lung], alphas[:bronc], alphas[:either], alphas[:dysp], alphas[:xray], fill(1.0 / length(states[:asia]), length(states[:asia])), fill(1.0 / length(states[:smoke]), length(states[:smoke])), fill(1.0 / length(states[:tub]), length(states[:tub])), fill(1.0 / length(states[:lung]), length(states[:lung])), fill(1.0 / length(states[:bronc]), length(states[:bronc])), fill(1.0 / length(states[:either]), length(states[:either])), fill(1.0 / length(states[:dysp]), length(states[:dysp])), fill(1.0 / length(states[:xray]), length(states[:xray]))), iterations = LEARNING_ITERATIONS, free_energy = true)
+    # RxInfer cannot score Bethe free energy during prediction.
+    complete = !any(ismissing, values(evidence))
+    result = infer(model = asia_model_learning(alpha_p_asia = alphas[:asia], alpha_p_smoke = alphas[:smoke], alpha_A_tub = alphas[:tub], alpha_A_lung = alphas[:lung], alpha_A_bronc = alphas[:bronc], alpha_A_either = alphas[:either], alpha_A_dysp = alphas[:dysp], alpha_A_xray = alphas[:xray]), data = Dict{Symbol,Any}(Symbol(:e_, k) => v for (k, v) in evidence), constraints = MeanField(), initialization = asia_model_learning_init(alphas[:tub], alphas[:lung], alphas[:bronc], alphas[:either], alphas[:dysp], alphas[:xray], fill(1.0 / length(states[:asia]), length(states[:asia])), fill(1.0 / length(states[:smoke]), length(states[:smoke])), fill(1.0 / length(states[:tub]), length(states[:tub])), fill(1.0 / length(states[:lung]), length(states[:lung])), fill(1.0 / length(states[:bronc]), length(states[:bronc])), fill(1.0 / length(states[:either]), length(states[:either])), fill(1.0 / length(states[:dysp]), length(states[:dysp])), fill(1.0 / length(states[:xray]), length(states[:xray]))), returnvars = KeepLast(), iterations = LEARNING_ITERATIONS, free_energy = complete)
     println("Learning inference completed (iterations = $(LEARNING_ITERATIONS)).")
-    println("Final variational free energy: $(result.free_energy)")
+    complete && println("Final variational free energy: $(last(result.free_energy))")
     return result
 end
 
 function _write_sidecar(result, states, evidence::Dict{Symbol,Any}, out_path::AbstractString)
     doc = Dict{String,Any}()
     doc["format"] = "dafjev.bayesnet-posteriors/1"
-    doc["evidence"] = Dict(String(k) => String(states[k][findfirst(==(1.0), v)]) for (k, v) in evidence if v !== missing)
+    doc["evidence"] = Dict(String(IDENT_TO_RAW[k]) => String(states[k][findfirst(==(1.0), v)]) for (k, v) in evidence if v !== missing)
     doc["posteriors"] = Dict{String,Any}()
     for key in ASIA_MODEL_VARS
-        if evidence[key] !== missing
-            onehot = evidence[key]
-            doc["posteriors"][String(key)] = Dict(String(states[key][i]) => onehot[i] for i in 1:length(onehot))
-        else
-            probs = result.posteriors[key].p
-            doc["posteriors"][String(key)] = Dict(String(states[key][i]) => probs[i] for i in 1:length(probs))
-        end
+        probs = evidence[key] === missing ? probvec(result.posteriors[key]) : evidence[key]
+        doc["posteriors"][String(IDENT_TO_RAW[key])] = Dict(label => p for (label, p) in zip(states[key], probs))
     end
     open(out_path, "w") do io
         JSON.print(io, doc, 2)

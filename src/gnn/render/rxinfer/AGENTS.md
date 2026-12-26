@@ -58,7 +58,10 @@ render/execute outcomes live in each run's `render_processing_summary.json` and
 
 ## Verification
 
+[Instantiate the committed RxInfer project](../../execute/rxinfer/README.md#environment-setup)
+with Julia 1.13.5 before checking native execution.
+
 ```bash
-julia --startup-file=no -e 'using RxInfer, JSON, Distributions, StatsBase'
+julia --startup-file=no --project=src/gnn/execute/rxinfer -e 'using RxInfer, JSON, Distributions, StatsBase'
 uv run --extra dev python -m pytest tests/pipeline/test_pomdp_gridworld_cross_framework.py -q --tb=short
 ```

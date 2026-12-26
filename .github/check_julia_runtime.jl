@@ -17,8 +17,13 @@ function check_manifests()
         source = read(joinpath(@__DIR__, "..", path), String)
         lock = TOML.parse(source)
         lock["julia_version"] == string(VERSION) || error("Julia version drift in $project")
+        # RxInfer 6.4 no longer brings Pkg, LibCURL or PCRE2 into its
+        # manifests. Still check all four loaded libraries below.
         for mod in (LibCURL_jll, OpenSSL_jll, PCRE2_jll, Zlib_jll)
             name = string(nameof(mod))
+            required = mod in (OpenSSL_jll, Zlib_jll) || project == "src/gnn/execute/activeinference_jl"
+            haskey(lock["deps"], name) == required || error("$name dependency drift in $project")
+            required || continue
             entry = only(lock["deps"][name])
             entry["uuid"] == string(Base.PkgId(mod).uuid) || error("$name identity drift in $project")
             entry["version"] == string(pkgversion(mod)) || error("$name version drift in $project")

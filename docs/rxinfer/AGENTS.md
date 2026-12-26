@@ -11,7 +11,11 @@ This document provides agent scaffolding for the RxInfer.jl Framework documentat
 
 ## Purpose
 
-Documentation for the RxInfer.jl (Bayesian inference) framework integration with GNN. The integration is a genuine `@model` + `infer()` variational message-passing pipeline: `src/gnn/render/rxinfer/rxinfer_renderer.py` emits Julia scripts defining `@model pomdp_model(y, A, B, D, u, T)` with `Categorical` / `DiscreteTransition` nodes, and `src/gnn/execute/rxinfer/` executes them under a committed `Project.toml` + `Manifest.toml` env (RxInfer 6.1.0) via `julia --startup-file=no --project=src/gnn/execute/rxinfer <script>`.
+Documentation for GNN's RxInfer.jl variational message-passing pipeline.
+`src/gnn/render/rxinfer/rxinfer_renderer.py` emits Julia scripts that call
+shared `@model` definitions and `infer()`. The [committed runtime](README.md)
+uses Julia 1.13.5 with RxInfer 6.4.0, GraphPPL 5 and ReactiveMP 7.2. Run scripts
+with `julia --startup-file=no --project=src/gnn/execute/rxinfer <script>`.
 
 ## Documentation Organization
 

@@ -66,18 +66,18 @@ libraries even when `julia --version` agrees. The check covers these four
 libraries only. It cannot establish the identity of all optional artifacts
 or the numerical behaviour of the models.
 
-Instantiate the committed RxInfer project in a fresh depot. Load all
-the modules used by the Step 12 dependency probe before running pytest.
-First compilation of the plotting and model packages can exceed the
-probe's 30-second limit. Keep the project and both lock files unchanged.
+Instantiate the committed RxInfer 6.4.0 project (GraphPPL 5, ReactiveMP 7.2)
+in a fresh depot. Load the modules used by the Step 12 dependency probe
+before running pytest. First compilation can exceed the probe's 30-second
+limit. Keep the project and both lock files unchanged.
 
 ```bash
 JULIA_LOAD_PATH=@stdlib julia --startup-file=no --history-file=no .github/check_julia_runtime.jl
 julia --startup-file=no --project=src/gnn/execute/rxinfer -e 'using Pkg; Pkg.instantiate()'
 julia --startup-file=no --project=src/gnn/execute/rxinfer -e '
-    using RxInfer, JSON, Distributions, StatsBase, Plots, GnnRxInferModels
+    using RxInfer, JSON, Distributions, StatsBase, GnnRxInferModels
     @assert VERSION == v"1.13.5"
-    @assert pkgversion(RxInfer) == v"6.1.0"
+    @assert pkgversion(RxInfer) == v"6.4.0"
 '
 git diff --exit-code HEAD -- uv.lock src/gnn/execute/rxinfer/Project.toml src/gnn/execute/rxinfer/Manifest.toml
 ```

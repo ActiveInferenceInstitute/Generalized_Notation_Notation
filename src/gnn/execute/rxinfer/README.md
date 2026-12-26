@@ -17,7 +17,7 @@ src/gnn/execute/rxinfer/
 ├── rxinfer_results.py         # Result parsing / reporting helpers
 ├── rxinfer_runner.jl          # Diagnostic for unsupported TOML inputs
 ├── setup_environment.jl       # Pkg.activate() + Pkg.instantiate() (no runtime Pkg.add)
-├── Project.toml               # Committed deps (RxInfer 6.1.0)
+├── Project.toml               # Committed project dependencies
 ├── HalfspaceNode.jl           # Checked copy of the course rule for installed tests
 ├── test_models.jl             # Native numerical and diagnostic checks
 ├── Manifest.toml              # Committed lockfile
@@ -84,7 +84,7 @@ julia --startup-file=no --project="$course" "$course/test_model.jl"
 ## Features
 
 - RxInfer.jl integration
-- Julia environment management (committed `Project.toml` + `Manifest.toml` pinning RxInfer 6.1.0)
+- [Locked Julia environment](#environment-setup)
 - Genuine `@model` + `infer()` variational message-passing execution
 - Error handling and recovery
 - Performance monitoring
@@ -110,9 +110,9 @@ Execution produces:
 
 ## Dependencies
 
-- `julia` - Julia runtime (required)
-- `RxInfer.jl` - Julia package (6.1.0, pinned by committed `Project.toml` + `Manifest.toml` in this directory)
-- JSON, Distributions and StatsBase
+- Julia **1.13.5** for the locked runtime; the package compatibility floor is Julia 1.10.
+- RxInfer **6.4.0**, GraphPPL **5** and ReactiveMP **7.2**, resolved in the [manifest](Manifest.toml).
+- JSON, Distributions and StatsBase from the same project.
 
 ## Choose the Julia project
 
@@ -126,11 +126,17 @@ course has its own environment.
 
 ## Environment Setup
 
-Julia environment is reproducible and committed:
-- `Project.toml` + `Manifest.toml` pin RxInfer 6.1.0 and all dependencies
-- `setup_environment.jl` runs `Pkg.activate()` + `Pkg.instantiate()` — **no runtime `Pkg.add`**
-- The runner invokes `julia --startup-file=no --project=src/gnn/execute/rxinfer <script>`
-- Each run records `Random.seed!(seed)` and the script SHA256 in `runtime_metadata` for byte-identical, reproducible execution
+With Julia 1.13.5 on `PATH`, instantiate the committed project from the
+repository root:
+
+```bash
+julia --startup-file=no --project=src/gnn/execute/rxinfer -e 'using Pkg; Pkg.instantiate()'
+```
+
+`setup_environment.jl` also activates and instantiates this project. The runner
+invokes `julia --startup-file=no --project=src/gnn/execute/rxinfer <script>` and
+does not run `Pkg.add`. Run metadata records the seed and script SHA256; keep
+the actual Julia and package versions with any results you intend to compare.
 
 ## Error Handling
 
@@ -163,16 +169,24 @@ refusal. These consumer tests do not execute Julia or establish native inference
 
 ## RxInfer 6 migration and native verification
 
-Julia **1.13.5** generated the [manifest](Manifest.toml) with RxInfer
-**6.1.0** and ReactiveMP **7**. Project compatibility starts at RxInfer
-6.1.0 and Julia 1.10. The [native workflow](../../../../.github/workflows/rxinfer.yml)
-uses Julia **1.13.5**. The [distribution check](../../../../.github/check_julia_runtime.jl)
-compares four manifest identities and queries four loaded libraries before
-the workflow runs native inference. The upstream
+The [RxInfer 6.4.0 release notes](https://github.com/ReactiveBayes/RxInfer.jl/releases/tag/v6.4.0)
+leave `@model` and `infer()` calls unchanged. When inspecting an RxInfer graph,
+use `visualize_model(model | data)` in place of `GraphViz.load` or
+`GraphPlot.gplot`. When custom Julia code catches specific model-construction
+errors, inspect the caught `GraphPPL.ModelError` exception's `cause` field
+for the original error. Code that calls GraphPPL internals should follow the
+[GraphPPL 4-to-5 guide](https://reactivebayes.github.io/GraphPPL.jl/stable/migration_4_to_5/).
+
+For custom rules from RxInfer 5, the
 [v5-to-v6 migration guide](https://docs.rxinfer.com/stable/manuals/migration/v5-to-v6/)
-explains custom node/rule macros, `algorithm` replacing `meta`, and optional node
-packages. GNN's built-in Categorical, DiscreteTransition and Gaussian nodes are
-re-exported by RxInfer; they need no extra rule-package imports.
+covers the node and rule macros, algorithm annotations and optional node
+packages. RxInfer re-exports the categorical, discrete-transition and Gaussian
+nodes used by GNN; those models need no extra rule-package imports.
+
+The [native workflow](../../../../.github/workflows/rxinfer.yml) selects Julia
+1.13.5. Its [distribution check](../../../../.github/check_julia_runtime.jl)
+compares four manifest identities and queries four loaded libraries before
+native inference.
 
 ```bash
 julia --startup-file=no --project=src/gnn/execute/rxinfer src/gnn/execute/rxinfer/test_models.jl
@@ -187,9 +201,8 @@ standalone planner, optional node package or Julia-version combination.
 ## Verify an installed wheel
 
 Start outside the source checkout. Use an ordinary installed wheel in a
-virtual environment and put the Julia executable you intend to test on
-your path. The interpreter below locates the package through its installed
-distribution metadata.
+virtual environment and put Julia 1.13.5 on `PATH`. The interpreter below
+locates the package through its installed distribution metadata.
 
 ```bash
 project=$(python -I -c 'from importlib.metadata import distribution; print(distribution("generalized-notation-notation").locate_file("gnn/execute/rxinfer"))')

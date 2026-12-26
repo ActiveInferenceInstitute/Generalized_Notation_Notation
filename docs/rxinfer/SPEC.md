@@ -4,14 +4,15 @@
 The RxInfer.jl surface is a genuine `@model` + `infer()` variational
 message-passing integration:
 
-- The canonical renderer (`src/gnn/render/rxinfer/rxinfer_renderer.py`) emits a
-  Julia script per exemplar model defining
-  `@model function pomdp_model(y, A, B, D, u, T)` with `Categorical` and
-  `DiscreteTransition` nodes, solved by `infer()` with `free_energy = true`.
+- The canonical renderer (`src/gnn/render/rxinfer/rxinfer_renderer.py`) emits
+  scripts for admitted models. The categorical POMDP script uses the shared
+  `pomdp_model(y, A, B, D, u, T)` with `Categorical` and `DiscreteTransition`
+  nodes and calls `infer()` with `free_energy = true`.
 - `variational_free_energy` is populated with genuine values (previously
   `Float64[]`); EFE and policy selection remain custom logic.
-- Execution uses a committed `Project.toml` + `Manifest.toml` pinning
-  RxInfer 6.1.0 under `src/gnn/execute/rxinfer/`, invoked via
+- Execution uses Julia 1.13.5 and the committed project under
+  `src/gnn/execute/rxinfer/`, locking RxInfer 6.4.0 with GraphPPL 5 and
+  ReactiveMP 7.2. Invoke scripts via
   `julia --startup-file=no --project=src/gnn/execute/rxinfer <script>`.
   `setup_environment.jl` uses `Pkg.activate()` + `Pkg.instantiate()` — no
   runtime `Pkg.add`.

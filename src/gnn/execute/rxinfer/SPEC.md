@@ -52,4 +52,6 @@ project contains a plotting package.
 
 ## Dependencies
 
-- `julia >= 1.10` (`Project.toml` compat); RxInfer 6.1.0 and all deps pinned by the committed `Project.toml` + `Manifest.toml` in this directory
+- Locked profile: Julia 1.13.5, RxInfer 6.4.0, GraphPPL 5 and ReactiveMP 7.2.
+  The committed `Project.toml` compatibility floor is Julia 1.10; use the
+  [locked setup](README.md#environment-setup) to reproduce native execution.

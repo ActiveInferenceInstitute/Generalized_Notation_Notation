@@ -26,6 +26,11 @@ semantic_relations:
 
 # GNN for Program Synthesis and Implementation of Generative Models in RxInfer.jl
 
+For runnable code, start with the [locked setup](../SETUP.md#julia-targets)
+and the [complete categorical example](../active_inference/implementation_rxinfer.md#basic-model).
+The program-synthesis snippets below illustrate model mappings; they are not
+generated output or standalone RxInfer 6.4 programs.
+
 ## 1. Introduction
 
 **Generalized Notation Notation (GNN)** is a text-based language designed to standardize the representation and communication of Active Inference generative models. Its primary goals are to enhance clarity, reproducibility, and interoperability in cognitive modeling. GNN aims to provide a structured, human-readable, and machine-parsable format for describing complex models, bridging the gap between theoretical concepts and practical implementations.
@@ -290,21 +295,21 @@ This synergy would streamline the workflow from theoretical model design to prac
 
 RxInfer.jl is a powerful Julia package for Bayesian inference on factor graphs using genuine `@model` + `infer()` variational message-passing. This guide explains how GNN models are translated to RxInfer.jl code and how to work with the generated implementations for Active Inference applications.
 
-> **Real pipeline (canonical today).** The working implementation lives in the
-> pipeline, not in the illustrative snippets below. `src/gnn/render/rxinfer/rxinfer_renderer.py`
-> emits a genuine Julia script per exemplar model that defines
-> `@model function pomdp_model(y, A, B, D, u, T)` using `Categorical` and
-> `DiscreteTransition` nodes and runs `infer()` with `free_energy = true`,
-> returning real posteriors and a genuine variational free energy trace.
+> **Maintained pipeline.** `src/gnn/render/rxinfer/rxinfer_renderer.py` emits
+> Julia scripts for admitted models. The categorical POMDP route imports the
+> shared `pomdp_model(y, A, B, D, u, T)` using `Categorical` and
+> `DiscreteTransition` nodes, and runs `infer()` with `free_energy = true`
+> to return posteriors and a variational free energy trace.
 > Discrete categorical models use `pomdp_model`; continuous linear-Gaussian
 > models dispatch to a separate native `continuous_pomdp_model` script (see
 > [Continuous linear-Gaussian models](#continuous-linear-gaussian-models)).
-> Execution uses a committed Julia environment (`Project.toml` +
-> `Manifest.toml` pinning RxInfer 6.1.0 under `src/gnn/execute/rxinfer/`), invoked via
+> [Instantiate the locked environment](../SETUP.md#julia-targets) with Julia
+> 1.13.5 (RxInfer 6.4.0, GraphPPL 5 and ReactiveMP 7.2) and run
 > `julia --startup-file=no --project=src/gnn/execute/rxinfer <script>`.
-> `setup_environment.jl` uses `Pkg.activate()` + `Pkg.instantiate()` — there is no
-> runtime `Pkg.add`. All 30 exemplar GNN files (27 discrete + 3 continuous,
-> census: `input/gnn_files/INDEX.md`) render and execute successfully.
+> `setup_environment.jl` activates and instantiates the project; execution does
+> not run `Pkg.add`. An earlier corpus reported 30/30 (27 discrete + 3
+> continuous); use the [current model index](../../input/gnn_files/INDEX.md)
+> and current-run summaries for coverage on this runtime.
 
 ## Getting started
 
@@ -356,11 +361,9 @@ continuous_pomdp_model`, precompiled in the `GnnRxInferModels` package under
    policy posterior, or discrete action trace is emitted — none is defined for
    a linear-Gaussian model.
 
-**Execution status.** RxInfer is fully executable (`supports_execution: True`
-in `src/gnn/render/framework_registry.py`): `src/gnn/execute/rxinfer/` runs the
-rendered `.jl` scripts with the committed Julia environment (`Project.toml` +
-`Manifest.toml` pinning RxInfer 6.1.0), as described in the pipeline note at
-the top of this guide.
+**Execution status.** `src/gnn/execute/rxinfer/` runs admitted rendered `.jl`
+scripts in the [committed project](../SETUP.md#julia-targets). Registry support
+does not mean that every continuous model is admitted.
 
 ## Security considerations
 
@@ -461,7 +464,11 @@ end
 
 ### Basic Agent Structure
 
-Generated RxInfer scripts follow this standard structure:
+This older sketch illustrates variable roles, not the current renderer output.
+In particular, do not copy its low-level variable declarations or direct
+GraphPPL import into the locked project. Use the
+[shared model package](../../src/gnn/execute/rxinfer/src/GnnRxInferModels.jl)
+for maintained definitions.
 
 ```julia
 using RxInfer, ReactiveMP, Distributions
@@ -1039,7 +1046,9 @@ end
 2. **Numerical Stability**: Always add small regularization terms to avoid numerical issues
 3. **Memory Management**: Use streaming inference for long sequences
 4. **Convergence**: Monitor free energy and use appropriate stopping criteria
-5. **Debugging**: Use RxInfer's visualization tools to inspect factor graphs
+5. **Debugging**: In RxInfer 6.4, use `visualize_model(model | data)` to
+   inspect a model before inference, or `result.model.structure` afterwards.
+   `GraphViz.load` and `GraphPlot.gplot` no longer take an RxInfer model.
 6. **Performance**: Profile code and optimize bottlenecks using Julia's profiling tools
 
 ## Validation and Testing

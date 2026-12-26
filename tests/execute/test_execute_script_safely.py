@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import sys
+import tomllib
 from pathlib import Path
 from typing import Any
 
@@ -325,20 +326,17 @@ def test_julia_execution_command_pins_committed_project(framework: str) -> None:
     ]
 
 
-def test_rxinfer_manifest_pins_6_1_0() -> None:
-    manifest = (
+def test_rxinfer_manifest_pins_locked_release() -> None:
+    path = (
         Path(__file__).resolve().parents[2]
         / "src"
         / "gnn"
         / "execute"
         / "rxinfer"
         / "Manifest.toml"
-    ).read_text(encoding="utf-8")
-    assert "[[deps.RxInfer]]" in manifest
-    rxinfer_section = manifest.split("[[deps.RxInfer]]", maxsplit=1)[1].split(
-        "[[deps.", maxsplit=1
-    )[0]
-    assert 'version = "6.1.0"' in rxinfer_section
+    )
+    manifest = tomllib.loads(path.read_text(encoding="utf-8"))
+    assert [entry["version"] for entry in manifest["deps"]["RxInfer"]] == ["6.4.0"]
 
 
 def test_dask_dispatch_without_distributed_applies_configured_retries(

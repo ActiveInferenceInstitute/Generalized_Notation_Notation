@@ -42,7 +42,7 @@ Step 11 renders to the registered targets in `src/gnn/render/framework_registry.
 | Framework | Per-framework guide |
 |-----------|----------------------|
 | PyMDP | [implementations/pymdp.md](../implementations/pymdp.md) |
-| RxInfer.jl | [implementations/rxinfer.md](../implementations/rxinfer.md) |
+| RxInfer.jl | [RxInfer integration](../../rxinfer/README.md) |
 | ActiveInference.jl | [implementations/activeinference_jl.md](../implementations/activeinference_jl.md) |
 | JAX | [implementations/jax.md](../implementations/jax.md) |
 | DisCoPy | [implementations/discopy.md](../implementations/discopy.md) |
@@ -156,10 +156,10 @@ smoothed joint posterior — drives action selection via `softmax(log E − γ·
 `JULIA_PROJECT` to the committed environment for the framework being run
 (`_build_execution_environment()` in `src/gnn/execute/processor/single.py`), so scripts resolve
 their packages without an ambient environment; an explicitly set `JULIA_PROJECT` still
-wins. The committed `Project.toml` + `Manifest.toml` under `src/gnn/execute/rxinfer/` pin
-RxInfer 6.1.0 and define the `GnnRxInferModels` package, which precompiles the pomdp,
-continuous, hierarchical, factored, and learning models loudly — a precompilation
-failure surfaces rather than being swallowed. `setup_environment.jl` activates and
+wins. The [committed environment](../../SETUP.md#julia-targets) locks RxInfer 6.4.0
+with GraphPPL 5 and ReactiveMP 7.2; use Julia 1.13.5. Its `GnnRxInferModels` package
+precompiles the POMDP, continuous, hierarchical, factored and learning models.
+A precompilation failure surfaces rather than being swallowed. `setup_environment.jl` activates and
 instantiates the environment (`Pkg.activate()` + `Pkg.instantiate()`, no runtime
 `Pkg.add`). Each run records `Random.seed!(seed)` and the script SHA256 in
 `runtime_metadata`, and generated scripts embed

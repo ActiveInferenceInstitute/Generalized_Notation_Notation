@@ -14,7 +14,8 @@ This project demonstrates multi-agent trajectory planning using probabilistic in
 
 ## RxInfer 6 compatibility boundary
 
-The local project now resolves RxInfer **6.1.0**. Both Halfspace definitions use
+The [standalone project](Manifest.toml) locks RxInfer **6.4.0** with GraphPPL
+**5** and ReactiveMP **7.2**. Both Halfspace definitions use
 `@define_factor_node` / `@define_message_update_rule`, and nonlinear
 approximations use `@algorithm`. The production environment's
 [native checks](../../../src/gnn/execute/rxinfer/test_models.jl) verify the custom
@@ -48,9 +49,9 @@ not load as written.
 ## Run it
 
 Julia computes and saves the data. Python draws the figures, so the Julia
-environment contains no plotting, Qt or FFmpeg package. Use Julia 1.13.5, the
-version that resolved the manifest and that the
-[workflow](../../../.github/workflows/rxinfer.yml) selects.
+environment contains no plotting, Qt or FFmpeg package. Use Julia **1.13.5**,
+the version selected by the [native workflow](../../../.github/workflows/rxinfer.yml),
+and instantiate this directory's lock before running an experiment.
 
 ```bash
 cd docs/rxinfer/multiagent_trajectory_planning
