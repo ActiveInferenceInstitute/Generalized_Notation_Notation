@@ -57,7 +57,7 @@ Do not commit regenerated `output/` artifacts as maintained source. Re-run the c
 For the strict multi-framework GridWorld path, use the maintained review command:
 
 ```bash
-uv run python src/gnn/main.py --only-steps "3,5,8,11,12,16" --target-dir input/gnn_files/pomdp_gridworld --frameworks "pymdp,rxinfer,activeinference_jl" --verbose
+uv run python src/gnn/main.py --only-steps "3,5,7,8,11,12,16" --target-dir input/gnn_files/pomdp_gridworld --frameworks "pymdp,rxinfer,activeinference_jl" --verbose
 ```
 
 This path is documented in [pipeline_stage_hardening_review.md](pipeline_stage_hardening_review.md). Julia framework execution depends on local Julia packages; use the focused Python/PyMDP tests above when Julia is unavailable.

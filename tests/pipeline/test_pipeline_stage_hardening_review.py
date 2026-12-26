@@ -3,7 +3,10 @@
 from __future__ import annotations
 
 import re
+import shlex
 from pathlib import Path
+
+from gnn.pipeline.step_registry import discover_steps
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 REVIEW_PATH = REPO_ROOT / "docs" / "pipeline" / "pipeline_stage_hardening_review.md"
@@ -25,11 +28,21 @@ def test_pipeline_stage_hardening_review_covers_all_steps() -> None:
 def test_pipeline_stage_hardening_review_locks_gridworld_contract() -> None:
     text = REVIEW_PATH.read_text(encoding="utf-8")
 
-    assert (
-        'uv run python src/gnn/main.py --only-steps "3,5,8,11,12,16" '
-        "--target-dir input/gnn_files/pomdp_gridworld "
-        '--frameworks "pymdp,rxinfer,activeinference_jl" --verbose'
-    ) in text
+    command = next(line for line in text.splitlines() if "--only-steps" in line)
+    args = shlex.split(command)
+    assert args[:4] == ["uv", "run", "python", "src/gnn/main.py"]
+    assert args[args.index("--target-dir") + 1] == "input/gnn_files/pomdp_gridworld"
+    assert args[args.index("--frameworks") + 1] == "pymdp,rxinfer,activeinference_jl"
+    assert "--verbose" in args
+    selected = [int(step) for step in args[args.index("--only-steps") + 1].split(",")]
+    assert {3, 5, 8, 11, 12, 16} <= set(selected)
+    registry = discover_steps()
+    completed: set[int] = set()
+    for step in selected:
+        assert step not in completed
+        missing = set(registry[step].prerequisites) - completed
+        assert not missing, f"Step {step} needs earlier steps {sorted(missing)}"
+        completed.add(step)
     for schema in (
         "pymdp_simulation_v1",
         "rxinfer_simulation_v1",
