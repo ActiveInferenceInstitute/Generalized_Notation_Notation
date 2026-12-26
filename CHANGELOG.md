@@ -23,6 +23,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/). Releases from De
   The JAX and pipeline PyMDP renderers keep tables above 262,144 entries in
   checked files beside the script. Dense models of 128 and 256 states now render
   and run; matrix text stays limited to 8 MiB.
+- `.github/fep-lean-pair.json` moves from `fep_formal` `e53c7c42`, which is no
+  longer on its `main` branch after the history rewrite of 24 December 2026, to
+  `412d063387465464a10ebfe2beb2e3b471e2c48d` (fep_formal PR #458). Its source pin
+  seals GNN at `16188499178b1c6249eb16315900a8961108b850`, and all six
+  `gnn.owners` digests match. Documentation links to fep_formal now name the
+  commits that replaced the old ones, with the same files.
+  [Pair pin](.github/fep-lean-pair.json)
 
 ## [2026.12.16] - 2026-12-16
 
