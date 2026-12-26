@@ -187,4 +187,4 @@ Change $d$ in the preference term, recompute $u_*$ and check that the
 observed posterior is unchanged. Then compare [irregular observations
 in a state-space model](../state_space_models.md), the
 [continuous examples](gnn_examples_doc.md), [JAX action-score counterexample](../implementations/jax.md#expected-free-energy-mechanics) and the
-[finite-channel descent argument](https://github.com/ActiveInferenceInstitute/fep_formal/blob/aa6a797d74caf2bce20afaf3df81b0c70f3920c1/specs/mathematical-foundations/channel-descent.md).
+[finite-channel descent argument](https://github.com/ActiveInferenceInstitute/fep_formal/blob/e2595775ca5bcb58a4bba61c1cae7857a05b2e8e/specs/mathematical-foundations/channel-descent.md).

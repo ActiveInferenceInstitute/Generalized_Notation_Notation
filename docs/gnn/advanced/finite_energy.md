@@ -221,7 +221,7 @@ To bound work it accepts at most 1,024 pairs and at most 4,096 bits per input nu
 
 ## Which policy and future belief are being evaluated?
 
-This [finite convention](https://github.com/ActiveInferenceInstitute/fep_formal/blob/92b75286483c13af0cbede81aedf458eb6488086/specs/mathematical-foundations/EnergyFunctionals.lean) uses one action per policy, policy weights $w$, policy prior $h$, a shared observed term and one future candidate $b_u$ per action. Its generalized functional is
+This [finite convention](https://github.com/ActiveInferenceInstitute/fep_formal/blob/479dba6857ef0580a315db60bac9b5c61a2c9bb0/specs/mathematical-foundations/EnergyFunctionals.lean) uses one action per policy, policy weights $w$, policy prior $h$, a shared observed term and one future candidate $b_u$ per action. Its generalized functional is
 
 $$
 \mathcal F=F_o(q)+D_{\mathrm{KL}}(w\Vert h)

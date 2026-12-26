@@ -123,4 +123,4 @@ The checker reads the model with GNN's structured parser, computes both
 matrix products with rational arithmetic, and counts the errors of a best
 guess for each visible outcome. The general inequality for a Markov
 postprocessor is stated in FEP_Formal at the linked source revision.
-[Lean theorem `bayesRisk_mono_under_observationGarbling`](https://github.com/ActiveInferenceInstitute/fep_formal/blob/7a8779452031695387a158646b7854f6bd70e7cf/lean/FepSketches/decision_risk.lean#L346-L355)
+[Lean theorem `bayesRisk_mono_under_observationGarbling`](https://github.com/ActiveInferenceInstitute/fep_formal/blob/0497589026efdde7b1bb6ef33491a2e27a2bffcd/lean/FepSketches/decision_risk.lean#L346-L355)
