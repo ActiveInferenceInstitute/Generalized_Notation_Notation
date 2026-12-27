@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How much evidence did the recorder keep?</title>
+<style>
+*{box-sizing:border-box}body{background:#f6f6f1;color:#102e3a;font:16px/1.52 system-ui,sans-serif;margin:0}
+main{max-width:1100px;margin:auto;padding:2rem 4vw}h1,h2{font-family:Georgia,serif;line-height:1.12;font-weight:normal;margin:.5em 0}
+h1{font-size:clamp(2.35rem,5.7vw,4.4rem);letter-spacing:-.045em}h2{font-size:1.75rem}
+p{max-width:74ch;margin:.55em 0}small,.key{font-size:.8rem;letter-spacing:.06em;color:#405d65}
+.key{text-transform:uppercase;font-weight:700}section{border-top:1px solid #98afb5;padding:1.3rem 0;margin-top:1.5rem}
+.grid{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(240px,1fr);gap:1.6rem}
+aside{background:#e4eeeb;padding:1.2rem;border-radius:.4rem}label{display:block;margin-top:.8em}
+input{width:100%;accent-color:#046b67}button,select{font:inherit;color:inherit;background:#fff;border:1px solid #779496;padding:.35em .66em;margin:.3em .2em .3em 0;border-radius:5px;cursor:pointer}
+button:hover{background:#e7f6f3}.num,output{font-variant-numeric:tabular-nums;font-weight:650}
+.big{font-size:2.15rem;color:#00655e;display:block}svg{width:100%;height:auto}
+#bars{display:grid;grid-template-columns:auto 1fr auto;gap:.65em;align-items:center;margin-top:1.7em}
+.bar{background:#126f69;height:1.05em}#bars>span{font-size:.94rem}#bars .bar:nth-child(8){background:#9a501e}
+#chart text{font:14px system-ui;fill:#254a54}.note{color:#834418;font-weight:600}
+@media(max-width:740px){.grid{grid-template-columns:auto;gap:.75em}main{padding:1rem}aside{padding:1rem}}
+</style>
+<main>
+<div class="key">Delayed sensing &nbsp; / &nbsp; Finite policy tests</div>
+<h1>How much evidence did the recorder keep?</h1>
+<p>A sensor reports the previous command one time in four. Otherwise it returns a blank. Which policy supplied the commands? One draws zero with probability 80%, the other with 50%. We allow a 10% false-positive rate under the second policy.</p>
+<section class="grid"><div><div class="key">01 &nbsp; / &nbsp; Sampling design</div>
+<h2>Count the fresh draws</h2>
+<svg id="chart" viewBox="0 0 520 290" role="img" aria-label="Optimal power for zero through eighty fresh blocks, crossing 90 percent at 64"></svg>
+<p>Each block starts with an independent report. Its remaining entries can be exact copies. A rule using one report per block gives the sharp guarantee even with arbitrary dependence inside independent blocks of equal marginals.</p>
+</div><aside>
+<div class="key">Power at the selected design</div>
+<output class="big" id="power"></output>
+<div id="verdict" aria-live="polite"></div>
+<label>Fresh blocks &nbsp; <output id="count"></output><input type="range" id="k" min="0" max="80" value="64"></label>
+<label>Entries per block &nbsp; <output id="copies"></output><input type="range" id="m" min="1" max="6" value="3"></label>
+<p>Compare 192 entries</p><button id="less">48 × 4</button><button id="more">64 × 3</button>
+<label>Candidate error per block in total variation
+<select id="drift"><option value="0">0</option><option value=".000001">0.000001</option><option value=".00001">0.00001</option><option value=".001">0.001</option></select></label>
+<p id="floor"></p></aside></section>
+<section class="grid"><div><div class="key">02 &nbsp; / &nbsp; Observation design</div>
+<h2>Four reports, four experiments</h2><div id="bars"></div>
+<p>Each intermediate experiment starts fresh. At every later step, a fair coin selects a fresh report or a copy. Revealing the coin lets the observer distinguish identical readings from identical records.</p>
+</div><aside><h2>When the rule fails</h2><p id="replay"></p><p>Remeasuring a stored command is different again. Each reading can uncover that command, but the policy supplied it only once.</p></aside></section>
+<section class="grid"><div><div class="key">03 &nbsp; / &nbsp; Generalized coordinates</div>
+<h2>When a delayed packet arrives</h2>
+<p>Consider two equally likely motions, +s² and −s². A positive reading has likelihood (1 + position)/2. Predict at acquisition time s = 1/2 using derivatives at zero. The packet reaches the decision maker at time 3/4.</p>
+<label>Decision time &nbsp; <output id="time"></output><input type="range" id="t" min="50" max="100" value="75"></label>
+<label>Approximation <select id="order"><option value="1">Position and velocity</option><option value="2">Include acceleration</option></select></label>
+</div><aside><div class="key">Posterior probability of +s²</div><output id="post" class="big"></output><p id="bounds" aria-live="polite"></p><p>Assume a common continuation cost bounded in magnitude by 1 and a one-step horizon. The regret bound is conservative.</p></aside></section>
+<small>The testing table uses exact rational calculations before display rounding. The movement example is a separate analytic illustration. All observations and policies are synthetic.</small>
+</main>
+<script>
+"use strict";
+const data=/*DATA*/null;
+const el=id=>document.getElementById(id),pct=x=>(100*x).toFixed(4)+'%';
+const x=k=>51+k*5.5,y=p=>238-210*p;
+function update(){
+ const k=+el('k').value,m=+el('m').value,p=data.power[k],b=Math.max(0,p-k*Number(el('drift').value));
+ el('power').value=pct(p);el('count').value=k;el('copies').value=m;
+ el('verdict').textContent=k*m+' entries. '+(p>=data.target?'Meets':'Below')+' the nominal 90% target.';
+ el('floor').textContent='Power at least '+pct(b)+' if only the candidate law drifts. '+(b<data.target&&p>=data.target?'The bound no longer certifies 90%.':'');
+ let parts='';
+ for(let j of [0,.25,.5,.75,.9,1]){
+  parts+='<path d="M51 '+y(j)+' H491" stroke="'+(j===.9?'#a25820':'#c4d3d4')+'" stroke-dasharray="5 3"/><text x="44" text-anchor="end" y="'+(y(j)+5)+'">'+Math.round(100*j)+'%</text>';
+ }
+ for(let j=0;j<=80;j+=10) parts+='<text x="'+x(j)+'" y="258" text-anchor="middle">'+j+'</text>';
+ el('chart').innerHTML=parts+'<text x="271" y="283" text-anchor="middle">Fresh blocks</text><polyline stroke="#00655e" stroke-width="3" fill="none" points="'+data.power.map((v,i)=>x(i)+','+y(v)).join(' ')+'"/><path stroke="#102e3a" d="M'+x(k)+' 238 V'+y(p)+'"/><circle r="5.5" fill="#00655e" cx="'+x(k)+'" cy="'+y(p)+'"/><circle r="4" fill="#a25820" cx="'+x(k)+'" cy="'+y(b)+'"/>';
+}
+function packet(){
+ const t=el('t').value/100,active=t>=.75,err=active&&el('order').value==='1'?.125:0;
+ el('time').value=t.toFixed(2);
+ el('post').value=active?'62.5%':'50%';
+ el('bounds').textContent=(active?'Packet available. ':'Packet pending. ')+'Predicted posterior '+(active&&!err?'62.5%':'50%')+'. Likelihood error '+err+'. Actual L¹ error '+2*err+', bounded by '+4*err+'. Regret at most '+8*err+'.';
+}
+if(data){
+ for(let key of ['k','m','drift'])el(key).oninput=update;
+ for(let key of ['order','t'])el(key).oninput=packet;
+ el('less').onclick=()=>{el('k').value=48;el('m').value=4;update()};
+ el('more').onclick=()=>{el('k').value=64;el('m').value=3;update()};
+ el('replay').textContent='Treat 64 copies as fresh and the nominal rule yields '+pct(data.replay[0])+' power at '+pct(data.replay[1])+' false positives. This exceeds the 10% budget.';
+ ['Held command','Flags hidden','Flags visible','Always fresh'].forEach((label,i)=>{
+  el('bars').innerHTML+='<span>'+label+'</span><div class="bar" style="width:'+data.four[i]*400+'%"></div><span class="num">'+pct(data.four[i])+'</span>';
+ });
+ packet();update();
+}else{el('verdict').textContent='Generate this figure with render.py first.'}
+</script>
+</html>
