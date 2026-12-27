@@ -3,7 +3,7 @@
 <style>
 *{box-sizing:border-box}body{font:15px/1.5 system-ui,sans-serif;color:#172f3b;background:#f4f6f7;margin:0}
 header{padding:24px 3vw;background:#102f3c;color:white}h1,h2,h3,p{margin:0 0 8px}h1{font-size:28px;letter-spacing:-.7px}h2{font-size:19px}h3{font-size:14px}
-small,dt{color:#43606a}header small{color:#96ded3}main{padding:18px 3vw}#stats,label,.legend{display:flex;flex-wrap:wrap;gap:12px;align-items:center}#stats{margin-top:13px}
+small,dt{color:#43606a}header small{color:#96ded3}main{padding:18px 3vw}#stats,.controls,.legend{display:flex;flex-wrap:wrap;gap:12px;align-items:center}#stats{margin-top:13px}
 #stats b{font-size:22px;margin-right:4px}#stats span{margin-right:10px}section,aside{border:1px solid #d6e0e4;background:white;border-radius:10px;padding:16px;min-width:0}
 .layout{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(315px,1fr);gap:14px;margin-top:14px}
 .wrap{overflow:auto;max-height:70vh}table{border-spacing:3px;min-width:100%;font-variant-numeric:tabular-nums}
@@ -17,7 +17,7 @@ figure{margin:12px 0}svg{width:100%;background:#f6f9fa;border-radius:6px}summary
 @media(max-width:950px){.layout{grid-template-columns:1fr}.wrap{max-height:48vh}main{padding:10px}}
 </style>
 <header><small>GENERALIZED NOTATION NOTATION / EXECUTION EVIDENCE</small><h1>Inference survey</h1><div id="run"></div><div id="stats"></div></header>
-<main><label>Find a model <input id="search" type="search" placeholder="Source path"> Show <select id="filter" aria-label="Status"></select> Values <select id="mode" aria-label="Values"><option>Status</option><option>Seconds</option><option>Peak RSS · MB</option><option>Mean filter F · nats</option></select></label>
+<main><div class="controls"><label for="search">Find a model</label> <input id="search" type="search"> Show <select id="filter" aria-label="Status"></select> Values <select id="mode" aria-label="Values"><option>Status</option><option>Seconds</option><option>Peak RSS · MB</option><option>Mean filter F · nats</option></select></div>
 <div class="layout"><section><h2>Model × backend</h2><small>Select a cell for measurements, diagnostics and receipt details. A dash means unavailable.</small><div class="legend" id="legend"></div><div class="wrap"><table id="grid"></table></div></section>
 <aside id="panel" aria-live="polite"></aside></div>
 <p style="margin-top:16px">Posterior means a supported trace passed shape and numerical checks. Structural output, unrecognized traces and native policy scores are separate. Compare only matched observations, horizons, control histories and objectives. Lower scores on different data do not rank backends.</p>
