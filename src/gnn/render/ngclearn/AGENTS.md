@@ -27,9 +27,10 @@ From `src/gnn/render/ngclearn/__init__.py`:
 `ngclearn_renderer.py` is a thin codegen wrapper (pytorch precedent): the
 renderer never imports `ngclearn` — the generated script does, behind an
 import-or-exit guard. Script generation is delegated to
-`render.continuous_script.generate_continuous_script(backend="ngclearn")`, so
-the Kalman numerics stay byte-identical to the `jax` backend and
-`rmse_vs_true` remains apples-to-apples across backends.
+`render.continuous_script.generate_continuous_script(backend="ngclearn")`. Its
+`SettlingCircuit` finds each filtering mean; `KALMAN_STEP`, shared with the
+`jax` backend, supplies the covariance and the reference means, so
+`rmse_vs_true` stays comparable across backends.
 
 The generated script writes `simulation_results.json` under
 `NGCLEARN_OUTPUT_DIR` (default: current directory).

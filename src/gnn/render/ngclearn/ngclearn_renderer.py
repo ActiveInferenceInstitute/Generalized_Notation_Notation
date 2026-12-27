@@ -39,9 +39,10 @@ def render_gnn_to_ngclearn(
     """Render a GNN specification to a standalone ngc-learn simulation script.
 
     Continuous linear-Gaussian models are emitted through the shared
-    continuous-script generator with ``backend="ngclearn"``: the Kalman
-    numerics stay byte-identical to the ``jax`` backend so ``rmse_vs_true``
-    remains apples-to-apples across backends. Discrete POMDPs (and other
+    continuous-script generator with ``backend="ngclearn"``: a circuit of
+    ngc-learn components settles to each filtering mean, and the Kalman filter
+    of the ``jax`` backend supplies the covariance and checks the mean, so
+    ``rmse_vs_true`` stays comparable across backends. Discrete POMDPs (and other
     non-continuous kinds) are first-class unsupported — ngc-learn has no
     categorical A/B/C-D machinery.
 

@@ -1,6 +1,6 @@
 # ngc-learn Renderer
 
-`src/gnn/render/ngclearn/` renders a parsed GNN/POMDP model into a **standalone ngc-learn** continuous linear-Gaussian (LGSSM) simulation script — the 4th Python backend of the shared `gnn.render.continuous_script` generator (KF numerics byte-identical to the jax backend). Discrete POMDP kinds are first-class unsupported (registry `continuous_only=True`).
+`src/gnn/render/ngclearn/` renders a parsed GNN/POMDP model into a **standalone ngc-learn** continuous linear-Gaussian (LGSSM) simulation script — the 4th Python backend of the shared `gnn.render.continuous_script` generator. A predictive coding circuit of ngc-learn components settles to each state estimate; the jax backend's Kalman filter runs beside it, supplies the covariance and checks the mean. Discrete POMDP kinds are first-class unsupported (registry `continuous_only=True`).
 
 ## Usage
 
