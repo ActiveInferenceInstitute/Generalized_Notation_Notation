@@ -13,7 +13,10 @@ import numpy as np
 
 def model_family(data: dict[str, Any]) -> str:
     """Resolve existing root/runtime discriminants and continuous payloads."""
-    kind = data.get("model_kind") or data.get("runtime_metadata", {}).get("model_kind")
+    metadata = data.get("runtime_metadata")
+    kind = data.get("model_kind") or (
+        metadata.get("model_kind") if isinstance(metadata, dict) else None
+    )
     if kind == "multi_agent_continuous" or "posterior_cov_by_agent" in data:
         return "multi_agent_continuous"
     if kind == "continuous" or "posterior_cov" in data:

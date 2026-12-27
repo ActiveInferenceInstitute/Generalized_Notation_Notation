@@ -18,6 +18,9 @@ from typing import Any, Dict, List, Optional
 
 import numpy as np
 
+from .framework_common import result_path_scope
+from .result_adapter import categorical_trace, model_family
+
 logger = logging.getLogger(__name__)
 
 FRAMEWORK_ORDER: list[Any] = [
@@ -37,6 +40,11 @@ FRAMEWORK_LABELS: dict[str, Any] = {
     "discopy": "DisCoPy",
     "pytorch": "PyTorch",
     "numpyro": "NumPyro",
+    "stan": "Stan",
+    "bnlearn": "bnlearn",
+    "cpomdp": "CPOMDP",
+    "thrml": "THRML",
+    "ngclearn": "ngc-learn",
 }
 
 
@@ -58,24 +66,26 @@ def _collect_simulation_data(
             with open(sim_file) as f:
                 result = json.load(f)
 
-            # Determine framework from path parts
-            parts = sim_file.parts
-            framework = "unknown"
-            for part in parts:
-                if part in FRAMEWORK_ORDER:
-                    framework = part
-                    break
+            # A malformed family declaration cannot serve as evidence for
+            # either categorical or continuous comparisons.
+            if not isinstance(result, dict):
+                continue
+            trace = result.get("simulation_trace", {})
+            if not isinstance(trace, dict) or any(
+                payload.get("runtime_metadata") is not None
+                and not isinstance(payload["runtime_metadata"], dict)
+                for payload in (result, trace)
+            ):
+                logger.warning("Skipping malformed simulation metadata in %s", sim_file)
+                continue
+            model_name, backend = result_path_scope(
+                sim_file, root=execution_dir, payload=result
+            )
+            if backend is None and sim_file.parent != execution_dir:
+                continue
+            framework = backend or "unknown"
             if allowed_frameworks and framework not in allowed_frameworks:
                 continue
-
-            # Determine model name from path (parent directories above framework)
-            model_name = None
-            for i, part in enumerate(parts):
-                if part in FRAMEWORK_ORDER:
-                    # model is the directory just before the framework
-                    if i >= 2:
-                        model_name = parts[i - 1]
-                    break
             if not model_name:
                 model_name = result.get("model_name", sim_file.parent.parent.name)
             if allowed_model_names and model_name not in allowed_model_names:
@@ -110,26 +120,12 @@ def _collect_execution_times(
             summary = json.load(f)
 
         for entry in summary.get("execution_results", summary.get("results", [])):
-            script = entry.get("script", "")
-            model_name = None
-            framework = None
-
-            # Derive model_name and framework from the script path
-            for fw in FRAMEWORK_ORDER:
-                if f"/{fw}/" in script or f"\\{fw}\\" in script:
-                    framework = fw
-                    break
-
-            if framework:
-                if allowed_frameworks and framework not in allowed_frameworks:
-                    continue
-                # model is the directory before the framework dir
-                parts = Path(script).parts
-                for i, part in enumerate(parts):
-                    if part == framework and i >= 1:
-                        model_name = parts[i - 1]
-                        break
-
+            script = entry.get("script_path") or entry.get("script") or ""
+            model_name, framework = result_path_scope(
+                Path(str(script).replace("\\", "/"))
+            )
+            if allowed_frameworks and framework not in allowed_frameworks:
+                continue
             if model_name and framework:
                 if allowed_model_names and model_name not in allowed_model_names:
                     continue
@@ -148,19 +144,28 @@ def _collect_execution_times(
 # ---------------------------------------------------------------------------
 
 
-def _mean_belief_confidence(result: Dict[str, Any]) -> Optional[float]:
-    """Compute mean of max-belief across timesteps."""
-    beliefs = result.get("beliefs") or result.get("simulation_trace", {}).get("beliefs")
+def _categorical_beliefs(result: Dict[str, Any]) -> np.ndarray | None:
+    """Do not convert Gaussian posterior means into probabilities or rankings."""
+    trace = result.get("simulation_trace") or {}
+    if any(
+        model_family(payload) in {"continuous", "multi_agent_continuous"}
+        for payload in (result, trace)
+    ):
+        return None
+    beliefs = result.get("beliefs") or trace.get("beliefs")
     if not beliefs:
         return None
     try:
-        arr = np.array(beliefs, dtype=float)
-        if arr.ndim == 2:
-            return float(np.mean(np.max(arr, axis=1)))
+        return categorical_trace(beliefs, name="beliefs")
+    except ValueError as exc:
+        logger.debug("Unavailable categorical metrics: %s", exc)
         return None
-    except (TypeError, ValueError) as exc:
-        logger.debug("mean_belief_confidence metric failed: %s", exc)
-        return None
+
+
+def _mean_belief_confidence(result: Dict[str, Any]) -> Optional[float]:
+    """Compute mean of max-belief across timesteps."""
+    beliefs = _categorical_beliefs(result)
+    return None if beliefs is None else float(np.mean(np.max(beliefs, axis=1)))
 
 
 def _mean_efe(result: Dict[str, Any]) -> Optional[float]:
@@ -195,23 +200,12 @@ def _mean_efe(result: Dict[str, Any]) -> Optional[float]:
 
 
 def _mean_belief_entropy(result: Dict[str, Any]) -> Optional[float]:
-    """Compute mean Shannon entropy of beliefs across timesteps."""
-    beliefs = result.get("beliefs") or result.get("simulation_trace", {}).get("beliefs")
-    if not beliefs:
+    """Compute Shannon entropy in nats, with zero contribution from zero mass."""
+    beliefs = _categorical_beliefs(result)
+    if beliefs is None:
         return None
-    try:
-        arr = np.array(beliefs, dtype=float)
-        if arr.ndim != 2:
-            return None
-        # Shannon entropy per timestep
-        arr = np.clip(arr, 1e-16, None)
-        row_sums = arr.sum(axis=1, keepdims=True)
-        arr = arr / row_sums
-        entropies = -np.sum(arr * np.log(arr), axis=1)
-        return float(np.mean(entropies))
-    except (TypeError, ValueError, FloatingPointError) as exc:
-        logger.debug("mean_belief_entropy metric failed: %s", exc)
-        return None
+    logs = np.log(beliefs, where=beliefs > 0, out=np.zeros_like(beliefs))
+    return float(-np.mean(np.sum(beliefs * logs, axis=1)))
 
 
 def _action_diversity(result: Dict[str, Any]) -> Optional[float]:
@@ -289,11 +283,13 @@ def generate_cross_model_report(
         return ""
 
     models = sorted(sim_data.keys())
+    observed = {fw for results in sim_data.values() for fw in results}
     frameworks = [
         fw
         for fw in FRAMEWORK_ORDER
         if not allowed_frameworks or fw in allowed_frameworks
     ]
+    frameworks.extend(sorted(observed.difference(FRAMEWORK_ORDER)))
 
     timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
@@ -328,7 +324,9 @@ def generate_cross_model_report(
 
     lines.append("")
     lines.append(
-        "> Values show validation status and mean belief confidence (max belief per timestep).\n"
+        "> Values show validation status and mean belief confidence (max belief per timestep). "
+        "Confidence and Shannon entropy require categorical probabilities; "
+        "Gaussian posterior means are excluded from these metrics and rankings.\n"
     )
 
     # ---- EFE Comparison ----

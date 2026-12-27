@@ -85,7 +85,7 @@ def generate_torchlens_fidelity(results_dir: Path, output_dir: Path) -> List[str
         try:
             with open(results_file) as handle:
                 results = json.load(handle)
-        except (OSError, ValueError) as exc:
+        except (OSError, ValueError, RecursionError) as exc:
             logger.error(f"Failed to read results for TorchLens fidelity: {exc}")
             continue
         if not isinstance(results, dict):

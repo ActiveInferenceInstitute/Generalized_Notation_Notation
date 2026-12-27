@@ -18,6 +18,7 @@ from typing import (
     TypedDict,
 )
 
+from .framework_common import result_path_scope
 from .viz_animations import generate_gridworld_animation_suite
 from .viz_base import (
     np,
@@ -33,6 +34,8 @@ from .viz_dashboard import (
 from .viz_schema import (
     CURRENT_VISUALIZATION_SCHEMAS,
     _current_schema_visualization_data,
+    _framework_from_path_or_payload,
+    _model_name_from_path,
     _normalize_framework_name,
 )
 
@@ -160,20 +163,13 @@ def visualize_all_framework_outputs(
     # Collect all execution data
     framework_data: Dict[str, Dict[str, Any]] = {}
 
-    # Known framework directory names for path-based detection
-    _FRAMEWORK_DIRS: set[Any] = {
-        "pymdp",
-        "rxinfer",
-        "activeinference_jl",
-        "jax",
-        "discopy",
-        "pytorch",
-        "numpyro",
-    }
-
     # Search for execution result files
     for result_file in execution_dir.rglob("*_results.json"):
-        if "simulation_data" in result_file.parts:
+        relative = result_file.relative_to(execution_dir)
+        if (
+            result_file.name.endswith("simulation_results.json")
+            or "simulation_data" in relative.parts
+        ):
             continue
         try:
             with open(result_file) as f:
@@ -193,11 +189,7 @@ def visualize_all_framework_outputs(
                 continue
             if allowed_model_names and model_name not in allowed_model_names:
                 model_slug = str(model_name).lower().replace(" ", "_").replace("-", "_")
-                path_model = None
-                for index, part in enumerate(result_file.parts):
-                    if part in _FRAMEWORK_DIRS and index >= 1:
-                        path_model = result_file.parts[index - 1]
-                        break
+                path_model, _ = result_path_scope(result_file, root=execution_dir)
                 if (
                     model_slug not in allowed_model_names
                     and path_model not in allowed_model_names
@@ -222,20 +214,9 @@ def visualize_all_framework_outputs(
             with open(sim_file) as f:
                 data = json.load(f)
 
-            # Determine framework from path or file content
-            path_parts = sim_file.parts
-            framework = "unknown"
-            for part in path_parts:
-                if part in _FRAMEWORK_DIRS:
-                    framework = part
-                    break
-
-            # Also check if framework is in the data itself
-            if framework == "unknown" and "framework" in data:
-                framework = data["framework"]
-
-            # Normalize framework name to canonical form
-            framework = _normalize_framework_name(framework)
+            framework = _framework_from_path_or_payload(
+                sim_file, data, root=execution_dir
+            )
             if (
                 framework in {"pymdp", "rxinfer", "activeinference_jl"}
                 and data.get("schema_version")
@@ -245,26 +226,9 @@ def visualize_all_framework_outputs(
             if allowed_frameworks and framework not in allowed_frameworks:
                 continue
 
-            # Derive model_name: walk up directory tree to find the first
-            # ancestor that isn't a framework directory or a subdirectory like
-            # 'simulation_data'.  This prevents names like jax_jax_ or rxinfer_rxinfer_.
-            model_name = "unknown"
-            for ancestor in sim_file.parents:
-                candidate = ancestor.name
-                if (
-                    candidate
-                    and candidate not in _FRAMEWORK_DIRS
-                    and candidate
-                    not in {
-                        "simulation_data",
-                        "execution_logs",
-                        "individual_outputs",
-                        "12_execute_output",
-                        "output",
-                    }
-                ):
-                    model_name = candidate
-                    break
+            model_name = _model_name_from_path(
+                sim_file, root=execution_dir, payload=data
+            )
             if allowed_model_names and model_name not in allowed_model_names:
                 continue
 

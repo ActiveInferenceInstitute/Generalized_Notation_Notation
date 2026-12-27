@@ -202,6 +202,82 @@ class TestStanPathAttribution:
         assert loaded == payload
 
 
+class TestStep12SavedResultAttribution:
+    @pytest.mark.unit
+    @pytest.mark.parametrize(
+        "workspace,model_name",
+        [("rxinfer", "grid_world"), ("workspace", "rxinfer")],
+        ids=["framework-named-workspace", "framework-named-model"],
+    )
+    def test_stan_result_uses_step12_framework_and_model(
+        self, tmp_path: Path, workspace: str, model_name: str
+    ) -> None:
+        execution_dir = tmp_path / workspace / "output" / "12_execute_output"
+        sim_dir = execution_dir / model_name / "stan" / "simulation_data"
+        sim_dir.mkdir(parents=True)
+        path = sim_dir / "simulation_results.json"
+        # The Stan driver emits a native payload without a schema_version.
+        payload = {
+            "framework": "stan",
+            "model_name": model_name,
+            "model_kind": "discrete",
+            "beliefs": [[0.75, 0.25]],
+        }
+        path.write_text(json.dumps(payload), encoding="utf-8")
+
+        assert iter_current_schema_results(execution_dir) == [(path, payload)]
+        assert framework_from_path(path) == "stan"
+        assert model_name_from_path(path) == model_name
+        assert filter_paths_by_scope(path, None, {"stan"}, {model_name})
+        assert not filter_paths_by_scope(
+            path, None, {"stan"}, {workspace, tmp_path.name}
+        )
+
+    @pytest.mark.unit
+    def test_rxinfer_result_is_schema_gated_under_stan_workspace(
+        self, tmp_path: Path
+    ) -> None:
+        execution_dir = tmp_path / "stan" / "output" / "12_execute_output"
+        payload = {
+            "framework": "RxInfer.jl",
+            "model_name": "current_model",
+            "schema_version": "rxinfer_simulation_v1",
+            "beliefs": [[0.25, 0.75]],
+            "variational_free_energy": [1.5],
+        }
+        current = (
+            execution_dir
+            / "current_model"
+            / "rxinfer"
+            / "simulation_data"
+            / "simulation_results.json"
+        )
+        stale = (
+            execution_dir
+            / "stale_model"
+            / "rxinfer"
+            / "simulation_data"
+            / "simulation_results.json"
+        )
+        current.parent.mkdir(parents=True)
+        stale.parent.mkdir(parents=True)
+        current.write_text(json.dumps(payload), encoding="utf-8")
+        stale.write_text(
+            json.dumps(
+                {
+                    **payload,
+                    "model_name": "stale_model",
+                    "schema_version": "rxinfer_legacy",
+                }
+            ),
+            encoding="utf-8",
+        )
+
+        assert iter_current_schema_results(execution_dir) == [(current, payload)]
+        assert framework_from_path(current) == "rxinfer"
+        assert model_name_from_path(current) == "current_model"
+
+
 class TestResolveExecutionDir:
     @pytest.mark.unit
     def test_delegates_to_shared_helper(self, tmp_path: Path) -> None:

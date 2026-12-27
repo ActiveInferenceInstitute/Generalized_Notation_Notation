@@ -11,6 +11,7 @@ from typing import (
     Dict,
 )
 
+from .framework_common import FRAMEWORK_DIR_NAMES, result_path_scope
 from .viz_base import np
 
 CURRENT_VISUALIZATION_SCHEMAS = {
@@ -22,22 +23,7 @@ CURRENT_VISUALIZATION_SCHEMAS = {
     "numpyro_simulation_v1",
 }
 
-VISUALIZATION_FRAMEWORK_DIRS = {
-    "pymdp",
-    "rxinfer",
-    "activeinference_jl",
-    "jax",
-    "discopy",
-    "pytorch",
-    "numpyro",
-    "bnlearn",
-    "cpomdp",
-    "thrml",
-    "ngclearn",
-    # stan renders + executes; its results were previously attributed to
-    # "unknown" by _framework_from_path_or_payload.
-    "stan",
-}
+VISUALIZATION_FRAMEWORK_DIRS = FRAMEWORK_DIR_NAMES
 
 
 def _current_schema_visualization_data(data: Dict[str, Any]) -> Dict[str, Any]:
@@ -232,9 +218,15 @@ def _normalize_framework_name(framework: str) -> str:
     return fw_lower
 
 
-def _model_name_from_path(path: Path) -> str:
-    """Handle model name from path for internal callers."""
-    for ancestor in path.parents:
+def _model_name_from_path(
+    path: Path, *, root: Path | None = None, payload: dict[str, Any] | None = None
+) -> str:
+    """Prefer the Step 12 model, then recover a standalone result folder."""
+    model, _ = result_path_scope(path, root=root, payload=payload)
+    if model:
+        return model
+    relative = path.relative_to(root) if root is not None else path
+    for ancestor in relative.parents:
         candidate = ancestor.name
         if (
             candidate
@@ -252,9 +244,11 @@ def _model_name_from_path(path: Path) -> str:
     return "unknown"
 
 
-def _framework_from_path_or_payload(path: Path, payload: Dict[str, Any]) -> str:
-    """Handle framework from path or payload for internal callers."""
-    for part in path.parts:
-        if part in VISUALIZATION_FRAMEWORK_DIRS:
-            return _normalize_framework_name(part)
-    return _normalize_framework_name(str(payload.get("framework", "unknown")))
+def _framework_from_path_or_payload(
+    path: Path, payload: Dict[str, Any], *, root: Path | None = None
+) -> str:
+    """Prefer the saved backend to its optional display label."""
+    _, backend = result_path_scope(path, root=root, payload=payload)
+    return _normalize_framework_name(
+        backend or str(payload.get("framework", "unknown"))
+    )
