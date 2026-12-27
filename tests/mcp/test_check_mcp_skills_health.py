@@ -1,13 +1,12 @@
 """Regression tests for ``scripts/check_mcp_skills_health.py``.
 
-Locks the guarantee that every ``src/<module>/SKILL.md`` documents a resolvable
-surface: API imports, Key Exports, and Key Command scripts must resolve against
-the live codebase. Uses the script's pure (MCP-free) resolvability function so
-the test is fast and deterministic.
+Check module skills and local registry dispatch without starting a server or
+calling external tools.
 """
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 from typing import Any
 
@@ -27,25 +26,72 @@ def checker() -> Any:
     return _load()
 
 
-def _skill_files() -> list[Path]:
-    root = Path(__file__).resolve().parents[2] / "src" / "gnn"
-    return sorted(root.glob("*/SKILL.md")) + sorted((root / "gui").glob("*/SKILL.md"))
+def test_dispatch_failures_are_not_input_validation(checker: Any) -> None:
+    from gnn.mcp import MCP, MCPToolExecutionError, MCPToolNotFoundError
+    from gnn.mcp.exceptions import MCPInvalidParamsError
+
+    registry = MCP()
+    schema = {
+        "type": "object",
+        "properties": {"s": {"type": "string"}},
+        "required": ["s"],
+    }
+    registry.register_tool("decode", json.loads, schema=schema)
+    assert checker._dispatch_status(registry, "decode", {}) == "validation"
+    with pytest.raises(MCPToolNotFoundError):
+        checker._dispatch_status(registry, "missing", {})
+    with pytest.raises(MCPToolExecutionError):
+        checker._dispatch_status(registry, "decode", schema)
+    wrong = {"type": "object", "properties": {"text": {"type": "string"}}}
+    registry.register_tool("bad_binding", json.JSONDecoder().decode, schema=wrong)
+    with pytest.raises(MCPInvalidParamsError, match="unexpected keyword"):
+        checker._dispatch_status(registry, "bad_binding", wrong)
+    for payload, status in (("{}", "ok"), ('{"success": false}', "graceful")):
+        args = {"properties": {"s": {"default": payload}}}
+        assert checker._dispatch_status(registry, "decode", args) == status
+    with pytest.raises(SystemExit) as error:
+        checker.main(["--strict", "--mcp-only", "--skills-only"])
+    assert error.value.code == 2
 
 
-def test_every_skill_is_exercised(checker: Any) -> None:
-    """All 34 module SKILL.md files are audited (guards against a dropped file)."""
-    assert len(_skill_files()) >= 30
-
-
-def test_skills_resolvability_clean(checker: Any) -> None:
-    """Every SKILL.md API import / Key Export / Key Command resolves."""
+def test_skills_resolvability_clean(checker: Any, tmp_path: Path) -> None:
+    """Check real root and nested modules and a missing nested command."""
+    skills = sorted(checker.SRC.rglob("SKILL.md"))
+    assert checker.SRC / "SKILL.md" in skills
+    assert len(skills) >= 30
     total_checks = 0
-    for skill in _skill_files():
+    for skill in skills:
         rel = skill.relative_to(checker.REPO)
         findings, checks = checker._resolvability_findings(skill, rel)
         total_checks += checks
         assert findings == [], f"{rel}: {findings}"
     assert total_checks >= 100
+
+    example = tmp_path / "SKILL.md"
+    example.write_text(
+        "uv run python src/gnn/main.py\npython3.15 src/gnn/missing.py\n"
+        'uv run python "src/gnn/sub dir/missing.py"\n'
+        "python 'src/gnn/sub dir/other.py'\n"
+        "python src/gnn/sub.v2/missing.py\n"
+        "python './src/gnn/3_gnn.py'\n"
+        'python "src/gnn/${STEP}.py"\n'
+        "python src/gnn/$STEP.py\n"
+        "python src/gnn/step_*.py\n"
+        "python 'src/gnn/prefix.py'${STEP}.py\n"
+        'python "src/gnn/prefix.py"*.py\n'
+        'python "src/gnn/$(basename file).py"\n'
+        "python 'src/gnn/${STEP}.py'\n",
+        encoding="utf-8",
+    )
+    findings, checks = checker._resolvability_findings(example, Path("SKILL.md"))
+    assert checks == 7
+    assert findings == [
+        "SKILL.md: documented command script src/gnn/missing.py missing",
+        "SKILL.md: documented command script src/gnn/sub dir/missing.py missing",
+        "SKILL.md: documented command script src/gnn/sub dir/other.py missing",
+        "SKILL.md: documented command script src/gnn/sub.v2/missing.py missing",
+        "SKILL.md: documented command script src/gnn/${STEP}.py missing",
+    ]
 
 
 def test_resolve_known_symbols(checker: Any) -> None:

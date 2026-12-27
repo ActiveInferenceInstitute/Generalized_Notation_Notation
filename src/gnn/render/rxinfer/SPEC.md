@@ -68,6 +68,7 @@ rxinfer/
 
 ## Dependencies
 
-Target: `julia >= 1.8`, RxInfer 6.1.0 (pinned by the committed `Project.toml` +
-`Manifest.toml` under `src/gnn/execute/rxinfer/`; execution via
-`julia --startup-file=no --project=src/gnn/execute/rxinfer <script>`).
+Run with Julia 1.13.5 and the [committed execution project](../../execute/rxinfer/README.md#environment-setup),
+which locks RxInfer 6.4.0 with GraphPPL 5 and ReactiveMP 7.2. The package's Julia
+compatibility floor is 1.10. Invoke rendered scripts with
+`julia --startup-file=no --project=src/gnn/execute/rxinfer <script>`.

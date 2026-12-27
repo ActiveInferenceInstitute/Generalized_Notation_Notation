@@ -5,9 +5,10 @@
 GNN uses RxInfer's native `@model` and `infer()` message-passing APIs for admitted
 categorical and linear-Gaussian models. The committed
 [Project.toml](../../src/gnn/execute/rxinfer/Project.toml) and
-[Manifest.toml](../../src/gnn/execute/rxinfer/Manifest.toml) select RxInfer 6.1.0 /
-ReactiveMP 7. The [native workflow](../../.github/workflows/rxinfer.yml) qualifies
-Julia 1.13.5, model families, numerical witnesses and custom trajectory rules.
+[Manifest.toml](../../src/gnn/execute/rxinfer/Manifest.toml) select RxInfer 6.4.0
+with GraphPPL 5 and ReactiveMP 7.2. Use Julia 1.13.5 for this locked profile.
+The [native workflow](../../.github/workflows/rxinfer.yml) runs numerical
+checks for model families and custom trajectory rules on that Julia version.
 
 ## Source Code Signposting
 
@@ -27,7 +28,7 @@ project environment; it does not install missing packages at runtime.
 
 ### Installation
 
-From the repository root, instantiate the committed environment during setup:
+From the repository root, instantiate the committed environment with Julia 1.13.5:
 
 ```bash
 julia --startup-file=no --project=src/gnn/execute/rxinfer \
@@ -90,10 +91,11 @@ functions and their required constraints/initialization. Multi-agent composition
 and continuous control retain explicit admission limits; see the
 [backend guide](../gnn/implementations/rxinfer.md).
 
-Custom factors and rules must use the RxInfer 6 / ReactiveMP 7 APIs. The
+Custom factors and rules use the RxInfer 6 / ReactiveMP 7 APIs. The
 [Halfspace node](../rxinfer/multiagent_trajectory_planning/HalfspaceNode.jl) and
-[native compatibility checks](../../src/gnn/execute/rxinfer/test_models.jl) provide
-working examples. Use their complete definitions and tests when extending a backend.
+[native compatibility checks](../../src/gnn/execute/rxinfer/test_models.jl) show
+how to define and exercise them. For typed model errors or upstream graph
+inspection, see the [6.4 migration notes](../../src/gnn/execute/rxinfer/README.md#rxinfer-6-migration-and-native-verification).
 
 ## Related Resources
 

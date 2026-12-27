@@ -4,18 +4,26 @@
 
 This review is the maintained goal record for repo-wide GNN pipeline hardening. It complements the exhaustive [source step index](../../src/gnn/STEP_INDEX.md) by focusing on the operating contract each stage must keep: configurable inputs, documented outputs, structured logging, explicit validation and failure status, focused tests, and downstream handoff.
 
+The step index table groups steps by purpose and its diagram groups adjacent
+step numbers. Neither defines lifecycle API keys. For programmatic selection,
+use `get_pipeline_stages()` and `get_stage_steps(key)` in the
+[step registry](../../src/gnn/pipeline/step_registry.py). For example,
+`simulation_execution` includes steps 11, 12, 15 and 16. Use each step's
+`prerequisites` for execution order, not these groups.
+
 ## End-to-End Proof Path
 
 The strict generative-model proof path is the maintained 3x3 GridWorld POMDP fixture:
 
 ```bash
-uv run python src/gnn/main.py --only-steps "3,5,8,11,12,16" --target-dir input/gnn_files/pomdp_gridworld --frameworks "pymdp,rxinfer,activeinference_jl" --verbose
+uv run python src/gnn/main.py --only-steps "3,5,7,8,11,12,16" --target-dir input/gnn_files/pomdp_gridworld --frameworks "pymdp,rxinfer,activeinference_jl" --verbose
 ```
 
 Acceptance for this command:
 
 - Step 3 parses one GridWorld GNN source into canonical model data.
 - Step 5 validates dimensions and type/resource estimates.
+- Step 7 exports the current model. Step 16 requires the export as well as the Step 3 and Step 12 results.
 - Step 8 produces graph and matrix visualizations.
 - Step 11 renders PyMDP, RxInfer.jl, and ActiveInference.jl from the same GNN matrices.
 - Step 12 executes exactly the current rendered scripts requested by `--frameworks` and collects one primary `simulation_results.json` per framework.

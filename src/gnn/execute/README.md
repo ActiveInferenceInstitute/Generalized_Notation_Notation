@@ -11,7 +11,7 @@ for the model contracts each renderer accepts.
 | Framework | Language | Subfolder | Script Pattern | Runtime or contract |
 |-----------|----------|-----------|----------------|--------|
 | **PyMDP** | Python | `pymdp/` | `*_pymdp.py` | Core Python runtime |
-| **RxInfer.jl** | Julia | `rxinfer/` | `*_rxinfer.jl` | Julia and RxInfer package set |
+| **RxInfer.jl** | Julia | `rxinfer/` | `*_rxinfer.jl` | [Locked Julia 1.13.5 / RxInfer 6.4.0 profile](rxinfer/README.md#environment-setup) |
 | **ActiveInference.jl** | Julia | `activeinference_jl/` | `*_activeinference.jl` | Julia and ActiveInference package set |
 | **JAX** | Python | `jax/` | `*_jax.py` | Core Python runtime |
 | **DisCoPy** | Python | `discopy/` | `*_discopy.py` | Core Python runtime |
@@ -139,8 +139,9 @@ RxInfer.jl and ActiveInference.jl generated scripts write current JSON schemas:
 Both schemas include observations by modality, hidden states by factor, actions by control factor, beliefs by factor, expected free energy, policy posterior, validation, matrix provenance, and runtime metadata.
 
 RxInfer.jl runs the genuine `@model` + `infer()` pipeline under the committed
-`Project.toml` + `Manifest.toml` at `src/gnn/execute/rxinfer/` (RxInfer 6.1.0). The
-runner invokes `julia --startup-file=no --project=src/gnn/execute/rxinfer <script>`;
+[Julia project](rxinfer/README.md#environment-setup): Julia 1.13.5 with
+RxInfer 6.4.0, GraphPPL 5 and ReactiveMP 7.2. The runner invokes
+`julia --startup-file=no --project=src/gnn/execute/rxinfer <script>`;
 `setup_environment.jl` activates + instantiates the environment (no runtime
 `Pkg.add`). `rxinfer_simulation_v1` carries a genuine `variational_free_energy`
 trace (previously `Float64[]`) and records the seed + script SHA256

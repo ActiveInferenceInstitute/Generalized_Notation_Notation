@@ -73,19 +73,20 @@ Continuous (linear-Gaussian) models reach Step 12 only for the backends that ren
 
 ## Julia Execution Environments
 
-Both Julia backends run against **committed** environments checked into the repository, so a run never depends on an ambient Julia depot or a runtime `Pkg.add`.
+Both Julia backends use committed project environments. Instantiate each during
+[setup](../../SETUP.md#julia-targets); execution does not run `Pkg.add`.
 
 | Framework | Environment | Pinned contents |
 |---|---|---|
-| RxInfer.jl | `src/gnn/execute/rxinfer/` | The `GnnRxInferModels` package — RxInfer 6.1.0 plus Distributions, JSON, Plots, StatsBase, PrecompileTools. Precompiles the `pomdp`, `continuous`, `hierarchical`, `factored`, and `learning` models loudly: a precompile failure surfaces rather than being swallowed. |
+| RxInfer.jl | `src/gnn/execute/rxinfer/` | `GnnRxInferModels` on Julia 1.13.5 with RxInfer 6.4.0, GraphPPL 5 and ReactiveMP 7.2. The project precompiles the POMDP, continuous, hierarchical, factored and learning models; precompilation failures surface. Step 16, not this project, draws the figures. |
 | ActiveInference.jl | `src/gnn/execute/activeinference_jl/` | A deliberately **minimal** environment — ActiveInference 0.1.2, Distributions, JSON, StatsBase, and nothing else. |
 
-Environment hygiene (2026-09-22 re-check): both projects share one Julia
-compatibility floor (`julia = "1.10"`), both committed `Manifest.toml` files
-were regenerated with Julia 1.12.7, and both projects carry real generated
-package UUIDs with a matching package source file (`src/GnnRxInferModels.jl`,
-`src/GnnActiveInferenceModels.jl`) that `Pkg.instantiate()` precompiles. The
-ActiveInference environment keeps its `Distributions = "0.25.100 - 0.25.125"`
+The projects share a Julia 1.10 compatibility floor; it is not the runtime pin
+for RxInfer. The 2026-09-22 environment hygiene re-check regenerated both
+manifests with Julia 1.12.7 and recorded that both projects carry generated
+package UUIDs and matching source files (`src/GnnRxInferModels.jl`,
+`src/GnnActiveInferenceModels.jl`) for precompilation by `Pkg.instantiate()`.
+The ActiveInference environment keeps its `Distributions = "0.25.100 - 0.25.125"`
 compat pin: the archived DistributionsAD.jl repository has shipped no release
 fixing the ReverseDiff-extension precompile break against Distributions >=
 0.25.127 (re-checked 2026-09-22).

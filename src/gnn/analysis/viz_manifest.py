@@ -52,8 +52,12 @@ def write_gridworld_analysis_manifest(
         if not isinstance(payload, dict) or not _is_gridworld_payload(payload):
             continue
 
-        framework = _framework_from_path_or_payload(sim_file, payload)
-        model_name = _model_name_from_path(sim_file)
+        framework = _framework_from_path_or_payload(
+            sim_file, payload, root=execution_dir
+        )
+        model_name = _model_name_from_path(
+            sim_file, root=execution_dir, payload=payload
+        )
         if allowed_frameworks and framework not in allowed_frameworks:
             continue
         if allowed_model_names and model_name not in allowed_model_names:

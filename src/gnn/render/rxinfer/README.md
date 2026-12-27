@@ -16,8 +16,10 @@ role and time on every axis. The same method represents a response whose
 likelihood depends on a choice observed earlier in the same slice.
 
 From the repository root, use [the recorded-choice model](../../../../tests/render/fixtures/timed/choice-3.md).
-Use a Julia environment with RxInfer, Distributions and JSON. The checked
-scientific profile uses Julia 1.13.2 with RxInfer 6.1.0. A second run uses Julia 1.12.7.
+[Instantiate the committed project](../../execute/rxinfer/README.md#environment-setup)
+with Julia 1.13.5 (RxInfer 6.4.0, GraphPPL 5 and ReactiveMP 7.2).
+Earlier scientific checks used Julia 1.13.2 with RxInfer 6.1.0 and a second
+run used Julia 1.12.7; these runs do not qualify the new lock.
 
 ```bash
 model=tests/render/fixtures/timed/choice-3.md
@@ -226,10 +228,10 @@ The compiler normalizes those columns before computing their products.
 Zero probabilities remain zero. A positive product that underflows to binary64
 zero fails compilation.
 
-Execute the emitted script in an environment with RxInfer, Distributions
-and JSON. Its `gnn_factor_trace_v1` result returns each slice's exact joint
-smoothing distribution, the trace likelihood and the ordered joint-state
-assignments. The generated program checks its likelihood and posterior
+Execute the emitted script with `--project=src/gnn/execute/rxinfer` after
+instantiating the locked environment above. Its `gnn_factor_trace_v1` result
+returns each slice's exact joint smoothing distribution, the trace likelihood
+and the ordered joint-state assignments. The generated program checks its likelihood and posterior
 against a forward/backward calculation (relative tolerance 1e-8 and
 posterior absolute tolerance 1e-10). The contract accepts trace lengths
 from 2 through 64 and

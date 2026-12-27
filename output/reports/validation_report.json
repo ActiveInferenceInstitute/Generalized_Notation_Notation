@@ -14,7 +14,7 @@
   "output_statistics": {
     "data": {
       "files": 3,
-      "size_mb": 0.013544082641601562
+      "size_mb": 0.013185501098632812
     },
     "detailed_validation": {
       "directories": {
@@ -231,7 +231,7 @@
         "valid": true,
         "warnings": []
       },
-      "total_size_mb": 8.91235637664795
+      "total_size_mb": 8.911895751953125
     },
     "evidence_issues": [
       "02_system_context.md:226: unsupported number 0.3",
@@ -269,13 +269,13 @@
     "inventory_mode": "stable-local-output-v1",
     "pdf": {
       "files": 1,
-      "size_mb": 2.089940071105957
+      "size_mb": 2.0899972915649414
     },
     "stable_inventory": {
       "categories": {
         "data": {
           "files": 3,
-          "size_bytes": 14202
+          "size_bytes": 13826
         },
         "figures": {
           "files": 14,
@@ -291,7 +291,7 @@
         },
         "pdf": {
           "files": 1,
-          "size_bytes": 2191461
+          "size_bytes": 2191521
         },
         "reports": {
           "files": 1,
@@ -299,7 +299,7 @@
         },
         "slides": {
           "files": 10,
-          "size_bytes": 2367356
+          "size_bytes": 2367189
         },
         "web": {
           "files": 15,
@@ -308,7 +308,7 @@
       },
       "mode": "stable-local-output-v1",
       "total_files": 58,
-      "total_size_bytes": 9345283
+      "total_size_bytes": 9344800
     }
   },
   "recommendations": [],
@@ -323,23 +323,23 @@
   "validated_inputs": {
     "artifact_manifest": {
       "path": "output/reports/artifact_manifest.json",
-      "sha256": "a0bc5d9fc435c3cddcddadf0ac2f76882bde093237157cd705f378ab10382b0d",
-      "size_bytes": 17591
+      "sha256": "cb204f4de86fea2a0163c2506903347efea514f94578a9b608aaf21d0dd20b65",
+      "size_bytes": 19040
     },
     "combined_manuscript": {
       "path": "output/web/_combined_manuscript.md",
-      "sha256": "c2b086267954e692faa8ad14c49867bc1dd9e80918a80429940eeca0d1a113cb",
+      "sha256": "8b0026d8c9c21dec78d1e1c30b2a9b36899e6726fdab50d24d233c1cbc322e52",
       "size_bytes": 167704
     },
     "composition_manifest": {
       "path": "output/reports/manuscript_composition.json",
-      "sha256": "897e8a24b7a9e88ebca894e345721c1b715517d3c56679a96ed33567a47fea8f",
+      "sha256": "525bc06e97485522687f4b8d652720e6c262ac72577113e9ecb3632a3aed3c19",
       "size_bytes": 2566
     },
     "consumed_manuscript": [
       {
         "rendered_path": "output/manuscript/00_abstract.md",
-        "rendered_sha256": "6751882b353230a4866dcca45228a685969040c8c5cb2af52f6a04f0de46bc4e",
+        "rendered_sha256": "26a4cae605332762a6099c115012ecdc883e607d9b8a017cb8d44ad6885560e8",
         "source_path": "docs/manuscript/00_abstract.md",
         "source_sha256": "c67089a5ba16d35937dbd9eb309bdc11d0e1878765005ef41f7fcbd49ac6b4a9"
       },
@@ -351,25 +351,25 @@
       },
       {
         "rendered_path": "output/manuscript/02_system_context.md",
-        "rendered_sha256": "13b602e0dd9ce3c7caef88f7861df3374855af641b7db4f516d85d28e6cc5105",
+        "rendered_sha256": "61d6c0541cc6b20cfbe0128762d5499deaf5aa41971ef42d559c37cee6fa6061",
         "source_path": "docs/manuscript/02_system_context.md",
         "source_sha256": "f2b36a1e989eb9bb3c14a0b3ab044dbd386876e0b7a7a27a3be64ebdf7eb3653"
       },
       {
         "rendered_path": "output/manuscript/03_methods.md",
-        "rendered_sha256": "0f1c77dc615acb4b26f57deb184a2c027adfbc728aa75cff450e2745958817f4",
+        "rendered_sha256": "84bd44c06ce2260a731d0d7383d52122285f068b25506e8ebe80de720b7ce933",
         "source_path": "docs/manuscript/03_methods.md",
         "source_sha256": "634a99a843b299fbe7239431ceda43111602ce66d9465a2739777de68ca4f812"
       },
       {
         "rendered_path": "output/manuscript/04_artifacts_and_evidence.md",
-        "rendered_sha256": "4e0dec86ffda85beaade39adaa0e3ed0ea45b6b74f3a90fa5017fc8fa288f01a",
+        "rendered_sha256": "7df8d6fd1c99d204ed9fe6c58f09ddce634448875bc887387b7ea365d34ff927",
         "source_path": "docs/manuscript/04_artifacts_and_evidence.md",
         "source_sha256": "fe48efe94b0314d6b675b11d1f71c9e134e3209c65f4143460083da962d80efe"
       },
       {
         "rendered_path": "output/manuscript/05_reproducibility.md",
-        "rendered_sha256": "eef1dd98d652870a3261c74bfd230d34b2ab30d3cd7192940820352443719cbb",
+        "rendered_sha256": "27fa0d40baa12488fbd76e975bfee2c7a394a4ad0bf9a92675abff52dcd740f1",
         "source_path": "docs/manuscript/05_reproducibility.md",
         "source_sha256": "8130738405b2d1cca4507a09baf5539ec34b63728b7f370490362e0854532d42"
       },
@@ -381,7 +381,7 @@
       },
       {
         "rendered_path": "output/manuscript/S01_source_surface.md",
-        "rendered_sha256": "981bcf2974ca4c8181c09c818f1e2d2c17b49029983ab6197f74d311190093eb",
+        "rendered_sha256": "d87249a0a2d084ac68b8c81a8318e57d853f46f119b19a4977173168b1457037",
         "source_path": "docs/manuscript/S01_source_surface.md",
         "source_sha256": "51da60c8f893349687c23938b5167bc6f45778bd242225056442e535b7b89584"
       },
@@ -401,15 +401,15 @@
     "fingerprints": {
       "config": {
         "file_count": 49,
-        "sha256": "24cebfbbe660048f08a090ae95ff61ae659d886f990af8fd67c5a7d1cbbdf5a1"
+        "sha256": "c7449586e1cea5540736d4c667cf4cb90c2b8cc52881e4a165d711e0589d25e1"
       },
       "output": {
         "file_count": 58,
-        "sha256": "c95f8fb335ed02923a53d8a1c82b8bc0abf90fc73dcfc6585608b26d3439e0cc"
+        "sha256": "0598466eb4ba3b726bce20020e9e3594013e1e742f3755fab35fc044fe51037c"
       },
       "source": {
-        "file_count": 1291,
-        "sha256": "07532c4eca96ee79765e751c04c53cda2edff78d24a4028e7a78b2440ddaa139"
+        "file_count": 1292,
+        "sha256": "b29b19c710d97fc3b0777466ce9132d9ab50b4055971cd857753806cfdfd84f7"
       },
       "stage": {
         "file_count": 1651,

@@ -11,7 +11,27 @@ from gnn.analysis.viz_schema import (
     VISUALIZATION_FRAMEWORK_DIRS,
     _current_schema_visualization_data,
     _framework_from_path_or_payload,
+    _model_name_from_path,
 )
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize("level", [0, 1, 2, 3])
+def test_saved_rxinfer_scope_from_partial_result_tree(level: int) -> None:
+    path = Path(
+        "/scratch/stan/12_execute_output/grid/rxinfer/simulation_data/simulation_results.json"
+    )
+    root = path.parents[level]
+    payload = {"framework": "RxInfer.jl"}
+    assert _framework_from_path_or_payload(path, payload, root=root) == "rxinfer"
+    assert _model_name_from_path(path, root=root) == "grid"
+
+
+@pytest.mark.unit
+def test_numbered_model_selected_as_root_is_not_an_output_boundary() -> None:
+    root = Path("/scratch/12_execute_output/11_render_output")
+    path = root / "rxinfer" / "simulation_data" / "simulation_results.json"
+    assert _model_name_from_path(path, root=root) == "11_render_output"
 
 
 class TestCurrentSchemaVisualizationData:

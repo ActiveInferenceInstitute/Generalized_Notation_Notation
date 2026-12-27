@@ -16,7 +16,7 @@ from __future__ import annotations
 
 import json
 import logging
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 from typing import Any, Dict, Optional, Set, Tuple
 
 logger = logging.getLogger(__name__)
@@ -73,26 +73,79 @@ def normalize_framework_name(framework: Any) -> str:
     return str(framework).lower().replace(".", "_").replace(" ", "_")
 
 
-def model_name_from_path(path: Path, default: str = "unknown") -> str:
-    """Infer the model name from a path segment preceding a framework segment.
+_OUTPUT_ROOTS = frozenset({"12_execute_output", "11_render_output"})
+_RESULT_FOLDERS = frozenset({"simulation_data", "execution_logs", "individual_outputs"})
 
-    Given ``.../<model>/<framework>/...`` the model name is the segment
-    directly before the framework name. Returns ``default`` when no framework
-    segment is present (or it is the first segment).
+
+def result_path_scope(
+    path: Path, *, root: Path | None = None, payload: dict[str, Any] | None = None
+) -> tuple[str | None, str | None]:
+    """Return the model and backend, excluding unrelated workspace ancestors.
+
+    A discovery root or a numbered output directory anchors the canonical
+    ``<model>/<backend>`` pair. Without either, prefer the nearest backend
+    directory in saved script and standalone result paths.
     """
-    parts = Path(path).parts
-    for index, part in enumerate(parts):
-        if part in FRAMEWORK_DIR_NAMES and index >= 1:
-            return parts[index - 1]
-    return default
+    if root is not None:
+        relative = path.relative_to(root).parts
+        if len(relative) >= 3 and relative[1] in FRAMEWORK_DIR_NAMES:
+            return relative[0], relative[1]
+        # A caller can also select a single model, backend or data directory.
+        if len(relative) >= 2 and relative[0] in FRAMEWORK_DIR_NAMES:
+            if len(relative) == 2 or relative[1] in _RESULT_FOLDERS:
+                if root.name in _OUTPUT_ROOTS and root.parent.name not in _OUTPUT_ROOTS:
+                    return None, relative[0]
+                return root.name, relative[0]
+        if len(relative) == 1 or relative[0] in _RESULT_FOLDERS:
+            backend = root.parent if root.name == "simulation_data" else root
+            if backend.name in FRAMEWORK_DIR_NAMES and (
+                root.name == "simulation_data"
+                or relative[0] in _RESULT_FOLDERS
+                or backend.parent.parent.name in _OUTPUT_ROOTS
+            ):
+                return backend.parent.name, backend.name
+        # Recover only a directly selected export. A nested copy must not
+        # compete with the native result for the same model and backend.
+        if len(relative) != 1 or not payload:
+            return None, None
+        name = normalize_framework_name(payload.get("framework") or "")
+        if name == "rxinfer_jl":
+            name = "rxinfer"
+        if not name:
+            name = str(payload.get("schema_version", "")).partition("_simulation_")[0]
+        # Plot filenames use the model slug as a single path component.
+        model = payload.get("model_name")
+        if (
+            not isinstance(model, str)
+            or model in {"", ".", ".."}
+            or PureWindowsPath(model).name != model
+        ):
+            model = None
+        return model, (name if name in FRAMEWORK_DIR_NAMES else None)
+
+    parts = path.parts
+    # A model slug can itself be a numbered directory. Only a complete
+    # model/backend pair establishes a boundary, never a matching slug alone.
+    for i in range(len(parts) - 3, -1, -1):
+        if parts[i] in _OUTPUT_ROOTS and parts[i + 2] in FRAMEWORK_DIR_NAMES:
+            return parts[i + 1], parts[i + 2]
+    for i in range(len(parts) - 1, -1, -1):
+        if parts[i] in _OUTPUT_ROOTS:
+            break
+        if parts[i] in FRAMEWORK_DIR_NAMES:
+            model = parts[i - 1] if i and parts[i - 1] != path.anchor else None
+            return model, parts[i]
+    return None, None
+
+
+def model_name_from_path(path: Path, default: str = "unknown") -> str:
+    """Return the model preceding the selected backend, or ``default``."""
+    return result_path_scope(path)[0] or default
 
 
 def framework_from_path(path: Path) -> Optional[str]:
     """Return the framework directory name found in ``path``, if any."""
-    for part in Path(path).parts:
-        if part in FRAMEWORK_DIR_NAMES:
-            return part
-    return None
+    return result_path_scope(path)[1]
 
 
 def iter_current_schema_results(
@@ -116,7 +169,7 @@ def iter_current_schema_results(
             continue
         if not isinstance(payload, dict):
             continue
-        fw = framework_from_path(sim_file)
+        _, fw = result_path_scope(sim_file, root=execution_dir, payload=payload)
         if fw is None:
             continue
         if fw in SCHEMA_GATED_FRAMEWORKS:
@@ -175,18 +228,12 @@ def filter_paths_by_scope(
     None — the path is then used for inference). Model names are matched
     against the path segment preceding the framework segment.
     """
-    fw = (
-        normalize_framework_name(payload_framework)
-        if payload_framework
-        else framework_from_path(path)
-    )
-    if allowed_frameworks and (fw is None or fw not in allowed_frameworks):
+    model, framework = result_path_scope(path)
+    if payload_framework:
+        framework = normalize_framework_name(payload_framework)
+    if allowed_frameworks and framework not in allowed_frameworks:
         return False
-    if allowed_model_names:
-        model = model_name_from_path(path)
-        if model and model not in allowed_model_names:
-            return False
-    return True
+    return not allowed_model_names or (model or "unknown") in allowed_model_names
 
 
 __all__ = [
@@ -200,4 +247,5 @@ __all__ = [
     "model_name_from_path",
     "normalize_framework_name",
     "resolve_execution_dir",
+    "result_path_scope",
 ]

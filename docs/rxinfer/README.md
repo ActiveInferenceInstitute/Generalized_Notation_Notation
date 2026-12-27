@@ -16,7 +16,7 @@ This directory contains documentation, scripts, and resources for integrating GN
 - **[README.md](README.md)**: Directory overview (this file)
 - **[AGENTS.md](AGENTS.md)**: Technical documentation and agent scaffolding
 - **[gnn_rxinfer.md](gnn_rxinfer.md)**: Complete RxInfer.jl integration guide
-- **[Multiagent_GNN_RxInfer.jl](Multiagent_GNN_RxInfer.jl)**: Validation script
+- **[Multiagent_GNN_RxInfer.jl](Multiagent_GNN_RxInfer.jl)**: Historical TOML comparison script
 
 ### Main Documentation
 - **[docs/README.md](../README.md)**: Main documentation hub
@@ -90,9 +90,8 @@ Browse the [current directory](./) for files and subdirectories; use the task li
   `src/gnn/render/rxinfer/`
 - **Variational Message Passing**: Optimized inference algorithms over factor graphs
 - **Factor Graph Models**: Natural representation of Active Inference models
-- **Reproducible Execution**: A committed Julia environment
-  (`Project.toml` + `Manifest.toml` pinning RxInfer 6.1.0 under
-  `src/gnn/execute/rxinfer/`) with `--project=<env>` execution
+- **Reproducible Execution**: Julia 1.13.5 and a [locked project](../SETUP.md#julia-targets)
+  under `src/gnn/execute/rxinfer/` with RxInfer 6.4.0, GraphPPL 5 and ReactiveMP 7.2.
 - **Multi-agent Support**: Declared native per-agent models and independent Gaussian agents; shared post-hoc signals do not establish coupled latent inference.
 
 ### GNN to RxInfer.jl Translation
@@ -103,9 +102,8 @@ The GNN pipeline translates GNN models to RxInfer.jl through:
 2. **Factor Graph Construction**: Active Inference components mapped to factor graph
 3. **Code Generation**: Julia code generation with RxInfer.jl `@model` + `infer()` API
    (emitted by `src/gnn/render/rxinfer/rxinfer_renderer.py`)
-4. **Environment Setup**: Committed `Project.toml` + `Manifest.toml` under
-   `src/gnn/execute/rxinfer/` pins RxInfer 6.1.0; `setup_environment.jl` uses
-   `Pkg.activate()` + `Pkg.instantiate()` (no runtime `Pkg.add`)
+4. **Environment Setup**: `setup_environment.jl` activates and instantiates
+   the committed project (no runtime `Pkg.add`).
 5. **Validation**: Automated validation of generated code and inference results
 
 ### Validation Process
@@ -161,12 +159,11 @@ See [src/gnn/AGENTS.md](../../src/gnn/AGENTS.md) for complete pipeline documenta
 
 ## Render → Execute → Log → Visualize lifecycle
 
-The RxInfer.jl lifecycle moves a GNN spec through four stages, producing distinct
-artifact types at each step. All 30 exemplar GNN files under `input/gnn_files/**`
-(27 discrete + 3 continuous, census: `input/gnn_files/INDEX.md`) render to and
-execute under RxInfer.jl (30/30 render + execute), dispatched by detected
-ModelKind to native flat/hierarchical/factored/continuous/learning generators
-(multi-agent renders as the documented joint composition).
+The RxInfer.jl lifecycle moves an admitted GNN spec through four stages.
+An earlier corpus reported 30/30 render + execute (27 discrete + 3 continuous);
+that census is not evidence for the current corpus or runtime. Use the
+[current model index](../../input/gnn_files/INDEX.md) and the render and execution
+summaries for the run being reported.
 
 ### 1. Render (Step 11)
 
@@ -212,14 +209,14 @@ All log and visualization artifacts are best-effort and preserve the fields in
 
 ### Running Validation
 
-```bash
-# Ensure Julia environment with required packages
-julia docs/rxinfer/Multiagent_GNN_RxInfer.jl
-```
+[Instantiate the locked project](../SETUP.md#julia-targets) and run the
+[native model checks](../../src/gnn/execute/rxinfer/README.md#rxinfer-6-migration-and-native-verification).
+The historical TOML comparison script is not part of these checks.
 
 ### Basic RxInfer.jl Model
 
-GNN models are translated to RxInfer.jl factor graphs:
+This schematic shows the mapping to a factor graph. For runnable Julia, use
+the [complete categorical example](../active_inference/implementation_rxinfer.md#basic-model):
 
 ```julia
 using RxInfer

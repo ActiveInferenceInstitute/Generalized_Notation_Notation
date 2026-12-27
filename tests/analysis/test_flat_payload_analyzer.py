@@ -52,6 +52,77 @@ _TEST_SPEC = FlatPayloadSpec(
 )
 
 
+@pytest.mark.unit
+def test_framework_named_model_does_not_overwrite_pytorch_results(
+    tmp_path: Path,
+) -> None:
+    from gnn.analysis.pytorch.analyzer import PYTORCH_SPEC
+
+    root = tmp_path / "12_execute_output"
+    valid = root / "grid" / "pytorch" / "simulation_data" / "simulation_results.json"
+    foreign = (
+        root / "pytorch" / "rxinfer" / "simulation_data" / "simulation_results.json"
+    )
+    for path in (valid, foreign):
+        path.parent.mkdir(parents=True)
+        path.write_text(json.dumps(_realistic_payload("grid")), encoding="utf-8")
+    assert discover_result_files(root, PYTORCH_SPEC) == [valid]
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize(
+    "filename", ["simulation_results.json", "pytorch_simulation_results.json"]
+)
+def test_standalone_recovery_uses_payload_not_workspace_name(
+    tmp_path: Path, filename: str
+) -> None:
+    from gnn.analysis.pytorch.analyzer import PYTORCH_SPEC
+
+    root = tmp_path / "rxinfer"
+    root.mkdir()
+    trace = root / filename
+    payload = {**_realistic_payload("grid"), "framework": "PyTorch"}
+    trace.write_text(json.dumps(payload), encoding="utf-8")
+    assert discover_result_files(root, PYTORCH_SPEC) == [trace]
+    payload["framework"] = "RxInfer.jl"
+    trace.write_text(json.dumps(payload), encoding="utf-8")
+    assert discover_result_files(root, PYTORCH_SPEC) == []
+
+
+@pytest.mark.unit
+def test_selected_untagged_trace_retains_its_native_backend(tmp_path: Path) -> None:
+    from gnn.analysis.numpyro.analyzer import NUMPYRO_SPEC
+    from gnn.analysis.pytorch.analyzer import PYTORCH_SPEC
+
+    root = tmp_path / "12_execute_output" / "grid" / "pytorch" / "simulation_data"
+    root.mkdir(parents=True)
+    trace = root / "simulation_results.json"
+    trace.write_text(json.dumps(_realistic_payload("grid")), encoding="utf-8")
+    assert discover_result_files(root, NUMPYRO_SPEC) == []
+    assert discover_result_files(root, PYTORCH_SPEC) == [trace]
+
+
+@pytest.mark.unit
+def test_undecodable_prefixed_export_does_not_hide_valid_siblings(
+    tmp_path: Path,
+) -> None:
+    from gnn.analysis.mcp import evaluate_torchlens_fidelity_mcp
+
+    root = tmp_path / "12_execute_output"
+    good = root / "grid" / "pytorch" / "simulation_data" / "simulation_results.json"
+    good.parent.mkdir(parents=True)
+    good.write_text(json.dumps(_realistic_payload()), encoding="utf-8")
+    broken = root / "pytorch_simulation_results.json"
+    # Python's C decoder and Python decoder use different nesting limits.
+    depth = 20_000
+    broken.write_text("[" * depth + "]" * depth, encoding="utf-8")
+    result = evaluate_torchlens_fidelity_mcp(str(root))
+    reports = {row["file"]: row for row in result["reports"]}
+    assert set(reports) == {str(good), str(broken)}
+    assert reports[str(good)]["report"]["status"] == "not_captured"
+    assert reports[str(broken)]["error"]
+
+
 class TestComputeFlatPayloadMetrics:
     """Pin the pure metric-computation contract."""
 

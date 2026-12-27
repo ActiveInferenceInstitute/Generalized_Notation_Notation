@@ -5,13 +5,12 @@ Two independent surface audits:
 
 1. **MCP tool surface** — every registered tool must have a callable handler and
    execute (with schema-minimal arguments) without crashing. Validation-layer
-   rejections (MCPInvalidParamsError etc.) and graceful error-result dicts are
-   accepted: they prove the tool is wired and the validation layer works.
+   rejections (MCPInvalidParamsError) and graceful error-result dicts are
+   accepted. Missing tools and handler failures are findings.
 
-2. **Skills surface** — every ``src/<module>/SKILL.md`` API import, ``Key
-   Exports`` symbol, ``MCP Tools`` bullet claim, and ``Key Commands`` script
-   must resolve against the live codebase. A skill that documents a symbol the
-   module does not export would fail for an agent following it.
+2. **Skills surface** — for each ``SKILL.md`` under ``src/gnn``, resolve API
+   imports, ``Key Exports`` symbols, ``MCP Tools`` bullet claims and Python
+   command paths against the live codebase.
 
 CI-wired in ``.github/workflows/local-gates.yml`` (historically an
 informational gate, like ``check_external_links.py``):
@@ -40,8 +39,8 @@ from scripts.lib.shared import add_strict_flag, exit_with_findings, repo_root
 REPO = repo_root()
 SRC = REPO / "src" / "gnn"
 # Make src/ importable when the script is invoked without PYTHONPATH=src.
-if str(SRC) not in sys.path:
-    sys.path.insert(0, str(SRC))
+if str(SRC.parent) not in sys.path:
+    sys.path.insert(0, str(SRC.parent))
 
 # ---------------------------------------------------------------------------
 # Audit 1: MCP tool execution
@@ -112,6 +111,25 @@ def _build_args(schema: dict | None) -> dict:
     return {name: _sample_value(name, p) for name, p in props.items()}
 
 
+def _dispatch_status(registry, name: str, schema: dict | None) -> str:
+    """Distinguish an input rejection from an unavailable or broken tool."""
+    from gnn.mcp.exceptions import MCPInvalidParamsError
+
+    try:
+        result = registry.execute_tool(name, _build_args(schema))
+    except MCPInvalidParamsError as exc:
+        # Dispatch maps handler signature mismatches to the same wire code
+        # as schema rejections. Documented arguments must bind to the handler.
+        if isinstance(exc.__cause__, TypeError):
+            raise
+        return "validation"
+    if isinstance(result, dict) and (
+        result.get("error") or result.get("success") is False
+    ):
+        return "graceful"
+    return "ok"
+
+
 def audit_mcp_tools() -> list[str]:
     """Execute every registered MCP tool; return findings for crashes/missing handlers."""
     findings: list[str] = []
@@ -133,27 +151,12 @@ def audit_mcp_tools() -> list[str]:
                 findings.append(f"MCP tool {name!r} has no callable handler")
                 continue
             try:
-                result = mcp_instance.execute_tool(
-                    name, _build_args(getattr(tool, "schema", None))
-                )
-                if isinstance(result, dict) and (
-                    result.get("error") or result.get("success") is False
-                ):
-                    summary["graceful"] += 1
-                else:
-                    summary["ok"] += 1
+                status = _dispatch_status(mcp_instance, name, tool.schema)
+                summary[status] += 1
             except Exception as exc:  # noqa: BLE001
-                cls = type(exc).__name__
-                if cls in (
-                    "MCPToolNotFoundError",
-                    "MCPInvalidParamsError",
-                    "MCPToolExecutionError",
-                ):
-                    summary["validation"] += 1
-                else:
-                    findings.append(
-                        f"MCP tool {name!r} crashed: {cls}: {str(exc)[:120]}"
-                    )
+                findings.append(
+                    f"MCP tool {name!r} failed: {type(exc).__name__}: {str(exc)[:120]}"
+                )
     finally:
         os.chdir(cwd)
     print(
@@ -294,10 +297,26 @@ def _resolvability_findings(skill: Path, rel: Path) -> tuple[list[str], int]:
                 f"{rel}: Key Export {symbol!r} not resolvable on {module_dir.name}"
             )
 
-    for m in re.finditer(r"python\s+(src/(?:[0-9]+_)?\w+\.py)", text):
+    # Capture a whole path token, including spaces inside matching quotes.
+    # Only inspect literal repository commands; never expand shell syntax.
+    command = (
+        r"\bpython(?:3(?:\.\d+)?)?[ \t]+"
+        r"""("[^"\n]+"|'[^'\n]+'|[^\s;`|&)<>"']+)"""
+        r"(?=$|[\s;`|&)<>])"  # Do not check just the quoted prefix of an argument.
+    )
+    for token in re.findall(command, text):
+        quoted = token[0] in "'\""
+        script = (token[1:-1] if quoted else token).removeprefix("./")
+        if not script.startswith("src/") or not script.endswith(".py"):
+            continue
+        # Single quotes preserve shell metacharacters as literal filename bytes.
+        if token[0] != "'" and any(ch in script for ch in "$`\\"):
+            continue
+        if not quoted and any(ch in script for ch in "*?[{"):
+            continue
         checks += 1
-        if not (SRC / m.group(1).split("/", 1)[1]).exists():
-            findings.append(f"{rel}: documented command script {m.group(1)} missing")
+        if ".." in Path(script).parts or not (REPO / script).is_file():
+            findings.append(f"{rel}: documented command script {script} missing")
 
     return findings, checks
 
@@ -310,9 +329,7 @@ def audit_skills() -> list[str]:
     initialize(halt_on_missing_sdk=False, force_proceed_flag=True, force_refresh=True)
     live_tools: set[str] = set(mcp_instance.tools.keys())
 
-    skill_files = sorted(SRC.glob("*/SKILL.md")) + sorted(
-        (SRC / "gui").glob("*/SKILL.md")
-    )
+    skill_files = sorted(SRC.rglob("SKILL.md"))
     checks = 0
     for skill in skill_files:
         rel = skill.relative_to(REPO)
@@ -338,10 +355,11 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         description="Verify MCP tool execution and SKILL.md resolvability"
     )
-    parser.add_argument(
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument(
         "--mcp-only", action="store_true", help="Run only the MCP tool audit"
     )
-    parser.add_argument(
+    mode.add_argument(
         "--skills-only", action="store_true", help="Run only the skills audit"
     )
     add_strict_flag(parser)

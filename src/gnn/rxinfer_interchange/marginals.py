@@ -22,7 +22,7 @@ MARGINALS_FORMAT: Final[str] = "dafjev.bayesnet-posteriors/1"
 
 
 _MARGINAL_LINE_RE: Final[re.Pattern[str]] = re.compile(
-    r"^  (?P<key>[A-Za-z_][A-Za-z0-9_]*):\s+(?P<body>.+)$"
+    r"^  (?P<key>[A-Za-z_][A-Za-z0-9_-]*):\s+(?P<body>.+)$"
 )
 
 

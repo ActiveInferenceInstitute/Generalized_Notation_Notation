@@ -20,6 +20,7 @@ from typing import Any, List
 
 import numpy as np
 
+from .framework_common import FRAMEWORK_DIR_NAMES, result_path_scope
 from .viz_base import MATPLOTLIB_AVAILABLE, plt
 
 logger = logging.getLogger(__name__)
@@ -52,9 +53,30 @@ def discover_result_files(results_dir: Path, spec: FlatPayloadSpec) -> list[Path
     for pattern in spec.file_patterns:
         found.extend(results_dir.rglob(pattern))
     root_result = results_dir / "simulation_results.json"
-    if root_result.exists() and root_result not in found:
+    if root_result.is_file():
         found.append(root_result)
-    return found
+
+    selected: list[Path] = []
+    for path in dict.fromkeys(found):
+        if path.is_symlink():
+            continue
+        # A backend-looking model slug or filename can match a foreign glob.
+        # Native traces have an owner even without an explicit schema stamp.
+        _, backend = result_path_scope(path, root=results_dir)
+        if backend is None:
+            # Preserve malformed entries for each consumer's diagnostics.
+            try:
+                payload = json.loads(path.read_text(encoding="utf-8"))
+            except (OSError, ValueError, RecursionError) as exc:
+                logger.debug("Unable to determine standalone backend: %s", exc)
+            else:
+                if isinstance(payload, dict):
+                    _, backend = result_path_scope(
+                        path, root=path.parent, payload=payload
+                    )
+        if backend is None or backend == spec.framework:
+            selected.append(path)
+    return selected
 
 
 def result_model_name(
@@ -65,10 +87,14 @@ def result_model_name(
     The segment preceding the framework directory wins (Step 12 layout
     ``<model>/<framework>/...``); otherwise the payload ``model_name``.
     """
-    path_parts = Path(results_file).parts
-    for i, part in enumerate(path_parts):
-        if part == framework and i >= 1:
-            return path_parts[i - 1]
+    model, backend = result_path_scope(results_file)
+    if model and backend == framework:
+        return model
+    # FlatPayloadSpec also supports custom backends outside the shared set.
+    if framework not in FRAMEWORK_DIR_NAMES:
+        for folder in results_file.parents:
+            if folder.name == framework and folder.parent.name:
+                return folder.parent.name
     return str(results.get("model_name", "unknown"))
 
 

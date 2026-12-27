@@ -11,10 +11,17 @@ This internal package separates four responsibilities without changing the
 | [`julia_emitter.py`](julia_emitter.py) | Deterministic Julia code emission from a validated graph |
 | [`marginals.py`](marginals.py) | Printed posterior parsing and the `dafjev.bayesnet-posteriors/1` sidecar |
 
-The implementation uses the standard library only. Generated Julia and JSON
-remain byte-compatible with the public facade's prior implementation.
-Canonical CPT row order follows `itertools.product`, first parent slowest.
-The reserved `jev_factors` field is preserved, with no new inference semantics.
+The Python implementation uses only the standard library. Canonical CPT row
+order follows `itertools.product`, first parent slowest. The reserved
+`jev_factors` field is preserved, with no new inference semantics.
+
+Fixed-CPT inference keeps the original factorization on polytrees. When a
+DAG has an undirected cycle, as in Asia, the emitter instead builds one
+categorical joint prior from the CPTs. RxInfer conditions it through
+deterministic per-variable observations; the script sums the native joint
+posterior along the original axes. Evidence and posterior formats are
+unchanged, and the separate Dirichlet learning path is not affected.
+See the [specification](SPEC.md#fixed-cpt-inference) for resource limits.
 
 The bridge is separate from the POMDP renderer/strategy system in
 [`render/rxinfer`](../render/rxinfer/README.md). Native RxInfer limitations and

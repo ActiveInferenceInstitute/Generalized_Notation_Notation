@@ -3,7 +3,7 @@
 From the checkout, run
     .venv/bin/python tests/render/test_timed_rxinfer.py --project JULIA_PROJECT --out DIRECTORY
 
-Use Julia 1.13.2 or 1.12.7 with RxInfer 6.1.0, JSON and Distributions already installed.
+Use the committed Julia project with RxInfer 6.4.0, JSON and Distributions installed.
 The frozen fractions come from independent exhaustive path sums, cross-checked
 against rational forward/backward messages. No renderer generated the answers.
 """
@@ -254,7 +254,9 @@ def verify(model, kind, actual, base, versions):
 # Run the emitted files unmodified, each with a fresh global namespace.
 RUN = """
 using RxInfer, JSON
-versions = (julia=string(VERSION), rxinfer=string(pkgversion(RxInfer)))
+rxinfer_version = pkgversion(RxInfer)
+rxinfer_version == v"6.4.0" || error("Expected RxInfer 6.4.0, found $rxinfer_version")
+versions = (julia=string(VERSION), rxinfer=string(rxinfer_version))
 write("versions.json", JSON.json(versions))
 for source in ARGS
     open(source * ".json", "w") do out
@@ -295,7 +297,7 @@ def check_boundary(name, actual):
 
 
 def replay_boundary(command, folder, versions, name, diagnostic):
-    """RxInfer 6.1.0 floors small messages. A future fix must return the correct law."""
+    """Require the exact law or the documented numerical refusal."""
     path = FIXTURES.parent / f"{name}.md"
     output = folder / f"{name}.jl"
     success, error = RxInferRenderer().render_file(path, output)

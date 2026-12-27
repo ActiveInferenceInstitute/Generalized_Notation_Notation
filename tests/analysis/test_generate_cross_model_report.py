@@ -248,6 +248,83 @@ class TestCollectHelpers:
         times = _collect_execution_times(tmp_path)
         assert times.get("m", {}).get("pymdp") == pytest.approx(2.5)
 
+    def test_timing_uses_selected_backend_not_legacy_workspace(
+        self, tmp_path: Path
+    ) -> None:
+        _write_times(
+            tmp_path,
+            [
+                {
+                    "script": "renders/rxinfer/grid_world/jax/run.py",
+                    "execution_time": 1.5,
+                },
+                {
+                    "script_path": r"output\11_render_output\12_execute_output\rxinfer\run.jl",
+                    "execution_time": 2.5,
+                },
+            ],
+        )
+        assert _collect_execution_times(tmp_path) == {
+            "grid_world": {"jax": 1.5},
+            "12_execute_output": {"rxinfer": 2.5},
+        }
+
+    def test_stan_only_report_under_rxinfer_workspace(self, tmp_path: Path) -> None:
+        root = tmp_path / "rxinfer" / "12_execute_output"
+        _write_sim(root, "walk", "stan", _sim_payload([[0.8, 0.2]], [0], [[0.5]]))
+        report = tmp_path / "stan.md"
+        generate_cross_model_report(root, tmp_path, report, allowed_frameworks={"stan"})
+        text = report.read_text(encoding="utf-8")
+        assert "Stan" in text and "**walk**" in text
+        assert "0.800" in text and "RxInfer" not in text
+
+    @pytest.mark.parametrize("backend", ["stan", "cpomdp"])
+    def test_gaussian_means_cannot_win_categorical_ranking(
+        self, tmp_path: Path, backend: str
+    ) -> None:
+        # Probability-shaped posterior means are still not probabilities.
+        posterior = {
+            "model_kind": "continuous",
+            "beliefs": [[0.99, 0.01]],
+            "posterior_cov": [[[0.2, 0.0], [0.0, 0.2]]],
+        }
+        assert _mean_belief_confidence(posterior) is None
+        assert _mean_belief_entropy({"simulation_trace": posterior}) is None
+        root = tmp_path / "12_execute_output"
+        _write_sim(root, "gaussian", backend, posterior)
+        categorical = _sim_payload([[0.6, 0.4]], [0], [[0.1]])
+        categorical["runtime_metadata"] = None
+        _write_sim(root, "finite", "jax", categorical)
+        invalid = {"beliefs": [[0.99, 0.01]], "runtime_metadata": []}
+        _write_sim(root, "bad_root", "rxinfer", invalid)
+        _write_sim(root, "bad_trace", "rxinfer", {"simulation_trace": invalid})
+        report = tmp_path / "metrics.md"
+        generate_cross_model_report(root, tmp_path, report)
+        text = report.read_text(encoding="utf-8")
+        assert "**gaussian**" in text
+        assert "**bad_root**" not in text and "**bad_trace**" not in text
+        assert "0.990" not in text
+        assert "**Highest avg. confidence:** finite (0.6000)" in text
+
+    def test_scoped_report_does_not_prefer_alphabetically_first_copy(
+        self, tmp_path: Path
+    ) -> None:
+        root = tmp_path / "12_execute_output"
+        native = _sim_payload([[0.6, 0.4]], [0], [[0.1]])
+        _write_sim(root, "grid", "pytorch", native)
+        copied = root / "archive" / "simulation_data" / "simulation_results.json"
+        copied.parent.mkdir(parents=True)
+        previous = {
+            "model_name": "grid",
+            "framework": "pytorch",
+            "beliefs": [[0.9, 0.1]],
+        }
+        copied.write_text(json.dumps(previous), encoding="utf-8")
+        assert _collect_simulation_data(root) == {"grid": {"pytorch": native}}
+        assert _collect_simulation_data(copied.parent) == {
+            "grid": {"pytorch": previous}
+        }
+
     def test_collect_execution_times_missing_summary(self, tmp_path: Path) -> None:
         times = _collect_execution_times(tmp_path)
         assert times == {}

@@ -29,7 +29,7 @@ project files. Keep the course independently runnable.
    extractor and Step 16 canonical analysis reader
 
 ### Key Capabilities
-- Genuine ``@model`` + ``infer()`` variational message-passing inference execution (RxInfer.jl v6.1.0)
+- Genuine ``@model`` + ``infer()`` variational message-passing inference execution
 - **Offline batch inference (Bayesian smoothing)** — the pipeline runs ``infer()``
   on a pre-collected observation sequence, NOT online active inference. If
   ``infer()`` fails, the script crashes (no fallback).
@@ -128,8 +128,9 @@ contract or promote saved helpers into the pipeline.
 ## Dependencies
 
 ### Required Dependencies
-- `julia` (`Project.toml` compat `julia = "1.10"`)
-- `RxInfer.jl` 6.1.0 plus `ReactiveMP.jl`, `GraphPPL.jl`, `JSON`, `Distributions`, `StatsBase` — all pinned by the committed `Project.toml` + `Manifest.toml` in this directory
+- Use Julia 1.13.5 for the locked runtime (`Project.toml` compatibility starts at Julia 1.10).
+- The [committed environment](Manifest.toml) locks RxInfer 6.4.0 with GraphPPL 5
+  and ReactiveMP 7.2. JSON, Distributions and StatsBase also come from this project.
 
 ### Internal Dependencies
 - `execute.julia_setup` - Shared Julia availability check
@@ -194,7 +195,7 @@ the same environment reuse the compiled cache. Read durations from
 4. **Timeout**: the subprocess exceeds `timeout` seconds
 
 ### Recovery Strategies
-- Install Julia and re-run `julia --startup-file=no --project=src/gnn/execute/rxinfer src/gnn/execute/rxinfer/setup_environment.jl`
+- Put Julia 1.13.5 on `PATH` and re-run `julia --startup-file=no --project=src/gnn/execute/rxinfer src/gnn/execute/rxinfer/setup_environment.jl`
 - Inspect the stderr captured in the Step 12 log; there is no automatic retry or model simplification
 
 ---
@@ -275,7 +276,7 @@ This submodule registers no MCP tools of its own. The parent module
 #### Issue 1: "Julia not found in PATH"
 **Symptom**: Step 12 reports the RxInfer.jl framework as skipped
 **Cause**: Julia not installed or not in system PATH
-**Solution**: Install Julia and ensure `julia` resolves on PATH
+**Solution**: Put Julia 1.13.5 on `PATH`.
 
 #### Issue 2: "RxInfer.jl package not available"
 **Symptom**: `using RxInfer` fails inside the script

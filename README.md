@@ -165,7 +165,7 @@ and numerical acceptance are separate checks.
 | --- | --- |
 | [PyMDP](docs/gnn/implementations/pymdp.md), [ActiveInference.jl](docs/gnn/implementations/activeinference_jl.md) | Categorical inference and action selection under each adapter's contract |
 | [JAX](docs/gnn/implementations/jax.md) | Categorical and linear-Gaussian models, with explicit scientific/composed contracts |
-| [RxInfer.jl](docs/gnn/implementations/rxinfer.md) | Native Julia message passing for admitted categorical and Gaussian contracts |
+| [RxInfer.jl](docs/rxinfer/README.md) | Native Julia message passing for admitted categorical and Gaussian contracts |
 | [PyTorch](docs/gnn/implementations/pytorch.md), [NumPyro](docs/gnn/implementations/numpyro.md), [Stan](docs/gnn/implementations/stan.md) | Framework-specific categorical and linear-Gaussian paths; Stan requires CmdStan |
 | [DisCoPy](docs/gnn/implementations/discopy.md), [bnlearn](docs/bnlearn/README.md) | Categorical diagrams and Bayesian-network workflows |
 | [ngc-learn](src/gnn/render/ngclearn/README.md) | Continuous linear-Gaussian/predictive-coding contract |
@@ -333,10 +333,10 @@ The scientific stack admits JAX 0.12. Every supported Python resolves one
 split: JAX 0.12.1, PyMDP 1.0.5 and Flax 0.12.12. PyMDP 1.0.5 carries no
 JAX upper bound, so its requirement needs no split. ActiveInference.jl retains its
 Distributions ceiling because DistributionsAD's extension fails with the newer
-`@check_args` API; its committed Project documents that exception. Julia 1.13.5
-resolved the [RxInfer 6.1.0 project](src/gnn/execute/rxinfer/Manifest.toml).
-The [native workflow](.github/workflows/rxinfer.yml) uses that same Julia
-version and [checks the loaded libraries](.github/check_julia_runtime.jl)
+`@check_args` API; its committed Project documents that exception. Use Julia
+**1.13.5** to instantiate and run the [locked RxInfer 6.4.0 environment](src/gnn/execute/rxinfer/Manifest.toml),
+which uses GraphPPL 5 and ReactiveMP 7.2. The [native workflow](.github/workflows/rxinfer.yml)
+selects that Julia version and [checks the loaded libraries](.github/check_julia_runtime.jl)
 before testing inference. See the [installed Julia checks](src/gnn/execute/rxinfer/README.md#verify-an-installed-wheel)
 to test a wheel outside the checkout. The separate FEP companion still requires its
 own exact uv 0.13.7. Lean execution selects the FEP_Formal companion in

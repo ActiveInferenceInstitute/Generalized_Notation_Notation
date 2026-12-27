@@ -214,7 +214,7 @@ def evaluate_torchlens_fidelity_mcp(results_path: str) -> Dict[str, Any]:
                 results = json.loads(results_file.read_text(encoding="utf-8"))
                 if not isinstance(results, dict):
                     raise ValueError("simulation result must be a JSON object")
-            except (OSError, ValueError) as e:
+            except (OSError, ValueError, RecursionError) as e:
                 reports.append({"file": str(results_file), "error": str(e)})
                 continue
             torchlens = results.get("torchlens")

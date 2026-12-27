@@ -136,6 +136,38 @@ def test_visualize_all_framework_outputs_smoke(tmp_path: Path) -> None:
     assert generated, "no visualizations generated from a populated execution tree"
 
 
+def test_scoped_native_trace_yields_one_observation_plot(tmp_path: Path) -> None:
+    root = tmp_path / "12_execute_output" / "grid" / "pymdp" / "simulation_data"
+    root.mkdir(parents=True)
+    payload = {**PYMDP_PAYLOAD, "model_name": "display", "framework": "pymdp"}
+    (root / "simulation_results.json").write_text(json.dumps(payload), encoding="utf-8")
+    plots = visualize_all_framework_outputs(
+        root, tmp_path / "viz", allowed_model_names={"grid"}
+    )
+    observations = [Path(p) for p in plots if p.endswith("_observations.png")]
+    assert [p.name for p in observations] == ["grid_pymdp_observations.png"]
+    assert observations[0].is_file()
+
+
+@pytest.mark.parametrize("destination", ["stan", "archive/simulation_data"])
+def test_standalone_plot_uses_declared_identity(
+    tmp_path: Path, destination: str
+) -> None:
+    root = tmp_path / destination
+    root.mkdir(parents=True)
+    payload = {**PYMDP_PAYLOAD, "model_name": "grid", "framework": "pymdp"}
+    (root / "simulation_results.json").write_text(json.dumps(payload), encoding="utf-8")
+    plots = visualize_all_framework_outputs(
+        root,
+        tmp_path / "viz",
+        allowed_frameworks={"pymdp"},
+        allowed_model_names={"grid"},
+    )
+    assert [Path(p).name for p in plots if p.endswith("_observations.png")] == [
+        "grid_pymdp_observations.png"
+    ]
+
+
 def test_visualize_simulation_results_smoke(tmp_path: Path) -> None:
     results: dict[str, Any] = {
         "execution_details": [

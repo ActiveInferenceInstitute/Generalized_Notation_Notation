@@ -4,9 +4,9 @@
 
 This document details how GNN specifies, renders, and executes genuine
 `RxInfer.jl` models. The canonical renderer (`src/gnn/render/rxinfer/rxinfer_renderer.py`)
-turns a GNN POMDP specification into an executable Julia script that defines a
-generative model with `@model` and solves it with `infer()`. Execution is fully
-reproducible via a committed Julia environment.
+turns an admitted GNN POMDP specification into an executable Julia script. The
+script imports a shared `@model` definition and solves it with `infer()` under
+the committed Julia environment.
 
 ## The Genuine Pipeline
 
@@ -16,8 +16,8 @@ The pipeline has three main components:
     (`input/gnn_files/**`) with the canonical matrices `A, B, C, D` over
     states, observations, and actions.
 2.  **The Rendered Julia Script**: `rxinfer_renderer.py` emits
-    `output/11_render_output/<model>/rxinfer/<model>_rxinfer.jl`, defining a
-    genuine generative model:
+    `output/11_render_output/<model>/rxinfer/<model>_rxinfer.jl`, which imports
+    the model it needs. The shared categorical POMDP model has this structure:
 
     ```julia
     @model function pomdp_model(y, A, B, D, u, T)
@@ -34,7 +34,7 @@ The pipeline has three main components:
     emitted through the likelihood matrix `A`. This is genuine RxInfer.jl
     variational message-passing — not a hand-rolled step simulator.
 3.  **The Runner / Environment**: `src/gnn/execute/rxinfer/` executes the script
-    under a committed `Project.toml` + `Manifest.toml` pinning RxInfer 6.1.0.
+    with Julia 1.13.5 under the committed project.
 
 ### Inference
 
@@ -55,8 +55,9 @@ domain.
 
 ### Environment & Reproducibility
 
-- `Project.toml` + `Manifest.toml` under `src/gnn/execute/rxinfer/` pin RxInfer 6.1.0
-  and all dependencies.
+- [Instantiate the committed project](../SETUP.md#julia-targets) with Julia
+  1.13.5 on a checkout with the RxInfer 6.4.0 lock (GraphPPL 5 and ReactiveMP 7.2).
+  The published `v2026.12.16` tag still uses the RxInfer 6.1.0 lock.
 - The runner invokes `julia --startup-file=no --project=src/gnn/execute/rxinfer <script>`.
 - `setup_environment.jl` uses `Pkg.activate()` + `Pkg.instantiate()` — there is
   **no runtime `Pkg.add`**.
@@ -66,10 +67,13 @@ domain.
 
 ### Validation
 
-All 30 exemplar GNN files under `input/gnn_files/**` (27 discrete + 3
-continuous, census: `input/gnn_files/INDEX.md`) render to and execute under
-RxInfer.jl (30/30). Step 6 validation now includes `inference_converged` and
-`vfe_present`, confirming genuine convergence of the variational free energy.
+An earlier RxInfer corpus reported 30/30 exemplars rendered and executed
+(27 discrete + 3 continuous). That count is not a result for this locked
+profile. For current coverage, use the [model index](../../input/gnn_files/INDEX.md),
+the run's Step 11 and Step 12 summaries and the
+[native numerical checks](../../src/gnn/execute/rxinfer/README.md#rxinfer-6-migration-and-native-verification).
+Inspect `inference_converged` and `vfe_present` in the inference result where
+the model contract emits them.
 
 ## Retired TOML approach
 
@@ -90,15 +94,24 @@ execute path.
 
 ## How to Run the Pipeline
 
+First instantiate the [committed Julia environment](../SETUP.md#julia-targets).
+From the repository root, warm all the required Julia modules before the
+pipeline's 30-second readiness check. Use `uv` 0.13.6 to sync the frozen
+Python 3.14 environment (see [setup requirements](../SETUP.md#requirements))
+before running the example with `--no-sync`:
+
 ```bash
-# Render step
-uv run --extra dev python src/gnn/main.py --only-steps "3,5,8,11,12,16" \
-  --target-dir input/gnn_files --frameworks rxinfer --verbose
+julia --startup-file=no --project=src/gnn/execute/rxinfer \
+  -e 'using RxInfer, JSON, Distributions, StatsBase, GnnRxInferModels'
+uv sync --frozen --no-dev --python 3.14
+uv run --frozen --no-sync gnn run --only-steps 11 12 \
+  --target-dir input/gnn_files/basics --frameworks rxinfer \
+  --output-dir output/rxinfer-example
 ```
 
-Execution happens automatically for `rxinfer` frameworks; results land in
-`<model>/rxinfer/simulation_data/simulation_results.json`
-(`rxinfer_simulation_v1`).
+For completed simulations, Step 12 collects `rxinfer_simulation_v1` results
+under `12_execute_output/<model>/rxinfer/simulation_data/simulation_results.json`
+in the chosen output directory.
 
 ## Conclusion
 

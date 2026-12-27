@@ -32,7 +32,11 @@ simulation frameworks across both model kinds (discrete categorical and
 continuous linear-Gaussian — see [FRAMEWORK_AVAILABILITY.md](FRAMEWORK_AVAILABILITY.md)):
 
 - **PyMDP**: Python Active Inference (discrete models; primary)
-- **RxInfer.jl**: Julia Bayesian inference via genuine `@model` + `infer()` (committed `Project.toml` + `Manifest.toml` under `src/gnn/execute/rxinfer/` pin RxInfer 6.1.0; run with `julia --startup-file=no --project=src/gnn/execute/rxinfer <script>`, no runtime `Pkg.add`) — discrete and continuous LGSSM lanes
+- **RxInfer.jl**: Bayesian inference via `@model` + `infer()` for discrete and
+  continuous LGSSM models. [Instantiate the locked project](../SETUP.md#julia-targets)
+  with Julia 1.13.5 (RxInfer 6.4.0, GraphPPL 5, ReactiveMP 7.2), then run with
+  `julia --startup-file=no --project=src/gnn/execute/rxinfer <script>`.
+  Execution does not add packages.
 - **ActiveInference.jl**: Complete Julia implementation (discrete models)
 - **DisCoPy**: Category theory and quantum computing (discrete models)
 - **JAX / NumPyro / PyTorch**: discrete factorized and continuous linear-Gaussian (LGSSM) programs

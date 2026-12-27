@@ -111,9 +111,17 @@ Optional system tools:
 ```bash
 git clone https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation.git
 cd Generalized_Notation_Notation
-# Select the published release for a versioned install.
+```
+
+For a versioned install of the published release, check out its tag:
+
+```bash
 git checkout v2026.12.16
 ```
+
+That tag locks RxInfer **6.1.0**. To use the RxInfer **6.4.0** instructions
+below, use a checkout that contains the 6.4.0 lock instead, and follow the
+setup guide from that checkout.
 
 ### 2. Install the project environment
 
@@ -348,10 +356,8 @@ intended surface; the installer command above covers every one of them.
 > `optax`, `numpyro`, and `discopy` are **core** dependencies installed by a
 > plain `uv sync` — no extra is required for the Step 12 Python backends.
 > Julia backends (RxInfer.jl, ActiveInference.jl) additionally require a local
-> Julia installation (the [native profile](../.github/workflows/rxinfer.yml) selects Julia 1.13.5 and
-> RxInfer 6.1.0). Their project environments are committed
-> under `src/gnn/execute/rxinfer/` and `src/gnn/execute/activeinference_jl/`; run
-> `julia --project=<dir> -e 'using Pkg; Pkg.instantiate()'` once per project.
+> Julia installation and separate committed environments. See
+> [Julia targets](#julia-targets) for the exact RxInfer runtime and setup commands.
 > `activeinference_jl/Project.toml` pins `Distributions < 0.25.126` because
 > DistributionsAD 0.6.58 does not precompile against newer releases.
 
@@ -411,14 +417,24 @@ execution or a successful current run.
 
 ### Julia targets
 
-RxInfer.jl uses the committed environment:
+These commands are for checkouts with the [RxInfer 6.4.0 lock](../src/gnn/execute/rxinfer/Manifest.toml),
+which also pins GraphPPL **5** and ReactiveMP **7.2**. For `v2026.12.16`,
+use the setup instructions at that tag with its **6.1.0** lock.
+
+Put Julia **1.13.5** on `PATH`. From the repository root, instantiate the
+committed environment, then load all required modules to warm their caches
+before the pipeline's 30-second RxInfer readiness check:
 
 ```bash
+julia --version
 julia --startup-file=no --project=src/gnn/execute/rxinfer \
   -e 'using Pkg; Pkg.instantiate()'
 julia --startup-file=no --project=src/gnn/execute/rxinfer \
-  -e 'using RxInfer; println(pkgversion(RxInfer))'
+  -e 'using RxInfer, JSON, Distributions, StatsBase, GnnRxInferModels; @assert VERSION == v"1.13.5"; @assert pkgversion(RxInfer) == v"6.4.0"'
 ```
+
+Julia 1.10 is the package compatibility floor, not the Julia version for
+reproducing this lock and its native checks.
 
 ActiveInference.jl uses its committed environment:
 
@@ -502,8 +518,8 @@ commit secrets.
 **Status**: maintained for Linux and macOS. The pipeline version is the one in
 `pyproject.toml`; the command of record and the latest dated receipt live in the
 [repository README](../README.md). Julia RxInfer execution uses the committed
-`Project.toml` under `src/gnn/execute/rxinfer/`; local Ollama tests remain an
-explicit opt-in surface.
+[Julia environment](#julia-targets); local Ollama tests remain an explicit opt-in
+surface.
 
 ## Related documentation
 

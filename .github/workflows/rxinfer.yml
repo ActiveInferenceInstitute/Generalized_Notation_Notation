@@ -12,6 +12,11 @@ on:
       - "src/gnn/extract/joint_gaussian_spec.py"
       - "input/gnn_files/continuous/joint_gaussian_agents.md"
       - "tests/render/test_joint_gaussian_agents.py"
+      - "src/gnn/rxinfer_bridge.py"
+      - "src/gnn/rxinfer_interchange/**"
+      - "examples/rxinfer/asia_graphspec.json"
+      - "examples/rxinfer/asia_model.jl"
+      - "tests/gnn/test_rxinfer_bridge.py"
       - "docs/rxinfer/multiagent_trajectory_planning/**"
       - "src/gnn/execute/activeinference_jl/Manifest.toml"
       - ".github/check_julia_runtime.jl"
@@ -28,6 +33,11 @@ on:
       - "src/gnn/extract/joint_gaussian_spec.py"
       - "input/gnn_files/continuous/joint_gaussian_agents.md"
       - "tests/render/test_joint_gaussian_agents.py"
+      - "src/gnn/rxinfer_bridge.py"
+      - "src/gnn/rxinfer_interchange/**"
+      - "examples/rxinfer/asia_graphspec.json"
+      - "examples/rxinfer/asia_model.jl"
+      - "tests/gnn/test_rxinfer_bridge.py"
       - "docs/rxinfer/multiagent_trajectory_planning/**"
       - "src/gnn/execute/activeinference_jl/Manifest.toml"
       - ".github/check_julia_runtime.jl"
@@ -120,6 +130,14 @@ jobs:
             -m toolchain -k native_rxinfer_step --no-cov \
             --basetemp="$RUNNER_TEMP/rxinfer-qualification" \
             --junitxml="$RUNNER_TEMP/rxinfer-qualification.xml" 2>&1 | tee -a rxinfer-native.log
+      - name: Qualify the Asia emitter and native CLI
+        run: |
+          set -euo pipefail
+          julia --version
+          uv run --frozen --no-sync python -m pytest tests/gnn/test_rxinfer_bridge.py \
+            -k 'test_emit_golden_matches_example_file or test_native_rxinfer_asia' --no-cov \
+            --basetemp="$RUNNER_TEMP/rxinfer-asia" \
+            --junitxml="$RUNNER_TEMP/rxinfer-asia.xml" 2>&1 | tee -a rxinfer-native.log
       - name: Standalone trajectory model compatibility
         run: |
           set -euo pipefail
@@ -135,6 +153,9 @@ jobs:
           path: |
             rxinfer-native.log
             ${{ runner.temp }}/rxinfer-qualification.xml
+            ${{ runner.temp }}/rxinfer-asia.xml
+            ${{ runner.temp }}/rxinfer-asia/**/asia-posteriors.json
+            ${{ runner.temp }}/rxinfer-asia/**/asia-*.log
             ${{ runner.temp }}/rxinfer-qualification/**/render_processing_summary.json
             ${{ runner.temp }}/rxinfer-qualification/**/execution_summary.json
             ${{ runner.temp }}/rxinfer-qualification/**/12_execute_output/**/simulation_results.json

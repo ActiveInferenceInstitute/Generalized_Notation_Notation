@@ -31,17 +31,14 @@ from .analyzer import (
     visualize_simulation_results,
 )
 from .framework_common import (
-    FRAMEWORK_DIR_NAMES,
     SCHEMA_GATED_FRAMEWORKS,
-    framework_from_path,
     iter_current_schema_results,
     load_execution_summary,
     model_name_from_path,
     normalize_framework_name,
     resolve_execution_dir,
+    result_path_scope,
 )
-
-_FRAMEWORK_DIR_NAMES: frozenset[str] = FRAMEWORK_DIR_NAMES
 
 # Internal alias — shared implementation lives in framework_common.
 _normalize_framework_name = normalize_framework_name
@@ -156,14 +153,13 @@ def _scope_from_execution_summary(
                 models.add(str(detail["model_name"]))
         script_path = detail.get("script_path") or detail.get("script")
         if script_path:
-            parts = Path(str(script_path)).parts
-            for index, part in enumerate(parts):
-                if part in _FRAMEWORK_DIR_NAMES and index >= 1:
-                    if target_model_names is None:
-                        models.add(parts[index - 1])
-                    if not has_requested_frameworks:
-                        frameworks.add(part)
-                    break
+            model, backend = result_path_scope(
+                Path(str(script_path).replace("\\", "/"))
+            )
+            if model and target_model_names is None:
+                models.add(model)
+            if backend and not has_requested_frameworks:
+                frameworks.add(backend)
 
     if successful_detail_frameworks:
         frameworks = successful_detail_frameworks
@@ -198,12 +194,15 @@ def _filter_execution_summary(
             and (
                 allowed_models is None
                 or str(detail.get("model_name", "")) in allowed_models
-                or any(
-                    part in allowed_models
-                    for part in Path(
-                        str(detail.get("script_path") or detail.get("script") or "")
-                    ).parts
+                or model_name_from_path(
+                    Path(
+                        str(
+                            detail.get("script_path") or detail.get("script") or ""
+                        ).replace("\\", "/")
+                    ),
+                    default="",
                 )
+                in allowed_models
             )
         ]
 
@@ -706,21 +705,19 @@ def process_analysis(
                     for sim_file, raw_payload in iter_current_schema_results(
                         execution_dir, pattern="*simulation_results.json"
                     ):
-                        framework = framework_from_path(sim_file)
+                        model, framework = result_path_scope(
+                            sim_file, root=execution_dir, payload=raw_payload
+                        )
                         if not framework:
                             continue
-                        model_from_path = model_name_from_path(sim_file)
-                        if not model_from_path:
-                            continue
+                        model_from_path = model or "unknown"
                         if allowed_frameworks and framework not in allowed_frameworks:
                             continue
-                        if allowed_model_names:
-                            model_from_path = model_name_from_path(sim_file)
-                            if (
-                                model_from_path
-                                and model_from_path not in allowed_model_names
-                            ):
-                                continue
+                        if (
+                            allowed_model_names
+                            and model_from_path not in allowed_model_names
+                        ):
+                            continue
                         sim_data = raw_payload
                         if framework in SCHEMA_GATED_FRAMEWORKS:
                             sim_data = _current_schema_visualization_data(raw_payload)
