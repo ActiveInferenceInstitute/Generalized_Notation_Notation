@@ -210,6 +210,15 @@ except ImportError:
 import numpy as np
 
 
+@jax.jit
+def action_costs(A, B, beliefs, ambiguity_by_state, log_preferences):
+    """One contraction across all controls. Columns of B index previous states."""
+    predicted = jnp.einsum("ija,j->ai", B, beliefs)
+    outcomes = predicted @ A.T
+    risk = jnp.sum(outcomes * (jnp.log(outcomes + 1e-16) - log_preferences), axis=1)
+    return predicted @ ambiguity_by_state + risk
+
+
 def run_simulation(seed: int = 42):
     """Run POMDP simulation with NumPyro distributions."""
     start_time = time.time()
@@ -225,6 +234,9 @@ def run_simulation(seed: int = 42):
     C = {C_str}
     D = {D_str}
     {B_full_init}
+
+    ambiguity_by_state = -jnp.sum(A * jnp.log(A + 1e-16), axis=0)
+    log_preferences = jnp.log(jax.nn.softmax(C) + 1e-16)
 
     # --- Simulation State ---
     beliefs_history = []
@@ -256,21 +268,7 @@ def run_simulation(seed: int = 42):
         beliefs = posterior / evidence
 
         # 3. Expected Free Energy for each action
-        efe = jnp.zeros(num_actions)
-        for a_idx in range(num_actions):
-            B_a = B[:, :, a_idx]
-            predicted_state = B_a @ beliefs
-            predicted_obs = A @ predicted_state
-
-            # Ambiguity
-            log_A = jnp.log(A + 1e-16)
-            ambiguity = -jnp.sum(predicted_state * jnp.sum(A * log_A, axis=0))
-
-            # Risk (KL from preferred)
-            C_norm = jax.nn.softmax(C)
-            risk = jnp.sum(predicted_obs * (jnp.log(predicted_obs + 1e-16) - jnp.log(C_norm + 1e-16)))
-
-            efe = efe.at[a_idx].set(ambiguity + risk)
+        efe = action_costs(A, B, beliefs, ambiguity_by_state, log_preferences)
 
         # 4. Action selection via NumPyro Categorical
         key, subkey = jrandom.split(key)
@@ -314,6 +312,9 @@ def run_simulation(seed: int = 42):
         "actions": actions_history,
         "observations": observations_history,
         "efe_history": efe_history,
+        "expected_free_energy_convention": "risk against softmax(C) plus ambiguity, nats, logs offset by 1e-16",
+        "random_seed": seed,
+        "filter_inputs": {{"A": A.tolist(), "B": B.tolist(), "D": D.tolist(), "preference_logits": C.tolist()}},
         "validation": validation,
         "execution_time_seconds": round(elapsed, 4),
         "jax_version": jax.__version__,

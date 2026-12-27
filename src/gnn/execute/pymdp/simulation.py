@@ -682,6 +682,15 @@ def run_pymdp_simulation(
         "backend": "jax",
         "model_name": model_name,
         "num_timesteps": num_timesteps,
+        "filter_inputs": {
+            "A": A_np.tolist(),
+            "D": D_np.tolist(),
+            "B": B_np.tolist() if b_steps is None else None,
+            "B_schedule": [step.tolist() for step in b_steps]
+            if b_steps is not None
+            else None,
+            "preference_logits": C_np.tolist(),
+        },
         "observations_by_modality": {"joint_observation": observations},
         "hidden_states_by_factor": {"joint_state": true_states},
         "actions_by_control_factor": {"joint_action": actions},

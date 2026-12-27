@@ -146,3 +146,37 @@ when no command declarations are found. Built-in names are reserved. Names
 start with a lowercase ASCII letter followed by lowercase letters, digits,
 underscores or hyphens. Two distributions claiming one name disable it until
 the conflict is resolved. Only explicit invocation loads provider code.
+
+## Survey model and backend coverage
+
+Use a new destination outside the input tree. The default covers the maintained
+renderers. Lean is an execution-only bridge. The two experimental renderers
+require explicit selection. For a trusted model directory, run from the repo root:
+
+```sh
+uv run --frozen --no-sync gnn survey input/gnn_files/discrete --frameworks jax,numpyro,pymdp --workers 2 --output-dir output/discrete-check
+```
+
+The command runs Steps 3, 5, 6, 11 and 12 through the pipeline, including its
+security checks, runtime probes, worker limits, timeout and existing sandbox
+configuration. It does not install backends or enable sandboxing. See
+[backend admission](../../../docs/gnn/implementations/README.md#backend-admission).
+Use trusted inputs. Each worker may initialize a separate scientific runtime.
+Start with one on memory-limited machines. The default timeout is 3600 seconds.
+
+- Use `--plan-only` to parse, type check, validate and render without executing the generated programs.
+- Use `--read-run` on an existing pipeline root to review current artifacts without running models. This requires the original render paths, source identities and current-run inventories. Missing or altered inventoried files fail verification. This checks internal consistency, not authenticity of an untrusted run.
+- Use `--json` for a command envelope with counts and report paths. A failed execution still produces a report when current render and execution receipts are available. Exit 1 indicates an error. Exit 2 indicates incomplete evidence, such as skipped execution, a plan without execution or an unavailable filter diagnostic. Declared unsupported pairs remain visible.
+
+```sh
+gnn survey input/gnn_files --plan-only --output-dir output/plan --frameworks pymdp,rxinfer,activeinference_jl,jax,discopy,pytorch,numpyro,stan,bnlearn,cpomdp,thrml,ngclearn
+gnn survey output/discrete-check/pipeline --read-run --output-dir output/review --json
+```
+
+Open `report/index.html` offline, or `index.html` directly in the review directory.
+The searchable matrix links each cell to trace plots, native cost conventions,
+execution time, peak sampled child RSS when available, source and artifact digests,
+and any refusal or error. The full pipeline log is in `pipeline.log`. Keep
+`pipeline/12_execute_output` for per-script logs, full native arrays, detailed
+execution summaries and environment diagnostics. See the
+[analysis guide](../analysis/README.md#filter-diagnostics) for units and limitations.

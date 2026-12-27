@@ -1,0 +1,318 @@
+"""Independent numerical and provenance checks for model-by-backend surveys."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import math
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+import pytest
+
+from gnn.analysis.filter_energy import (
+    categorical_energy,
+    filter_energy,
+    gaussian_energy,
+)
+from gnn.analysis.finite_energy import observed_vfe, one_step_efe_components
+from gnn.analysis.survey import (
+    EXECUTION,
+    RENDER,
+    TYPES,
+    VALIDATION,
+    survey,
+    trace_metrics,
+)
+from gnn.analysis.survey_report import write_survey
+from gnn.cli import main
+
+
+def trial() -> dict[str, Any]:
+    return dict(
+        beliefs=[[0.8, 0.2], [0.45, 0.55]],
+        observations=[0, 1],
+        actions=[1, 0],
+        num_timesteps=2,
+        filter_inputs=dict(
+            A=[[0.8, 0.2], [0.2, 0.8]],
+            D=[0.5, 0.5],
+            B=[[[1, 0.1], [0, 0.6]], [[0, 0.9], [1, 0.4]]],
+            preference_logits=[-1.0, 0.5],
+        ),
+    )
+
+
+def test_conditional_costs_and_alternatives() -> None:
+    d = trial()
+    m = d["filter_inputs"]
+    r = categorical_energy(d)
+    assert r["vfe"][0] == pytest.approx(math.log(2))
+    assert r["posterior_kl_gap"][0] == pytest.approx(0)
+    assert r["posterior_kl_gap"][1] > 0
+    # The previous action picked slice one, so the prior is (.2, .8).
+    assert r["vfe"][1] == pytest.approx(
+        observed_vfe(1, [0.45, 0.55], [0.2, 0.8], m["A"])
+    )
+    for t, q in enumerate(d["beliefs"]):
+        for u in range(2):
+            e = one_step_efe_components(
+                q, m["A"], m["B"], u, preference_logits=m["preference_logits"]
+            )
+            assert r["efe_by_action"][t][u] == pytest.approx(e.total)
+            assert r["information_gain"][t][u] == pytest.approx(e.mutual_information)
+    assert r["efe_by_action"][0][0] != r["efe_by_action"][0][1]
+    d["inference_contract"] = "bnlearn_fixed_action_filter_v1"
+    d["parameters"] = {k: m[k] for k in ("A", "B", "D")}
+    d["transition_actions"] = [1]
+    d.pop("actions")
+    fixed = categorical_energy(d)
+    assert fixed["vfe"] == r["vfe"] and "efe_by_action" not in fixed
+
+
+def test_schedule_passive_and_static() -> None:
+    d = trial()
+    expected = categorical_energy(d)["vfe"]
+    m = d["filter_inputs"]
+    b = m.pop("B")
+    m["B_schedule"] = [b]
+    assert categorical_energy(d)["vfe"] == expected
+    m["B_schedule"] = []
+    with pytest.raises(ValueError, match="B_schedule"):
+        categorical_energy(d)
+    m.pop("B_schedule")
+    m.pop("preference_logits")
+    m["B"] = np.asarray(b)[:, :, 1:]
+    d.update(actions=[], control_mode="none")
+    assert categorical_energy(d)["vfe"] == expected
+    d.update(beliefs=[[0.8, 0.2]], observations=[0], num_timesteps=1)
+    m.pop("B")
+    assert categorical_energy(d)["vfe"] == expected[:1]
+
+
+@pytest.mark.parametrize(
+    "key,value",
+    [
+        ("actions", [0, 2]),
+        ("observations", [-1, 0]),
+        ("observations", [True, False]),
+        ("beliefs", [[0.2, 0.2], [0.5, 0.5]]),
+        ("beliefs", [[float("nan"), 0.2], [0.5, 0.5]]),
+        ("num_timesteps", 3),
+    ],
+)
+def test_malformed_trial(key: str, value: Any) -> None:
+    with pytest.raises(ValueError):
+        categorical_energy({**trial(), key: value})
+
+
+def test_support_and_native_conventions() -> None:
+    d = trial()
+    d["filter_inputs"]["A"] = [[1, 0], [0, 1]]
+    d.update(
+        expected_free_energy=[[-3, 1], [2, -4]],
+        expected_free_energy_convention="negative EFE",
+        vfe_per_iteration=[2, 1, 0],
+        variational_free_energy=[2, 1, 0],
+    )
+    result = trace_metrics(d)
+    assert "outside model support" in result["energy_error"]
+    assert "energy" not in result
+    assert result["native"]["expected_free_energy"]["values"][0][0] == -3
+    assert result["native"]["variational_free_energy"]["index"] == "iteration"
+    d["filter_inputs"]["D"] = [0, 1]
+    with pytest.raises(ValueError, match="Impossible"):
+        categorical_energy(d)
+    assert filter_energy({}) is None
+    with pytest.raises(ValueError, match="Native validation"):
+        trace_metrics({"success": False})
+
+
+def gaussian() -> dict[str, Any]:
+    return dict(
+        inference_contract="gnn_lgssm_filter_v1",
+        inference_mode="gaussian_filtering",
+        initial_time="first_observation_uses_prior",
+        conditioning_horizon=[1, 2],
+        num_timesteps=2,
+        parameters=dict(
+            F=[[1]], H=[[1]], Q=[[0.5]], R=[[1]], prior_mean=[0], prior_cov=[[1]]
+        ),
+        controls=[[1], [42]],
+        beliefs=[[0.5], [1.25]],
+        observations_continuous=[[1], [1]],
+        posterior_cov=[[[0.5]], [[0.5]]],
+    )
+
+
+def test_gaussian_control_and_observation_density() -> None:
+    d = gaussian()
+    r = gaussian_energy(d)
+    assert r["vfe"] == pytest.approx(
+        [0.5 * (math.log(4 * math.pi) + x) for x in (0.5, 0.125)]
+    )
+    assert r["posterior_kl_gap"] == pytest.approx([0, 0])
+    d["beliefs"][1] = [0.0]
+    assert gaussian_energy(d)["posterior_kl_gap"][1] > 1
+    d["posterior_cov"][0] = [[0.0]]
+    with pytest.raises(np.linalg.LinAlgError):
+        gaussian_energy(d)
+    d["conditioning_horizon"] = [2, 2]
+    with pytest.raises(ValueError, match="prior-first"):
+        gaussian_energy(d)
+
+
+def test_separate_views() -> None:
+    d = gaussian()
+    result = trace_metrics(
+        dict(
+            model_kind="factored_continuous",
+            num_timesteps=2,
+            num_factors=2,
+            factors=[dict(d, factor_index=i) for i in range(2)],
+        )
+    )
+    assert result["views"]["factor 1"]["covariance_trace"] == [0.5, 0.5]
+    jax = dict(
+        schema="jax_execution_contract_v1",
+        execution_contract="block_reset_v1",
+        blocks=[dict(lower_beliefs=[[0.2, 0.8]], context_posterior=[0.9, 0.1])],
+    )
+    assert len(trace_metrics(jax)["views"]) == 2
+    assert not trace_metrics({}).get("views")
+
+
+def _sha(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def run_fixture(root: Path, *, status: str = "success", framework: str = "jax") -> Path:
+    schema = "gnn_execution_handoff_v1"
+    model = dict(
+        model_id="a",
+        artifact_stem="a",
+        relative_path="a.md",
+        sha256="b" * 64,
+        steps=[11, 12],
+    )
+    script = root / "11_render_output/a/test.py"
+    script.parent.mkdir(parents=True)
+    script.write_text("raise AssertionError('never execute on review')")
+    ident = dict(
+        run_id="run",
+        model_id="a",
+        source_sha256=model["sha256"],
+        artifact_stem="a",
+        source_relative_path="a.md",
+    )
+    detail = dict(
+        framework=framework,
+        script_path=str(script),
+        attempts_started=1,
+        execution_time=0.01,
+        success=status == "success",
+        status=status,
+        skipped=status == "skipped",
+        _gnn_provenance=dict(
+            ident, schema=schema, rendered_artifact_sha256=_sha(script)
+        ),
+    )
+    result = f"12_execute_output/a/{framework}/simulation_data/simulation_results.json"
+    items = {
+        framework: dict(
+            success=True,
+            artifact_identities=[dict(path=str(script), sha256=_sha(script))],
+        ),
+        "stan": dict(
+            success=False,
+            unsupported=True,
+            message="</script><script>alert(1)</script>",
+        ),
+    }
+    payloads = {
+        RENDER: dict(
+            run_id="run",
+            configuration=dict(frameworks=list(items)),
+            file_results={"a": dict(ident, framework_results=items)},
+        ),
+        EXECUTION: dict(
+            run_id="run", execution_handoff_schema=schema, execution_details=[detail]
+        ),
+        TYPES: dict(validation_results=[dict(file_path="a.md", valid=True)]),
+        VALIDATION: dict(files_validated=[dict(parsed_input=ident, success=True)]),
+        result: trial(),
+    }
+    for key, value in payloads.items():
+        path = root / key
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(value))
+    current = root / "00_pipeline_summary/current_summary.json"
+    current.parent.mkdir()
+    current.write_text(
+        json.dumps(
+            dict(
+                run_id="run",
+                model_selection=[model],
+                overall_status="SUCCESS",
+                total_duration_seconds=1,
+                steps=[
+                    dict(
+                        artifacts=[
+                            dict(path=str(p.relative_to(root)), sha256=_sha(p))
+                            for p in [script, *(root / k for k in payloads)]
+                        ]
+                    )
+                ],
+            )
+        )
+    )
+    return root / result
+
+
+def test_survey_integrity(tmp_path: Path) -> None:
+    raw = run_fixture(tmp_path)
+    report = survey(tmp_path)
+    assert report["counts"] == {"posterior": 1, "unsupported": 1}
+    dest = tmp_path / "export"
+    write_survey(report, dest)
+    assert len((dest / "actions.csv").read_text().splitlines()) == 5
+    assert len((dest / "filter.csv").read_text().splitlines()) == 3
+    assert "<script>alert" not in (dest / "index.html").read_text()
+    with pytest.raises(FileExistsError):
+        write_survey(report, dest)
+    raw.write_text("{}")
+    with pytest.raises(ValueError, match="changed"):
+        survey(tmp_path)
+
+
+@pytest.mark.parametrize("status", ["timed_out", "failed", "skipped"])
+def test_no_credit_on_failure(status: str, tmp_path: Path) -> None:
+    run_fixture(tmp_path, status=status)
+    r = survey(tmp_path)["rows"][0]
+    assert r["status"] == status and "energy" not in r
+
+
+def test_unowned_file_never_counts(tmp_path: Path) -> None:
+    raw = run_fixture(tmp_path)
+    path = tmp_path / "00_pipeline_summary/current_summary.json"
+    current = json.loads(path.read_text())
+    current["steps"][0]["artifacts"] = [
+        a
+        for a in current["steps"][0]["artifacts"]
+        if a["path"] != str(raw.relative_to(tmp_path))
+    ]
+    path.write_text(json.dumps(current))
+    assert survey(tmp_path)["counts"] == {"executed": 1, "unsupported": 1}
+    current["run_id"] = "foreign"
+    path.write_text(json.dumps(current))
+    with pytest.raises(ValueError, match="Mixed"):
+        survey(tmp_path)
+
+
+def test_cli_review(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    run_fixture(tmp_path)
+    args = ["survey", str(tmp_path), "--output-dir", str(tmp_path / "out"), "--json"]
+    assert main(args + ["--read-run"]) == 0
+    assert json.loads(capsys.readouterr().out)["data"]["counts"]["posterior"] == 1
+    assert main(args) == 1
