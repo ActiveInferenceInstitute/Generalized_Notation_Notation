@@ -340,6 +340,12 @@ function run_simulation()
         "framework" => "ActiveInference.jl",
         "model_name" => MODEL_NAME,
         "num_timesteps" => TIME_STEPS,
+        "expected_free_energy_convention" => "Negative of ActiveInference.jl agent.G, selected action at each observation",
+        "filter_inputs" => Dict(
+            "A" => [collect(row) for row in eachrow(A)],
+            "B" => [[collect(B[i,j,:]) for j in axes(B,2)] for i in axes(B,1)],
+            "D" => D, "preference_logits" => C
+        ),
         "observations_by_modality" => Dict("joint_observation" => observations),
         "hidden_states_by_factor" => Dict("joint_state" => true_states),
         "actions_by_control_factor" => Dict("joint_action" => actions),

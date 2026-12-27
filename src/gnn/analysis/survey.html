@@ -1,0 +1,75 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GNN · Inference survey</title>
+<style>
+*{box-sizing:border-box}body{font:15px/1.5 system-ui,sans-serif;color:#172f3b;background:#f4f6f7;margin:0}
+header{padding:24px 3vw;background:#102f3c;color:white}h1,h2,h3,p{margin:0 0 8px}h1{font-size:28px;letter-spacing:-.7px}h2{font-size:19px}h3{font-size:14px}
+small,dt{color:#43606a}header small{color:#96ded3}main{padding:18px 3vw}#stats,.controls,.legend{display:flex;flex-wrap:wrap;gap:12px;align-items:center}#stats{margin-top:13px}
+#stats b{font-size:22px;margin-right:4px}#stats span{margin-right:10px}section,aside{border:1px solid #d6e0e4;background:white;border-radius:10px;padding:16px;min-width:0}
+.layout{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(315px,1fr);gap:14px;margin-top:14px}
+.wrap{overflow:auto;max-height:70vh}table{border-spacing:3px;min-width:100%;font-variant-numeric:tabular-nums}
+th{font-size:12px;text-align:left;padding:5px;background:white;position:sticky;left:0;z-index:1;max-width:200px;overflow-wrap:anywhere}thead th{top:0;z-index:2}thead th:first-child{z-index:3}
+td{text-align:center;padding:0}button,input,select{font:inherit;border:1px solid #c4d2d8;border-radius:5px;padding:6px;background:white;color:inherit}
+button{width:100%;cursor:pointer;font-size:12px;min-width:54px;font-weight:600;min-height:34px}button:hover,button[aria-pressed=true]{outline:2px solid #0d3446;outline-offset:0}
+.posterior{background:#c8eee3;color:#064e42}.unsupported{background:#edf0f3;color:#52606d}.structural,.executed{background:#d9e7ff;color:#133b78}
+.skipped,.not_run{background:#ffebc0;color:#6a4102}.failed,.invalid,.render_failed,.timed_out{background:#ffdacf;color:#8c251e}
+.legend{font-size:12px;margin:8px 0 12px;gap:6px}.legend span{padding:3px 7px;border-radius:4px}aside{overflow-wrap:anywhere}pre{white-space:pre-wrap;overflow:auto;font-size:12px;max-height:360px}
+figure{margin:12px 0}svg{width:100%;background:#f6f9fa;border-radius:6px}summary{cursor:pointer;color:#155668;font-weight:600}details{margin-top:12px}
+@media(max-width:950px){.layout{grid-template-columns:1fr}.wrap{max-height:48vh}main{padding:10px}}
+</style>
+<header><small>GENERALIZED NOTATION NOTATION / EXECUTION EVIDENCE</small><h1>Inference survey</h1><div id="run"></div><div id="stats"></div></header>
+<main><div class="controls"><label for="search">Find a model</label> <input id="search" type="search"> Show <select id="filter" aria-label="Status"></select> Values <select id="mode" aria-label="Values"><option>Status</option><option>Seconds</option><option>Peak RSS · MB</option><option>Mean filter F · nats</option></select></div>
+<div class="layout"><section><h2>Model × backend</h2><small>Select a cell for measurements, diagnostics and receipt details. A dash means unavailable.</small><div class="legend" id="legend"></div><div class="wrap"><table id="grid"></table></div></section>
+<aside id="panel" aria-live="polite"></aside></div>
+<p style="margin-top:16px">Posterior means a supported trace passed shape and numerical checks. Structural output, unrecognized traces and native policy scores are separate. Compare only matched observations, horizons, control histories and objectives. Lower scores on different data do not rank backends.</p>
+</main>
+<script id="payload" type="application/json">__SURVEY__</script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id), data=JSON.parse($("payload").textContent), rows=data.rows;
+function add(parent,tag,text,cls){const el=document.createElement(tag); if(text!==undefined)el.textContent=text;if(cls)el.className=cls;parent.append(el);return el}
+const fmt=x=>Number.isFinite(x)?Number(x.toPrecision(4)).toString():"—";
+const mean=x=>x?.length?x.reduce((a,b)=>a+b,0)/x.length:null;
+$("run").textContent=data.pipeline_status+" · "+fmt(data.duration_seconds)+" s · "+data.run_id;
+for(const [label,n] of Object.entries({models:data.model_count,backends:data.frameworks.length,cells:rows.length,posteriors:data.counts.posterior||0,"filter F traces":rows.filter(r=>r.energy).length})){const e=add($("stats"),"span");add(e,"b",n);e.append(label)}
+add($("filter"),"option","All");
+for(const [s,n] of Object.entries(data.counts).sort()){add($("legend"),"span",s+" "+n,s);add($("filter"),"option",s)}
+function plot(title,values,axis,color="#087862",parent=$("panel")){
+ if(!values?.length||!values.every(Number.isFinite))return;
+ const fig=add(parent,"figure");add(fig,"h3",title);
+ let low=Infinity,high=-Infinity;for(const x of values){low=Math.min(low,x);high=Math.max(high,x)}
+ const ns="http://www.w3.org/2000/svg",svg=document.createElementNS(ns,"svg"),line=document.createElementNS(ns,"polyline");
+ svg.setAttribute("viewBox","0 0 360 78");svg.setAttribute("aria-label",title);svg.setAttribute("role","img");
+ const pts=values.map((x,i)=>[5+350*i/Math.max(1,values.length-1),high===low?39:72-66*(x-low)/(high-low)].join(","));
+ if(pts.length===1)pts.push("8,39");
+ line.setAttribute("points",pts.join(" "));line.setAttribute("stroke",color);line.setAttribute("stroke-width","2");line.setAttribute("fill","none");svg.append(line);fig.append(svg);
+ add(fig,"small",axis+" · "+values.length+" samples · min "+fmt(low)+" · max "+fmt(high)+" · last "+fmt(values.at(-1)));
+}
+function show(r){
+ const p=$("panel");p.replaceChildren();add(p,"small",r.source);add(p,"h2",r.framework+" · "+r.status);
+ add(p,"p",fmt(r.seconds)+" s · "+fmt(r.peak_rss_mb)+" MB peak RSS · seed "+(r.seed??"—"));
+ add(p,"small","Validation "+(r.validated??"—")+" · types "+(r.type_valid??"—"));
+ if(r.reason)add(p,"p",r.reason);if(r.energy_error)add(p,"p","Filter diagnostic unavailable · "+r.energy_error);
+ if(r.energy){const e=r.energy;add(p,"p",e.convention+" · nats");plot("Filter F",e.vfe,"t");plot("Predictive surprisal",e.predictive_surprisal,"t","#375ca4");plot("KL gap to exact update",e.posterior_kl_gap,"t","#a14a2a");plot("Posterior entropy",e.posterior_entropy,"t");
+ if(e.efe_by_action){add(p,"p",e.efe_convention);const select=add(p,"select");select.setAttribute("aria-label","Action");e.efe_by_action[0].forEach((_,a)=>add(select,"option","Action "+a));
+ const graphs=add(p,"div");function redraw(){graphs.replaceChildren();for(const k of ["efe_by_action","risk","ambiguity","information_gain"]){plot(k.replaceAll("_"," "),e[k].map(v=>v[select.selectedIndex]),"t","#375ca4",graphs)}}select.onchange=redraw;redraw()}}
+ for (const name of ["actions","observations","transition_actions","true_states"])plot(name.replaceAll("_"," "),r.trajectory?.[name],"index","#48668b");
+ for(const [k,v] of Object.entries(r.views||{})){add(p,"h3",k+" · "+v.family+" · "+v.steps+" steps × "+v.width);const select=add(p,"select");select.setAttribute("aria-label",k+" posterior component");v.last.forEach((_,i)=>add(select,"option","State "+i));const component=add(p,"div");function drawState(){component.replaceChildren();plot(v.family==="gaussian"?"Posterior mean":"State probability",v.posterior.map(row=>row[select.selectedIndex]),"t","#187369",component)}select.onchange=drawState;drawState();plot("Posterior change · L2",v.posterior_change_l2,"transition");plot("Maximum probability",v.max_posterior,"t");plot("Covariance trace",v.covariance_trace,"t")}
+ for(const [k,v] of Object.entries(r.native||{})){add(p,"h3","Native · "+k);if(v.convention)add(p,"small",v.convention);if(Array.isArray(v.values[0])){const sel=add(p,"select");sel.setAttribute("aria-label",k+" component");v.values[0].forEach((_,i)=>add(sel,"option","Component "+i));const holder=add(p,"div");function update(){holder.replaceChildren();plot(k,v.values.map(row=>row?.[sel.selectedIndex]),v.index,"#825298",holder)}sel.onchange=update;update()}else plot(k,v.values,v.index,"#825298")}
+ const detail=add(p,"details");add(detail,"summary","Inspect receipt and all values");add(detail,"pre",JSON.stringify(r,null,2));
+}
+function draw(){
+ const grid=$("grid");grid.replaceChildren();const header=add(add(grid,"thead"),"tr");add(header,"th","Source");for(const fw of data.frameworks)add(header,"th",fw);
+ const body=add(grid,"tbody"),f=$("filter").value,term=$("search").value.toLowerCase();let first=null;
+ for(let i=0;i<rows.length;i+=data.frameworks.length){
+ const group=rows.slice(i,i+data.frameworks.length);
+ if(!group[0].source.toLowerCase().includes(term)||!group.some(r=>f==="All"||r.status===f))continue;
+ const tr=add(body,"tr");add(tr,"th",group[0].source);
+ for(const r of group){const td=add(tr,"td");if(f!=="All"&&r.status!==f)continue;
+ const label=[r.status,fmt(r.seconds),fmt(r.peak_rss_mb),fmt(mean(r.energy?.vfe))][$("mode").selectedIndex];
+ const b=add(td,"button",label,r.status);b.title=[r.source,r.framework,r.status,r.reason].filter(Boolean).join(" · ");b.setAttribute("aria-label",b.title);
+ b.onclick=()=>{grid.querySelector('[aria-pressed=true]')?.setAttribute("aria-pressed","false");b.setAttribute("aria-pressed","true");show(r)};
+ if(!first||(!first.energy&&r.energy))first={b,energy:r.energy};}}
+ if(first)first.b.click();else $("panel").textContent="No matching models";
+}
+$("search").oninput=draw;$("filter").onchange=draw;$("mode").onchange=draw;draw();
+</script></html>

@@ -608,3 +608,43 @@ This module is part of the GeneralizedNotationNotation project. See the main rep
 Categorical probability animations validate rows and retain zero-based trace/state identities with redundant line/marker encodings. Gaussian means, covariance uncertainty and control traces use the native family-specific renderer; probability normalization is not applied to them. GridWorld indices and explicit state counts are validated before allocation; counts default to nine only when absent or `None`.
 
 VFE inference iterations and EFE timesteps retain their separate domains. Integer axes identify the index basis, and energy/unit labels use actual producer declarations or explicitly state that they are unspecified. Long declarations and explicit producer summaries have an adjacent `.conventions.json` receipt binding the complete text and the PNG hash. PyMDP's historical `expected_free_energy` field stores `neg_efe = -EFE`; its producer summary states the enabled utility/state-information terms without changing values. Rolling variance is descriptive; the retained 0.1 heuristic is not an inference convergence test.
+
+## Filter diagnostics
+
+[gnn survey](../cli/README.md#survey-model-and-backend-coverage) produces
+`gnn.backend_survey/v1`. Each row in `survey.json` and `matrix.csv` represents one
+selected source and renderer. A posterior row passed the supported view's
+shape and numerical checks. This alone does not establish source fidelity,
+matching random draws, exact inference or convergence. Structural evidence and
+successful processes without a recognized posterior are listed separately.
+Missing timings, memory and scores stay absent. Timing includes child startup
+and compilation. Peak RSS is sampled, so it may miss short-lived peaks.
+
+For stationary single-factor categorical receipts with explicit A, B and D,
+`filter.csv` uses the reported trial posterior q[t] and observed index y[t].
+The first predictive prior is D, subsequent priors are B[:,:,u[t-1]] @ q[t-1].
+A declared transition schedule selects the corresponding slice at each transition.
+Probability mass residuals up to 1e-6 are renormalized for float32 arithmetic.
+No epsilon is inserted at structural zeros. Positive trial mass outside the
+model's support prevents a finite score and is reported explicitly.
+The fixed-action bnlearn contract supplies exactly T-1 transitions.
+
+The observed cost F[t] is KL(q[t] || prior[t]) minus the expected log likelihood
+of y[t]. Its gap above predictive surprisal is the KL to the exact one-step
+update for that prior. Both use natural logarithms. Small signed residuals near
+zero can be floating-point error. The Gaussian filter route uses the full
+covariance, prior-first timing, previous control, and all density normalizers.
+Continuous negative log densities and differential entropies can be negative.
+The diagnostic requires positive definite observation, predictive and trial
+covariances. Smoothed posteriors and separately indexed agent/factor traces do
+not imply a joint filter.
+
+With stationary B and explicit preference logits C, `actions.csv` scores each
+next action from q[t]. The one-step cost G[t,a] is predicted observation KL
+against softmax(C) plus mean likelihood entropy. Information gain is predicted
+observation entropy minus that ambiguity. These independent diagnostics exclude
+policy habits and longer planning horizons. They do not replace native scores.
+PyMDP's historical negative EFE, the JAX heuristic and RxInfer's iteration
+trace keep their own names, signs and axes. No EFE is inferred for fixed
+actions or passive observations. Compare only matched inputs, objective,
+conditioning horizon and policy semantics.

@@ -550,6 +550,10 @@ def run_simulation():
         "observations": observations_history,
         "efe_history": efe_history,
         "policy_history": policy_history,
+        "filter_inputs": {
+            "A": rollout.agent.A.tolist(), "B": rollout.agent.B.tolist(),
+            "D": rollout.agent.D.tolist(), "preference_logits": rollout.agent.C.tolist(),
+        },
         "habit": {"source": HABIT_SOURCE, "E": rollout.agent.E.cpu().numpy().tolist()},
         "expected_free_energy_convention": __EFE_CONVENTION__,
         "policy_convention": __POLICY_CONVENTION__,

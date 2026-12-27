@@ -522,6 +522,47 @@ def build_parser(*, machine_errors: bool = False) -> argparse.ArgumentParser:
         "--output", type=Path, help="Write the receipt JSON to this file"
     )
 
+    survey = subparsers.add_parser(
+        "survey",
+        help="Audit model × backend coverage, posterior traces and filter energy",
+    )
+    survey.add_argument(
+        "target",
+        type=Path,
+        help="Trusted source directory or pipeline root with --read-run",
+    )
+    survey.add_argument(
+        "--output-dir",
+        type=Path,
+        required=True,
+        help="New destination outside source tree",
+    )
+    survey.add_argument(
+        "--frameworks",
+        default="all",
+        help="Maintained all, lite or comma-separated renderer names",
+    )
+    survey.add_argument(
+        "--workers", type=int, default=1, help="Maximum local execution workers"
+    )
+    survey.add_argument(
+        "--timeout", type=int, default=3600, help="Pipeline timeout in seconds"
+    )
+    mode = survey.add_mutually_exclusive_group()
+    mode.add_argument(
+        "--read-run",
+        action="store_true",
+        help="Inspect an existing run without executing any scripts",
+    )
+    mode.add_argument(
+        "--plan-only",
+        action="store_true",
+        help="Validate and render without executing scripts",
+    )
+    survey.add_argument(
+        "--json", action="store_true", help="Emit a JSON summary with artifact paths"
+    )
+
     # ── gnn benchmark ────────────────────────────────────────────────────────
     benchmark_p = subparsers.add_parser(
         "benchmark", help="Empirical cross-framework complexity benchmark"

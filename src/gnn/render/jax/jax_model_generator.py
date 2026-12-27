@@ -295,10 +295,9 @@ def choose_action(params: Dict[str, jnp.ndarray], belief: jnp.ndarray) -> Tuple[
         Tuple of (chosen_action_index, efe_values_for_all_actions)
     """
     # Score each action using the same heuristic.
-    efe_values = jnp.array([
-        compute_expected_free_energy(params, belief, a) 
-        for a in range(NUM_ACTIONS)
-    ])
+    efe_values = jax.vmap(compute_expected_free_energy, in_axes=(None, None, 0))(
+        params, belief, jnp.arange(NUM_ACTIONS)
+    )
     
     # Break score ties by taking the first action.
     chosen_action = jnp.argmin(efe_values)
@@ -415,6 +414,7 @@ def run_simulation(params: Dict[str, jnp.ndarray], num_steps: int,
     else:
         belief = initial_belief
         
+    rollout_prior = belief
     # Initialize true state from Prior
     key, subkey = jax.random.split(key)
     true_state_idx = jax.random.categorical(subkey, jnp.log(params['D_vector']))
@@ -464,6 +464,8 @@ def run_simulation(params: Dict[str, jnp.ndarray], num_steps: int,
         'observations': jnp.array(observations_log),
         'final_belief': beliefs[-1],
         'next_state_prediction': belief,
+        'initial_prior': rollout_prior,
+        'seed': seed,
     }}
 
 
@@ -546,6 +548,12 @@ def save_simulation_results(trajectory: Dict[str, Any], params: Dict[str, jnp.nd
         "beliefs": [b.tolist() for b in trajectory['beliefs']],
         "actions": trajectory['actions'].tolist(),
         "final_belief": trajectory['final_belief'].tolist(),
+        "random_seed": trajectory.get("seed"),
+        "filter_inputs": None if "initial_prior" not in trajectory else {{
+            "A": params["A_matrix"].tolist(), "D": trajectory["initial_prior"].tolist(),
+            "B": None if STATIC_MODEL else params["B_matrix"].tolist(),
+            "preference_logits": None if INFERENCE_ONLY else params["C_vector"].tolist(),
+        }},
         "model_parameters": {{
             "A_shape": list(params['A_matrix'].shape),
             "B_shape": list(params['B_matrix'].shape),

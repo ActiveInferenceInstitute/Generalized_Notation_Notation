@@ -36,6 +36,7 @@ COMMAND_HANDLERS: Final[dict[str, str]] = {
     "graph": "_cmd_graph",
     "gui": "_cmd_gui",
     "mcp": "_cmd_mcp",
+    "survey": "_cmd_survey",
     "benchmark": "_cmd_benchmark",
     "complexity": "_cmd_complexity",
     "witness": "_cmd_witness",

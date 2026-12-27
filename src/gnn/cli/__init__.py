@@ -18,6 +18,7 @@ Provides:
   gnn templates  — Inspect maintained GNN templates
   gnn models     — Query and inspect the model registry
   gnn complexity — Static per-backend complexity bounds
+  gnn survey     — Validate and inspect model × backend coverage and filter energy
   gnn benchmark  — Empirical cross-framework complexity benchmark
   gnn pull       — Copy a maintained template into an input directory
   gnn watch      — Monitor a directory and live-reparse on change
@@ -68,6 +69,7 @@ from gnn.cli.handlers_service import (
     _cmd_serve,
     _cmd_watch,
 )
+from gnn.cli.handlers_survey import _cmd_survey
 from gnn.cli.helpers import (
     EXIT_ERROR,
     EXIT_SUCCESS,

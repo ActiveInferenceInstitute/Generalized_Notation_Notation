@@ -65,7 +65,7 @@ class TestBuildParser:
 
     def test_subcommands_sorted_and_complete(self) -> None:
         assert cli.SUBCOMMANDS == tuple(sorted(cli.SUBCOMMANDS))
-        assert len(cli.SUBCOMMANDS) == 23
+        assert len(cli.SUBCOMMANDS) == 24
         assert {"replay", "witness", "capabilities"} <= set(cli.SUBCOMMANDS)
 
     def test_extract_flags_introspectable(self) -> None:
@@ -142,6 +142,7 @@ class TestDispatchTable:
             "gui",
             "lsp",
             "complexity",
+            "survey",
             "benchmark",
             "witness",
             "capabilities",
@@ -553,6 +554,7 @@ def argparse_namespace_for(command: str, *, missing_file: bool) -> argparse.Name
         },
         "mcp": {"mcp_command": None, "json": False, "name": None},
         "complexity": {"path": file_arg, "json": False},
+        "survey": {"target": Path("nonexistent"), "read_run": True, "json": False},
         "benchmark": {
             "target_dir": Path("/nonexistent/for-sure-dir"),
             "output_dir": Path("out"),

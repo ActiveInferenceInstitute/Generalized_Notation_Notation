@@ -75,6 +75,7 @@ model outside a particular backend's supported class.
 | Goal | Start here |
 | --- | --- |
 | Run your first model | [Quick start](#quick-start), [full quickstart](docs/quickstart.md), [setup guide](docs/SETUP.md) |
+| Check model support and inspect inference traces | [Backend survey](src/gnn/cli/README.md#survey-model-and-backend-coverage), [filter free energy](src/gnn/analysis/README.md#filter-diagnostics) |
 | Write GNN | [Language hub](docs/gnn/language/README.md), [syntax reference](docs/gnn/reference/gnn_syntax.md) |
 | Choose an example | [Exemplar index](input/gnn_files/INDEX.md), [model-family manifest](input/model_family_manifest.json) |
 | Find a file or a canonical home | [Repository index](INDEX.md), [documentation index](docs/INDEX.md) |
