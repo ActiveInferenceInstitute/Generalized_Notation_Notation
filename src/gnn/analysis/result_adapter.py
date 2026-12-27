@@ -145,8 +145,27 @@ def continuous_result_metrics(data: dict[str, Any]) -> dict[str, Any]:
     return metrics
 
 
+def stan_transition_view(data: dict[str, Any]) -> dict[str, Any]:
+    """Expose the discrete Stan driver's T-1 exploratory actions as transitions."""
+    if data.get("framework") != "stan" or data.get("model_kind") != "discrete":
+        return data
+    if "actions" in data:
+        if "transition_actions" in data:
+            raise ValueError("Ambiguous Stan action histories")
+        data = dict(data)
+        data["transition_actions"] = data.pop("actions")
+    actions = data.get("transition_actions")
+    size = data.get("num_actions")
+    if type(size) is not int or size < 1 or not isinstance(actions, list):
+        raise ValueError("Expected a Stan action count and transition list")
+    if any(type(a) is not int or not 0 <= a < size for a in actions):
+        raise ValueError("Invalid Stan transition index")
+    return data
+
+
 def result_views(data: dict[str, Any]) -> dict[str, dict[str, Any]]:
     """Return named coherent result views without inventing unreported traces."""
+    data = stan_transition_view(data)
     family = model_family(data)
     if family == "continuous":
         continuous_result_metrics(data)

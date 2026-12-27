@@ -10,7 +10,7 @@ from typing import Any
 import numpy as np
 
 from gnn.analysis.filter_energy import filter_energy
-from gnn.analysis.result_adapter import result_views
+from gnn.analysis.result_adapter import result_views, stan_transition_view
 from gnn.frameworks import RENDER_FRAMEWORKS
 from gnn.pipeline.artifact_ownership import (
     admit_execution_summary,
@@ -124,6 +124,7 @@ def trace_metrics(data: Record) -> Record:
         or (data.get("validation") or {}).get("all_valid") is False
     ):
         raise ValueError("Native validation failed")
+    data = stan_transition_view(data)
     result: Record = {
         "native": _native(data),
         "schema_version": data.get("schema_version"),
@@ -138,6 +139,26 @@ def trace_metrics(data: Record) -> Record:
         },
         "validation": data.get("validation"),
     }
+    if data.get("framework") == "stan":
+        # These characterize parameter inference, not trial filter costs.
+        fit = {
+            key: data[key]
+            for key in (
+                "inference",
+                "policy",
+                "num_a_est_parameters",
+                "A_posterior_abs_error_mean",
+                "log_marginal_mean",
+                "obs_noise_scale_posterior_mean",
+                "obs_noise_scale_rhat",
+            )
+            if key in data
+        }
+        if "rhat_max_A_est" in data and not (data.get("validation") or {}).get(
+            "map_converged"
+        ):
+            fit["rhat_max_A_est"] = data["rhat_max_A_est"]
+        result["stan_fit"] = fit
     result["trajectory"] = {
         k: data[k]
         for k in (
