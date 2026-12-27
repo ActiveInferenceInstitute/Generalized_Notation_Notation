@@ -63,6 +63,10 @@ _OPTION_SCHEMAS: dict[str, dict[str, Any]] = {
         "max_step_evaluations": {"type": "integer", "minimum": 1},
         "max_estimated_bytes": {"type": "integer", "minimum": 1},
     },
+    "stan": {
+        "profile": {"type": "string", "enum": ["quick", "diagnostic"]},
+        "sampling_seed": {"type": "integer", "minimum": 1, "maximum": 2**31 - 1},
+    },
     "thrml": {
         "num_timesteps": {"type": "integer", "minimum": 1},
         "num_samples": {"type": "integer", "minimum": 1},
@@ -181,26 +185,28 @@ def admit_simulation_parameters(
             ) from error
     if not isinstance(value, dict):
         raise ValueError("simulation_params must be a JSON object")
-    if set(value) - {"thrml"}:
+    if set(value) - {"thrml", "stan"}:
         raise ValueError(
-            "simulation_params accepts only the thrml object. Use --timesteps "
+            "simulation_params accepts only thrml and stan objects. Use --timesteps "
             "for a shared horizon or render.backend_options for other renderer options."
         )
-    if "thrml" not in value:
-        return {}
-    if not isinstance(value["thrml"], dict):
-        raise ValueError("simulation_params.thrml must be an object")
-    try:
-        options = validate_render_options("thrml", value["thrml"])
-    except ValueError as error:
-        raise ValueError(
-            f"simulation_params.thrml contains unknown or malformed options: {error}"
-        ) from error
-    if options and frameworks is not None and "thrml" not in frameworks:
-        raise ValueError(
-            "simulation_params.thrml requires selecting --frameworks thrml"
-        )
-    return {"thrml": options} if options else {}
+    admitted = {}
+    for name, supplied in value.items():
+        if not isinstance(supplied, dict):
+            raise ValueError(f"simulation_params.{name} must be an object")
+        try:
+            options = validate_render_options(name, supplied)
+        except ValueError as error:
+            raise ValueError(
+                f"simulation_params.{name} contains unknown or malformed options: {error}"
+            ) from error
+        if options and frameworks is not None and name not in frameworks:
+            raise ValueError(
+                f"simulation_params.{name} requires selecting --frameworks {name}"
+            )
+        if options:
+            admitted[name] = options
+    return admitted
 
 
 def validate_model_render_options(

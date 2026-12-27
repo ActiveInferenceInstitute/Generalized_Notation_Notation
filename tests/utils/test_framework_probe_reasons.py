@@ -240,3 +240,27 @@ def test_cleanup_failure_retains_timeout_cause_in_readiness_receipt(
     assert receipt["success"] is False and receipt["skipped"] is False
     assert receipt["execution_error_type"] == "TimeoutExpired"
     assert receipt["cleanup_verified"] is False and receipt["streams_drained"] is False
+
+
+def test_configured_probe_has_an_independent_ceiling(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.delenv(availability.PROBE_TIMEOUT_ENV, raising=False)
+    assert availability.framework_probe_timeout() == 30
+    monkeypatch.setenv(availability.PROBE_TIMEOUT_ENV, "180")
+    assert availability.framework_probe_timeout() == 180
+    assert availability.framework_probe_timeout("600") == 600
+    assert availability.framework_probe_timeout("1") == 1
+    for invalid in ("", "0", "601", "20.4", "nan", "-2", " 12", "１２", "4" * 5000):
+        with pytest.raises(ValueError, match="1 to 600"):
+            availability.framework_probe_timeout(invalid)
+
+
+def test_operator_budget_does_not_override_deadlines(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv(availability.PROBE_TIMEOUT_ENV, "180")
+    status = availability.check_framework("jax", deadline_monotonic=0.0)
+    assert status.reason_code == "probe_timeout"
+    with pytest.raises(ValueError, match="positive and finite"):
+        availability.check_framework("jax", timeout=0)

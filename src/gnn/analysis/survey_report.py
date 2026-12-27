@@ -1,4 +1,4 @@
-"""Portable survey exports. One JSON record drives the matrix and both CSV tables."""
+"""Portable survey exports. One JSON record drives the matrix and CSV tables."""
 
 from __future__ import annotations
 
@@ -53,6 +53,7 @@ def write_survey(report: Record, destination: Path) -> None:
     text = json.dumps(report, allow_nan=False, ensure_ascii=True)
     template = Path(__file__).with_name("survey.html").read_text(encoding="utf-8")
     destination.mkdir(parents=True, exist_ok=False)
+    _write_native(report["rows"], destination)
     (destination / "survey.json").write_text(text + "\n", encoding="utf-8")
     (destination / "index.html").write_text(
         template.replace("__SURVEY__", text.replace("<", "\\u003c")), encoding="utf-8"
@@ -91,5 +92,49 @@ def write_survey(report: Record, destination: Path) -> None:
                                 t,
                                 u,
                                 *(energy[field][t][u] for field in ACTIONS),
+                            )
+                        )
+
+
+def _write_native(rows: list[Record], destination: Path) -> None:
+    """Export native scalar and vector traces on their own axes and scales."""
+    with (destination / "native.csv").open("w", encoding="utf-8", newline="") as output:
+        table = csv.writer(output)
+        table.writerow(
+            (
+                "model_id",
+                "framework",
+                "metric",
+                "index",
+                "step",
+                "component",
+                "value",
+                "q05",
+                "q95",
+                "convention",
+            )
+        )
+        for row in rows:
+            for name, trace in row.get("native", {}).items():
+                bands = (
+                    row.get("stan_fit", {}).get("conditional_f_quantiles")
+                    if name == "stan_conditional_f"
+                    else None
+                )
+                for i, entry in enumerate(trace["values"]):
+                    vector = isinstance(entry, list)
+                    for j, value in enumerate(entry if vector else [entry]):
+                        table.writerow(
+                            (
+                                _safe(row["model_id"]),
+                                _safe(row["framework"]),
+                                _safe(name),
+                                _safe(trace["index"]),
+                                i,
+                                j if vector else None,
+                                _safe(value),
+                                bands["q05"][i] if bands else None,
+                                bands["q95"][i] if bands else None,
+                                _safe(trace.get("convention")),
                             )
                         )

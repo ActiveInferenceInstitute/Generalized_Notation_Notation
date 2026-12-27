@@ -656,3 +656,15 @@ in stan_fit. The mean conditional log likelihood marginalizes the latent chain
 at each fitted parameter value. It is distinct from evidence integrated over
 the parameter prior and from trial filter F. The optimizer has no R-hat.
 A single-chain split diagnostic is preliminary. Native failures remain failures.
+
+### Conditional state costs
+
+`native.csv` includes Stan's `stan_conditional_f` series in nats. For each
+parameter draw the exact conditional state update attains a free energy
+equal to the negative log predictive density of that observation. The
+reported value averages these costs across draws. The shaded region in the
+survey spans pointwise 5th to 95th percentiles. MAP gives one cost at the
+optimizer with no interval. These fitted-parameter diagnostics condition on
+the whole sequence through parameter estimation. Keep them separate from
+declared-model trial costs in `filter.csv`, held-out prediction, model
+evidence and the Hamiltonian energy used to diagnose sampling.

@@ -61,11 +61,13 @@ class _ProcessFlowMixin(_POMDPProcessorSupportMixin):
         model_parameters = pomdp_space.model_parameters or {}
         authored = (
             admit_simulation_parameters(model_parameters.get("simulation_params", {}))
-            if "thrml" in frameworks
+            if {"thrml", "stan"}.intersection(frameworks)
             else {}
         )
-        options = {**authored.get("thrml", {}), **command.get("thrml", {})}
-        simulation = {"thrml": options} if options else {}
+        simulation = {
+            name: {**authored.get(name, {}), **command.get(name, {})}
+            for name in authored.keys() | command.keys()
+        }
 
         results: dict[Any, Any] = {}
         overall_success = True
@@ -103,7 +105,9 @@ class _ProcessFlowMixin(_POMDPProcessorSupportMixin):
                     or "simulation_params" in kwargs
                 ):
                     framework_kwargs["simulation_params"] = (
-                        simulation if framework == "thrml" else {}
+                        {framework: simulation[framework]}
+                        if framework in simulation
+                        else {}
                     )
                 framework_result = self._process_single_framework(
                     pomdp_space, framework, gnn_file_path, **framework_kwargs

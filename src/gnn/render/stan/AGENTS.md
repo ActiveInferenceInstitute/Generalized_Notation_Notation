@@ -5,6 +5,7 @@
 | File | Role |
 |---|---|
 | `stan_renderer.py` | `render_gnn_to_stan(gnn_spec, output_path, options)` — writes `<stem>.stan` + `<stem>.py` driver; branches on `render.continuous_common.is_continuous_spec` |
+| `sampling.py` | Shared CmdStan driver code for profile selection, diagnostics and state costs |
 | `__init__.py` | exports `render_gnn_to_stan`; `render_stan` (declaration-only sketch) |
 
 ## Contract

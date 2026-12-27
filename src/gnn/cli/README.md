@@ -180,3 +180,36 @@ and any refusal or error. The full pipeline log is in `pipeline.log`. Keep
 `pipeline/12_execute_output` for per-script logs, full native arrays, detailed
 execution summaries and environment diagnostics. See the
 [analysis guide](../analysis/README.md#filter-diagnostics) for units and limitations.
+
+### Recheck a Stan fit
+
+With CmdStan and cmdstanpy already installed, run a trusted model directory
+with an explicit profile. Each simultaneous Stan worker runs up to two chains
+in parallel. Increase the timeout for large batches.
+
+```sh
+gnn survey input/gnn_files/continuous --frameworks stan --stan-profile diagnostic --stan-sampling-seed 74027 --workers 1 --output-dir output/stan-review
+```
+
+The sampling seed controls inference. The model's random seed still controls
+simulation. Both flags require an explicit framework list containing `stan`
+and a fresh run. See the [profile contract](../render/stan/README.md#sampling-profiles).
+The dashboard shades pointwise intervals and shows ESS, R-hat, E-BFMI,
+divergences and depth hits for accepted four-chain fits. Inspect native JSON
+and logs for any failed fit. In `native.csv`, each metric retains its own
+index and convention. A vector adds one row per zero-based component.
+
+### Slow backend startup
+
+A backend can take longer than 30 seconds to load its packages on a busy
+machine or on its first invocation. A probe timeout records an inconclusive
+check. Keep the old receipt and retry the affected frameworks separately.
+
+```sh
+gnn survey input/gnn_files/discrete --frameworks rxinfer,activeinference_jl --workers 2 --probe-timeout 180 --timeout 5400 --output-dir output/julia-review
+```
+
+The flag accepts 1 to 600 whole seconds and requires an execution. It sets
+`GNN_FRAMEWORK_PROBE_TIMEOUT_SECONDS` in the survey child only. The
+pipeline log records the requested budget. A tighter script or pipeline
+deadline still limits the probe. This option does not install packages.

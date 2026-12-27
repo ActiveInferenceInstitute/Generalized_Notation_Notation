@@ -439,7 +439,7 @@ ARGUMENT_DEFINITIONS = MappingProxyType(
             flag="--simulation-params",
             arg_type=str,
             default="{}",
-            help_text="JSON object with THRML overrides. Requires --frameworks thrml.",
+            help_text="JSON object with options for explicitly selected thrml or stan renderers.",
         ),
         "timeout": ArgumentDefinition(
             flag="--timeout",

@@ -29,10 +29,17 @@ model     obs_noise_scale ~ lognormal(0, 0.5); target += log_lik
 
 Simulates data with `numpy.random.default_rng(random_seed)`, writes
 `<stem>_data.json` to `$STAN_OUTPUT_DIR`, compiles with
-`cmdstanpy.CmdStanModel`; discrete models sample NUTS (`chains=1,
+`cmdstanpy.CmdStanModel`; discrete models default to quick NUTS (`chains=1,
 iter_warmup=300, iter_sampling=300`) when `S·O ≤ ModelParameters.
 stan_nuts_param_budget` (default 1024) and otherwise run L-BFGS MAP
 (`jacobian=True`, validation key `map_converged` instead of `rhat_ok`);
 continuous models always sample NUTS. Writes `simulation_results.json`; exit 0 iff
 `validation.all_valid`. Missing `cmdstanpy` → exit 1 with an install hint
 (Step 12 skips before reaching this via `gnn.utils.runtime_safety.framework_availability`).
+
+Both branches support the [sampling profiles](README.md#sampling-profiles).
+The vector `state_cost` contains the negative log normalizer or innovation
+cost per observation. The driver verifies its sum against the negated
+conditional log likelihood for each draw before accepting a result. JSON
+contains `stan_diagnostics`, `stan_conditional_f`, and, for diagnostic NUTS,
+`stan_conditional_f_quantiles` with pointwise q05 and q95.
