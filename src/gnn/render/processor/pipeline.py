@@ -112,7 +112,7 @@ def process_render(
         except ImportError as e:
             if simulation:
                 raise ValueError(
-                    "THRML simulation_params require POMDP-aware rendering"
+                    "Renderer simulation_params require POMDP-aware rendering"
                 ) from e
             logger.warning(f"POMDP processing modules not available: {e}")
             logger.info("Falling back to basic rendering")
@@ -240,7 +240,7 @@ def process_render(
                         if pomdp_space is None:
                             if simulation:
                                 raise ValueError(
-                                    "THRML simulation_params require an extracted POMDP specification"
+                                    "Renderer simulation_params require an extracted POMDP specification"
                                 )
                             logger.warning(
                                 f"Could not extract POMDP from {gnn_file}, trying basic rendering"

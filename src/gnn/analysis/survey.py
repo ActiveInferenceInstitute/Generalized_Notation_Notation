@@ -11,6 +11,7 @@ import numpy as np
 
 from gnn.analysis.filter_energy import filter_energy
 from gnn.analysis.result_adapter import result_views, stan_transition_view
+from gnn.analysis.stan_telemetry import stan_telemetry
 from gnn.frameworks import RENDER_FRAMEWORKS
 from gnn.pipeline.artifact_ownership import (
     admit_execution_summary,
@@ -45,6 +46,7 @@ def _native(data: Record) -> Record:
             "vfe_per_iteration",
             "policy_posterior",
             "policy_history",
+            "stan_conditional_f",
         ):
             values = fields.get(name)
             if not isinstance(values, list) or not values or name in native:
@@ -149,6 +151,7 @@ def trace_metrics(data: Record) -> Record:
                 "num_a_est_parameters",
                 "A_posterior_abs_error_mean",
                 "log_marginal_mean",
+                "log_lik_mean",
                 "obs_noise_scale_posterior_mean",
                 "obs_noise_scale_rhat",
             )
@@ -158,6 +161,7 @@ def trace_metrics(data: Record) -> Record:
             "map_converged"
         ):
             fit["rhat_max_A_est"] = data["rhat_max_A_est"]
+        fit.update(stan_telemetry(data))
         result["stan_fit"] = fit
     result["trajectory"] = {
         k: data[k]

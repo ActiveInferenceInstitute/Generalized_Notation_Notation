@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 import subprocess
 import sys
 from pathlib import Path
@@ -21,7 +22,20 @@ def _launch(args: argparse.Namespace) -> tuple[Path, int]:
     if destination.is_relative_to(target):
         raise ValueError("Choose a fresh output directory outside the input tree")
     validate_worker_count(args.workers, field_name="workers")
-    parse_frameworks_selection(args.frameworks)
+    from gnn.render.admission import admit_simulation_parameters
+
+    frameworks, _ = parse_frameworks_selection(args.frameworks)
+    stan = {
+        k: v
+        for k, v in (
+            ("profile", args.stan_profile),
+            ("sampling_seed", args.stan_sampling_seed),
+        )
+        if v is not None
+    }
+    simulation = admit_simulation_parameters(
+        {"stan": stan}, frameworks=frameworks or ()
+    )
     root = destination / "pipeline"
     command = [
         sys.executable,
@@ -41,6 +55,8 @@ def _launch(args: argparse.Namespace) -> tuple[Path, int]:
         "--timeout",
         str(args.timeout),
     ]
+    if simulation:
+        command.extend(["--simulation-params", json.dumps(simulation, sort_keys=True)])
     if args.timeout < 1:
         raise ValueError("Timeout must be positive")
     destination.mkdir(parents=True, exist_ok=False)
@@ -58,6 +74,8 @@ def _cmd_survey(args: argparse.Namespace) -> int:
 
     try:
         if args.read_run:
+            if args.stan_profile is not None or args.stan_sampling_seed is not None:
+                raise ValueError("Stan sampling options cannot modify a recorded run")
             root = args.target
             code = 0
         else:

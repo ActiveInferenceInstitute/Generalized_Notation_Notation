@@ -54,7 +54,7 @@ run_script = create_standardized_pipeline_script(
             "flag": "--simulation-params",
             "type": str,
             "default": "{}",
-            "help": "JSON object with THRML overrides. Requires --frameworks thrml.",
+            "help": "JSON object with options for explicitly selected thrml or stan renderers.",
         },
         "frameworks": {
             "flag": "--frameworks",

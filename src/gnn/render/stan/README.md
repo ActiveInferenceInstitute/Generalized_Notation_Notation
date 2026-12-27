@@ -48,3 +48,22 @@ and the innovations' `multi_normal_lpdf` form the likelihood; filtered means
 and covariances are returned as transformed parameters.
 
 Execution and the result schema are documented in `src/gnn/execute/stan/`.
+
+## Sampling profiles
+
+Use `options={"profile": "diagnostic", "sampling_seed": 74027}` in Python, or
+`--simulation-params '{"stan":{"profile":"diagnostic","sampling_seed":74027}}'`
+with Step 11. A positive integer fitting seed up to 2147483647 overrides
+the profile default. The generated driver remains self-contained.
+
+| Profile | Default fitting seed | Chains | Warmup and retained draws per chain | Acceptance |
+| --- | --- | ---: | --- | --- |
+| quick | Simulation seed | 1 | 300 and 300 | Preliminary R-hat below 1.1 |
+| diagnostic | 74027 | 4 | 800 and 1000 | R-hat below 1.01, bulk and tail ESS each at least 400, E-BFMI at least 0.30 on each chain, zero divergences and zero depth hits |
+
+The diagnostic profile targets an acceptance probability of 0.9 and maximum
+tree depth 10. Parameter checks cover every entry of A_est or the observation
+noise scale. They do not certify individual state estimates. The discrete
+parameter budget still applies. When it triggers optimization, the receipt
+records MAP, the requested profile and the optimization seed. It omits
+sample intervals and has no R-hat estimate.

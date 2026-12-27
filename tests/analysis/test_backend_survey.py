@@ -364,3 +364,87 @@ def test_stan_rejects_ambiguous_or_failed_receipts() -> None:
         trace_metrics({**stan_output(), "validation": {"all_valid": False}})
     with pytest.raises(ValueError, match="align"):
         trace_metrics({**stan_output(), "framework": "pymdp"})
+
+
+def diagnostic_output() -> dict[str, Any]:
+    data = stan_output()
+    data["validation"]["conditional_f_ok"] = True
+    data.update(
+        stan_conditional_f=[0.5, 0.75],
+        stan_conditional_f_index="observation",
+        stan_conditional_f_convention="conditional F in nats",
+        stan_conditional_f_quantiles={"q05": [0.25, 0.5], "q95": [0.8, 1.1]},
+        num_a_est_parameters=4,
+        rhat_max_A_est=1.002,
+        stan_diagnostics=dict(
+            profile="diagnostic",
+            chains=4,
+            warmup_per_chain=800,
+            draws_per_chain=1000,
+            rhat_max=1.002,
+            ess_tail_min=874,
+            ess_bulk_min=921,
+            coordinates=4,
+            ebfmi=[0.99, 1.05, 0.88, 1.17],
+            divergences=0,
+            depth_hits=0,
+            sampling_seed=234,
+        ),
+    )
+    return data
+
+
+def test_native_conditional_f_export(tmp_path: Path) -> None:
+    import csv
+
+    from gnn.analysis.survey_report import write_survey
+
+    row = trace_metrics(diagnostic_output())
+    assert "energy" not in row
+    assert row["stan_fit"]["diagnostics"]["ess_bulk_min"] == 921
+    row["native"]["policy_history"] = {"index": "t", "values": [[0.1, 0.9]]}
+    row.update(model_id="=SUM(1)", framework="stan")
+    write_survey({"rows": [row]}, tmp_path / "out")
+    with (tmp_path / "out/native.csv").open() as stream:
+        entries = list(csv.DictReader(stream))
+    assert [e["value"] for e in entries] == ["0.5", "0.75", "0.1", "0.9"]
+    assert entries[0]["q05"] == "0.25" and entries[1]["q95"] == "1.1"
+    assert entries[-1]["component"] == "1" and entries[-1]["q05"] == ""
+    assert entries[-1]["model_id"] == "'=SUM(1)"
+
+
+@pytest.mark.parametrize(
+    ("key", "bad"),
+    [
+        ("rhat_max", 1.01),
+        ("chains", 1),
+        ("ess_bulk_min", float("nan")),
+        ("ess_tail_min", 399),
+        ("divergences", 1),
+        ("depth_hits", False),
+        ("coordinates", 3),
+        ("ebfmi", [1, 1, 1, 0.29]),
+        ("ebfmi", [1, 1, 1]),
+    ],
+)
+def test_stan_diagnostics_fail_closed(key: str, bad: Any) -> None:
+    data = diagnostic_output()
+    data["stan_diagnostics"][key] = bad
+    with pytest.raises(ValueError, match="Stan"):
+        trace_metrics(data)
+
+
+@pytest.mark.parametrize("bad", [[0, 0], [1.25], [0.5, float("inf")], [True, 0.25]])
+def test_stan_cost_matches_total(bad: list[Any]) -> None:
+    with pytest.raises(ValueError, match="conditional"):
+        trace_metrics(dict(diagnostic_output(), stan_conditional_f=bad))
+
+
+def test_cli_stan_options_require_new_stan_execution(tmp_path: Path) -> None:
+    destination = tmp_path / "results"
+    args = ["survey", str(tmp_path / "input"), "--output-dir", str(destination)]
+    (tmp_path / "input").mkdir()
+    assert main([*args, "--frameworks", "pymdp", "--stan-profile", "diagnostic"]) == 1
+    assert main([*args, "--frameworks", "stan", "--stan-sampling-seed", "0"]) == 1
+    assert main([*args, "--read-run", "--stan-profile", "quick"]) == 1
+    assert not destination.exists()

@@ -56,6 +56,18 @@ def render_gnn_to_stan(
         return False, refusal, []
 
     try:
+        from gnn.render.admission import (
+            admit_simulation_parameters,
+            validate_render_options,
+        )
+        from gnn.render.stan.sampling import sampling_support
+
+        params = gnn_spec.get("model_parameters") or {}
+        settings = admit_simulation_parameters(params.get("simulation_params", {})).get(
+            "stan", {}
+        )
+        settings.update(validate_render_options("stan", options))
+        support = sampling_support(settings)
         output_path = Path(output_path)
         stan_path = output_path.with_suffix(".stan")
         from gnn.render.continuous_common import (
@@ -78,12 +90,12 @@ def render_gnn_to_stan(
                 )
             spec = extract_continuous_spec(gnn_spec)
             program = _continuous_program()
-            driver = _continuous_driver(spec, stan_path.name)
+            driver = _continuous_driver(spec, stan_path.name, support)
             kind = "continuous LGSSM"
         else:
             params = _discrete_parameters(gnn_spec)
             program = _discrete_program()
-            driver = _discrete_driver(params, stan_path.name)
+            driver = _discrete_driver(params, stan_path.name, support)
             kind = "discrete POMDP/HMM"
 
         _atomic_write(stan_path, program)
@@ -192,6 +204,7 @@ transformed parameters {
   // Scaling by the per-step normaliser c_t keeps the recursion in probability
   // space (no underflow) and yields log p(o_1..T) = sum_t log c_t.
   array[T] vector[S] filtered_state;           // P(s_t | o_1..t, u_1..t-1)
+  vector[T] state_cost;
   real log_marginal = 0;
   {
     matrix[O, S] A_mat;                        // A_mat[o, s] = P(o | s)
@@ -200,13 +213,15 @@ transformed parameters {
     }
     vector[S] alpha = D .* (A_mat[o[1], :])';
     real c = sum(alpha) + 1e-300;
-    log_marginal += log(c);
+    state_cost[1] = -log(c);
+    log_marginal -= state_cost[1];
     alpha /= c;
     filtered_state[1] = alpha;
     for (t in 2:T) {
       alpha = (B[u[t - 1]] * alpha) .* (A_mat[o[t], :])';
       c = sum(alpha) + 1e-300;
-      log_marginal += log(c);
+      state_cost[t] = -log(c);
+      log_marginal -= state_cost[t];
       alpha /= c;
       filtered_state[t] = alpha;
     }
@@ -221,7 +236,7 @@ model {
 """
 
 
-def _discrete_driver(p: Dict[str, Any], stan_name: str) -> str:
+def _discrete_driver(p: Dict[str, Any], stan_name: str, support: str) -> str:
     A_lit = repr(p["A"].tolist())
     B_lit = repr(p["B"].tolist())
     D_lit = repr(p["D"].tolist())
@@ -255,6 +270,8 @@ A = np.asarray({A_lit}, dtype=float)          # O x S, columns sum to 1
 B = np.asarray({B_lit}, dtype=float)          # S(next) x S(prev) x U
 D = np.asarray({D_lit}, dtype=float)          # S
 
+
+{support}
 
 def simulate(rng):
     s = int(rng.choice(S, p=D))
@@ -306,49 +323,43 @@ def main():
     # NUTS over tens of thousands of simplex parameters is impractical.
     num_params = S * O
     if num_params <= NUTS_PARAM_BUDGET:
-        inference = "NUTS via CmdStan (1 chain, 300 warmup, 300 draws)"
-        fit = model.sample(
-            data=str(data_path), chains=1, iter_warmup=300, iter_sampling=300,
-            seed=RANDOM_SEED, show_progress=False, show_console=False,
-            output_dir=str(output_dir / "cmdstan"),
-        )
-        draws = fit.stan_variables()
+        coordinates = [f"A_est[{{s+1}},{{o+1}}]" for s in range(S) for o in range(O)]
+        draws, diagnostic, checks, inference = sample(model, data_path, output_dir, coordinates)
+        rhat_max = diagnostic["rhat_max"]
         filtered = np.asarray(draws["filtered_state"])       # draws x T x S
         a_est = np.asarray(draws["A_est"])                    # draws x S x O
         beliefs = filtered.mean(axis=0)                       # T x S
         a_post = a_est.mean(axis=0).T                         # O x S
-        summary = fit.summary()
-        rhat_col = "R_hat" if "R_hat" in summary.columns else summary.columns[-1]
-        a_rows = [idx for idx in summary.index if str(idx).startswith("A_est")]
-        rhat_max = float(np.nanmax(summary.loc[a_rows, rhat_col])) if a_rows else float("nan")
-        convergence_ok = bool(np.isfinite(rhat_max) and rhat_max < 1.1)
-        convergence_key = "rhat_ok"
     else:
         inference = f"MAP via CmdStan optimize (L-BFGS, jacobian=True; {{num_params}} params > NUTS budget {{NUTS_PARAM_BUDGET}})"
         fit = model.optimize(
             data=str(data_path), algorithm="lbfgs", jacobian=True, iter=2000,
-            seed=RANDOM_SEED, show_console=False,
+            seed=SAMPLING_SEED, show_console=False,
             output_dir=str(output_dir / "cmdstan"),
         )
         draws = fit.stan_variables()
         beliefs = np.asarray(draws["filtered_state"], dtype=float)  # T x S
         a_post = np.asarray(draws["A_est"], dtype=float).T             # O x S
-        rhat_max = float("nan")
-        convergence_ok = bool(np.isfinite(float(fit.optimized_params_dict.get("lp__", np.nan))))
-        convergence_key = "map_converged"
+        rhat_max = None
+        diagnostic = dict(profile="map", requested_profile=PROFILE, sampling_seed=SAMPLING_SEED)
+        checks = {{"map_converged": bool(np.isfinite(float(fit.optimized_params_dict.get("lp__", np.nan))))}}
         draws["log_marginal"] = [float(draws["log_marginal"])]
 
+    cost = conditional_cost(draws, "log_marginal", checks)
     validation = {{
         "beliefs_in_range": bool(np.all((beliefs >= -1e-9) & (beliefs <= 1 + 1e-9))),
         "beliefs_sum_to_one": bool(np.allclose(beliefs.sum(axis=1), 1.0, atol=1e-6)),
         "a_posterior_columns_sum_to_one": bool(np.allclose(a_post.sum(axis=0), 1.0, atol=1e-6)),
-        convergence_key: convergence_ok,
+        **checks,
         "observations_in_range": all(0 <= o < O for o in obs),
     }}
     validation["all_valid"] = all(validation.values())
     results = {{
         "model_name": MODEL_NAME,
         "framework": "stan",
+        "random_seed": RANDOM_SEED,
+        "stan_diagnostics": diagnostic,
+        **cost,
         "model_kind": "discrete",
         "num_timesteps": T,
         "num_states": S,
@@ -373,8 +384,8 @@ def main():
     }}
     out = output_dir / "simulation_results.json"
     with open(out, "w") as f:
-        json.dump(results, f, indent=2)
-    print(f"Stan HMM inference complete ({{inference}}): T={{T}} S={{S}} O={{O}} U={{U}} rhat_max={{rhat_max:.3f}}")
+        json.dump(results, f, indent=2, allow_nan=False)
+    print(f"Stan HMM inference complete ({{inference}}): T={{T}} S={{S}} O={{O}} U={{U}} rhat_max={{rhat_max}}")
     print(f"Results saved to: {{out}}")
     print(f"Validation: {{validation}}")
     return 0 if validation["all_valid"] else 1
@@ -417,6 +428,7 @@ parameters {
 transformed parameters {
   array[T] vector[n] mu;
   array[T] matrix[n, n] P;
+  vector[T] state_cost;
   real log_lik = 0;
   {
     matrix[m, m] Rs = obs_noise_scale * R;
@@ -431,7 +443,8 @@ transformed parameters {
       matrix[m, m] S_t = H * P_pred * H' + Rs;
       matrix[n, m] K = P_pred * H' / S_t;
       vector[m] innovation = y[t] - H * mu_pred;
-      log_lik += multi_normal_lpdf(y[t] | H * mu_pred, S_t);
+      state_cost[t] = -multi_normal_lpdf(y[t] | H * mu_pred, S_t);
+      log_lik -= state_cost[t];
       mu[t] = mu_pred + K * innovation;
       matrix[n, n] IKH = I_n - K * H;
       P[t] = IKH * P_pred * IKH' + K * Rs * K';   // Joseph form
@@ -445,7 +458,7 @@ model {
 """
 
 
-def _continuous_driver(spec: Any, stan_name: str) -> str:
+def _continuous_driver(spec: Any, stan_name: str, support: str) -> str:
     from gnn.render.continuous_common import literal_block
 
     lits = literal_block(spec)
@@ -496,6 +509,8 @@ def kalman_step(mu, P, y_t, u_prev, first):
     return mu_new, IKH @ P_pred @ IKH.T + K @ R @ K.T
 
 
+{support}
+
 def simulate(rng):
     xs, ys, mus, us = [], [], [], []
     x = rng.multivariate_normal(PRIOR_MEAN, PRIOR_COV)
@@ -540,20 +555,14 @@ def main():
         json.dump(data, f)
 
     model = cmdstanpy.CmdStanModel(stan_file=str(STAN_FILE))
-    fit = model.sample(
-        data=str(data_path), chains=1, iter_warmup=300, iter_sampling=300,
-        seed=RANDOM_SEED, show_progress=False, show_console=False,
-        output_dir=str(output_dir / "cmdstan"),
-    )
-    draws = fit.stan_variables()
+    draws, diagnostic, checks, inference = sample(model, data_path, output_dir, ["obs_noise_scale"])
+    cost = conditional_cost(draws, "log_lik", checks)
     mu_draws = np.asarray(draws["mu"])                 # draws x T x n
     P_draws = np.asarray(draws["P"])                   # draws x T x n x n
     beliefs = mu_draws.mean(axis=0)
     covs = P_draws.mean(axis=0)
     scale_draws = np.asarray(draws["obs_noise_scale"])
-    summary = fit.summary()
-    rhat_col = "R_hat" if "R_hat" in summary.columns else summary.columns[-1]
-    rhat = float(summary.loc["obs_noise_scale", rhat_col]) if "obs_noise_scale" in summary.index else float("nan")
+    rhat = diagnostic["rhat_max"]
     rmse = float(np.sqrt(np.mean((beliefs - xs) ** 2)))
     psd = all(np.all(np.linalg.eigvalsh((c + c.T) / 2) > -1e-9) for c in covs)
     validation = {{
@@ -561,12 +570,15 @@ def main():
         "posterior_cov_psd": bool(psd),
         "rmse_finite": bool(np.isfinite(rmse)),
         "controls_finite": bool(np.all(np.isfinite(us))),
-        "rhat_ok": bool(np.isfinite(rhat) and rhat < 1.1),
+        **checks,
     }}
     validation["all_valid"] = all(validation.values())
     results = {{
         "model_name": MODEL_NAME,
         "framework": "stan",
+        "random_seed": RANDOM_SEED,
+        "stan_diagnostics": diagnostic,
+        **cost,
         "model_kind": "continuous",
         "num_timesteps": T,
         "num_states": n,
@@ -581,6 +593,8 @@ def main():
         "rmse_vs_true": rmse,
         "obs_noise_scale_posterior_mean": float(scale_draws.mean()),
         "obs_noise_scale_rhat": rhat,
+        "log_lik_mean": float(np.mean(draws["log_lik"])),
+        "inference": inference,
         "observations": [],
         "actions": [],
         "efe_history": [],
@@ -591,8 +605,8 @@ def main():
     }}
     out = output_dir / "simulation_results.json"
     with open(out, "w") as f:
-        json.dump(results, f, indent=2)
-    print(f"Stan LGSSM inference complete: T={{T}} n={{n}} m={{m}} rmse_vs_true={{rmse:.4f}} rhat={{rhat:.3f}}")
+        json.dump(results, f, indent=2, allow_nan=False)
+    print(f"Stan LGSSM inference complete: T={{T}} n={{n}} m={{m}} rmse_vs_true={{rmse:.4f}} rhat={{rhat}}")
     print(f"Results saved to: {{out}}")
     print(f"Validation: {{validation}}")
     return 0 if validation["all_valid"] else 1

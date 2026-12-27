@@ -33,13 +33,19 @@ $("run").textContent=data.pipeline_status+" · "+fmt(data.duration_seconds)+" s 
 for(const [label,n] of Object.entries({models:data.model_count,backends:data.frameworks.length,cells:rows.length,posteriors:data.counts.posterior||0,"filter F traces":rows.filter(r=>r.energy).length})){const e=add($("stats"),"span");add(e,"b",n);e.append(label)}
 add($("filter"),"option","All");
 for(const [s,n] of Object.entries(data.counts).sort()){add($("legend"),"span",s+" "+n,s);add($("filter"),"option",s)}
-function plot(title,values,axis,color="#087862",parent=$("panel")){
+function plot(title,values,axis,color="#087862",parent=$("panel"),band=null){
  if(!values?.length||!values.every(Number.isFinite))return;
  const fig=add(parent,"figure");add(fig,"h3",title);
- let low=Infinity,high=-Infinity;for(const x of values){low=Math.min(low,x);high=Math.max(high,x)}
+ let low=Infinity,high=-Infinity;for(const x of band?[...values,...band.q05,...band.q95]:values){low=Math.min(low,x);high=Math.max(high,x)}
  const ns="http://www.w3.org/2000/svg",svg=document.createElementNS(ns,"svg"),line=document.createElementNS(ns,"polyline");
  svg.setAttribute("viewBox","0 0 360 78");svg.setAttribute("aria-label",title);svg.setAttribute("role","img");
- const pts=values.map((x,i)=>[5+350*i/Math.max(1,values.length-1),high===low?39:72-66*(x-low)/(high-low)].join(","));
+ const point=(x,i)=>[5+350*i/Math.max(1,values.length-1),high===low?39:72-66*(x-low)/(high-low)].join(",");
+ const pts=values.map(point);
+ if(band){
+ const area=document.createElementNS(ns,"polygon");
+ area.setAttribute("points",band.q05.map(point).concat(band.q95.map(point).reverse()).join(" "));
+ area.setAttribute("fill",color);area.setAttribute("opacity","0.18");svg.append(area);
+ add(fig,"small","Shading spans the 5th to 95th percentiles across parameter draws.")}
  if(pts.length===1)pts.push("8,39");
  line.setAttribute("points",pts.join(" "));line.setAttribute("stroke",color);line.setAttribute("stroke-width","2");line.setAttribute("fill","none");svg.append(line);fig.append(svg);
  add(fig,"small",axis+" · "+values.length+" samples · min "+fmt(low)+" · max "+fmt(high)+" · last "+fmt(values.at(-1)));
@@ -51,16 +57,24 @@ function show(r){
  if(r.stan_fit){
  const fit=r.stan_fit;add(p,"h3","Stan parameter inference");
  if(fit.inference)add(p,"p",fit.inference);
- for(const [key,name] of Object.entries({rhat_max_A_est:"Max R-hat for A",A_posterior_abs_error_mean:"Mean absolute A error",log_marginal_mean:"Mean conditional log likelihood",obs_noise_scale_posterior_mean:"Observation noise scale",obs_noise_scale_rhat:"Scale R-hat"})){
+ for(const [key,name] of Object.entries({rhat_max_A_est:"Max R-hat for A",A_posterior_abs_error_mean:"Mean absolute A error",log_marginal_mean:"Mean conditional log likelihood",log_lik_mean:"Mean conditional log likelihood",obs_noise_scale_posterior_mean:"Observation noise scale",obs_noise_scale_rhat:"Scale R-hat"})){
  if(Number.isFinite(fit[key]))add(p,"p",name+" · "+fmt(fit[key]))}
- add(p,"small","Single-chain diagnostics are preliminary. The MAP route has no R-hat. Parameter-fit likelihoods are separate from filter F.")}
+ const d=fit.diagnostics;
+ if(d)add(p,"p",d.profile+" · inference seed "+d.sampling_seed);
+ if(d?.profile==="diagnostic"){
+ add(p,"p",d.coordinates+" coordinates · minimum ESS "+fmt(d.ess_bulk_min)+" bulk / "+fmt(d.ess_tail_min)+" tail");
+ add(p,"p","Min E-BFMI "+fmt(Math.min(...d.ebfmi))+" · "+d.divergences+" divergences · "+d.depth_hits+" depth hits")}
+ else if(d?.profile==="map")add(p,"small","MAP optimization has no chain diagnostics. ");
+ else if(d?.profile==="quick")add(p,"small","Single-chain diagnostics are preliminary. ");
+ add(p,"small","Fitted conditional costs and the declared-model filter F use different parameters.")}
+
  if(r.reason)add(p,"p",r.reason);if(r.energy_error)add(p,"p","Filter diagnostic unavailable · "+r.energy_error);
  if(r.energy){const e=r.energy;add(p,"p",e.convention+" · nats");plot("Filter F",e.vfe,"t");plot("Predictive surprisal",e.predictive_surprisal,"t","#375ca4");plot("KL gap to exact update",e.posterior_kl_gap,"t","#a14a2a");plot("Posterior entropy",e.posterior_entropy,"t");
  if(e.efe_by_action){add(p,"p",e.efe_convention);const select=add(p,"select");select.setAttribute("aria-label","Action");e.efe_by_action[0].forEach((_,a)=>add(select,"option","Action "+a));
  const graphs=add(p,"div");function redraw(){graphs.replaceChildren();for(const k of ["efe_by_action","risk","ambiguity","information_gain"]){plot(k.replaceAll("_"," "),e[k].map(v=>v[select.selectedIndex]),"t","#375ca4",graphs)}}select.onchange=redraw;redraw()}}
  for (const name of ["actions","observations","transition_actions","true_states"])plot(name.replaceAll("_"," "),r.trajectory?.[name],"index","#48668b");
  for(const [k,v] of Object.entries(r.views||{})){add(p,"h3",k+" · "+v.family+" · "+v.steps+" steps × "+v.width);const select=add(p,"select");select.setAttribute("aria-label",k+" posterior component");v.last.forEach((_,i)=>add(select,"option","State "+i));const component=add(p,"div");function drawState(){component.replaceChildren();plot(v.family==="gaussian"?"Posterior mean":"State probability",v.posterior.map(row=>row[select.selectedIndex]),"t","#187369",component)}select.onchange=drawState;drawState();plot("Posterior change · L2",v.posterior_change_l2,"transition");plot("Maximum probability",v.max_posterior,"t");plot("Covariance trace",v.covariance_trace,"t")}
- for(const [k,v] of Object.entries(r.native||{})){add(p,"h3","Native · "+k);if(v.convention)add(p,"small",v.convention);if(Array.isArray(v.values[0])){const sel=add(p,"select");sel.setAttribute("aria-label",k+" component");v.values[0].forEach((_,i)=>add(sel,"option","Component "+i));const holder=add(p,"div");function update(){holder.replaceChildren();plot(k,v.values.map(row=>row?.[sel.selectedIndex]),v.index,"#825298",holder)}sel.onchange=update;update()}else plot(k,v.values,v.index,"#825298")}
+ for(const [k,v] of Object.entries(r.native||{})){add(p,"h3","Native · "+k);if(v.convention)add(p,"small",v.convention);if(Array.isArray(v.values[0])){const sel=add(p,"select");sel.setAttribute("aria-label",k+" component");v.values[0].forEach((_,i)=>add(sel,"option","Component "+i));const holder=add(p,"div");function update(){holder.replaceChildren();plot(k,v.values.map(row=>row?.[sel.selectedIndex]),v.index,"#825298",holder)}sel.onchange=update;update()}else plot(k,v.values,v.index,"#825298",p,k==="stan_conditional_f"?r.stan_fit?.conditional_f_quantiles:null)}
  const detail=add(p,"details");add(detail,"summary","Inspect receipt and all values");add(detail,"pre",JSON.stringify(r,null,2));
 }
 function draw(){

@@ -114,7 +114,7 @@ RENDERER_ROUTES: Dict[str, RendererRoute] = {
         suffix="_stan.py",
         label="Stan",
         validate=False,
-        options_mode="kwargs_or_none",
+        options_mode="backend_options",
         result_mode="artifacts",
         artifacts_mode="returned",
     ),

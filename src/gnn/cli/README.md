@@ -180,3 +180,21 @@ and any refusal or error. The full pipeline log is in `pipeline.log`. Keep
 `pipeline/12_execute_output` for per-script logs, full native arrays, detailed
 execution summaries and environment diagnostics. See the
 [analysis guide](../analysis/README.md#filter-diagnostics) for units and limitations.
+
+### Recheck a Stan fit
+
+With CmdStan and cmdstanpy already installed, run a trusted model directory
+with an explicit profile. Each simultaneous Stan worker runs up to two chains
+in parallel. Increase the timeout for large batches.
+
+```sh
+gnn survey input/gnn_files/continuous --frameworks stan --stan-profile diagnostic --stan-sampling-seed 74027 --workers 1 --output-dir output/stan-review
+```
+
+The sampling seed controls inference. The model's random seed still controls
+simulation. Both flags require an explicit framework list containing `stan`
+and a fresh run. See the [profile contract](../render/stan/README.md#sampling-profiles).
+The dashboard shades pointwise intervals and shows ESS, R-hat, E-BFMI,
+divergences and depth hits for accepted four-chain fits. Inspect native JSON
+and logs for any failed fit. In `native.csv`, each metric retains its own
+index and convention. A vector adds one row per zero-based component.
