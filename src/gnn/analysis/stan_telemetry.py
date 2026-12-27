@@ -17,7 +17,7 @@ def _series(values: Any, count: int) -> TypeGuard[list[float]]:
 
 
 def stan_telemetry(data: dict[str, Any]) -> dict[str, Any]:
-    """Accept legacy drivers without this extension. Never infer missing diagnostics."""
+    """Read results with or without this extension. Never infer missing diagnostics."""
     if not any(
         k in data
         for k in (
