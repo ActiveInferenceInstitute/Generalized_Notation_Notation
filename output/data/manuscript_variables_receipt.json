@@ -1,15 +1,16 @@
 {
-  "counts_describe_commit": "8c4aebf09",
-  "dirty_path_count": 8,
+  "counts_describe_commit": "b1b87b888",
+  "dirty_path_count": 9,
   "dirty_paths": [
-    "output/.pipeline/analysis-data/0250794a6da2e4ee53e2d82373e90bafc80ced4d78e7ab5d9d8df8f79528aede/",
+    "output/.pipeline/analysis-data/19b6648eda9280de1282621f7d9c5511868d9916a88e4faaceba80397d23b47d/",
     "output/data/manuscript_variables.json",
     "output/data/manuscript_variables_receipt.json",
     "output/manuscript/00_abstract.md",
     "output/manuscript/02_system_context.md",
     "output/manuscript/03_methods.md",
     "output/manuscript/04_artifacts_and_evidence.md",
-    "output/manuscript/05_reproducibility.md"
+    "output/manuscript/05_reproducibility.md",
+    "output/manuscript/S01_source_surface.md"
   ],
   "generator": "scripts/z_generate_manuscript_variables.py",
   "git_available": true,
