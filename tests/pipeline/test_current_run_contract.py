@@ -996,3 +996,52 @@ def test_skipped_only_execution_view_never_claims_framework_success(
     selected = json.loads((view / "summaries/execution_summary.json").read_text())
     assert selected["success"] is False and selected["status"] == "skipped"
     assert selected["framework_status"]["pymdp"]["status"] == "skipped"
+
+
+def test_inventory_bounds_context_reads_and_rechecks_bytes(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from gnn.pipeline import run_context
+
+    context = _context(tmp_path)
+    _activate(context, monkeypatch)
+    root = Path(context.output_root)
+    folder = root / "3_gnn_output"
+    folder.mkdir()
+    for i in range(12):
+        (folder / str(i)).write_text(str(i))
+    calls = 0
+
+    def count_reads():
+        nonlocal calls
+        calls += 1
+        return current_run_context()
+
+    monkeypatch.setattr(run_context, "current_run_context", count_reads)
+    summary = {"steps": [{"artifacts": changed_artifacts(folder, root, {})}]}
+    verify_owned_artifacts(root, summary)
+    assert calls == 4
+    (folder / "8").write_text("9")
+    with pytest.raises(ValueError, match="artifact changed"):
+        verify_owned_artifacts(root, summary)
+
+
+def test_inventory_rejects_context_drift_and_expiry(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from dataclasses import replace
+
+    from gnn.pipeline import run_context
+
+    context = _context(tmp_path)
+    folder = tmp_path / "artifacts"
+    folder.mkdir()
+    (folder / "one").write_text("hello")
+    drift = iter([context, None])
+    monkeypatch.setattr(run_context, "current_run_context", lambda: next(drift))
+    with pytest.raises(ValueError, match="context changed"):
+        snapshot_files(folder)
+    expired = replace(context, deadline_monotonic=0.0)
+    monkeypatch.setattr(run_context, "current_run_context", lambda: expired)
+    with pytest.raises(TimeoutError, match="deadline expired"):
+        snapshot_files(folder)

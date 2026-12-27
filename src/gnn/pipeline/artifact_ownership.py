@@ -5,14 +5,21 @@ from __future__ import annotations
 import hashlib
 import json
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    from gnn.pipeline.run_context import RunContext
 
 
 def file_sha256(path: Path) -> str:
     """Hash bytes without allocating a whole artifact in parent memory."""
     from gnn.pipeline.run_context import current_run_context
 
-    context = current_run_context()
+    return _hash_file(path, current_run_context())
+
+
+def _hash_file(path: Path, context: RunContext | None) -> str:
+    """Reuse only the immutable batch context. Always re-read and hash the file."""
     digest = hashlib.sha256()
     with path.open("rb") as handle:
         while block := handle.read(1024 * 1024):
@@ -24,16 +31,19 @@ def file_sha256(path: Path) -> str:
 
 def snapshot_files(directory: Path) -> dict[str, tuple[int, int, str]]:
     """Record file state without claiming files from a previous invocation."""
+    from gnn.pipeline.run_context import current_run_context
+
     if not directory.exists():
         return {}
+    context = current_run_context()
     for path in directory.rglob("*"):
         if path.is_file() and not path.resolve().is_relative_to(directory.resolve()):
             raise ValueError(f"Artifact escapes step output directory: {path}")
-    return {
+    snapshot = {
         p.relative_to(directory).as_posix(): (
             p.stat().st_mtime_ns,
             p.stat().st_size,
-            file_sha256(p),
+            _hash_file(p, context),
         )
         for p in directory.rglob("*")
         if p.is_file()
@@ -42,6 +52,9 @@ def snapshot_files(directory: Path) -> dict[str, tuple[int, int, str]]:
             for part in p.relative_to(directory).parts
         )
     }
+    if current_run_context() != context:
+        raise ValueError("Run context changed during artifact snapshot")
+    return snapshot
 
 
 def changed_artifacts(
@@ -61,6 +74,9 @@ def changed_artifacts(
 
 def verify_owned_artifacts(output_root: Path, summary: dict[str, Any]) -> None:
     """Verify every byte-bound current-run output before accepting completion."""
+    from gnn.pipeline.run_context import current_run_context
+
+    context = current_run_context()
     steps = summary.get("steps", [])
     if not isinstance(steps, list) or any(not isinstance(step, dict) for step in steps):
         raise ValueError("Current-run steps must be a list of objects")
@@ -83,8 +99,10 @@ def verify_owned_artifacts(output_root: Path, summary: dict[str, Any]) -> None:
                 or not path.resolve().is_relative_to(output_root.resolve())
             ):
                 raise ValueError("Artifact inventory escapes output root")
-            if file_sha256(path) != record["sha256"]:
+            if _hash_file(path, context) != record["sha256"]:
                 raise ValueError(f"Current-run artifact changed: {relative}")
+    if current_run_context() != context:
+        raise ValueError("Run context changed during artifact verification")
 
 
 def owned_artifact_checksums(output_root: Path) -> dict[str, str | None] | None:

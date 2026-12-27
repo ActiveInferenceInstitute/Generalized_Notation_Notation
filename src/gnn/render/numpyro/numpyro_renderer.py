@@ -262,10 +262,13 @@ def run_simulation(seed: int = 42):
         prior = beliefs if t == 0 else B[:, :, actions_history[-1]] @ beliefs
         likelihood = A[observation, :]
         posterior = likelihood * prior
-        evidence = jnp.sum(posterior)
+        # Pairwise device reductions can lose more than 1e-6 of the mass
+        # of a concentrated float32 posterior. Accumulate the normalizer
+        # in host double precision before division in the model dtype.
+        evidence = np.asarray(posterior, dtype=np.float64).sum()
         if not np.isfinite(float(evidence)) or float(evidence) <= 0.0:
             raise RuntimeError("Observation has zero or nonfinite predictive probability")
-        beliefs = posterior / evidence
+        beliefs = posterior / jnp.asarray(evidence, dtype=posterior.dtype)
 
         # 3. Expected Free Energy for each action
         efe = action_costs(A, B, beliefs, ambiguity_by_state, log_preferences)
@@ -293,7 +296,7 @@ def run_simulation(seed: int = 42):
     beliefs_arr = np.array(beliefs_history)
     validation = {{
         "beliefs_in_range": bool(np.all((beliefs_arr >= 0) & (beliefs_arr <= 1))),
-        "beliefs_sum_to_one": bool(np.allclose(beliefs_arr.sum(axis=1), 1.0, atol=1e-6)),
+        "beliefs_sum_to_one": bool(np.allclose(beliefs_arr.sum(axis=1), 1.0, atol=1e-6, rtol=0.0)),
         "actions_in_range": all(0 <= a < num_actions for a in actions_history),
         "all_valid": True,
     }}
