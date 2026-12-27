@@ -316,3 +316,51 @@ def test_cli_review(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     assert main(args + ["--read-run"]) == 0
     assert json.loads(capsys.readouterr().out)["data"]["counts"]["posterior"] == 1
     assert main(args) == 1
+
+
+def stan_output() -> dict[str, Any]:
+    return dict(
+        framework="stan",
+        model_kind="discrete",
+        num_timesteps=2,
+        num_actions=2,
+        actions=[1],
+        true_states=[0, 1],
+        observations=[0, 1],
+        beliefs=[[0.9, 0.1], [0.25, 0.75]],
+        validation={"all_valid": True},
+        log_marginal_mean=-1.25,
+        rhat_max_A_est=1.01,
+    )
+
+
+def test_stan_transition_axis_and_fit_are_separate() -> None:
+    from gnn.analysis.result_adapter import result_views
+
+    data = stan_output()
+    view = result_views(data)["joint_state"]
+    assert view["transition_actions"] == [1] and "actions" not in view
+    row = trace_metrics(data)
+    assert row["trajectory"]["transition_actions"] == [1]
+    assert row["stan_fit"] == {"log_marginal_mean": -1.25, "rhat_max_A_est": 1.01}
+    assert "energy" not in row and data["actions"] == [1]
+    data["validation"]["map_converged"] = True
+    data["rhat_max_A_est"] = float("nan")
+    row = trace_metrics(data)
+    json.dumps(row, allow_nan=False)
+    assert "rhat_max_A_est" not in row["stan_fit"]
+
+
+@pytest.mark.parametrize("actions", [[], [0, 1], [-1], [2], [True], [0.5], None])
+def test_bad_stan_transition_history(actions: Any) -> None:
+    with pytest.raises(ValueError):
+        trace_metrics({**stan_output(), "actions": actions})
+
+
+def test_stan_rejects_ambiguous_or_failed_receipts() -> None:
+    with pytest.raises(ValueError, match="Ambiguous"):
+        trace_metrics({**stan_output(), "transition_actions": [0]})
+    with pytest.raises(ValueError, match="Native validation failed"):
+        trace_metrics({**stan_output(), "validation": {"all_valid": False}})
+    with pytest.raises(ValueError, match="align"):
+        trace_metrics({**stan_output(), "framework": "pymdp"})

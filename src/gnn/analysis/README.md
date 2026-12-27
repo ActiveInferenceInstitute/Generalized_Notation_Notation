@@ -648,3 +648,11 @@ PyMDP's historical negative EFE, the JAX heuristic and RxInfer's iteration
 trace keep their own names, signs and axes. No EFE is inferred for fixed
 actions or passive observations. Compare only matched inputs, objective,
 conditioning horizon and policy semantics.
+
+Discrete Stan drivers store the T−1 sampled exploratory controls as actions.
+The survey exposes them as transition_actions, validates their bounds and leaves
+the native artifact unchanged. Stan parameter summaries are reported separately
+in stan_fit. The mean conditional log likelihood marginalizes the latent chain
+at each fitted parameter value. It is distinct from evidence integrated over
+the parameter prior and from trial filter F. The optimizer has no R-hat.
+A single-chain split diagnostic is preliminary. Native failures remain failures.

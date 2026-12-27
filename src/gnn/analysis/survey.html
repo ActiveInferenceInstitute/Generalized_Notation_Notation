@@ -48,6 +48,12 @@ function show(r){
  const p=$("panel");p.replaceChildren();add(p,"small",r.source);add(p,"h2",r.framework+" · "+r.status);
  add(p,"p",fmt(r.seconds)+" s · "+fmt(r.peak_rss_mb)+" MB peak RSS · seed "+(r.seed??"—"));
  add(p,"small","Validation "+(r.validated??"—")+" · types "+(r.type_valid??"—"));
+ if(r.stan_fit){
+ const fit=r.stan_fit;add(p,"h3","Stan parameter inference");
+ if(fit.inference)add(p,"p",fit.inference);
+ for(const [key,name] of Object.entries({rhat_max_A_est:"Max R-hat for A",A_posterior_abs_error_mean:"Mean absolute A error",log_marginal_mean:"Mean conditional log likelihood",obs_noise_scale_posterior_mean:"Observation noise scale",obs_noise_scale_rhat:"Scale R-hat"})){
+ if(Number.isFinite(fit[key]))add(p,"p",name+" · "+fmt(fit[key]))}
+ add(p,"small","Single-chain diagnostics are preliminary. The MAP route has no R-hat. Parameter-fit likelihoods are separate from filter F.")}
  if(r.reason)add(p,"p",r.reason);if(r.energy_error)add(p,"p","Filter diagnostic unavailable · "+r.energy_error);
  if(r.energy){const e=r.energy;add(p,"p",e.convention+" · nats");plot("Filter F",e.vfe,"t");plot("Predictive surprisal",e.predictive_surprisal,"t","#375ca4");plot("KL gap to exact update",e.posterior_kl_gap,"t","#a14a2a");plot("Posterior entropy",e.posterior_entropy,"t");
  if(e.efe_by_action){add(p,"p",e.efe_convention);const select=add(p,"select");select.setAttribute("aria-label","Action");e.efe_by_action[0].forEach((_,a)=>add(select,"option","Action "+a));
