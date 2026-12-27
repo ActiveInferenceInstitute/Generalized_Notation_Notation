@@ -25,6 +25,117 @@ from gnn.render.multi_agent_common import (
 from gnn.render.naming import julia_matrix_literal, julia_string_literal
 from gnn.render.pomdp_contract import build_canonical_pomdp_spec
 
+# Julia functions that the flat and the multi-agent script share.
+#
+# The scripts draw the environment. build_agent returns the ActiveInference.jl
+# agent that updates beliefs, evaluates policies and samples actions.
+#
+# The one-state second factor works around the package's single-factor branch.
+# Remove it when infer_states! returns the Bayesian posterior for one factor;
+# docs/gnn/implementations/activeinference_jl.md has a two-state example.
+# Version 0.1.2 was the latest release on 25 December 2026.
+_JULIA_AGENT_HELPERS = """function package_version(name::String)
+    for (_, dep) in Pkg.dependencies()
+        if dep.name == name
+            return string(dep.version)
+        end
+    end
+    return "unknown"
+end
+
+function to_float_matrix(raw)
+    rows = collect(raw)
+    matrix = zeros(Float64, length(rows), length(collect(rows[1])))
+    for row in eachindex(rows)
+        values = collect(rows[row])
+        for column in eachindex(values)
+            matrix[row, column] = Float64(values[column])
+        end
+    end
+    return matrix
+end
+
+function to_float_tensor(raw)
+    blocks = collect(raw)
+    rows = length(blocks)
+    columns = length(collect(blocks[1]))
+    actions = length(collect(collect(blocks[1])[1]))
+    tensor = zeros(Float64, rows, columns, actions)
+    for next_state in 1:rows
+        block = collect(blocks[next_state])
+        for previous_state in 1:columns
+            values = collect(block[previous_state])
+            for action in 1:actions
+                tensor[next_state, previous_state, action] = Float64(values[action])
+            end
+        end
+    end
+    return tensor
+end
+
+function normalize_vector(values)
+    vector = Float64.(collect(values))
+    total = sum(vector)
+    if !isfinite(total) || total <= 0
+        error("probability vector has invalid mass")
+    end
+    return vector ./ total
+end
+
+function normalize_columns!(matrix)
+    for column in 1:size(matrix, 2)
+        total = sum(matrix[:, column])
+        if !isfinite(total) || total <= 0
+            error("matrix column has invalid probability mass")
+        end
+        matrix[:, column] ./= total
+    end
+    return matrix
+end
+
+function normalize_tensor!(tensor)
+    for action in 1:size(tensor, 3)
+        for previous_state in 1:size(tensor, 2)
+            total = sum(tensor[:, previous_state, action])
+            if !isfinite(total) || total <= 0
+                error("transition column has invalid probability mass")
+            end
+            tensor[:, previous_state, action] ./= total
+        end
+    end
+    return tensor
+end
+
+function categorical_index(probabilities)
+    safe_probs = max.(probabilities, 1e-16)
+    safe_probs ./= sum(safe_probs)
+    return rand(Categorical(safe_probs))
+end
+
+# ActiveInference.jl owns every belief, policy and action update; the script
+# only draws the environment's states and observations.
+function build_agent(A, B, C, D, E)
+    settings = Dict(
+        "policy_len" => 1,
+        "num_controls" => [size(B, 3), 1],
+        "use_utility" => true,
+        "use_states_info_gain" => true,
+        "action_selection" => "stochastic"
+    )
+    # alpha = 1 samples the action from the policy posterior itself.
+    parameters = Dict("gamma" => ACTION_PRECISION, "alpha" => 1.0)
+    # With a single state factor, ActiveInference.jl 0.1.2 raises the likelihood
+    # to the power 1/(number of states). A second factor with one state selects
+    # the package's multi-factor update, which returns the Bayesian posterior.
+    return init_aif(
+        [reshape(A, size(A)..., 1)], [B, ones(1, 1, 1)];
+        C=[C], D=[D, [1.0]], E=E,
+        settings=settings, parameters=parameters, verbose=false
+    )
+end
+
+"""
+
 
 def render_gnn_to_activeinference_jl(
     gnn_spec: Dict[str, Any],
@@ -156,117 +267,7 @@ const B_TENSOR_ORDER = {b_tensor_order_literal}
 const GNN_SPEC_JSON_B64 = "{spec_json_b64}"
 const GNN_SPEC = JSON.parse(String(base64decode(GNN_SPEC_JSON_B64)))
 
-function package_version(name::String)
-    for (_, dep) in Pkg.dependencies()
-        if dep.name == name
-            return string(dep.version)
-        end
-    end
-    return "unknown"
-end
-
-function to_float_matrix(raw)
-    rows = collect(raw)
-    matrix = zeros(Float64, length(rows), length(collect(rows[1])))
-    for row in eachindex(rows)
-        values = collect(rows[row])
-        for column in eachindex(values)
-            matrix[row, column] = Float64(values[column])
-        end
-    end
-    return matrix
-end
-
-function to_float_tensor(raw)
-    blocks = collect(raw)
-    rows = length(blocks)
-    columns = length(collect(blocks[1]))
-    actions = length(collect(collect(blocks[1])[1]))
-    tensor = zeros(Float64, rows, columns, actions)
-    for next_state in 1:rows
-        block = collect(blocks[next_state])
-        for previous_state in 1:columns
-            values = collect(block[previous_state])
-            for action in 1:actions
-                tensor[next_state, previous_state, action] = Float64(values[action])
-            end
-        end
-    end
-    return tensor
-end
-
-function normalize_vector(values)
-    vector = Float64.(collect(values))
-    total = sum(vector)
-    if !isfinite(total) || total <= 0
-        error("probability vector has invalid mass")
-    end
-    return vector ./ total
-end
-
-function normalize_columns!(matrix)
-    for column in 1:size(matrix, 2)
-        total = sum(matrix[:, column])
-        if !isfinite(total) || total <= 0
-            error("matrix column has invalid probability mass")
-        end
-        matrix[:, column] ./= total
-    end
-    return matrix
-end
-
-function normalize_tensor!(tensor)
-    for action in 1:size(tensor, 3)
-        for previous_state in 1:size(tensor, 2)
-            total = sum(tensor[:, previous_state, action])
-            if !isfinite(total) || total <= 0
-                error("transition column has invalid probability mass")
-            end
-            tensor[:, previous_state, action] ./= total
-        end
-    end
-    return tensor
-end
-
-function softmax(values)
-    shifted = values .- maximum(values)
-    weights = exp.(shifted)
-    return weights ./ sum(weights)
-end
-
-function categorical_index(probabilities)
-    safe_probs = max.(probabilities, 1e-16)
-    safe_probs ./= sum(safe_probs)
-    return rand(Categorical(safe_probs))
-end
-
-function compute_efe(belief, action, A, B, C_pref)
-    predicted_state = B[:, :, action] * belief
-    predicted_state = max.(predicted_state, 1e-16)
-    predicted_state ./= sum(predicted_state)
-    predicted_obs = A * predicted_state
-    predicted_obs = max.(predicted_obs, 1e-16)
-    predicted_obs ./= sum(predicted_obs)
-
-    ambiguity = 0.0
-    for state in eachindex(predicted_state)
-        likelihood = max.(A[:, state], 1e-16)
-        ambiguity -= predicted_state[state] * sum(likelihood .* log.(likelihood))
-    end
-
-    preferred = max.(C_pref, 1e-16)
-    risk = sum(predicted_obs .* (log.(predicted_obs) .- log.(preferred)))
-    return ambiguity + risk
-end
-
-function select_action(belief, A, B, C_pref)
-    efe_values = [compute_efe(belief, action, A, B, C_pref) for action in 1:size(B, 3)]
-    policy = softmax(-ACTION_PRECISION .* efe_values)
-    action = categorical_index(policy)
-    return action, efe_values, policy
-end
-
-function validate_dimensions(A, B, C, D)
+{_JULIA_AGENT_HELPERS}function validate_dimensions(A, B, C, D)
     if size(A) != (NUM_OBSERVATIONS, NUM_STATES)
         error("A shape $(size(A)) does not match expected ($NUM_OBSERVATIONS, $NUM_STATES)")
     end
@@ -291,9 +292,8 @@ function run_simulation()
     E = haskey(initial, "E") ? normalize_vector(initial["E"]) : fill(1.0 / NUM_ACTIONS, NUM_ACTIONS)
     validate_dimensions(A, B, C, D)
 
-    C_pref = softmax(C)
+    agent = build_agent(A, B, C, D, E)
     current_state = categorical_index(D)
-    current_belief = copy(D)
 
     observations = Int[]
     true_states = Int[]
@@ -305,26 +305,23 @@ function run_simulation()
 
     for step in 1:TIME_STEPS
         observation = categorical_index(A[:, current_state])
-        likelihood = A[observation, :]
-        updated = current_belief .* likelihood
-        if sum(updated) <= 0
-            error("belief update produced zero mass at step $step")
-        end
-        current_belief = updated ./ sum(updated)
+        belief = Float64.(infer_states!(agent, [observation])[1])
+        policy = Float64.(infer_policies!(agent))
+        action = Int(sample_action!(agent)[1])
+        # The package reports G as negative expected free energy.
+        efe_values = -Float64.(agent.G)
 
-        action, efe_values, policy = select_action(current_belief, A, B, C_pref)
-        next_probs = B[:, current_state, action]
-        current_state = categorical_index(next_probs)
-        predicted = B[:, :, action] * current_belief
-        current_belief = predicted ./ sum(predicted)
-
+        # Every row describes the same step: the state that produced the
+        # observation, and the belief after that observation.
         push!(observations, observation - 1)
         push!(true_states, current_state - 1)
         push!(actions, action - 1)
-        push!(beliefs, copy(current_belief))
-        push!(efe_per_action, copy(efe_values))
+        push!(beliefs, belief)
+        push!(efe_per_action, efe_values)
         push!(selected_efe, efe_values[action])
-        push!(policy_posterior, copy(policy))
+        push!(policy_posterior, policy)
+
+        current_state = categorical_index(B[:, current_state, action])
     end
 
     validation = Dict(
@@ -371,6 +368,8 @@ function run_simulation()
             "schema_version" => SCHEMA_VERSION,
             "generated_at" => string(now()),
             "activeinference_jl_version" => package_version("ActiveInference"),
+            "inference_engine" => "ActiveInference.jl agent",
+            "belief_timing" => "posterior_after_current_observation",
             "julia_version" => string(VERSION)
         ),
         "metrics" => Dict(
@@ -466,7 +465,7 @@ def _multi_agent_model_info(gnn_spec: Dict[str, Any]) -> Dict[str, Any]:
 def _generate_stigmergic_activeinference_script(model_info: Dict[str, Any]) -> str:
     """Generate a native stigmergic multi-agent ActiveInference.jl script.
 
-    One hand-rolled Active Inference simulation per agent (per-agent state
+    One ActiveInference.jl agent per declared agent (per-agent state
     spaces — no joint expansion), followed by a shared ``env_signal`` trace:
     each agent deposits signal at its MAP position each timestep and the
     shared trace decays by ``signal_decay``. When the spec declares an
@@ -572,114 +571,10 @@ const ENV_OBS_LIKELIHOOD = {env_obs_ll_literal}
 const ENV_SIGNAL_PRIOR = {env_signal_prior_literal}
 const SIGNAL_SEEK = {env_seek_literal}
 
-function package_version(name::String)
-for (_, dep) in Pkg.dependencies()
-    if dep.name == name
-        return string(dep.version)
-    end
-end
-return "unknown"
-end
-
-function to_float_matrix(raw)
-rows = collect(raw)
-matrix = zeros(Float64, length(rows), length(collect(rows[1])))
-for row in eachindex(rows)
-    values = collect(rows[row])
-    for column in eachindex(values)
-        matrix[row, column] = Float64(values[column])
-    end
-end
-return matrix
-end
-
-function to_float_tensor(raw)
-blocks = collect(raw)
-rows = length(blocks)
-columns = length(collect(blocks[1]))
-actions = length(collect(collect(blocks[1])[1]))
-tensor = zeros(Float64, rows, columns, actions)
-for next_state in 1:rows
-    block = collect(blocks[next_state])
-    for previous_state in 1:columns
-        values = collect(block[previous_state])
-        for action in 1:actions
-            tensor[next_state, previous_state, action] = Float64(values[action])
-        end
-    end
-end
-return tensor
-end
-
-function normalize_vector(values)
-vector = Float64.(collect(values))
-total = sum(vector)
-if !isfinite(total) || total <= 0
-    error("probability vector has invalid mass")
-end
-return vector ./ total
-end
-
-function normalize_columns!(matrix)
-for column in 1:size(matrix, 2)
-    total = sum(matrix[:, column])
-    if !isfinite(total) || total <= 0
-        error("matrix column has invalid probability mass")
-    end
-    matrix[:, column] ./= total
-end
-return matrix
-end
-
-function normalize_tensor!(tensor)
-for action in 1:size(tensor, 3)
-    for previous_state in 1:size(tensor, 2)
-        total = sum(tensor[:, previous_state, action])
-        if !isfinite(total) || total <= 0
-            error("transition column has invalid probability mass")
-        end
-        tensor[:, previous_state, action] ./= total
-    end
-end
-return tensor
-end
-
-function softmax(values)
+{_JULIA_AGENT_HELPERS}function softmax(values)
 shifted = values .- maximum(values)
 weights = exp.(shifted)
 return weights ./ sum(weights)
-end
-
-function categorical_index(probabilities)
-safe_probs = max.(probabilities, 1e-16)
-safe_probs ./= sum(safe_probs)
-return rand(Categorical(safe_probs))
-end
-
-function compute_efe(belief, action, A, B, C_pref)
-predicted_state = B[:, :, action] * belief
-predicted_state = max.(predicted_state, 1e-16)
-predicted_state ./= sum(predicted_state)
-predicted_obs = A * predicted_state
-predicted_obs = max.(predicted_obs, 1e-16)
-predicted_obs ./= sum(predicted_obs)
-
-ambiguity = 0.0
-for state in eachindex(predicted_state)
-    likelihood = max.(A[:, state], 1e-16)
-    ambiguity -= predicted_state[state] * sum(likelihood .* log.(likelihood))
-end
-
-preferred = max.(C_pref, 1e-16)
-risk = sum(predicted_obs .* (log.(predicted_obs) .- log.(preferred)))
-return ambiguity + risk
-end
-
-function select_action(belief, A, B, C_eff)
-efe_values = [compute_efe(belief, action, A, B, C_eff) for action in 1:size(B, 3)]
-policy = softmax(-ACTION_PRECISION .* efe_values)
-action = categorical_index(policy)
-return action, efe_values, policy
 end
 
 function update_signal_belief(signal_belief, observation)
@@ -723,8 +618,8 @@ if size(B) != (n_states, n_states, n_actions)
 end
 
 C_pref = softmax(C)
+agent = build_agent(A, B, C, D, fill(1.0 / n_actions, n_actions))
 current_state = categorical_index(D)
-current_belief = copy(D)
 signal_belief = isempty(ENV_SIGNAL_PRIOR) ? fill(1.0 / 3.0, 3) : Float64.(ENV_SIGNAL_PRIOR)
 signal_beliefs = Vector{{Vector{{Float64}}}}()
 
@@ -738,31 +633,31 @@ policy_posterior = Vector{{Vector{{Float64}}}}()
 
 for step in 1:TIME_STEPS
     observation = categorical_index(A[:, current_state])
-    likelihood = A[observation, :]
-    updated = current_belief .* likelihood
-    if sum(updated) <= 0
-        error("agent $(agent_name) belief update produced zero mass at step $(step)")
-    end
-    current_belief = updated ./ sum(updated)
+    belief = Float64.(infer_states!(agent, [observation])[1])
 
     # MAJ-03: infer latent signal from the observation, condition action selection.
     signal_belief = update_signal_belief(signal_belief, observation)
     push!(signal_beliefs, copy(signal_belief))
     C_eff = signal_seeking_preference(C_pref, signal_belief)
+    # The package applies softmax to C, so the preference goes in as a log.
+    agent.C = [log.(max.(C_eff, 1e-16))]
 
-    action, efe_values, policy = select_action(current_belief, A, B, C_eff)
-    next_probs = B[:, current_state, action]
-    current_state = categorical_index(next_probs)
-    predicted = B[:, :, action] * current_belief
-    current_belief = predicted ./ sum(predicted)
+    policy = Float64.(infer_policies!(agent))
+    action = Int(sample_action!(agent)[1])
+    # The package reports G as negative expected free energy.
+    efe_values = -Float64.(agent.G)
 
+    # Every row describes the same step: the state that produced the
+    # observation, and the belief after that observation.
     push!(observations, observation - 1)
     push!(true_states, current_state - 1)
     push!(actions, action - 1)
-    push!(beliefs, copy(current_belief))
-    push!(efe_per_action, copy(efe_values))
+    push!(beliefs, belief)
+    push!(efe_per_action, efe_values)
     push!(selected_efe, efe_values[action])
-    push!(policy_posterior, copy(policy))
+    push!(policy_posterior, policy)
+
+    current_state = categorical_index(B[:, current_state, action])
 end
 
 validation = Dict(
@@ -875,6 +770,8 @@ results = Dict(
         "schema_version" => SCHEMA_VERSION,
         "generated_at" => string(now()),
         "activeinference_jl_version" => package_version("ActiveInference"),
+        "inference_engine" => "ActiveInference.jl agent",
+        "belief_timing" => "posterior_after_current_observation",
         "julia_version" => string(VERSION)
     ),
     "validation" => Dict(

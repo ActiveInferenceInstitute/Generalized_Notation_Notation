@@ -7,6 +7,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/). Releases from De
 
 ## [Unreleased]
 
+- Generated ActiveInference.jl scripts use the package's own agent for beliefs,
+  policies and actions, and the model's `E` now enters the policy posterior.
+  Each saved row describes one step; `beliefs` and `true_states` were one step
+  ahead before. A second state factor with one state works around a likelihood
+  error in ActiveInference.jl 0.1.2 for models with a single factor.
+- Generated ngc-learn scripts find each state estimate with a predictive coding
+  circuit of ngc-learn components and check it against a Kalman filter. Before,
+  they only checked that ngc-learn was installed.
 - Remove Plots from the default RxInfer project and the trajectory example. This
   takes the Qt and FFmpeg binaries, and the 22 advisories recorded for them, out
   of all four Julia lockfiles. Generated RxInfer scripts no longer write PNG

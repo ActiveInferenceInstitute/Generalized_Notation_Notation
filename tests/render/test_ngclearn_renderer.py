@@ -3,8 +3,8 @@
 Covers the four render-side ngclearn contracts without importing ngclearn
 (marker-gated to py3.12, absent from the dev venv):
   1. continuous specs render a standalone script carrying the ngclearn stamp,
-     the shared Kalman-filter loop, and NGCLEARN_OUTPUT_DIR routing, with
-     Kalman numerics byte-identical to the jax backend
+     the ngc-learn settling circuit, and NGCLEARN_OUTPUT_DIR routing, with
+     the jax backend's Kalman filter as the reference
   2. discrete POMDPs are first-class unsupported (continuous-only message)
   3. the registry entry carries the backend contract fields and the derived
      POMDP config follows it
@@ -19,7 +19,7 @@ from typing import Any, Dict, cast
 
 from gnn.extract.pomdp_extractor import extract_pomdp_from_file
 from gnn.render.continuous_common import extract_continuous_spec
-from gnn.render.continuous_script import generate_continuous_script
+from gnn.render.continuous_script import KALMAN_STEP, generate_continuous_script
 from gnn.render.framework_registry import (
     FRAMEWORK_REGISTRY,
     get_pomdp_framework_configs,
@@ -110,11 +110,6 @@ def _file_spec() -> Dict[str, Any]:
     return cast(Dict[str, Any], pomdp_to_gnn_spec(pomdp))
 
 
-def _kalman_tail(script: str) -> str:
-    """Everything from the shared Kalman step onward (backend-independent)."""
-    return script[script.index("def kalman_step") :]
-
-
 # ── 1. Continuous rendering (codegen-only; the script is never executed) ───
 
 
@@ -133,18 +128,28 @@ def test_ngclearn_continuous_renders_with_stamp_and_routing(tmp_path: Path) -> N
     assert "uv sync --extra ngclearn" in script
     # Output routing: results land under NGCLEARN_OUTPUT_DIR.
     assert "OUTPUT_ENV = 'NGCLEARN_OUTPUT_DIR'" in script
-    # Shared online Kalman filter loop (Joseph form) is present.
+    # The reference Kalman filter (Joseph form) is present.
     assert "def kalman_step" in script
     assert "Joseph form" in script
     # The script must be valid Python even though ngclearn is absent locally.
     py_compile.compile(str(out), doraise=True)
 
 
-def test_ngclearn_kalman_numerics_byte_identical_to_jax() -> None:
+def test_ngclearn_circuit_finds_beliefs_and_kalman_filter_checks_them() -> None:
     spec = extract_continuous_spec(_continuous_spec())
     ngclearn_script = generate_continuous_script(spec, "ngclearn")
     jax_script = generate_continuous_script(spec, "jax")
-    assert _kalman_tail(ngclearn_script) == _kalman_tail(jax_script)
+    # The reference filter is the same source in both scripts.
+    assert KALMAN_STEP in ngclearn_script
+    assert KALMAN_STEP in jax_script
+    # Both belief updates in the simulation go through the ngc-learn circuit.
+    for component in ("RateCell(", "GaussianErrorCell(", "StaticSynapse("):
+        assert component in ngclearn_script
+        assert component not in jax_script
+    assert ngclearn_script.count("mu, P = circuit_step(") == 2
+    assert "mu, P = kalman_step(" not in ngclearn_script
+    assert "circuit_step" not in jax_script
+    assert 'validation["circuit_matches_kalman"]' in ngclearn_script
     # x64 must be enabled exactly like the jax backend so results compare.
     assert "jax_enable_x64" in ngclearn_script
 

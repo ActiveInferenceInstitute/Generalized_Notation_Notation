@@ -48,7 +48,7 @@ receipt.
 - **[ActiveInference.jl](activeinference_jl.md)**: Dedicated discrete-state Active Inference simulation in Julia (`ActiveInference.jl`).
 - **[DisCoPy](discopy.md)**: String diagrams of the declared connections, with one box per connection. The program calculates no beliefs or actions (`discopy`).
 - **[bnlearn](#bnlearn)**: Exact filtering of a finite categorical model with the declared probability tables and fixed actions (`bnlearn`).
-- **[ngc-learn](#ngc-learn)**: The shared linear-Gaussian Kalman filter, run after a check that ngc-learn is installed. It builds no neural circuit (`ngclearn`).
+- **[ngc-learn](#ngc-learn)**: A predictive coding circuit that settles to the linear-Gaussian filtering mean, checked against a Kalman filter (`ngclearn`).
 - **[Stan](stan.md)**: Runnable HMM forward-algorithm programs (Dirichlet-prior A_est, NUTS or L-BFGS MAP) for discrete models and Kalman marginal-likelihood programs for continuous linear-Gaussian models, each with a cmdstanpy driver executed by Step 12 (`src/gnn/execute/stan/`).
 - **[cpomdp](cpomdp.md)**: Experimental released-wheel linear-Gaussian filtering and admitted EFE control; explicit selection and resource receipts.
 - **[THRML](thrml.md)**: Experimental released-wheel finite categorical Gibbs smoothing under fixed actions, independent components and bounded joint factor/modality composition, supervised execution, and sample-bound analysis. Structural zeros, continuous models, coupled agents, and hardware execution are outside this contract.
@@ -127,11 +127,25 @@ For the mapping between Bayesian networks and GNN, see
 
 [ngc-learn](https://ngc-learn.readthedocs.io/en/latest/) is a Python library for
 simulating neural circuits that learn. The GNN route is much narrower than the
-library. The generated program checks that ngc-learn is installed and then runs the
-same Kalman filter as the [JAX](jax.md) backend.
+library. The generated program builds one small predictive coding circuit from
+ngc-learn components and lets it settle at each time step:
 
-It builds no neurons, synapses or predictive coding layers, so its result says
-nothing about a neural circuit. To study one, use ngc-learn directly.
+| Component | Role |
+|---|---|
+| `RateCell` | Holds the state estimate. Its Gaussian leak is the prior. |
+| `StaticSynapse` | Turns the estimate into a prediction of the observation |
+| `GaussianErrorCell` | Holds the difference between observation and prediction |
+| `StaticSynapse` | Carries that error back to the rate cell |
+
+At rest, the circuit holds the mean of the Bayesian posterior. The program runs
+a Kalman filter beside it, which supplies the covariance and checks the mean:
+`circuit_vs_kalman_max_abs` reports the largest difference, and the run fails
+if it exceeds 1e-6. On 25 December 2026, with ngc-learn 3.2.4, all seven
+example models that this route accepts ran, and the largest difference was
+2e-13.
+
+The synapses are fixed and nothing is learned, so the result says nothing about
+learning in a neural circuit. To study that, use ngc-learn directly.
 
 ### ngc-learn: install and run
 
@@ -152,9 +166,10 @@ install command.
 - **Refused** · Discrete models, separate Gaussian factors, several agents and files
   that mix discrete and continuous parameters
 
-The program writes `simulation_results.json` to `NGCLEARN_OUTPUT_DIR`. The filter
-code comes from the shared `gnn.render.continuous_script` generator, so agreement
-with JAX on the same data is expected. It is not independent confirmation.
+The program writes `simulation_results.json` to `NGCLEARN_OUTPUT_DIR`. `beliefs`
+comes from the circuit and `kalman_filter_means` from the reference filter, whose
+code the [JAX](jax.md) backend shares. The covariance is not independent
+confirmation of the JAX result.
 
 ### ngc-learn: source
 
