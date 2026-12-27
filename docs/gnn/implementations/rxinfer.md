@@ -406,6 +406,10 @@ the direct solution to within 1e-14.
 run. Use them, and not `beliefs`, to compare with another backend.
 `validation.all_valid` does not test for this difference.
 
+RxInfer 6.4.0 corrects this. On 25 December 2026 the same model and data agreed with
+the direct solution to within 1.1e-14 there, and the free energy was 11.654. The
+committed environment still pins 6.1.0.
+
 ---
 
 ## The Julia environment

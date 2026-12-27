@@ -7,9 +7,11 @@ spec declares ``goal_mean``/``control_gain``), and writes
 ``simulation_results.json`` with the continuous result schema documented in
 :mod:`render.continuous_common`.
 The NumPyro backend additionally fits the same generative model with NUTS.
-The ngc-learn backend emits the same JAX Kalman numerics behind an
-``ngclearn`` import guard: code generation only — executing the script
-requires the ``ngclearn`` extra.
+The ngc-learn backend computes every state estimate with a predictive-coding
+circuit of ngc-learn components that settles to the filtering mean. The exact
+Kalman filter runs beside it as the reference and supplies the covariance.
+Rendering never imports ``ngclearn``; executing the script requires the
+``ngclearn`` extra.
 """
 
 from __future__ import annotations
@@ -123,6 +125,10 @@ _BACKEND_HEADER["ngclearn"] = _BACKEND_HEADER["jax"].replace(
     'FRAMEWORK = "jax"\nFRAMEWORK_VERSION = {"jax_version": jax.__version__}',
     """try:
     import ngclearn
+    from ngclearn import Context, MethodProcess
+    from ngclearn.components import GaussianErrorCell, RateCell, StaticSynapse
+    from ngclearn.utils.distribution_generator import DistributionGenerator
+    from ngcsimlib.global_state import stateManager
 except ImportError:
     print("ERROR: ngc-learn not installed. Install with: uv sync --extra ngclearn")
     sys.exit(1)
@@ -156,6 +162,90 @@ def run_mcmc(y, u, F, H, Q, R, prior_mean, prior_cov, T, n):
     r_hats = [float(np.max(np.asarray(v["r_hat"]))) for v in stats.values()]
     return means, (max(r_hats) if r_hats else float("nan")), {key: getattr(mcmc, key) for key in ("num_warmup", "num_samples", "num_chains", "chain_method")}
 '''
+
+_NGCLEARN_INFERENCE = '''
+
+SETTLE_TOLERANCE = 1e-12
+MAX_SETTLE_STEPS = 200_000
+
+
+class SettlingCircuit:
+    """Predictive-coding circuit whose rest point is the filtering mean.
+
+    With P_pred = Lx Lx', R = Ly Ly', x = mu_pred + Lx s and M = Ly^-1 H Lx, the
+    posterior mean minimises 1/2 |s|^2 + 1/2 |Ly^-1 (y - H mu_pred) - M s|^2.
+    The rate cell holds s and its Gaussian leak is the first term. The error
+    cell holds the residual of the second term. Settling follows the gradient.
+    """
+
+    def __init__(self, n, m):
+        zero = DistributionGenerator.constant(0.0, dtype=jnp.float64)
+        key = jax.random.PRNGKey(RANDOM_SEED)
+        self.n, self.steps = n, []
+        with Context("gnn_lgssm_filter"):
+            self.state = RateCell("state", n_units=n, tau_m=1.0, prior=("gaussian", 1.0), act_fx="identity", key=key)
+            self.predict = StaticSynapse("predict", shape=(n, m), weight_init=zero, key=key)
+            self.error = GaussianErrorCell("error", n_units=m, sigma=1.0, key=key)
+            self.feedback = StaticSynapse("feedback", shape=(m, n), weight_init=zero, key=key)
+            self.state.zF >> self.predict.inputs
+            self.predict.outputs >> self.error.mu
+            self.error.dmu >> self.feedback.inputs
+            self.feedback.outputs >> self.state.j
+            self.settle = (
+                MethodProcess("settle")
+                >> self.predict.advance_state
+                >> self.error.advance_state
+                >> self.feedback.advance_state
+                >> self.state.advance_state
+            )
+
+    def run(self, M, target):
+        """Settle from rest; the step size and count come from M's spectrum."""
+        top = float(jnp.linalg.eigvalsh(M @ M.T)[-1])
+        dt = 2.0 / (2.0 + top)
+        rate = top / (2.0 + top)
+        needed = np.log(SETTLE_TOLERANCE) / np.log(rate) if rate > 0.0 else 1.0
+        # Whole blocks of 64 steps keep the number of compiled lengths small.
+        steps = int(min(MAX_SETTLE_STEPS, 64 * np.ceil(needed / 64.0)))
+        rest = jnp.zeros((1, self.n), dtype=jnp.float64)
+        self.state.z.set(rest)
+        self.state.zF.set(rest)
+        self.predict.weights.set(M.T)
+        self.feedback.weights.set(M)
+        self.error.target.set(target[None, :])
+        final_state, _ = self.settle.scan(jnp.full((steps, 1), dt, dtype=jnp.float64))
+        stateManager.set_state(final_state)
+        self.steps.append(steps)
+        return self.state.z.get()[0]
+
+
+_CIRCUIT = []
+
+
+def circuit_step(mu, P, y_t, F, H, Q, R, u_prev, first):
+    """One predict/update step; ngc-learn finds the mean, the filter the covariance."""
+    if not _CIRCUIT:
+        _CIRCUIT.append(SettlingCircuit(F.shape[0], H.shape[0]))
+    mu_pred, P_pred = (mu, P) if first else (F @ mu + u_prev, F @ P @ F.T + Q)
+    Lx, Ly = jnp.linalg.cholesky(P_pred), jnp.linalg.cholesky(R)
+    settled = _CIRCUIT[0].run(solve(Ly, H @ Lx), solve(Ly, y_t - H @ mu_pred))
+    _, P_new = kalman_step(mu, P, y_t, F, H, Q, R, u_prev, first)
+    return mu_pred + Lx @ settled, P_new
+'''
+
+_NGCLEARN_RESULTS = """
+    reference, ref_mu, ref_P = [], prior_mean, prior_cov
+    for _t in range(T):
+        u_prev = arr(controls[_t - 1]) if _t else zero_u
+        ref_mu, ref_P = kalman_step(ref_mu, ref_P, arr(observations[_t]), F, H, Q, R, u_prev, _t == 0)
+        reference.append(to_list(ref_mu))
+    gap = float(np.max(np.abs(np.asarray(reference) - beliefs_np)))
+    results["kalman_filter_means"] = reference
+    results["circuit_vs_kalman_max_abs"] = gap
+    results["settling_steps"] = _CIRCUIT[0].steps
+    results["inference_engine"] = "ngc-learn predictive-coding circuit"
+    validation["circuit_matches_kalman"] = bool(gap < 1e-6)
+"""
 
 KALMAN_STEP = '''
 
@@ -423,6 +513,11 @@ def generate_continuous_script(spec: ContinuousSpec, backend: str) -> str:
         if spec.has_control
         else "passive (u_t = 0)"
     )
+    inference = (
+        "ngc-learn predictive-coding circuit, checked against a Kalman filter."
+        if backend == "ngclearn"
+        else "online Kalman filter (Joseph-form covariance update)."
+    )
     header = f'''#!/usr/bin/env python3
 """
 {backend} continuous (linear-Gaussian state-space) simulation: {json.dumps(spec.model_name)}
@@ -433,7 +528,7 @@ Generative model:
     x_t = F x_(t-1) + u_(t-1) + N(0, Q)      ({spec.n}-dim latent state)
     y_t = H x_t + N(0, R)                    ({spec.m}-dim observation)
 Control: {control_desc}
-Inference: online Kalman filter (Joseph-form covariance update).
+Inference: {inference}
 """
 import hashlib
 import json
@@ -464,7 +559,14 @@ CONTROL_GAIN = {lits["control_gain"]}
     parts = [header, _BACKEND_HEADER[backend]]
     if backend == "numpyro":
         parts.append(_NUMPYRO_INFERENCE)
-    parts.append(_BODY_HEAD)
+    if backend == "ngclearn":
+        parts.append(_NGCLEARN_INFERENCE)
+        parts.append(
+            _BODY_HEAD.replace("mu, P = kalman_step(", "mu, P = circuit_step(")
+        )
+        parts.append(_NGCLEARN_RESULTS)
+    else:
+        parts.append(_BODY_HEAD)
     if backend == "numpyro":
         parts.append(_NUMPYRO_RESULTS)
     parts.append(_BODY_TAIL)

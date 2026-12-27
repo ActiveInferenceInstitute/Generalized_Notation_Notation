@@ -9,8 +9,9 @@ Generates Julia code using the ActiveInference.jl package API.
 ## Code Generation
 
 - Parses GNN model structure
-- Maps to ActiveInference.jl generative model constructor
-- Generates `init_model()`, `run_inference()`, `save_results()` functions
+- Embeds the canonical POMDP specification and builds the agent with `init_aif`
+- Calls `infer_states!`, `infer_policies!` and `sample_action!` at each step
+- Saves the state, observation, belief and action of the same step in each row
 
 ## Output
 
