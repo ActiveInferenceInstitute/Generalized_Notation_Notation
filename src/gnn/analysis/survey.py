@@ -141,7 +141,7 @@ def trace_metrics(data: Record) -> Record:
     }
     if data.get("framework") == "stan":
         # These characterize parameter inference, not trial filter costs.
-        fit = {
+        fit: Record = {
             key: data[key]
             for key in (
                 "inference",
