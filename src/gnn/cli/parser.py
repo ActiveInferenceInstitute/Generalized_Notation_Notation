@@ -549,6 +549,11 @@ def build_parser(*, machine_errors: bool = False) -> argparse.ArgumentParser:
         "--timeout", type=int, default=3600, help="Pipeline timeout in seconds"
     )
     survey.add_argument(
+        "--probe-timeout",
+        type=int,
+        help="Seconds to allow each backend availability check (1 to 600, default 30). Execution deadlines still apply.",
+    )
+    survey.add_argument(
         "--stan-profile",
         choices=("quick", "diagnostic"),
         help="Stan NUTS schedule. Explicitly select stan. Diagnostic runs four chains.",

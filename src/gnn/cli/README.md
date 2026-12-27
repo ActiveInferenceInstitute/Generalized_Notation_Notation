@@ -198,3 +198,18 @@ The dashboard shades pointwise intervals and shows ESS, R-hat, E-BFMI,
 divergences and depth hits for accepted four-chain fits. Inspect native JSON
 and logs for any failed fit. In `native.csv`, each metric retains its own
 index and convention. A vector adds one row per zero-based component.
+
+### Slow backend startup
+
+A backend can take longer than 30 seconds to load its packages on a busy
+machine or on its first invocation. A probe timeout records an inconclusive
+check. Keep the old receipt and retry the affected frameworks separately.
+
+```sh
+gnn survey input/gnn_files/discrete --frameworks rxinfer,activeinference_jl --workers 2 --probe-timeout 180 --timeout 5400 --output-dir output/julia-review
+```
+
+The flag accepts 1 to 600 whole seconds and requires an execution. It sets
+`GNN_FRAMEWORK_PROBE_TIMEOUT_SECONDS` in the survey child only. The
+pipeline log records the requested budget. A tighter script or pipeline
+deadline still limits the probe. This option does not install packages.

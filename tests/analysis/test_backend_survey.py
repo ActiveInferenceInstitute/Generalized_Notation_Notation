@@ -448,3 +448,13 @@ def test_cli_stan_options_require_new_stan_execution(tmp_path: Path) -> None:
     assert main([*args, "--frameworks", "stan", "--stan-sampling-seed", "0"]) == 1
     assert main([*args, "--read-run", "--stan-profile", "quick"]) == 1
     assert not destination.exists()
+
+
+def test_cli_probe_budget_refused_before_launch(tmp_path: Path) -> None:
+    source = tmp_path / "models"
+    source.mkdir()
+    destination = tmp_path / "report"
+    args = ["survey", str(source), "--output-dir", str(destination), "--probe-timeout"]
+    for invalid in (["-1"], ["601"], ["180", "--plan-only"], ["180", "--read-run"]):
+        assert main([*args, *invalid]) == 1
+    assert not destination.exists()

@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import logging
 import math
+import os
 import sys
 import time
 from dataclasses import dataclass
@@ -40,6 +41,27 @@ FRAMEWORK_JULIA_PACKAGES = {
     "activeinference_jl": ("ActiveInference", "JSON", "Distributions", "StatsBase"),
 }
 DEFAULT_PROBE_TIMEOUT_SECONDS = 30.0
+PROBE_TIMEOUT_ENV = "GNN_FRAMEWORK_PROBE_TIMEOUT_SECONDS"
+
+
+def framework_probe_timeout(value: str | None = None) -> float:
+    """Read the operator's finite load budget at invocation time."""
+    if value is None:
+        value = os.environ.get(PROBE_TIMEOUT_ENV)
+    if value is None:
+        return DEFAULT_PROBE_TIMEOUT_SECONDS
+    if not (
+        1 <= len(value) <= 3
+        and value.isascii()
+        and value.isdecimal()
+        and 1 <= int(value) <= 600
+    ):
+        raise ValueError(
+            f"{PROBE_TIMEOUT_ENV} must be a whole number of seconds from 1 to 600"
+        )
+    return float(value)
+
+
 _CONTEXT_PROBE_CACHE: dict[tuple[str, str, str], FrameworkStatus] = {}
 
 
@@ -206,7 +228,7 @@ def check_framework(
     executor: Optional[str] = None,
     logger: Optional[logging.Logger] = None,
     *,
-    timeout: float = DEFAULT_PROBE_TIMEOUT_SECONDS,
+    timeout: float | None = None,
     deadline_monotonic: float | None = None,
     cancel_token: CancelToken | None = None,
 ) -> FrameworkStatus:
@@ -218,6 +240,8 @@ def check_framework(
     is_julia = framework in FRAMEWORK_JULIA_PACKAGES
     if framework not in FRAMEWORK_IMPORT_CHECK and not is_julia:
         return FrameworkStatus(name=framework, available=True)
+    if timeout is None:
+        timeout = framework_probe_timeout()
     if isinstance(timeout, bool) or not math.isfinite(timeout) or timeout <= 0:
         raise ValueError("Framework probe timeout must be positive and finite")
     if cancel_token is not None and cancel_token.cancelled:
