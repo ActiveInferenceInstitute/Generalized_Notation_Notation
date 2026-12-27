@@ -9,7 +9,7 @@ from typing import Any
 
 import numpy as np
 
-from gnn.analysis.filter_energy import filter_energy
+from gnn.analysis.filter_energy import OutsideSupportError, filter_energy
 from gnn.analysis.result_adapter import result_views, stan_transition_view
 from gnn.analysis.stan_telemetry import stan_telemetry
 from gnn.frameworks import RENDER_FRAMEWORKS
@@ -233,6 +233,9 @@ def trace_metrics(data: Record) -> Record:
                 result["max_abs_native_efe_difference"] = float(
                     np.max(abs(actual - reference))
                 )
+    except OutsideSupportError as exc:
+        result["energy_error"] = str(exc)
+        result["support_diagnostics"] = exc.diagnostics
     except (
         ValueError,
         TypeError,

@@ -69,9 +69,14 @@ function show(r){
  add(p,"small","Fitted conditional costs and the declared-model filter F use different parameters.")}
 
  if(r.reason)add(p,"p",r.reason);if(r.energy_error)add(p,"p","Filter diagnostic unavailable · "+r.energy_error);
- if(r.energy){const e=r.energy;add(p,"p",e.convention+" · nats");plot("Filter F",e.vfe,"t");plot("Predictive surprisal",e.predictive_surprisal,"t","#375ca4");plot("KL gap to exact update",e.posterior_kl_gap,"t","#a14a2a");plot("Posterior entropy",e.posterior_entropy,"t");
- if(e.efe_by_action){add(p,"p",e.efe_convention);const select=add(p,"select");select.setAttribute("aria-label","Action");e.efe_by_action[0].forEach((_,a)=>add(select,"option","Action "+a));
- const graphs=add(p,"div");function redraw(){graphs.replaceChildren();for(const k of ["efe_by_action","risk","ambiguity","information_gain"]){plot(k.replaceAll("_"," "),e[k].map(v=>v[select.selectedIndex]),"t","#375ca4",graphs)}}select.onchange=redraw;redraw()}}
+ if(r.energy){const e=r.energy;add(p,"p",e.convention+" · nats");plot("Filter F",e.vfe,"t");plot("Predictive surprisal",e.predictive_surprisal,"t","#375ca4");plot("KL gap to exact update",e.posterior_kl_gap,"t","#a14a2a");plot("Posterior entropy",e.posterior_entropy,"t");}
+ const e=r.energy||r.support_diagnostics;
+ if(r.support_diagnostics){
+ const m=e.outside_support_mass;
+ add(p,"p","Filtering F is infinite at "+m.filter(x=>x>0).length+" of "+m.length+" steps. No finite F trace is reported. Action scores, when available, use the recorded posterior.");
+ plot("Probability outside support",m,"t","#a14a2a");plot("Predictive surprisal",e.predictive_surprisal,"t","#375ca4");plot("Posterior entropy",e.posterior_entropy,"t")}
+ if(e?.efe_by_action){add(p,"p",e.efe_convention);const select=add(p,"select");select.setAttribute("aria-label","Action");e.efe_by_action[0].forEach((_,a)=>add(select,"option","Action "+a));
+ const graphs=add(p,"div");function redraw(){graphs.replaceChildren();for(const k of ["efe_by_action","risk","ambiguity","information_gain"]){plot(k.replaceAll("_"," "),e[k].map(v=>v[select.selectedIndex]),"t","#375ca4",graphs)}}select.onchange=redraw;redraw()}
  for (const name of ["actions","observations","transition_actions","true_states"])plot(name.replaceAll("_"," "),r.trajectory?.[name],"index","#48668b");
  for(const [k,v] of Object.entries(r.views||{})){add(p,"h3",k+" · "+v.family+" · "+v.steps+" steps × "+v.width);const select=add(p,"select");select.setAttribute("aria-label",k+" posterior component");v.last.forEach((_,i)=>add(select,"option","State "+i));const component=add(p,"div");function drawState(){component.replaceChildren();plot(v.family==="gaussian"?"Posterior mean":"State probability",v.posterior.map(row=>row[select.selectedIndex]),"t","#187369",component)}select.onchange=drawState;drawState();plot("Posterior change · L2",v.posterior_change_l2,"transition");plot("Maximum probability",v.max_posterior,"t");plot("Covariance trace",v.covariance_trace,"t")}
  for(const [k,v] of Object.entries(r.native||{})){add(p,"h3","Native · "+k);if(v.convention)add(p,"small",v.convention);if(Array.isArray(v.values[0])){const sel=add(p,"select");sel.setAttribute("aria-label",k+" component");v.values[0].forEach((_,i)=>add(sel,"option","Component "+i));const holder=add(p,"div");function update(){holder.replaceChildren();plot(k,v.values.map(row=>row?.[sel.selectedIndex]),v.index,"#825298",holder)}sel.onchange=update;update()}else plot(k,v.values,v.index,"#825298",p,k==="stan_conditional_f"?r.stan_fit?.conditional_f_quantiles:null)}

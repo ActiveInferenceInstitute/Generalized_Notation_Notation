@@ -54,6 +54,7 @@ def write_survey(report: Record, destination: Path) -> None:
     template = Path(__file__).with_name("survey.html").read_text(encoding="utf-8")
     destination.mkdir(parents=True, exist_ok=False)
     _write_native(report["rows"], destination)
+    _write_support(report["rows"], destination)
     (destination / "survey.json").write_text(text + "\n", encoding="utf-8")
     (destination / "index.html").write_text(
         template.replace("__SURVEY__", text.replace("<", "\\u003c")), encoding="utf-8"
@@ -84,16 +85,39 @@ def write_survey(report: Record, destination: Path) -> None:
             identity = (_safe(row["model_id"]), row["framework"])
             for t in range(len(energy.get("vfe", []))):
                 steps.writerow((*identity, t, *(energy[field][t] for field in SERIES)))
-                if "efe_by_action" in energy:
-                    for u in range(len(energy["efe_by_action"][t])):
-                        scores.writerow(
-                            (
-                                *identity,
-                                t,
-                                u,
-                                *(energy[field][t][u] for field in ACTIONS),
-                            )
+            action_trace = energy or row.get("support_diagnostics", {})
+            for t, values in enumerate(action_trace.get("efe_by_action", [])):
+                for u in range(len(values)):
+                    scores.writerow(
+                        (
+                            *identity,
+                            t,
+                            u,
+                            *(action_trace[field][t][u] for field in ACTIONS),
                         )
+                    )
+
+
+def _write_support(rows: list[Record], destination: Path) -> None:
+    """Keep incomplete diagnostics separate from finite filtering costs."""
+    fields = ("outside_support_mass", "predictive_surprisal", "posterior_entropy")
+    with (destination / "support.csv").open(
+        "w", encoding="utf-8", newline=""
+    ) as output:
+        table = csv.writer(output)
+        table.writerow(("model_id", "framework", "source_sha256", "t", *fields))
+        for row in rows:
+            support = row.get("support_diagnostics")
+            if support:
+                identity = (
+                    _safe(row["model_id"]),
+                    _safe(row["framework"]),
+                    _safe(row.get("source_sha256")),
+                )
+                for t, values in enumerate(
+                    zip(*(support[k] for k in fields), strict=True)
+                ):
+                    table.writerow((*identity, t, *values))
 
 
 def _write_native(rows: list[Record], destination: Path) -> None:
