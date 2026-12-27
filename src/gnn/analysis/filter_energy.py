@@ -62,6 +62,14 @@ def _series(kl: Array, nll: Array, surprise: Array, entropy: Array) -> dict[str,
     }
 
 
+class OutsideSupportError(ValueError):
+    """No finite observed F. Preserve separate quantities that remain defined."""
+
+    def __init__(self, diagnostics: dict[str, Any]) -> None:
+        super().__init__("Positive trial mass outside model support")
+        self.diagnostics = diagnostics
+
+
 def categorical_energy(data: dict[str, Any]) -> dict[str, Any]:
     """Reconstruct categorical priors. Score one-step alternatives only for explicit logits."""
     fixed = data.get("inference_contract") == "bnlearn_fixed_action_filter_v1"
@@ -102,19 +110,19 @@ def categorical_energy(data: dict[str, Any]) -> dict[str, Any]:
     evidence = np.sum(likelihood * prior, axis=1)
     if np.any(evidence <= 0):
         raise ValueError("Impossible observation under predictive prior")
-    if np.any((q > 0) & ((prior == 0) | (likelihood == 0))):
-        raise ValueError("Positive trial mass outside model support")
-    log_q = _log(q)
-    out = _series(
-        np.sum(q * (log_q - _log(prior)), axis=1),
-        -np.sum(q * _log(likelihood), axis=1),
-        -np.log(evidence),
-        -np.sum(q * log_q, axis=1),
-    )
-    out["family"] = "categorical"
+    outside = np.sum(np.where((prior == 0) | (likelihood == 0), q, 0), axis=1)
+    surprise = -np.log(evidence)
+    entropy = -np.sum(q * _log(q), axis=1)
+    out: dict[str, Any] = {}
     if logits is not None and schedule is None:
         c = _array(logits, (m,), "preference_logits")
-        log_c = c - np.logaddexp.reduce(c)
+        # Remove the shared offset before adding the log normalizer. Adding
+        # log(2) to two identical logits near 1e20 loses the entire correction.
+        with np.errstate(over="ignore"):
+            shifted = c - c.max()
+        if not np.isfinite(shifted).all():
+            raise ValueError("Preference logit range exceeds float64")
+        log_c = shifted - np.logaddexp.reduce(shifted)
         ambiguity = np.empty((t, k))
         risk = np.empty_like(ambiguity)
         info = np.empty_like(ambiguity)
@@ -132,7 +140,28 @@ def categorical_energy(data: dict[str, Any]) -> dict[str, Any]:
             ambiguity=ambiguity.tolist(),
             information_gain=info.tolist(),
         )
-    return out
+    # Future action scores use q, B, A and preferences. They do not require
+    # q to be absolutely continuous with respect to the current observation.
+    if np.any(outside > 0):
+        raise OutsideSupportError(
+            {
+                **out,
+                "units": "nats",
+                "outside_support_mass": outside.tolist(),
+                "predictive_surprisal": surprise.tolist(),
+                "posterior_entropy": entropy.tolist(),
+            }
+        )
+    return {
+        "family": "categorical",
+        **_series(
+            np.sum(q * (_log(q) - _log(prior)), axis=1),
+            -np.sum(q * _log(likelihood), axis=1),
+            surprise,
+            entropy,
+        ),
+        **out,
+    }
 
 
 def _cov(a: Array) -> Array:

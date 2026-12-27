@@ -458,3 +458,65 @@ def test_cli_probe_budget_refused_before_launch(tmp_path: Path) -> None:
     for invalid in (["-1"], ["601"], ["180", "--plan-only"], ["180", "--read-run"]):
         assert main([*args, *invalid]) == 1
     assert not destination.exists()
+
+
+def test_partial_support_exports_keep_action_values(tmp_path: Path) -> None:
+    import csv
+
+    model = trial()
+    p = model["filter_inputs"]
+    p["A"] = [[1, 0], [0, 1]]
+    row = trace_metrics(model)
+    assert "outside model support" in row["energy_error"]
+    assert "energy" not in row
+    support = row["support_diagnostics"]
+    assert support["outside_support_mass"] == pytest.approx([0.2, 0.45])
+    assert support["predictive_surprisal"] == pytest.approx(
+        [-math.log(0.5), -math.log(0.8)]
+    )
+    assert "vfe" not in support and "posterior_kl_gap" not in support
+    for t, q in enumerate(model["beliefs"]):
+        for u in range(2):
+            ref = one_step_efe_components(
+                q, p["A"], p["B"], u, preference_logits=p["preference_logits"]
+            )
+            assert support["efe_by_action"][t][u] == pytest.approx(ref.total)
+    row.update(model_id="trial", framework="pymdp", source_sha256="a" * 64)
+    output = tmp_path / "report"
+    write_survey({"rows": [row]}, output)
+    with (output / "support.csv").open() as f:
+        states = list(csv.DictReader(f))
+    assert len(states) == 2
+    assert states[1]["source_sha256"] == "a" * 64
+    assert float(states[1]["outside_support_mass"]) == pytest.approx(0.45)
+    assert len((output / "actions.csv").read_text().splitlines()) == 5
+    assert len((output / "filter.csv").read_text().splitlines()) == 1
+    assert "outside model support" in (output / "matrix.csv").read_text()
+
+
+def test_rare_support_mass_and_impossible_observation() -> None:
+    model = trial()
+    p = model["filter_inputs"]
+    p["D"] = [1, 0]
+    model["beliefs"][0] = [1, 1e-30]
+    del p["preference_logits"]
+    d = trace_metrics(model)["support_diagnostics"]
+    assert d["outside_support_mass"] == [1e-30, 0]
+    assert "efe_by_action" not in d
+    p["A"] = [[0, 1], [1, 0]]
+    r = trace_metrics(model)
+    assert "Impossible" in r["energy_error"] and "support_diagnostics" not in r
+
+
+def test_survey_efe_invariant_to_common_logit_shift() -> None:
+    model = trial()
+    p = model["filter_inputs"]
+    p["preference_logits"] = [0, 0]
+    reference = categorical_energy(model)
+    p["preference_logits"] = [1e20, 1e20]
+    shifted = categorical_energy(model)
+    for key in ("risk", "efe_by_action"):
+        np.testing.assert_allclose(shifted[key], reference[key], atol=1e-14)
+    p["preference_logits"] = [-1e308, 1e308]
+    with pytest.raises(ValueError, match="logit"):
+        categorical_energy(model)

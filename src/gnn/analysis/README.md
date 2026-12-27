@@ -627,6 +627,13 @@ A declared transition schedule selects the corresponding slice at each transitio
 Probability mass residuals up to 1e-6 are renormalized for float32 arithmetic.
 No epsilon is inserted at structural zeros. Positive trial mass outside the
 model's support prevents a finite score and is reported explicitly.
+For possible observations with such a violation, the survey omits the whole
+filter trace. It keeps the error in the matrix and records the probability
+outside support, predictive surprisal and posterior entropy at each step in
+`support_diagnostics` and `support.csv`. Positive mass means infinite observed
+F at that step, however small that mass is. The probability is unitless.
+Surprisal and entropy use nats. When defined, `actions.csv` still gives one-step
+G from the reported q and the stationary model. This does not repair q.
 The fixed-action bnlearn contract supplies exactly T-1 transitions.
 
 The observed cost F[t] is KL(q[t] || prior[t]) minus the expected log likelihood
