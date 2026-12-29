@@ -69,35 +69,62 @@ def _check_r_bnlearn_status(
             reason_code="executor_unavailable",
             reason="Rscript not found on PATH",
         )
-    probe = run_subprocess_envelope(
+    probe: object = run_subprocess_envelope(
         [
             rscript,
+            "--vanilla",
             "-e",
-            "if (!requireNamespace('bnlearn', quietly=TRUE)) quit(status=42); suppressMessages(library(bnlearn))",
+            # A damaged installation may lack even the metadata consulted by
+            # find.package. Reserve 42 for absence from every library.
+            "if (!length(find.package('bnlearn', quiet=TRUE)) && "
+            "!any(dir.exists(file.path(.libPaths(), 'bnlearn')))) quit(status=42); "
+            "if (!requireNamespace('bnlearn', quietly=TRUE)) quit(status=43); "
+            "suppressMessages(library(bnlearn))",
         ],
         timeout=timeout,
         sandbox=False,
     )
-    if probe["success"]:
-        return FrameworkStatus(FRAMEWORK, True)
-    missing = (
-        probe.get("return_code") == 42 and probe.get("cleanup_verified") is not False
+    if not isinstance(probe, dict):
+        return FrameworkStatus(
+            FRAMEWORK,
+            False,
+            reason_code="probe_failed",
+            reason="Invalid R package probe result",
+        )
+    clean = (
+        probe.get("cleanup_verified") is True
+        and probe.get("streams_drained") is True
+        and type(probe.get("return_code")) is int
+        and not probe.get("cancelled")
+        and not probe.get("error_type")
+        and not probe.get("execution_error_type")
+        and not probe.get("error")
     )
-    timed_out = probe.get("error_type") == "TimeoutExpired"
+    if clean and probe.get("success") is True and probe["return_code"] == 0:
+        return FrameworkStatus(FRAMEWORK, True)
+    failed = clean and probe.get("success") is False
+    missing = failed and probe["return_code"] == 42
+    if missing:
+        reason_code = "missing_module"
+        reason = "R bnlearn package not installed"
+    elif failed and probe["return_code"] == 43:
+        reason_code = "probe_failed"
+        reason = "R bnlearn is present but its namespace failed to load"
+    else:
+        cause = probe.get("error_type") or probe.get("return_code")
+        reason_code = (
+            "probe_timeout"
+            if probe.get("error_type") == "TimeoutExpired"
+            else "probe_failed"
+        )
+        reason = f"R bnlearn package probe failed: {cause}"
     return FrameworkStatus(
         FRAMEWORK,
         False,
         missing_module="bnlearn" if missing else None,
-        install_hint=hint,
-        reason_code="missing_module"
-        if missing
-        else "probe_timeout"
-        if timed_out
-        else "probe_failed",
-        reason="R bnlearn package not installed"
-        if missing
-        else "R bnlearn package probe failed: "
-        + str(probe.get("error_type") or probe.get("return_code")),
+        install_hint=hint if missing else None,
+        reason_code=reason_code,
+        reason=reason,
         execution_error_type=probe.get("execution_error_type")
         or probe.get("error_type"),
         cleanup_verified=probe.get("cleanup_verified"),
@@ -164,7 +191,7 @@ def find_bnlearn_scripts(render_output_dir: Union[str, Path]) -> List[Path]:
     """Return every rendered bnlearn script (``.py``/``.R`` in ``bnlearn/`` dirs)."""
     root = Path(render_output_dir)
     found: set[Path] = set()
-    for pattern in ("*.py", "*.R"):
+    for pattern in ("*.py", "*.R", "*.r"):
         for path in root.rglob(pattern):
             if path.parent.name.lower() == "bnlearn":
                 found.add(path)
@@ -209,10 +236,21 @@ def execute_bnlearn_script(
         record.update(precondition)
         return record
 
-    # Shared pre-execution security gate (fail closed; GNN_ALLOW_UNSAFE_EXEC
-    # is the only operator opt-out). Runs before any lane probe, command
-    # construction, or subprocess spawn.
-    gate_verdict = check_script_allowed(script)
+    if language == "unknown":
+        record["skipped"] = True
+        record["status"] = "unsupported"
+        record["reason"] = (
+            f"Unsupported bnlearn script language: {script.suffix or '<none>'}"
+        )
+        logger.info("Skipping bnlearn script (unknown language): %s", script.name)
+        return record
+
+    # R admission is specific to this runner, before any runtime probe.
+    gate_verdict = (
+        check_script_allowed(script, expected_suffix=".r")
+        if language == "r"
+        else check_script_allowed(script)
+    )
     if gate_verdict["overridden"]:
         logger.warning(
             "GNN_ALLOW_UNSAFE_EXEC set: pre-execution security gate "
@@ -236,21 +274,13 @@ def execute_bnlearn_script(
         if not diagnosis.available:
             return _record_unavailable(record, diagnosis)
         command: List[str] = [python_executable or sys.executable, str(script)]
-    elif language == "r":
+    else:
         diagnosis = _check_r_bnlearn_status(
             rscript_executable, min(timeout, DEFAULT_PROBE_TIMEOUT_SECONDS)
         )
         if not diagnosis.available:
             return _record_unavailable(record, diagnosis)
-        command = [rscript_executable, str(script)]
-    else:
-        record["skipped"] = True
-        record["status"] = "unsupported"
-        record["reason"] = (
-            f"Unsupported bnlearn script language: {script.suffix or '<none>'}"
-        )
-        logger.info("Skipping bnlearn script (unknown language): %s", script.name)
-        return record
+        command = [rscript_executable, "--vanilla", str(script)]
 
     precondition = execution_precondition(timeout, cancel_token)
     if precondition is not None:

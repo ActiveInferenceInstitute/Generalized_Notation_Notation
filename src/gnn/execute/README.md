@@ -22,7 +22,7 @@ for the model contracts each renderer accepts.
 | **cpomdp** | Python/JAX | `cpomdp/` | `*_cpomdp.py` | Experimental continuous inference/control; explicit `cpomdp` extra and selection |
 | **ngc-learn** | Python/JAX | `ngclearn/` | `*_ngclearn.py` | Continuous predictive processing; Python >=3.12 optional runtime |
 | **Lean 4** | Lean (FEP_Formal bridge) | `lean/` | `*.lean` + emitted `*.md` | Execution-only bridge requiring a FEP_Formal checkout via `FEP_FORMAL_ROOT` |
-| **bnlearn** | Python (generator-backed; `.R` lane via Rscript) | `bnlearn/` | `*_bnlearn.py`, `*.R` | `bnlearn` extra for Python, or Rscript and the R `bnlearn` package for the R lane |
+| **bnlearn** | Python (generator-backed) and [direct R scripts](bnlearn/README.md#direct-r-scripts) | `bnlearn/` | `*_bnlearn.py`, `*.R` | `bnlearn` extra for Python, or Rscript and the R `bnlearn` package for the R lane |
 
 Step 12 reports missing prerequisites through structured readiness records.
 Check the run summary for skip reasons and whether required work completed.
@@ -89,6 +89,14 @@ graph TD
 ## Core Components
 
 ### `executor.py` — `GNNExecutor` and framework dispatch
+
+The executor checks that each program matches its interpreter before
+dispatch. Python targets take `.py`, Julia targets take `.jl`, and the Lean bridge
+verifies `.md` and legacy `.lean` documents with checked code fences.
+A PyMDP source model still needs rendering. An RxInfer `.toml` configuration passes as data to the checked
+Julia runner. The default gate requires a completed scan. An inconclusive
+Julia parse cannot authorize execution. See the
+[direct R profile](bnlearn/README.md#direct-r-scripts) for bnlearn.
 
 Main executor class plus a small `ExecutorFrameworkSpec` registry for framework-wide dispatch:
 

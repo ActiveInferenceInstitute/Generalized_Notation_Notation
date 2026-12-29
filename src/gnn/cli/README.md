@@ -121,6 +121,22 @@ The CLI module is a thin dispatcher — each subcommand delegates to the corresp
 - [AGENTS.md](AGENTS.md) — Agent documentation
 - [Typed consumer contract](../../../docs/development/interop_api.md) — canonical imports, HTTP application selection and compatibility limits
 
+## Parsing and rendering models with external tables
+
+`gnn parse` and `gnn render` resolve `@file(...)` matrices relative to the
+model. A parameter extraction error appears in the parse diagnostics and
+returns exit 2. The partial result omits the incomplete POMDP. Rendering
+checks the staged arrays against their declarations, including optional
+tables. An invalid table stops the render.
+
+With `gnn render -o model.py`, keep any generated `.npy` tables beside
+`model.py` under their original names. The script verifies their hashes.
+The script destination must be distinct from the model and its input tables,
+including aliases. A conflicting output table also stops publication.
+A plain file export removes its staging directory. With `--json`, the
+returned `render_dir` also keeps the input snapshot, original artifact and
+Step 11 receipt for review. Without `-o`, that directory is the result.
+
 ## Installed commands
 
 A trusted Python distribution can provide an additional command. For example,

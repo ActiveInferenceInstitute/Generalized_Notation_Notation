@@ -18,7 +18,9 @@ The execution lane is derived from each emitted file's suffix, never assumed:
 - `.py` — Python interpreter + the `bnlearn` module (the renderer's current
   and only output form).
 - `.R` — Rscript + the R `bnlearn` package (`install.packages('bnlearn')`).
-  Probed with `Rscript -e 'library(bnlearn)'` (60s timeout).
+  The [direct R profile](README.md#direct-r-scripts) admits only checked,
+  declarative scripts. Both the bounded package probe and the script run
+  use Rscript with startup profiles disabled.
 
 ## Public API
 

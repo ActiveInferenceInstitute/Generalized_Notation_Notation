@@ -23,6 +23,7 @@ def test_invalid_script_encoding_refuses_before_process_launch(
 
 
 @pytest.mark.parametrize("success", [False, True])
+@pytest.mark.usefixtures("julia_parse_success")
 def test_blocked_evidence_path_keeps_actual_run_verdict(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,

@@ -103,7 +103,7 @@ def execute_stan_script(
             "error": str(error),
         }
     script = Path(script_path).resolve()
-    gate = check_script_allowed(script)
+    gate = check_script_allowed(script, expected_suffix=".py")
     if gate["overridden"]:
         logger.warning(
             "GNN_ALLOW_UNSAFE_EXEC bypassed the Stan script gate for %s", script

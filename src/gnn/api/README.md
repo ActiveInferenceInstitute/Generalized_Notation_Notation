@@ -91,7 +91,27 @@ operator must enforce the same address and authentication policy. The shared
 API key controls service access; it does not provide per-user filesystem or
 process isolation. [auth.py](auth.py) owns the public-route and bind rules.
 
+Both factories accept browser origins on HTTP or HTTPS loopback hosts
+(`localhost`, `127.0.0.1` and `[::1]`) with optional ports. CORS answers
+preflights before authentication. The actual request still needs the
+configured API key.
+
+`GNN_RATE_LIMIT` defaults to 60 requests per peer per minute. Set it to zero to
+disable limiting. The bundled launchers ignore forwarded addresses. Configure
+a direct ASGI deployment to preserve the socket peer as well. Clients behind
+a proxy share its quota. At 4,096 active peers the process refuses new peers
+with HTTP 429 until a slot expires.
+
 ## Execution, cancellation and evidence
+
+An open SSE stream drains recorded events and ends with one `pipeline_complete`
+event. Check `run_status` for `completed`, `failed` or `cancelled`. If a record
+disappears without a terminal state, the stream reports `deleted`. A new request
+for an absent run returns HTTP 404.
+
+Both factories validate the staged input tables before rendering. A successful
+render retains its unique invocation directory with the source, tables,
+artifact and receipt. A failed render removes only its own invocation.
 
 Both run and job requests accept `steps`, `parallel` and `consolidated_steps`;
 prerequisites are included in the execution plan and reported total. Omitted
@@ -141,6 +161,10 @@ normal leader exit also triggers cleanup so inherited pipes cannot hold the
 request open indefinitely.
 
 Deleting an active run requests cancellation and waits for terminal state.
+Within the same run store, submissions for the same hash or an overlapping
+output directory receive HTTP 409 until deletion finishes. Runs that end
+before process launch leave existing files untouched. Deleting a record
+also retains output shared with another run in the store.
 Timeouts, ambiguous ownership or unverified cleanup return HTTP 409 and retain
 the run record. Workspace roots, their ancestors, the shared default output and
 redirected artifact paths are protected from removal. Inspect the deletion

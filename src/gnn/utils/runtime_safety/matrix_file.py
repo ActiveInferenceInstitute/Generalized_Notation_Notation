@@ -45,6 +45,7 @@ __all__ = [
     "find_matrix_files",
     "load_matrix_file",
     "parse_matrix_file_reference",
+    "read_matrix_file_bytes",
     "restore_external_arrays",
     "write_matrix_file",
 ]
@@ -137,10 +138,8 @@ def find_matrix_files(content: str, root: Path) -> dict[str, Path]:
     return found
 
 
-def load_matrix_file(reference: MatrixFileReference, root: Path | None) -> np.ndarray:
-    """Return the referenced array after every check in the module docstring."""
-    import numpy as np
-
+def read_matrix_file_bytes(reference: MatrixFileReference, root: Path | None) -> bytes:
+    """Read the bounded, hash-checked bytes used by both staging and loading."""
     if root is None:
         raise MatrixFileError(
             f"matrix file {reference.path!r} needs the specification's folder; "
@@ -167,6 +166,14 @@ def load_matrix_file(reference: MatrixFileReference, root: Path | None) -> np.nd
             f"matrix file {reference.path!r} has SHA-256 {digest}, "
             f"not the declared {reference.sha256}"
         )
+    return data
+
+
+def load_matrix_file(reference: MatrixFileReference, root: Path | None) -> np.ndarray:
+    """Return the referenced array after every check in the module docstring."""
+    import numpy as np
+
+    data = read_matrix_file_bytes(reference, root)
     try:
         array = np.load(io.BytesIO(data), allow_pickle=False)
     except (ValueError, OSError, EOFError) as exc:

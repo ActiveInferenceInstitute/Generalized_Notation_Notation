@@ -12,14 +12,13 @@ call sites share identical semantics:
 - Default: scan via ``gnn.security.processor.scan_script_for_execution`` and
   block on any finding at or above the configured severity.
 - ``GNN_ALLOW_UNSAFE_EXEC=1``: explicit operator opt-out, honored at every
-  call site (the ONLY way past a failed import).
+  legacy script call site. Language admission and the bounded R policy remain mandatory.
 - Import failure of the security module: hard-block (fail closed), never
   silently skip. A missing scanner must not become a silent bypass.
 Lean dispatch (``GNNExecutor`` → ``execute_gnn_model(..., "lean")``) executes
-``.md`` documents through the fep-lean bridge, so a ``.md`` destined for lean
-is gate-checked too: its fenced ``python``/``julia`` blocks are scanned with
-the same rendered-script verdict machinery (prose and GNN-notation fences are
-data and are not scanned).
+``.md`` and legacy ``.lean`` documents through the fep-lean bridge. Its
+document inputs are checked for fenced ``python``/``julia`` blocks using the
+same rendered-script verdict machinery. Prose and GNN-notation fences are data.
 """
 
 from __future__ import annotations
@@ -64,7 +63,53 @@ def allow_unsafe_exec() -> bool:
     )
 
 
-def check_script_allowed(script_path: Path) -> Dict[str, Any]:
+def _blocked(
+    reason: str, findings: list[dict[str, Any]] | None = None
+) -> Dict[str, Any]:
+    """Return a uniform refusal even if the validator supplied no findings."""
+    return {
+        "ok": False,
+        "overridden": False,
+        "blocked": findings or [],
+        "error_type": "SecurityGateBlocked",
+        "reason": reason,
+    }
+
+
+def _checked_scan(path: Path, scanner: Any) -> Dict[str, Any]:
+    """Require a complete positive receipt; a missing verdict never authorizes execution."""
+    verdict = scanner(path)
+    if not isinstance(verdict, dict):
+        return _blocked("Security scanner returned no verdict")
+    blocked = verdict.get("blocked")
+    if not isinstance(blocked, list) or any(not isinstance(b, dict) for b in blocked):
+        return _blocked("Invalid security findings")
+    if blocked:
+        detail = "; ".join(
+            f"{b.get('vulnerability_type', 'unknown')}@{b.get('line', '?')}"
+            for b in blocked[:5]
+        )
+        return _blocked(detail, blocked)
+    findings = verdict.get("findings")
+    if (
+        verdict.get("ok") is not True
+        or verdict.get("decision") != "allow"
+        or verdict.get("block_on") != "high"
+        or not isinstance(findings, list)
+        or any(
+            not isinstance(item, dict)
+            or item.get("severity") not in {"info", "low", "medium"}
+            for item in findings
+        )
+        or verdict.get("scanned") is not True
+    ):
+        return _blocked("Security scanner did not confirm a complete scan")
+    return {"ok": True, "overridden": False, "blocked": [], "reason": ""}
+
+
+def check_script_allowed(
+    script_path: Path, *, expected_suffix: str | None = None
+) -> Dict[str, Any]:
     """Scan ``script_path`` and return a uniform gate verdict.
 
     Returns a dict with keys:
@@ -77,11 +122,28 @@ def check_script_allowed(script_path: Path) -> Dict[str, Any]:
     - ``reason`` (str): human-readable detail for a block (or the override).
     - ``error_type`` (str, on block): always ``"SecurityGateBlocked"``.
 
-    The gate fails CLOSED: if the security module cannot be imported, the
-    verdict blocks execution (log at ERROR). The only bypass is the explicit
-    ``GNN_ALLOW_UNSAFE_EXEC`` environment opt-out.
+    The dispatch selects the expected language before a scan or override.
+    Document scanning is specific to Lean. The R profile is specific to
+    the direct bnlearn runner.
     """
-    if allow_unsafe_exec():
+    suffix = script_path.suffix.lower()
+    if (
+        suffix not in {".py", ".jl", ".md", ".lean", ".r"}
+        or (expected_suffix is not None and suffix != expected_suffix)
+        or (suffix in {".md", ".lean", ".r"} and expected_suffix != suffix)
+    ):
+        return _blocked(
+            f"Expected {expected_suffix or 'a supported executable'} for this dispatch",
+            [
+                {
+                    "vulnerability_type": "Unsupported executable script type",
+                    "detection_method": "file_type_policy",
+                    "severity": "high",
+                    "line": 0,
+                }
+            ],
+        )
+    if suffix != ".r" and allow_unsafe_exec():
         return {
             "ok": True,
             "overridden": True,
@@ -91,61 +153,34 @@ def check_script_allowed(script_path: Path) -> Dict[str, Any]:
 
     try:
         from gnn.security.processor import scan_script_for_execution
-    except ImportError as exc:
-        logger.error(
-            "Pre-exec security gate unavailable "
-            "(gnn.security.processor import failed: %s); hard-blocking execution",
-            exc,
-        )
-        return {
-            "ok": False,
-            "overridden": False,
-            "blocked": [],
-            "error_type": "SecurityGateBlocked",
-            "reason": (
-                "Security scanner module unavailable; refusing to execute "
-                f"({exc}). Set GNN_ALLOW_UNSAFE_EXEC=1 to override."
-            ),
-        }
-    if script_path.suffix.lower() == ".md":
-        return _scan_lean_document(script_path, scan_script_for_execution)
 
-    verdict = scan_script_for_execution(script_path)
-    if verdict.get("ok", True):
-        return {"ok": True, "overridden": False, "blocked": [], "reason": ""}
-
-    blocked = verdict.get("blocked", [])
-    detail = "; ".join(
-        f"{b.get('vulnerability_type', 'unknown')}@{b.get('line', '?')}"
-        for b in blocked[:5]
-    )
-    return {
-        "ok": False,
-        "overridden": False,
-        "blocked": blocked,
-        "error_type": "SecurityGateBlocked",
-        "reason": detail,
-    }
+        if suffix in {".md", ".lean"}:
+            return _scan_lean_document(script_path, scan_script_for_execution)
+        return _checked_scan(script_path, scan_script_for_execution)
+    except Exception as exc:
+        logger.error("Pre-exec security scanner unavailable or failed: %s", exc)
+        return _blocked("Security scanner unavailable or failed; refusing execution")
 
 
 def _scan_lean_document(
     document_path: Path, scan_script_for_execution: Any
 ) -> Dict[str, Any]:
-    """Scan a ``.md`` document destined for Lean (fep-lean bridge) execution.
+    """Scan a document destined for Lean (fep-lean bridge) verification.
 
     Lean dispatch executes markdown documents, so the same gate must apply.
     GNN documents are prose plus fenced notation, which the scanner cannot
     parse as code — only fenced ``python``/``julia`` blocks are executable-
     shaped, so each of those is written to a temp file with its real suffix
     and scanned with the exact ``.py``/``.jl`` verdict machinery. An unparseable
-    Python fence fails closed (same rule as a rendered script); a Julia fence
-    degrades to the advisory sweep exactly like a rendered ``.jl``.
+    fence fails closed, just like a rendered script.
 
     Unreadable documents fail closed.
     """
     try:
-        content = document_path.read_text(encoding="utf-8", errors="replace")
-    except OSError as exc:
+        if not document_path.is_file():
+            raise OSError("a regular Lean document is required")
+        content = document_path.read_text(encoding="utf-8")
+    except (OSError, UnicodeError) as exc:
         logger.error("Pre-exec security gate could not read %s: %s", document_path, exc)
         return {
             "ok": False,
@@ -155,7 +190,6 @@ def _scan_lean_document(
             "reason": f"Lean document unreadable, refusing to execute ({exc})",
         }
 
-    blocked: list[dict[str, Any]] = []
     for match in _FENCE_RE.finditer(content):
         suffix = _SCANNED_FENCE_SUFFIX.get(match.group(1).lower())
         if suffix is None:
@@ -167,21 +201,9 @@ def _scan_lean_document(
             handle.write(block)
             temp_path = Path(handle.name)
         try:
-            verdict = scan_script_for_execution(temp_path)
+            verdict = _checked_scan(temp_path, scan_script_for_execution)
         finally:
             temp_path.unlink(missing_ok=True)
-        if not verdict.get("ok", True):
-            blocked.extend(verdict.get("blocked", []))
-
-    if blocked:
-        return {
-            "ok": False,
-            "overridden": False,
-            "blocked": blocked,
-            "error_type": "SecurityGateBlocked",
-            "reason": "; ".join(
-                f"{b.get('vulnerability_type', 'unknown')}@{b.get('line', '?')}"
-                for b in blocked[:5]
-            ),
-        }
+        if not verdict["ok"]:
+            return verdict
     return {"ok": True, "overridden": False, "blocked": [], "reason": ""}

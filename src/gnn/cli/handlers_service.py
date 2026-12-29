@@ -31,8 +31,12 @@ def _serve_both(host: str, port: int) -> None:
     from gnn.api.app import create_app as create_runs_app
     from gnn.api.server import create_app as create_jobs_app
 
-    runs = uvicorn.Server(uvicorn.Config(create_runs_app(), host=host, port=port))
-    jobs = uvicorn.Server(uvicorn.Config(create_jobs_app(), host=host, port=port + 1))
+    runs = uvicorn.Server(
+        uvicorn.Config(create_runs_app(), host=host, port=port, proxy_headers=False)
+    )
+    jobs = uvicorn.Server(
+        uvicorn.Config(create_jobs_app(), host=host, port=port + 1, proxy_headers=False)
+    )
     stopping = Event()
     jobs_errors: list[BaseException] = []
     with ExitStack() as stack:

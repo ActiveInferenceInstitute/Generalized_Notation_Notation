@@ -256,6 +256,10 @@ def execute_activeinference_script(
     # Shared pre-execution security gate (fail closed; GNN_ALLOW_UNSAFE_EXEC
     # is the only operator opt-out). Runs before any environment probe or
     # subprocess spawn.
+    script_path = script_path.absolute()
+    if script_path.suffix.lower() != ".jl":
+        logger.error("ActiveInference.jl requires a rendered Julia script")
+        return False
     gate_verdict = check_script_allowed(script_path)
     if gate_verdict["overridden"]:
         logger.warning(

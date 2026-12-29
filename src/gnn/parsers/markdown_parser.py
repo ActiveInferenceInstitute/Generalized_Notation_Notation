@@ -617,9 +617,8 @@ class MarkdownGNNParser(ParameterParsingMixin, BaseGNNParser):
                 shapes[variable.name] = tuple(variable.dimensions)
         return shapes
 
-    # _parse_parameter_assignment, _parse_parameter_value, _parse_matrix_rows,
-    # _parse_matrix_row, _has_nested_tuples, _extract_tuples, and _parse_single_value
-    # are inherited from ParameterParsingMixin (markdown_parser_parameter.py)
+    # Parameter assignments and matrix rows use ParameterParsingMixin
+    # from markdown_parser_parameter.py.
 
     def _parse_equations(self, content: str, model: GNNInternalRepresentation) -> Any:
         """Parse the Equations section."""

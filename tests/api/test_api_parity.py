@@ -370,6 +370,102 @@ def test_parse_json_happy_path_returns_structure(client: TestClient) -> None:
 
 
 @pytest.mark.unit
+def test_parse_and_render_share_model_relative_matrix_files(
+    client: TestClient, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from gnn.utils.runtime_safety.matrix_file import write_matrix_file
+
+    monkeypatch.setenv("GNN_API_ROOT", str(tmp_path))
+    model = tmp_path / "inputs" / "model.md"
+    table = model.parent / "tables" / "preferences.npy"
+    values = [0.0, 0.0, 0.0, 3.0]
+    digest = write_matrix_file(values, table)
+    source = Path(VALID_EXEMPLAR).read_text(encoding="utf-8")
+    model.write_text(
+        source.replace(
+            "C={(0.0, 0.0, 0.0, 3.0)}",
+            f'C=@file("tables/preferences.npy", sha256="{digest}")',
+        ),
+        encoding="utf-8",
+    )
+    request = {"file_path": "inputs/model.md"}
+    parsed = client.post("/api/v1/parse", json=request)
+    data = _assert_envelope(parsed.json())["data"]
+    assert data["exit_code"] == 0 and data["pomdp"]["C_vector"] == values
+
+    render_request = {**request, "framework": "pymdp", "output_dir": "renders"}
+    rendered = client.post("/api/v1/render", json=render_request)
+    assert rendered.status_code == 200, rendered.text
+    data = _assert_envelope(rendered.json())["data"]
+    view = Path(data["output_dir"]) / "input"
+    assert (view / "tables/preferences.npy").read_bytes() == table.read_bytes()
+    assert Path(data["artifact"]).is_file()
+
+    table.unlink()
+    parsed = client.post("/api/v1/parse", json=request)
+    data = _assert_envelope(parsed.json())["data"]
+    assert data["exit_code"] == 2 and data["pomdp"] is None
+    assert any(error["code"] == "GNN-E006" for error in data["errors"])
+    assert client.post("/api/v1/render", json=render_request).status_code == 400
+
+
+@pytest.mark.unit
+@pytest.mark.parametrize("problem", ["missing", "malformed", "nonfinite", "shape"])
+def test_failed_render_discards_staged_tables(
+    client: TestClient,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    problem: str,
+) -> None:
+    """Both factories refuse invalid optional E after staging a valid C."""
+    from gnn.utils.runtime_safety.matrix_file import write_matrix_file
+
+    monkeypatch.setenv("GNN_API_ROOT", str(tmp_path.resolve()))
+    model = tmp_path / "inputs" / "model.md"
+    first = model.parent / "tables/C.npy"
+    second = model.parent / "tables/E.npy"
+    digest = write_matrix_file([0.0, 0.0, 0.0, 3.0], first)
+    if problem == "missing":
+        second_digest = "0" * 64
+    elif problem == "malformed":
+        second.write_bytes(b"not a numpy array")
+        second_digest = hashlib.sha256(second.read_bytes()).hexdigest()
+    elif problem == "nonfinite":
+        second_digest = write_matrix_file([0.25, 0.25, float("inf"), 0.25], second)
+    else:
+        second_digest = write_matrix_file([0.5, 0.5], second)
+    source = Path(VALID_EXEMPLAR).read_text(encoding="utf-8")
+    source = source.replace("## StateSpaceBlock", "## StateSpaceBlock\nE[4,type=float]")
+    source = source.replace(
+        "C={(0.0, 0.0, 0.0, 3.0)}",
+        f'C=@file("tables/C.npy", sha256="{digest}")\n'
+        f'E=@file("tables/E.npy", sha256="{second_digest}")',
+    )
+    model.write_text(source, encoding="utf-8")
+    parent = tmp_path / "renders"
+    parent.mkdir()
+    prior = parent / "render-existing"
+    prior.mkdir()
+    receipt = prior / "receipt.json"
+    receipt.write_bytes(b"{}")
+    response = client.post(
+        "/api/v1/render",
+        json={
+            "file_path": "inputs/model.md",
+            "framework": "pymdp",
+            "output_dir": "renders",
+        },
+    )
+    assert response.status_code == 400, response.text
+    error = _assert_envelope(response.json(), status="error")["error"]
+    assert error["code"] == "bad_request" and "tables/E.npy" in error["message"]
+    if problem != "missing":
+        assert "GNN-E006" in error["message"]
+    assert list(parent.iterdir()) == [prior] and receipt.read_bytes() == b"{}"
+    assert hashlib.sha256(first.read_bytes()).hexdigest() == digest
+
+
+@pytest.mark.unit
 def test_parse_summary_format_returns_counts(client: TestClient) -> None:
     """Summary format mirrors the CLI's File/Variables/Connections report."""
     response = client.post(

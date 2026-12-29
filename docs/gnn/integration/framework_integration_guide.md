@@ -1,6 +1,8 @@
 # GNN Framework Integration Guide
 
-**Version**: 3.2.0 (matches repo root `pyproject.toml`)
+The package version is declared in [pyproject.toml](../../../pyproject.toml)
+and exposed as `gnn.__version__`.
+
 **Status**: Maintained
 
 ## Pipeline Integration
@@ -234,7 +236,6 @@ one animated GIF per model accompanied by a `.manifest.json` reproducibility sid
 
 ---
 
-**Integration Guide Version**: 3.2.0
 **Render targets**: PyMDP, RxInfer.jl, ActiveInference.jl, JAX, DisCoPy, PyTorch, NumPyro, Stan, bnlearn, ngclearn
 **Step 12 executors**: PyMDP, JAX, DisCoPy, RxInfer.jl, ActiveInference.jl, PyTorch, NumPyro, Stan, bnlearn
 **Status**: Maintained

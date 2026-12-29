@@ -11,10 +11,12 @@ from ``cli.__init__``.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import logging
 import shutil
 import tempfile
+from contextlib import ExitStack
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
@@ -27,6 +29,7 @@ from gnn.operations.commands import (
     build_parse_payload,
     extract_payload_defect,
     run_validation_checks,
+    stage_render_input,
 )
 
 from .helpers import (
@@ -339,7 +342,7 @@ def _cmd_extract(args: argparse.Namespace) -> int:
 
 
 def _cmd_render(args: argparse.Namespace) -> int:
-    """Render a GNN file, retaining the input, artifact, and render receipt."""
+    """Render one model and keep every path promised to the caller usable."""
     is_json = getattr(args, "json", False)
     if not args.file.is_file():
         logger.error("GNN file not found or not a regular file: %s", args.file)
@@ -363,22 +366,57 @@ def _cmd_render(args: argparse.Namespace) -> int:
     options = validate_render_options(framework, options)
     source = args.file.read_bytes()
     source.decode("utf-8")
+    if args.output is None:
+        render_parent = Path("output") / "11_render_output" / args.file.stem
+    else:
+        render_parent = args.output if args.output.is_dir() else args.output.parent
+    render_parent.mkdir(parents=True, exist_ok=True)
+    # JSON exposes the current receipt, snapshot and original artifact.
+    # Without -o the render directory itself is the requested result.
+    retain = is_json or args.output is None
+    prefix = "render-" if retain else "gnn-render-"
+    with ExitStack() as cleanup:
+        render_dir = Path(tempfile.mkdtemp(prefix=prefix, dir=render_parent))
+        cleanup.callback(shutil.rmtree, render_dir)
+        artifact, inputs = _render_snapshot(
+            args, framework, options, source, render_dir
+        )
+        if args.output is not None:
+            _publish_render(artifact, args.output, render_dir, inputs)
+        if retain:
+            cleanup.pop_all()
+
+    info: dict[str, Any] = {
+        "file": str(args.file),
+        "framework": framework,
+        "output": str(args.output) if args.output is not None else None,
+        "render_dir": str(render_dir),
+        "artifact": str(artifact),
+    }
+    if is_json:
+        _print_envelope("success", data=info, command="render")
+    else:
+        destination = args.output if args.output is not None else render_dir
+        print(f"Rendered {args.file} → {framework}: {destination}")
+    return EXIT_SUCCESS
+
+
+def _render_snapshot(
+    args: argparse.Namespace,
+    framework: str,
+    options: dict[str, Any],
+    source: bytes,
+    render_dir: Path,
+) -> tuple[Path, tuple[Path, ...]]:
+    """Return the verified current artifact and the original input paths."""
     from gnn.render import (
         find_render_artifact,
         process_render,
         render_processing_succeeded,
     )
 
-    render_parent = (
-        args.output.parent
-        if args.output is not None
-        else Path("output") / "11_render_output" / args.file.stem
-    )
-    render_parent.mkdir(parents=True, exist_ok=True)
-    render_dir = Path(tempfile.mkdtemp(prefix="gnn-render-", dir=render_parent))
     input_dir = render_dir / "input"
-    input_dir.mkdir()
-    (input_dir / args.file.name).write_bytes(source)
+    inputs = stage_render_input(args.file, source, input_dir)
     ok = process_render(
         target_dir=input_dir,
         output_dir=render_dir,
@@ -391,7 +429,7 @@ def _cmd_render(args: argparse.Namespace) -> int:
 
     if not render_processing_succeeded(ok):
         # A single-target render may have a typed capability refusal. Preserve
-        # its explanation in CLI JSON as well as the on-disk Step 11 receipt.
+        # its explanation before releasing a failed invocation directory.
         message = f"Render failed for {args.file} using framework {framework}"
         summary = render_dir / "render_processing_summary.json"
         if summary.is_file():
@@ -408,51 +446,53 @@ def _cmd_render(args: argparse.Namespace) -> int:
                     and refusal.get("message")
                 ):
                     message = str(refusal["message"])
-        logger.error("%s", message)
-        if is_json:
-            _print_envelope(
-                "error",
-                error={"code": "render_error", "message": message},
-                command="render",
-            )
-        return EXIT_ERROR
+        raise ValueError(message)
 
     artifact = find_render_artifact(render_dir, framework, require_current=True)
     if artifact is None:
-        logger.error(
-            "Render completed but no %s artifact was found in %s",
-            framework,
-            render_dir,
-        )
-        if is_json:
-            _print_envelope(
-                "error",
-                error={
-                    "code": "render_error",
-                    "message": (
-                        f"Render completed but no {framework} artifact "
-                        f"was found in {render_dir}"
-                    ),
-                },
-                command="render",
-            )
-        return EXIT_ERROR
-    if args.output:
-        shutil.copy2(artifact, args.output)
+        raise ValueError(f"Render completed but no {framework} artifact was found")
+    return artifact, inputs
 
-    info: dict[str, Any] = {
-        "file": str(args.file),
-        "framework": framework,
-        "output": str(args.output) if args.output is not None else None,
-        "render_dir": str(render_dir),
-        "artifact": str(artifact),
-    }
-    if is_json:
-        _print_envelope("success", data=info, command="render")
-    else:
-        destination = args.output if args.output is not None else render_dir
-        print(f"Rendered {args.file} → {framework}: {destination}")
-    return EXIT_SUCCESS
+
+def _publish_render(
+    artifact: Path, output: Path, render_dir: Path, inputs: tuple[Path, ...]
+) -> None:
+    """Publish the script last, retaining the table names embedded in it."""
+    if output.is_dir():
+        output = output / artifact.name
+    if output.exists() and any(output.samefile(path) for path in inputs):
+        raise ValueError(f"Render destination aliases a model input: {output}")
+    staged = render_dir / ".publish"
+    shutil.copy2(artifact, staged)
+    with ExitStack() as rollback:
+        for table in artifact.parent.glob("*.npy"):
+            if not table.name.startswith(artifact.stem + "."):
+                continue
+            target = output.parent / table.name
+            if (
+                table.is_symlink()
+                or not table.is_file()
+                or target.is_symlink()
+                or (target.exists() and not target.is_file())
+                or target == output
+            ):
+                raise ValueError(f"Invalid render table destination: {target}")
+            if target.exists():
+                # Sharing identical, content-named tables is safe. Never
+                # replace a different user file or invalidate an older script.
+                with target.open("rb") as prior, table.open("rb") as current:
+                    if (
+                        hashlib.file_digest(prior, "sha256").digest()
+                        != hashlib.file_digest(current, "sha256").digest()
+                    ):
+                        raise ValueError(f"Render table conflicts with {target}")
+                continue
+            with target.open("xb") as destination:
+                rollback.callback(target.unlink, missing_ok=True)
+                with table.open("rb") as original:
+                    shutil.copyfileobj(original, destination)
+        staged.replace(output)
+        rollback.pop_all()
 
 
 def _cmd_graph(args: argparse.Namespace) -> int:

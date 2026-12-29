@@ -8,6 +8,7 @@ that other formats can use as a model.
 
 import json
 import logging
+import math
 import re
 from collections.abc import Sequence
 from typing import Any, Optional
@@ -18,15 +19,97 @@ from gnn.schemas.matrix_literal import (
     parse_matrix_literal,
     strip_literal_comments,
 )
-from gnn.utils.runtime_safety.safe_eval import MATRIX_MAX_LEN, safe_literal_eval
+from gnn.utils.runtime_safety.safe_eval import (
+    DEFAULT_MAX_DEPTH,
+    DEFAULT_MAX_LEN,
+    MATRIX_MAX_LEN,
+    safe_literal_eval,
+)
 
 from .common import (
     Parameter,
+    ParseError,
     normalize_variable_name,
 )
 
 logger = logging.getLogger(__name__)
 _NUMERIC_SEQUENCE = re.compile(r"[\s0-9eE+.,;()\[\]-]+")
+
+# Rejected JSON metadata arrays historically retain opaque fragments (issue
+# 410). Never use that recovery for a bare GNN label or a numeric token.
+_JSON_METADATA = re.compile(
+    r'(?:[\s,\[\]{}:]++|\b(?:true|false|null)\b|"(?:[^"\\]++|\\.)*+")++'
+)
+
+
+class _InvalidParameter(ValueError):
+    """A recognized parameter error that must not be recovered as text."""
+
+
+def _check_finite(value: Any) -> None:
+    """Check numbers in bounded literals without coercing labels or integers."""
+    if isinstance(value, (float, complex)):
+        if not math.isfinite(value.real) or not math.isfinite(value.imag):
+            raise _InvalidParameter("parameter value must be finite")
+    elif isinstance(value, dict):
+        for key, item in value.items():
+            _check_finite(key)
+            _check_finite(item)
+    elif isinstance(value, (list, tuple, set)):
+        for item in value:
+            _check_finite(item)
+
+
+def _sequence_items(literal: str) -> list[str]:
+    """Split one bounded container, ignoring commas inside labels and children.
+
+    Check the entire spelling before descending so a child cannot reset
+    the depth or length budget.
+    """
+    if len(literal) > DEFAULT_MAX_LEN:
+        raise _InvalidParameter(f"literal exceeds {DEFAULT_MAX_LEN} characters")
+    if "#" in literal:
+        literal = "\n".join(
+            split_inline_comment(line, at_any_depth=True)[0]
+            for line in literal.splitlines()
+        )
+    closing = {"(": ")", "[": "]", "{": "}"}
+    if not literal or literal[-1] != closing.get(literal[0]):
+        raise _InvalidParameter("mismatched parameter delimiters")
+    separators = ",;" if literal[0] == "{" else ","
+    stack: list[str] = []
+    quote = ""
+    escaped = False
+    start = 1
+    items: list[str] = []
+    for index in range(1, len(literal) - 1):
+        char = literal[index]
+        if quote:
+            if escaped:
+                escaped = False
+            elif char == "\\":
+                escaped = True
+            elif char == quote:
+                quote = ""
+        elif char in "\"'" and not literal[index - 1].isalnum():
+            quote = char
+        elif char in closing:
+            # The outer delimiter already consumes one level.
+            if len(stack) + 1 >= DEFAULT_MAX_DEPTH:
+                raise _InvalidParameter(
+                    f"literal exceeds nesting depth {DEFAULT_MAX_DEPTH}"
+                )
+            stack.append(closing[char])
+        elif char in ")]}":
+            if not stack or stack.pop() != char:
+                raise _InvalidParameter("mismatched parameter delimiters")
+        elif char in separators and not stack:
+            items.append(literal[start:index].strip())
+            start = index + 1
+    if stack or quote:
+        raise _InvalidParameter("unterminated parameter literal")
+    items.append(literal[start:-1].strip())
+    return [item for item in items if item]
 
 
 def _braced_trailing_comma(value_str: str) -> bool:
@@ -35,7 +118,9 @@ def _braced_trailing_comma(value_str: str) -> bool:
     if not (body.startswith("{") and body.endswith("}")):
         return False
     lines = body[1:-1].split("\n")
-    uncommented = "\n".join(line.split("#", 1)[0] for line in lines)
+    uncommented = "\n".join(
+        split_inline_comment(line, at_any_depth=True)[0] for line in lines
+    )
     return uncommented.rstrip().endswith(",")
 
 
@@ -102,12 +187,22 @@ class ParameterParsingMixin:
                 name=name, value=value, description=comment, metadata=metadata
             )
 
+        except _InvalidParameter as exc:
+            raise ParseError(f"GNN-E006: invalid parameter {name!r}: {exc}") from exc
         except Exception as e:
             logger.warning(f"Failed to parse parameter assignment '{line}': {e}")
             return None
 
     def _parse_parameter_value(
         self, value_str: str, declared_shape: Optional[Sequence[int]] = None
+    ) -> Any:
+        """Validate numbers from every path, including Python and JSON literals."""
+        value = self._parse_parameter_literal(value_str, declared_shape)
+        _check_finite(value)
+        return value
+
+    def _parse_parameter_literal(
+        self, value_str: str, declared_shape: Optional[Sequence[int]]
     ) -> Any:
         """Parse a parameter value string.
 
@@ -138,10 +233,7 @@ class ParameterParsingMixin:
                 lines = value_str.split("\n")
                 cleaned_lines: list[Any] = []
                 for line in lines:
-                    # Remove comments (everything after #)
-                    if "#" in line:
-                        line = line.split("#")[0]
-                    line = line.strip()
+                    line = split_inline_comment(line, at_any_depth=True)[0]
                     if line:
                         cleaned_lines.append(line)
 
@@ -179,6 +271,9 @@ class ParameterParsingMixin:
                 return parse_matrix_literal(value_str, declared_shape)
             return safe_literal_eval(value_str)
 
+        except _InvalidParameter:
+            # A rejected mixed matrix cell must never fall back to text.
+            raise
         except (ValueError, SyntaxError):
             # Handle other formats
 
@@ -190,6 +285,7 @@ class ParameterParsingMixin:
                     guarded = safe_literal_eval(
                         value_str.replace("true", "True").replace("false", "False")
                     )
+                    _check_finite(guarded)
                     pending = [guarded]
                     while pending:
                         item = pending.pop()
@@ -200,6 +296,8 @@ class ParameterParsingMixin:
                         if isinstance(item, list):
                             pending.extend(item)
                     return json.loads(value_str)
+                except _InvalidParameter:
+                    raise
                 except (ValueError, SyntaxError) as exc:
                     logger.debug("JSON array retains existing value handling: %s", exc)
 
@@ -221,149 +319,63 @@ class ParameterParsingMixin:
                         matrix.append(row_values)
                 return matrix
 
-            # Tuple format: (1,2,3)
-            elif value_str.startswith("(") and value_str.endswith(")"):
-                inner = value_str[1:-1]
-                values = [
-                    self._parse_single_value(x.strip())
-                    for x in inner.split(",")
-                    if x.strip()
-                ]
-                return tuple(values)
+            if sequence or (value_str.startswith("(") and value_str.endswith(")")):
+                if (
+                    sequence
+                    and len(value_str) <= MATRIX_MAX_LEN
+                    and _JSON_METADATA.fullmatch(value_str)
+                ):
+                    # Preserve the existing non-recursive JSON recovery.
+                    values = [
+                        self._parse_single_value(token)
+                        for token in value_str[1:-1].split(",")
+                        if token.strip()
+                    ]
+                else:
+                    items = _sequence_items(value_str)
+                    values = [self._parse_sequence_item(token) for token in items]
+                return values if sequence else tuple(values)
 
-            # List format: [1,2,3]
-            elif value_str.startswith("[") and value_str.endswith("]"):
-                inner = value_str[1:-1]
-                values = [
-                    self._parse_single_value(x.strip())
-                    for x in inner.split(",")
-                    if x.strip()
-                ]
-                return values
+            return self._parse_single_value(value_str)
 
-            # Single value
-            else:
-                return self._parse_single_value(value_str)
+    def _parse_sequence_item(self, token: str) -> Any:
+        """Read a child without applying the parent matrix's declared shape."""
+        if token.startswith(("(", "[", "{")):
+            return self._parse_parameter_value(token)
+        return self._parse_single_value(token)
 
-    def _parse_matrix_rows(self, inner: str) -> list:
-        """Parse matrix rows, handling nested structures properly."""
-        rows: list[Any] = []
-        current_row = ""
-        paren_count = 0
-        i = 0
+    def _parse_matrix_rows(self, inner: str) -> list[str]:
+        """Group complete rows before parsing any of their child values."""
+        return _sequence_items("{" + inner + "}")
 
-        while i < len(inner):
-            char = inner[i]
-
-            if char == "(":
-                paren_count += 1
-            elif char == ")":
-                paren_count -= 1
-
-            if char == "," and paren_count == 0:
-                # End of a row
-                if current_row.strip():
-                    rows.append(current_row.strip())
-                current_row = ""
-            else:
-                current_row += char
-
-            i += 1
-
-        # Add the last row
-        if current_row.strip():
-            rows.append(current_row.strip())
-
-        return rows
-
-    @staticmethod
-    def _row_tokens_ok(tokens: list[str]) -> bool:
-        """Reject unquoted row tokens that contain whitespace.
-
-        ``(0.5 0.5)`` is a missing comma, not a one-element text row; quoted
-        strings (``"left door"``) keep their spaces.
-        """
-        for token in tokens:
-            quoted = len(token) >= 2 and token[0] == token[-1] and token[0] in "\"'"
-            if not quoted and any(char.isspace() for char in token):
-                return False
-        return True
-
-    def _parse_matrix_row(self, row: str) -> Any:
-        """Parse a single matrix row, handling both simple and nested tuple formats."""
+    def _parse_matrix_row(self, row: str) -> list[Any] | None:
+        """Keep every matrix axis as a list, including nested tuple rows."""
         row = row.strip()
-
-        # Simple tuple: (1.0, 0.0, 0.0)
-        if (
-            row.startswith("(")
-            and row.endswith(")")
-            and not self._has_nested_tuples(row)
-        ):
-            inner_row = row[1:-1]
-            tokens = [x.strip() for x in inner_row.split(",") if x.strip()]
-            if not self._row_tokens_ok(tokens):
-                return None
-            return [self._parse_single_value(token) for token in tokens]
-
-        # Nested tuples: ( (1.0,0.0,0.0), (0.0,1.0,0.0), (0.0,0.0,1.0) )
-        elif self._has_nested_tuples(row):
-            # Remove outer parentheses if present
-            if row.startswith("(") and row.endswith(")"):
-                row = row[1:-1].strip()
-
-            # Parse nested tuples
-            tuples = self._extract_tuples(row)
-            row_values = []
-            for tuple_str in tuples:
-                tuple_str = tuple_str.strip("()")
-                tokens = [x.strip() for x in tuple_str.split(",") if x.strip()]
-                if not self._row_tokens_ok(tokens):
+        if not row.startswith(("(", "[", "{")) or not row.endswith((")", "]", "}")):
+            return None
+        values: list[Any] = []
+        for item in _sequence_items(row):
+            if item.startswith("{") and (":" in item or item == "{}"):
+                try:
+                    mapping = safe_literal_eval(item)
+                except (ValueError, SyntaxError):
+                    pass
+                else:
+                    if isinstance(mapping, dict):
+                        values.append(mapping)
+                        continue
+            if item.startswith(("(", "[", "{")):
+                child = self._parse_matrix_row(item)
+                if child is None:
                     return None
-                row_values.append([self._parse_single_value(token) for token in tokens])
-
-            return row_values
-
-        return None
-
-    def _has_nested_tuples(self, row: str) -> bool:
-        """Check if a row contains nested tuples."""
-        # Look for pattern like ( (...), (...) ) or ((...), (...))
-        paren_count = 0
-        found_inner_tuple = False
-
-        for char in row:
-            if char == "(":
-                paren_count += 1
-                if paren_count >= 2:
-                    found_inner_tuple = True
-            elif char == ")":
-                paren_count -= 1
-
-        return found_inner_tuple
-
-    def _extract_tuples(self, row: str) -> list:
-        """Extract individual tuples from a nested tuple string."""
-        tuples: list[Any] = []
-        current_tuple = ""
-        paren_count = 0
-
-        for char in row:
-            if char == "(":
-                paren_count += 1
-                current_tuple += char
-            elif char == ")":
-                paren_count -= 1
-                current_tuple += char
-
-                if paren_count == 0 and current_tuple.strip():
-                    # Complete tuple found
-                    tuples.append(current_tuple.strip())
-                    current_tuple = ""
-            elif paren_count > 0:
-                current_tuple += char
-            # Skip characters outside parentheses (commas, spaces)
-
-        return tuples
+                values.append(child)
+            else:
+                # A missing comma in (0.5 0.5) is not a single text cell.
+                quoted = len(item) >= 2 and item[0] == item[-1] and item[0] in "\"'"
+                if not quoted and any(char.isspace() for char in item):
+                    return None
+                values.append(self._parse_sequence_item(item))
+        return values
 
     def _parse_single_value(self, value_str: str) -> Any:
         """Parse a single value."""
@@ -373,21 +385,21 @@ class ParameterParsingMixin:
         if value_str.lower() in ["true", "false"]:
             return value_str.lower() == "true"
 
-        # Number — fall through to string handling if not numeric
-        try:
-            if "." in value_str:
-                return float(value_str)
-            else:
-                return int(value_str)
-        except ValueError:
-            logger.debug("Value is not numeric, continuing to string/other type checks")
-            # Not a number; continue to string/other type checks below
-
         # String (remove quotes if present)
         if value_str.startswith('"') and value_str.endswith('"'):
             return value_str[1:-1]
         elif value_str.startswith("'") and value_str.endswith("'"):
             return value_str[1:-1]
 
-        # Return as string
-        return value_str
+        # Keep integral cells exact. Scientific notation can omit the
+        # decimal point, even in a row containing unquoted labels.
+        try:
+            return int(value_str)
+        except ValueError:
+            pass
+        try:
+            number = float(value_str)
+        except ValueError:
+            return value_str
+        _check_finite(number)
+        return number

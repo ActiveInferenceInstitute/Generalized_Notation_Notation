@@ -56,6 +56,8 @@ def _envelope(**overrides: Any) -> Dict[str, Any]:
         "duration_seconds": 0.01,
         "sandbox_mode": "off",
         "sandboxed": False,
+        "cleanup_verified": True,
+        "streams_drained": True,
     }
     envelope.update(overrides)
     return envelope
@@ -143,7 +145,13 @@ def test_r_probe_probes_library_load(monkeypatch: Any) -> None:
     assert is_r_bnlearn_available() is True
     call = spy.calls[0]
     assert call["command"][0] == "/usr/bin/Rscript"
-    assert "library(bnlearn)" in call["command"][2]
+    assert call["command"][1:3] == ["--vanilla", "-e"]
+    program = call["command"][3]
+    assert "find.package('bnlearn', quiet=TRUE)" in program
+    assert "dir.exists(file.path(.libPaths(), 'bnlearn'))" in program
+    assert program.index("quit(status=42)") < program.index("requireNamespace")
+    assert "if (!requireNamespace('bnlearn', quietly=TRUE)) quit(status=43)" in program
+    assert "library(bnlearn)" in program
     assert call["kwargs"].get("sandbox", True) is False
 
 
@@ -278,15 +286,17 @@ def test_execute_r_script_runs_under_rscript(tmp_path: Path, monkeypatch: Any) -
         "_check_r_bnlearn_status",
         lambda r="Rscript", timeout=30: FrameworkStatus("bnlearn", True),
     )
-    # The pre-exec gate's file-type policy denies the R lane; the operator
-    # override is the documented path for exercising the spawn itself.
-    monkeypatch.setenv("GNN_ALLOW_UNSAFE_EXEC", "1")
+    monkeypatch.delenv("GNN_ALLOW_UNSAFE_EXEC", raising=False)
+    script.write_text(
+        'library(bnlearn)\nnet <- model2network("[Rain][Wet|Rain]")\nprint(arcs(net))\n',
+        encoding="utf-8",
+    )
 
     record = execute_bnlearn_script(script, tmp_path / "exec", rscript_executable="myR")
 
     assert record["success"] is True
     assert record["language"] == "r"
-    assert spy.calls[0]["command"] == ["myR", str(script)]
+    assert spy.calls[0]["command"] == ["myR", "--vanilla", str(script)]
 
 
 def test_execute_unknown_language_skips_without_subprocess(tmp_path: Path) -> None:
@@ -321,7 +331,7 @@ def test_run_bnlearn_scripts_mixed_lanes(tmp_path: Path, monkeypatch: Any) -> No
         "_check_r_bnlearn_status",
         lambda r="Rscript", timeout=30: FrameworkStatus("bnlearn", True),
     )
-    monkeypatch.setenv("GNN_ALLOW_UNSAFE_EXEC", "1")
+    monkeypatch.delenv("GNN_ALLOW_UNSAFE_EXEC", raising=False)
 
     records = run_bnlearn_scripts(tmp_path, tmp_path / "exec")
 
@@ -329,7 +339,7 @@ def test_run_bnlearn_scripts_mixed_lanes(tmp_path: Path, monkeypatch: Any) -> No
     assert records[0]["skipped"] is True
     assert records[1]["script"] == str(r_script)
     assert records[1]["success"] is True
-    assert spy.calls[0]["command"] == ["Rscript", str(r_script)]
+    assert spy.calls[0]["command"] == ["Rscript", "--vanilla", str(r_script)]
     assert spy.calls[0]["kwargs"]["cwd"] == str(tmp_path / "exec" / "model_b")
 
 
@@ -565,3 +575,103 @@ def test_r_readiness_distinguishes_absence_failure_and_timeout(
     diagnosis = bnlearn_runner._check_r_bnlearn_status()
     assert diagnosis.available is False
     assert diagnosis.reason_code == reason_code
+
+
+@pytest.mark.parametrize(
+    "content",
+    [
+        "",
+        "# no statements\n",
+        "print(\n",
+        "library(bnlearn)\nprint(nodes(undeclared))\n",
+        "print(1 + 2)\n",
+        "print(1)\nunfinished\n",
+        "net <- model2network('[X]')\n",
+        "# " + "a" * 4096,
+        "# a\n" * 65537,
+    ],
+    ids=[
+        "empty",
+        "comments",
+        "incomplete",
+        "unknown-name",
+        "expression",
+        "trailing",
+        "missing-library",
+        "long-line",
+        "large-file",
+    ],
+)
+def test_r_profile_refuses_before_runtime_lookup(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, content: str
+) -> None:
+    def forbidden(*args: Any, **kwargs: Any) -> None:
+        pytest.fail("Refusal must precede runtime checks and subprocess dispatch")
+
+    monkeypatch.delenv("GNN_ALLOW_UNSAFE_EXEC", raising=False)
+    monkeypatch.setattr(bnlearn_runner, "_check_r_bnlearn_status", forbidden)
+    monkeypatch.setattr(bnlearn_runner, "run_subprocess_envelope", forbidden)
+    script = _write_render_script(tmp_path, "model", "model.r")
+    script.write_text(content, encoding="utf-8")
+    record = execute_bnlearn_script(script, tmp_path / "out")
+    assert record["success"] is False and record["skipped"] is False
+    assert record["error_type"] == "SecurityGateBlocked"
+
+
+def test_r_profile_qualified_network_and_missing_package(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    script = _write_render_script(tmp_path, "model", "model.r")
+    script.write_bytes(
+        b'net <- bnlearn::model2network("[X][Y][Z|X:Y]")\r\nprint(bnlearn::nodes(net))\r\n'
+    )
+    assert find_bnlearn_scripts(tmp_path) == [script]
+    spy = _EnvelopeSpy([_envelope(success=False, return_code=42)])
+    monkeypatch.setattr(bnlearn_runner.shutil, "which", lambda _: "/test/Rscript")
+    monkeypatch.setattr(bnlearn_runner, "run_subprocess_envelope", spy)
+    record = execute_bnlearn_script(script, tmp_path / "out")
+    assert record["skipped"] is True and record["reason_code"] == "missing_module"
+    assert len(spy.calls) == 1
+    assert spy.calls[0]["command"][1:3] == ["--vanilla", "-e"]
+
+
+def test_r_probe_broken_namespace_fails_without_launching_script(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """An installed but unloadable package is a failure, never a dependency skip."""
+    script = _write_render_script(tmp_path, "model", "model.R")
+    spy = _EnvelopeSpy([_envelope(success=False, return_code=43)])
+    monkeypatch.setattr(bnlearn_runner.shutil, "which", lambda _: "/test/Rscript")
+    monkeypatch.setattr(bnlearn_runner, "run_subprocess_envelope", spy)
+    record = execute_bnlearn_script(script, tmp_path / "out")
+    assert record["success"] is False and record["skipped"] is False
+    assert record["status"] == "failed" and record["reason_code"] == "probe_failed"
+    assert record["error_type"] == "FrameworkProbeFailure"
+    assert "namespace" in record["reason"] and record["install_hint"] is None
+    assert len(spy.calls) == 1
+    assert spy.calls[0]["command"][1:3] == ["--vanilla", "-e"]
+
+
+@pytest.mark.parametrize(
+    "receipt",
+    [
+        {},
+        _envelope(success=1),
+        _envelope(return_code=False),
+        _envelope(cleanup_verified=None),
+        _envelope(streams_drained=False),
+        _envelope(success=False, return_code=42, cleanup_verified=False),
+        _envelope(error_type="RuntimeError"),
+    ],
+)
+def test_r_profile_refuses_incomplete_readiness(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, receipt: dict[str, Any]
+) -> None:
+    script = _write_render_script(tmp_path, "model", "model.R")
+    monkeypatch.setattr(bnlearn_runner.shutil, "which", lambda _: "/test/Rscript")
+    spy = _EnvelopeSpy([receipt])
+    monkeypatch.setattr(bnlearn_runner, "run_subprocess_envelope", spy)
+    record = execute_bnlearn_script(script, tmp_path / "out")
+    assert record["success"] is False and record["skipped"] is False
+    assert record["status"] == "failed"
+    assert len(spy.calls) == 1

@@ -393,7 +393,8 @@ uv run --extra dev python -m pytest tests/mcp/ \
 
 ## Version History
 
-Module `__version__` is `3.2.0` (`__init__.py`), matching the unified pipeline version. No formal changelog is maintained in this file.
+[The MCP module](__init__.py) imports `gnn.__version__`. The package version is
+declared in [pyproject.toml](../../../pyproject.toml).
 
 ---
 

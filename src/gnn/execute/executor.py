@@ -13,6 +13,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Callable, Dict, List, Optional, Sequence, Union
 
+from gnn.frameworks import ALL_FRAMEWORKS
+
 if TYPE_CHECKING:
     from gnn.utils.runtime_safety.framework_availability import FrameworkStatus
 
@@ -20,7 +22,7 @@ from .preconditions import execution_precondition as _execution_precondition
 from .result_cache import ExecutionResultCache, cache_key_for_script
 from .security_gate import check_script_allowed
 from .subprocess_envelope import CancelToken, run_subprocess_envelope
-from .types import _EXECUTABLE_SUFFIXES, DEFAULT_RUNNER_TIMEOUT_SECONDS
+from .types import DEFAULT_RUNNER_TIMEOUT_SECONDS
 
 
 # Lazy runner registry: each backend's runner imports only when a spec is
@@ -295,6 +297,19 @@ def get_available_hardware(
     return ["cpu"]
 
 
+def _unrendered_pymdp(script: Path) -> Dict[str, Any]:
+    """Preserve the source-model skip without handing data to an interpreter."""
+    return {
+        "success": False,
+        "status": "skipped",
+        "skipped": True,
+        "error_type": "RenderedScriptRequired",
+        "stdout": f"Input {script.name} requires rendering before simulation.",
+        "stderr": "",
+        "return_code": -1,
+    }
+
+
 class GNNExecutor:
     """
     Main executor for GNN model simulations and scripts.
@@ -370,27 +385,40 @@ class GNNExecutor:
         start_time = time.monotonic()
         with script_execution_scope(invocation_timeout):
             try:
-                # SC-1: pre-execution security gate — same shared helper as the
-                # Step 12 processor path. GNNExecutor runs rendered scripts; the
-                # MCP tools (execute_gnn_model_mcp → execute_simulation_from_gnn)
-                # reach execution only through this dispatch, so one gate here
-                # covers every script GNNExecutor is about to run.
-                if Path(model_path).suffix.lower() in _EXECUTABLE_SUFFIXES:
-                    gate_verdict = check_script_allowed(Path(model_path))
-                elif (
-                    execution_type == "lean"
-                    and Path(model_path).suffix.lower() == ".md"
-                ):
-                    # Lean dispatch executes .md documents through the fep-lean
-                    # bridge (lean_runner.verify_document), so they are gate-
-                    # checked: the shared helper scans their fenced code blocks
-                    # with the same rendered-script verdict machinery.
-                    gate_verdict = check_script_allowed(Path(model_path))
-                else:
-                    # Model sources that this dispatch only parses as data (e.g.
-                    # .md under pymdp/jax) are not executed here; the scanner only
-                    # accepts executable scripts, so skip the gate.
-                    gate_verdict = {"ok": True, "overridden": False, "blocked": []}
+                if execution_type not in ALL_FRAMEWORKS:
+                    return {
+                        "success": False,
+                        "error": f"Unsupported execution type: {execution_type}",
+                        "execution_type": execution_type,
+                        "model_path": model_path,
+                    }
+                script = Path(model_path).absolute()
+                suffix = script.suffix.lower()
+                if execution_type == "pymdp" and suffix != ".py":
+                    # This path is a typed refusal, never a Python dispatch.
+                    return {
+                        **_unrendered_pymdp(script),
+                        "execution_type": execution_type,
+                        "model_path": model_path,
+                    }
+
+                # Select the scanner from the actual dispatch. In particular,
+                # Markdown is a document only for Lean, and a TOML config is
+                # data for the committed RxInfer program.
+                program = script
+                expected = ".py"
+                if execution_type in {"rxinfer", "activeinference_jl"}:
+                    expected = ".jl"
+                    if execution_type == "rxinfer" and suffix == ".toml":
+                        program = (
+                            Path(__file__).parent / "rxinfer" / "rxinfer_runner.jl"
+                        )
+                elif execution_type == "lean":
+                    # Both document forms are inputs to verify-document.
+                    expected = ".lean" if suffix == ".lean" else ".md"
+                elif execution_type == "bnlearn" and suffix == ".r":
+                    expected = ".r"
+                gate_verdict = check_script_allowed(program, expected_suffix=expected)
                 if gate_verdict["overridden"]:
                     logger.warning(
                         "GNN_ALLOW_UNSAFE_EXEC set: pre-execution security gate "
@@ -412,21 +440,34 @@ class GNNExecutor:
                         "model_path": model_path,
                     }
 
+                dispatch_path = str(script)
                 if execution_type == "pymdp":
                     result = self._execute_pymdp_script(
-                        model_path, options, timeout=timeout, cancel_token=cancel_token
+                        dispatch_path,
+                        options,
+                        timeout=timeout,
+                        cancel_token=cancel_token,
                     )
                 elif execution_type == "rxinfer":
                     result = self._execute_rxinfer_config(
-                        model_path, options, timeout=timeout, cancel_token=cancel_token
+                        dispatch_path,
+                        options,
+                        timeout=timeout,
+                        cancel_token=cancel_token,
                     )
                 elif execution_type == "discopy":
                     result = self._execute_discopy_diagram(
-                        model_path, options, timeout=timeout, cancel_token=cancel_token
+                        dispatch_path,
+                        options,
+                        timeout=timeout,
+                        cancel_token=cancel_token,
                     )
                 elif execution_type == "jax":
                     result = self._execute_jax_script(
-                        model_path, options, timeout=timeout, cancel_token=cancel_token
+                        dispatch_path,
+                        options,
+                        timeout=timeout,
+                        cancel_token=cancel_token,
                     )
                 elif execution_type == "lean":
                     # Cancellable GNN-side: the token rides into the fep-lean
@@ -435,37 +476,58 @@ class GNNExecutor:
                     # has no in-process cooperative protocol yet — that is the
                     # held fep-side substance.
                     result = self._execute_lean_verification(
-                        model_path, options, timeout=timeout, cancel_token=cancel_token
+                        dispatch_path,
+                        options,
+                        timeout=timeout,
+                        cancel_token=cancel_token,
                     )
                 elif execution_type == "activeinference_jl":
                     result = self._execute_activeinference_script(
-                        model_path, options, timeout=timeout, cancel_token=cancel_token
+                        dispatch_path,
+                        options,
+                        timeout=timeout,
+                        cancel_token=cancel_token,
                     )
                 elif execution_type == "numpyro":
                     result = self._execute_numpyro_script(
-                        model_path, options, timeout=timeout, cancel_token=cancel_token
+                        dispatch_path,
+                        options,
+                        timeout=timeout,
+                        cancel_token=cancel_token,
                     )
                 elif execution_type == "pytorch":
                     result = self._execute_pytorch_script(
-                        model_path, options, timeout=timeout, cancel_token=cancel_token
+                        dispatch_path,
+                        options,
+                        timeout=timeout,
+                        cancel_token=cancel_token,
                     )
                 elif execution_type == "ngclearn":
                     result = self._execute_ngclearn_script(
-                        model_path, options, timeout=timeout, cancel_token=cancel_token
+                        dispatch_path,
+                        options,
+                        timeout=timeout,
+                        cancel_token=cancel_token,
                     )
                 elif execution_type == "stan":
                     result = self._execute_stan_script(
-                        model_path, options, timeout=timeout, cancel_token=cancel_token
+                        dispatch_path,
+                        options,
+                        timeout=timeout,
+                        cancel_token=cancel_token,
                     )
                 elif execution_type == "bnlearn":
                     result = self._execute_bnlearn_script(
-                        model_path, options, timeout=timeout, cancel_token=cancel_token
+                        dispatch_path,
+                        options,
+                        timeout=timeout,
+                        cancel_token=cancel_token,
                     )
                 elif execution_type == "thrml":
                     from .thrml.thrml_runner import execute_thrml_script
 
                     result = execute_thrml_script(
-                        model_path,
+                        dispatch_path,
                         output_dir=(options or {}).get("output_dir"),
                         timeout=timeout if timeout is not None else 300,
                         cancel_token=cancel_token,
@@ -486,11 +548,12 @@ class GNNExecutor:
                         result = readiness_error
                     else:
                         output = Path(
-                            (options or {}).get("output_dir") or Path(model_path).parent
+                            (options or {}).get("output_dir")
+                            or Path(dispatch_path).parent
                         ).resolve()
                         output.mkdir(parents=True, exist_ok=True)
                         result = run_subprocess_envelope(
-                            [sys.executable, str(Path(model_path).resolve())],
+                            [sys.executable, str(Path(dispatch_path).resolve())],
                             env={"CPOMDP_OUTPUT_DIR": str(output)},
                             cwd=str(output),
                             timeout=local_timeout,
@@ -725,16 +788,8 @@ class GNNExecutor:
         if precondition is not None:
             return precondition
         script = Path(script_path)
-        if script.suffix.lower() not in {".py"}:
-            return {
-                "success": False,
-                "status": "skipped",
-                "skipped": True,
-                "error_type": "RenderedScriptRequired",
-                "stdout": f"Input {script.name} requires rendering before simulation.",
-                "stderr": "",
-                "return_code": -1,
-            }
+        if script.suffix.lower() != ".py":
+            return _unrendered_pymdp(script)
         cache_key, cached = self._dispatch_cache_lookup(sys.executable, script_path)
         if cached is not None:
             cached["cache_hit"] = True

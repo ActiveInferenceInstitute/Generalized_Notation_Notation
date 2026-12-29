@@ -18,7 +18,7 @@ from gnn.execute.rxinfer.rxinfer_runner import execute_rxinfer_script
 
 
 @pytest.fixture()
-def script_file(tmp_path: Path) -> Path:
+def script_file(tmp_path: Path, julia_parse_success: None) -> Path:
     script = tmp_path / "model_a_rxinfer.jl"
     script.write_text('println("RxInfer simulation complete")\n')
     return script

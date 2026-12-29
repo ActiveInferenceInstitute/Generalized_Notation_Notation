@@ -12,6 +12,7 @@ import logging
 import os
 import re
 import shutil
+import threading
 import time
 import uuid
 from datetime import datetime
@@ -46,6 +47,62 @@ RUNS_STORE: Dict[str, dict[str, Any]] = {}
 
 # States a run record reaches and never leaves.
 _TERMINAL_RUN_STATES = frozenset({"completed", "failed", "cancelled"})
+# DELETE runs in a worker thread. Protect admission, cancellation and record
+# ownership together, without holding the lock over waits or filesystem I/O.
+_RUN_STORE_LOCK = threading.Lock()
+
+
+def _outputs_overlap(first: dict[str, Any], second: dict[str, Any]) -> bool:
+    """Compare the workspace-normalized output trees of two submissions."""
+    left = (first.get("request") or {}).get("output_dir")
+    right = (second.get("request") or {}).get("output_dir")
+    if not left or not right:
+        return False
+    return Path(left).is_relative_to(right) or Path(right).is_relative_to(left)
+
+
+def enqueue_run(
+    store: Dict[str, dict[str, Any]], run_hash: str, entry: dict[str, Any]
+) -> dict[str, Any]:
+    """Admit a new record or return its active duplicate atomically."""
+    with _RUN_STORE_LOCK:
+        for key, other in store.items():
+            if other.get("_deleting") and (
+                key == run_hash or _outputs_overlap(entry, other)
+            ):
+                raise RuntimeError("Run or output directory is being deleted")
+        existing = store.get(run_hash)
+        if existing is not None and existing["status"] in {"queued", "running"}:
+            return existing
+        store[run_hash] = entry
+        return entry
+
+
+def _cancel_before_launch(entry: dict[str, Any], reason: str) -> None:
+    """Finish a queued run and leave an event for any connected stream."""
+    timestamp = datetime.now().isoformat()
+    entry["process_started"] = False
+    entry["completed_at"] = timestamp
+    entry["duration_seconds"] = 0.0
+    entry.setdefault("events", []).append(
+        {"type": "run_cancelled", "reason": reason, "timestamp": timestamp}
+    )
+    entry["status"] = "cancelled"
+
+
+def start_queued_run(entry: dict[str, Any]) -> bool:
+    """Claim the queued record once, unless a cancellation has already won."""
+    with _RUN_STORE_LOCK:
+        if entry["status"] != "queued":
+            return False
+        token = entry.get("cancel_token")
+        if token is not None and token.cancelled:
+            _cancel_before_launch(entry, token.reason or "cancelled before launch")
+            return False
+        # A worker can fail between claiming a record and spawning its child.
+        entry["process_started"] = False
+        entry["status"] = "running"
+        return True
 
 
 class RunNotFoundError(Exception):
@@ -253,34 +310,41 @@ def delete_run(
     running runs — cancels through the record's CancelToken and waits for
     the executor to reach a terminal state (a queued run skips the wait:
     its background task may not have started, and the executor tolerates a
-    vanished record). Artifacts are removed afterwards, the repository
-    output tree excepted, and the record is popped from the store.
+    vanished record). Reserve the record and output through cleanup. A run
+    cancelled before launch cannot own the contents of its output directory.
 
     Raises:
         RunNotFoundError: No record matches the hash or prefix.
         RunAmbiguousError: The prefix matches several records.
-        RuntimeError: A cancelled run did not reach a terminal state within
-            ``wait_timeout``; the record is left in place with its current
-            status.
+        RuntimeError: A deletion is already underway, the wait timed out,
+            or process cleanup could not be verified.
     """
     store = RUNS_STORE if runs_store is None else runs_store
-    if run_hash in store:
-        key = run_hash
-    else:
-        matches = [known for known in store if known.startswith(run_hash)]
-        if len(matches) > 1:
-            raise RunAmbiguousError(f"Run hash prefix is ambiguous: {run_hash}")
-        if not matches:
-            raise RunNotFoundError(f"Run not found: {run_hash}")
-        key = matches[0]
-
-    entry = store[key]
     cancelled = False
-    if entry["status"] in ("queued", "running"):
-        token = entry.get("cancel_token")
-        if token is not None:
-            token.cancel(reason="run deleted")
-            cancelled = True
+    with _RUN_STORE_LOCK:
+        if run_hash in store:
+            key = run_hash
+        else:
+            matches = [known for known in store if known.startswith(run_hash)]
+            if len(matches) > 1:
+                raise RunAmbiguousError(f"Run hash prefix is ambiguous: {run_hash}")
+            if not matches:
+                raise RunNotFoundError(f"Run not found: {run_hash}")
+            key = matches[0]
+
+        entry = store[key]
+        if entry.get("_deleting"):
+            raise RuntimeError(f"Run {key} is already being deleted")
+        if entry["status"] in ("queued", "running"):
+            token = entry.get("cancel_token")
+            if token is not None:
+                token.cancel(reason="run deleted")
+                cancelled = True
+            if entry["status"] == "queued":
+                _cancel_before_launch(entry, "run deleted")
+                cancelled = True
+        entry["_deleting"] = True
+    try:
         if entry["status"] == "running":
             deadline = time.monotonic() + wait_timeout
             while entry["status"] not in _TERMINAL_RUN_STATES:
@@ -292,17 +356,36 @@ def delete_run(
                     )
                 time.sleep(min(poll_interval, remaining))
 
-    artifacts_removed: Optional[bool] = None
-    artifacts_note = ""
-    cleanup = entry.get("process_cleanup") or {}
-    if cleanup.get("cleanup_verified") is False:
-        raise RuntimeError(
-            f"Run {key} cleanup could not be verified; record and artifacts retained"
-        )
-    if remove_artifacts:
-        artifacts_removed, artifacts_note = _remove_run_artifacts(entry)
+        artifacts_removed: Optional[bool] = None
+        artifacts_note = ""
+        cleanup = entry.get("process_cleanup") or {}
+        if cleanup.get("cleanup_verified") is False:
+            raise RuntimeError(
+                f"Run {key} cleanup could not be verified; record and artifacts retained"
+            )
+        if remove_artifacts:
+            with _RUN_STORE_LOCK:
+                if store.get(key) is not entry:
+                    raise RunNotFoundError(f"Run no longer owns record: {key}")
+                shared = any(
+                    other_key != key and _outputs_overlap(entry, other)
+                    for other_key, other in store.items()
+                )
+            if entry.get("process_started") is False:
+                artifacts_removed = False
+                artifacts_note = "run ended before launch; output retained"
+            elif shared:
+                artifacts_removed = False
+                artifacts_note = "output shared with another run retained"
+            else:
+                artifacts_removed, artifacts_note = _remove_run_artifacts(entry)
 
-    store.pop(key, None)
+        with _RUN_STORE_LOCK:
+            if store.get(key) is entry:
+                del store[key]
+    finally:
+        with _RUN_STORE_LOCK:
+            entry.pop("_deleting", None)
     return {
         "deleted": key,
         "existed": True,

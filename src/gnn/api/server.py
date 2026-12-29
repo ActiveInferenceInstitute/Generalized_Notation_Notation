@@ -8,7 +8,7 @@ Optional API-key authentication is available through ``GNN_API_KEY``.
 Run with:
     python -m gnn.api.server
     # or:
-    uvicorn gnn.api.server:app --host 127.0.0.1 --port 8000 --reload
+    uvicorn gnn.api.server:app --no-proxy-headers --host 127.0.0.1 --port 8000 --reload
 """
 
 import logging
@@ -20,7 +20,6 @@ logger = logging.getLogger(__name__)
 try:
     import uvicorn
     from fastapi import BackgroundTasks, FastAPI, HTTPException, Query
-    from fastapi.middleware.cors import CORSMiddleware
 except ImportError as e:
     raise ImportError(
         "FastAPI and uvicorn are required for the GNN API server. "
@@ -29,7 +28,7 @@ except ImportError as e:
 
 from gnn.api import DEFAULT_API_HOST, DEFAULT_API_PORT, MODULE_VERSION
 from gnn.api import processor as job_mgr
-from gnn.api.auth import api_key_middleware, require_secure_bind
+from gnn.api.auth import install_access_middleware, require_secure_bind
 from gnn.api.models import (
     HealthResponse,
     JobResponse,
@@ -46,7 +45,6 @@ from gnn.api.path_utils import (
     resolve_repo_path,
     resolve_request_paths,
 )
-from gnn.api.rate_limit import rate_limit_middleware
 from gnn.api.responses import APIEnvelope, install_exception_handlers, success_envelope
 
 #: Module-scope ASGI instance (e.g. ``uvicorn gnn.api.server:app``). Built once from
@@ -74,22 +72,7 @@ def create_app() -> FastAPI:
         redoc_url="/redoc",
     )
 
-    # CORS for local browser access
-    _app.add_middleware(
-        CORSMiddleware,
-        allow_origins=["http://localhost:*", "http://127.0.0.1:*"],
-        allow_credentials=False,
-        allow_methods=["*"],
-        allow_headers=["*"],
-    )
-
-    # Optional API-key auth: active only when GNN_API_KEY is set (see api/auth.py).
-    _app.middleware("http")(api_key_middleware)
-
-    # Per-client rate limiting: active unless GNN_RATE_LIMIT=0 (see api/rate_limit.py).
-    # Registered after auth so it runs outermost, protecting the API even when
-    # authentication is disabled (e.g. localhost research use).
-    _app.middleware("http")(rate_limit_middleware)
+    install_access_middleware(_app)
     install_exception_handlers(_app)
     # CLI-parity surface: identical routes on both FastAPI factories.
     register_parity_routes(_app)
@@ -312,7 +295,12 @@ def run_server(
             host,
         )
     uvicorn.run(
-        "gnn.api.server:app", host=host, port=port, reload=reload, log_level="info"
+        "gnn.api.server:app",
+        host=host,
+        port=port,
+        reload=reload,
+        log_level="info",
+        proxy_headers=False,
     )
 
 

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import importlib.util
+import json
 import os
 import subprocess
 import sys
@@ -266,3 +267,163 @@ def test_run_view_carries_tables(tmp_path: Path) -> None:
     }
     with pytest.raises(ValueError, match="different tables"):
         tables(first, other)
+
+
+def test_parse_cli_resolves_tables_and_reports_parameter_errors(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    from gnn import cli
+
+    monkeypatch.chdir(tmp_path)
+    model = generator.write_gnn_file_with_tables(tmp_path / "model", 4, 5)
+    table = model.parent / "tables/B_N4.npy"
+    argv = ["parse", str(model), "--json"]
+    assert cli.main(argv) == cli.EXIT_SUCCESS
+    payload = json.loads(capsys.readouterr().out)["data"]
+    assert payload["errors"] == []
+    assert payload["pomdp"]["num_actions"] == 4
+    assert payload["pomdp"]["B_matrix"] == np.load(table, allow_pickle=False).tolist()
+
+    write_matrix_file(np.zeros((4, 4, 4)), table)
+    assert cli.main(argv) == cli.EXIT_WARNING
+    envelope = json.loads(capsys.readouterr().out)
+    assert envelope["status"] == "warning"
+    assert "pomdp" not in envelope["data"]
+    (error,) = envelope["data"]["errors"]
+    assert error["code"] == "GNN-E006" and error["file"] == str(model)
+    assert "SHA-256" in error["message"] and error["line"] > 0
+
+
+@pytest.mark.parametrize("framework", ["jax", "pymdp"])
+def test_render_cli_keeps_input_and_publishes_relocatable_tables(
+    framework: str,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    from gnn import cli
+    from gnn.render.jax import jax_model_generator
+
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(matrix_file, "EMBED_MAX_ELEMENTS", 32)
+    monkeypatch.setattr(jax_model_generator, "EMBED_MAX_ELEMENTS", 32)
+    model = generator.write_gnn_file_with_tables(tmp_path / "models", 4, 5)
+    (model.parent / "other.md").write_text("Unselected model", encoding="utf-8")
+    write_matrix_file(np.ones(2), model.parent / "extra.npy")
+    output = tmp_path / "export" / "renamed.py"
+    argv = ["render", str(model), "-f", framework, "-o", str(output)]
+    assert cli.main([*argv, "--json"]) == cli.EXIT_SUCCESS
+    result = json.loads(capsys.readouterr().out)["data"]
+    view = Path(result["render_dir"]) / "input"
+    assert (view / model.name).read_bytes() == model.read_bytes()
+    assert not (view / "other.md").exists()
+    assert not (view / "extra.npy").exists()
+    for table in (model.parent / "tables").glob("*.npy"):
+        assert (view / "tables" / table.name).read_bytes() == table.read_bytes()
+    script = output.read_text(encoding="utf-8")
+    tables = list(output.parent.glob("*.npy"))
+    assert tables
+    for table in tables:
+        assert table.name in script
+        assert hashlib.sha256(table.read_bytes()).hexdigest() in script
+        assert (
+            table.read_bytes()
+            == (Path(result["artifact"]).parent / table.name).read_bytes()
+        )
+    # A plain re-export can share identical tables without retaining scratch.
+    before = set(output.parent.iterdir())
+    assert cli.main(argv) == cli.EXIT_SUCCESS
+    assert set(output.parent.iterdir()) == before
+    assert not list(output.parent.glob("gnn-render-*"))
+
+    tables[0].write_bytes(b"caller-owned table")
+    output.write_bytes(b"prior script")
+    assert cli.main(argv) == cli.EXIT_ERROR
+    assert output.read_bytes() == b"prior script"
+    assert tables[0].read_bytes() == b"caller-owned table"
+    assert set(output.parent.iterdir()) == before
+
+
+@pytest.mark.parametrize("relative", ["missing.npy", "../outside.npy"])
+def test_render_cli_refuses_invalid_tables_before_publication(
+    tmp_path: Path, relative: str, capsys: pytest.CaptureFixture[str]
+) -> None:
+    from gnn import cli
+
+    model = generator.write_gnn_file_with_tables(tmp_path / "model", 4, 5)
+    (tmp_path / "outside.npy").write_bytes(
+        (model.parent / "tables/B_N4.npy").read_bytes()
+    )
+    text = model.read_text(encoding="utf-8").replace("tables/B_N4.npy", relative)
+    model.write_text(text, encoding="utf-8")
+    target = tmp_path / "export" / "out.py"
+    assert (
+        cli.main(["render", str(model), "-f", "jax", "-o", str(target), "--json"])
+        == cli.EXIT_ERROR
+    )
+    error = json.loads(capsys.readouterr().out)["error"]
+    assert error["code"] == "render_error" and relative in error["message"]
+    assert not list(target.parent.iterdir())
+
+
+@pytest.mark.parametrize("destination", ["source", "table", "hardlink", "symlink"])
+def test_render_cli_preserves_model_inputs(
+    tmp_path: Path, destination: str, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """The exported script cannot replace the source or a referenced table."""
+    from gnn import cli
+
+    model = generator.write_gnn_file_with_tables(tmp_path / "model", 4, 5)
+    table = model.parent / "tables/B_N4.npy"
+    target = model if destination == "source" else table
+    if destination == "hardlink":
+        target = tmp_path / "other.py"
+        target.hardlink_to(table)
+    elif destination == "symlink":
+        target = tmp_path / "other.py"
+        target.symlink_to(model)
+    originals = {path: path.read_bytes() for path in (model, table, target)}
+    before = set(tmp_path.rglob("*"))
+
+    argv = ["render", str(model), "-f", "pymdp", "-o", str(target), "--json"]
+    assert cli.main(argv) == cli.EXIT_ERROR
+    error = json.loads(capsys.readouterr().out)["error"]
+    assert error["code"] == "render_error" and "model input" in error["message"]
+    assert set(tmp_path.rglob("*")) == before
+    for path, original in originals.items():
+        assert path.read_bytes() == original
+    if destination == "symlink":
+        assert target.is_symlink()
+    if destination == "hardlink":
+        assert target.samefile(table)
+
+
+@pytest.mark.parametrize("problem", ["malformed", "nonfinite", "shape"])
+def test_render_cli_rejects_invalid_optional_table(
+    tmp_path: Path, problem: str, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """A matched digest must not allow PyMDP to silently discard a declared E."""
+    from gnn import cli
+
+    model = generator.write_gnn_file_with_tables(tmp_path / "model", 4, 5)
+    table = model.parent / "tables/E.npy"
+    if problem == "malformed":
+        table.write_bytes(b"not a numpy array")
+    elif problem == "nonfinite":
+        write_matrix_file([0.25, 0.25, np.nan, 0.25], table)
+    else:
+        write_matrix_file([0.5, 0.5], table)
+    digest = hashlib.sha256(table.read_bytes()).hexdigest()
+    source = model.read_text(encoding="utf-8")
+    source = source.replace("## StateSpaceBlock", "## StateSpaceBlock\nE[4,type=float]")
+    source = source.replace(
+        "## Equations", f'E=@file("tables/E.npy", sha256="{digest}")\n\n## Equations'
+    )
+    model.write_text(source, encoding="utf-8")
+    output = tmp_path / "export" / "out.py"
+    argv = ["render", str(model), "-f", "pymdp", "-o", str(output), "--json"]
+    assert cli.main(argv) == cli.EXIT_ERROR
+    error = json.loads(capsys.readouterr().out)["error"]
+    assert error["code"] == "render_error"
+    assert "GNN-E006" in error["message"] and "tables/E.npy" in error["message"]
+    assert not list(output.parent.iterdir())

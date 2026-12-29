@@ -18,8 +18,8 @@ import logging
 import os
 import threading
 import time
+from collections import OrderedDict
 from collections.abc import Awaitable, Callable
-from typing import Dict, List
 
 try:
     from fastapi import Request
@@ -37,14 +37,20 @@ ENV_RATE_LIMIT = "GNN_RATE_LIMIT"
 DEFAULT_RATE_LIMIT = 60
 RATE_LIMIT_WINDOW_SECONDS = 60.0
 _RATE_LIMIT_LOCK = threading.Lock()
-_RATE_LIMIT_STATE: Dict[str, List[float]] = {}
+# Last accepted request order makes expiry amortized O(1). At capacity
+# refuse new peers until a window expires rather than resetting a live quota.
+_MAX_CLIENTS = 4096
+_RATE_LIMIT_STATE: OrderedDict[str, list[float]] = OrderedDict()
 
 
 def get_rate_limit() -> int:
     """Return the configured per-client rate limit, or 0 when disabled."""
     raw_value = os.environ.get(ENV_RATE_LIMIT, str(DEFAULT_RATE_LIMIT))
     try:
-        return max(0, int(raw_value))
+        value = int(raw_value)
+        if value < 0:
+            raise ValueError("negative rate limit")
+        return value
     except ValueError:
         logger.warning(
             "Invalid %s=%r; falling back to default %d",
@@ -60,33 +66,33 @@ def is_rate_limited(client_id: str, *, now: float | None = None) -> bool:
     limit = get_rate_limit()
     if limit <= 0:
         return False
-    timestamp = time.time() if now is None else now
-    cutoff = timestamp - RATE_LIMIT_WINDOW_SECONDS
     with _RATE_LIMIT_LOCK:
+        timestamp = time.monotonic() if now is None else now
+        cutoff = timestamp - RATE_LIMIT_WINDOW_SECONDS
+        while (
+            _RATE_LIMIT_STATE and next(iter(_RATE_LIMIT_STATE.values()))[-1] <= cutoff
+        ):
+            _RATE_LIMIT_STATE.popitem(last=False)
+        if (
+            client_id not in _RATE_LIMIT_STATE
+            and len(_RATE_LIMIT_STATE) >= _MAX_CLIENTS
+        ):
+            return True
         recent = [
             seen_at
             for seen_at in _RATE_LIMIT_STATE.get(client_id, [])
-            if seen_at >= cutoff
+            if seen_at > cutoff
         ]
         if len(recent) >= limit:
-            _RATE_LIMIT_STATE[client_id] = recent
             return True
         recent.append(timestamp)
         _RATE_LIMIT_STATE[client_id] = recent
+        _RATE_LIMIT_STATE.move_to_end(client_id)
     return False
 
 
 def get_client_id(request: Request) -> str:
-    """Resolve the per-client identity for rate limiting.
-
-    Prefers the first (leftmost) address in ``X-Forwarded-For`` when present,
-    falling back to the direct peer address (``request.client.host``).
-    """
-    forwarded = request.headers.get("x-forwarded-for")
-    if forwarded:
-        first = forwarded.split(",")[0].strip()
-        if first:
-            return first
+    """Use only the ASGI peer. Bundled launchers disable proxy rewriting."""
     client = request.client
     if client is not None and client.host:
         return client.host
