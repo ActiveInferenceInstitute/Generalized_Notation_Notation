@@ -92,7 +92,7 @@ graph TD
 
 The executor checks that each program matches its interpreter before
 dispatch. Python targets take `.py`, Julia targets take `.jl`, and the Lean bridge
-verifies `.md` and legacy `.lean` documents with checked code fences.
+verifies `.md` and `.lean` documents with checked code fences.
 A PyMDP source model still needs rendering. An RxInfer `.toml` configuration passes as data to the checked
 Julia runner. The default gate requires a completed scan. An inconclusive
 Julia parse cannot authorize execution. See the

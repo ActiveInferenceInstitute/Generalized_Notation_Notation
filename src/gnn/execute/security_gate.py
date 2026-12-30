@@ -12,11 +12,11 @@ call sites share identical semantics:
 - Default: scan via ``gnn.security.processor.scan_script_for_execution`` and
   block on any finding at or above the configured severity.
 - ``GNN_ALLOW_UNSAFE_EXEC=1``: explicit operator opt-out, honored at every
-  legacy script call site. Language admission and the bounded R policy remain mandatory.
+  supported script call site. Language admission and the bounded R policy remain mandatory.
 - Import failure of the security module: hard-block (fail closed), never
   silently skip. A missing scanner must not become a silent bypass.
 Lean dispatch (``GNNExecutor`` → ``execute_gnn_model(..., "lean")``) executes
-``.md`` and legacy ``.lean`` documents through the fep-lean bridge. Its
+``.md`` and ``.lean`` documents through the fep-lean bridge. Its
 document inputs are checked for fenced ``python``/``julia`` blocks using the
 same rendered-script verdict machinery. Prose and GNN-notation fences are data.
 """

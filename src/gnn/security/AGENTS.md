@@ -99,7 +99,7 @@ use the [bounded R profile](../execute/bnlearn/README.md#direct-r-scripts).
 An execution verdict must confirm the selected program type. An unavailable
 or inconclusive Julia parse yields a blocking finding alongside any textual
 diagnostics. Both `execute.processor.execute_single_script` and
-`GNNExecutor` use the shared gate. The legacy operator override cannot waive
+`GNNExecutor` use the shared gate. The operator override cannot waive
 a language mismatch or the direct R policy.
 
 ### Errors

@@ -72,7 +72,7 @@ alongside any advisory diagnostics.
 The [direct bnlearn R profile](../execute/bnlearn/README.md#direct-r-scripts)
 uses whole-statement validation before any runtime probe. An unsupported
 statement is a high-severity finding. Neither a mismatched language nor a
-rejected R statement is eligible for the legacy override.
+rejected R statement is eligible for the operator override.
 
 
 ### Exports (`from security import ...`)
