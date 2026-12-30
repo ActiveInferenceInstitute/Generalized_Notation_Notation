@@ -266,3 +266,62 @@ def test_run_view_carries_tables(tmp_path: Path) -> None:
     }
     with pytest.raises(ValueError, match="different tables"):
         tables(first, other)
+
+
+def test_cli_render_stages_sibling_matrix_files(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    import json
+
+    from gnn.cli import main as cli_main
+
+    model_dir = tmp_path / "model"
+    model_path = generator.write_gnn_file_with_tables(model_dir, 4, 5)
+    out_file = tmp_path / "out" / "rendered_jax.py"
+
+    rc = cli_main(
+        [
+            "render",
+            str(model_path),
+            "-f",
+            "jax",
+            "-o",
+            str(out_file),
+            "--json",
+        ]
+    )
+    captured = capsys.readouterr()
+    assert rc == 0, captured.out + captured.err
+    payload = json.loads(captured.out)
+    assert payload["status"] == "success"
+    assert out_file.is_file()
+
+
+def test_cli_render_refuses_escaping_matrix_file_symlink(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    from gnn.cli import main as cli_main
+
+    model_dir = tmp_path / "model"
+    model_path = generator.write_gnn_file_with_tables(model_dir, 4, 5)
+    table_path = model_dir / "tables" / "B_N4.npy"
+    outside = tmp_path / "outside_B.npy"
+    outside.write_bytes(table_path.read_bytes())
+    table_path.unlink()
+    table_path.symlink_to(outside)
+
+    out_file = tmp_path / "out" / "rendered_jax.py"
+    rc = cli_main(
+        [
+            "render",
+            str(model_path),
+            "-f",
+            "jax",
+            "-o",
+            str(out_file),
+            "--json",
+        ]
+    )
+    capsys.readouterr()
+    assert rc != 0
+    assert not out_file.exists()

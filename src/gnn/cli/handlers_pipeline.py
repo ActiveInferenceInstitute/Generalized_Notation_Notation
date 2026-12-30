@@ -362,11 +362,15 @@ def _cmd_render(args: argparse.Namespace) -> int:
         raise ValueError("--options requires a JSON object")
     options = validate_render_options(framework, options)
     source = args.file.read_bytes()
-    source.decode("utf-8")
+    source_text = source.decode("utf-8")
     from gnn.render import (
         find_render_artifact,
         process_render,
         render_processing_succeeded,
+    )
+    from gnn.utils.runtime_safety.matrix_file import (
+        MATRIX_FILE_MAX_ELEMENTS,
+        find_matrix_files,
     )
 
     render_parent = (
@@ -379,6 +383,18 @@ def _cmd_render(args: argparse.Namespace) -> int:
     input_dir = render_dir / "input"
     input_dir.mkdir()
     (input_dir / args.file.name).write_bytes(source)
+    input_root = input_dir.resolve()
+    max_table_bytes = MATRIX_FILE_MAX_ELEMENTS * 8 + 64 * 1024
+    for rel_name, table_path in find_matrix_files(
+        source_text, args.file.parent
+    ).items():
+        if table_path.stat().st_size > max_table_bytes:
+            continue
+        destination = (input_dir / rel_name).resolve()
+        if not destination.is_relative_to(input_root):
+            continue
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(table_path, destination)
     ok = process_render(
         target_dir=input_dir,
         output_dir=render_dir,
