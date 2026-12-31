@@ -217,32 +217,19 @@ NEWLY_RESOLVED_AT_8AE7CD4 = {
 }
 
 
-def test_pr19_labels_resolve_to_their_published_terms() -> None:
+def test_published_bridge_labels_resolve_to_their_terms() -> None:
     index, error = pinned_declared_index()
     assert error is None
     bridge = load_ontology_bridge()
-    for label, (identifier, term) in NEWLY_RESOLVED_AT_AD808B12.items():
-        entry = bridge["declared"][label]
-        assert entry["status"] == DECLARED_STATUS_RESOLVED
-        assert (entry["id"], entry["ontologyTerm"]) == (identifier, term)
-        assert bridge["terms"][term]["id"] == identifier
-        resolution = resolve_declared_label(label, index)
-        assert resolution.status == DECLARED_STATUS_RESOLVED
-        assert resolution.identifier == identifier
-
-
-def test_8ae7cd4_labels_resolve_to_their_published_terms() -> None:
-    index, error = pinned_declared_index()
-    assert error is None
-    bridge = load_ontology_bridge()
-    for label, (identifier, term) in NEWLY_RESOLVED_AT_8AE7CD4.items():
-        entry = bridge["declared"][label]
-        assert entry["status"] == DECLARED_STATUS_RESOLVED
-        assert (entry["id"], entry["ontologyTerm"]) == (identifier, term)
-        assert bridge["terms"][term]["id"] == identifier
-        resolution = resolve_declared_label(label, index)
-        assert resolution.status == DECLARED_STATUS_RESOLVED
-        assert resolution.identifier == identifier
+    for label_set in (NEWLY_RESOLVED_AT_AD808B12, NEWLY_RESOLVED_AT_8AE7CD4):
+        for label, (identifier, term) in label_set.items():
+            entry = bridge["declared"][label]
+            assert entry["status"] == DECLARED_STATUS_RESOLVED
+            assert (entry["id"], entry["ontologyTerm"]) == (identifier, term)
+            assert bridge["terms"][term]["id"] == identifier
+            resolution = resolve_declared_label(label, index)
+            assert resolution.status == DECLARED_STATUS_RESOLVED
+            assert resolution.identifier == identifier
 
 
 def test_validation_output_never_carries_obo_identifiers() -> None:
