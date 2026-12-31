@@ -58,8 +58,8 @@ def test_pinned_copy_verifies_against_its_pin() -> None:
     counts = summary["bridge"]["counts"]
     assert counts["declaredLabels"] == 64
     assert counts["terms"] == 429
-    assert counts["resolvedDeclaredLabels"] == 15
-    assert counts["unresolvedDeclaredLabels"] == 49
+    assert counts["resolvedDeclaredLabels"] == 17
+    assert counts["unresolvedDeclaredLabels"] == 47
 
 
 def test_pin_records_the_embedded_source_and_export_digests() -> None:
@@ -122,7 +122,7 @@ def test_resolution_rule_covers_all_declared_outcomes() -> None:
     assert resolved.ontology_term == "Action"
     assert resolved.reason == ""
 
-    unresolved = resolve_declared_label("LikelihoodMatrix", declared)
+    unresolved = resolve_declared_label("LogPreferenceVector", declared)
     assert unresolved.status == DECLARED_STATUS_UNRESOLVED
     assert unresolved.identifier is None
     assert unresolved.reason == "not in ontology release v5"
@@ -157,7 +157,7 @@ def test_validate_annotations_resolves_declared_labels() -> None:
         [
             "s=HiddenState",
             "o=Observation",
-            "A=LikelihoodMatrix",
+            "A=LogPreferenceVector",
             "u=UnknownLabel",
         ]
     )
@@ -168,7 +168,7 @@ def test_validate_annotations_resolves_declared_labels() -> None:
     assert resolved["ontology_term"] == "Hidden State"
 
     unresolved = result["matched_terms"]["A"]
-    assert unresolved["term_name"] == "LikelihoodMatrix"
+    assert unresolved["term_name"] == "LogPreferenceVector"
     assert unresolved["ontology_id"] is None
     assert unresolved["ontology_status"] == DECLARED_STATUS_UNRESOLVED
     assert unresolved["ontology_reason"] == "not in ontology release v5"
@@ -186,14 +186,14 @@ NEWLY_RESOLVED_AT_AD808B12 = {
 }
 
 
-def test_all_fifteen_resolved_labels_map_to_term_ids() -> None:
+def test_all_seventeen_resolved_labels_map_to_term_ids() -> None:
     bridge = load_ontology_bridge()
     resolved_labels = sorted(
         label
         for label, entry in bridge["declared"].items()
         if entry["status"] == DECLARED_STATUS_RESOLVED
     )
-    assert len(resolved_labels) == 15
+    assert len(resolved_labels) == 17
 
     result = validate_annotations(
         [f"x{index}={label}" for index, label in enumerate(resolved_labels)]
@@ -204,8 +204,17 @@ def test_all_fifteen_resolved_labels_map_to_term_ids() -> None:
         isinstance(identifier, str) and identifier.startswith("term-")
         for identifier in identifiers
     )
-    # ``Preference`` and ``Preferences`` share ``term-preference``.
+    # ``Preference``/``Preferences`` share ``term-preference`` and
+    # ``LikelihoodMapping``/``LikelihoodMatrix`` share ``term-likelihood``;
+    # ``Prior``/``PriorOverHiddenStates`` share ``term-prior``.
     assert len(identifiers) == 14
+
+
+#: Labels the ontology resolved at 8ae7cd4, formerly ``unresolved``.
+NEWLY_RESOLVED_AT_8AE7CD4 = {
+    "LikelihoodMatrix": ("term-likelihood", "Likelihood"),
+    "PriorOverHiddenStates": ("term-prior", "Prior"),
+}
 
 
 def test_pr19_labels_resolve_to_their_published_terms() -> None:
@@ -213,6 +222,20 @@ def test_pr19_labels_resolve_to_their_published_terms() -> None:
     assert error is None
     bridge = load_ontology_bridge()
     for label, (identifier, term) in NEWLY_RESOLVED_AT_AD808B12.items():
+        entry = bridge["declared"][label]
+        assert entry["status"] == DECLARED_STATUS_RESOLVED
+        assert (entry["id"], entry["ontologyTerm"]) == (identifier, term)
+        assert bridge["terms"][term]["id"] == identifier
+        resolution = resolve_declared_label(label, index)
+        assert resolution.status == DECLARED_STATUS_RESOLVED
+        assert resolution.identifier == identifier
+
+
+def test_8ae7cd4_labels_resolve_to_their_published_terms() -> None:
+    index, error = pinned_declared_index()
+    assert error is None
+    bridge = load_ontology_bridge()
+    for label, (identifier, term) in NEWLY_RESOLVED_AT_8AE7CD4.items():
         entry = bridge["declared"][label]
         assert entry["status"] == DECLARED_STATUS_RESOLVED
         assert (entry["id"], entry["ontologyTerm"]) == (identifier, term)
@@ -255,7 +278,7 @@ def test_gate_script_verifies_the_live_tree(capsys: pytest.CaptureFixture[str]) 
     assert module.main([]) == 0
     output = capsys.readouterr().out
     assert "verified" in output
-    assert "15 resolved, 49 unresolved" in output
+    assert "17 resolved, 47 unresolved" in output
 
 
 def test_gate_script_fails_when_verification_fails(

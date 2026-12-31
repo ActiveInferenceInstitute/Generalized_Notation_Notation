@@ -31,7 +31,7 @@ from gnn.ontology.bridge import (
     verify_ontology_pin,
 )
 
-PINNED_SHA256 = "a63f6ab25d8f3ba8fb7922913ad9a39e02949ba09329ff8113381bb35c57a2e0"
+PINNED_SHA256 = "6f48272e0fff1a915515124b49b176ae21fb82286a3b2972e2dfc4e77c1c06ff"
 
 
 @pytest.fixture(scope="module")
@@ -65,10 +65,10 @@ def test_pinned_counts_and_bytes_are_unchanged_by_diagnostics(bridge, report):
         summary["resolved_labels"],
         summary["unresolved_labels"],
         summary["terms"],
-    ) == (64, 15, 49, 429)
+    ) == (64, 17, 47, 429)
     assert summary["bridge"] == {"origin": "pinned_copy", "sha256": PINNED_SHA256}
     assert summary["release"] == "v5"
-    assert summary["resolved_fraction"] == 0.234375
+    assert summary["resolved_fraction"] == 0.265625
     assert report["schema"] == ALIGNMENT_DIAGNOSTICS_SCHEMA
 
 
@@ -138,14 +138,14 @@ def test_unresolved_labels_are_classified_into_semantic_families(report):
     assert {label: families[label] for label in expected} == expected
     summary = summarize_ontology_coverage()
     counted = sum(len(rows) for rows in summary["unresolved_by_family"].values())
-    assert counted == 49
-    assert summary["unresolved_with_candidates"] == 49
+    assert counted == 47
+    assert summary["unresolved_with_candidates"] == 47
     assert summary["unresolved_without_candidates"] == 0
 
 
 def test_structural_qualifiers_do_not_change_concept_or_candidates(report):
     rows = {row["label"]: row for row in report["labels"]}
-    base, indexed = rows["LikelihoodMatrix"], rows["LikelihoodMatrixModality2"]
+    base, indexed = rows["LogPreferenceVector"], rows["LogPreferenceVectorModality2"]
     assert indexed["structural_qualifiers"] == {"modality": 2}
     assert base["structural_qualifiers"] == {}
     assert indexed["concept_tokens"] == base["concept_tokens"]
@@ -159,6 +159,9 @@ def test_structural_qualifiers_do_not_change_concept_or_candidates(report):
     )
     # Resolved upstream at ad808b12 (PR #19): no longer a diagnostic row.
     for label in ("LikelihoodMapping", "TransitionMatrix", "Preferences"):
+        assert label not in rows
+    # Resolved upstream at 8ae7cd4: no longer a diagnostic row.
+    for label in ("LikelihoodMatrix", "PriorOverHiddenStates"):
         assert label not in rows
 
 

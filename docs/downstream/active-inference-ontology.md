@@ -1,8 +1,11 @@
 # Active_Inference_Ontology
 
-The repository supplies a [GNN vocabulary bridge](https://github.com/ActiveInferenceInstitute/Active_Inference_Ontology/blob/de0b739d3d58d6ab953d2cd580bb8cd6d7586f8f/GNN/act_inf_ontology_terms.json)
-and a [declared-label audit](https://github.com/ActiveInferenceInstitute/Active_Inference_Ontology/blob/de0b739d3d58d6ab953d2cd580bb8cd6d7586f8f/GNN/declared-labels.json).
+The repository supplies a [GNN vocabulary bridge](https://github.com/ActiveInferenceInstitute/Active_Inference_Ontology/blob/8ae7cd4bbf15c62954419ec55d04055c1d828956/GNN/act_inf_ontology_terms.json)
+and a [declared-label audit](https://github.com/ActiveInferenceInstitute/Active_Inference_Ontology/blob/8ae7cd4bbf15c62954419ec55d04055c1d828956/GNN/declared-labels.json).
 This bridge checks vocabulary provenance for ontology annotations.
+GNN's own [ontology source pin](../../src/gnn/ontology/ontology-pin.json)
+records `8ae7cd4bbf15c62954419ec55d04055c1d828956`: 17 of 64 declared labels
+resolved, 47 unresolved.
 
 The [pin on `main`](https://github.com/ActiveInferenceInstitute/Active_Inference_Ontology/blob/127a5c26b92026d6b7b661721ae0f752d051f7c9/.github/gnn-pin.json)
 read on 2026-12-07 records `v6.0.0` at `574a43ed25670d52e1e6c0a8418ab25cb2f47041`.

@@ -1,9 +1,9 @@
 {
   "counts": {
     "declaredLabels": 64,
-    "resolvedDeclaredLabels": 15,
+    "resolvedDeclaredLabels": 17,
     "terms": 429,
-    "unresolvedDeclaredLabels": 49
+    "unresolvedDeclaredLabels": 47
   },
   "declared": {
     "Action": {
@@ -139,10 +139,10 @@
       "status": "resolved"
     },
     "LikelihoodMatrix": {
-      "id": null,
-      "match": null,
-      "ontologyTerm": null,
-      "status": "unresolved"
+      "id": "term-likelihood",
+      "match": "normalized-label",
+      "ontologyTerm": "Likelihood",
+      "status": "resolved"
     },
     "LikelihoodMatrixModality0": {
       "id": null,
@@ -313,10 +313,10 @@
       "status": "unresolved"
     },
     "PriorOverHiddenStates": {
-      "id": null,
-      "match": null,
-      "ontologyTerm": null,
-      "status": "unresolved"
+      "id": "term-prior",
+      "match": "normalized-label",
+      "ontologyTerm": "Prior",
+      "status": "resolved"
     },
     "PriorOverHiddenStatesFactor0": {
       "id": null,
@@ -395,7 +395,7 @@
     "path": "ontology.json",
     "schema": "active-inference-ontology/export/v2",
     "schemaVersion": "2.0",
-    "sha256": "7d1ef87d4f26e06fc0ce9837ec212f6b09bcf3b9bcd7cbe261f929763533841f"
+    "sha256": "7e838bbbc44088869fb2691371129b9294f74517e67ff70f4e846dcb8127c228"
   },
   "generator": "scripts/ontology.py gnn-terms",
   "matchRule": "casefold and remove every character outside [a-z0-9], then require exactly one ontology label (or alias) to normalize to the same key",
@@ -412,7 +412,7 @@
   "source": {
     "path": "ontology.source.json",
     "schema": "active-inference-ontology/source/v2",
-    "sha256": "5ce48583956ebf20769464864332cf66519dc51303bbe973862577a3288a0f59"
+    "sha256": "d5f3b1fe58f732ea033ec10f565476140c1e28c3c3db0036175e52a6362b2e03"
   },
   "terms": {
     "Abstract Accuracy": {

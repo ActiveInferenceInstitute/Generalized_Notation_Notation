@@ -72,11 +72,12 @@ This offline wiring is complete, but S1 stays open:
 - native terminal-completion evidence is still missing;
 - corpus `joint_source` admission refuses until a native tokenizer count exists.
 
-The ontology pin now targets Active_Inference_Ontology
-`ad808b12d51ec990227d52c528f62db36dfd54bc` (PR #19). Its published terms resolve
-`LikelihoodMapping`, `TransitionMatrix` and `Preferences`. Of the 64 declared
-labels, 15 resolve and 49 remain `candidate_only` alignments. `import gnn` and
-`import gnn.ontology` no longer require `psutil` (#400, item 2).
+The ontology pin targets Active_Inference_Ontology
+`8ae7cd4bbf15c62954419ec55d04055c1d828956`. Its published terms also resolve
+`LikelihoodMatrix` and `PriorOverHiddenStates`, alongside the 15 labels resolved
+at `ad808b12` (PR #19). Of the 64 declared labels, 17 resolve and 47 remain
+`candidate_only` alignments. `import gnn` and `import gnn.ontology` no longer
+require `psutil` (#400, item 2).
 
 ## Published coordinated checkpoint
 

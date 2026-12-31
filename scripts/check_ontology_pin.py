@@ -18,8 +18,8 @@ This gate verifies, deterministically and offline:
    carry none.
 
 Point 5 is the substance of the pin: the bridge maps the 64 declared GNN labels
-to release-v5 identifiers where a counterpart exists (15 at ontology commit
-``ad808b12d51ec990227d52c528f62db36dfd54bc``) and records the other 49 as
+to release-v5 identifiers where a counterpart exists (17 at ontology commit
+``8ae7cd4bbf15c62954419ec55d04055c1d828956``) and records the other 47 as
 unresolved. The ``obo:ACTO_*`` / ``obo:TEMP_*`` values in the
 bundled vocabulary stay declared metadata and are never used as identifiers.
 
