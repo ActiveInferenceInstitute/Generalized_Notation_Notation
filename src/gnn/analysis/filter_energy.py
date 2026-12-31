@@ -31,7 +31,7 @@ def _law(values: Any, shape: tuple[int, ...], name: str, axis: int = 0) -> Array
     return a / mass
 
 
-def _indices(values: Any, steps: int, size: int, name: str) -> Array:
+def _indices(values: Any, steps: int, size: int, name: str) -> NDArray[np.intp]:
     a = np.asarray(values)
     if (
         a.shape != (steps,)
@@ -171,9 +171,9 @@ def _cov(a: Array) -> Array:
 
 
 def _logdet(a: Array) -> Array:
-    return 2 * np.log(np.diagonal(np.linalg.cholesky(a), axis1=-2, axis2=-1)).sum(
-        axis=-1
-    )
+    diagonal = np.diagonal(np.linalg.cholesky(a), axis1=-2, axis2=-1)
+    half: Array = np.log(diagonal).sum(axis=-1)
+    return 2 * half
 
 
 def _quad(x: Array, cov: Array) -> Array:

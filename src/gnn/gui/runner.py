@@ -33,7 +33,7 @@ def launch_gradio_in_thread(
     registered so the keep-alive gate can observe liveness.
     """
 
-    # Gradio pulls in orjson. Reject conflicting launch settings synchronously
+    # Gradio pulls in a native JSON library. Reject conflicting launch settings here
     # so the processor records a failure before registering a server thread.
     local_names = ("127.0.0.1", "localhost")
     if (

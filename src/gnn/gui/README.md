@@ -52,7 +52,7 @@ trusted inputs. The runner binds to `127.0.0.1` and refuses public sharing or
 a nonlocal host setting. Unset `GRADIO_SHARE` and `GRADIO_SERVER_NAME` if
 they conflict. Do not forward the port, tunnel it, or proxy the interface.
 For batch runs, omit both `gui` and `all` extras. See the
-[orjson guidance](../../../SECURITY.md) before enabling the interface.
+[JSON library guidance](../../../SECURITY.md) before enabling the interface.
 
 ## Headless Mode
 - If GUIs cannot be launched (or headless=True):

@@ -7,6 +7,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/). Releases from De
 
 ## [Unreleased]
 
+- The lock takes in the open Dependabot group. Gradio 6.34.0 replaces orjson,
+  which has four open advisories, with the maintained fork `meteorjson`.
 - Generated ActiveInference.jl scripts use the package's own agent for beliefs,
   policies and actions, and the model's `E` now enters the policy posterior.
   Each saved row describes one step; `beliefs` and `true_states` were one step
