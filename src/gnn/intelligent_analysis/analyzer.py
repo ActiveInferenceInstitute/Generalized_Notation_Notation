@@ -10,7 +10,7 @@ optimization suggestions.
 import logging
 import re
 from dataclasses import dataclass, field
-from typing import Any, Dict, List, Optional, cast
+from typing import Any, Dict, List, Optional
 
 
 def pick_evidence_timestamp(summary_data: Dict[str, Any]) -> str:
@@ -311,7 +311,7 @@ def calculate_pipeline_health_score(summary_data: Dict[str, Any]) -> float:
         ]
     )
     total_score *= known_statuses / total_steps
-    return cast("float", min(100.0, max(0.0, total_score)))
+    return min(100.0, max(0.0, total_score))
 
 
 def classify_failure_severity(step: Dict[str, Any]) -> str:

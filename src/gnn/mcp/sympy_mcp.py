@@ -385,7 +385,7 @@ def validate_equation_tool_sync(
         context = {}
 
     # Store reference to async function to avoid recursion
-    async def _async_wrapper() -> Any:
+    async def _async_wrapper() -> Dict[str, Any]:
         """Handle async wrapper for internal callers."""
         return await validate_equation_tool_async(equation, context)
 
@@ -397,7 +397,7 @@ def validate_matrix_tool_sync(
 ) -> Dict[str, Any]:
     """Synchronous wrapper for matrix validation"""
 
-    async def _async_wrapper() -> Any:
+    async def _async_wrapper() -> Dict[str, Any]:
         """Handle async wrapper for internal callers."""
         return await validate_matrix_tool_async(matrix_data, matrix_type)
 
@@ -409,7 +409,7 @@ def analyze_stability_tool_sync(
 ) -> Dict[str, Any]:
     """Synchronous wrapper for stability analysis"""
 
-    async def _async_wrapper() -> Any:
+    async def _async_wrapper() -> Dict[str, Any]:
         """Handle async wrapper for internal callers."""
         return await analyze_stability_tool_async(transition_matrices)
 
@@ -419,7 +419,7 @@ def analyze_stability_tool_sync(
 def simplify_expression_tool_sync(expression: str) -> Dict[str, Any]:
     """Synchronous wrapper for expression simplification"""
 
-    async def _async_wrapper() -> Any:
+    async def _async_wrapper() -> Dict[str, Any]:
         """Handle async wrapper for internal callers."""
         return await simplify_expression_tool_async(expression)
 
@@ -431,7 +431,7 @@ def solve_equation_tool_sync(
 ) -> Dict[str, Any]:
     """Synchronous wrapper for equation solving"""
 
-    async def _async_wrapper() -> Any:
+    async def _async_wrapper() -> Dict[str, Any]:
         """Handle async wrapper for internal callers."""
         return await solve_equation_tool_async(equation, variable, domain)
 
@@ -441,7 +441,7 @@ def solve_equation_tool_sync(
 def get_latex_tool_sync(expression: str) -> Dict[str, Any]:
     """Synchronous wrapper for LaTeX conversion"""
 
-    async def _async_wrapper() -> Any:
+    async def _async_wrapper() -> Dict[str, Any]:
         """Handle async wrapper for internal callers."""
         return await get_latex_tool_async(expression)
 
@@ -453,7 +453,7 @@ def initialize_sympy_tool_sync(
 ) -> Dict[str, Any]:
     """Synchronous wrapper for SymPy initialization"""
 
-    async def _async_wrapper() -> Any:
+    async def _async_wrapper() -> Dict[str, Any]:
         """Handle async wrapper for internal callers."""
         return await initialize_sympy_tool_async(server_executable)
 
@@ -463,7 +463,7 @@ def initialize_sympy_tool_sync(
 def cleanup_sympy_tool_sync() -> Dict[str, Any]:
     """Synchronous wrapper for SymPy cleanup"""
 
-    async def _async_wrapper() -> Any:
+    async def _async_wrapper() -> Dict[str, Any]:
         """Handle async wrapper for internal callers."""
         return await cleanup_sympy_tool_async()
 
