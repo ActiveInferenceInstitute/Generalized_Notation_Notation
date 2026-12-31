@@ -1,12 +1,12 @@
 {
   "repository": "ActiveInferenceInstitute/Active_Inference_Ontology",
-  "commit": "ad808b12d51ec990227d52c528f62db36dfd54bc",
+  "commit": "8ae7cd4bbf15c62954419ec55d04055c1d828956",
   "release": "v5",
   "path": "GNN/act_inf_ontology_terms.json",
   "schema": "active-inference-ontology/gnn-terms/v1",
-  "sha256": "a63f6ab25d8f3ba8fb7922913ad9a39e02949ba09329ff8113381bb35c57a2e0",
-  "sourceSha256": "5ce48583956ebf20769464864332cf66519dc51303bbe973862577a3288a0f59",
-  "exportSha256": "7d1ef87d4f26e06fc0ce9837ec212f6b09bcf3b9bcd7cbe261f929763533841f",
+  "sha256": "6f48272e0fff1a915515124b49b176ae21fb82286a3b2972e2dfc4e77c1c06ff",
+  "sourceSha256": "d5f3b1fe58f732ea033ec10f565476140c1e28c3c3db0036175e52a6362b2e03",
+  "exportSha256": "7e838bbbc44088869fb2691371129b9294f74517e67ff70f4e846dcb8127c228",
   "copy": "src/gnn/ontology/active_inference_ontology_terms.json",
-  "provenanceNote": "Pinned at the published ontology merge commit ad808b12 (PR #19, merged into Active_Inference_Ontology main), which resolves the declared GNN labels LikelihoodMapping, TransitionMatrix and Preferences to release-v5 terms (15 resolved, 49 unresolved of 64). Previous pin: 4450e8dd (PR #2), bridge sha256 b19e3d4c."
+  "provenanceNote": "Pinned at the published ontology main commit 8ae7cd4 (bridge sha256 6f48272e, 17 resolved, 47 unresolved of 64), which additionally resolves the declared GNN labels LikelihoodMatrix and PriorOverHiddenStates to release-v5 terms. Previous pin: ad808b12 (PR #19), bridge sha256 a63f6ab2."
 }

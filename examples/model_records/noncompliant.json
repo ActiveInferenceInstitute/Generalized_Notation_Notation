@@ -127,10 +127,10 @@
   "model_kinds_error": null,
   "ontology_resolution": {
     "labels": {},
-    "pin_commit": "ad808b12d51ec990227d52c528f62db36dfd54bc",
+    "pin_commit": "8ae7cd4bbf15c62954419ec55d04055c1d828956",
     "problem": null,
     "release": "v5",
-    "sha256": "a63f6ab25d8f3ba8fb7922913ad9a39e02949ba09329ff8113381bb35c57a2e0",
+    "sha256": "6f48272e0fff1a915515124b49b176ae21fb82286a3b2972e2dfc4e77c1c06ff",
     "verified": true
   },
   "parse": {

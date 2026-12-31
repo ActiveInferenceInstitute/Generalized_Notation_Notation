@@ -7,6 +7,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/). Releases from De
 
 ## [Unreleased]
 
+- The pinned ontology bridge moves to Active_Inference_Ontology `8ae7cd4`
+  (17 resolved, 47 unresolved of 64). `LikelihoodMatrix` resolves to
+  `term-likelihood` and `PriorOverHiddenStates` to `term-prior`; annotation
+  validation and model records now expose those identifiers.
 - The lock takes in the open Dependabot group. Gradio 6.34.0 replaces orjson,
   which has four open advisories, with the maintained fork `meteorjson`.
 - Generated ActiveInference.jl scripts use the package's own agent for beliefs,
