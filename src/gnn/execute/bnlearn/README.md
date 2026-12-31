@@ -17,10 +17,35 @@ The runner executes it with ``BNLEARN_OUTPUT_DIR`` pointing at the model's
 | Lane | Requirement | Skip behavior |
 |---|---|---|
 | Python (`.py`) | `bnlearn` module (`uv sync --extra bnlearn`) | script marked `skipped` with the install hint |
-| R (`.R`) | `Rscript` on PATH + R `bnlearn` package | script marked `skipped` with the install hint |
+| R (`.R`) | `Rscript` on PATH + R `bnlearn` package | missing runtime or absent package marks the script `skipped` |
+
+An installed R package that fails to load its namespace or attach produces
+a `probe_failed` failure. The runner stops before executing the script.
 
 Records always carry explicit `success` / `skipped` / `error` /
 `error_type` fields; a timeout produces `error_type: "TimeoutExpired"`.
+
+## Direct R scripts
+
+Step 11 emits Python. The direct runner also accepts a small declarative
+profile for trusted R scripts with a `.R` or `.r` suffix. For example,
+
+```r
+library(bnlearn)
+net <- model2network("[Rain][Wet|Rain]")
+print(nodes(net))
+print(arcs(net))
+```
+
+The validator accepts one complete statement per line, blank lines and
+whole-line comments. A literal network uses simple node names, with parents
+after `|` separated by `:`. Qualify package functions with `bnlearn::` when
+omitting `library(bnlearn)`. Use `print` for a literal, a declared network,
+or its `nodes`, `arcs` or `modelstring`. The source must be printable ASCII
+plus tabs and line endings, at most 256 KiB and 4,096 characters per line.
+Unsupported statements and incomplete scans stop before the package probe.
+Rscript starts with its workspace and startup profiles disabled. The static
+check does not certify the graph's scientific validity or isolate the host.
 
 ## Usage
 

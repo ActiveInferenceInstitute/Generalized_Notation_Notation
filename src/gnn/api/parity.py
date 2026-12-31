@@ -42,6 +42,7 @@ import logging
 import os
 import shutil
 import tempfile
+from contextlib import ExitStack
 from pathlib import Path
 from typing import (
     Any,
@@ -84,6 +85,7 @@ from gnn.operations.commands import (
     preflight_severities,
     publish_pipeline_report,
     run_validation_checks,
+    stage_render_input,
 )
 from gnn.render import find_render_artifact, render_processing_succeeded
 from gnn.render.admission import render_options_inventory
@@ -766,8 +768,7 @@ def _render_gnn(
     from gnn.render import process_render
 
     input_dir = output_dir / "input"
-    input_dir.mkdir(parents=True)
-    shutil.copy2(gnn_file, input_dir / gnn_file.name)
+    stage_render_input(gnn_file, gnn_file.read_bytes(), input_dir)
     ok = process_render(
         target_dir=input_dir,
         output_dir=output_dir,
@@ -1023,17 +1024,23 @@ def register_parity_routes(app: FastAPI) -> None:
                 purpose="Output directory",
                 create=True,
             )
-        output_dir = Path(tempfile.mkdtemp(prefix="render-", dir=output_dir))
-        response = _run_backend(
-            lambda: _render_gnn(
-                gnn_file,
-                request.framework,
-                output_dir,
-                **({"options": request.options} if request.options else {}),
-            ),
-            command="render",
-        )
-        return success_envelope(response.model_dump(mode="json"), endpoint="render")
+        with ExitStack() as cleanup:
+            invocation = Path(tempfile.mkdtemp(prefix="render-", dir=output_dir))
+            cleanup.callback(shutil.rmtree, invocation)
+            response = _run_backend(
+                lambda: _render_gnn(
+                    gnn_file,
+                    request.framework,
+                    invocation,
+                    **({"options": request.options} if request.options else {}),
+                ),
+                command="render",
+            )
+            envelope = success_envelope(
+                response.model_dump(mode="json"), endpoint="render"
+            )
+            cleanup.pop_all()
+            return envelope
 
     @app.post("/api/v1/graph", response_model=APIEnvelope, tags=["Graph"])
     def graph_gnn_file(request: GraphRequest) -> APIEnvelope:

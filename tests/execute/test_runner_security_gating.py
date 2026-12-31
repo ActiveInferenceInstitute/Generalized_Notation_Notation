@@ -129,10 +129,11 @@ def test_gate_override_allows_execution(
     assert len(calls) == 1
 
 
+@pytest.mark.usefixtures("julia_parse_success")
 def test_real_gate_passes_benign_script(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """The real scanner allows a benign script; the run reaches the envelope."""
+    """Given a successful Julia parse, the real gate permits a benign script."""
     calls: list[list[Any]] = []
 
     def recording_envelope(command: list[Any], **kwargs: Any) -> dict[str, Any]:

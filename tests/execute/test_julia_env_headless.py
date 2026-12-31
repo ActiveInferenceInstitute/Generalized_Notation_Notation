@@ -131,6 +131,7 @@ def test_rendered_script_env_explicit_override_wins(
 # ── Standalone runner paths ────────────────────────────────────────────────
 
 
+@pytest.mark.usefixtures("julia_parse_success")
 def test_rxinfer_execution_carries_headless_default(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
@@ -146,6 +147,7 @@ def test_rxinfer_execution_carries_headless_default(
     assert spy.calls[0]["kwargs"]["env"]["GKSwstype"] == "100"
 
 
+@pytest.mark.usefixtures("julia_parse_success")
 def test_rxinfer_execution_explicit_override_survives(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:
@@ -161,6 +163,7 @@ def test_rxinfer_execution_explicit_override_survives(
     assert spy.calls[0]["kwargs"]["env"]["GKSwstype"] == "nehe"
 
 
+@pytest.mark.usefixtures("julia_parse_success")
 def test_activeinference_execution_headless_with_julia_project(
     monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ) -> None:

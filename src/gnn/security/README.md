@@ -7,6 +7,7 @@ This module (Pipeline Step 18) performs security scanning of GNN pipeline files:
 ```
 src/gnn/security/
 ├── __init__.py                    # Module initialization and exports
+├── bnlearn_r.py                   # Direct R network statements accepted by the gate
 ├── processor.py                   # Scanning, scoring, recommendations, pre-exec gate
 ├── mcp.py                         # MCP tool registrations
 ├── AGENTS.md                      # Agent scaffolding and workflows
@@ -64,6 +65,15 @@ rendered/generated code before writing it to disk. Returns findings and, when
 ### `scan_script_for_execution(script_path: Path, *, block_on: str = "high") -> Dict[str, Any]`
 
 Pre-execution security gate (RED_TEAM V-01/V-06): applies the Python AST scanner to a rendered `.py` script *before* Step 12 executes it, returning `{ok, blocked, findings, scanned, block_on, decision}`. Findings at/above `block_on` severity set `ok=False` (unknown severities fail closed). `.jl` scripts get an advisory regex sweep plus a `julia -e Meta.parseall` syntax probe (parse failure = high severity; 30 s timeout). Wired into `execute.processor.execute_single_script`; escape hatch: `GNN_ALLOW_UNSAFE_EXEC=1`. Exported from the package root since 1.7.0.
+
+The executor checks the selected interpreter's file type before scanning.
+An unavailable or inconclusive Julia parse yields a blocking finding
+alongside any advisory diagnostics.
+The [direct bnlearn R profile](../execute/bnlearn/README.md#direct-r-scripts)
+uses whole-statement validation before any runtime probe. An unsupported
+statement is a high-severity finding. Neither a mismatched language nor a
+rejected R statement is eligible for the operator override.
+
 
 ### Exports (`from security import ...`)
 

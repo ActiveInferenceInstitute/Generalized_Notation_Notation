@@ -249,7 +249,9 @@ def execute_single_script(
     # code BEFORE running it. Shared helper (SC-1) also gates the GNNExecutor
     # / MCP path and fails CLOSED when the scanner cannot be imported (SC-2a);
     # GNN_ALLOW_UNSAFE_EXEC remains the explicit operator opt-out at both sites.
-    gate_verdict = check_script_allowed(script_path)
+    gate_verdict = check_script_allowed(
+        script_path, expected_suffix=".jl" if executor == "julia" else ".py"
+    )
     if gate_verdict["overridden"]:
         logger.warning(
             "GNN_ALLOW_UNSAFE_EXEC set: pre-execution security gate bypassed "

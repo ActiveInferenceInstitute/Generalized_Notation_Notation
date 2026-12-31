@@ -146,8 +146,12 @@ class TestPreExecGate:
                 for b in verdict["blocked"]
             )
         else:
-            # Julia unavailable: degraded to advisory sweep.
+            # The advisory sweep alone cannot authorize execution.
             assert verdict["scanned"] is False
+            assert verdict["ok"] is False
+            assert (
+                verdict["blocked"][0]["detection_method"] == "julia_parse_unavailable"
+            )
 
     def test_julia_suspicious_but_valid_code_is_medium(self, tmp_path: Path) -> None:
         # Valid Julia that constructs a Cmd — suspicious (medium) but the
@@ -156,7 +160,7 @@ class TestPreExecGate:
         script.write_text("cmd = Cmd([`echo hi`])\nrun(cmd)\n")
         verdict = scan_script_for_execution(script)
         assert any(f["severity"] == "medium" for f in verdict["findings"])
-        assert verdict["ok"] is True
+        assert verdict["ok"] is verdict["scanned"]
 
     def test_non_python_script_is_textual_only(self, tmp_path: Path) -> None:
         script = tmp_path / "model.jl"
@@ -165,7 +169,8 @@ class TestPreExecGate:
         # Julia is parse-scanned when Julia is available; the backtick run()
         # pattern is flagged as a medium advisory finding and does not block
         # the default high-severity gate.
-        assert verdict["ok"] is True
+        assert verdict["ok"] is verdict["scanned"]
         assert any(
-            f["vulnerability_type"].startswith("Julia") for f in verdict["findings"]
+            f["severity"] == "medium" and f["vulnerability_type"].startswith("Julia")
+            for f in verdict["findings"]
         )

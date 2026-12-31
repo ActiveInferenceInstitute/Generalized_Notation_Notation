@@ -140,7 +140,7 @@ class POMDPExtractor(POMDPSectionsMixin, POMDPParametersMixin, POMDPOrientationM
         self._section_line_offset: int = 0
         self._dimension_sources: Dict[str, str] = {}
         # Folder that ``@file(...)`` matrix references resolve against; set
-        # only while extracting from a file.
+        # by file extraction or explicitly for a file-backed snapshot.
         self._matrix_file_root: Optional[Path] = None
 
         # Patterns for parsing GNN content
@@ -748,6 +748,7 @@ def extract_pomdp_from_content(
     insert_default_c: bool = ...,
     strict_probabilities: bool = ...,
     probability_atol: float = ...,
+    matrix_file_root: Path | None = ...,
 ) -> Optional[POMDPStateSpace]: ...
 
 
@@ -760,6 +761,7 @@ def extract_pomdp_from_content(
     insert_default_c: bool = ...,
     strict_probabilities: bool = ...,
     probability_atol: float = ...,
+    matrix_file_root: Path | None = ...,
 ) -> Tuple[Optional[POMDPStateSpace], List[GNNExtractionError]]: ...
 
 
@@ -771,6 +773,7 @@ def extract_pomdp_from_content(
     insert_default_c: bool = True,
     strict_probabilities: bool = False,
     probability_atol: float = DEFAULT_ATOL,
+    matrix_file_root: Path | None = None,
 ) -> Union[
     Optional[POMDPStateSpace],
     Tuple[Optional[POMDPStateSpace], List[GNNExtractionError]],
@@ -780,6 +783,8 @@ def extract_pomdp_from_content(
 
     Args:
         content: GNN file content
+        matrix_file_root: Specification folder when the caller already holds
+            a file snapshot. Text alone never resolves tables from the cwd.
         strict_validation: Enable strict validation
         on_error: 'lenient' (default) | 'raise' | 'collect'. 'raise' raises
             GNNExtractionError at the first fault; 'collect' returns
@@ -799,6 +804,7 @@ def extract_pomdp_from_content(
         strict_probabilities=strict_probabilities,
         probability_atol=probability_atol,
     )
+    extractor._matrix_file_root = matrix_file_root
     return extractor.extract_from_gnn_content(
         content,
         on_error=cast(OnErrorMode, on_error),

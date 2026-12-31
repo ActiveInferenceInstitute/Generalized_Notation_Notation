@@ -227,7 +227,9 @@ elif not detection.get("correct_package"):
 
 #### Security Configuration
 - `GNN_ALLOW_UNSAFE_EXEC` (str): set to `"1"` to bypass the pre-execution
-  security gate (RED_TEAM V-01/V-06). Default: gate active.
+  security gate (RED_TEAM V-01/V-06) on trusted scripts. The gate
+  defaults to active. Program type checks and the
+  [direct R profile](bnlearn/README.md#direct-r-scripts) always apply.
 - `GNN_SANDBOX` (str): rendered-script sandbox mode — `"off"` (default, no
   wrapping), `"prefer"` (wrap when firejail/bwrap/nsjail is found, otherwise
   run unsandboxed with a warning), or `"require"` (refuse to run when no

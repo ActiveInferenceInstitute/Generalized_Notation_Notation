@@ -1000,8 +1000,8 @@ def _julia_meta_parseall(content: str) -> Optional[tuple[bool, str]]:
     Returns:
         ``(True, "")`` when the source parses cleanly.
         ``(False, message)`` when parsing failed (malformed script).
-        ``None`` when Julia is not available on PATH (caller should fall back
-        to the advisory regex sweep).
+        ``None`` when the probe is unavailable or inconclusive. The advisory
+        sweep may still report findings. Execution requires a completed parse.
     """
     from gnn.utils.runtime_safety.julia_probe import julia_executable
 
@@ -1013,7 +1013,7 @@ def _julia_meta_parseall(content: str) -> Optional[tuple[bool, str]]:
         "    ex = Base.Meta.parseall(s)\n"
         "    function _has_incomplete(e)\n"
         "        if e isa Expr\n"
-        "            if e.head === :incomplete\n"
+        "            if e.head === :incomplete || e.head === :error\n"
         "                return true\n"
         "            end\n"
         "            for a in e.args\n"
@@ -1047,18 +1047,18 @@ def _julia_meta_parseall(content: str) -> Optional[tuple[bool, str]]:
             timeout=_JULIA_PARSE_TIMEOUT_S,
         )
     except (OSError, subprocess.TimeoutExpired) as exc:
-        # Julia installed but unusable (hang/misconfig) — degrade to advisory.
+        # A missing parse result stops execution even after a clean text sweep.
         logger.debug("Julia parse probe unavailable: %s", exc)
         return None
 
     stdout = (proc.stdout or "").strip()
-    if proc.returncode == 0 and "GNN_PARSE_OK" in stdout:
+    if proc.returncode == 0 and stdout == "GNN_PARSE_OK":
         return True, ""
     if "GNN_PARSE_FAIL" not in stdout:
         # Julia is on PATH but the probe itself did not run (e.g. a juliaup
         # launcher with no installed toolchain, a broken depot). That is an
-        # environment problem, not malformed rendered code — degrade to the
-        # advisory regex sweep instead of blocking every Julia script.
+        # probe failure. Keep the diagnostic sweep and report scanned=False
+        # so that the executor refuses an inconclusive result.
         logger.debug(
             "Julia parse probe did not run (rc=%s): %s",
             proc.returncode,
@@ -1123,7 +1123,7 @@ def scan_script_for_execution(
     a structured verdict the executor can act on.
 
     Args:
-        script_path: Path to the rendered script (``.py`` or ``.jl``).
+        script_path: Path to the rendered script or a direct bnlearn R script.
         block_on: Severity threshold that blocks execution. Findings at or
             above this severity set ``ok=False``. Defaults to ``"high"``.
 
@@ -1138,8 +1138,10 @@ def scan_script_for_execution(
 
     Julia (``.jl``) scripts are validated with ``Meta.parseall`` via a Julia
     subprocess when Julia is on PATH; malformed code is a high-severity block.
-    When Julia is unavailable the scan degrades to an advisory textual sweep
-    (``scanned=False``, findings are medium/informational only).
+    If the Julia probe is unavailable or inconclusive, report a blocking
+    finding with ``scanned=False`` and retain any advisory textual findings.
+    R scripts must fit the bounded declarative bnlearn profile. The static
+    validator consumes the whole file and refuses any unknown statement.
     Unknown severities fail closed (ranked as high).
     """
     script_path = Path(script_path)
@@ -1160,9 +1162,21 @@ def scan_script_for_execution(
             "block_on": normalized_block_on,
         }
 
+    suffix = script_path.suffix.lower()
     try:
-        content = script_path.read_text(encoding="utf-8", errors="replace")
-    except OSError as exc:
+        if not script_path.is_file():
+            raise OSError("a regular script file is required")
+        if suffix == ".r":
+            from .bnlearn_r import MAX_SCRIPT_BYTES, first_unsupported_line
+
+            with script_path.open("rb") as handle:
+                source = handle.read(MAX_SCRIPT_BYTES + 1)
+            if len(source) > MAX_SCRIPT_BYTES:
+                raise OSError("bnlearn R script exceeds the size limit")
+            content = source.decode("utf-8").replace("\r\n", "\n")
+        else:
+            content = script_path.read_text(encoding="utf-8")
+    except (OSError, UnicodeError) as exc:
         return {
             **_deny_verdict(
                 script_path,
@@ -1179,25 +1193,37 @@ def scan_script_for_execution(
         }
 
     findings: List[Dict[str, Any]] = []
-    suffix = script_path.suffix.lower()
     if suffix == ".py":
         findings = _check_python_ast(script_path, content)
         scanned = True
+    elif suffix == ".r":
+        unsupported = first_unsupported_line(content)
+        scanned = True
+        if unsupported is not None:
+            findings.append(
+                _make_finding(
+                    script_path,
+                    "Unsupported bnlearn R statement",
+                    "bnlearn_r_policy",
+                    "high",
+                    line=unsupported,
+                )
+            )
     elif suffix == ".jl":
-        # Julia scripts: validate with Meta.parseall (blocking) when Julia is
-        # available; fall back to an advisory textual sweep when it is not.
         parse_result = _julia_meta_parseall(content)
+        scanned = parse_result is not None
         if parse_result is None:
-            # Julia unavailable (or probe failed) — advisory sweep only, the
-            # same posture as the previous textual-only scan.
-            scanned = False
-            findings = _julia_regex_sweep(script_path, content)
+            findings.append(
+                _make_finding(
+                    script_path,
+                    "Julia syntax probe unavailable or inconclusive",
+                    "julia_parse_unavailable",
+                    "high",
+                )
+            )
         else:
             parsed_ok, parse_message = parse_result
-            scanned = True
-            if not parsed_ok:
-                # Malformed Julia is a hard block: the script cannot run as-is
-                # and a syntax error is the strongest signal of tampering.
+            if parsed_ok is not True or parse_message != "":
                 findings.append(
                     _make_finding(
                         script_path,
@@ -1208,9 +1234,7 @@ def scan_script_for_execution(
                         context=parse_message,
                     )
                 )
-            # Suspicious patterns remain medium (advisory at the default
-            # block_on="high" gate) even when the code parses cleanly.
-            findings.extend(_julia_regex_sweep(script_path, content))
+        findings.extend(_julia_regex_sweep(script_path, content))
     else:
         scanned = False
         findings = [

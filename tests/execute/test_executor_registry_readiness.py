@@ -170,9 +170,8 @@ def test_r_only_trusted_bnlearn_batch_does_not_require_python_bnlearn(
     (source / "model" / "bnlearn").mkdir(parents=True)
     script = source / "model" / "bnlearn" / "model_bnlearn.R"
     script.write_text("print('R driver')")
-    # R has no maintained static parser in the shared gate; its established
-    # direct-runner contract requires explicit trusted-local opt-out.
-    monkeypatch.setenv("GNN_ALLOW_UNSAFE_EXEC", "1")
+    # Exercise the bounded direct R profile with the default gate enabled.
+    monkeypatch.delenv("GNN_ALLOW_UNSAFE_EXEC", raising=False)
     monkeypatch.setattr(executor, "_runner_state", _forbid_probe)
     monkeypatch.setattr(bnlearn_runner, "_check_bnlearn_status", _forbid_probe)
     monkeypatch.setattr(
@@ -198,7 +197,7 @@ def test_r_only_trusted_bnlearn_batch_does_not_require_python_bnlearn(
     assert executor.execute_rendered_simulators(
         source, tmp_path / "out", logging.getLogger(__name__)
     )
-    assert commands == [["Rscript", str(script.resolve())]]
+    assert commands == [["Rscript", "--vanilla", str(script.resolve())]]
     record = _summary(tmp_path / "out")["bnlearn_executions"][0]
     assert record["status"] == "SUCCESS"
     assert record["script_results"][0]["language"] == "r"

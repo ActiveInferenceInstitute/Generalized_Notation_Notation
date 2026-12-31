@@ -44,6 +44,7 @@ __all__ = [
     "publish_pipeline_report",
     "run_validation_checks",
     "render_processing_succeeded",
+    "stage_render_input",
 ]
 
 logger = logging.getLogger(__name__)
@@ -187,7 +188,7 @@ def build_parse_payload(gnn_file: Path) -> tuple[dict[str, Any], list[GNNParseEr
     Returns ``(result, parse_errors)`` — the raw parse errors power exit-code
     and status decisions at both call sites.
     """
-    from gnn.schema import parse_connections, parse_state_space
+    from gnn.schema import GNNParseError, parse_connections, parse_state_space
 
     content = gnn_file.read_text(encoding="utf-8")
     file_name = str(gnn_file)
@@ -218,8 +219,27 @@ def build_parse_payload(gnn_file: Path) -> tuple[dict[str, Any], list[GNNParseEr
         try:
             from gnn.extract.pomdp_extractor import extract_pomdp_from_content
 
-            pomdp_space = extract_pomdp_from_content(content, strict_validation=False)
-            if pomdp_space is None:
+            # Resolve tables beside this model without reopening the source
+            # between the structural parse and parameter extraction.
+            pomdp_space, diagnostics = extract_pomdp_from_content(
+                content,
+                strict_validation=False,
+                on_error="collect",
+                matrix_file_root=gnn_file.parent,
+            )
+            parse_errors.extend(
+                GNNParseError(
+                    code=issue.code,
+                    message=issue.message,
+                    line=issue.line,
+                    file=file_name,
+                    severity=issue.severity,
+                )
+                for issue in diagnostics
+            )
+            if any(issue.severity == "error" for issue in diagnostics):
+                pomdp_note = "Incomplete parameter extraction; 'pomdp' key omitted"
+            elif pomdp_space is None:
                 pomdp_note = "File does not parse as a POMDP; 'pomdp' key omitted"
             elif any(
                 evidence.get("source") == "InitialParameterization"
@@ -230,9 +250,19 @@ def build_parse_payload(gnn_file: Path) -> tuple[dict[str, Any], list[GNNParseEr
                 pomdp_note = (
                     "No parsed source-declared POMDP parameters; 'pomdp' key omitted"
                 )
-        except Exception as exc:
+        except ImportError as exc:
             logger.debug("POMDP extraction unavailable: %s", exc)
             pomdp_note = f"POMDP extraction unavailable: {exc}"
+        except Exception as exc:
+            logger.debug("POMDP extraction failed: %s", exc)
+            parse_errors.append(
+                GNNParseError(
+                    code="GNN-E999",
+                    message=f"POMDP extraction failed: {exc}",
+                    file=file_name,
+                )
+            )
+            pomdp_note = "Incomplete parameter extraction; 'pomdp' key omitted"
 
     warnings_list = [str(error) for error in parse_errors]
     if pomdp_note is not None:
@@ -326,6 +356,65 @@ def publish_pipeline_report(output_dir: Path) -> tuple[str, Path]:
         tmp_file.write(report)
     os.replace(tmp_file.name, str(report_path))
     return report, report_path
+
+
+def stage_render_input(
+    gnn_file: Path, source: bytes, input_dir: Path
+) -> tuple[Path, ...]:
+    """Stage and validate one snapshot, returning source paths to protect."""
+    from gnn.extract.pomdp_support import SECTION_PATTERN, find_section_heading
+    from gnn.utils.runtime_safety.matrix_file import (
+        parse_matrix_file_reference,
+        read_matrix_file_bytes,
+    )
+
+    content = source.decode("utf-8").replace("\r\n", "\n").replace("\r", "\n")
+    input_dir.mkdir(parents=True)
+    (input_dir / gnn_file.name).write_bytes(source)
+    # Match the extractor's section precedence. A file example in prose or
+    # an opaque extension is not permission to copy another local file.
+    heading = find_section_heading(content, "InitialParameterization")
+    if heading is None:
+        return (gnn_file,)
+    end = SECTION_PATTERN.search(content, heading.end())
+    section = content[heading.end() : end.start() if end else None]
+    copied: dict[Path, str] = {}
+    for line in section.splitlines():
+        name, separator, value = line.partition("=")
+        if not separator or not name.strip() or name.lstrip().startswith("#"):
+            continue
+        reference = parse_matrix_file_reference(value)
+        if reference is None:
+            continue
+        relative = Path(reference.path)
+        if copied.get(relative) == reference.sha256:
+            continue
+        target = input_dir / relative
+        data = read_matrix_file_bytes(reference, gnn_file.parent)
+        target.parent.mkdir(parents=True, exist_ok=True)
+        with target.open("xb") as handle:
+            handle.write(data)
+        del data
+        copied[relative] = reference.sha256
+
+    if copied:
+        # A matching digest alone says nothing about type, finiteness or
+        # declared shape. Check the staged bytes before a lenient renderer
+        # can treat a rejected optional parameter as an absent one.
+        from gnn.extract.pomdp_extractor import extract_pomdp_from_content
+
+        model, diagnostics = extract_pomdp_from_content(
+            content,
+            strict_validation=False,
+            on_error="collect",
+            matrix_file_root=input_dir,
+        )
+        for issue in diagnostics:
+            if issue.severity == "error":
+                raise ValueError(str(issue))
+        if model is None:
+            raise ValueError("Could not extract the model with its declared tables")
+    return (gnn_file, *(gnn_file.parent / relative for relative in copied))
 
 
 def find_render_artifact(

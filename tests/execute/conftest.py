@@ -1,4 +1,4 @@
-"""Checkout fixtures for exercising the Lean runner with either import layout."""
+"""Execution fixtures for isolated Julia envelopes and Lean source layouts."""
 
 from collections.abc import Callable
 from pathlib import Path
@@ -31,3 +31,15 @@ def lean_checkout(
 ) -> Path:
     """Keep source fixtures separate from the documents and saved receipts."""
     return make_lean_checkout(tmp_path_factory.mktemp("gnn-source"))
+
+
+@pytest.fixture
+def julia_parse_success(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Provide the parse result only for tests with a stubbed Julia envelope."""
+    from gnn.security import processor
+
+    def parsed(source: str) -> tuple[bool, str]:
+        assert source.strip()
+        return True, ""
+
+    monkeypatch.setattr(processor, "_julia_meta_parseall", parsed)

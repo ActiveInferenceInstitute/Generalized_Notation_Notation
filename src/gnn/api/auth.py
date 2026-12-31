@@ -21,7 +21,8 @@ from collections.abc import Awaitable, Callable
 from typing import Optional
 
 try:
-    from fastapi import Request
+    from fastapi import FastAPI, Request
+    from fastapi.middleware.cors import CORSMiddleware
     from starlette.responses import Response
 except ImportError as exc:
     raise ImportError(
@@ -95,6 +96,23 @@ async def api_key_middleware(
     return await call_next(request)
 
 
+def install_access_middleware(app: FastAPI) -> None:
+    """Rate-limit every request and handle CORS preflight before API-key auth."""
+    from gnn.api.rate_limit import rate_limit_middleware
+
+    # Starlette runs the last registered middleware first. Only genuine
+    # preflights are answered by CORS; ordinary OPTIONS still reaches auth.
+    app.middleware("http")(api_key_middleware)
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origin_regex=r"https?://(?:localhost|127\.0\.0\.1|\[::1\])(?::[0-9]{1,5})?",
+        allow_credentials=False,
+        allow_methods=["*"],
+        allow_headers=["*"],
+    )
+    app.middleware("http")(rate_limit_middleware)
+
+
 def require_secure_bind(host: str) -> bool:
     """Return True if binding to ``host`` is acceptable under current auth state.
 
@@ -116,5 +134,6 @@ __all__ = [
     "is_auth_enabled",
     "key_matches",
     "api_key_middleware",
+    "install_access_middleware",
     "require_secure_bind",
 ]

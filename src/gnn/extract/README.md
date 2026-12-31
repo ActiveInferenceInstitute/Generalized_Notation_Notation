@@ -78,6 +78,13 @@ two-dimensional B without C, it records the neutral compatibility C vector as
 `passive_model_adapter` provenance with the `passive_model_zero_preferences`
 adapter note, matching file extraction without changing the authored model.
 
+File extraction resolves `@file(...)` tables relative to the specification.
+When a caller already holds a snapshot, it can use
+`extract_pomdp_from_content(text, matrix_file_root=path.parent, on_error="collect")`
+to keep the same file boundary and receive structured diagnostics. Without
+a root, content extraction refuses file references. The CLI and API parse
+commands report failed parameter reads and omit an incomplete POMDP.
+
 The `OnErrorMode` literal (`"lenient"`, `"raise"`, `"collect"`) controls how extraction errors surface; `extract_to_json` maps `raise` failures into the error envelope.
 
 Opt-in strict probability and dimension contract (`strict_probabilities=True`, requires `strict_validation=True`; implemented in `pomdp_stochastic.py`): `A`/`A_*` columns summed over the observation axis and `B`/`B_*` conditionals summed over the next-state axis equal 1 within `probability_atol` (default `1e-6`), `D`/`D_*` priors are probability vectors, entries are finite and non-negative outside the log-preference `C`, and `D`/`C` lengths match `num_states`/`num_observations`. The supported rank-three `B` layouts are `(next, previous, action)`, `(action, next, previous)`, and `(action, previous, next)`. A `b_tensor_order` model parameter declares the stored layout. Without it, probability checks admit a shape-compatible order with unit mass. Violations raise `GNN-E007` (probability) or `GNN-E002` (dimension) under `on_error="raise"`, are returned with the spec under `"collect"`, and are logged under `"lenient"`. It is off by default because several shipped fixtures, including rounded `0.33333` priors, do not meet it; `tests/gnn/test_pomdp_extractor_strict_probabilities.py` pins that census. `python -m gnn.extract FILE --strict-probabilities` applies it with `on_error="raise"`.

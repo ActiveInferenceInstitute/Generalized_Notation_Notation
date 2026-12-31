@@ -28,7 +28,6 @@ logger = logging.getLogger(__name__)
 
 try:
     from fastapi import BackgroundTasks, FastAPI, HTTPException
-    from fastapi.middleware.cors import CORSMiddleware
     from fastapi.responses import PlainTextResponse, StreamingResponse
 except ImportError as exc:
     raise ImportError(
@@ -43,7 +42,7 @@ if _src_dir not in sys.path:
     sys.path.insert(0, _src_dir)
 
 from gnn.api import DEFAULT_API_HOST, DEFAULT_API_PORT, MODULE_VERSION, processor  # noqa: E402,I001
-from gnn.api.auth import api_key_middleware, require_secure_bind
+from gnn.api.auth import install_access_middleware, require_secure_bind
 from gnn.api.process_supervision import ProcessCleanupError, supervise_api_process
 from gnn.api.models import RunHealthResponse, RunRequest, RunStatus  # noqa: E402,I001
 from gnn.api.path_utils import (  # noqa: E402,I001
@@ -60,7 +59,6 @@ from gnn.api.pipeline_runner import (  # noqa: E402,I001
     read_pipeline_summary,
 )
 from gnn.api.processor import RUNS_STORE as _runs  # noqa: E402,I001
-from gnn.api.rate_limit import rate_limit_middleware  # noqa: E402,I001
 from gnn.api.parity import register_parity_routes  # noqa: E402,I001
 from gnn.api.responses import APIEnvelope, install_exception_handlers, success_envelope
 
@@ -92,22 +90,7 @@ if FASTAPI_AVAILABLE:
             redoc_url="/redoc",
         )
 
-        # CORS for local browser access
-        _app.add_middleware(
-            CORSMiddleware,
-            allow_origins=["http://localhost:*", "http://127.0.0.1:*"],
-            allow_credentials=False,
-            allow_methods=["*"],
-            allow_headers=["*"],
-        )
-
-        # Optional API-key auth: active only when GNN_API_KEY is set.
-        _app.middleware("http")(api_key_middleware)
-
-        # Per-client rate limiting: active unless GNN_RATE_LIMIT=0.
-        # Registered after auth so it runs outermost, protecting the API even
-        # when authentication is disabled (e.g. localhost research use).
-        _app.middleware("http")(rate_limit_middleware)
+        install_access_middleware(_app)
         install_exception_handlers(_app)
         # CLI-parity surface: identical routes on both FastAPI factories.
         register_parity_routes(_app)
@@ -166,22 +149,6 @@ if FASTAPI_AVAILABLE:
                 }
             )
 
-            if run_hash in runs and runs[run_hash]["status"] in {"queued", "running"}:
-                response = RunStatus(
-                    run_hash=run_hash,
-                    status=runs[run_hash]["status"],
-                    started_at=runs[run_hash].get("started_at"),
-                    current_step=runs[run_hash].get("current_step"),
-                    file_workers=request.file_workers,
-                    step_workers=request.step_workers,
-                )
-                return success_envelope(
-                    response.model_dump(mode="json"),
-                    endpoint="submit_run",
-                    run_hash=run_hash,
-                    deduplicated=True,
-                )
-
             run_entry: dict[str, Any] = {
                 "status": "queued",
                 "started_at": datetime.now().isoformat(),
@@ -202,14 +169,23 @@ if FASTAPI_AVAILABLE:
             from gnn.utils.runtime_safety.cancellation import CancelToken
 
             run_entry["cancel_token"] = CancelToken()
-            runs[run_hash] = run_entry
-            background_tasks.add_task(
-                _execute_pipeline, run_hash, normalized_request, runs
-            )
+            try:
+                admitted = processor.enqueue_run(runs, run_hash, run_entry)
+            except RuntimeError as err:
+                raise HTTPException(status_code=409, detail=str(err)) from err
+            if admitted is run_entry:
+                background_tasks.add_task(
+                    _execute_pipeline,
+                    run_hash,
+                    normalized_request,
+                    runs,
+                    expected_entry=run_entry,
+                )
             response = RunStatus(
                 run_hash=run_hash,
-                status="queued",
-                started_at=run_entry["started_at"],
+                status=admitted["status"],
+                started_at=admitted.get("started_at"),
+                current_step=admitted.get("current_step"),
                 file_workers=request.file_workers,
                 step_workers=request.step_workers,
             )
@@ -217,7 +193,7 @@ if FASTAPI_AVAILABLE:
                 response.model_dump(mode="json"),
                 endpoint="submit_run",
                 run_hash=run_hash,
-                deduplicated=False,
+                deduplicated=admitted is not run_entry,
             )
 
         @_app.get("/api/v1/runs/{run_hash}", response_model=APIEnvelope, tags=["Runs"])
@@ -264,8 +240,8 @@ if FASTAPI_AVAILABLE:
 
             Active (queued/running) runs are cancelled through the run's
             CancelToken before deletion; the executor observes the cancel
-            without spawning. Artifacts are removed unless the run targeted
-            the repository output tree. Unknown hashes return 404;
+            before launch or during supervision. Unlaunched runs and shared
+            output trees retain their files. Unknown hashes return 404;
             ambiguous prefixes return 409; a run that never reaches a
             terminal state after cancellation returns 409 with its current
             status.
@@ -285,26 +261,34 @@ if FASTAPI_AVAILABLE:
         @_app.get("/api/v1/runs/{run_hash}/stream", tags=["Runs"])
         async def stream_events(run_hash: str) -> "StreamingResponse":
             """Server-Sent Events stream for real-time pipeline progress."""
-            entry = runs[_find_run_key(run_hash, runs)]
+            key = _find_run_key(run_hash, runs)
+            entry = runs.get(key)
+            if entry is None:
+                raise HTTPException(
+                    status_code=404, detail=f"Run not found: {run_hash}"
+                )
 
             async def event_generator() -> Any:
-                """Provide event generator behavior."""
+                """Drain this record's events before its single terminal envelope."""
                 last_index = 0
                 while True:
+                    detached = runs.get(key) is not entry
+                    status = entry["status"]
                     for event in entry.get("events", [])[last_index:]:
                         payload = success_envelope(event, endpoint="stream_events")
                         yield f"data: {payload.model_dump_json()}\n\n"
                         last_index += 1
-                    if entry["status"] in ("completed", "failed"):
+                    terminal = status in processor._TERMINAL_RUN_STATES
+                    if terminal or detached:
                         payload = success_envelope(
                             {
                                 "type": "pipeline_complete",
-                                "run_status": entry["status"],
+                                "run_status": status if terminal else "deleted",
                             },
                             endpoint="stream_events",
                         )
                         yield f"data: {payload.model_dump_json()}\n\n"
-                        break
+                        return
                     await asyncio.sleep(0.5)
 
             return StreamingResponse(
@@ -407,6 +391,8 @@ if FASTAPI_AVAILABLE:
         run_hash: str,
         request: RunRequest,
         runs_store: Optional[Dict[str, Dict[str, Any]]] = None,
+        *,
+        expected_entry: dict[str, Any] | None = None,
     ) -> Any:
         """Execute the real pipeline orchestrator in a worker thread.
 
@@ -416,26 +402,15 @@ if FASTAPI_AVAILABLE:
         """
         runs = runs_store if runs_store is not None else _runs
         entry = runs.get(run_hash)
-        if entry is None:
-            # A delete raced the background task before it started; the
-            # record is gone, so there is nothing left to execute or report.
+        if entry is None or (
+            expected_entry is not None and entry is not expected_entry
+        ):
+            # DELETE may have removed this record before the task started.
+            # A new submission with the same hash owns its own worker.
+            return None
+        if not processor.start_queued_run(entry):
             return None
         cancel_token = entry.get("cancel_token")
-        if cancel_token is not None and cancel_token.cancelled:
-            # A delete cancelled this run before it spawned: zero-process
-            # cancel, mirroring the subprocess-envelope semantics.
-            entry["status"] = "cancelled"
-            entry["completed_at"] = datetime.now().isoformat()
-            entry["duration_seconds"] = 0.0
-            entry["events"].append(
-                {
-                    "type": "run_cancelled",
-                    "reason": cancel_token.reason or "cancelled before launch",
-                    "timestamp": datetime.now().isoformat(),
-                }
-            )
-            return None
-        entry["status"] = "running"
         start = time.time()
         tracker = RunTracker(entry, run_hash)
         tracker.emit_pipeline_start()
@@ -473,6 +448,7 @@ if FASTAPI_AVAILABLE:
                 # process tree (mirrors processor.execute_job_async).
                 start_new_session=os.name == "posix",
             )
+            entry["process_started"] = True
             entry["process_id"] = getattr(process, "pid", None)
             _stdout, stderr, cleanup = await supervise_api_process(
                 process,
@@ -505,7 +481,6 @@ if FASTAPI_AVAILABLE:
             if was_cancelled:
                 # The delete's terminal write: 'cancelled' with no
                 # fabricated error message, whatever partial output exists.
-                entry["status"] = "cancelled"
                 entry["completed_at"] = datetime.now().isoformat()
                 entry["duration_seconds"] = round(time.time() - start, 2)
                 entry["events"].append(
@@ -515,8 +490,8 @@ if FASTAPI_AVAILABLE:
                         "timestamp": datetime.now().isoformat(),
                     }
                 )
+                entry["status"] = "cancelled"
             elif pipeline_exit_succeeded(exit_code, strict=request.strict):
-                tracker.mark_completed(start)
                 if exit_code == 2:
                     entry["events"].append(
                         {
@@ -525,6 +500,7 @@ if FASTAPI_AVAILABLE:
                             "timestamp": datetime.now().isoformat(),
                         }
                     )
+                tracker.mark_completed(start)
             else:
                 stderr_tail = stderr.decode("utf-8", errors="replace")[-1000:]
                 if stderr_tail:
@@ -548,9 +524,16 @@ if FASTAPI_AVAILABLE:
             if cancel_token is not None and cancel_token.cancelled:
                 # The delete won the race during the exception; keep the
                 # cancelled terminal state instead of reporting failure.
-                entry["status"] = "cancelled"
                 entry["completed_at"] = datetime.now().isoformat()
                 entry["duration_seconds"] = round(time.time() - start, 2)
+                entry["events"].append(
+                    {
+                        "type": "run_cancelled",
+                        "reason": cancel_token.reason or "run deleted",
+                        "timestamp": entry["completed_at"],
+                    }
+                )
+                entry["status"] = "cancelled"
             else:
                 tracker.mark_failed(RuntimeError("Pipeline execution failed"), start)
             logger.exception("Pipeline run %s failed: %s", run_hash, e)
@@ -650,7 +633,7 @@ def start_server(host: str = DEFAULT_API_HOST, port: int = DEFAULT_API_PORT) -> 
     if app is None:
         raise RuntimeError("API application was not initialized")
     logger.info(f"Starting GNN API server on {host}:{port}")
-    uvicorn.run(app, host=host, port=port)
+    uvicorn.run(app, host=host, port=port, proxy_headers=False)
 
 
 if __name__ == "__main__":

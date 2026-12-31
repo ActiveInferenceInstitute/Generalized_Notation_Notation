@@ -100,6 +100,7 @@ def test_pymdp_dispatch_runs_python_with_default_timeout_600(
     assert result == canned
 
 
+@pytest.mark.usefixtures("julia_parse_success")
 def test_rxinfer_dispatch_routes_config_through_committed_runner_timeout_300(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -169,6 +170,7 @@ def _activeinference_script(tmp_path: Path) -> tuple[Path, Path]:
     return script, project_dir
 
 
+@pytest.mark.usefixtures("julia_parse_success")
 def test_activeinference_script_success_call_shape_and_mapping(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -196,6 +198,7 @@ def test_activeinference_script_success_call_shape_and_mapping(
     assert spy.calls[0]["kwargs"]["cwd"] == str(project_dir)
 
 
+@pytest.mark.usefixtures("julia_parse_success")
 def test_activeinference_script_appends_output_dir_argument(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -239,6 +242,7 @@ def test_activeinference_script_appends_output_dir_argument(
         ),
     ],
 )
+@pytest.mark.usefixtures("julia_parse_success")
 def test_activeinference_script_failure_mappings(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
@@ -368,6 +372,7 @@ def test_stan_script_failure_maps_envelope_and_honors_overrides(
 # ── rxinfer_runner TOML branch ─────────────────────────────────────────────
 
 
+@pytest.mark.usefixtures("julia_parse_success")
 def test_rxinfer_toml_config_runs_committed_runner_script(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

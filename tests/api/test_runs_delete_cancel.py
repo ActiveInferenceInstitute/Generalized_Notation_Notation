@@ -2,12 +2,14 @@
 
 DELETE /api/v1/runs/{run_hash} upgrades the old housekeeping-only contract:
 active (queued/running) runs are cancelled through the run's CancelToken
-before the record is removed, artifacts are deleted unless the run targeted
-the repository output tree, and unknown or ambiguous hashes fail explicitly.
+before the record is removed, unowned and shared output is retained, and
+unknown or ambiguous hashes fail explicitly.
 """
 
 import asyncio
 import importlib
+import json
+import threading
 from pathlib import Path
 from typing import Any
 
@@ -80,6 +82,113 @@ def test_delete_completed_run_removes_artifacts_then_404(
     repeat = client.delete("/api/v1/runs/deadbeef01")
     assert repeat.status_code == 404
     assert repeat.json()["status"] == "error"
+
+
+@pytest.mark.parametrize("phase", ["queued", "cancelled", "spawn_failed"])
+def test_delete_queued_run_preserves_existing_files(tmp_path: Path, phase: str) -> None:
+    """Before launch a run cannot own files left by a previous invocation."""
+    output = tmp_path / "preexisting"
+    output.mkdir()
+    artifact = output / "report.txt"
+    artifact.write_bytes(b"previous result")
+    token = CancelToken()
+    entry: dict[str, Any] = {
+        "status": "queued",
+        "request": {"output_dir": str(output)},
+        "cancel_token": token,
+    }
+    store = {"abc123": entry}
+    if phase == "cancelled":
+        token.cancel(reason="cancelled while queued")
+        assert not runs_processor.start_queued_run(entry)
+    elif phase == "spawn_failed":
+        assert runs_processor.start_queued_run(entry)
+        entry["status"] = "failed"
+    result = runs_processor.delete_run("abc", runs_store=store)
+    assert not store
+    if phase != "spawn_failed":
+        assert token.cancelled and entry["status"] == "cancelled"
+    assert result["artifacts_removed"] is False
+    assert "before launch" in result["artifacts_note"]
+    assert artifact.read_bytes() == b"previous result"
+
+
+def test_delete_retains_output_used_by_another_run(tmp_path: Path) -> None:
+    """An older record cannot remove a different run's nested output."""
+    output = tmp_path / "shared"
+    child = output / "child"
+    child.mkdir(parents=True)
+    artifact = child / "result.txt"
+    artifact.write_bytes(b"current result")
+    store = {"old": _completed_entry(output), "new": _completed_entry(child)}
+    result = runs_processor.delete_run("old", runs_store=store)
+    assert set(store) == {"new"}
+    assert result["artifacts_removed"] is False
+    assert "shared" in result["artifacts_note"]
+    assert artifact.read_bytes() == b"current result"
+
+
+@pytest.mark.asyncio
+async def test_delete_reserves_output_until_cleanup_returns(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """Reusing a hash or output while removal is paused must not start work."""
+    from gnn.api import app as api_app
+
+    monkeypatch.setenv("GNN_API_ROOT", str(tmp_path.resolve()))
+    monkeypatch.setenv("GNN_RATE_LIMIT", "0")
+    monkeypatch.delenv("GNN_API_KEY", raising=False)
+    (tmp_path / "models").mkdir()
+    artifact = tmp_path / "results" / "report.txt"
+    store: dict[str, dict[str, Any]] = {}
+    app = api_app.create_app(runs_store=store)
+    admissions: list[dict[str, Any]] = []
+
+    async def complete(*args: Any, expected_entry: dict[str, Any]) -> None:
+        assert runs_processor.start_queued_run(expected_entry)
+        expected_entry["process_started"] = True
+        admissions.append(expected_entry)
+        artifact.write_text(str(len(admissions)), encoding="utf-8")
+        expected_entry["status"] = "completed"
+
+    entered = threading.Event()
+    release = threading.Event()
+    remove = runs_processor._remove_run_artifacts
+
+    def paused_remove(entry: dict[str, Any]) -> tuple[bool | None, str]:
+        entered.set()
+        assert release.wait(timeout=10)
+        return remove(entry)
+
+    monkeypatch.setattr(api_app, "_execute_pipeline", complete)
+    monkeypatch.setattr(runs_processor, "_remove_run_artifacts", paused_remove)
+    payload = {"target_dir": "models", "output_dir": "results"}
+    async with AsyncClient(
+        transport=ASGITransport(app=app), base_url="http://test"
+    ) as client:
+        first = await client.post("/api/v1/run", json=payload)
+        assert first.status_code == 200
+        key = first.json()["data"]["run_hash"]
+        deleting = asyncio.create_task(client.delete(f"/api/v1/runs/{key}"))
+        try:
+            assert await asyncio.to_thread(entered.wait, 5)
+            for request in (payload, {**payload, "strict": True}):
+                blocked = await client.post("/api/v1/run", json=request)
+                assert blocked.status_code == 409
+                assert blocked.json()["status"] == "error"
+            again = await client.delete(f"/api/v1/runs/{key}")
+            assert again.status_code == 409
+            assert len(admissions) == 1 and store[key] is admissions[0]
+            assert artifact.read_bytes() == b"1"
+        finally:
+            release.set()
+            deleted = await asyncio.wait_for(deleting, timeout=5)
+        assert deleted.json()["data"]["artifacts_removed"] is True
+        assert key not in store
+        retry = await client.post("/api/v1/run", json=payload)
+        assert retry.status_code == 200 and retry.json()["data"]["run_hash"] == key
+        assert len(admissions) == 2 and store[key] is admissions[1]
+        assert artifact.read_bytes() == b"2"
 
 
 @pytest.mark.asyncio
@@ -250,6 +359,9 @@ def test_delete_run_wait_timeout_keeps_record_and_reports_status(
         )
     assert "running" in str(excinfo.value)
     assert run_hash in store
+    store[run_hash]["status"] = "cancelled"
+    runs_processor.delete_run(run_hash, runs_store=store, remove_artifacts=False)
+    assert not store
 
 
 def test_delete_endpoint_maps_errors_to_http_status(
@@ -325,3 +437,103 @@ def test_mcp_manifest_contains_delete_run() -> None:
     delete_tool = next(t for t in manifest["tools"] if t["name"] == "gnn_delete_run")
     assert delete_tool["inputSchema"].get("required") == ["run_hash"]
     assert "run_hash" in delete_tool["inputSchema"]["properties"]
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("status", ["completed", "failed", "cancelled"])
+async def test_terminal_run_stream_finishes_once(
+    status: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from gnn.api.app import create_app
+
+    monkeypatch.setenv("GNN_RATE_LIMIT", "0")
+    monkeypatch.delenv("GNN_API_KEY", raising=False)
+    entry = {"status": status, "events": [{"type": "pipeline_start"}]}
+    app = create_app(runs_store={"abc123": entry})
+    async with AsyncClient(
+        transport=ASGITransport(app=app), base_url="http://test"
+    ) as client:
+        response = await asyncio.wait_for(
+            client.get("/api/v1/runs/abc/stream"), timeout=3
+        )
+    assert response.status_code == 200
+    assert response.headers["content-type"].startswith("text/event-stream")
+    messages = [
+        json.loads(line.removeprefix("data: "))
+        for line in response.text.splitlines()
+        if line
+    ]
+    assert all(set(msg) == {"status", "data", "error", "meta"} for msg in messages)
+    assert [msg["data"] for msg in messages] == [
+        {"type": "pipeline_start"},
+        {"type": "pipeline_complete", "run_status": status},
+    ]
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("remove", ["delete", "replace"])
+async def test_open_stream_observes_queued_deletion_or_replacement(remove: str) -> None:
+    from gnn.api.app import create_app
+
+    token = CancelToken()
+    entry: dict[str, Any] = {
+        "status": "queued",
+        "events": [{"type": "queued"}],
+        "cancel_token": token,
+    }
+    store = {"abc123": entry}
+    app = create_app(runs_store=store)
+    route = next(
+        route for route in app.routes if getattr(route, "name", "") == "stream_events"
+    )
+    response = await route.endpoint("abc")
+    stream = response.body_iterator
+    first = await asyncio.wait_for(anext(stream), timeout=2)
+    assert json.loads(first.removeprefix("data: "))["data"]["type"] == "queued"
+    if remove == "delete":
+        result = runs_processor.delete_run(
+            "abc", runs_store=store, remove_artifacts=False
+        )
+        assert result["cancelled"] and token.cancelled
+        assert entry["status"] == "cancelled" and not store
+        assert not runs_processor.start_queued_run(entry)
+    else:
+        store["abc123"] = {"status": "running", "events": [{"type": "new_run"}]}
+
+    async def drain() -> list[dict[str, Any]]:
+        return [
+            json.loads(item.removeprefix("data: "))["data"] async for item in stream
+        ]
+
+    events = await asyncio.wait_for(drain(), timeout=3)
+    if remove == "delete":
+        assert [item["type"] for item in events] == [
+            "run_cancelled",
+            "pipeline_complete",
+        ]
+        assert events[-1]["run_status"] == "cancelled"
+    else:
+        assert events == [{"type": "pipeline_complete", "run_status": "deleted"}]
+
+
+@pytest.mark.asyncio
+async def test_delayed_worker_cannot_claim_a_replacement(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from gnn.api import app as api_app
+
+    async def forbidden(*args: Any, **kwargs: Any) -> None:
+        pytest.fail("An obsolete queued worker must never launch a process")
+
+    monkeypatch.setattr(api_app.asyncio, "create_subprocess_exec", forbidden)
+    old: dict[str, Any] = {"status": "queued", "events": []}
+    store = {"abc123": old}
+    runs_processor.delete_run("abc123", runs_store=store, remove_artifacts=False)
+    replacement: dict[str, Any] = {"status": "queued", "events": [], "errors": []}
+    store["abc123"] = replacement
+    request = api_app.RunRequest(
+        target_dir=str(tmp_path), output_dir=str(tmp_path / "out")
+    )
+    await api_app._execute_pipeline("abc123", request, store, expected_entry=old)
+    assert old["status"] == "cancelled"
+    assert replacement == {"status": "queued", "events": [], "errors": []}
