@@ -50,16 +50,18 @@ checkpoint. The twelve-finding statement above records 2026-10-07.
   `docs/development/docs_audit.py` and the scripts in [DOCS.md](DOCS.md).
 - **orjson** 3.13.0 carries GHSA-x24x-6cph-g679 (critical) and
   GHSA-gxwc-9pfr-x84p and GHSA-8w9h-qcf8-jg86 (high), and
-  GHSA-xx49-6mph-j9xm (moderate). It enters through Gradio in both
-  `gui` and `all`. No patched version was listed at review time. For
-  headless work, use an environment without those extras. Check existing
-  installations separately.
+  GHSA-xx49-6mph-j9xm (moderate). No patched orjson version was listed as of
+  2026-12-31. It entered through Gradio in both `gui` and `all`. Since
+  2026-12-31 the lock resolves Gradio 6.34.0, which requires `meteorjson`
+  instead, and orjson is no longer locked. `meteorjson` is a temporary fork
+  of orjson that Trail of Bits says it will maintain until 2027-05-31.
+  The `gui` and `all` extras still allow older Gradio releases, so check
+  installations made without `uv.lock` separately.
   Step 22's shared runner for GUI 1–3 only binds to `127.0.0.1`, rejects
   conflicting host or sharing settings, disables sharing and server-side
   rendering, and keeps strict CORS enabled. This limits network exposure.
   Local processes and forwarded ports may still reach the server. Use only
   trusted inputs on a single-user machine without proxies or tunnels.
-  Keep the alerts open until an upstream fix is locked and verified.
 - **Pillow** 13.0.0 carries GHSA-rr9w-vmjp-9cg9 (medium). No fixed release is
   available; the existing `pillow>=13.0.0` floor stays, and image inputs from
   untrusted sources keep the bounds described in
