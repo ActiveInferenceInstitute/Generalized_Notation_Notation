@@ -29,6 +29,7 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+from collections.abc import Callable
 from functools import lru_cache
 from pathlib import Path
 from typing import Any, Dict, FrozenSet, Iterable, NamedTuple, Optional, Tuple, cast
@@ -129,8 +130,10 @@ def load_ontology_bridge(path: Optional[str] = None) -> Dict[str, Any]:
         )
 
     with open(source, encoding="utf-8") as handle:
-        document = json.load(handle)
+        return _validated_bridge(json.load(handle))
 
+
+def _validated_bridge(document: Any) -> Dict[str, Any]:
     if not isinstance(document, dict):
         raise ValueError("ontology bridge must be a JSON object")
     if document.get("schema") != ONTOLOGY_BRIDGE_SCHEMA:
@@ -163,7 +166,10 @@ def load_ontology_pin(path: Optional[str] = None) -> Dict[str, Any]:
     if not source.exists():
         raise FileNotFoundError(f"ontology pin not found: {source}")
     with open(source, encoding="utf-8") as handle:
-        pin = json.load(handle)
+        return _validated_pin(json.load(handle))
+
+
+def _validated_pin(pin: Any) -> Dict[str, Any]:
     if not isinstance(pin, dict):
         raise ValueError("ontology pin must be a JSON object")
     missing = [
@@ -196,6 +202,23 @@ def verify_ontology_pin(
     Returns a JSON-serialisable summary (``verified``, ``errors``, ``sha256``,
     ``pin``, ``bridge``); verification failures are reported, not raised.
     """
+    summary, _ = _verify_snapshot(
+        bridge_path, pin_path, parse=lambda raw, _: json.loads(raw.decode("utf-8"))
+    )
+    return summary
+
+
+def _verify_snapshot(
+    bridge_path: Optional[Path] = None,
+    pin_path: Optional[Path] = None,
+    *,
+    parse: Callable[[bytes, str], Any],
+) -> tuple[Dict[str, Any], Optional[Dict[str, Any]]]:
+    """Hash and validate the same bytes, independent of the label lookup cache.
+
+    The exchange reader supplies its stricter JSON parser and uses the returned
+    document for label resolution only after verification succeeds.
+    """
     errors: list[str] = []
     summary: Dict[str, Any] = {
         "verified": False,
@@ -208,20 +231,21 @@ def verify_ontology_pin(
     pin_file = Path(pin_path) if pin_path is not None else ontology_pin_path()
 
     try:
-        pin = load_ontology_pin(str(pin_file))
-    except (OSError, ValueError, json.JSONDecodeError) as exc:
+        pin = _validated_pin(parse(pin_file.read_bytes(), "ontology pin"))
+    except (OSError, ValueError, RecursionError) as exc:
         errors.append(f"pin record unreadable: {exc}")
-        return summary
+        return summary, None
     summary["pin"] = {key: pin.get(key) for key in ONTOLOGY_PIN_REQUIRED_KEYS}
 
-    if not copy.exists():
-        errors.append(f"pinned bridge copy missing: {copy}")
-        return summary
     try:
-        actual = sha256_file(copy)
+        raw = copy.read_bytes()
+    except FileNotFoundError:
+        errors.append(f"pinned bridge copy missing: {copy}")
+        return summary, None
     except OSError as exc:
         errors.append(f"pinned bridge copy unreadable: {exc}")
-        return summary
+        return summary, None
+    actual = hashlib.sha256(raw).hexdigest()
     summary["sha256"] = actual
     if actual != pin["sha256"]:
         errors.append(
@@ -229,10 +253,10 @@ def verify_ontology_pin(
         )
 
     try:
-        bridge = load_ontology_bridge(str(copy))
-    except (OSError, ValueError, json.JSONDecodeError) as exc:
+        bridge = _validated_bridge(parse(raw, "pinned bridge"))
+    except (ValueError, RecursionError) as exc:
         errors.append(f"pinned bridge copy invalid: {exc}")
-        return summary
+        return summary, None
 
     release = bridge.get("release")
     summary["bridge"] = {
@@ -295,7 +319,7 @@ def verify_ontology_pin(
             )
 
     summary["verified"] = not errors
-    return summary
+    return summary, bridge if not errors else None
 
 
 def ontology_bridge_status() -> Dict[str, Any]:

@@ -192,18 +192,11 @@ def compare_exchange(path: Path) -> ExchangeComparison:
     gnn = doc["gnn"]
     candidate = gnn["declared"]
 
-    # Check fresh bytes even when a previous lookup populated the bridge cache.
-    verified = bridge.verify_ontology_pin()
-    if not verified["verified"]:
+    verified, snapshot = bridge._verify_snapshot(parse=_parse)
+    if snapshot is None:
         raise ValueError("invalid ontology pin: " + ", ".join(verified["errors"]))
-    pin = _parse(bridge.ontology_pin_path().read_bytes(), "ontology pin")
-    if any(pin.get(k) != v for k, v in verified["pin"].items()):
-        raise ValueError("ontology pin changed during verification")
+    pin = verified["pin"]
     _token(pin["commit"], r"[0-9a-f]{40}", "ontology commit")
-    copy = bridge.ontology_bridge_path().read_bytes()
-    if sha256(copy).hexdigest() != pin["sha256"]:
-        raise ValueError("bridge changed during verification")
-    snapshot = _parse(copy, "pinned bridge")
     release = _object(snapshot.get("release"), "pinned release")
     if release.get("version") != pin["release"]:
         raise ValueError("pinned release disagrees with ontology pin")

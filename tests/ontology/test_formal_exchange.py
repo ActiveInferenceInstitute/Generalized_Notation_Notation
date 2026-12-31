@@ -225,10 +225,8 @@ def test_cli_rejects_invalid_file(
     assert error.err.startswith("exchange error:")
 
 
-def test_checks_actual_packaged_data(
-    tmp_path: Path, exchange: dict[str, Any], monkeypatch: pytest.MonkeyPatch
-) -> None:
-    path = _write(tmp_path, exchange)
+@pytest.fixture
+def local_package(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     for source in (
         bridge.ontology_pin_path(),
         bridge.ontology_bridge_path(),
@@ -236,6 +234,51 @@ def test_checks_actual_packaged_data(
     ):
         copyfile(source, tmp_path / source.name)
     monkeypatch.setattr(bridge, "ontology_dir", lambda: tmp_path)
+
+
+@pytest.mark.usefixtures("local_package")
+@pytest.mark.parametrize(
+    ("section", "key", "value", "reason"),
+    [
+        ("source", "sha256", "0" * 64, "source digest"),
+        ("export", "sha256", "0" * 64, "export digest"),
+        ("counts", "declaredLabels", 63, "counts.declaredLabels"),
+        (None, "schema", "unsupported/v2", "unsupported ontology bridge schema"),
+    ],
+    ids=["source", "export", "counts", "schema"],
+)
+def test_verification_ignores_cached_bridge_after_repin(
+    tmp_path: Path,
+    exchange: dict[str, Any],
+    section: str | None,
+    key: str,
+    value: str | int,
+    reason: str,
+) -> None:
+    copy = bridge.ontology_bridge_path()
+    bridge.load_ontology_bridge(str(copy))
+    assert compare_exchange(_write(tmp_path, exchange)).matches
+
+    # The new bytes match both external hashes but fail an internal check.
+    payload = json.loads(copy.read_bytes())
+    target = payload if section is None else payload[section]
+    target[key] = value
+    copy.write_text(json.dumps(payload), encoding="utf-8")
+    pin = bridge.load_ontology_pin()
+    pin["sha256"] = sha256(copy.read_bytes()).hexdigest()
+    bridge.ontology_pin_path().write_text(json.dumps(pin), encoding="utf-8")
+    exchange["owners_sha256"][pin["path"]] = pin["sha256"]
+
+    with pytest.raises(ValueError, match=reason):
+        compare_exchange(_write(tmp_path, exchange))
+    summary = bridge.verify_ontology_pin()
+    assert not summary["verified"]
+    assert any(reason in error for error in summary["errors"])
+
+
+@pytest.mark.usefixtures("local_package")
+def test_checks_actual_packaged_data(tmp_path: Path, exchange: dict[str, Any]) -> None:
+    path = _write(tmp_path, exchange)
     assert compare_exchange(path).matches
 
     pin_file = bridge.ontology_pin_path()
