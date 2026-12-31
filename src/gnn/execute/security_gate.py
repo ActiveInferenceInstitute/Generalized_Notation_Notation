@@ -157,7 +157,14 @@ def check_script_allowed(
         if suffix in {".md", ".lean"}:
             return _scan_lean_document(script_path, scan_script_for_execution)
         return _checked_scan(script_path, scan_script_for_execution)
-    except Exception as exc:
+    except (
+        ImportError,
+        OSError,
+        UnicodeError,
+        RuntimeError,
+        TypeError,
+        ValueError,
+    ) as exc:
         logger.error("Pre-exec security scanner unavailable or failed: %s", exc)
         return _blocked("Security scanner unavailable or failed; refusing execution")
 
