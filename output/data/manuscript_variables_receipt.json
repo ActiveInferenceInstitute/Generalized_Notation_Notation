@@ -1,10 +1,12 @@
 {
-  "counts_describe_commit": "1833c7bd5",
-  "dirty_path_count": 9,
+  "counts_describe_commit": "46c577ade",
+  "dirty_path_count": 11,
   "dirty_paths": [
-    "output/.pipeline/analysis-data/0859f0bb2c787d42e0635a523a6648c7da16b7f5edf3ac1c673dcfb8295195e7/",
+    "output/.pipeline/analysis-data/dc6adfaa18b8f98b903b4e68c647e092fad5353b4ba84994878e97ecee0a0a10/",
     "output/data/manuscript_variables.json",
     "output/data/manuscript_variables_receipt.json",
+    "output/figures/figure_registry.json",
+    "output/figures/gnn_repo_metrics.png",
     "output/manuscript/00_abstract.md",
     "output/manuscript/02_system_context.md",
     "output/manuscript/03_methods.md",
