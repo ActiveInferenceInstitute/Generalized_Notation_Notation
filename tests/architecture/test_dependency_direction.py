@@ -243,6 +243,11 @@ def test_execute_never_imports_analysis() -> None:
     assert forbidden_edges("gnn.execute", ("gnn.analysis",)) == []
 
 
+def test_pipeline_never_imports_main() -> None:
+    """Pipeline orchestration stays below the ``gnn.main`` entry point."""
+    assert forbidden_edges("gnn.pipeline", ("gnn.main",)) == []
+
+
 def test_shared_run_leaves_import_nothing_from_gnn() -> None:
     """The leaves stay leaves: no ``gnn`` import can re-create the cycle."""
     for leaf in (
@@ -286,11 +291,7 @@ def test_runtime_safety_leaves_stay_inside_runtime_safety(leaf: str) -> None:
 #: (:data:`tests.architecture.core_layers.UPWARD_ALIASES`) do not count: an
 #: alias only re-exports objects that moved up. The list may only shrink: cut a
 #: pair, then delete its row.
-KNOWN_RECIPROCAL_PAIRS: frozenset[tuple[str, str]] = frozenset(
-    {
-        ("main", "pipeline"),
-    }
-)
+KNOWN_RECIPROCAL_PAIRS: frozenset[tuple[str, str]] = frozenset()
 
 
 def _top_level_group(module: str) -> str | None:

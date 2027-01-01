@@ -483,17 +483,19 @@ described in the [run ownership guide](docs/development/run_ownership_migration.
   `gnn.security` below `gnn.execute`; `gnn.execute`, `gnn.setup` and
   `gnn.llm` below `gnn.api`; and `gnn.extract` below `gnn.render`. In addition,
   the architecture direction tests enforce `gnn.pipeline` below
-  `gnn.processing` and `gnn.execute` below `gnn.analysis`. Only one reciprocal
-  package pair remains, counting function-scope imports;
-  `KNOWN_RECIPROCAL_PAIRS` in the direction tests freezes the set:
-  - `main`/`pipeline`: `src/gnn/main.py` is an FEP custody contract file that
-    orchestrates `gnn.pipeline`, while `gnn.pipeline.execution` and
-    `gnn.pipeline.summary_wiring` resolve legacy monkeypatch globals through
-    `gnn.main`.
+  `gnn.processing`, `gnn.execute` below `gnn.analysis`, and `gnn.pipeline`
+  below `gnn.main`. Zero reciprocal package pairs and zero package SCCs remain,
+  counting function-scope imports; both `KNOWN_RECIPROCAL_PAIRS` in
+  `tests/architecture/test_dependency_direction.py` and `KNOWN_SCCS` in
+  `tests/architecture/test_core_layering.py` are empty sets.
 
-  The remaining package SCC in `KNOWN_SCCS` is `{"main", "pipeline"}`. Both
+  The final `main`/`pipeline` cycle was eliminated by moving the orchestrator
+  implementation to `gnn.pipeline.orchestrator`, leaving `src/gnn/main.py` as
+  the thin CLI/`python -m gnn.main` entry point registered via the stdlib-only
+  `gnn.pipeline._main_hooks` module so existing `gnn.main.<name>` monkeypatches
+  continue to work without any `gnn.pipeline -> gnn.main` import. Previously,
   `{"analysis", "execute"}` and the `processing`/`report` members of the
-  former `{"main", "pipeline", "processing", "report"}` SCC are eliminated
+  former `{"main", "pipeline", "processing", "report"}` SCC were eliminated
   with identity-preserving facades (`gnn.utils.model_sources`,
   `gnn.execute.result_adapter`, `gnn.execute.thrml.result_adapter`, and the
   `run_cross_framework_comparison` MCP tool moved to `gnn.analysis.mcp`).
