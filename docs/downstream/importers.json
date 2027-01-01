@@ -287,7 +287,7 @@
         "workflow": ".github/workflows/ci.yml",
         "job": "gnn-interop",
         "name": "gnn conformance (pinned)",
-        "local_arm": "python -m gnn.importers check --repo . --expected-tag v6.0.0 --expected-commit 574a43ed25670d52e1e6c0a8418ab25cb2f47041 --require-pointer --typecheck"
+        "local_arm": "python -m gnn.importers check --repo . --expected-tag v6.0.0 --expected-commit fe5f9cc0d717e71e3855e0029843da4cc98ef3d4 --require-pointer --typecheck"
       },
       "evidence_categories": [
         "reference",
@@ -950,7 +950,7 @@
         "workflow": null,
         "job": null,
         "name": "GNN model validation",
-        "local_arm": "python -m gnn.importers check --repo . --require-pointer --typecheck --expected-tag v6.0.0 --expected-commit 574a43ed25670d52e1e6c0a8418ab25cb2f47041"
+        "local_arm": "python -m gnn.importers check --repo . --require-pointer --typecheck --expected-tag v6.0.0 --expected-commit fe5f9cc0d717e71e3855e0029843da4cc98ef3d4"
       },
       "evidence_categories": [
         "reference",
@@ -977,7 +977,7 @@
         "workflow": null,
         "job": null,
         "name": "GNN model validation",
-        "local_arm": "python -m gnn.importers check --repo . --require-pointer --typecheck --expected-tag v6.0.0 --expected-commit 574a43ed25670d52e1e6c0a8418ab25cb2f47041"
+        "local_arm": "python -m gnn.importers check --repo . --require-pointer --typecheck --expected-tag v6.0.0 --expected-commit fe5f9cc0d717e71e3855e0029843da4cc98ef3d4"
       },
       "evidence_categories": [
         "reference",
@@ -1004,7 +1004,7 @@
         "workflow": null,
         "job": null,
         "name": "GNN model validation",
-        "local_arm": "python -m gnn.importers check --repo . --require-pointer --typecheck --expected-tag v6.0.0 --expected-commit 574a43ed25670d52e1e6c0a8418ab25cb2f47041"
+        "local_arm": "python -m gnn.importers check --repo . --require-pointer --typecheck --expected-tag v6.0.0 --expected-commit fe5f9cc0d717e71e3855e0029843da4cc98ef3d4"
       },
       "evidence_categories": [
         "reference",
@@ -1031,7 +1031,7 @@
         "workflow": null,
         "job": null,
         "name": "GNN model validation",
-        "local_arm": "python -m gnn.importers check --repo . --require-pointer --typecheck --expected-tag v6.0.0 --expected-commit 574a43ed25670d52e1e6c0a8418ab25cb2f47041"
+        "local_arm": "python -m gnn.importers check --repo . --require-pointer --typecheck --expected-tag v6.0.0 --expected-commit fe5f9cc0d717e71e3855e0029843da4cc98ef3d4"
       },
       "evidence_categories": [
         "reference",

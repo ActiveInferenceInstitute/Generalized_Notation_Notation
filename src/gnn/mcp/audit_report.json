@@ -1084,8 +1084,8 @@
     },
     {
       "name": "run_cross_framework_comparison",
-      "module": "gnn.execute",
-      "category": "execute",
+      "module": "gnn.analysis",
+      "category": "analysis",
       "fn": "run_cross_framework_comparison_mcp",
       "documented": true,
       "description": "Render one GNN model to every registered backend, execute each, and write a cross-framework comparison HTML page with per-framework status receipts."

@@ -347,7 +347,7 @@ def _collect_parsed_model_carrier(
     The carrier bundles ``gnn_processing_results.json`` plus every
     successful ``{model}_parsed.json`` it references, keyed by artifact stem.
     """
-    from gnn.processing.discovery import recorded_artifact_stem
+    from gnn.utils.model_sources import recorded_artifact_stem
 
     step3_dir = get_output_dir_for_script("3_gnn", Path(output_dir))
     results_file = step3_dir / "gnn_processing_results.json"

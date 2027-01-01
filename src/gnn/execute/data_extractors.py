@@ -366,7 +366,7 @@ def extract_simulation_data_from_files(
 
     try:
         if framework == "thrml":
-            from gnn.analysis.thrml import adapt_result
+            from gnn.execute.thrml.result_adapter import adapt_result
 
             artifact = output_dir / "simulation_data" / "simulation_results.json"
             if artifact.is_symlink() or artifact.stat().st_size > 16 * 1024 * 1024:
@@ -508,7 +508,7 @@ def extract_rxinfer_data_from_files(
                 results_file = results_files[0]
                 with open(results_file, encoding="utf-8") as f:
                     results = json.load(f)
-                from gnn.analysis.result_adapter import structured_result_data
+                from gnn.execute.result_adapter import structured_result_data
 
                 data.update(structured_result_data(results))
                 if "vfe_per_iteration" in results:

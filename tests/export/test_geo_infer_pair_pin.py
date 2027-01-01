@@ -127,7 +127,7 @@ def test_runner_rejects_malformed_pins(tmp_path: Path, broken: dict[str, str]) -
 def _satisfies(version: str, requirement: str) -> bool:
     """Whether ``version`` satisfies the comma-joined specifier ``uv.toml`` declares.
 
-    The repository declares a floor with a minor ceiling (``>=0.13.6,<0.14``) so a
+    The repository declares a floor with a ceiling (``>=0.13.6,<0.15``) so a
     host package-manager update cannot make the checkout unusable; each hosted pin
     stays exact and is checked against that requirement here.
     """
@@ -169,7 +169,7 @@ def test_workflow_installs_each_repository_with_its_exact_uv_toolchain() -> None
     job = workflow["jobs"]["geo-infer-interchange"]
     assert job["strategy"]["matrix"]["python"] == ["3.12"]
     uv_requirement = tomllib.loads((ROOT / "uv.toml").read_text())["required-version"]
-    # uv.toml declares a floor with a minor ceiling (>=0.13.6,<0.14); the hosted
+    # uv.toml declares a floor with a ceiling (>=0.13.6,<0.15); the hosted
     # pin stays exact and must satisfy it.
     expected_versions = {
         "geo-infer": "${{ steps.geo_uv.outputs.version }}",

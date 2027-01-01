@@ -113,9 +113,9 @@ row's pin against the release tag it names offline as part of
 pointer at origin; that networked drift check is not part of this arm.
 
 GNN's own companion pins are [`.github/gnn-pair.json`](../.github/gnn-pair.json)
-(GEO_INFER `bbb76020ff1cbf03a2d81c5d0289b28e9a3c72c3`) and
+(GEO_INFER `39de1527ea521b2f4bfac10b2f52a92c330f996e`) and
 [`.github/fep-lean-pair.json`](../.github/fep-lean-pair.json)
-(fep_formal `412d063387465464a10ebfe2beb2e3b471e2c48d`). Their workflows are
+(fep_formal `20efbddf578813d8fa7b82b0c27f5c1402958e9c`). Their workflows are
 [Paired GEO_INFER interchange](../.github/workflows/geo-infer-interchange.yml)
 and [Paired fep_formal revision](../.github/workflows/fep-lean-paired-revision.yml).
 They do not use the importer conformance job or importer pin schema.
