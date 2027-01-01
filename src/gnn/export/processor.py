@@ -652,7 +652,7 @@ def _process_export(
             admit_parsed_model,
             selected_parse_receipt,
         )
-        from gnn.processing.discovery import recorded_artifact_stem
+        from gnn.utils.model_sources import recorded_artifact_stem
 
         if carrier_results is not None:
             gnn_results = selected_parse_receipt(gnn_results, 7)

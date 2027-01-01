@@ -6,27 +6,33 @@ This module provides intelligent file discovery with content analysis
 and validation for GNN models.
 """
 
-import hashlib
 import logging
-import re
 import time
-import unicodedata
-from collections import Counter
-from collections.abc import Iterable
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-# The model-source filename rule lives in a standard-library leaf so the reader
-# layer (type checker, resource estimator) applies it without importing this
-# package; these are the same objects.
+# The model-source filename rule and portable artifact-stem helpers live in a
+# standard-library leaf so the reader layer and pipeline apply them without
+# importing this package; these are the same objects.
 from gnn.utils.model_sources import (
     NON_MODEL_MARKDOWN_FILENAMES as NON_MODEL_MARKDOWN_FILENAMES,
 )
 from gnn.utils.model_sources import (
     NON_MODEL_MARKDOWN_SUFFIXES as NON_MODEL_MARKDOWN_SUFFIXES,
 )
-from gnn.utils.model_sources import is_model_source_path
+from gnn.utils.model_sources import (
+    has_model_source_with_suffixes as has_model_source_with_suffixes,
+)
+from gnn.utils.model_sources import (
+    is_model_source_path as is_model_source_path,
+)
+from gnn.utils.model_sources import (
+    model_artifact_stems as model_artifact_stems,
+)
+from gnn.utils.model_sources import (
+    recorded_artifact_stem as recorded_artifact_stem,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -35,48 +41,7 @@ def has_registered_model_source(root: Path) -> bool:
     """Check whether any discovered path uses a registered model suffix."""
     from gnn.parsers.common import get_supported_gnn_extensions
 
-    return any(
-        is_model_source_path(path)
-        for suffix in get_supported_gnn_extensions()
-        for path in root.rglob(f"*{suffix}")
-    )
-
-
-def model_artifact_stems(root: Path, sources: Iterable[Path]) -> dict[Path, str]:
-    """Keep unique stems and distinguish colliding source paths on any platform."""
-
-    def portable_key(stem: str) -> str:
-        return unicodedata.normalize("NFC", stem).casefold()
-
-    paths = sorted(sources)
-    counts = Counter(portable_key(path.stem) for path in paths)
-    stems = {
-        path: path.stem
-        for path in paths
-        if counts[portable_key(path.stem)] == 1 and path.stem not in {".", ".."}
-    }
-    reserved = {portable_key(stem) for stem in stems.values()}
-    for path in paths:
-        if path in stems:
-            continue
-        relative = path.relative_to(root).as_posix()
-        digest = hashlib.sha256(relative.encode()).hexdigest()[:12]
-        label = re.sub(r"[^A-Za-z0-9_-]", "_", path.stem)[:48]
-        stem = f"{label}-{digest}"
-        suffix = 1
-        while portable_key(stem) in reserved:
-            stem = f"{label}-{digest}-{suffix}"
-            suffix += 1
-        stems[path] = stem
-        reserved.add(portable_key(stem))
-    return stems
-
-
-def recorded_artifact_stem(value: Any) -> Optional[str]:
-    """Accept the portable override stored for colliding standalone sources."""
-    if isinstance(value, str) and re.fullmatch(r"[A-Za-z0-9_-]+", value):
-        return value
-    return None
+    return has_model_source_with_suffixes(root, get_supported_gnn_extensions())
 
 
 @dataclass

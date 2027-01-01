@@ -778,3 +778,97 @@ def summarize_ontology_coverage(
         "candidate_only": True,
         "note": ALIGNMENT_NOTE,
     }
+
+
+_INDEXED_SUFFIX_PATTERN = re.compile(r"(?:Factor|Modality)\d+$")
+_CAMEL_BOUNDARY_PATTERN = re.compile(r"(?<!^)([A-Z])")
+
+
+def _normalize_stem(label: str) -> str:
+    spaced = _CAMEL_BOUNDARY_PATTERN.sub(r" \1", label)
+    return re.sub(r"[^a-z0-9]+", " ", spaced.lower()).strip()
+
+
+def resolve_indexed_stem_label(
+    label: str,
+    bridge: Optional[Dict[str, Any]] = None,
+) -> Optional[Dict[str, str]]:
+    """Resolve an indexed ``*FactorN`` / ``*ModalityN`` label to its stem term.
+
+    Returns a provenance-tagged mapping when stripping a trailing
+    ``Factor<N>`` or ``Modality<N>`` suffix matches either a published ontology
+    term (``match="indexed-term-stem"``) or an already-resolved declared label
+    (``match="indexed-declared-stem"``). Exact pinned bridge counts are never
+    mutated.
+    """
+    if not isinstance(label, str) or not label:
+        return None
+    document = load_ontology_bridge() if bridge is None else bridge
+    declared = _mapping(document.get("declared"))
+    existing = _mapping(declared.get(label))
+    if existing.get("status") == DECLARED_STATUS_RESOLVED:
+        return None
+    stem = _INDEXED_SUFFIX_PATTERN.sub("", label)
+    if not stem or stem == label:
+        return None
+    terms = _mapping(document.get("terms"))
+    norm_terms = {
+        _normalize_stem(str(name)): (str(name), _mapping(meta))
+        for name, meta in terms.items()
+    }
+    target = norm_terms.get(_normalize_stem(stem))
+    if target is not None:
+        term_name, meta = target
+        term_id = meta.get("id")
+        if _is_nonempty_str(term_id):
+            return {
+                "label": label,
+                "stem": stem,
+                "status": "indexed_stem_match",
+                "match": "indexed-term-stem",
+                "id": str(term_id),
+                "ontologyTerm": term_name,
+            }
+    stem_entry = _mapping(declared.get(stem))
+    if stem_entry.get("status") == DECLARED_STATUS_RESOLVED and _is_nonempty_str(
+        stem_entry.get("id")
+    ):
+        return {
+            "label": label,
+            "stem": stem,
+            "status": "indexed_stem_match",
+            "match": "indexed-declared-stem",
+            "id": str(stem_entry["id"]),
+            "ontologyTerm": str(stem_entry.get("ontologyTerm") or stem),
+        }
+    return None
+
+
+def indexed_stem_coverage(bridge: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+    """Summarize exact pinned matches plus derived indexed-stem matches.
+
+    Keeps the pinned ``resolvedDeclaredLabels`` count separate from derived
+    indexed ``Factor<N>`` / ``Modality<N>`` stem matches so provenance stays
+    explicit.
+    """
+    document = load_ontology_bridge() if bridge is None else bridge
+    declared = _mapping(document.get("declared"))
+    exact_resolved = sum(
+        1
+        for entry in declared.values()
+        if _mapping(entry).get("status") == DECLARED_STATUS_RESOLVED
+    )
+    stem_matches: Dict[str, Dict[str, str]] = {}
+    for label in sorted(declared):
+        resolved = resolve_indexed_stem_label(str(label), document)
+        if resolved is not None:
+            stem_matches[str(label)] = resolved
+    total = len(declared)
+    return {
+        "declared_labels": total,
+        "exact_resolved": exact_resolved,
+        "indexed_stem_matches": len(stem_matches),
+        "combined_resolved": exact_resolved + len(stem_matches),
+        "remaining_unresolved": total - exact_resolved - len(stem_matches),
+        "matches": stem_matches,
+    }

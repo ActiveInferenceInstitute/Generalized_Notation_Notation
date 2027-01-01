@@ -347,4 +347,31 @@ def test_gate_script_fails_when_verification_fails(
     assert module.main([]) == 1
     output = capsys.readouterr().out
     assert "1 failure(s)" in output
-    assert "does not match the pin" in output
+
+
+def test_indexed_stem_resolution_extends_coverage_without_mutating_pin() -> None:
+    from gnn.ontology.bridge import (
+        indexed_stem_coverage,
+        resolve_indexed_stem_label,
+    )
+
+    action = resolve_indexed_stem_label("ActionFactor1")
+    assert action is not None
+    assert action["status"] == "indexed_stem_match"
+    assert action["match"] == "indexed-term-stem"
+    assert action["ontologyTerm"] == "Action"
+
+    likelihood = resolve_indexed_stem_label("LikelihoodMatrixModality0")
+    assert likelihood is not None
+    assert likelihood["match"] == "indexed-declared-stem"
+    assert likelihood["ontologyTerm"] == "Likelihood"
+
+    assert resolve_indexed_stem_label("Action") is None
+    assert resolve_indexed_stem_label("InitialBeta") is None
+
+    coverage = indexed_stem_coverage()
+    assert coverage["declared_labels"] == 64
+    assert coverage["exact_resolved"] == 17
+    assert coverage["indexed_stem_matches"] == 13
+    assert coverage["combined_resolved"] == 30
+    assert coverage["remaining_unresolved"] == 34

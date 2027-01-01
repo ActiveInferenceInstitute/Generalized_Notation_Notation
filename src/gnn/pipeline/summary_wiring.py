@@ -26,6 +26,54 @@ from typing import Any, Dict, List, Literal, Optional, cast
 from gnn.pipeline.artifact_ownership import current_artifact_files
 from gnn.pipeline.report_evidence import ReportEvidence, load_report_evidence
 from gnn.pipeline.step_prerequisites import validate_step_prerequisites
+from gnn.pipeline.summary_outputs import (
+    _log_pipeline_summary_counts as _log_pipeline_summary_counts,
+)
+from gnn.pipeline.summary_outputs import (
+    _save_minimal_pipeline_summary as _save_minimal_pipeline_summary,
+)
+from gnn.pipeline.summary_outputs import (
+    _write_final_pipeline_report as _write_final_pipeline_report,
+)
+from gnn.pipeline.summary_outputs import (
+    _write_performance_dashboard as _write_performance_dashboard,
+)
+from gnn.pipeline.summary_warnings import (
+    _ANSI_ESCAPE_PATTERN as _ANSI_ESCAPE_PATTERN,
+)
+from gnn.pipeline.summary_warnings import (
+    _TIMESTAMP_PREFIX_PATTERN as _TIMESTAMP_PREFIX_PATTERN,
+)
+from gnn.pipeline.summary_warnings import (
+    SAFE_WARNING_PATTERN as SAFE_WARNING_PATTERN,
+)
+from gnn.pipeline.summary_warnings import (
+    SAFE_WARNING_PATTERNS as SAFE_WARNING_PATTERNS,
+)
+from gnn.pipeline.summary_warnings import (
+    WARNING_PATTERN as WARNING_PATTERN,
+)
+from gnn.pipeline.summary_warnings import (
+    WARNING_REASON_LIMIT as WARNING_REASON_LIMIT,
+)
+from gnn.pipeline.summary_warnings import (
+    WARNING_REASON_MAX_CHARS as WARNING_REASON_MAX_CHARS,
+)
+from gnn.pipeline.summary_warnings import (
+    _bounded_warning_reasons as _bounded_warning_reasons,
+)
+from gnn.pipeline.summary_warnings import (
+    _normalize_warning_reason as _normalize_warning_reason,
+)
+from gnn.pipeline.summary_warnings import (
+    _record_warning_reasons as _record_warning_reasons,
+)
+from gnn.pipeline.summary_warnings import (
+    _step_has_actionable_warning as _step_has_actionable_warning,
+)
+from gnn.pipeline.summary_warnings import (
+    _warning_lines as _warning_lines,
+)
 from gnn.utils.arguments.pipeline_arguments import PipelineArguments
 from gnn.utils.arguments.step_config import StepConfiguration
 from gnn.utils.errors.error_handling import (
@@ -81,85 +129,6 @@ def _derive_critical_scripts() -> set[str]:
 # contract lives in StepConfiguration and utils.errors.error_handling; do not maintain
 # a second hand-written critical-step list here.
 CRITICAL_SCRIPTS: set[str] = _derive_critical_scripts()
-
-SAFE_WARNING_PATTERNS: tuple[str, ...] = (
-    r"matplotlib.*?backend",
-    r"using agg backend",
-    r"no display",
-    r"pymdp.*?not available",
-    r"optional.*?dependency",
-    r"plotly.*?not available",
-    r"numpy.*?not available",
-    r"seaborn.*?not available",
-    r"bokeh.*?not available",
-    r"d2.*?not available",
-    r"d2 cli.*?not available",
-    r"d2 visualizer.*?not available",
-    r"d2 cli.*?install",
-    r"interactive.*?limited",
-    r"numeric.*?limited",
-    r"warnings: 0",
-    r"optional test tooling not installed",
-)
-
-WARNING_PATTERN = re.compile(r"(WARNING|⚠️|warn(?:ing)?s?)(?=[: \t\]\)]|$)", re.I)
-SAFE_WARNING_PATTERN = re.compile(
-    "|".join(f"({pattern})" for pattern in SAFE_WARNING_PATTERNS),
-    re.IGNORECASE,
-)
-
-# Bounded warning-reason capture. A step's status alone cannot distinguish "no
-# warnings" from "a warning we could not attribute": both used to share one empty
-# representation. These limits keep the recorded evidence small next to the step
-# output already persisted in the same entry (tens to hundreds of KB per step).
-WARNING_REASON_LIMIT = 8
-WARNING_REASON_MAX_CHARS = 200
-_ANSI_ESCAPE_PATTERN = re.compile(r"\x1b\[[0-9;]*[A-Za-z]")
-_TIMESTAMP_PREFIX_PATTERN = re.compile(
-    r"^\s*(?:\[?\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}:\d{2}(?:[.,]\d+)?\]?[\s:,-]*)+"
-)
-
-
-def _warning_lines(step_result: dict[str, Any]) -> list[str]:
-    """Return every line of a step's captured output that mentions a warning."""
-    combined_output = (
-        f"{step_result.get('stdout', '')}\n{step_result.get('stderr', '')}"
-    )
-    return [
-        line for line in combined_output.splitlines() if WARNING_PATTERN.search(line)
-    ]
-
-
-def _normalize_warning_reason(line: str) -> str:
-    """Normalize one warning line into a stable, bounded reason string.
-
-    Drops ANSI escapes and a leading log timestamp, collapses whitespace, and
-    caps the result at ``WARNING_REASON_MAX_CHARS`` so two runs of the same
-    warning compare equal and one entry stays small.
-    """
-    text = _TIMESTAMP_PREFIX_PATTERN.sub("", _ANSI_ESCAPE_PATTERN.sub("", line))
-    return re.sub(r"\s+", " ", text).strip()[:WARNING_REASON_MAX_CHARS]
-
-
-def _bounded_warning_reasons(lines: list[str]) -> tuple[list[str], int, bool]:
-    """Return the bounded, deduplicated reasons for one step entry.
-
-    Returns the first ``WARNING_REASON_LIMIT`` distinct reasons in first-seen
-    order, the number of distinct reasons found, and whether that list was
-    truncated.
-    """
-    reasons: list[str] = []
-    seen: set[str] = set()
-    for line in lines:
-        reason = _normalize_warning_reason(line)
-        if reason and reason not in seen:
-            seen.add(reason)
-            reasons.append(reason)
-    return (
-        reasons[:WARNING_REASON_LIMIT],
-        len(reasons),
-        len(reasons) > WARNING_REASON_LIMIT,
-    )
 
 
 def step_number_from_script_name(script_name: str) -> int:
@@ -251,57 +220,6 @@ def _annotate_step_result(
             "memory_delta_mb": step_result.get("memory_delta_mb", 0.0),
         }
     )
-
-
-def _step_has_actionable_warning(step_result: dict[str, Any]) -> bool:
-    """Return true when step output contains warnings not on the safe-noise list."""
-    return any(
-        not SAFE_WARNING_PATTERN.search(line) for line in _warning_lines(step_result)
-    )
-
-
-def _record_warning_reasons(step_result: dict[str, Any], has_warning: bool) -> None:
-    """Record bounded warning reasons and where they came from.
-
-    ``warning_reason_source`` is written on every step, so an absent reason list
-    is never ambiguous: ``step_output_scan`` (actionable lines found in
-    stdout/stderr), ``step_declaration`` (the step reported its own warnings),
-    ``exit_code_only`` (a ``SUCCESS_WITH_WARNINGS`` status with no captured
-    text, i.e. the exit-code route), or ``none``. ``warning_reasons`` and its
-    count/truncation flags are written only when reasons exist.
-    """
-    reasons: list[str] = []
-    count = 0
-    truncated = False
-    source = "none"
-    if has_warning:
-        actionable = [
-            line
-            for line in _warning_lines(step_result)
-            if not SAFE_WARNING_PATTERN.search(line)
-        ]
-        reasons, count, truncated = _bounded_warning_reasons(actionable)
-        if reasons:
-            source = "step_output_scan"
-    if not reasons:
-        declared = (
-            step_result.get("warnings") or step_result.get("dependency_warnings") or []
-        )
-        declared_lines = (
-            [str(item) for item in declared]
-            if isinstance(declared, (list, tuple))
-            else [str(declared)]
-        )
-        reasons, count, truncated = _bounded_warning_reasons(declared_lines)
-        if reasons:
-            source = "step_declaration"
-        elif step_result.get("status") == "SUCCESS_WITH_WARNINGS":
-            source = "exit_code_only"
-    step_result["warning_reason_source"] = source
-    if reasons:
-        step_result["warning_reasons"] = reasons
-        step_result["warning_reason_count"] = count
-        step_result["warning_reasons_truncated"] = truncated
 
 
 def _update_performance_summary(
@@ -582,107 +500,6 @@ def _status_from_step_exit_code(
 def _pipeline_summary_path(output_dir: Path) -> Path:
     """Return the canonical pipeline execution summary path."""
     return output_dir / "00_pipeline_summary" / "pipeline_execution_summary.json"
-
-
-def _write_performance_dashboard(
-    summary_path: Path,
-    pipeline_summary: dict[str, Any],
-    logger: logging.Logger,
-) -> None:
-    """Render the D3 performance dashboard when the template is available."""
-    try:
-        template_path = Path(__file__).parent / "performance_dashboard.template.html"
-        if template_path.exists():
-            template_content = template_path.read_text()
-            # HTML parses closing script tags before JavaScript parses its
-            # strings. Preserve JSON values while preventing model/provider
-            # text from escaping this inline script element.
-            json_payload = (
-                json.dumps(pipeline_summary, ensure_ascii=True)
-                .replace("<", "\\u003c")
-                .replace(">", "\\u003e")
-                .replace("&", "\\u0026")
-            )
-            final_html = template_content.replace("{SUMMARY_JSON}", json_payload)
-            db_path = summary_path.parent / "performance_dashboard.html"
-            from gnn.pipeline._io import atomic_write_text
-
-            atomic_write_text(db_path, final_html)
-            logger.info(f"📊 D3 Performance Dashboard rendered to: {db_path}")
-    except Exception as e:
-        if os.environ.get("GNN_RUN_CONTEXT_FILE"):
-            raise
-        logger.warning(f"Could not render performance dashboard: {e}")
-
-
-def _write_final_pipeline_report(
-    output_dir: Path,
-    summary_path: Path,
-    logger: logging.Logger,
-) -> None:
-    """Regenerate the final pipeline report from the final summary."""
-    try:
-        from gnn.pipeline._io import atomic_write_text
-
-        report_path = output_dir / "PIPELINE_REPORT.md"
-        atomic_write_text(
-            report_path,
-            generate_pipeline_report(
-                output_dir,
-                summary_path=summary_path,
-                mode="final",
-            ),
-        )
-        logger.info(f"📄 Final pipeline report written to: {report_path}")
-    except Exception as e:
-        if os.environ.get("GNN_RUN_CONTEXT_FILE"):
-            raise
-        logger.warning(f"Could not render final pipeline report: {e}")
-
-
-def _log_pipeline_summary_counts(
-    pipeline_summary: dict[str, Any],
-    logger: logging.Logger,
-) -> None:
-    """Log a compact success/failure count after saving the final summary."""
-    steps = pipeline_summary["steps"]
-    successful = sum(
-        1 for step in steps if step["status"] in ("SUCCESS", "SUCCESS_WITH_WARNINGS")
-    )
-    failed = sum(1 for step in steps if step["status"] == "FAILED")
-    logger.info(f"Summary: {successful}/{len(steps)} steps successful, {failed} failed")
-
-
-def _save_minimal_pipeline_summary(
-    summary_path: Path,
-    pipeline_summary: dict[str, Any],
-    error: Exception,
-    logger: logging.Logger,
-) -> None:
-    """Persist a reduced summary when full summary rendering fails."""
-    try:
-        minimal_summary: dict[str, Any] = {
-            "run_id": pipeline_summary.get("run_id", os.environ.get("GNN_RUN_ID")),
-            "run_hash": pipeline_summary.get("run_hash"),
-            "run_hash_schema": pipeline_summary.get("run_hash_schema"),
-            "identity_config": pipeline_summary.get("identity_config"),
-            "start_time": pipeline_summary.get("start_time"),
-            "end_time": datetime.now().isoformat(),
-            "overall_status": "FAILED",
-            "error": str(error),
-            "arguments": pipeline_summary.get("arguments", {}),
-            "steps_count": len(pipeline_summary.get("steps", [])),
-            "performance_summary": pipeline_summary.get("performance_summary", {}),
-            "steps": pipeline_summary.get("steps", []),
-        }
-        from gnn.pipeline._io import atomic_write_text
-
-        atomic_write_text(
-            summary_path, json.dumps(minimal_summary, indent=4, default=str)
-        )
-        logger.info("Minimal summary saved as recovery")
-    except Exception as fallback_error:
-        logger.error(f"Failed to save even minimal summary: {fallback_error}")
 
 
 def _write_pipeline_summary_outputs(

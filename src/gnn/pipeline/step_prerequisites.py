@@ -288,9 +288,12 @@ def check_pipeline_readiness(
     script_names = [step[0] for step in steps_to_execute]
 
     if any(step in script_names for step in gnn_dependent_steps):
-        from gnn.processing.discovery import has_registered_model_source
+        from gnn.parsers.common import get_supported_gnn_extensions
+        from gnn.utils.model_sources import has_model_source_with_suffixes
 
-        if not has_registered_model_source(args.target_dir):
+        if not has_model_source_with_suffixes(
+            args.target_dir, get_supported_gnn_extensions()
+        ):
             readiness_check["blocking_issues"].append(
                 f"No GNN files found in {args.target_dir}"
             )
