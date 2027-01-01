@@ -55,7 +55,7 @@ def build_run_context(
     """Resolve source discovery and matrix selection once at invocation startup."""
     from gnn.parsers.common import get_supported_gnn_extensions
     from gnn.pipeline.step_registry import STEPS
-    from gnn.processing.discovery import is_model_source_path
+    from gnn.utils.model_sources import is_model_source_path
 
     started = time.monotonic()
     timeout = (config.get("pipeline") or {}).get("timeout", {}).get("total")
@@ -205,7 +205,7 @@ def selected_model_sources(
     extensions: Iterable[str] | None = None,
 ) -> list[Path]:
     """Discover standalone inputs or project the current immutable selection."""
-    from gnn.processing.discovery import is_model_source_path
+    from gnn.utils.model_sources import is_model_source_path
 
     context = current_run_context()
     suffixes = set(extensions or (".md",))

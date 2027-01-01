@@ -481,27 +481,27 @@ described in the [run ownership guide](docs/development/run_ownership_migration.
   `gnn.report`; parsers, types and importers below both transports,
   `gnn.report` and `gnn.execute`; `gnn.pipeline`, `gnn.setup` and
   `gnn.security` below `gnn.execute`; `gnn.execute`, `gnn.setup` and
-  `gnn.llm` below `gnn.api`; and `gnn.extract` below `gnn.render`. Ten
-  reciprocal package pairs remain, counting
-  function-scope imports; `KNOWN_RECIPROCAL_PAIRS` in the direction tests
-  freezes the set:
-  - `execute`/`utils`, `pipeline`/`utils` and `processing`/`utils`: the
-    orchestration helpers under `gnn.utils.pipeline_orchestration` and the
-    call-time runtime bridges reach upward.
-  - `analysis`/`execute`, `analysis`/`pipeline`, `pipeline`/`processing`,
-    `main`/`pipeline`: result adapters, the model-family ledger and run
-    identity cross in both directions.
-  - `parsers`/`types`, `parsers`/`schema_validator`,
-    `schema_validator`/`testing`: notation-side pairs, each closed today by a
-    function-scope import. `GNNValidator` builds the round-trip tester from
-    `gnn.testing` when a caller enables it, and the MCP validation tools pass
-    that flag through, so cutting `schema_validator`/`testing` needs an
-    injected tester without changing what those tools return.
+  `gnn.llm` below `gnn.api`; and `gnn.extract` below `gnn.render`. In addition,
+  the architecture direction tests enforce `gnn.pipeline` below
+  `gnn.processing` and `gnn.execute` below `gnn.analysis`. Only one reciprocal
+  package pair remains, counting function-scope imports;
+  `KNOWN_RECIPROCAL_PAIRS` in the direction tests freezes the set:
+  - `main`/`pipeline`: `src/gnn/main.py` is an FEP custody contract file that
+    orchestrates `gnn.pipeline`, while `gnn.pipeline.execution` and
+    `gnn.pipeline.summary_wiring` resolve legacy monkeypatch globals through
+    `gnn.main`.
 
-  Add a contract for each pair cut, and preserve public re-export identity and
-  installed entry points with fresh-process checks for parser-only, CLI, API
-  and scientific consumers. Change extras or distribution boundaries only
-  after the installed profiles and downstream probes pass.
+  The remaining package SCC in `KNOWN_SCCS` is `{"main", "pipeline"}`. Both
+  `{"analysis", "execute"}` and the `processing`/`report` members of the
+  former `{"main", "pipeline", "processing", "report"}` SCC are eliminated
+  with identity-preserving facades (`gnn.utils.model_sources`,
+  `gnn.execute.result_adapter`, `gnn.execute.thrml.result_adapter`, and the
+  `run_cross_framework_comparison` MCP tool moved to `gnn.analysis.mcp`).
+
+  Add a contract for any remaining seam cut, and preserve public re-export
+  identity and installed entry points with fresh-process checks for parser-only,
+  CLI, API and scientific consumers. Change extras or distribution boundaries
+  only after the installed profiles and downstream probes pass.
 - [ ] **Publish a reader distribution (P2).** The
   [reader install profile](docs/development/interop_api.md#reader-install-profile)
   needs only PyYAML and defusedxml (NumPy for continuous extraction), and

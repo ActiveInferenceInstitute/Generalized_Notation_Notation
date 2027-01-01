@@ -80,8 +80,7 @@ ALIAS_EXPORTS: dict[str, frozenset[str]] = {
 #: only shrink: cut a cycle, then update the row.
 KNOWN_SCCS: frozenset[frozenset[str]] = frozenset(
     {
-        frozenset({"analysis", "execute"}),
-        frozenset({"main", "pipeline", "processing", "report"}),
+        frozenset({"main", "pipeline"}),
     }
 )
 

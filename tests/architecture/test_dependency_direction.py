@@ -233,6 +233,16 @@ def test_extract_never_imports_render() -> None:
     assert forbidden_edges("gnn.extract", ("gnn.render",)) == []
 
 
+def test_pipeline_never_imports_processing() -> None:
+    """Shared model-source and stem rules live in ``gnn.utils.model_sources``."""
+    assert forbidden_edges("gnn.pipeline", ("gnn.processing",)) == []
+
+
+def test_execute_never_imports_analysis() -> None:
+    """Step 12 execution stays below Step 16 analysis."""
+    assert forbidden_edges("gnn.execute", ("gnn.analysis",)) == []
+
+
 def test_shared_run_leaves_import_nothing_from_gnn() -> None:
     """The leaves stay leaves: no ``gnn`` import can re-create the cycle."""
     for leaf in (
@@ -278,9 +288,7 @@ def test_runtime_safety_leaves_stay_inside_runtime_safety(leaf: str) -> None:
 #: pair, then delete its row.
 KNOWN_RECIPROCAL_PAIRS: frozenset[tuple[str, str]] = frozenset(
     {
-        ("analysis", "execute"),
         ("main", "pipeline"),
-        ("pipeline", "processing"),
     }
 )
 
@@ -497,6 +505,28 @@ def test_render_reexports_the_model_kind_detector() -> None:
     reexported = set(leaf.__all__) - {"MODEL_KIND_PRECEDENCE", "extraction_spec_view"}
     for name in reexported:
         assert getattr(contract, name) is getattr(leaf, name), name
+
+
+def test_processing_discovery_reexports_model_source_helpers() -> None:
+    """``gnn.processing.discovery`` names the leaf helpers, not copies."""
+    import gnn.processing.discovery as discovery
+    import gnn.utils.model_sources as leaf
+
+    for name in leaf.__all__:
+        assert getattr(discovery, name) is getattr(leaf, name), name
+
+
+def test_analysis_result_adapters_reexport_execute_homes() -> None:
+    """``gnn.analysis`` adapter facades re-export the exact ``gnn.execute`` objects."""
+    import gnn.analysis.result_adapter as analysis_adapter
+    import gnn.analysis.thrml.adapter as analysis_thrml
+    import gnn.execute.result_adapter as execute_adapter
+    import gnn.execute.thrml.result_adapter as execute_thrml
+
+    for name in analysis_adapter.__all__:
+        assert getattr(analysis_adapter, name) is getattr(execute_adapter, name), name
+    for name in analysis_thrml.__all__:
+        assert getattr(analysis_thrml, name) is getattr(execute_thrml, name), name
 
 
 # ── Fresh-process import surfaces ────────────────────────────────────────────

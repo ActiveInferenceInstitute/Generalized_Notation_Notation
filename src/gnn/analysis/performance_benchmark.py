@@ -25,7 +25,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any
 
-from gnn.execute.subprocess_envelope import run_subprocess_envelope
+from gnn.utils.runtime_safety.subprocess_envelope import run_subprocess_envelope
 from gnn.visualization.core.process import discover_visualization_files
 
 

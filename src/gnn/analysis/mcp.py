@@ -5,6 +5,7 @@ Exposes GNN analysis processing, complexity metrics, and result inspection
 through the Model Context Protocol with full typed schemas.
 """
 
+import dataclasses
 import json
 import logging
 from pathlib import Path
@@ -13,8 +14,103 @@ from typing import Any, Dict, List, Optional
 logger = logging.getLogger(__name__)
 
 from gnn.utils.mcp.dispatch import run_pipeline_step_mcp, run_tool_envelope
+from gnn.utils.runtime_safety.workspace_paths import (
+    PathValidationError,
+    resolve_repo_path,
+)
 
 from . import process_analysis
+
+_GNN_MODEL_SUFFIXES = {".md", ".json", ".yaml", ".yml"}
+
+
+def _resolve_gnn_model_path(path_value: str, *, purpose: str) -> Path:
+    path = resolve_repo_path(
+        path_value,
+        purpose=purpose,
+        must_exist=True,
+        must_be_dir=False,
+    )
+    if not path.is_file():
+        raise PathValidationError(f"{purpose} must be a file: {path_value}")
+    if path.suffix.lower() not in _GNN_MODEL_SUFFIXES:
+        allowed = ", ".join(sorted(_GNN_MODEL_SUFFIXES))
+        raise PathValidationError(
+            f"{purpose} must be a GNN source file ({allowed}): {path_value}"
+        )
+    return path
+
+
+def _resolve_output_directory(path_value: str, *, purpose: str) -> Path:
+    return resolve_repo_path(
+        path_value,
+        purpose=purpose,
+        must_be_dir=True,
+        create=True,
+    )
+
+
+def run_cross_framework_comparison_mcp(
+    gnn_file_path: str,
+    output_directory: str,
+    timeout: Optional[int] = None,
+) -> Dict[str, Any]:
+    """
+    Render and compare one GNN model across every registered backend.
+
+    Delegates to ``analysis.rxinfer.cross_framework.compare_with_status``,
+    which renders the model to RxInfer.jl, PyMDP, ActiveInference.jl, JAX,
+    PyTorch, and NumPyro from one parsed spec, executes each backend, and
+    writes a self-contained HTML comparison page. Backends whose
+    dependencies are missing yield ``unavailable`` skip receipts — never
+    execution failures.
+
+    Args:
+        gnn_file_path: Path to the ``.md`` GNN model file.
+        output_directory: Directory receiving per-framework artifacts and
+            the comparison HTML.
+        timeout: Optional per-backend execution timeout in seconds.
+
+    Returns:
+        Dictionary with ``success``, the ``comparison_html`` path, and a
+        per-framework status breakdown (``frameworks`` list with
+        ``framework``, ``status``, ``detail`` records).
+    """
+    try:
+        gnn_path = _resolve_gnn_model_path(
+            gnn_file_path,
+            purpose="GNN model file",
+        )
+        output_path = _resolve_output_directory(
+            output_directory,
+            purpose="Cross-framework comparison output directory",
+        )
+
+        def _build() -> Dict[str, Any]:
+            from gnn.analysis.rxinfer.cross_framework import compare_with_status
+
+            html_path, runs = compare_with_status(gnn_path, output_path, timeout)
+            succeeded = sum(1 for run in runs if run.status == "success")
+            return {
+                "success": True,
+                "comparison_html": html_path,
+                "frameworks": [dataclasses.asdict(run) for run in runs],
+                "frameworks_succeeded": succeeded,
+                "frameworks_total": len(runs),
+                "message": (
+                    f"Cross-framework comparison: {succeeded}/{len(runs)} "
+                    "frameworks succeeded"
+                ),
+            }
+
+        return run_tool_envelope(
+            _build,
+            wrapper_name="run_cross_framework_comparison_mcp",
+            logger=logger,
+        )
+    except Exception as e:
+        logger.error(f"run_cross_framework_comparison_mcp error: {e}", exc_info=True)
+        return {"success": False, "error": str(e)}
 
 
 def process_analysis_mcp(
@@ -351,4 +447,30 @@ def register_tools(mcp_instance: Any) -> None:
         category="analysis",
     )
 
-    logger.info("analysis module MCP tools registered (5 tools).")
+    mcp_instance.register_tool(
+        "run_cross_framework_comparison",
+        run_cross_framework_comparison_mcp,
+        {
+            "type": "object",
+            "properties": {
+                "gnn_file_path": {
+                    "type": "string",
+                    "description": "Path to the GNN model file",
+                },
+                "output_directory": {
+                    "type": "string",
+                    "description": "Directory for per-framework artifacts and the comparison HTML",
+                },
+                "timeout": {
+                    "type": "integer",
+                    "description": "Optional per-backend execution timeout in seconds",
+                },
+            },
+            "required": ["gnn_file_path", "output_directory"],
+        },
+        "Render one GNN model to every registered backend, execute each, and write a cross-framework comparison HTML page with per-framework status receipts.",
+        module=__package__,
+        category="analysis",
+    )
+
+    logger.info("analysis module MCP tools registered (6 tools).")

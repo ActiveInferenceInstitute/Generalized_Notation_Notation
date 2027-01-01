@@ -7,7 +7,7 @@ import logging
 from pathlib import Path
 from typing import Any, Dict, Optional, Tuple
 
-from gnn.processing.discovery import recorded_artifact_stem
+from gnn.utils.model_sources import recorded_artifact_stem
 
 from ..parse.markdown import parse_gnn_content
 

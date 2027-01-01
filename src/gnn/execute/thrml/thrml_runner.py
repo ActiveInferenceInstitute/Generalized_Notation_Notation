@@ -32,7 +32,7 @@ def validate_native_result(
     payload: dict[str, Any], *, execution_id: str, script_sha256: str
 ) -> dict[str, Any]:
     """Share sampling validation and fresh runtime identity binding with Step 12."""
-    from gnn.analysis.thrml.adapter import adapt_result
+    from gnn.execute.thrml.result_adapter import adapt_result
 
     summary = adapt_result(payload)
     runtime = payload["runtime_metadata"]

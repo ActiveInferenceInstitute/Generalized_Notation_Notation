@@ -8,8 +8,8 @@ from pathlib import Path
 from typing import Any, Dict, Iterable, List
 
 from gnn.extract.pomdp_extractor import POMDPExtractor
-from gnn.processing.discovery import is_model_source_path
 from gnn.schema import parse_connections, parse_state_space, validate_matrix_dimensions
+from gnn.utils.model_sources import is_model_source_path
 
 TRACE_KEYS = (
     "free_energy_trace",
