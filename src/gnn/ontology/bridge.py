@@ -29,6 +29,7 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+from collections.abc import Callable
 from functools import lru_cache
 from pathlib import Path
 from typing import Any, Dict, FrozenSet, Iterable, NamedTuple, Optional, Tuple, cast
@@ -129,8 +130,10 @@ def load_ontology_bridge(path: Optional[str] = None) -> Dict[str, Any]:
         )
 
     with open(source, encoding="utf-8") as handle:
-        document = json.load(handle)
+        return _validated_bridge(json.load(handle))
 
+
+def _validated_bridge(document: Any) -> Dict[str, Any]:
     if not isinstance(document, dict):
         raise ValueError("ontology bridge must be a JSON object")
     if document.get("schema") != ONTOLOGY_BRIDGE_SCHEMA:
@@ -163,7 +166,10 @@ def load_ontology_pin(path: Optional[str] = None) -> Dict[str, Any]:
     if not source.exists():
         raise FileNotFoundError(f"ontology pin not found: {source}")
     with open(source, encoding="utf-8") as handle:
-        pin = json.load(handle)
+        return _validated_pin(json.load(handle))
+
+
+def _validated_pin(pin: Any) -> Dict[str, Any]:
     if not isinstance(pin, dict):
         raise ValueError("ontology pin must be a JSON object")
     missing = [
@@ -196,6 +202,23 @@ def verify_ontology_pin(
     Returns a JSON-serialisable summary (``verified``, ``errors``, ``sha256``,
     ``pin``, ``bridge``); verification failures are reported, not raised.
     """
+    summary, _ = _verify_snapshot(
+        bridge_path, pin_path, parse=lambda raw, _: json.loads(raw.decode("utf-8"))
+    )
+    return summary
+
+
+def _verify_snapshot(
+    bridge_path: Optional[Path] = None,
+    pin_path: Optional[Path] = None,
+    *,
+    parse: Callable[[bytes, str], Any],
+) -> tuple[Dict[str, Any], Optional[Dict[str, Any]]]:
+    """Hash and validate the same bytes, independent of the label lookup cache.
+
+    The exchange reader supplies its stricter JSON parser and uses the returned
+    document for label resolution only after verification succeeds.
+    """
     errors: list[str] = []
     summary: Dict[str, Any] = {
         "verified": False,
@@ -208,20 +231,21 @@ def verify_ontology_pin(
     pin_file = Path(pin_path) if pin_path is not None else ontology_pin_path()
 
     try:
-        pin = load_ontology_pin(str(pin_file))
-    except (OSError, ValueError, json.JSONDecodeError) as exc:
+        pin = _validated_pin(parse(pin_file.read_bytes(), "ontology pin"))
+    except (OSError, ValueError, RecursionError) as exc:
         errors.append(f"pin record unreadable: {exc}")
-        return summary
+        return summary, None
     summary["pin"] = {key: pin.get(key) for key in ONTOLOGY_PIN_REQUIRED_KEYS}
 
-    if not copy.exists():
-        errors.append(f"pinned bridge copy missing: {copy}")
-        return summary
     try:
-        actual = sha256_file(copy)
+        raw = copy.read_bytes()
+    except FileNotFoundError:
+        errors.append(f"pinned bridge copy missing: {copy}")
+        return summary, None
     except OSError as exc:
         errors.append(f"pinned bridge copy unreadable: {exc}")
-        return summary
+        return summary, None
+    actual = hashlib.sha256(raw).hexdigest()
     summary["sha256"] = actual
     if actual != pin["sha256"]:
         errors.append(
@@ -229,10 +253,10 @@ def verify_ontology_pin(
         )
 
     try:
-        bridge = load_ontology_bridge(str(copy))
-    except (OSError, ValueError, json.JSONDecodeError) as exc:
+        bridge = _validated_bridge(parse(raw, "pinned bridge"))
+    except (ValueError, RecursionError) as exc:
         errors.append(f"pinned bridge copy invalid: {exc}")
-        return summary
+        return summary, None
 
     release = bridge.get("release")
     summary["bridge"] = {
@@ -295,7 +319,7 @@ def verify_ontology_pin(
             )
 
     summary["verified"] = not errors
-    return summary
+    return summary, bridge if not errors else None
 
 
 def ontology_bridge_status() -> Dict[str, Any]:
@@ -531,7 +555,11 @@ def _label_structure(label: str) -> Tuple[Tuple[str, ...], Dict[str, int]]:
 
 def classify_declared_label(label: str) -> str:
     """Return the deterministic semantic family of a declared GNN label."""
-    concept = frozenset(_label_structure(label)[0])
+    return _concept_family(_label_structure(label)[0])
+
+
+def _concept_family(tokens: Tuple[str, ...]) -> str:
+    concept = frozenset(tokens)
     for family, rules, _anchors in ALIGNMENT_FAMILIES:
         if any(rule <= concept for rule in rules):
             return family
@@ -565,9 +593,13 @@ def _rank_candidates(
     wanted = frozenset(concept)
     ranked: list[Dict[str, Any]] = []
     for label, identifier, tokens in terms:
+        anchored = label in anchors
+        # A family anchor can score without any shared words. All other
+        # disjoint pairs score exactly zero, so skip their set arithmetic.
+        if not anchored and wanted.isdisjoint(tokens):
+            continue
         shared = wanted & tokens
         overlap = len(shared) / len(wanted | tokens) if shared else 0.0
-        anchored = label in anchors
         score = round(overlap + (ALIGNMENT_ANCHOR_BONUS if anchored else 0.0), 6)
         if score <= 0:
             continue
@@ -618,6 +650,14 @@ def suggest_declared_label_alignments(
     report to those declared labels (others report their own status without
     candidates). Output is deterministic for a given bridge document.
     """
+    report, _, _ = _alignment_report(bridge, labels, limit)
+    return report
+
+
+def _alignment_report(
+    bridge: Optional[Dict[str, Any]], labels: Optional[Iterable[str]], limit: int
+) -> Tuple[Dict[str, Any], Dict[str, Any], int]:
+    """Return suggestions and the declared rows and term count used to build them."""
     if isinstance(limit, bool) or not isinstance(limit, int) or limit < 1:
         raise ValueError("limit must be a positive integer")
     document, origin = _alignment_bridge(bridge)
@@ -637,7 +677,7 @@ def suggest_declared_label_alignments(
     for label in selected:
         resolution = resolve_declared_label(label, index)
         concept, qualifiers = _label_structure(label)
-        family = classify_declared_label(label)
+        family = _concept_family(concept)
         unresolved = resolution.status == DECLARED_STATUS_UNRESOLVED
         rows.append(
             {
@@ -653,7 +693,7 @@ def suggest_declared_label_alignments(
             }
         )
     release = _mapping(document.get("release"))
-    return {
+    report = {
         "schema": ALIGNMENT_DIAGNOSTICS_SCHEMA,
         "bridge_schema": document.get("schema"),
         "release": release.get("version"),
@@ -663,6 +703,7 @@ def suggest_declared_label_alignments(
         "note": ALIGNMENT_NOTE,
         "labels": rows,
     }
+    return report, declared, len(terms)
 
 
 def summarize_ontology_coverage(
@@ -676,9 +717,7 @@ def summarize_ontology_coverage(
     unresolved section counts labels per family and how many have at least one
     candidate; candidates never count as coverage.
     """
-    suggestions = suggest_declared_label_alignments(bridge, limit=limit)
-    document, _origin = _alignment_bridge(bridge)
-    declared = _mapping(document.get("declared"))
+    suggestions, declared, term_count = _alignment_report(bridge, None, limit)
     resolved = {
         str(label): str(_mapping(entry).get("id"))
         for label, entry in sorted(declared.items())
@@ -697,7 +736,7 @@ def summarize_ontology_coverage(
         "declared_labels": total,
         "resolved_labels": len(resolved),
         "unresolved_labels": len(suggestions["labels"]),
-        "terms": len(_term_rows(document)),
+        "terms": term_count,
         "resolved_fraction": round(len(resolved) / total, 6) if total else 0.0,
         "resolved": resolved,
         "unresolved_by_family": {key: families[key] for key in sorted(families)},

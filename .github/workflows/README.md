@@ -39,19 +39,23 @@ JUnit and coverage artifact names. The full local aggregate synchronizes once.
 
 ### Historical importer fixture prerequisites
 
-The unmarked real-archive regressions in `tests/gnn/test_importers.py` require
-these exact historical Git objects in the test checkout:
+The real-archive regressions in `tests/gnn/test_importers.py` need the named
+release tags for v5.0.3 and v5.1.0. The manifests retain their original commit
+IDs after the history rewrite. Fetching those IDs alone leaves the tag names
+unavailable to `git archive`. The original manifest commits are
 
-- v5.0.3: `8f293d9ba810e6eda5c09842d9c7ed9ffa5f92c1`
-- v5.1.0: `75c834bd8519dc7b5adc4d24f16bf393cfd1ecdf`
+- v5.0.3 at `8f293d9ba810e6eda5c09842d9c7ed9ffa5f92c1`
+- v5.1.0 at `75c834bd8519dc7b5adc4d24f16bf393cfd1ecdf`
 
-The `ci.yml` `test` matrix and `pytest312` jobs, plus the `full-extras.yml`
-`full-extras` job, fetch only those commits with `--no-tags --depth=1` from
-the checkout's authenticated `origin` before tests. The comprehensive native
+The `ci.yml` matrix and `pytest312` job and the `full-extras.yml` suite run
+[the fixture setup](../fetch_importer_fixtures.sh) in their shallow checkouts.
+It fetches only these two tags from `origin` at depth one and verifies each
+annotated tag object before the tests check the archived package against its
+frozen manifest. The comprehensive native
 `core` lane also selects the regressions; its existing `fetch-depth: 0`
 checkout already supplies all branch and tag history, so no extra fetch is
 needed. Installed-platform jobs select other native, CLI and environment
-witnesses, not the importer fixture tests, and need no fixture-object fetch.
+witnesses, not the importer fixture tests, and need no fixture-tag fetch.
 
 This is checkout provisioning, not a scope waiver: historical objects are not
 fetched inside pytest or offline checks, and the real archive tests, selections,

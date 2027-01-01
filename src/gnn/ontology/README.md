@@ -121,6 +121,67 @@ Prebuilt case-insensitive index over a vocabulary for batch callers: `OntologyTe
 - **Processes**: Inference, learning, planning
 - **Measures**: Free energy, surprise, uncertainty
 
+## Compare a formal exchange with the installed ontology
+
+Given an Active Inference Ontology `active-inference-ontology/formal-exchange/v1`
+file, run the read-only [comparison](exchange.py) from a source checkout.
+The second command uses the FEP_Formal fixture if both repositories are siblings.
+
+```bash
+PYTHONPATH=src python -m gnn.ontology.exchange formal-exchange.json
+PYTHONPATH=src python -m gnn.ontology.exchange ../fep_formal/specs/ontology-bridge/fixtures/formal-exchange.json
+```
+
+The CLI prints deterministic JSON. Exit `0` means the checked fields agree.
+Exit `1` includes sorted `differences` and `provenance_mismatches`. Exit
+`2` sends a diagnostic to stderr for invalid input or inconsistent local data.
+The Python API returns an immutable report and raises `ValueError` or `OSError`
+for invalid or unreadable files.
+
+```python
+from pathlib import Path
+from gnn.ontology.exchange import compare_exchange
+
+report = compare_exchange(Path("formal-exchange.json"))
+print(report.matches, report.pinned_labels, report.pinned_resolved)
+for change in report.differences:
+    print(change.label, change.kind, change.pinned, change.candidate)
+```
+
+The [frozen survey](act_inf_ontology_terms.json) has 64 labels. The [pin](ontology-pin.json)
+resolves 17 of them to published IDs. Each `gnn.declared` entry must agree
+exactly with that ID or explicit `null`. For example, `LikelihoodMatrix` with
+`null` gives `changed` from `term-likelihood`. An omitted `ActionFactor1`
+gives `missing` even though its pinned ID is `null`. A new label gives
+`unexpected`. Local functional extensions, URI metadata and spelling
+suggestions play no part in this comparison.
+
+The checker verifies the packaged bridge, compares the release and vocabulary
+digest, and compares the bridge, source and export digests in `owners_sha256`.
+`declared_revision` records the producer's GNN revision. `ontology_commit`
+identifies the ontology pin. Neither revision is fetched. The input hash
+identifies the exact file. Other owner digests are checked for syntax only.
+
+Use a UTF-8 JSON file up to 256 KiB. The interchange profile uses labels
+matching `[A-Z][A-Za-z0-9]+`, canonical `term-…` IDs, and integer JSON numbers.
+Duplicate keys at any depth and case-folded label collisions are errors.
+The comparison checks the envelope and GNN binding. The producer retains
+responsibility for validating term cards, conventions and numerical examples.
+A match alone establishes no theorem or model equivalence.
+
+## Review unresolved labels
+
+Use `suggest_declared_label_alignments()` from [the bridge](bridge.py) to
+inspect possible matches. For each unresolved label, the score is the
+Jaccard similarity of the concept and term tokens plus 0.5 for a family
+anchor. A family anchor can score even when it shares no tokens with the
+label. The scan skips other disjoint pairs and orders positive scores by
+descending value, breaking ties by term name.
+
+`summarize_ontology_coverage()` uses the same pass over the vocabulary to
+count eligible terms and group unresolved labels. A suggestion leaves its
+label unresolved. Only the pinned bridge supplies resolved identifiers.
+
 ## Free energy functionals
 
 Bind each objective to a separate variable. The variable name alone cannot
