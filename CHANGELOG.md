@@ -7,6 +7,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/). Releases from De
 
 ## [Unreleased]
 
+- `parse_step_list` keeps a tuple of step numbers and skips booleans. A tuple
+  used to become an empty selection, and `True` used to run step 1 because
+  `bool` is a subclass of `int`.
+
 - The pinned ontology bridge moves to Active_Inference_Ontology `8ae7cd4`
   (17 resolved, 47 unresolved of 64). `LikelihoodMatrix` resolves to
   `term-likelihood` and `PriorOverHiddenStates` to `term-prior`; annotation
