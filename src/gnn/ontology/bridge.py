@@ -555,7 +555,11 @@ def _label_structure(label: str) -> Tuple[Tuple[str, ...], Dict[str, int]]:
 
 def classify_declared_label(label: str) -> str:
     """Return the deterministic semantic family of a declared GNN label."""
-    concept = frozenset(_label_structure(label)[0])
+    return _concept_family(_label_structure(label)[0])
+
+
+def _concept_family(tokens: Tuple[str, ...]) -> str:
+    concept = frozenset(tokens)
     for family, rules, _anchors in ALIGNMENT_FAMILIES:
         if any(rule <= concept for rule in rules):
             return family
@@ -589,9 +593,13 @@ def _rank_candidates(
     wanted = frozenset(concept)
     ranked: list[Dict[str, Any]] = []
     for label, identifier, tokens in terms:
+        anchored = label in anchors
+        # A family anchor can score without any shared words. All other
+        # disjoint pairs score exactly zero, so skip their set arithmetic.
+        if not anchored and wanted.isdisjoint(tokens):
+            continue
         shared = wanted & tokens
         overlap = len(shared) / len(wanted | tokens) if shared else 0.0
-        anchored = label in anchors
         score = round(overlap + (ALIGNMENT_ANCHOR_BONUS if anchored else 0.0), 6)
         if score <= 0:
             continue
@@ -642,6 +650,14 @@ def suggest_declared_label_alignments(
     report to those declared labels (others report their own status without
     candidates). Output is deterministic for a given bridge document.
     """
+    report, _, _ = _alignment_report(bridge, labels, limit)
+    return report
+
+
+def _alignment_report(
+    bridge: Optional[Dict[str, Any]], labels: Optional[Iterable[str]], limit: int
+) -> Tuple[Dict[str, Any], Dict[str, Any], int]:
+    """Return suggestions and the declared rows and term count used to build them."""
     if isinstance(limit, bool) or not isinstance(limit, int) or limit < 1:
         raise ValueError("limit must be a positive integer")
     document, origin = _alignment_bridge(bridge)
@@ -661,7 +677,7 @@ def suggest_declared_label_alignments(
     for label in selected:
         resolution = resolve_declared_label(label, index)
         concept, qualifiers = _label_structure(label)
-        family = classify_declared_label(label)
+        family = _concept_family(concept)
         unresolved = resolution.status == DECLARED_STATUS_UNRESOLVED
         rows.append(
             {
@@ -677,7 +693,7 @@ def suggest_declared_label_alignments(
             }
         )
     release = _mapping(document.get("release"))
-    return {
+    report = {
         "schema": ALIGNMENT_DIAGNOSTICS_SCHEMA,
         "bridge_schema": document.get("schema"),
         "release": release.get("version"),
@@ -687,6 +703,7 @@ def suggest_declared_label_alignments(
         "note": ALIGNMENT_NOTE,
         "labels": rows,
     }
+    return report, declared, len(terms)
 
 
 def summarize_ontology_coverage(
@@ -700,9 +717,7 @@ def summarize_ontology_coverage(
     unresolved section counts labels per family and how many have at least one
     candidate; candidates never count as coverage.
     """
-    suggestions = suggest_declared_label_alignments(bridge, limit=limit)
-    document, _origin = _alignment_bridge(bridge)
-    declared = _mapping(document.get("declared"))
+    suggestions, declared, term_count = _alignment_report(bridge, None, limit)
     resolved = {
         str(label): str(_mapping(entry).get("id"))
         for label, entry in sorted(declared.items())
@@ -721,7 +736,7 @@ def summarize_ontology_coverage(
         "declared_labels": total,
         "resolved_labels": len(resolved),
         "unresolved_labels": len(suggestions["labels"]),
-        "terms": len(_term_rows(document)),
+        "terms": term_count,
         "resolved_fraction": round(len(resolved) / total, 6) if total else 0.0,
         "resolved": resolved,
         "unresolved_by_family": {key: families[key] for key in sorted(families)},

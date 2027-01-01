@@ -169,6 +169,19 @@ The comparison checks the envelope and GNN binding. The producer retains
 responsibility for validating term cards, conventions and numerical examples.
 A match alone establishes no theorem or model equivalence.
 
+## Review unresolved labels
+
+Use `suggest_declared_label_alignments()` from [the bridge](bridge.py) to
+inspect possible matches. For each unresolved label, the score is the
+Jaccard similarity of the concept and term tokens plus 0.5 for a family
+anchor. A family anchor can score even when it shares no tokens with the
+label. The scan skips other disjoint pairs and orders positive scores by
+descending value, breaking ties by term name.
+
+`summarize_ontology_coverage()` uses the same pass over the vocabulary to
+count eligible terms and group unresolved labels. A suggestion leaves its
+label unresolved. Only the pinned bridge supplies resolved identifiers.
+
 ## Free energy functionals
 
 Bind each objective to a separate variable. The variable name alone cannot

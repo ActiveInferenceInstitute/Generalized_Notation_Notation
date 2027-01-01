@@ -13,6 +13,7 @@ from copy import deepcopy
 import pytest
 
 from gnn.ontology.bridge import (
+    ALIGNMENT_ANCHOR_BONUS,
     ALIGNMENT_DIAGNOSTICS_SCHEMA,
     ALIGNMENT_FAMILIES,
     ALIGNMENT_UNCLASSIFIED,
@@ -214,3 +215,36 @@ def test_caller_bridge_without_terms_yields_no_invented_candidates(bridge):
 def test_invalid_limit_is_refused(limit):
     with pytest.raises(ValueError, match="limit"):
         suggest_declared_label_alignments(limit=limit)
+
+
+def test_candidate_ranking_matches_exhaustive_release_scores(bridge):
+    """Score every pair, including disjoint pairs and anchors with no overlap."""
+    terms = {label: set(alignment_tokens(label)) for label in bridge["terms"]}
+    anchors = {family: set(names) for family, _, names in ALIGNMENT_FAMILIES}
+    complete = suggest_declared_label_alignments(bridge, limit=len(terms))
+    top = suggest_declared_label_alignments(bridge, limit=3)
+    for row, limited in zip(complete["labels"], top["labels"], strict=True):
+        concept = set(row["concept_tokens"])
+        expected = []
+        for term, tokens in terms.items():
+            overlap = len(concept & tokens) / len(concept | tokens)
+            bonus = ALIGNMENT_ANCHOR_BONUS if term in anchors[row["family"]] else 0
+            score = round(overlap + bonus, 6)
+            if score > 0:
+                expected.append((-score, term))
+        actual = [(-c["score"], c["ontology_term"]) for c in row["candidates"]]
+        assert actual == sorted(expected), row["label"]
+        assert limited["candidates"] == row["candidates"][:3]
+
+
+def test_coverage_tracks_edited_caller_terms_without_resolving_labels(bridge):
+    document = deepcopy(bridge)
+    document["terms"] = {"Unrelated": {"id": "term-unrelated"}}
+    before = summarize_ontology_coverage(document)
+    document["terms"]["Policy"] = {"id": "term-policy"}
+    document["terms"]["Skipped"] = {"id": None}
+    after = summarize_ontology_coverage(document)
+    assert (before["terms"], after["terms"]) == (1, 2)
+    assert before["unresolved_with_candidates"] == 0
+    assert after["unresolved_with_candidates"] > 0
+    assert before["resolved"] == after["resolved"]
