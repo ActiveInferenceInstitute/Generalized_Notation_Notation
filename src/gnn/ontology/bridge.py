@@ -192,12 +192,13 @@ def verify_ontology_pin(
 
     1. the copy exists and its SHA-256 equals ``pin['sha256']``;
     2. the bridge schema equals ``pin['schema']`` (when present) and the
-       module's supported schema;
+       module's supported schema, and its release equals ``pin['release']``;
     3. the bridge's embedded ``source.sha256`` / ``export.sha256`` equal the
        pin's ``sourceSha256`` / ``exportSha256``;
     4. the bridge's declared/term counts agree with its own ``counts`` block;
-    5. every resolved declared label carries a ``term-*`` identifier and every
-       unresolved declared label carries none.
+    5. every resolved declared label carries the ``term-*`` identifier of its
+       referenced term, and every unresolved declared label carries none;
+    6. declared labels and term names are each unique under case-folding.
 
     Returns a JSON-serialisable summary (``verified``, ``errors``, ``sha256``,
     ``pin``, ``bridge``); verification failures are reported, not raised.
@@ -258,15 +259,20 @@ def _verify_snapshot(
         errors.append(f"pinned bridge copy invalid: {exc}")
         return summary, None
 
-    release = bridge.get("release")
+    release = _mapping(bridge.get("release")).get("version")
     summary["bridge"] = {
         "schema": bridge.get("schema"),
-        "release": release.get("version") if isinstance(release, dict) else None,
+        "release": release,
         "counts": bridge.get("counts"),
     }
     if "schema" in pin and bridge.get("schema") != pin["schema"]:
         errors.append(
             f"bridge schema {bridge.get('schema')!r} does not match the pin {pin['schema']!r}"
+        )
+
+    if release != pin["release"]:
+        errors.append(
+            f"bridge release {release!r} does not match the pin {pin['release']!r}"
         )
 
     source = _mapping(bridge.get("source"))
@@ -304,6 +310,25 @@ def _verify_snapshot(
             f"{recorded_resolved} but {resolved} declared labels are resolved"
         )
 
+    unresolved = len(declared) - resolved
+    recorded_unresolved = counts.get("unresolvedDeclaredLabels")
+    if type(recorded_unresolved) is not int or recorded_unresolved != unresolved:
+        errors.append(
+            "bridge counts.unresolvedDeclaredLabels records "
+            f"{recorded_unresolved} but {unresolved} declared labels are unresolved"
+        )
+
+    for section, entries in (("declared", declared), ("terms", terms)):
+        seen: dict[str, str] = {}
+        for label in sorted(entries):
+            folded = label.casefold()
+            if folded in seen:
+                errors.append(
+                    f"bridge {section} keys {seen[folded]!r} and {label!r} have a casefold collision"
+                )
+            else:
+                seen[folded] = label
+
     for label, entry in sorted(declared.items()):
         identifier = entry.get("id")
         if entry.get("status") == DECLARED_STATUS_RESOLVED:
@@ -312,6 +337,14 @@ def _verify_snapshot(
             ):
                 errors.append(
                     f"resolved declared label {label!r} lacks a {RESOLVED_ID_PREFIX}* identifier"
+                )
+                continue
+            term_name = entry.get("ontologyTerm")
+            term = _mapping(terms.get(term_name)) if isinstance(term_name, str) else {}
+            if term.get("id") != identifier:
+                errors.append(
+                    f"resolved declared label {label!r} identifier {identifier!r} "
+                    f"does not match published term {term_name!r}"
                 )
         elif identifier is not None:
             errors.append(
