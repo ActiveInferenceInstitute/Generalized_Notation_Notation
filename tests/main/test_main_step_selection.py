@@ -45,6 +45,8 @@ def test_parse_step_list_lenient_contract() -> None:
     assert parse_step_list(None) == []
     assert parse_step_list("3,5") == [3, 5]
     assert parse_step_list([3, "5"]) == [3, 5]
+    assert parse_step_list(("3", " 5")) == [3, 5]
+    assert parse_step_list((True, False, 4)) == [4]
     assert parse_step_list("not,steps") == []
 
 

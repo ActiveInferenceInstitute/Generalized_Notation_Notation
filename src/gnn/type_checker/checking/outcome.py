@@ -54,10 +54,20 @@ class TypeCheckOutcome(Enum):
         return self is not TypeCheckOutcome.FAILED
 
     def __eq__(self, other: object) -> bool:
+        """Equal an outcome or its legacy sentinel, not a process exit code.
+
+        ``PASSED`` equals ``True`` and ``FAILED`` equals ``False``. ``bool``
+        is an ``int`` subclass, so those comparisons must not also accept
+        ``1`` and ``0``: a passed check is not exit code 1, and a failed
+        check is not exit code 0. Only the warnings sentinel equals a
+        non-boolean integer.
+        """
         if isinstance(other, TypeCheckOutcome):
             return self is other
-        if isinstance(other, int):  # bool is an int
-            return self.sentinel == other
+        if isinstance(other, bool):
+            return self.sentinel is other
+        if type(other) is int:
+            return type(self.sentinel) is int and self.sentinel == other
         return NotImplemented
 
     def __hash__(self) -> int:

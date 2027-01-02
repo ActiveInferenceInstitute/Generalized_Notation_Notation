@@ -733,10 +733,13 @@ def validate_dimension_compatibility(
     issues: list[str] = []
     warnings: list[str] = []
 
-    # Parse dimension specs: extract variables with numeric dimensions
+    # Parse dimension specs: extract variables with numeric dimensions.
+    # ``bool`` is an ``int`` subclass; a JSON ``true`` is not a size of 1.
     dims: Dict[str, list[int]] = {}
     for name, spec in variables.items():
-        if isinstance(spec, (list, tuple)) and all(isinstance(d, int) for d in spec):
+        if isinstance(spec, (list, tuple)) and all(
+            isinstance(axis, int) and not isinstance(axis, bool) for axis in spec
+        ):
             dims[name] = list(spec)
 
     # Explicit axis orders take precedence over dimension-only inference.

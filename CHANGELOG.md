@@ -7,6 +7,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/). Releases from De
 
 ## [Unreleased]
 
+- `parse_step_list` keeps a tuple of step numbers and skips booleans. A tuple
+  used to become an empty selection, and `True` used to run step 1 because
+  `bool` is a subclass of `int`.
+
+- `TypeCheckOutcome` no longer equates a passed check with `1` or a failed
+  check with `0`. `bool` is a subclass of `int`, so the old comparison read
+  `PASSED == 1` and `FAILED == 0` as true. A passed check still equals
+  `True`, a failed check still equals `False`, and warnings still equal `2`.
+- Dimension compatibility no longer treats a boolean axis as an integer size.
+  `True` is a subclass of `int`, so `{"A": [3, True], "s": [1]}` used to agree.
+
 ## [2027.1.1] - 2027-01-01
 
 - Eliminated all top-level package import cycles (0 reciprocal pairs / 0 package SCCs):

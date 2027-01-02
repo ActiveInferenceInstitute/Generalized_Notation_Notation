@@ -1058,11 +1058,24 @@ def execute_pipeline_step(
 
 
 def parse_step_list(step_input: Any) -> List[int]:
-    """Parse step input (string or list) into list of integers."""
+    """Parse step input into integers, omitting tokens that are not steps.
+
+    Strings, lists and tuples are accepted. A tuple used to be ignored, which
+    dropped an entire selection. Booleans are omitted: ``bool`` is a subclass
+    of ``int``, but ``True`` is not step 1 and ``False`` is not step 0.
+    """
     if step_input is None:
         return []
-    if isinstance(step_input, list):
-        return [int(s) for s in step_input if str(s).isdigit() or isinstance(s, int)]
+    if isinstance(step_input, (list, tuple)):
+        steps: list[int] = []
+        for item in step_input:
+            if isinstance(item, bool):
+                continue
+            if isinstance(item, int):
+                steps.append(item)
+            elif isinstance(item, str) and item.strip().isdecimal():
+                steps.append(int(item.strip()))
+        return steps
     if isinstance(step_input, str):
         try:
             return [int(s.strip()) for s in step_input.split(",") if s.strip()]
