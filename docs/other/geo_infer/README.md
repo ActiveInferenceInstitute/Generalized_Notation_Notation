@@ -96,7 +96,7 @@ The validation harness lives in the GEO-INFER-TEST module of the sibling
 checkout. First install the separate environments using the
 [paired-runtime procedure](../../development/geo_infer_2026_09.md#independent-uv-toolchains):
 GNN CI selects uv 0.13.6. GEO requires the exact version in its pinned
-`uv.toml`, currently 0.13.7 at `7710593c`.
+`uv.toml`, currently 0.13.7 at `cdd4863a`.
 Then run the installed GEO interpreter from its checkout, pointing it at this repo:
 
 ```
