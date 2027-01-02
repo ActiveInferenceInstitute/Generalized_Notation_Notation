@@ -76,7 +76,8 @@ We are committed to ensuring the security of the GeneralizedNotationNotation (GN
 
 | Version | Supported | Security Coverage |
 | ------- | ------------------ | ----------------- |
-| 2026.12.16 | Current published release | Published on 2026-12-16; current source and dependency checks apply to this series. |
+| 2027.1.1 | Current published release | Published on 2027-01-01; current source and dependency checks apply to this series. |
+| 2026.12.16 | Previous published release | Existing dependency floors and source-bound release verification (published 2026-12-16). |
 | 6.0.0 | Previous published release | Existing dependency floors and source-bound release verification. See the [6.0 migration guide](docs/releases/migrating_to_6_0.md). |
 | 5.4.1 | Previous published patch | Same dependency floors as 5.4.0; `gnn models` registry isolation fix and Zenodo integration metadata |
 | 5.4.0 | Previous published minor series | Same code and dependency floors as 5.3.0; licensing metadata only |
