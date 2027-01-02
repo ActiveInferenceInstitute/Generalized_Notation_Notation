@@ -131,7 +131,7 @@ def _term_matches(annotation: str, term_lookup: TermLookup) -> TermClassificatio
 def _lookup_for(terms: Dict[str, Any] | OntologyTermIndex | None) -> TermLookup:
     """Resolve a vocabulary once per request, or reuse a prepared index."""
     if isinstance(terms, OntologyTermIndex):
-        # The public terms dictionary is also used by legacy batch callers.
+        # The public terms dictionary is also used by existing batch callers.
         # A changed vocabulary must not silently validate against stale keys.
         if terms.terms == terms._indexed_terms:
             return terms._lookup
