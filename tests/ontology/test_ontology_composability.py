@@ -16,6 +16,7 @@ Deterministic, isolated, no network.
 
 import json
 import sys
+from itertools import product
 from pathlib import Path
 from typing import Any
 
@@ -117,6 +118,52 @@ class TestSuggestTerms:
         assert results
         assert results[0]["distance"] == 0
         assert results[0]["suggested_term"] == "HiddenState"
+
+    def test_cutoff_preserves_full_distance_at_band_edges(self) -> None:
+        from gnn.ontology.processor import _levenshtein_distance
+
+        # Small independent oracle with no pruning or rolling rows.
+        def full(left: str, right: str) -> int:
+            costs = [
+                [i + j for j in range(len(right) + 1)] for i in range(len(left) + 1)
+            ]
+            for i, x in enumerate(left, 1):
+                for j, y in enumerate(right, 1):
+                    costs[i][j] = min(
+                        costs[i - 1][j] + 1,
+                        costs[i][j - 1] + 1,
+                        costs[i - 1][j - 1] + (x != y),
+                    )
+            return costs[-1][-1]
+
+        words = [
+            "".join(letters) for n in range(5) for letters in product("αb", repeat=n)
+        ]
+        for left, right in product(words, repeat=2):
+            expected = full(left, right)
+            assert _levenshtein_distance(left, right) == expected
+            for limit in range(5):
+                assert _levenshtein_distance(left, right, limit) == min(
+                    expected, limit + 1
+                )
+
+    def test_substrings_thresholds_order_and_duplicate_values(self) -> None:
+        from gnn.ontology import OntologyTermIndex, suggest_terms
+
+        vocab = {"Straße": {}, "Stress": {}, "ass": {}, "AbstraßeExtra": {}}
+        index = OntologyTermIndex(vocab)
+        annotations = ["x=STRASSE # query", "y=Straße", "z="]
+        # Both containment directions outrank the length cutoff. Candidates
+        # retain case-folded vocabulary order, including the exact match.
+        for limit in (-1, 0, 1, 2, 5):
+            reports = suggest_terms(annotations, vocab, max_distance=limit)
+            assert reports == index.suggest(annotations, max_distance=limit)
+            matches = [("AbstraßeExtra", 0), ("ass", 0), ("Straße", 0)]
+            if limit >= 2:
+                matches.append(("Stress", 2))
+            assert [
+                (r["annotation"], r["suggested_term"], r["distance"]) for r in reports
+            ] == [(a, term, score) for a in annotations[:2] for term, score in matches]
 
 
 # ── analyze_ontology_content ────────────────────────────────────────────────
@@ -512,6 +559,52 @@ class TestOntologyTermIndex:
         index = OntologyTermIndex.from_names(["HiddenState"])
         results = index.suggest(["x=HidenState"])
         assert results[0]["suggested_term"] == "HiddenState"
+
+    def test_prepared_and_dictionary_paths_agree_on_real_reports(
+        self, tmp_path: Path
+    ) -> None:
+        from gnn.ontology import (
+            OntologyTermIndex,
+            analyze_ontology_content,
+            process_gnn_ontology,
+        )
+        from gnn.ontology.processor import generate_ontology_report_for_file
+
+        index = OntologyTermIndex.from_file()
+        content = "## Ontology\nA=LikelihoodMatrix\nA=HiddenState\nx=HidenState\ny=HidenState\n"
+        sample = tmp_path / "index.md"
+        sample.write_text(content, encoding="utf-8")
+        expected = analyze_ontology_content(content, index.terms)
+        assert analyze_ontology_content(content, index) == expected
+        assert process_gnn_ontology(str(sample), index)["ontology_terms"] == index.terms
+        report = generate_ontology_report_for_file(
+            sample, tmp_path, ontology_terms=index
+        )
+        validation = report["report"]["validation_result"]
+        assert validation == expected["validation_result"]
+        assert validation["invalid_annotations"] == [
+            "A=HiddenState",
+            "x=HidenState",
+            "y=HidenState",
+        ]
+        assert [r["annotation"] for r in validation["suggestions"]] == [
+            "x=HidenState",
+            "y=HidenState",
+        ]
+        assert all("distance" not in row for row in validation["suggestions"])
+        assert json.loads(Path(report["report_file"]).read_text()) == report["report"]
+
+    def test_changed_term_dictionary_never_reuses_stale_validation(self) -> None:
+        from gnn.ontology import OntologyTermIndex, suggest_terms, validate_annotations
+
+        index = OntologyTermIndex.from_names(["Alpha"])
+        index.terms.clear()
+        index.terms["Omega"] = {"description": "new"}
+        annotations = ["a=Alpha", "o=Omega", "typo=Omga"]
+        assert index.validate(annotations) == validate_annotations(
+            annotations, index.terms
+        )
+        assert index.suggest(annotations) == suggest_terms(annotations, index.terms)
 
     def test_from_file_uses_real_vocabulary(self) -> None:
         from gnn.ontology import OntologyTermIndex

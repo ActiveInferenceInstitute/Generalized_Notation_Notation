@@ -9,9 +9,9 @@
 \beamer@slide {sec:irregular_sampling}{37}
 \beamer@slide {eq:diffusion}{37}
 \beamer@slide {eq:diffusion_composition}{38}
-\beamer@slide {sec:threshold_detector}{39}
-\beamer@slide {eq:silence}{40}
-\beamer@slide {eq:silence_moments}{41}
-\beamer@slide {eq:clocked_signs}{46}
-\beamer@slide {fig:orchestration}{50}
-\beamer@slide {processing-large-collections-in-bounded-batches}{60}
+\beamer@slide {sec:threshold_detector}{40}
+\beamer@slide {eq:silence}{41}
+\beamer@slide {eq:silence_moments}{42}
+\beamer@slide {eq:clocked_signs}{47}
+\beamer@slide {fig:orchestration}{51}
+\beamer@slide {processing-large-collections-in-bounded-batches}{61}

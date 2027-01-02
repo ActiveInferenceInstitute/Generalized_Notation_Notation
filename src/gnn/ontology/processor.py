@@ -8,10 +8,12 @@ The thin orchestrator ``10_ontology.py`` calls ``process_ontology``; downstream
 steps (render, LLM, analysis) consume the JSON reports written here.
 """
 
+from __future__ import annotations
+
 import json
 import logging
 import re
-from collections.abc import Sequence
+from collections.abc import Iterator, Sequence
 from pathlib import Path
 from typing import Any, Dict, List, NamedTuple, Optional, cast
 
@@ -126,54 +128,64 @@ def _term_matches(annotation: str, term_lookup: TermLookup) -> TermClassificatio
     return TermClassification(True, match, key, value, comment, "")
 
 
+def _lookup_for(terms: Dict[str, Any] | OntologyTermIndex | None) -> TermLookup:
+    """Resolve a vocabulary once per request, or reuse a prepared index."""
+    if isinstance(terms, OntologyTermIndex):
+        # The public terms dictionary is also used by existing batch callers.
+        # A changed vocabulary must not silently validate against stale keys.
+        if terms.terms == terms._indexed_terms:
+            return terms._lookup
+        return _build_term_lookup(terms.terms)
+    return _build_term_lookup(load_defined_ontology_terms() if terms is None else terms)
+
+
+def _candidates(
+    value: str, lookup: TermLookup, max_distance: int
+) -> Iterator[tuple[str, Any, int]]:
+    """Score parsed values in canonical order, testing containment first."""
+    folded = value.casefold()
+    if not folded:
+        return
+    for name, info in lookup.items():
+        if folded in name or name in folded:
+            distance = 0
+        else:
+            distance = _levenshtein_distance(folded, name, max_distance)
+            if distance > max_distance:
+                continue
+        yield info["name"], info["data"].get("description", ""), distance
+
+
 def suggest_terms(
     annotations: List[str],
-    ontology_terms: Optional[Dict[str, Any]] = None,
+    ontology_terms: Dict[str, Any] | OntologyTermIndex | None = None,
     *,
     max_distance: int = SUGGESTION_MAX_DISTANCE,
 ) -> List[Dict[str, Any]]:
-    """Return nearest-ontology-term suggestions for unknown annotations.
+    """Suggest terms in annotation order, then case-folded vocabulary order.
 
-    For each annotation whose value is not a known ontology term, candidate
-    terms are scored by case-folded substring overlap and Levenshtein
-    distance. Each result is a dict with keys ``annotation``,
-    ``suggested_term``, ``description``, and ``distance`` (the edit distance;
-    ``0`` indicates a substring match). Pure aside from the lazy load of
-    ``ontology_terms`` when the caller omits it.
+    A substring in either direction scores zero, even when the length gap
+    exceeds ``max_distance``. Other candidates must meet that edit limit.
+    This also includes exact matches for callers querying a known term.
     """
-    if ontology_terms is None:
-        ontology_terms = load_defined_ontology_terms()
-    lookup = _build_term_lookup(ontology_terms)
-
-    suggestions: List[Dict[str, Any]] = []
-    for annotation in annotations:
-        _key, value, _comment = parse_annotation(annotation)
-        value_lower = value.casefold() if value else ""
-        if not value_lower:
-            continue
-        for term_name_lower, term_info in lookup.items():
-            distance: Optional[int] = None
-            if value_lower in term_name_lower or term_name_lower in value_lower:
-                distance = 0
-            else:
-                edit = _levenshtein_distance(value_lower, term_name_lower)
-                if edit <= max_distance:
-                    distance = edit
-            if distance is not None:
-                suggestions.append(
-                    {
-                        "annotation": annotation,
-                        "suggested_term": term_info["name"],
-                        "description": term_info["data"].get("description", ""),
-                        "distance": distance,
-                    }
-                )
-    return suggestions
+    lookup = _lookup_for(ontology_terms)
+    return [
+        {
+            "annotation": annotation,
+            "suggested_term": name,
+            "description": description,
+            "distance": distance,
+        }
+        for annotation in annotations
+        for name, description, distance in _candidates(
+            parse_annotation(annotation).value, lookup, max_distance
+        )
+    ]
 
 
 def analyze_ontology_content(
     content: str,
-    ontology_terms: Optional[Dict[str, Any]] = None,
+    ontology_terms: Dict[str, Any] | OntologyTermIndex | None = None,
 ) -> Dict[str, Any]:
     """Parse GNN content and validate its ontology annotations in one call.
 
@@ -193,7 +205,11 @@ def analyze_ontology_content(
     return {
         "ontology_data": ontology_data,
         "validation_result": validation_result,
-        "ontology_terms": resolved_terms,
+        "ontology_terms": (
+            resolved_terms.terms
+            if isinstance(resolved_terms, OntologyTermIndex)
+            else resolved_terms
+        ),
     }
 
 
@@ -280,9 +296,9 @@ class OntologyTermIndex:
     Composability/performance convenience for batch callers: constructing the
     index once and reusing it across many annotations or files avoids
     rebuilding the case-folded lookup on every :func:`validate_annotations`
-    call. The index is immutable after construction; all methods delegate to
-    the module-level pure functions so behaviour stays in lock-step with the
-    functional API.
+    call. Treat the vocabulary as fixed. To change it, create a new index.
+    The validation and suggestion methods share the functional API's
+    classification and scoring logic.
 
     Example:
         >>> index = OntologyTermIndex.from_names(["HiddenState", "Observation"])
@@ -296,10 +312,11 @@ class OntologyTermIndex:
     def __init__(self, ontology_terms: Dict[str, Any]) -> None:
         """Build the index from a term-name -> metadata dictionary."""
         self.terms: Dict[str, Any] = dict(ontology_terms)
-        self._lookup: TermLookup = _build_term_lookup(ontology_terms)
+        self._indexed_terms = self.terms.copy()
+        self._lookup: TermLookup = _build_term_lookup(self._indexed_terms)
 
     @classmethod
-    def from_file(cls, ontology_terms_file: Path | None = None) -> "OntologyTermIndex":
+    def from_file(cls, ontology_terms_file: Path | None = None) -> OntologyTermIndex:
         """Build the index from a vocabulary file (default: bundled JSON)."""
         return cls(load_defined_ontology_terms(ontology_terms_file))
 
@@ -310,7 +327,7 @@ class OntologyTermIndex:
         *,
         descriptions: Optional[Dict[str, str]] = None,
         uris: Optional[Dict[str, str]] = None,
-    ) -> "OntologyTermIndex":
+    ) -> OntologyTermIndex:
         """Build the index from an in-memory name list (see
         :func:`build_ontology_terms` for the rejection rules)."""
         return cls(build_ontology_terms(names, descriptions=descriptions, uris=uris))
@@ -331,16 +348,8 @@ class OntologyTermIndex:
         return [info["name"] for info in self._lookup.values()]
 
     def validate(self, annotations: List[str]) -> Dict[str, Any]:
-        """Validate annotations against this vocabulary.
-
-        Convenience equivalent of
-        ``validate_annotations(annotations, self.terms)`` — the output
-        contract is identical. The prebuilt lookup genuinely pays off in
-        :meth:`lookup` / :meth:`known_terms` / ``in`` checks (O(1)
-        case-insensitive membership); ``validate``/``suggest`` delegate to
-        the module functions, which rebuild their own lookup per call.
-        """
-        return validate_annotations(annotations, self.terms)
+        """Validate using the prepared lookup and the current pinned bridge."""
+        return validate_annotations(annotations, self)
 
     def suggest(
         self,
@@ -348,9 +357,8 @@ class OntologyTermIndex:
         *,
         max_distance: int = SUGGESTION_MAX_DISTANCE,
     ) -> List[Dict[str, Any]]:
-        """Suggest nearest terms for unknown annotations (see
-        :func:`suggest_terms`)."""
-        return suggest_terms(annotations, self.terms, max_distance=max_distance)
+        """Suggest terms using the prepared lookup and :func:`suggest_terms`."""
+        return suggest_terms(annotations, self, max_distance=max_distance)
 
     def __len__(self) -> int:
         return len(self.terms)
@@ -415,10 +423,10 @@ def process_ontology(
                 }
             )
 
-        ontology_terms: dict[str, Any] | None = None
+        ontology_terms: OntologyTermIndex | None = None
         if results["success"]:
             try:
-                ontology_terms = load_defined_ontology_terms(
+                ontology_terms = OntologyTermIndex.from_file(
                     Path(ontology_terms_file)
                     if ontology_terms_file is not None
                     else None
@@ -574,7 +582,7 @@ def parse_gnn_ontology_section(content: str) -> Dict[str, Any]:
 
 
 def process_gnn_ontology(
-    gnn_file: str, ontology_terms: Dict[str, Any] | None = None
+    gnn_file: str, ontology_terms: Dict[str, Any] | OntologyTermIndex | None = None
 ) -> Dict[str, Any]:
     """Process ontology annotations for a single GNN file path.
 
@@ -585,8 +593,7 @@ def process_gnn_ontology(
 
     Args:
         gnn_file: Path to the GNN file.
-        ontology_terms: Optional pre-resolved term dictionary (loaded by
-            default).
+        ontology_terms: Optional term dictionary or prepared index.
 
     Returns:
         ``{"success", "file_path", "ontology_data", "validation_result",
@@ -825,7 +832,7 @@ def parse_annotation(annotation: str) -> ParsedAnnotation:
 
 def validate_annotations(
     annotations: List[str],
-    ontology_terms: Optional[Dict[str, Any]] = None,
+    ontology_terms: Dict[str, Any] | OntologyTermIndex | None = None,
     *,
     ontology_bridge: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
@@ -852,15 +859,14 @@ def validate_annotations(
     The three canonical energy labels also carry an energy_functional record
     drawn from published terms. This leaves the surveyed label status intact.
 
-    The suggestion scan and term-lookup construction are delegated to the pure
-    helpers :func:`_build_term_lookup`, :func:`_term_matches`, and
-    :func:`suggest_terms` so callers can reuse them independently.
+    Each unknown annotation is scored against the same lookup used for
+    exact matches. Pass a prepared index to reuse it across calls.
 
     Args:
         annotations: Annotation strings (e.g., ``["A=LikelihoodMatrix"]``).
-        ontology_terms: Term dictionary; loaded by default.
+        ontology_terms: Vocabulary or prepared index, loaded by default.
         ontology_bridge: Optional bridge-document override (tests, alternate
-            pins); omitted, the pinned copy is loaded.
+            pins). Omit to use the pinned bridge.
     """
     try:
         if ontology_terms is None:
@@ -873,8 +879,7 @@ def validate_annotations(
         else:
             declared, bridge_error = pinned_declared_index()
 
-        term_lookup = _build_term_lookup(ontology_terms)
-
+        term_lookup = _lookup_for(ontology_terms)
         validation_result: dict[str, Any] = {
             "valid_annotations": [],
             "invalid_annotations": [],
@@ -899,19 +904,15 @@ def validate_annotations(
                     {"annotation": annotation, "reason": classification.reason}
                 )
                 if classification.reason == "ontology term is not defined":
-                    # Preserve the documented suggestion shape
-                    # {annotation, suggested_term, description}.
-                    nearby = suggest_terms(
-                        [annotation],
-                        ontology_terms,
-                        max_distance=SUGGESTION_MAX_DISTANCE,
-                    )
-                    for suggestion in nearby:
+                    # Validation reports omit the standalone suggestion distance.
+                    for name, description, _ in _candidates(
+                        classification.value, term_lookup, SUGGESTION_MAX_DISTANCE
+                    ):
                         validation_result["suggestions"].append(
                             {
-                                "annotation": suggestion["annotation"],
-                                "suggested_term": suggestion["suggested_term"],
-                                "description": suggestion["description"],
+                                "annotation": annotation,
+                                "suggested_term": name,
+                                "description": description,
                             }
                         )
                 continue
@@ -997,30 +998,53 @@ def validate_annotations(
         }
 
 
-def _levenshtein_distance(s1: str, s2: str) -> int:
-    """Calculate the Levenshtein distance between two strings."""
-    if len(s1) < len(s2):
-        return _levenshtein_distance(s2, s1)
-    if len(s2) == 0:
-        return len(s1)
+def _levenshtein_distance(left: str, right: str, limit: int | None = None) -> int:
+    """Return the edit distance, capped at ``limit + 1`` when bounded.
 
-    previous_row: list[int] = list(range(len(s2) + 1))
-    for i, c1 in enumerate(s1):
-        current_row: list[Any] = [i + 1]
-        for j, c2 in enumerate(s2):
-            insertions = previous_row[j + 1] + 1
-            deletions = current_row[j] + 1
-            substitutions = previous_row[j] + (c1 != c2)
-            current_row.append(min(insertions, deletions, substitutions))
-        previous_row = current_row
-    return previous_row[-1]
+    Reaching (i, j) costs at least abs(i - j) insertions or deletions.
+    Compute only that diagonal band and stop when no viable prefix remains.
+    """
+    if len(left) < len(right):
+        left, right = right, left
+    width = len(right)
+    if limit is None:
+        limit = len(left)
+    outside = limit + 1
+    if len(left) - width > limit:
+        return outside
+    if width == 0:
+        return len(left)
+
+    previous = list(range(width + 1))
+    current = [outside] * (width + 1)
+    for i, char in enumerate(left, 1):
+        start = max(1, i - limit)
+        end = min(width, i + limit)
+        # The two recycled rows need sentinels just beyond the active band.
+        current[start - 1] = i if start == 1 else outside
+        if end < width:
+            current[end + 1] = outside
+        best = outside
+        for j in range(start, end + 1):
+            cost = min(
+                previous[j] + 1,
+                current[j - 1] + 1,
+                previous[j - 1] + (char != right[j - 1]),
+            )
+            current[j] = cost
+            if cost < best:
+                best = cost
+        if best > limit:
+            return outside
+        previous, current = current, previous
+    return min(previous[width], outside)
 
 
 def generate_ontology_report_for_file(
     gnn_file: Path,
     output_dir: Path,
     *,
-    ontology_terms: Dict[str, Any] | None = None,
+    ontology_terms: Dict[str, Any] | OntologyTermIndex | None = None,
 ) -> Dict[str, Any]:
     """
     Generate ontology report for a single GNN file.
