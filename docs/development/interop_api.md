@@ -246,8 +246,8 @@ check that installs only the reader requirements in a fresh environment. The
 
 ## Run receipts
 
-A consumer that binds evidence to a GNN run validates three published JSON
-Schemas instead of importing the pipeline: `run_summary_identity` (the
+A consumer can read three run-level JSON Schemas without importing the
+execution engine. They cover `run_summary_identity` (the
 identity fields of `00_pipeline_summary/pipeline_execution_summary.json`),
 `run_manifest_index` (`v3_run_manifest/index.json`, schema 3.2) and
 `run_replay` (the `gnn.run_replay/v1` receipt from `gnn replay --json`).
@@ -255,6 +255,15 @@ identity fields of `00_pipeline_summary/pipeline_execution_summary.json`),
 loads them from package data and computes `summary_sha256`; it and the lazy
 `gnn.pipeline` root import only the standard library. See
 [durable runs](durable-runs.md).
+
+For Step 11, look up `render_processing_summary` in
+`capabilities()["contracts"]["receipt_schemas"]`. This map is additive.
+Consumers that pinned an exact set of three keys should check the keys they
+use instead. The three existing IDs and the `gnn-capabilities/v1` envelope are
+unchanged. For an older installation without this key, or a summary without a
+version, retain historical inspection and rerender before requesting strict
+verification. [Verify one render](../../src/gnn/render/README.md#verify-one-render)
+shows how to bind a source, framework, run, configuration and output files.
 
 ## HTTP applications
 

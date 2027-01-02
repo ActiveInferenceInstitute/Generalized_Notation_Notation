@@ -367,12 +367,21 @@ class TestTypeCheckerModule:
 class TestVisualizationModule:
     """Test the visualization module's exposed API."""
 
-    def test_visualizer_instantiation(self) -> None:
-        """Test that the visualizer can be instantiated."""
+    def test_visualizer_instantiation(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """Exercise the default output directory from a temporary project."""
         from gnn.visualization.visualizer import GNNVisualizer
 
+        nested = tmp_path / "src"
+        nested.mkdir()
+        monkeypatch.chdir(nested)
         visualizer = GNNVisualizer()
         assert isinstance(visualizer, GNNVisualizer)
+        output = visualizer.output_dir
+        assert output.is_dir()
+        assert output.parent == tmp_path.resolve() / "output" / "8_visualization_output"
+        assert output.name.startswith("gnn_visualization_")
 
 
 class TestExecuteModule:

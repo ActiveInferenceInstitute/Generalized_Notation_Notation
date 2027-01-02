@@ -7,6 +7,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/). Releases from De
 
 ## [Unreleased]
 
+- Step 11 publishes the `render_processing_summary` schema. Use
+  [per-source render verification](src/gnn/render/README.md#verify-one-render)
+  to check which outputs belong to a source and framework. Discover the schema
+  through `contracts.receipt_schemas`. Existing readers still accept unversioned
+  summaries. Strict verification requires a fresh render.
+
 - `parse_step_list` keeps a tuple of step numbers and skips booleans. A tuple
   used to become an empty selection, and `True` used to run step 1 because
   `bool` is a subclass of `int`.

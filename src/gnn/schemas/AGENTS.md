@@ -20,6 +20,7 @@ schemas/
 ├── run_summary_identity.schema.json  # Run execution summary identity
 ├── run_manifest_index.schema.json    # Run manifest index 3.2
 ├── run_replay.schema.json            # gnn.run_replay/v1 receipt
+├── render_processing_summary.schema.json  # Step 11 source and framework results
 ├── section_contract.py               # Section universe (stdlib leaf)
 └── extension_registry.py             # Extension-section registry (stdlib leaf)
 ```
