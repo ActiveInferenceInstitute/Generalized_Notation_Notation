@@ -23,6 +23,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any, Dict, List, Literal, Optional, cast
 
+from gnn.pipeline._main_hooks import resolve_main_attr
 from gnn.pipeline.artifact_ownership import current_artifact_files
 from gnn.pipeline.report_evidence import ReportEvidence, load_report_evidence
 from gnn.pipeline.step_prerequisites import validate_step_prerequisites
@@ -105,15 +106,14 @@ STRUCTURED_LOGGING_AVAILABLE = True
 
 
 def _late_main(name: str) -> Any:
-    """Resolve ``name`` through ``gnn.main`` at call time.
+    """Resolve ``name`` through registered ``gnn.main`` or this module.
 
     These call sites historically resolved module globals in ``gnn.main``;
-    tests monkeypatch ``gnn.main.<name>`` to intercept them. The function-level
-    import avoids the ``gnn.main`` <-> ``summary_wiring`` import cycle.
+    tests monkeypatch ``gnn.main.<name>`` to intercept them. Using
+    :func:`resolve_main_attr` honors those monkeypatches without importing
+    ``gnn.main`` from ``gnn.pipeline``.
     """
-    import gnn.main
-
-    return getattr(gnn.main, name)
+    return resolve_main_attr(name, globals()[name])
 
 
 def _derive_critical_scripts() -> set[str]:

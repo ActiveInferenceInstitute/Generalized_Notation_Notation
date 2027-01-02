@@ -78,11 +78,7 @@ ALIAS_EXPORTS: dict[str, frozenset[str]] = {
 #: Strongly connected components of the top-level package graph with the
 #: alias edges excluded, as measured after the phase-1 decycle. The set may
 #: only shrink: cut a cycle, then update the row.
-KNOWN_SCCS: frozenset[frozenset[str]] = frozenset(
-    {
-        frozenset({"main", "pipeline"}),
-    }
-)
+KNOWN_SCCS: frozenset[frozenset[str]] = frozenset()
 
 
 def _group(module: str) -> str | None:
