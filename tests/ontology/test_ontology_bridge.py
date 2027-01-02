@@ -91,6 +91,64 @@ def test_tampered_copy_fails_verification(tmp_path: Path) -> None:
     assert any("SHA-256" in error for error in summary["errors"])
 
 
+def _verify_rehashed_copy(tmp_path: Path, payload: dict) -> dict:
+    copy = tmp_path / "copy.json"
+    copy.write_text(json.dumps(payload), encoding="utf-8")
+    pin = json.loads(ontology_pin_path().read_text(encoding="utf-8"))
+    pin["sha256"] = sha256_file(copy)
+    pin_file = tmp_path / "pin.json"
+    pin_file.write_text(json.dumps(pin), encoding="utf-8")
+    summary = verify_ontology_pin(bridge_path=copy, pin_path=pin_file)
+    assert summary["sha256"] == pin["sha256"]
+    return summary
+
+
+@pytest.mark.parametrize(
+    ("section", "key", "value", "reason"),
+    [
+        ("declared", "id", "term-hidden-state", "does not match published term"),
+        ("declared", "ontologyTerm", "MissingTerm", "does not match published term"),
+        ("declared", "ontologyTerm", ["Action"], "does not match published term"),
+        ("release", "version", "v4", "release 'v4' does not match the pin"),
+        ("counts", "unresolvedDeclaredLabels", 46, "counts.unresolvedDeclaredLabels"),
+        ("counts", "unresolvedDeclaredLabels", None, "counts.unresolvedDeclaredLabels"),
+    ],
+)
+def test_rehashed_copy_with_inconsistent_metadata_fails(
+    tmp_path: Path, section: str, key: str, value: object, reason: str
+) -> None:
+    payload = json.loads(ontology_bridge_path().read_text(encoding="utf-8"))
+    target = payload[section]["Action"] if section == "declared" else payload[section]
+    target[key] = value
+
+    summary = _verify_rehashed_copy(tmp_path, payload)
+
+    assert not summary["verified"]
+    assert len(summary["errors"]) == 1
+    assert reason in summary["errors"][0]
+
+
+@pytest.mark.parametrize("section", ["declared", "terms"])
+def test_rehashed_copy_with_casefold_collision_fails(
+    tmp_path: Path, section: str
+) -> None:
+    payload = json.loads(ontology_bridge_path().read_text(encoding="utf-8"))
+    payload[section]["action"] = payload[section]["Action"].copy()
+    counts = payload["counts"]
+    if section == "declared":
+        counts["declaredLabels"] += 1
+        counts["resolvedDeclaredLabels"] += 1
+    else:
+        counts["terms"] += 1
+
+    summary = _verify_rehashed_copy(tmp_path, payload)
+
+    assert not summary["verified"]
+    assert summary["errors"] == [
+        f"bridge {section} keys 'Action' and 'action' have a casefold collision"
+    ]
+
+
 def test_missing_copy_fails_verification(tmp_path: Path) -> None:
     summary = verify_ontology_pin(bridge_path=tmp_path / "absent.json")
     assert not summary["verified"]
