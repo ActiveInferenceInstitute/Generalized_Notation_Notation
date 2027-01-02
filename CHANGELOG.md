@@ -7,6 +7,10 @@ Format follows [Keep a Changelog](https://keepachangelog.com/). Releases from De
 
 ## [Unreleased]
 
+- `TypeCheckOutcome` no longer equates a passed check with `1` or a failed
+  check with `0`. `bool` is a subclass of `int`, so the old comparison read
+  `PASSED == 1` and `FAILED == 0` as true. A passed check still equals
+  `True`, a failed check still equals `False`, and warnings still equal `2`.
 - The pinned ontology bridge moves to Active_Inference_Ontology `8ae7cd4`
   (17 resolved, 47 unresolved of 64). `LikelihoodMatrix` resolves to
   `term-likelihood` and `PriorOverHiddenStates` to `term-prior`; annotation
