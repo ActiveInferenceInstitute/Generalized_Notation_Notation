@@ -7,6 +7,9 @@ Format follows [Keep a Changelog](https://keepachangelog.com/). Releases from De
 
 ## [Unreleased]
 
+- Dimension compatibility no longer treats a boolean axis as an integer size.
+  `True` is a subclass of `int`, so `{"A": [3, True], "s": [1]}` used to agree.
+
 - The pinned ontology bridge moves to Active_Inference_Ontology `8ae7cd4`
   (17 resolved, 47 unresolved of 64). `LikelihoodMatrix` resolves to
   `term-likelihood` and `PriorOverHiddenStates` to `term-prior`; annotation
