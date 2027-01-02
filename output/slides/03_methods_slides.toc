@@ -3,7 +3,7 @@
 \beamer@subsectionintoc {1}{2}{Validating shapes, axis order and covariance assumptions}{9}{0}{1}
 \beamer@subsectionintoc {1}{3}{How renderers translate a model into backend code}{13}{0}{1}
 \beamer@subsectionintoc {1}{4}{Which models can a runtime execute?}{31}{0}{1}
-\beamer@subsectionintoc {1}{5}{Forecasting a continuous signal through a switching link}{43}{0}{1}
-\beamer@subsectionintoc {1}{6}{Recording long runs, checkpoints and recovery}{47}{0}{1}
-\beamer@subsectionintoc {1}{7}{Tracing results from execution to report}{54}{0}{1}
-\beamer@subsectionintoc {1}{8}{Binding manuscript claims to source revisions}{57}{0}{1}
+\beamer@subsectionintoc {1}{5}{Forecasting a continuous signal through a switching link}{44}{0}{1}
+\beamer@subsectionintoc {1}{6}{Recording long runs, checkpoints and recovery}{48}{0}{1}
+\beamer@subsectionintoc {1}{7}{Tracing results from execution to report}{55}{0}{1}
+\beamer@subsectionintoc {1}{8}{Binding manuscript claims to source revisions}{58}{0}{1}

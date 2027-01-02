@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """Programmatic pipeline execution adapters.
 
-The main orchestration engine lives in :mod:`main`. This module provides a
-small importable surface that delegates actual work to the numbered step
-scripts through ``main.py``.
+The main orchestration engine lives in :mod:`gnn.pipeline.orchestrator`
+(re-exported by :mod:`gnn.main`). This module provides a small importable
+surface that delegates actual work to the numbered step scripts without
+importing :mod:`gnn.main`.
 """
 
 from __future__ import annotations
@@ -19,9 +20,12 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any, Iterator, List, Optional
 
+from ._main_hooks import resolve_main_attr
 from ._version import __version__ as _PACKAGE_VERSION
 from .admission import validate_boolean, validate_steps
 from .config import DEFAULT_OUTPUT_DIR, DEFAULT_TARGET_DIR, STEP_METADATA
+from .orchestrator import _run_environment_lock
+from .orchestrator import main as _default_main
 
 _STEP_SCRIPT_BY_NUM = {int(key.split("_", 1)[0]): f"{key}.py" for key in STEP_METADATA}
 _STEP_NUM_BY_ALIAS: dict[str, int] = {}
@@ -45,18 +49,10 @@ def _ensure_src_on_path() -> None:
         sys.path.insert(0, str(src_dir))
 
 
-def _main_module() -> Any:
-    """Handle main module for internal callers."""
-    _ensure_src_on_path()
-    from gnn import main as main_module
-
-    return main_module
-
-
 @contextmanager
-def _owned_invocation_identity(main: Any) -> Iterator[str]:
-    """Bind a known UUID through main using its existing environment owner."""
-    with main._run_environment_lock:
+def _owned_invocation_identity() -> Iterator[str]:
+    """Bind a known UUID through the shared pipeline environment lock."""
+    with _run_environment_lock:
         inherited = os.environ.get("GNN_RUN_ID")
         expected = inherited or uuid.uuid4().hex
         os.environ["GNN_RUN_ID"] = expected
@@ -278,7 +274,8 @@ def run_pipeline(
         selected_file_workers = resource_limits["file_workers"]
         assert selected_file_workers is not None
 
-        main = _main_module()
+        _ensure_src_on_path()
+        main_entry = resolve_main_attr("main", _default_main)
         from gnn.utils.arguments.pipeline_arguments import PipelineArguments
 
         args = PipelineArguments(
@@ -297,10 +294,10 @@ def run_pipeline(
             "pipeline": {"only_steps": args.only_steps, "skip_steps": skipped or []},
             "testing_matrix": {"enabled": False},
         }
-        with _owned_invocation_identity(main) as expected_run_id:
+        with _owned_invocation_identity() as expected_run_id:
             invocation_start_ns = time.time_ns()
             exit_code = int(
-                main.main(override_args=args, override_config=config_override)
+                main_entry(override_args=args, override_config=config_override)
             )
         results["exit_code"] = exit_code
         results["success"] = exit_code == 0 or (exit_code == 2 and not flags["strict"])
