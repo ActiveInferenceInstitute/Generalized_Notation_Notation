@@ -35,10 +35,20 @@ def test_outcome_reads_like_its_sentinel(
 
 def test_outcomes_differ_from_other_sentinels() -> None:
     assert TypeCheckOutcome.PASSED != False  # noqa: E712
+    assert TypeCheckOutcome.PASSED != 1
     assert TypeCheckOutcome.PASSED != 2
     assert TypeCheckOutcome.WARNINGS != True  # noqa: E712
+    assert TypeCheckOutcome.WARNINGS != 0
+    assert TypeCheckOutcome.FAILED != 0
+    assert TypeCheckOutcome.FAILED != 1
     assert TypeCheckOutcome.FAILED != TypeCheckOutcome.WARNINGS
     assert TypeCheckOutcome.PASSED != "passed"
+    # Exit codes share hashes with the boolean sentinels, but they are not
+    # the same value: a set must keep the outcome and the exit code apart.
+    assert len({TypeCheckOutcome.PASSED, 1}) == 2
+    assert len({TypeCheckOutcome.FAILED, 0}) == 2
+    assert (1 == TypeCheckOutcome.PASSED) is False
+    assert (0 == TypeCheckOutcome.FAILED) is False
 
 
 @pytest.mark.parametrize("value", [False, 0, None, 1, 2.0, "2"])

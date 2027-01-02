@@ -25,6 +25,7 @@ original source identity and limits. The version dates below follow the
 
 | Version | Date | Theme | Primary record |
 | --- | --- | --- | --- |
+| 2027.1.1 | 2027-01-01 | Decoupled all package import cycles (0 reciprocal pairs / 0 SCCs), split schema parser and summary wiring modules, synced `fep_formal`/`GEO_INFER` pins, and UTC CalVer bump | [Candidate changes](../CHANGELOG.md#202711---2027-01-01) |
 | 2026.12.16 | 2026-12-16 | Finite sensing, temperature residuals, model panels and per-document Lean receipts | [Candidate changes](../CHANGELOG.md#20261216---2026-12-16) |
 | 2026.12.12 | 2026-12-12 | Calendar versioning and exact reader identity | [Candidate changes](../CHANGELOG.md#20261212---2026-12-12) |
 | 6.0.0 | 2026-12-03 | Importer compatibility, standalone reader layering and migration guidance | [GitHub release](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation/releases/tag/v6.0.0) |
