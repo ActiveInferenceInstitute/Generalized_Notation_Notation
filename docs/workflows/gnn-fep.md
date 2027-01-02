@@ -146,7 +146,7 @@ same command instead of re-implementing the pin shape in TypeScript.
 
 `find_pin` treats `.github/gnn-pair.json` as a GNN pin, because for `GEO_INFER`
 it is one. This repository's `.github/gnn-pair.json` points the other way: it
-pins `GEO_INFER` at `7710593c`, and `.github/fep-lean-pair.json` pins
+pins `GEO_INFER` at `cdd4863a`, and `.github/fep-lean-pair.json` pins
 `fep_formal` at `fb395fc4`. Discovery would read either as a GNN pin and report a
 fork. That is why `check_importer` accepts `pin_path`, and why the upstream
 member records no pin: the arm is for importers, and the upstream's own pins are
