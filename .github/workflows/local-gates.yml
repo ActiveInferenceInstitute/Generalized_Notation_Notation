@@ -45,6 +45,7 @@ jobs:
         # "checkout timed out" if the runner stalls.
         timeout-minutes: 15
         with:
+          persist-credentials: false
           fetch-depth: 0
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
 
