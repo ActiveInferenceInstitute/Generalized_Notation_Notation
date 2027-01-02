@@ -78,16 +78,16 @@ Loads the ontology term dictionary (default: bundled `act_inf_ontology_terms.jso
 #### `parse_annotation(annotation: str) -> ParsedAnnotation`
 Parses a single annotation string such as `A=LikelihoodMatrix` into a `ParsedAnnotation` NamedTuple (`key`, `value`, `comment`) — still a 3-tuple, so positional unpacking keeps working.
 
-#### `validate_annotations(annotations, ontology_terms: Dict[str, Any] | None = None) -> Dict[str, Any]`
+#### `validate_annotations(annotations: List[str], ontology_terms: Dict[str, Any] | OntologyTermIndex | None = None, *, ontology_bridge: Dict[str, Any] | None = None) -> Dict[str, Any]`
 Validates annotation strings against the known term set (case-insensitive match). Returns valid/invalid annotations plus correction suggestions via Levenshtein-distance matching. A single lookup serves exact matches and suggestions for the entire request.
 
-#### `process_gnn_ontology(gnn_file: str, ontology_terms: Dict[str, Any] | None = None) -> Dict[str, Any]`
+#### `process_gnn_ontology(gnn_file: str, ontology_terms: Dict[str, Any] | OntologyTermIndex | None = None) -> Dict[str, Any]`
 Reads a single GNN file, parses its ontology section, and validates the annotations. Delegates to `analyze_ontology_content`.
 
-#### `analyze_ontology_content(content: str, ontology_terms: Dict[str, Any] | None = None) -> Dict[str, Any]`
+#### `analyze_ontology_content(content: str, ontology_terms: Dict[str, Any] | OntologyTermIndex | None = None) -> Dict[str, Any]`
 Single pure entry point: parse GNN content + load terms + validate annotations, returning `{"ontology_data", "validation_result", "ontology_terms"}`. Shared by `process_gnn_ontology` and `OntologyProcessor.process_ontology`.
 
-#### `suggest_terms(annotations, ontology_terms=None, *, max_distance=3) -> List[Dict[str, Any]]`
+#### `suggest_terms(annotations: List[str], ontology_terms: Dict[str, Any] | OntologyTermIndex | None = None, *, max_distance: int = 3) -> List[Dict[str, Any]]`
 Returns `{"annotation", "suggested_term", "description", "distance"}` rows in
 input order, then case-folded vocabulary order. Containment in either direction
 scores zero, including an exact match. Otherwise only terms within
