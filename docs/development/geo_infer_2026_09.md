@@ -83,8 +83,8 @@ including the local run recorded above — does not establish hosted success.
 ## Independent uv toolchains
 
 Start from the [GEO revision selected by GNN](../../.github/gnn-pair.json).
-The [companion configuration](https://github.com/ActiveInferenceInstitute/GEO_INFER/blob/39de1527ea521b2f4bfac10b2f52a92c330f996e/uv.toml)
-at `39de1527` requires uv 0.13.7. The workflow reads the version from
+The [companion configuration](https://github.com/ActiveInferenceInstitute/GEO_INFER/blob/c5960e250a36add265888c67f4fa25c17ad0663e/uv.toml)
+at `c5960e25` requires uv 0.13.7. The workflow reads the version from
 the selected Git revision and compares the checked-out file with the
 committed bytes. A missing file, a version range or a checkout at a
 different revision stops setup.

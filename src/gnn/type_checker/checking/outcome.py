@@ -54,7 +54,7 @@ class TypeCheckOutcome(Enum):
         return self is not TypeCheckOutcome.FAILED
 
     def __eq__(self, other: object) -> bool:
-        """Equal an outcome or its legacy sentinel, not a process exit code.
+        """Equal an outcome or its compatibility sentinel, not a process exit code.
 
         ``PASSED`` equals ``True`` and ``FAILED`` equals ``False``. ``bool``
         is an ``int`` subclass, so those comparisons must not also accept
