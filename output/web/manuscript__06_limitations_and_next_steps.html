@@ -820,21 +820,20 @@ research directions</h1>
 <h2 data-number="7.1" id="where-comparisons-remain-incomplete"><span
 class="header-section-number">7.1</span> Where comparisons remain
 incomplete</h2>
-<p>GNN 2026.12.16 is a working system with deliberately scoped
-boundaries, and it is worth stating those boundaries plainly rather than
-implying broader completeness than the artifacts support. The
-reliability gates that underpin our confidence in the system — the
-semantic-fidelity ledger and the cross-framework reliability ledger —
-are reproducible by command and recorded against the 9 model families,
-but this manuscript does not assert a particular full-suite pass rate as
-a headline number. Pass and skip counts shift with the local toolchain,
-the presence or absence of optional simulation dependencies, and whether
-the optional Ollama integration paths are exercised, so we retain the
-reproducing command together with its source, environment,
-selected-input, and artifact bindings, leaving run-specific tallies in
-the ledgers and execution traces. A fresh run supplies new evidence for
-its own environment; it does not replace a preserved historical
-receipt.</p>
+<p>GNN 2027.1.1 is a working system with deliberately scoped boundaries,
+and it is worth stating those boundaries plainly rather than implying
+broader completeness than the artifacts support. The reliability gates
+that underpin our confidence in the system — the semantic-fidelity
+ledger and the cross-framework reliability ledger — are reproducible by
+command and recorded against the 9 model families, but this manuscript
+does not assert a particular full-suite pass rate as a headline number.
+Pass and skip counts shift with the local toolchain, the presence or
+absence of optional simulation dependencies, and whether the optional
+Ollama integration paths are exercised, so we retain the reproducing
+command together with its source, environment, selected-input, and
+artifact bindings, leaving run-specific tallies in the ledgers and
+execution traces. A fresh run supplies new evidence for its own
+environment; it does not replace a preserved historical receipt.</p>
 <p>A second limitation lives at the boundary between the model families
 and the rendering backends. GNN registers 12 simulation backends, but
 coverage across the family-by-backend matrix is intentionally uneven,
