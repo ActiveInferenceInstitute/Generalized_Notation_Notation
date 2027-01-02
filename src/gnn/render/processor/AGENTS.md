@@ -29,6 +29,8 @@ processor/
 The parent [MCP guide](../AGENTS.md#tools-registered) covers registration
 and tool names. See the [package overview](README.md) and the
 [caller guide](../README.md#current-render-receipts) for result handling.
+Keep the [Step 11 schema and strict reader](../README.md#verify-one-render)
+in sync with the writer, including fallback and refusal records.
 
 ## Module Map
 

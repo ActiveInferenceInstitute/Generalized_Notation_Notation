@@ -128,10 +128,13 @@ shared owners new code must reuse instead of re-implementing.
 - **Run receipt schemas** — `receipt_schemas.py` (standard library only) owns
   `RUN_REPLAY_SCHEMA`, `MANIFEST_INDEX_SCHEMA_VERSION`, the readable index
   versions, `summary_sha256` and the loader for the published JSON Schemas in
-  `gnn.schemas` (`run_summary_identity`, `run_manifest_index`, `run_replay`).
-  `run_manifest.py` and `finalization.py` write those constants; change a
-  receipt shape and its schema together. `tests/pipeline/test_receipt_schemas.py`
-  validates a real run's documents.
+  `gnn.schemas` (`run_summary_identity`, `run_manifest_index`, `run_replay`
+  and `render_processing_summary`). Its `verify_render_pair` checks one
+  [Step 11 decision](../render/README.md#verify-one-render) without executing code.
+  `run_manifest.py`, `finalization.py` and `render/processor/receipts.py`
+  use the published constants. Change a receipt shape and its schema together.
+  `tests/pipeline/test_receipt_schemas.py` and `tests/render/test_render_pair.py`
+  validate documents from real runs.
 - **Step status type** — `pipeline.schemas.StepStatus` is the status literal;
   the former `PipelineContext` carrier is gone and has no replacement.
 

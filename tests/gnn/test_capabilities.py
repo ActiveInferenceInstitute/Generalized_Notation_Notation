@@ -72,7 +72,14 @@ def test_document_is_deterministic_and_covers_every_inventory() -> None:
         "run_summary_identity",
         "run_manifest_index",
         "run_replay",
+        "render_processing_summary",
     }
+    from gnn.pipeline.receipt_schemas import receipt_schema
+
+    assert (
+        contracts["receipt_schemas"]["render_processing_summary"]
+        == receipt_schema("render_processing_summary")["$id"]
+    )
     for name, entry in document["frameworks"].items():
         assert entry["admitted_model_kinds"] == [
             kind.value for kind in ModelKind if caps.kind_admission(name, kind) is None
