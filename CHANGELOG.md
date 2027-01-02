@@ -7,6 +7,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/). Releases from De
 
 ## [Unreleased]
 
+## [2027.1.1] - 2027-01-01
+
+- Eliminated all top-level package import cycles (0 reciprocal pairs / 0 package SCCs):
+  - PR #738 cut `pipeline<->processing` (via pure-stdlib `gnn.utils.model_sources`) and `analysis<->execute` (via `gnn.execute` result adapters and moving `run_cross_framework_comparison` MCP tool to `gnn.analysis.mcp`), split `parsers/schema_parser.py` into `parsers/schema_formats/`, extracted `pipeline/summary_warnings.py` and `pipeline/summary_outputs.py`, added indexed-stem ontology coverage helpers (17/64 exact + 13/64 derived = 30/64), widened `uv.toml` ceiling to `<0.15`, and refreshed paired pins (`fep_formal` `20efbddf`, `GEO_INFER` `39de1527`).
+  - PR #740 eliminated the final `main<->pipeline` cycle by moving the orchestrator implementation to `gnn.pipeline.orchestrator` with stdlib-only `gnn.pipeline._main_hooks` (preserving existing `gnn.main.<name>` monkeypatches while keeping fresh-interpreter `run_pipeline()` free of `gnn.main`), added `test_pipeline_never_imports_main`, refreshed active `GEO_INFER`/`fep_formal` prose mentions, and synced `.github/fep-lean-pair.json` to `fep_formal` PR #483 (`af622f11`).
+- Bumped distribution version to UTC Calendar Version `2027.1.1` (`v2027.01.01`) and refreshed `.github/calendar-release.json` and `.aii/readiness.json` (`standard_version: "1.1.0"`).
 - The pinned ontology bridge moves to Active_Inference_Ontology `8ae7cd4`
   (17 resolved, 47 unresolved of 64). `LikelihoodMatrix` resolves to
   `term-likelihood` and `PriorOverHiddenStates` to `term-prior`; annotation

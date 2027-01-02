@@ -2,10 +2,10 @@
   "schema": "aii-readiness/v1",
   "repo": "ActiveInferenceInstitute/Generalized_Notation_Notation",
   "tier": "python-service",
-  "standard_version": "1.0.0",
+  "standard_version": "1.1.0",
   "baseline": {
-    "commit": "b55584c712062d559b23058aab2066a7dca1ffd5",
-    "measured_at": "2026-11-10"
+    "commit": "472d2f5c17d89fd13820e79aab950bf89deea634",
+    "measured_at": "2027-01-01"
   },
   "waivers": []
 }
