@@ -89,7 +89,7 @@ status when updating the [functional metadata](README.md#free-energy-functionals
 Exercise strict processing, term identity and conflicting keys in
 [`test_energy_functionals.py`](../../../tests/ontology/test_energy_functionals.py).
 
-#### `validate_annotations(annotations: List[str], ontology_terms: Dict[str, Any] | None = None, *, ontology_bridge: Dict[str, Any] | None = None) -> Dict[str, Any]`
+#### `validate_annotations(annotations: List[str], ontology_terms: Dict[str, Any] | OntologyTermIndex | None = None, *, ontology_bridge: Dict[str, Any] | None = None) -> Dict[str, Any]`
 **Description**: Validate ontology annotations (e.g. `A=LikelihoodMatrix`) against the known ontology term set, then resolve each matched label through the pinned vocabulary bridge.
 
 **Parameters**:
@@ -99,14 +99,19 @@ Exercise strict processing, term identity and conflicting keys in
 
 **Returns**: `Dict[str, Any]` - Validation details: `valid_annotations`, `invalid_annotations`, `matched_terms` (each carrying `ontology_id`, `ontology_status`, `ontology_term`, `ontology_reason` next to `annotation`/`term_name`/`description`), `suggestions`, `coverage_score`, `invalid_details` and `ontology_identifier_counts` (`resolved`, `unresolved`, `not_declared`, `bridge_unavailable`). Declared `obo:` values are never emitted as identifiers.
 
-#### `process_gnn_ontology(gnn_file: str, ontology_terms: Dict[str, Any] | None = None) -> Dict[str, Any]`
+#### `process_gnn_ontology(gnn_file: str, ontology_terms: Dict[str, Any] | OntologyTermIndex | None = None) -> Dict[str, Any]`
 **Description**: Process ontology annotations for a single GNN file path (reads file, parses ontology section, validates annotations). Delegates the parse→load→validate pipeline to `analyze_ontology_content`.
 
-#### `analyze_ontology_content(content: str, ontology_terms: Dict[str, Any] | None = None) -> Dict[str, Any]`
+#### `analyze_ontology_content(content: str, ontology_terms: Dict[str, Any] | OntologyTermIndex | None = None) -> Dict[str, Any]`
 **Description**: Single pure entry point that parses GNN content and validates its annotations, returning `{"ontology_data", "validation_result", "ontology_terms"}`. Shared by `process_gnn_ontology` (file input) and `OntologyProcessor.process_ontology` (content input) so the pipeline exists in exactly one place.
 
-#### `suggest_terms(annotations: List[str], ontology_terms: Dict[str, Any] | None = None, *, max_distance: int = 3) -> List[Dict[str, Any]]`
-**Description**: Return nearest-ontology-term suggestions for unknown annotations. Each result is `{"annotation", "suggested_term", "description", "distance"}` ranked closest-first (distance `0` = substring match). Reuses the same case-folded substring + Levenshtein heuristic as `validate_annotations`, exposed for LLM/report consumers.
+For batch calls, pass `OntologyTermIndex` wherever these validation, suggestion
+and report APIs accept a vocabulary. Step 10 constructs one per directory run.
+Preserve the dictionary output and the distinction between the distance-bearing
+suggestions and the three-field validation rows.
+
+#### `suggest_terms(annotations: List[str], ontology_terms: Dict[str, Any] | OntologyTermIndex | None = None, *, max_distance: int = 3) -> List[Dict[str, Any]]`
+**Description**: Return candidate terms for each annotation value. Each result is `{"annotation", "suggested_term", "description", "distance"}` in annotation order, then case-folded term order (distance `0` = substring match). Reuses the same case-folded substring + Levenshtein heuristic as `validate_annotations`, exposed for LLM/report consumers.
 
 #### `summarise_coverage(validation_result: Dict[str, Any]) -> str`
 **Description**: Render a `validate_annotations` result as a compact human-readable coverage line (e.g. `"3/4 annotations valid (coverage 75.0%); 1 suggestion"`). Pure helper for report/LLM consumers.
@@ -115,7 +120,7 @@ Exercise strict processing, term identity and conflicting keys in
 #### `parse_annotation(annotation: str) -> ParsedAnnotation`
 **Description**: Parse a `KEY=VALUE` annotation into a `ParsedAnnotation` NamedTuple (`key`, `value`, `comment`), still a 3-tuple so positional unpacking keeps working. `key`/`comment` are `None` when absent.
 
-#### `generate_ontology_report_for_file(gnn_file: Path, output_dir: Path, *, ontology_terms: Dict[str, Any] | None = None) -> Dict[str, Any]`
+#### `generate_ontology_report_for_file(gnn_file: Path, output_dir: Path, *, ontology_terms: Dict[str, Any] | OntologyTermIndex | None = None) -> Dict[str, Any]`
 **Description**: Generate and write a per-file ontology report JSON for a single GNN file.
 
 #### `validate_ontology_terms(terms: List[str] | str | None = None) -> bool`
@@ -133,7 +138,7 @@ Exercise strict processing, term identity and conflicting keys in
 **Description**: Validator exposing `validate_ontology()` and `check_consistency()` for quick boolean checks.
 
 #### `OntologyTermIndex`
-**Description**: Prebuilt case-insensitive index over an ontology vocabulary for batch callers. Construct once via `OntologyTermIndex(terms)`, `.from_file(path)`, or `.from_names(...)`; then use `lookup(value)` (O(1) case-insensitive membership), `known_terms()`, `validate(annotations)`, `suggest(annotations)`, `len()`, and `in` checks. Immutable after construction; delegates to the module-level pure functions so behaviour stays in lock-step with the functional API.
+**Description**: Prebuilt case-insensitive index over an ontology vocabulary for batch callers. Construct once via `OntologyTermIndex(terms)`, `.from_file(path)`, or `.from_names(...)`; then use `lookup(value)` (O(1) case-insensitive membership), `known_terms()`, `validate(annotations)`, `suggest(annotations)`, `len()`, and `in` checks. Use a new index when the vocabulary changes. Keep validation and suggestion output identical to the dictionary API.
 
 ---
 

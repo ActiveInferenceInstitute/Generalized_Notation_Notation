@@ -79,7 +79,7 @@ Loads the ontology term dictionary (default: bundled `act_inf_ontology_terms.jso
 Parses a single annotation string such as `A=LikelihoodMatrix` into a `ParsedAnnotation` NamedTuple (`key`, `value`, `comment`) — still a 3-tuple, so positional unpacking keeps working.
 
 #### `validate_annotations(annotations, ontology_terms: Dict[str, Any] | None = None) -> Dict[str, Any]`
-Validates annotation strings against the known term set (case-insensitive match). Returns valid/invalid annotations plus correction suggestions via Levenshtein-distance matching. Internally delegates to the pure helpers `_build_term_lookup`, `_term_matches`, and `suggest_terms`.
+Validates annotation strings against the known term set (case-insensitive match). Returns valid/invalid annotations plus correction suggestions via Levenshtein-distance matching. A single lookup serves exact matches and suggestions for the entire request.
 
 #### `process_gnn_ontology(gnn_file: str, ontology_terms: Dict[str, Any] | None = None) -> Dict[str, Any]`
 Reads a single GNN file, parses its ontology section, and validates the annotations. Delegates to `analyze_ontology_content`.
@@ -88,7 +88,12 @@ Reads a single GNN file, parses its ontology section, and validates the annotati
 Single pure entry point: parse GNN content + load terms + validate annotations, returning `{"ontology_data", "validation_result", "ontology_terms"}`. Shared by `process_gnn_ontology` and `OntologyProcessor.process_ontology`.
 
 #### `suggest_terms(annotations, ontology_terms=None, *, max_distance=3) -> List[Dict[str, Any]]`
-Returns nearest-ontology-term suggestions for unknown annotations, each `{"annotation", "suggested_term", "description", "distance"}` ranked closest-first. Reuses the same heuristic as `validate_annotations`, exposed for LLM/report consumers.
+Returns `{"annotation", "suggested_term", "description", "distance"}` rows in
+input order, then case-folded vocabulary order. Containment in either direction
+scores zero, including an exact match. Otherwise only terms within
+`max_distance` are returned. The scorer skips impossible length differences
+and stops when no prefix can stay within the edit limit. The validation API
+requests suggestions only for unknown values and omits the distance field.
 
 #### `summarise_coverage(validation_result: Dict[str, Any]) -> str`
 Renders a `validate_annotations` result as a compact coverage line (e.g. `"3/4 annotations valid (coverage 75.0%); 1 suggestion"`).
@@ -112,6 +117,20 @@ Exposes `validate(annotations)`, `validate_ontology(content)`, and `check_consis
 
 #### `OntologyTermIndex`
 Prebuilt case-insensitive index over a vocabulary for batch callers: `OntologyTermIndex(terms)`, `.from_file(path)`, or `.from_names(...)`; then `lookup(value)`, `known_terms()`, `validate(annotations)`, `suggest(annotations)`, `len()`, and `in` checks.
+
+Use one index for a fixed vocabulary across many models. Step 10 does this once
+per directory run. The analysis and report functions accept either a dictionary
+or an index. Both forms return ordinary dictionaries with the same fields.
+Construct a new index when the vocabulary changes.
+
+```python
+from gnn.ontology import OntologyTermIndex, analyze_ontology_content
+
+index = OntologyTermIndex.from_file()
+for name in ("HiddenState", "HidenState"):
+    result = analyze_ontology_content(f"## Ontology\ns={name}\n", index)
+    print(result["validation_result"]["suggestions"])
+```
 
 ### Active Inference Ontology
 
